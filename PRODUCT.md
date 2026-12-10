@@ -1,55 +1,84 @@
 # Product
 
+<!-- impeccable:product-schema 1 -->
+
+## Platform
+
+web
+
+The desktop app is a Tauri shell around the same web UI. Phones get full capability parity with desktop, using native mobile interaction patterns rather than a compressed desktop layout.
+
 ## Users
 
-Kandev is for developers and engineering teams using AI agents for code work, reviews, workflows, and repository automation. Users arrive with active engineering context: tasks in flight, sessions running, worktrees diverging, repositories changing, integrations reporting state, and follow-up decisions waiting on them.
+**Primary:** people who direct AI agents to build and change software but rarely read code themselves. They state goals, answer the agent's questions, and judge results by whether the feature works. Their recurring questions are "is my feature done?" and "what needs me to decide or confirm?". They should never have to remember operating context or hunt through settings to get work moving.
+
+**Secondary:** developers who want to inspect diffs, terminals, branches, and worktrees. Those capabilities stay available, in a secondary position; they never set the default experience.
 
 ## Product Purpose
 
-Kandev coordinates agentic development work across tasks, sessions, worktrees, repositories, and integrations. The product should help users understand what is happening, choose the next command, and move work through a workflow without losing trust in the underlying developer environment.
+Kandev turns plain-language goals into finished software work carried out by AI agents across tasks, sessions, repositories, and integrations. The conversation is the primary interface. Screens exist to show state and results, not to be the main way of operating the product.
 
-Success means users can quickly answer:
+Success means a primary user can:
 
-- What task, repository, branch, session, and workflow step am I in?
-- What changed, what is running, and what needs attention?
-- Which commands are available now, and which are secondary or conditional?
-- How does this agent-driven work connect back to GitHub, Jira, editors, terminals, and local or remote execution?
+- open Kandev and see at once what needs them, what finished, and what is running;
+- start new work by typing one sentence;
+- ask the assistant for anything they could do themselves in the UI, from any entry point;
+- trust that the assistant's changes can be undone, and that nothing irreversible happens without their confirmation.
 
-## Brand Personality
+## Positioning
 
-Focused, technical, composed.
+An AI-native command center: one assistant with the same authority as the user, everywhere in the product. Reversible changes apply immediately and can be undone; irreversible ones wait for the user's confirmation. Work is reported as outcomes and decisions, not as code or IDE state.
 
-The interface should feel like a reliable developer workbench: direct, legible, and confident under pressure. It should avoid performative futurism and keep the user oriented in real engineering state.
+## Operating Context
+
+- Each task is a single conversation thread with its agent.
+- Agents run locally or remotely, against GitHub/GitLab repositories, with Jira and Linear integrations reporting state.
+- Pull requests, reviews, and clarification questions come back to the user as decisions to make.
+- System-wide configuration lives in one System Setup entry. Everything else is changed in place or through the conversation.
+
+## Capabilities and Constraints
+
+- The assistant's tools match what the user can do in the UI and the HTTP API, with the same authorization.
+- Changes are recorded in a workspace change journal with per-change undo. Irreversible actions (currently deletes) are held until the user confirms them.
+- Developer surfaces (diffs, terminals, editors, worktree controls) remain in the product as secondary capabilities.
+- All user-facing copy is localized through i18next in every supported locale (en, zh-cn, zh-hk, zh-tw, ja, ko, pt-pt).
+
+## Brand Commitments
+
+Composed, trustworthy, plain-spoken.
+
+Kandev reports like a dependable assistant: conclusion first, in plain language without jargon, and calm when something goes wrong. It avoids performative futurism and "AI magic" framing.
 
 ## Anti-references
 
 - Generic SaaS dashboards with decorative metrics and inflated spacing.
 - Decorative AI gradients, glowing blobs, and "magic" visual language.
-- Cluttered IDE chrome that competes with the actual work.
+- IDE-style chrome that puts code and tooling ahead of outcomes.
+- Settings sprawl that forces users to leave their context to get something done.
 - Novelty terminal cosplay, fake hacker styling, and retro effects used as decoration.
 
-## Design Principles
+## Product Principles
 
-### Orientation before controls
+### Conversation first, screens show state
 
-The user should first understand their current scope: workspace, repository, task, session, branch, workflow step, and execution state. Controls follow orientation instead of crowding it.
+Starting, steering, and configuring work happens by talking to the assistant. Screens summarize state and results and offer direct actions where they are faster, but they are never the only way to do something.
 
-### Command-first secondary actions
+### What needs me comes first
 
-Primary actions should be obvious and state-aware. Secondary actions should be available through predictable command surfaces, menus, panel headers, or contextual toolbars rather than scattered across global chrome.
+Every entry point leads with the decisions waiting on the user, then what finished, then what is running. Detail is one step away, not up front.
 
-### Density without clutter
+### Act directly, undo freely, confirm only the irreversible
 
-Kandev is a professional tool with real state density. Use compact controls and information-rich rows, but preserve grouping, alignment, and hierarchy so the surface can be scanned without fatigue.
+Reversible changes apply immediately with a visible receipt and an undo. Only actions Kandev cannot restore ask for confirmation, and the confirmation states exactly what will happen.
 
-### State visible but calm
+### Keep the user in context
 
-Running agents, remote execution, git status, reviews, tunnels, health, and workflow progress should be visible without becoming alarmist. Color and motion indicate meaning, not decoration.
+The user never has to remember where a setting lives or carry context between pages. Changes happen where the user already is.
 
-### Familiar affordances preserve developer trust
+### Outcomes over code
 
-Use recognizable developer patterns for navigation, git, terminals, panels, editors, filters, and settings. Novel interaction should be reserved for places where the workflow genuinely needs it.
+Report whether the work is done and what to decide, in plain language. Code, diffs, and execution details stay available for those who want them, without crowding the default view.
 
 ## Accessibility & Inclusion
 
-Target WCAG AA. Interaction must remain reachable by keyboard, with visible focus states and screen-reader labels for icon-only controls. Status must not depend on color alone; pair color with labels, icons, tooltips, or text. Support reduced motion by avoiding nonessential animation and keeping state transitions short.
+Target WCAG AA. Interaction must remain reachable by keyboard, with visible focus states and screen-reader labels for icon-only controls. Status must not depend on color alone; pair color with labels, icons, or text. Support reduced motion by avoiding nonessential animation and keeping state transitions short.
