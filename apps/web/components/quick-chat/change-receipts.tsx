@@ -1,0 +1,100 @@
+"use client";
+
+import { IconArrowBackUp, IconCheck } from "@tabler/icons-react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@kandev/ui/button";
+import { useAppStore } from "@/components/state-provider";
+import {
+  useUndoWorkspaceChange,
+  type UndoFeedback,
+} from "@/hooks/domains/workspace/use-undo-workspace-change";
+import type { WorkspaceChange } from "@/lib/types/workspace-change";
+
+/** Receipts beyond this count stay in the workspace history, not the chat. */
+const VISIBLE_RECEIPTS = 3;
+const EMPTY: WorkspaceChange[] = [];
+
+function stepName(change: WorkspaceChange): string {
+  const after = change.after as { name?: unknown } | null;
+  return typeof after?.name === "string" ? after.name : "";
+}
+
+function useReceiptSummary(change: WorkspaceChange): string {
+  const { t } = useTranslation("chat");
+  if (change.kind === "workflow_step.create") {
+    return t("changeReceiptStepCreated", { name: stepName(change) });
+  }
+  if (change.kind === "workflow_step.update") {
+    return t("changeReceiptStepUpdated", { name: stepName(change) });
+  }
+  return t("changeReceiptStepReordered");
+}
+
+const FEEDBACK_KEYS: Record<Exclude<UndoFeedback, null>, string> = {
+  conflict: "changeReceiptConflict",
+  "conflict-external": "changeReceiptConflictExternal",
+  failed: "changeReceiptFailed",
+};
+
+function ChangeReceipt({ change }: { change: WorkspaceChange }) {
+  const { t } = useTranslation("chat");
+  const summary = useReceiptSummary(change);
+  const { undo, pending, feedback } = useUndoWorkspaceChange(change);
+  const undone = change.status === "undone";
+  return (
+    <li
+      className="flex flex-col gap-0.5 py-1"
+      data-testid="change-receipt"
+      data-status={change.status}
+    >
+      <div className="flex items-center gap-2 text-sm">
+        <IconCheck aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+        <span
+          className={
+            undone
+              ? "min-w-0 flex-1 truncate text-muted-foreground line-through"
+              : "min-w-0 flex-1 truncate"
+          }
+        >
+          {summary}
+        </span>
+        {undone ? (
+          <span className="shrink-0 text-xs text-muted-foreground">{t("changeReceiptUndone")}</span>
+        ) : (
+          <Button
+            type="button"
+            variant="ghost"
+            size="sm"
+            className="h-7 shrink-0 cursor-pointer gap-1 px-2 pointer-coarse:min-h-11"
+            disabled={pending}
+            onClick={() => void undo()}
+          >
+            <IconArrowBackUp aria-hidden className="size-4" />
+            {pending ? t("changeReceiptUndoing") : t("changeReceiptUndo")}
+          </Button>
+        )}
+      </div>
+      {feedback ? (
+        <p role="status" className="pl-6 text-xs text-destructive">
+          {t(FEEDBACK_KEYS[feedback])}
+        </p>
+      ) : null}
+    </li>
+  );
+}
+
+/** Reversible changes this conversation made, each with its own Undo. */
+export function ChangeReceipts({ sessionId }: { sessionId: string }) {
+  const { t } = useTranslation("chat");
+  const changes = useAppStore((state) => state.workspaceChanges.bySession[sessionId] ?? EMPTY);
+  if (changes.length === 0) return null;
+  return (
+    <section aria-label={t("changeReceiptLabel")} className="border-t border-border px-3 py-1">
+      <ul>
+        {changes.slice(-VISIBLE_RECEIPTS).map((change) => (
+          <ChangeReceipt key={change.id} change={change} />
+        ))}
+      </ul>
+    </section>
+  );
+}

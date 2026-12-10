@@ -218,5 +218,15 @@
   "unknownError": "未知错误",
   "unpinQueuedMessages": "取消固定消息队列",
   "useWorkspaceDefault": "使用工作区默认值…",
-  "useWorkspaceDefaultOption": "使用工作区默认值"
+  "useWorkspaceDefaultOption": "使用工作区默认值",
+  "changeReceiptLabel": "本次对话中的更改",
+  "changeReceiptStepCreated": "已添加阶段“{{name}}”",
+  "changeReceiptStepUpdated": "已更新阶段“{{name}}”",
+  "changeReceiptStepReordered": "已调整阶段顺序",
+  "changeReceiptUndo": "撤销",
+  "changeReceiptUndoing": "正在撤销…",
+  "changeReceiptUndone": "已撤销",
+  "changeReceiptConflict": "无法撤销：之后又有新的修改。请先撤销较新的那次更改。",
+  "changeReceiptConflictExternal": "无法撤销：之后又有新的修改。",
+  "changeReceiptFailed": "撤销失败，请重试。"
 }

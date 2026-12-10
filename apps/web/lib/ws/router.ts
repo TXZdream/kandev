@@ -33,6 +33,7 @@ import { registerTasksHandlers } from "@/lib/ws/handlers/tasks";
 import { registerTaskPlansHandlers } from "@/lib/ws/handlers/task-plans";
 import { registerTaskPlanCommentsHandlers } from "@/lib/ws/handlers/task-plan-comments";
 import { registerPreviewFeedbackHandlers } from "@/lib/ws/handlers/preview-feedback";
+import { registerWorkspaceChangesHandlers } from "@/lib/ws/handlers/workspace-changes";
 import { registerWalkthroughsHandlers } from "@/lib/ws/handlers/walkthroughs";
 import { registerReviewHandlers } from "@/lib/ws/handlers/review";
 import { registerTerminalsHandlers } from "@/lib/ws/handlers/terminals";
@@ -64,6 +65,7 @@ export function registerWsHandlers(store: StoreApi<AppState>) {
     ...registerWalkthroughsHandlers(store),
     ...registerReviewHandlers(store),
     ...registerWorkflowsHandlers(store),
+    ...registerWorkspaceChangesHandlers(store),
 
     ...registerWorkspacesHandlers(store),
     ...registerRepositorySetsHandlers(store),

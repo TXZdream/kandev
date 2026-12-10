@@ -218,5 +218,15 @@
   "unknownError": "Unknown error",
   "unpinQueuedMessages": "Unpin message queue",
   "useWorkspaceDefault": "Use workspace default...",
-  "useWorkspaceDefaultOption": "Use workspace default"
+  "useWorkspaceDefaultOption": "Use workspace default",
+  "changeReceiptLabel": "Changes made in this chat",
+  "changeReceiptStepCreated": "Added stage \"{{name}}\"",
+  "changeReceiptStepUpdated": "Updated stage \"{{name}}\"",
+  "changeReceiptStepReordered": "Reordered stages",
+  "changeReceiptUndo": "Undo",
+  "changeReceiptUndoing": "Undoing…",
+  "changeReceiptUndone": "Undone",
+  "changeReceiptConflict": "Can't undo: this was changed again afterwards. Undo the newer change first.",
+  "changeReceiptConflictExternal": "Can't undo: this was changed again afterwards.",
+  "changeReceiptFailed": "Undo failed. Try again."
 }

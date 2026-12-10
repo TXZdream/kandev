@@ -22,6 +22,7 @@ import {
   defaultFailedInboxState,
   defaultPreviewFeedbackState,
   defaultInboxHistoryState,
+  defaultWorkspaceChangesState,
 } from "./slices";
 import { mergeHydratedQuickChatSessions } from "@/lib/state/slices/ui/quick-chat-sync";
 import type { AgentRuntimeAvailability } from "@/lib/types/agent-runtime";
@@ -101,6 +102,7 @@ export const defaultState = {
   prAttention: defaultPRAttentionState.prAttention,
   failedInbox: defaultFailedInboxState.failedInbox,
   previewFeedback: defaultPreviewFeedbackState.previewFeedback,
+  workspaceChanges: defaultWorkspaceChangesState.workspaceChanges,
   inboxHistory: defaultInboxHistoryState.inboxHistory,
   queue: defaultSessionState.queue,
   terminal: defaultSessionRuntimeState.terminal,

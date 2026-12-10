@@ -218,5 +218,15 @@
   "unknownError": "Ũńķńōŵń ēŕŕōŕ",
   "unpinQueuedMessages": "Ũńƥĩń ḿēśśàĝē qũēũē",
   "useWorkspaceDefault": "Ũśē ŵōŕķśƥàćē ďēƒàũĺţ...",
-  "useWorkspaceDefaultOption": "Ũśē ŵōŕķśƥàćē ďēƒàũĺţ"
+  "useWorkspaceDefaultOption": "Ũśē ŵōŕķśƥàćē ďēƒàũĺţ",
+  "changeReceiptLabel": "Ćĥàńĝēś ḿàďē ĩń ţĥĩś ćĥàţ",
+  "changeReceiptStepCreated": "Àďďēď śţàĝē \"{{name}}\"",
+  "changeReceiptStepUpdated": "Ũƥďàţēď śţàĝē \"{{name}}\"",
+  "changeReceiptStepReordered": "Ŕēōŕďēŕēď śţàĝēś",
+  "changeReceiptUndo": "Ũńďō",
+  "changeReceiptUndoing": "Ũńďōĩńĝ…",
+  "changeReceiptUndone": "Ũńďōńē",
+  "changeReceiptConflict": "Ćàń'ţ ũńďō: ţĥĩś ŵàś ćĥàńĝēď àĝàĩń àƒţēŕŵàŕďś. Ũńďō ţĥē ńēŵēŕ ćĥàńĝē ƒĩŕśţ.",
+  "changeReceiptConflictExternal": "Ćàń'ţ ũńďō: ţĥĩś ŵàś ćĥàńĝēď àĝàĩń àƒţēŕŵàŕďś.",
+  "changeReceiptFailed": "Ũńďō ƒàĩĺēď. Ţŕŷ àĝàĩń."
 }

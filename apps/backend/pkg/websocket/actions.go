@@ -271,6 +271,8 @@ const (
 	ActionWorkflowStepCreated           = "workflow.step.created"
 	ActionWorkflowStepUpdated           = "workflow.step.updated"
 	ActionWorkflowStepDeleted           = "workflow.step.deleted"
+	ActionWorkspaceChangeApplied        = "workspace.change.applied"
+	ActionWorkspaceChangeUndone         = "workspace.change.undone"
 	ActionSessionMessageAdded           = "session.message.added"
 	ActionSessionMessageUpdated         = "session.message.updated"
 	ActionSessionMessageDeleted         = "session.message.deleted"

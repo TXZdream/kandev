@@ -80,6 +80,8 @@ func (h *Handlers) registerHTTP(router *gin.Engine) {
 
 	// History routes
 	api.GET("/sessions/:id/workflow/history", h.httpListHistoryBySession)
+
+	h.registerChangeRoutes(api)
 }
 
 func (h *Handlers) registerWS(dispatcher *ws.Dispatcher) {

@@ -1,0 +1,29 @@
+export type WorkspaceChangeKind =
+  | "workflow_step.create"
+  | "workflow_step.update"
+  | "workflow_step.reorder";
+
+export type WorkspaceChangeStatus = "applied" | "undone";
+
+/** One journaled reversible change, as the backend change journal returns it. */
+export type WorkspaceChange = {
+  id: string;
+  workspace_id: string;
+  actor_user_id: string;
+  session_id?: string;
+  task_id?: string;
+  source: "assistant" | "user";
+  kind: WorkspaceChangeKind;
+  container_id: string;
+  resource_id: string;
+  before: unknown;
+  after: unknown;
+  status: WorkspaceChangeStatus;
+  created_at: string;
+  undone_at?: string;
+};
+
+export type WorkspaceChangeEventPayload = {
+  workspace_id: string;
+  change: WorkspaceChange;
+};

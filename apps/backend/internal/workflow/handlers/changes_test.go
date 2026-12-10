@@ -1,0 +1,104 @@
+package handlers
+
+import (
+	"context"
+	"encoding/json"
+	"net/http"
+	"testing"
+
+	"github.com/kandev/kandev/internal/events"
+	"github.com/kandev/kandev/internal/events/bus"
+	taskmodels "github.com/kandev/kandev/internal/task/models"
+	"github.com/kandev/kandev/internal/workflow/models"
+)
+
+const changesPath = "/api/v1/workspaces/ws-1/changes"
+
+func setupChangeRouter(t *testing.T) (*workflowHarness, *[]string) {
+	t.Helper()
+	h := setupStepRouter(t)
+	h.setWorkflowProvider(&fakeWorkflowProvider{workflows: []*taskmodels.Workflow{
+		{ID: "workflow-1", WorkspaceID: "ws-1", Name: "Main"},
+	}})
+	h.service.SetChangeEventBus(h.eventBus)
+	var subjects []string
+	for _, subject := range []string{events.WorkspaceChangeApplied, events.WorkspaceChangeUndone} {
+		if _, err := h.eventBus.Subscribe(subject, func(_ context.Context, ev *bus.Event) error {
+			data, _ := ev.Data.(map[string]interface{})
+			if data["workspace_id"] != "ws-1" {
+				t.Errorf("%s workspace_id = %v, want ws-1", ev.Subject, data["workspace_id"])
+			}
+			subjects = append(subjects, ev.Subject)
+			return nil
+		}); err != nil {
+			t.Fatalf("subscribe %s: %v", subject, err)
+		}
+	}
+	return h, &subjects
+}
+
+func listChanges(t *testing.T, h *workflowHarness) []models.WorkspaceChange {
+	t.Helper()
+	rec := doRaw(t, h, http.MethodGet, changesPath, "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("list status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var body struct {
+		Changes []models.WorkspaceChange `json:"changes"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode changes: %v", err)
+	}
+	return body.Changes
+}
+
+func renameStep(t *testing.T, h *workflowHarness, id, name string) {
+	t.Helper()
+	rec := doJSON(t, h.router, http.MethodPut, "/api/v1/workflow/steps/"+id, map[string]interface{}{"name": name})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("rename status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+}
+
+// @covers AC-TASKS-COMMAND-CENTER-001.4, AC-TASKS-COMMAND-CENTER-001.5, AC-TASKS-COMMAND-CENTER-001.8
+func TestHTTPChangeHistoryAndUndo(t *testing.T) {
+	h, subjects := setupChangeRouter(t)
+	step := createStepViaHTTP(t, h.router, map[string]interface{}{"workflow_id": "workflow-1", "name": "Backlog", "position": 0})
+	renameStep(t, h, step.ID, "Inbox")
+	renameStep(t, h, step.ID, "Triage")
+
+	changes := listChanges(t, h)
+	if len(changes) != 3 || changes[0].Kind != models.ChangeKindStepUpdate || changes[2].Kind != models.ChangeKindStepCreate {
+		t.Fatalf("changes = %+v, want two updates over one create", changes)
+	}
+	newest, earlier := changes[0], changes[1]
+
+	rec := doRaw(t, h, http.MethodPost, changesPath+"/"+earlier.ID+"/undo", "")
+	if rec.Code != http.StatusConflict {
+		t.Fatalf("blocked undo status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var conflict struct {
+		ErrorCode string                  `json:"error_code"`
+		Blocking  *models.WorkspaceChange `json:"blocking_change"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &conflict); err != nil {
+		t.Fatalf("decode conflict: %v", err)
+	}
+	if conflict.ErrorCode != "change_conflict" || conflict.Blocking == nil || conflict.Blocking.ID != newest.ID {
+		t.Fatalf("conflict = %+v, want blocking change %s", conflict, newest.ID)
+	}
+
+	rec = doRaw(t, h, http.MethodPost, changesPath+"/"+newest.ID+"/undo", "")
+	if rec.Code != http.StatusOK {
+		t.Fatalf("undo status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	restored, err := h.repo.GetStep(context.Background(), step.ID)
+	if err != nil || restored.Name != "Inbox" {
+		t.Fatalf("restored step = %+v, %v; want name Inbox", restored, err)
+	}
+	requireJSONError(t, doRaw(t, h, http.MethodPost, "/api/v1/workspaces/ws-2/changes/"+newest.ID+"/undo", ""),
+		http.StatusNotFound, "Change not found")
+	if got := *subjects; len(got) != 4 || got[3] != events.WorkspaceChangeUndone {
+		t.Fatalf("change events = %v, want three applied then one undone", got)
+	}
+}

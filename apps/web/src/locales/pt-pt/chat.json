@@ -218,5 +218,15 @@
   "unknownError": "Erro desconhecido",
   "unpinQueuedMessages": "Desafixar fila de mensagens",
   "useWorkspaceDefault": "Usar a pré-definição da área de trabalho...",
-  "useWorkspaceDefaultOption": "Usar a pré-definição da área de trabalho"
+  "useWorkspaceDefaultOption": "Usar a pré-definição da área de trabalho",
+  "changeReceiptLabel": "Alterações feitas nesta conversa",
+  "changeReceiptStepCreated": "Etapa \"{{name}}\" adicionada",
+  "changeReceiptStepUpdated": "Etapa \"{{name}}\" atualizada",
+  "changeReceiptStepReordered": "Etapas reordenadas",
+  "changeReceiptUndo": "Anular",
+  "changeReceiptUndoing": "A anular…",
+  "changeReceiptUndone": "Anulado",
+  "changeReceiptConflict": "Não é possível anular: foi alterado novamente depois. Anule primeiro a alteração mais recente.",
+  "changeReceiptConflictExternal": "Não é possível anular: foi alterado novamente depois.",
+  "changeReceiptFailed": "Não foi possível anular. Tente novamente."
 }

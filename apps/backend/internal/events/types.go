@@ -78,6 +78,12 @@ const (
 	WorkflowDeleted = "workflow.deleted"
 )
 
+// Event types for the workspace change journal
+const (
+	WorkspaceChangeApplied = "workspace.change.applied"
+	WorkspaceChangeUndone  = "workspace.change.undone"
+)
+
 // Event types for workflow steps
 const (
 	WorkflowStepCreated = "workflow_step.created"

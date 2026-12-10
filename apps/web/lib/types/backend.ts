@@ -1,3 +1,4 @@
+import type { WorkspaceChangeEventPayload } from "./workspace-change";
 import type {
   RepositoryDeletedPayload,
   RepositorySetPayload,
@@ -546,6 +547,14 @@ export type BackendMessageMap = SessionBackendMessageMap &
     "workflow.step.created": BackendMessage<"workflow.step.created", WorkflowStepEventPayload>;
     "workflow.step.updated": BackendMessage<"workflow.step.updated", WorkflowStepEventPayload>;
     "workflow.step.deleted": BackendMessage<"workflow.step.deleted", WorkflowStepEventPayload>;
+    "workspace.change.applied": BackendMessage<
+      "workspace.change.applied",
+      WorkspaceChangeEventPayload
+    >;
+    "workspace.change.undone": BackendMessage<
+      "workspace.change.undone",
+      WorkspaceChangeEventPayload
+    >;
 
     "canvas.created": BackendMessage<"canvas.created", CanvasLifecyclePayload>;
     "canvas.updated": BackendMessage<"canvas.updated", CanvasLifecyclePayload>;

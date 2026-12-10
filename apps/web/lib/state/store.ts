@@ -35,6 +35,7 @@ import {
   createNeedsYouInboxSlice,
   createFailedInboxSlice,
   createPreviewFeedbackSlice,
+  createWorkspaceChangesSlice,
   createInboxHistorySlice,
 } from "./slices";
 
@@ -78,6 +79,7 @@ export function createAppStore(initialState?: HydrationState) {
         ...createPRAttentionSlice(set, get),
         ...createFailedInboxSlice(set, get),
         ...createPreviewFeedbackSlice(set),
+        ...createWorkspaceChangesSlice(set),
         ...createInboxHistorySlice(set),
         // Re-assert merged initial state so caller-supplied values win over slice defaults.
         ...buildStateOverrides(merged),

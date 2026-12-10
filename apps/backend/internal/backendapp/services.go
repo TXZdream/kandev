@@ -115,6 +115,7 @@ func provideServices(ctx context.Context, cfg *config.Config, log *logger.Logger
 	}, repos.Task)
 
 	wireTaskWorkflowCrossReferences(taskSvc, workflowSvc, core.editorSvc, userSecretStore, repos, log)
+	workflowSvc.SetChangeEventBus(eventBus)
 
 	providers, err := initThirdPartyProviders(ctx, cfg, dbPool, eventBus, repos, storeTracker, taskSvc, promptSvc, workflowSvc, log)
 	if err != nil {

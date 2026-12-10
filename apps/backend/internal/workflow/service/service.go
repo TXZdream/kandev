@@ -14,6 +14,7 @@ import (
 	workflowcfg "github.com/kandev/kandev/config/workflows"
 	"github.com/kandev/kandev/internal/common/constants"
 	"github.com/kandev/kandev/internal/common/logger"
+	"github.com/kandev/kandev/internal/events/bus"
 	taskmodels "github.com/kandev/kandev/internal/task/models"
 	"github.com/kandev/kandev/internal/task/repository/repoerrors"
 	"github.com/kandev/kandev/internal/workflow/models"
@@ -35,6 +36,7 @@ type Service struct {
 	workspaceMutationPolicyChecker func(context.Context, string) (bool, error)
 	workflowAuthorizationRequired  func(context.Context) bool
 	repo                           *repository.Repository
+	changeEvents                   bus.EventBus
 	logger                         *logger.Logger
 	exclusionAdvisor               ImportExclusionAdvisor
 	workflowProvider               WorkflowProvider

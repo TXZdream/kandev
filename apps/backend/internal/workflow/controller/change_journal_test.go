@@ -1,0 +1,111 @@
+package controller
+
+import (
+	"context"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	"github.com/kandev/kandev/internal/workflow/models"
+)
+
+func journalController(t *testing.T) *Controller {
+	t.Helper()
+	ctrl, _, _, provider := setupSelectionController(t, "edited")
+	_, err := provider.db.Exec(`UPDATE workflows SET workspace_id = 'ws' WHERE id = 'selection'`)
+	require.NoError(t, err)
+	return ctrl
+}
+
+func stepOrder(t *testing.T, ctrl *Controller) []string {
+	t.Helper()
+	steps, err := ctrl.svc.ListStepsByWorkflow(context.Background(), "selection")
+	require.NoError(t, err)
+	ids := make([]string, 0, len(steps))
+	for _, step := range steps {
+		ids = append(ids, step.ID)
+	}
+	return ids
+}
+
+// @covers AC-TASKS-COMMAND-CENTER-001.3, AC-TASKS-COMMAND-CENTER-001.4
+func TestStepUpdateIsJournaledAndUndoneOnce(t *testing.T) {
+	ctrl := journalController(t)
+	ctx := context.Background()
+	name := "QA review"
+	resp, err := ctrl.UpdateStep(ctx, UpdateStepRequest{ID: "edited", Name: &name})
+	require.NoError(t, err)
+	require.NotNil(t, resp.Change)
+	require.Equal(t, models.ChangeKindStepUpdate, resp.Change.Kind)
+	require.Equal(t, "ws", resp.Change.WorkspaceID)
+	require.Equal(t, models.ChangeSourceUser, resp.Change.Source)
+
+	undone, err := ctrl.UndoChange(ctx, "ws", resp.Change.ID)
+	require.NoError(t, err)
+	require.Equal(t, models.ChangeStatusUndone, undone.Status)
+	step, err := ctrl.svc.GetStep(ctx, "edited")
+	require.NoError(t, err)
+	require.Equal(t, "edited", step.Name)
+
+	_, err = ctrl.UndoChange(ctx, "ws", resp.Change.ID)
+	require.ErrorIs(t, err, models.ErrChangeNotUndoable)
+	_, err = ctrl.UndoChange(ctx, "other-workspace", resp.Change.ID)
+	require.ErrorIs(t, err, models.ErrChangeNotFound)
+}
+
+// @covers AC-TASKS-COMMAND-CENTER-001.5
+func TestStepUndoRefusesToOverwriteLaterChange(t *testing.T) {
+	ctrl := journalController(t)
+	ctx := context.Background()
+	first, second := "First", "Second"
+	earlier, err := ctrl.UpdateStep(ctx, UpdateStepRequest{ID: "edited", Name: &first})
+	require.NoError(t, err)
+	later, err := ctrl.UpdateStep(ctx, UpdateStepRequest{ID: "edited", Name: &second})
+	require.NoError(t, err)
+
+	_, err = ctrl.UndoChange(ctx, "ws", earlier.Change.ID)
+	var conflict *models.ChangeConflictError
+	require.ErrorAs(t, err, &conflict)
+	require.NotNil(t, conflict.Blocking)
+	require.Equal(t, later.Change.ID, conflict.Blocking.ID)
+	step, err := ctrl.svc.GetStep(ctx, "edited")
+	require.NoError(t, err)
+	require.Equal(t, "Second", step.Name)
+
+	_, err = ctrl.UndoChange(ctx, "ws", later.Change.ID)
+	require.NoError(t, err)
+	_, err = ctrl.UndoChange(ctx, "ws", earlier.Change.ID)
+	require.NoError(t, err)
+	step, err = ctrl.svc.GetStep(ctx, "edited")
+	require.NoError(t, err)
+	require.Equal(t, "edited", step.Name)
+}
+
+// @covers AC-TASKS-COMMAND-CENTER-001.3, AC-TASKS-COMMAND-CENTER-001.4
+func TestStepCreateAndReorderUndo(t *testing.T) {
+	ctrl := journalController(t)
+	ctx := context.Background()
+	created, err := ctrl.CreateStep(ctx, CreateStepRequest{WorkflowID: "selection", Name: "QA review", Position: 2})
+	require.NoError(t, err)
+	require.Equal(t, models.ChangeKindStepCreate, created.Change.Kind)
+	require.Equal(t, []string{"edited", "other", created.Step.ID}, stepOrder(t, ctrl))
+
+	reordered, err := ctrl.ReorderStepsWithChange(ctx, ReorderStepsRequest{WorkflowID: "selection", StepIDs: []string{created.Step.ID, "edited", "other"}})
+	require.NoError(t, err)
+	require.Equal(t, models.ChangeKindStepReorder, reordered.Kind)
+	_, err = ctrl.UndoChange(ctx, "ws", reordered.ID)
+	require.NoError(t, err)
+	require.Equal(t, []string{"edited", "other", created.Step.ID}, stepOrder(t, ctrl))
+
+	_, err = ctrl.UndoChange(ctx, "ws", created.Change.ID)
+	require.NoError(t, err)
+	require.Equal(t, []string{"edited", "other"}, stepOrder(t, ctrl))
+
+	history, err := ctrl.ListChanges(ctx, "ws", 0)
+	require.NoError(t, err)
+	require.Len(t, history, 2)
+	require.Equal(t, reordered.ID, history[0].ID)
+	for _, change := range history {
+		require.Equal(t, models.ChangeStatusUndone, change.Status)
+	}
+}

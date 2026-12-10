@@ -218,5 +218,15 @@
   "unknownError": "不明なエラー",
   "unpinQueuedMessages": "メッセージキューの固定を解除",
   "useWorkspaceDefault": "ワークスペースの既定を使用…",
-  "useWorkspaceDefaultOption": "ワークスペースの既定を使用"
+  "useWorkspaceDefaultOption": "ワークスペースの既定を使用",
+  "changeReceiptLabel": "このチャットで行った変更",
+  "changeReceiptStepCreated": "ステージ「{{name}}」を追加しました",
+  "changeReceiptStepUpdated": "ステージ「{{name}}」を更新しました",
+  "changeReceiptStepReordered": "ステージの順序を変更しました",
+  "changeReceiptUndo": "元に戻す",
+  "changeReceiptUndoing": "元に戻しています…",
+  "changeReceiptUndone": "元に戻しました",
+  "changeReceiptConflict": "元に戻せません。その後に再度変更されています。先に新しい変更を元に戻してください。",
+  "changeReceiptConflictExternal": "元に戻せません。その後に再度変更されています。",
+  "changeReceiptFailed": "元に戻せませんでした。もう一度お試しください。"
 }

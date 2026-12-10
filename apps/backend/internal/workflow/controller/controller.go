@@ -74,6 +74,8 @@ type ListStepsResponse struct {
 type GetStepResponse struct {
 	Step              *models.WorkflowStep   `json:"step"`
 	DemotedStartSteps []*models.WorkflowStep `json:"demoted_start_steps,omitempty"`
+	// Change is the journaled change a mutation produced, offering undo.
+	Change *models.WorkspaceChange `json:"change,omitempty"`
 }
 
 type CreateStepsFromTemplateRequest struct {
@@ -253,7 +255,8 @@ func (c *Controller) CreateStep(ctx context.Context, req CreateStepRequest) (*Ge
 	if err != nil {
 		return nil, err
 	}
-	return &GetStepResponse{Step: step, DemotedStartSteps: demotedStartSteps}, nil
+	change := c.recordStepChange(ctx, models.ChangeKindStepCreate, step, nil)
+	return &GetStepResponse{Step: step, DemotedStartSteps: demotedStartSteps, Change: change}, nil
 }
 
 // UpdateStepRequest is the request for updating a workflow step.
@@ -329,6 +332,10 @@ func (c *Controller) updateStep(
 	if err != nil {
 		return nil, err
 	}
+	before, err := json.Marshal(step)
+	if err != nil {
+		return nil, err
+	}
 	if err := applyStepUpdateFields(step, req); err != nil {
 		return nil, err
 	}
@@ -339,7 +346,8 @@ func (c *Controller) updateStep(
 	if err != nil {
 		return nil, err
 	}
-	return &GetStepResponse{Step: step, DemotedStartSteps: demotedStartSteps}, nil
+	change := c.recordStepChange(ctx, models.ChangeKindStepUpdate, step, json.RawMessage(before))
+	return &GetStepResponse{Step: step, DemotedStartSteps: demotedStartSteps, Change: change}, nil
 }
 
 func (c *Controller) stepUpdateVersions(
@@ -722,8 +730,13 @@ type ReorderStepsRequest struct {
 	StepIDs    []string `json:"step_ids"`
 }
 
-// ReorderSteps reorders workflow steps for a workflow.
+// ReorderSteps reorders workflow steps for a workflow and journals the change.
 func (c *Controller) ReorderSteps(ctx context.Context, req ReorderStepsRequest) error {
+	_, err := c.ReorderStepsWithChange(ctx, req)
+	return err
+}
+
+func (c *Controller) reorderSteps(ctx context.Context, req ReorderStepsRequest) error {
 	// The workflow is authorized here; the individual step IDs are authorized
 	// by the service, which is where the reorder actually resolves them.
 	if err := c.svc.AuthorizeWorkflow(ctx, req.WorkflowID); err != nil {

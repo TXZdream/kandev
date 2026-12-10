@@ -586,6 +586,7 @@
       "turn_repository_changes",
       "workspace_collaboration_grants"
     ],
-    "secrets": ["shared_secret_uses", "llm_proxy_secret_handles", "org_secret_workspaces"]
+    "secrets": ["shared_secret_uses", "llm_proxy_secret_handles", "org_secret_workspaces"],
+    "workflow": ["workspace_changes"]
   }
 }

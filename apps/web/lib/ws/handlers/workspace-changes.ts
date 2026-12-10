@@ -1,0 +1,14 @@
+import type { StoreApi } from "zustand";
+import type { AppState } from "@/lib/state/store";
+import type { WsHandlers } from "@/lib/ws/handlers/types";
+
+export function registerWorkspaceChangesHandlers(store: StoreApi<AppState>): WsHandlers {
+  return {
+    "workspace.change.applied": (message) => {
+      store.getState().upsertWorkspaceChange(message.payload.change);
+    },
+    "workspace.change.undone": (message) => {
+      store.getState().upsertWorkspaceChange(message.payload.change);
+    },
+  };
+}

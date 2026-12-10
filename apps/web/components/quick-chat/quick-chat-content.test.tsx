@@ -70,6 +70,8 @@ vi.mock("./use-quick-chat-initial-draft", () => ({
   useQuickChatInitialDraft: (args: unknown) => useQuickChatInitialDraftSpy(args),
 }));
 
+vi.mock("./change-receipts", () => ({ ChangeReceipts: () => null }));
+
 vi.mock("./quick-chat-cancel-commands", () => ({
   QuickChatCancelCommands: () => null,
 }));

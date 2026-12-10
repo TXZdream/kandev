@@ -218,5 +218,15 @@
   "unknownError": "未知錯誤",
   "unpinQueuedMessages": "取消固定訊息佇列",
   "useWorkspaceDefault": "使用工作區預設值…",
-  "useWorkspaceDefaultOption": "使用工作區預設值"
+  "useWorkspaceDefaultOption": "使用工作區預設值",
+  "changeReceiptLabel": "本次對話中的變更",
+  "changeReceiptStepCreated": "已新增階段「{{name}}」",
+  "changeReceiptStepUpdated": "已更新階段「{{name}}」",
+  "changeReceiptStepReordered": "已調整階段順序",
+  "changeReceiptUndo": "復原",
+  "changeReceiptUndoing": "正在復原…",
+  "changeReceiptUndone": "已復原",
+  "changeReceiptConflict": "無法復原：之後又有新的修改。請先復原較新的那次變更。",
+  "changeReceiptConflictExternal": "無法復原：之後又有新的修改。",
+  "changeReceiptFailed": "復原失敗，請重試。"
 }

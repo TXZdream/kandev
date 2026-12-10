@@ -17,6 +17,7 @@ import type {
   FailedInboxSliceActions,
   PreviewFeedbackSliceActions,
   InboxHistorySliceActions,
+  WorkspaceChangesSliceActions,
 } from "./slices";
 
 // Split out of app-state-types.ts to stay under the file line limit. These
@@ -45,4 +46,5 @@ export type AppStateExtraActions = Pick<
   PRAttentionSliceActions &
   FailedInboxSliceActions &
   InboxHistorySliceActions &
-  PreviewFeedbackSliceActions;
+  PreviewFeedbackSliceActions &
+  WorkspaceChangesSliceActions;

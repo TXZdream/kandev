@@ -125,6 +125,9 @@ func (r *Repository) initSchema() error {
 	if _, err := r.db.Exec(historySchema); err != nil {
 		return fmt.Errorf("failed to create session_step_history table: %w", err)
 	}
+	if err := r.initChangeJournalSchema(); err != nil {
+		return err
+	}
 
 	r.migrate.Apply("workflow_steps.show_in_command_panel", `ALTER TABLE workflow_steps ADD COLUMN show_in_command_panel INTEGER DEFAULT 1`)
 	r.migrate.Apply("workflow_steps.agent_profile_id", `ALTER TABLE workflow_steps ADD COLUMN agent_profile_id TEXT DEFAULT ''`)

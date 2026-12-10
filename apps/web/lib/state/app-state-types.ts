@@ -52,6 +52,7 @@ import {
   defaultFailedInboxState,
   defaultPreviewFeedbackState,
   defaultInboxHistoryState,
+  defaultWorkspaceChangesState,
 } from "./slices";
 import type {
   WorkspaceState,
@@ -249,6 +250,9 @@ export type AppState = KanbanSlice & {
 
   // Task-owned pending feedback captured from rendered previews.
   previewFeedback: (typeof defaultPreviewFeedbackState)["previewFeedback"];
+
+  // Reversible changes, keyed by the assistant conversation that made them.
+  workspaceChanges: (typeof defaultWorkspaceChangesState)["workspaceChanges"];
 
   // Inbox History slice (actions merged via InboxHistorySliceActions
   // intersection on AppState)

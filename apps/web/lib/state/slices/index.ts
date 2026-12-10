@@ -119,6 +119,12 @@ export type {
   FailedInboxReadStatus,
 } from "./failed-inbox/types";
 export { createPreviewFeedbackSlice, defaultPreviewFeedbackState } from "./preview-feedback";
+export { createWorkspaceChangesSlice, defaultWorkspaceChangesState } from "./workspace-changes";
+export type {
+  WorkspaceChangesSlice,
+  WorkspaceChangesSliceActions,
+  WorkspaceChangesSliceState,
+} from "./workspace-changes";
 export type {
   PreviewFeedbackSlice,
   PreviewFeedbackSliceActions,
