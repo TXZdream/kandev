@@ -39,7 +39,10 @@ defaults. The kanban board moves to `/board`.
 
 - Today Inbox route: `Needs you` merge selector (needs-you inbox,
   clarifications, PR attention, failed inbox, holds), `Done` (24h, `Show
-  earlier`), `Running`; inline resolve per kind; change history entry.
+  earlier`), `Running`; inline resolve per kind; change history view (AC-001.8)
+  reached from the Inbox, listing receipts and confirmed holds newest first
+  with a link to each producing conversation, backed by
+  `GET /workspaces/:id/changes`.
 - Empty-workspace starter prompts.
 - `create_task_from_goal` Core tool with `ambiguous` result; task card with
   changeable choice chips (journaled).

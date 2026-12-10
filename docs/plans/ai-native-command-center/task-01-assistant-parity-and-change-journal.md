@@ -1,7 +1,7 @@
 ---
 id: task-01-assistant-parity-and-change-journal
 title: Assistant capability parity and change journal with undo
-status: in_progress
+status: done
 wave: 1
 depends_on: []
 plan: plan.md
@@ -111,5 +111,7 @@ Slice 2 (change journal and undo) implemented, uncommitted:
   lacks `init -b`, no Docker), and `internal/backendapp` tests that need
   `git init -b`.
 
-Remaining: the change history view (AC-001.8 UI). Delete step stays
+The change history view (AC-001.8 UI) moved to work order 04, because
+AC-001.8 requires it to be reachable from the Today Inbox; this work order
+ships its `GET /workspaces/:id/changes` endpoint. Delete step stays
 unjournaled until work order 02 classifies it as irreversible.
