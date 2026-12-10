@@ -1,7 +1,7 @@
 ---
 id: task-04-today-inbox
 title: Today Inbox, goal-to-task, board as secondary view
-status: pending
+status: in_progress
 wave: 3
 depends_on:
   - task-01-assistant-parity-and-change-journal
@@ -89,4 +89,23 @@ cd apps && pnpm --filter @kandev/web e2e -- today-inbox.spec.ts mobile-today-inb
 
 ## Results
 
-Not started.
+Slice 1 (behind `features.todayInbox`, `KANDEV_FEATURES_TODAY_INBOX`, off in
+every profile and restart-required):
+
+- `/` renders the Today Inbox; `/board` and root links that select a board item
+  (`workflowId`, `taskId`, `sessionId`, `graphFocus`) render the board. The
+  rail's Home row reads Today and a Board row follows it.
+- `Needs you` reuses the clarification rows, failed-task rows, and the PR
+  attention section. It does not yet merge them into one oldest-first list or
+  include held Confirmation Cards (WO02).
+- `Done` (24h, `Show earlier`) and `Running` come from the workspace task list
+  sorted by `updated_desc`, refetched on each task event. The row summary is the
+  first sentence of the task description, not a generated outcome.
+- Empty workspaces show three starter prompts named after the first repository;
+  picking one fills the composer.
+- The composer seeds a new assistant conversation and opens the panel. The
+  user still picks the agent and sends; `create_task_from_goal` is not built.
+
+Remaining: `create_task_from_goal` with the `ambiguous` result and task card,
+change history view, merged `Needs you` order, outcome summaries, rename of the
+assistant, `today-inbox.spec.ts` and `mobile-today-inbox.spec.ts`.

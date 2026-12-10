@@ -172,6 +172,23 @@ var registrations = []runtimeFlagRegistration{
 	},
 	{
 		definition: RuntimeFlagDefinition{
+			Key:         "features.todayInbox",
+			EnvVar:      "KANDEV_FEATURES_TODAY_INBOX",
+			Kind:        KindFeature,
+			Label:       "Today Inbox",
+			Description: "Opens each workspace on the Today Inbox and moves the board to /board.",
+			Stability:   StabilityExperimental,
+			RiskLevel:   RiskLow,
+			RiskDescription: "Changes only which page opens at /. Links to the board keep working " +
+				"through /board.",
+			RestartRequired: true,
+			Mutable:         true,
+		},
+		read:  func(cfg *config.Config) bool { return cfg.Features.TodayInbox },
+		apply: func(cfg *config.Config, value bool) { cfg.Features.TodayInbox = value },
+	},
+	{
+		definition: RuntimeFlagDefinition{
 			Key:         "features.auth",
 			EnvVar:      "KANDEV_FEATURES_AUTH",
 			Kind:        KindFeature,

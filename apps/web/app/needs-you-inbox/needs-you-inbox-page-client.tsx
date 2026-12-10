@@ -29,7 +29,7 @@ import {
 } from "@/lib/state/slices/failed-inbox/selectors";
 import type { NeedsYouInboxReadStatus } from "@/lib/state/slices/needs-you-inbox/types";
 import type { ClarificationInboxBundle } from "@/lib/types/clarification-inbox";
-import { NeedsYouInboxRow } from "@/components/needs-you-inbox/needs-you-inbox-row";
+import { NeedsYouInboxRowWithLateAnswer } from "@/components/needs-you-inbox/needs-you-inbox-row-with-late-answer";
 import { NeedsYouInboxEmptyState } from "@/components/needs-you-inbox/needs-you-inbox-empty-state";
 import { NeedsYouInboxErrorState } from "@/components/needs-you-inbox/needs-you-inbox-error-state";
 import { NeedsYouInboxHiddenPanel } from "@/components/needs-you-inbox/needs-you-inbox-hidden-panel";
@@ -50,7 +50,6 @@ import {
 import { InboxHistoryList } from "@/components/inbox-history/inbox-history-list";
 import { InboxHistoryEmptyState } from "@/components/inbox-history/inbox-history-empty-state";
 import { InboxHistoryErrorState } from "@/components/inbox-history/inbox-history-error-state";
-import { useLateClarificationMessage } from "@/hooks/use-late-clarification-message";
 
 type ViewMode = "error" | "loading" | "empty" | "list";
 
@@ -113,24 +112,6 @@ function NeedsYouInboxList({
         <NeedsYouInboxHiddenPanel hiddenCount={hiddenCount} listRevision={listRevision} />
       )}
     </>
-  );
-}
-
-function NeedsYouInboxRowWithLateAnswer({
-  bundle,
-  allocationRef,
-}: {
-  bundle: ClarificationInboxBundle;
-  allocationRef: RefObject<HTMLDivElement | null>;
-}) {
-  const lateAnswer = useLateClarificationMessage(bundle.messages[0]);
-  return (
-    <NeedsYouInboxRow
-      bundle={bundle}
-      allocationRef={allocationRef}
-      onLateAnswer={lateAnswer.send}
-      lateAnswerState={lateAnswer.state}
-    />
   );
 }
 

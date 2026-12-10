@@ -42,6 +42,7 @@ import {
   PluginRouteFallback,
 } from "@/components/plugins/plugin-error-boundary";
 import { PluginPageFrame } from "@/components/plugins/plugin-page";
+import { BOARD_GRAPH_FOCUS_PARAM } from "@/lib/links";
 import { safeDecodePathSegment } from "@/lib/routing/path";
 import {
   mapWorkflowItem,
@@ -67,6 +68,7 @@ import { TaskDetailRoute } from "./task-detail-route";
 import { CanvasRoute } from "./canvas-route";
 import { CoordinatorRoute } from "./coordinator-route";
 import { NeedsYouInboxRoute } from "./needs-you-inbox-route";
+import { TodayInboxRoute } from "./today-inbox-route";
 import { AuthRouteRedirect, RouteLoading } from "./spa-route-chrome";
 import { NEEDS_YOU_INBOX_HREF } from "@/lib/navigation/needs-you-inbox-destination";
 import { generateUUID } from "@/lib/utils";
@@ -131,6 +133,7 @@ export type SpaRoute =
       view: "needs-you" | "queue";
     }
   | { kind: "needsYouInbox" }
+  | { kind: "todayInbox" }
   | { kind: "integratedControl" }
   | { kind: "settings"; pathname: string }
   | { kind: "office"; pathname: string }
@@ -148,6 +151,7 @@ type DataBackedSpaRoute = Exclude<
       | "canvasSettings"
       | "coordinator"
       | "needsYouInbox"
+      | "todayInbox"
       | "integratedControl"
       | "settings"
       | "office"
@@ -173,6 +177,7 @@ type RouteBootstrapState = RouteDataState & {
 type SpaRouteOptions = {
   canvasesEnabled?: boolean;
   needsYouInboxEnabled?: boolean;
+  todayInboxEnabled?: boolean;
   coordinatorEnabled?: boolean;
   integratedControlEnabled?: boolean;
 };
@@ -192,6 +197,7 @@ export function resolveSpaRoute(
     resolveTopLevelRoute(normalized, searchParams) ??
     resolveCanvasRoute(normalized, options.canvasesEnabled === true) ??
     resolveNeedsYouInboxRoute(normalized, options.needsYouInboxEnabled === true) ??
+    resolveTodayInboxRoute(normalized, searchParams, options.todayInboxEnabled === true) ??
     resolveCoordinatorRoute(normalized, options.coordinatorEnabled === true) ??
     resolveNestedRoute(normalized) ??
     resolvePluginRoute(normalized) ??
@@ -204,6 +210,21 @@ export function resolveSpaRoute(
 function resolveNeedsYouInboxRoute(normalized: string, enabled: boolean): SpaRoute | null {
   if (!enabled) return null;
   return normalized === NEEDS_YOU_INBOX_HREF ? { kind: "needsYouInbox" } : null;
+}
+
+/** Query params on "/" that select something on the board, from links that predate "/board". */
+const BOARD_SELECTION_PARAMS = ["workflowId", "taskId", "sessionId", BOARD_GRAPH_FOCUS_PARAM];
+
+// With the flag on, "/" is the Today Inbox unless the link selects something
+// on the board; "/board" and every other path fall through to the board.
+function resolveTodayInboxRoute(
+  normalized: string,
+  searchParams: URLSearchParams,
+  enabled: boolean,
+): SpaRoute | null {
+  if (!enabled || normalized !== "/") return null;
+  const selectsBoardItem = BOARD_SELECTION_PARAMS.some((param) => searchParams.has(param));
+  return selectsBoardItem ? null : { kind: "todayInbox" };
 }
 
 // The destination resolves only where the flag is enabled; disabled falls
@@ -339,11 +360,13 @@ export function useResolvedSpaRoute(): SpaRoute {
   const searchParams = useSearchParams();
   const canvasesEnabled = useFeature("canvases");
   const needsYouInboxEnabled = useFeature("needsYouInbox");
+  const todayInboxEnabled = useFeature("todayInbox");
   const coordinatorEnabled = useFeature("coordinator");
   const integratedControlEnabled = useFeature("integratedControl");
   return resolveSpaRoute(pathname, searchParams, {
     canvasesEnabled,
     needsYouInboxEnabled,
+    todayInboxEnabled,
     coordinatorEnabled,
     integratedControlEnabled,
   });
@@ -362,6 +385,7 @@ export function SpaRoutes({ routeData }: { routeData?: BootRouteData }) {
       </Suspense>
     );
   }
+  if (route.kind === "todayInbox") return <TodayInboxRoute />;
   return <StandardSpaRoutes route={route} routeData={routeData && { ...routeData, tasksPage }} />;
 }
 
@@ -383,7 +407,7 @@ function StandardSpaRoutes({
   route,
   routeData,
 }: {
-  route: Exclude<SpaRoute, { kind: "integratedControl" }>;
+  route: Exclude<SpaRoute, { kind: "integratedControl" | "todayInbox" }>;
   routeData?: BootRouteData;
 }) {
   const canvasesEnabled = useFeature("canvases");

@@ -174,6 +174,7 @@ export const defaultState = {
   quickChat: defaultUIState.quickChat,
   sessionFailureNotification: defaultUIState.sessionFailureNotification,
   bottomTerminal: defaultUIState.bottomTerminal,
+  quickChatSetupSeed: defaultUIState.quickChatSetupSeed,
   sidebarViews: defaultUIState.sidebarViews,
   sidebarViewsByWorkspace: defaultUIState.sidebarViewsByWorkspace,
   threadViews: defaultUIState.threadViews,

@@ -1,0 +1,39 @@
+"use client";
+
+import TaskLink from "@/components/routing/task-link";
+import { formatRelativeTime } from "@/lib/i18n/formats";
+import { getTaskStateIcon } from "@/lib/ui/state-icons";
+import type { Task } from "@/lib/types/http";
+
+/** The first sentence of the task's description, as the row's one-line summary. */
+function firstSentence(text: string): string {
+  const line = text.trim().split("\n")[0] ?? "";
+  const match = line.match(/^.*?[.!?](\s|$)/);
+  return (match ? match[0] : line).trim();
+}
+
+export function TodayTaskRow({ task }: { task: Task }) {
+  const summary = firstSentence(task.description ?? "");
+  return (
+    <TaskLink
+      taskId={task.id}
+      className="flex items-center gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring/50 max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
+      data-testid="today-task-row"
+      data-task-id={task.id}
+    >
+      <span className="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
+        {getTaskStateIcon(task.state)}
+      </span>
+      <span className="min-w-0 flex-1">
+        <span className="block truncate text-sm font-medium">{task.title}</span>
+        {summary && <span className="block truncate text-xs text-muted-foreground">{summary}</span>}
+      </span>
+      <time
+        dateTime={task.updated_at}
+        className="shrink-0 text-xs tabular-nums text-muted-foreground"
+      >
+        {formatRelativeTime(task.updated_at)}
+      </time>
+    </TaskLink>
+  );
+}

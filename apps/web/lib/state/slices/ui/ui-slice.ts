@@ -38,6 +38,7 @@ import type { SystemHealthResponse } from "@/lib/types/health";
 import type { ActiveDocument, UISlice, UISliceState } from "./types";
 import { buildQuickChatActions } from "./quick-chat-actions";
 import { buildQuickTerminalActions } from "./quick-terminal-actions";
+import { buildQuickChatSetupSeedActions } from "./quick-chat-setup-seed-actions";
 
 /** Key for the stored directory-browser hidden-entry preference. Namespaced
  * like the other UI preferences so a reload restores the same reveal state.
@@ -180,6 +181,7 @@ export const defaultUIState: UISliceState = {
   updateAvailableNotification: null,
   updateAvailableNotificationQueue: [],
   bottomTerminal: { isOpen: false, pendingCommand: null },
+  quickChatSetupSeed: null,
   directoryBrowserShowHidden: loadDirectoryBrowserShowHidden(),
   sidebarViews: createDefaultSidebarState(),
   sidebarViewsByWorkspace: {},
@@ -455,6 +457,7 @@ export const createUISlice: SliceCreator<UISlice> = (set, get) => ({
   ...buildNotificationActions(set),
   ...buildQuickTerminalActions(set),
   ...buildQuickChatActions(set, get),
+  ...buildQuickChatSetupSeedActions(set),
   setRightPanelActiveTab: (sessionId, tab) =>
     set((draft) => {
       draft.rightPanel.activeTabBySessionId[sessionId] = tab;

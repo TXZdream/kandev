@@ -607,6 +607,9 @@ type FeaturesConfig struct {
 	// NeedsYouInbox gates the workspace Inbox and unanswered clarifications.
 	NeedsYouInbox bool `mapstructure:"needs_you_inbox" json:"needsYouInbox"`
 
+	// TodayInbox makes "/" the Today Inbox and moves the board to "/board".
+	TodayInbox bool `mapstructure:"today_inbox" json:"todayInbox"`
+
 	// AgentSurvival lets a worktree or local-executor agent session survive a
 	// backend restart by adopting its still-running standalone control server
 	// instead of killing it. Off in every embedded profile, and unavailable on

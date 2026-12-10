@@ -1,6 +1,6 @@
 "use client";
 
-import { IconHome, IconInbox, IconMessageCircle } from "@tabler/icons-react";
+import { IconHome, IconInbox, IconLayoutKanban, IconMessageCircle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { usePathname } from "@/lib/routing/client-router";
 import { useAppStore } from "@/components/state-provider";
@@ -16,6 +16,7 @@ import { useQuickChatLauncher } from "@/hooks/use-quick-chat-launcher";
 import { useQuickChatActivity } from "@/components/quick-chat/use-quick-chat-activity";
 import { homeDestinationHref } from "@/lib/navigation/core-destinations";
 import { NEEDS_YOU_INBOX_HREF } from "@/lib/navigation/needs-you-inbox-destination";
+import { linkToBoard } from "@/lib/links";
 import { AppSidebarNavItem } from "./app-sidebar-nav-item";
 import { AppSidebarNewTaskItem } from "./app-sidebar-new-task-item";
 
@@ -31,22 +32,36 @@ export function AppSidebarHomeItem({ collapsed }: { collapsed: boolean }) {
   const startupPage = useAppStore((s) => s.userSettings.startupPage);
   const mode = useOfficeModeState();
   const pathname = usePathname();
+  const todayInbox = useFeature("todayInbox") && mode === "kanban";
   const inOffice = mode === "office";
   const homeHref =
     mode === "unknown" ? undefined : homeDestinationHref({ workspaceId, inOffice, startupPage });
+  const homePaths = todayInbox ? ["/"] : ["/", "/tasks", "/threads"];
 
   return (
-    <AppSidebarNavItem
-      icon={IconHome}
-      label={t("sidebar:home")}
-      // The same rule the brand link resolves through, so the two "home"
-      // affordances in this header can never point at different URLs.
-      href={homeHref}
-      disabled={mode === "unknown"}
-      collapsed={collapsed}
-      exactMatch
-      isActive={mode === "kanban" ? ["/", "/tasks", "/threads"].includes(pathname) : undefined}
-    />
+    <>
+      <AppSidebarNavItem
+        icon={IconHome}
+        label={todayInbox ? t("today:title") : t("sidebar:home")}
+        // The same rule the brand link resolves through, so the two "home"
+        // affordances in this header can never point at different URLs.
+        href={homeHref}
+        disabled={mode === "unknown"}
+        collapsed={collapsed}
+        exactMatch
+        isActive={mode === "kanban" ? homePaths.includes(pathname) : undefined}
+      />
+      {todayInbox && (
+        <AppSidebarNavItem
+          icon={IconLayoutKanban}
+          label={t("today:board")}
+          href={linkToBoard({ workspaceId: workspaceId ?? undefined })}
+          collapsed={collapsed}
+          isActive={pathname === "/board"}
+          testId="sidebar-board"
+        />
+      )}
+    </>
   );
 }
 

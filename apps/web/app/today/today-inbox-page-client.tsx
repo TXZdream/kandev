@@ -1,0 +1,128 @@
+"use client";
+
+import { useMemo, useRef, useState } from "react";
+import { useTranslation } from "react-i18next";
+import { Button } from "@kandev/ui/button";
+import { PageShell } from "@/components/page-shell";
+import { useAppStore } from "@/components/state-provider";
+import { TodayComposer } from "@/components/today-inbox/today-composer";
+import { TodayEmptyLine, TodayGroup, TodayRowList } from "@/components/today-inbox/today-group";
+import { TodayNeedsYou } from "@/components/today-inbox/today-needs-you";
+import { TodayStarters } from "@/components/today-inbox/today-starters";
+import { TodayTaskRow } from "@/components/today-inbox/today-task-row";
+import { useTodayTasks } from "@/hooks/domains/today-inbox/use-today-tasks";
+import { selectAttentionCount } from "@/lib/needs-you-inbox/attention-count";
+import { groupTodayTasks } from "@/lib/today-inbox/group-today-tasks";
+import type { Task } from "@/lib/types/http";
+
+function TodayDoneGroup({ today, earlier }: { today: Task[]; earlier: Task[] }) {
+  const { t } = useTranslation();
+  const [showEarlier, setShowEarlier] = useState(false);
+  const rows = showEarlier ? [...today, ...earlier] : today;
+  return (
+    <TodayGroup id="done" title={t("today:done")} count={today.length}>
+      {rows.length > 0 ? (
+        <TodayRowList>
+          {rows.map((task) => (
+            <TodayTaskRow key={task.id} task={task} />
+          ))}
+        </TodayRowList>
+      ) : (
+        <TodayEmptyLine>{t("today:nothingDone")}</TodayEmptyLine>
+      )}
+      {earlier.length > 0 && (
+        <Button
+          variant="ghost"
+          size="sm"
+          className="cursor-pointer px-2 text-muted-foreground max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
+          onClick={() => setShowEarlier((current) => !current)}
+          aria-expanded={showEarlier}
+          data-testid="today-show-earlier"
+        >
+          {showEarlier ? t("today:hideEarlier") : t("today:showEarlier", { count: earlier.length })}
+        </Button>
+      )}
+    </TodayGroup>
+  );
+}
+
+function TodayRunningGroup({ tasks }: { tasks: Task[] }) {
+  const { t } = useTranslation();
+  return (
+    <TodayGroup id="running" title={t("today:running")} count={tasks.length}>
+      {tasks.length > 0 ? (
+        <TodayRowList>
+          {tasks.map((task) => (
+            <TodayTaskRow key={task.id} task={task} />
+          ))}
+        </TodayRowList>
+      ) : (
+        <TodayEmptyLine>{t("today:nothingRunning")}</TodayEmptyLine>
+      )}
+    </TodayGroup>
+  );
+}
+
+function TodayLoadError({ onRetry }: { onRetry: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <div role="alert" className="flex items-center gap-3 text-sm text-muted-foreground">
+      {t("today:loadFailed")}
+      <Button variant="outline" size="sm" className="cursor-pointer" onClick={onRetry}>
+        {t("today:retry")}
+      </Button>
+    </div>
+  );
+}
+
+export function TodayInboxPageClient() {
+  const { t } = useTranslation();
+  const scrollRef = useRef<HTMLDivElement>(null);
+  const composerRef = useRef<HTMLTextAreaElement>(null);
+  const [goal, setGoal] = useState("");
+  const workspaceId = useAppStore((state) => state.workspaces.activeId);
+  const attentionCount = useAppStore(selectAttentionCount);
+  const { state, retry } = useTodayTasks(workspaceId);
+  // eslint-disable-next-line react-hooks/exhaustive-deps -- regrouped per fetch; "now" moves with it.
+  const groups = useMemo(() => groupTodayTasks(state.tasks, Date.now()), [state.tasks]);
+  const emptyWorkspace =
+    state.status === "ready" && state.tasks.length === 0 && attentionCount === 0;
+
+  const pickStarter = (prompt: string) => {
+    setGoal(prompt);
+    composerRef.current?.focus();
+  };
+
+  return (
+    <PageShell title={t("today:title")} scroll="none">
+      <div className="flex min-h-0 flex-1 flex-col" data-testid="today-inbox">
+        <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
+          <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-6 md:px-6">
+            {workspaceId && emptyWorkspace ? (
+              <TodayStarters workspaceId={workspaceId} onPick={pickStarter} />
+            ) : (
+              <>
+                <TodayNeedsYou allocationRef={scrollRef} />
+                {state.status === "error" && <TodayLoadError onRetry={retry} />}
+                <TodayDoneGroup today={groups.doneToday} earlier={groups.doneEarlier} />
+                <TodayRunningGroup tasks={groups.running} />
+              </>
+            )}
+          </div>
+        </div>
+        {workspaceId && (
+          <div className="shrink-0 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
+            <div className="mx-auto w-full max-w-3xl">
+              <TodayComposer
+                workspaceId={workspaceId}
+                value={goal}
+                onChange={setGoal}
+                inputRef={composerRef}
+              />
+            </div>
+          </div>
+        )}
+      </div>
+    </PageShell>
+  );
+}

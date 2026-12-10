@@ -335,6 +335,13 @@ export type AppSidebarState = {
   workspacePickerOpen: boolean;
 };
 
+/** Text another surface hands to the next new conversation's setup draft. */
+export type QuickChatSetupSeed = {
+  workspaceId: string;
+  message: string;
+  nonce: number;
+};
+
 export type UISliceState = {
   previewPanel: PreviewPanelState;
   rightPanel: RightPanelState;
@@ -356,6 +363,7 @@ export type UISliceState = {
   updateAvailableNotification: UpdateAvailableNotification | null;
   updateAvailableNotificationQueue: UpdateAvailableNotification[];
   bottomTerminal: BottomTerminalState;
+  quickChatSetupSeed: QuickChatSetupSeed | null;
   /** Whether every directory browser reveals entries whose name begins with a
    * dot. A stored user preference, off by default. */
   directoryBrowserShowHidden: boolean;
@@ -468,6 +476,10 @@ export type UISliceActions = {
     state: { pending: boolean; error: string | null },
   ) => void;
   setQuickChatInitialPrompt: (sessionId: string, prompt?: QuickChatInitialPrompt) => void;
+  /** Places text in the workspace's next new-conversation draft. */
+  seedQuickChatSetup: (workspaceId: string, message: string) => void;
+  /** Clears the seed once a draft has taken it. */
+  consumeQuickChatSetupSeed: (nonce: number) => void;
   setConfigChatRestart: (workspaceId: string, restart: ConfigChatRestartState | null) => void;
   syncConfigChatRestart: (workspaceId: string, pending: boolean, sessionId?: string) => void;
   replaceConfigChatSession: (

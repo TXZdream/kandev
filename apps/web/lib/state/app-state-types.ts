@@ -277,6 +277,7 @@ export type AppState = KanbanSlice & {
   updateAvailableNotification: (typeof defaultUIState)["updateAvailableNotification"];
   updateAvailableNotificationQueue: (typeof defaultUIState)["updateAvailableNotificationQueue"];
   bottomTerminal: (typeof defaultUIState)["bottomTerminal"];
+  quickChatSetupSeed: (typeof defaultUIState)["quickChatSetupSeed"];
   directoryBrowserShowHidden: (typeof defaultUIState)["directoryBrowserShowHidden"];
   sidebarViews: (typeof defaultUIState)["sidebarViews"];
   sidebarViewsByWorkspace: (typeof defaultUIState)["sidebarViewsByWorkspace"];
@@ -786,6 +787,8 @@ export type AppState = KanbanSlice & {
   Pick<
     UIA,
     | "setQuickChatInitialPrompt"
+    | "seedQuickChatSetup"
+    | "consumeQuickChatSetupSeed"
     | "requestQuickChatOpen"
     | "setQuickChatSelectionIdentity"
     | "setConfigChatRestart"

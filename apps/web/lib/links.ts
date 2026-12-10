@@ -41,6 +41,11 @@ export function linkToTaskOverview({
   return `/?${params.toString()}`;
 }
 
+/** The kanban board, when "/" is the Today Inbox. */
+export function linkToBoard({ workspaceId }: { workspaceId?: string } = {}): string {
+  return workspaceId ? `/board?${new URLSearchParams({ workspaceId }).toString()}` : "/board";
+}
+
 /**
  * The Office home for a workspace. The one builder for this URL: the sidebar
  * brand link, the Home row, and the topbar's home crumb render side by side,

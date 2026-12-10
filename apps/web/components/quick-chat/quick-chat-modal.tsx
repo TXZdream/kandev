@@ -10,6 +10,7 @@ import { ConfigChatSessionBar } from "@/components/config-chat/config-chat-sessi
 import { QuickChatDeleteDialog } from "./quick-chat-delete-dialog";
 import { QuickChatSessionView } from "./quick-chat-session-view";
 import { QuickChatSetup } from "./quick-chat-setup";
+import { useQuickChatSetupSeedRevision } from "./use-quick-chat-setup-seed";
 import { QuickChatTabs } from "./quick-chat-tab-strip";
 import { useQuickChatModal } from "./use-quick-chat-modal";
 import { useAssistantPanelSurface } from "@/components/assistant/assistant-panel-host";
@@ -43,7 +44,7 @@ type QuickChatContentProps = {
   configChat: ReturnType<typeof useConfigChat>;
   quickChat: ReturnType<typeof useQuickChatModal>;
   setQuickChatInitialPrompt: (sessionId: string, prompt?: QuickChatInitialPrompt) => void;
-  setupDraft: ReturnType<typeof useQuickChatSetupDraft>;
+  setupDraft: ReturnType<typeof useQuickChatSetupDraft> & { seedRevision: number };
   creationActions: QuickChatCreationActions;
   discardSetupDraft: () => void;
   onCloseModal: () => void;
@@ -242,7 +243,7 @@ function QuickChatConversationContent({
   if (setupKind) {
     return (
       <QuickChatSetup
-        key={`${workspaceId}:${quickChat.setupKey}`}
+        key={`${workspaceId}:${quickChat.setupKey}:${setupDraft.seedRevision}`}
         workspaceId={workspaceId}
         kind={setupKind}
         canCreateConfigurationChat={canCreateConfigurationChat}
@@ -408,7 +409,9 @@ function handleQuickChatEscape(
 export const QuickChatModal = memo(function QuickChatModal({ workspaceId }: QuickChatModalProps) {
   const configChat = useConfigChat(workspaceId);
   const setupDraftUserId = useAppStore((state) => state.auth?.user?.id ?? "local");
-  const setupDraft = useQuickChatSetupDraft(workspaceId, setupDraftUserId);
+  const storedSetupDraft = useQuickChatSetupDraft(workspaceId, setupDraftUserId);
+  const seedRevision = useQuickChatSetupSeedRevision(workspaceId, storedSetupDraft.update);
+  const setupDraft = { ...storedSetupDraft, seedRevision };
   const setQuickChatInitialPrompt = useAppStore((state) => state.setQuickChatInitialPrompt);
   const setupDiscardRef = useRef<(() => void) | null>(null);
   const registerSetupDiscard = useCallback((discard: () => void) => {
