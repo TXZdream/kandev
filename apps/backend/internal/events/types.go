@@ -82,6 +82,8 @@ const (
 const (
 	WorkspaceChangeApplied = "workspace.change.applied"
 	WorkspaceChangeUndone  = "workspace.change.undone"
+	AssistantHoldCreated   = "assistant.hold.created"
+	AssistantHoldUpdated   = "assistant.hold.updated"
 )
 
 // Event types for workflow steps

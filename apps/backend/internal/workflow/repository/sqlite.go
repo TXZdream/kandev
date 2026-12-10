@@ -128,6 +128,9 @@ func (r *Repository) initSchema() error {
 	if err := r.initChangeJournalSchema(); err != nil {
 		return err
 	}
+	if err := r.initAssistantHoldSchema(); err != nil {
+		return err
+	}
 
 	r.migrate.Apply("workflow_steps.show_in_command_panel", `ALTER TABLE workflow_steps ADD COLUMN show_in_command_panel INTEGER DEFAULT 1`)
 	r.migrate.Apply("workflow_steps.agent_profile_id", `ALTER TABLE workflow_steps ADD COLUMN agent_profile_id TEXT DEFAULT ''`)

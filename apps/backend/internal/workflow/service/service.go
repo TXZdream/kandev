@@ -37,6 +37,7 @@ type Service struct {
 	workflowAuthorizationRequired  func(context.Context) bool
 	repo                           *repository.Repository
 	changeEvents                   bus.EventBus
+	holdResolver                   HoldResolver
 	logger                         *logger.Logger
 	exclusionAdvisor               ImportExclusionAdvisor
 	workflowProvider               WorkflowProvider

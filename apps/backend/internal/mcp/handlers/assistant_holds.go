@@ -1,0 +1,260 @@
+package handlers
+
+import (
+	"context"
+	"encoding/json"
+	"errors"
+	"fmt"
+	"time"
+
+	"github.com/google/uuid"
+	"go.uber.org/zap"
+
+	"github.com/kandev/kandev/internal/auth/authn"
+	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
+	workflowmodels "github.com/kandev/kandev/internal/workflow/models"
+	ws "github.com/kandev/kandev/pkg/websocket"
+)
+
+// holdTarget names the payload field that identifies the object an
+// irreversible action affects.
+type holdTarget struct {
+	field string
+	kind  string
+}
+
+var holdTargets = map[string]holdTarget{
+	ws.ActionMCPDeleteTask:            {field: "task_id", kind: "task"},
+	ws.ActionMCPDeleteWorkflow:        {field: "workflow_id", kind: "workflow"},
+	ws.ActionMCPDeleteWorkflowStep:    {field: "step_id", kind: "workflow_step"},
+	ws.ActionMCPDeleteAgentProfile:    {field: "profile_id", kind: "agent_profile"},
+	ws.ActionMCPDeleteExecutorProfile: {field: "profile_id", kind: "executor_profile"},
+	ws.ActionMCPDeleteTaskPlan:        {field: "task_id", kind: "task_plan"},
+}
+
+// maxHoldResultBytes bounds the tool result echoed back to the agent.
+const maxHoldResultBytes = 4000
+
+type holdConfirmedKey struct{}
+
+// holdsInteractiveSurface reports whether a principal is a conversation the
+// user attends, where an irreversible action waits for the user.
+func holdsInteractiveSurface(surface mcpprofile.Surface) bool {
+	switch surface {
+	case mcpprofile.SurfaceKanbanTask, mcpprofile.SurfaceOfficeTask, mcpprofile.SurfaceConfiguration:
+		return true
+	}
+	return false
+}
+
+// holdIrreversible stores an irreversible call from an attended conversation
+// and answers the agent that the user must confirm it. It returns nil when
+// the call runs now.
+func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+	if h.workflowSvc == nil || ctx.Value(holdConfirmedKey{}) != nil {
+		return nil, nil
+	}
+	principal, ok := mcpscope.PrincipalFromContext(ctx)
+	if !ok || !holdsInteractiveSurface(principal.Surface) {
+		return nil, nil
+	}
+	hold := &workflowmodels.AssistantHold{
+		ID:          uuid.New().String(),
+		WorkspaceID: principal.WorkspaceID,
+		SessionID:   principal.CallerSessionID,
+		TaskID:      principal.CallerTaskID,
+		Surface:     string(principal.Surface),
+		Action:      msg.Action,
+		Payload:     msg.Payload,
+		Summary:     irreversibleActions[msg.Action],
+		Affected:    h.holdAffected(ctx, msg),
+		CreatedAt:   time.Now().UTC(),
+	}
+	if hold.WorkspaceID == "" {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "this action needs a workspace to be confirmed in", nil)
+	}
+	if err := h.workflowSvc.CreateHold(ctx, hold); err != nil {
+		h.logger.Error("failed to hold irreversible action", zap.String("action", msg.Action), zap.Error(err))
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to ask the user to confirm this action", nil)
+	}
+	return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{
+		"status":  "awaiting_user_confirmation",
+		"hold_id": hold.ID,
+		"message": "This action cannot be undone, so it waits for the user to confirm it in Kandev. " +
+			"Do not retry it. You will receive the outcome as a message.",
+	})
+}
+
+func (h *Handlers) holdAffected(ctx context.Context, msg *ws.Message) []workflowmodels.HoldObject {
+	target, ok := holdTargets[msg.Action]
+	if !ok {
+		return []workflowmodels.HoldObject{}
+	}
+	id, err := unmarshalStringField(msg.Payload, target.field)
+	if err != nil || id == "" {
+		return []workflowmodels.HoldObject{}
+	}
+	return []workflowmodels.HoldObject{{Kind: target.kind, ID: id, Name: h.holdObjectName(ctx, target.kind, id)}}
+}
+
+// holdObjectName resolves a display name for the confirmation card. A lookup
+// failure leaves the name empty; the card then shows the ID.
+func (h *Handlers) holdObjectName(ctx context.Context, kind, id string) string {
+	switch kind {
+	case "task", "task_plan":
+		if h.taskSvc != nil {
+			if task, err := h.taskSvc.GetTask(ctx, id); err == nil && task != nil {
+				return task.Title
+			}
+		}
+	case "workflow":
+		if workflow, err := h.workflowSvc.GetWorkflow(ctx, id); err == nil && workflow != nil {
+			return workflow.Name
+		}
+	case "workflow_step":
+		if step, err := h.workflowSvc.GetStep(ctx, id); err == nil && step != nil {
+			return step.Name
+		}
+	}
+	return ""
+}
+
+// ConfirmHold executes a held action exactly once with its stored arguments
+// and delivers the outcome to the conversation that asked for it. Confirming
+// a hold that is no longer open returns it unchanged.
+func (h *Handlers) ConfirmHold(ctx context.Context, workspaceID, holdID string) (*workflowmodels.AssistantHold, error) {
+	hold, err := h.visibleHold(ctx, workspaceID, holdID)
+	if err != nil {
+		return nil, err
+	}
+	claimed, moved, err := h.workflowSvc.TransitionHold(ctx, hold.ID, workflowmodels.HoldStatusHeld,
+		workflowmodels.HoldStatusExecuting, holdResolver(ctx), "")
+	if err != nil || !moved {
+		return claimed, err
+	}
+	result, execErr := h.executeHold(context.WithoutCancel(ctx), claimed)
+	final, errText := workflowmodels.HoldStatusConfirmed, ""
+	if execErr != nil {
+		final, errText = workflowmodels.HoldStatusFailed, execErr.Error()
+	}
+	done, _, err := h.workflowSvc.TransitionHold(ctx, hold.ID, workflowmodels.HoldStatusExecuting, final, "", errText)
+	if err != nil {
+		return nil, err
+	}
+	h.deliverHoldOutcome(ctx, done, holdOutcomeMessage(done, result))
+	return done, nil
+}
+
+// CancelHold discards a held action and tells the conversation it was not
+// performed. Cancelling a hold that is no longer open returns it unchanged.
+func (h *Handlers) CancelHold(ctx context.Context, workspaceID, holdID string) (*workflowmodels.AssistantHold, error) {
+	hold, err := h.visibleHold(ctx, workspaceID, holdID)
+	if err != nil {
+		return nil, err
+	}
+	cancelled, moved, err := h.workflowSvc.TransitionHold(ctx, hold.ID, workflowmodels.HoldStatusHeld,
+		workflowmodels.HoldStatusCancelled, holdResolver(ctx), "")
+	if err != nil || !moved {
+		return cancelled, err
+	}
+	h.deliverHoldOutcome(ctx, cancelled, holdOutcomeMessage(cancelled, nil))
+	return cancelled, nil
+}
+
+func (h *Handlers) visibleHold(ctx context.Context, workspaceID, holdID string) (*workflowmodels.AssistantHold, error) {
+	if h.workflowSvc == nil {
+		return nil, workflowmodels.ErrHoldNotFound
+	}
+	hold, err := h.workflowSvc.GetHold(ctx, holdID)
+	if err != nil {
+		return nil, err
+	}
+	if hold.WorkspaceID != workspaceID {
+		return nil, workflowmodels.ErrHoldNotFound
+	}
+	return hold, nil
+}
+
+func holdResolver(ctx context.Context) string {
+	if identity, ok := authn.IdentityFromContext(ctx); ok {
+		return identity.UserID
+	}
+	return ""
+}
+
+// executeHold runs the stored call through the guarded dispatcher as the
+// originating conversation, with the confirming user's identity. Handler
+// authorization therefore applies to the current state, not the state at
+// hold time.
+func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.AssistantHold) (json.RawMessage, error) {
+	if h.holdDispatcher == nil {
+		return nil, errors.New("assistant actions are not available")
+	}
+	ctx = mcpscope.WithPrincipal(ctx, mcpscope.Principal{
+		WorkspaceID:     hold.WorkspaceID,
+		CallerTaskID:    hold.TaskID,
+		CallerSessionID: hold.SessionID,
+		Surface:         mcpprofile.Surface(hold.Surface),
+	})
+	ctx = context.WithValue(ctx, holdConfirmedKey{}, true)
+	response, err := h.holdDispatcher.Dispatch(ctx, &ws.Message{
+		ID: hold.ID, Type: ws.MessageTypeRequest, Action: hold.Action, Payload: hold.Payload, Timestamp: time.Now().UTC(),
+	})
+	if err != nil {
+		return nil, err
+	}
+	if response == nil {
+		return nil, nil
+	}
+	if response.Type == ws.MessageTypeError {
+		var payload struct {
+			Message string `json:"message"`
+		}
+		if json.Unmarshal(response.Payload, &payload) != nil || payload.Message == "" {
+			payload.Message = "the action failed"
+		}
+		return nil, errors.New(payload.Message)
+	}
+	return response.Payload, nil
+}
+
+func holdOutcomeMessage(hold *workflowmodels.AssistantHold, result json.RawMessage) string {
+	subject := holdSubject(hold)
+	switch hold.Status {
+	case workflowmodels.HoldStatusConfirmed:
+		text := fmt.Sprintf("[Kandev] The user confirmed: %s. It is done.", subject)
+		if len(result) > 0 && len(result) <= maxHoldResultBytes {
+			text += "\nResult: " + string(result)
+		}
+		return text
+	case workflowmodels.HoldStatusFailed:
+		return fmt.Sprintf("[Kandev] The user confirmed: %s, but it failed: %s", subject, hold.Error)
+	default:
+		return fmt.Sprintf("[Kandev] The user cancelled: %s. It was not performed; do not retry it unless the user asks.", subject)
+	}
+}
+
+func holdSubject(hold *workflowmodels.AssistantHold) string {
+	subject := hold.Summary
+	for _, object := range hold.Affected {
+		name := object.Name
+		if name == "" {
+			name = object.ID
+		}
+		subject += fmt.Sprintf(" %q", name)
+	}
+	return subject
+}
+
+// deliverHoldOutcome queues the outcome as the conversation's next message,
+// so it reaches the agent whether the session is idle, running, or ended.
+func (h *Handlers) deliverHoldOutcome(ctx context.Context, hold *workflowmodels.AssistantHold, text string) {
+	if h.messageQueue == nil || hold == nil {
+		return
+	}
+	if _, err := h.messageQueue.QueueMessage(context.WithoutCancel(ctx), hold.SessionID, hold.TaskID, text, "",
+		hold.ResolvedBy, false, nil); err != nil {
+		h.logger.Warn("failed to deliver held action outcome", zap.String("hold_id", hold.ID), zap.Error(err))
+	}
+}

@@ -1,7 +1,7 @@
 ---
 id: task-02-irreversible-holds-and-live-apply
 title: Irreversible action holds and live application of changes
-status: pending
+status: in_progress
 wave: 2
 depends_on:
   - task-01-assistant-parity-and-change-journal
@@ -81,4 +81,15 @@ cd apps && pnpm --filter @kandev/web e2e -- irreversible-hold.spec.ts
 
 ## Results
 
-Not started.
+Slice 1 (backend holds) is done: effect classes on every guarded MCP action
+with a startup panic for unclassed actions, `assistant_holds` in the workflow
+store, hold creation for attended conversations, list/confirm/cancel routes,
+exactly-once execution through the guarded dispatcher, outcome delivery as a
+queued session message, and hold events. Verified with
+`go test -trimpath ./internal/mcp/... ./internal/workflow/...
+./internal/gateway/websocket/ ./internal/persistence/requiredstores/
+./internal/persistence/storeconformance/`.
+
+Remaining: the `ConfirmationCard` web component, live application of changes
+to running sessions, removal of the restart confirmation UI, and the
+`irreversible-hold.spec.ts` E2E.

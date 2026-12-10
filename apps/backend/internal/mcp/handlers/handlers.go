@@ -342,6 +342,8 @@ type Handlers struct {
 	settingsRegistry       *settingscatalog.Registry
 	settingsOperations     SettingsOperations
 	logger                 *logger.Logger
+	// holdDispatcher re-dispatches confirmed holds through the guarded handlers.
+	holdDispatcher *ws.Dispatcher
 
 	// Config-mode dependencies (optional, set via SetConfigDeps)
 	workflowSvc         *workflowsvc.Service

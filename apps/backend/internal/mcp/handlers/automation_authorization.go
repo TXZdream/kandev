@@ -24,6 +24,8 @@ type guardedMCPDispatcher struct {
 }
 
 func (d *guardedMCPDispatcher) RegisterFunc(action string, handler ws.HandlerFunc) {
+	irreversible := actionEffect(action) == EffectIrreversible
+	d.handlers.holdDispatcher = d.Dispatcher
 	d.Dispatcher.RegisterFunc(action, func(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 		if execution, ok := streams.MCPExecutionContextFromContext(ctx); ok && (!execution.BuiltinAuthority.Allows(msg.Action) || (execution.BuiltinAuthority.Required && !mcpscope.BuiltinPrincipalMatches(ctx, execution.BuiltinAuthority.Manifest))) {
 			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeUnknownAction, "tool is not available in this execution", nil)
@@ -38,6 +40,11 @@ func (d *guardedMCPDispatcher) RegisterFunc(action string, handler ws.HandlerFun
 		if guarded != nil {
 			d.handlers.recordCoordinatorCall(ctx, msg, false)
 			return guarded, err
+		}
+		if irreversible {
+			if held, err := d.handlers.holdIrreversible(ctx, replacement); held != nil || err != nil {
+				return held, err
+			}
 		}
 		d.handlers.recordCoordinatorCall(ctx, msg, true)
 		return handler(ctx, replacement)

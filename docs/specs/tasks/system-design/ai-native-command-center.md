@@ -131,21 +131,36 @@ workspace_changes:
 
 ## Irreversible action hold
 
-- Each MCP tool declares an effect class in its registration
-  (`apps/backend/internal/mcp/server/builtin_registration.go`): `read`,
-  `reversible`, or `irreversible`. Registration fails at startup for a tool
-  without a class, so a new tool cannot silently bypass the hold.
-- An `irreversible` call from any conversational surface persists a hold row
-  (`assistant_holds`: id, workspace, session, task, tool, validated
-  arguments, plain-language summary, affected objects, status
-  `held|confirmed|cancelled|failed`) and returns a "waiting for user" result to
-  the agent. The coordinator's existing propose flow
-  (`apps/backend/internal/mcp/handlers/coordinator_propose.go`) is the model
-  for the hold-and-resume shape and should be reused where its contract fits.
-- `POST .../holds/:holdId/confirm` re-checks authorization, executes the stored
-  arguments exactly, and delivers the result to the waiting agent turn.
-  Confirm is idempotent by hold id. `POST .../holds/:holdId/cancel` delivers a
-  cancellation result.
+- Each backend MCP action declares an effect class (`read`, `reversible`, or
+  `irreversible`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
+  The guarded MCP dispatcher is the execution boundary every tool call passes
+  through, including raw WebSocket actions, so the class lives there rather
+  than on the agentctl tool registration. Registering an unclassed action
+  panics at startup, so a new tool cannot silently bypass the hold.
+- `irreversible` means the action destroys user data Kandev cannot restore:
+  deleting a task, workflow, workflow step, agent profile, executor profile,
+  or task plan. No merge tool exists today; one would be classed
+  `irreversible` when added.
+- An `irreversible` call from an attended conversation (kanban-task,
+  office-task, or configuration principal) stores an `assistant_holds` row in
+  the workflow store beside the change journal: id, workspace, session, task,
+  surface, action, validated payload, plain-language summary, affected objects
+  with resolved names, and status `held|executing|confirmed|failed|cancelled`.
+  The agent receives `awaiting_user_confirmation` with the hold id and is told
+  not to retry. Automation, coordinator, and external principals are not held;
+  the coordinator keeps its own proposal flow.
+- `GET /workspaces/:id/holds?status=` lists holds.
+  `POST /workspaces/:id/holds/:holdId/confirm` claims `held -> executing`
+  exactly once, re-dispatches the stored payload through the guarded
+  dispatcher as the originating conversation with the confirming user's
+  identity (handler authorization runs against current state), then records
+  `confirmed` or `failed`. `.../cancel` moves `held -> cancelled`. Resolving a
+  hold that is no longer open returns it unchanged, which makes both calls
+  idempotent; a cancelled hold can never be confirmed.
+- The outcome reaches the agent as the session's next queued message, which
+  works whether the session is idle, running, or ended.
+- `assistant.hold.created` and `assistant.hold.updated` events carry
+  `workspace_id` at the top level for gateway scoping.
 - Held items appear in `Needs you` (AC-002.2).
 
 ## Live application of changes

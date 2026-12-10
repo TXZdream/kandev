@@ -1,0 +1,100 @@
+package handlers
+
+import (
+	"fmt"
+
+	"github.com/kandev/kandev/internal/coordinator"
+	ws "github.com/kandev/kandev/pkg/websocket"
+)
+
+// EffectClass states what an MCP action does to user state. Irreversible
+// actions from an interactive assistant conversation are held until the user
+// confirms them.
+type EffectClass string
+
+const (
+	EffectRead         EffectClass = "read"
+	EffectReversible   EffectClass = "reversible"
+	EffectIrreversible EffectClass = "irreversible"
+)
+
+// irreversibleActions destroy user data that Kandev cannot restore.
+var irreversibleActions = map[string]string{
+	ws.ActionMCPDeleteTask:            "Delete task",
+	ws.ActionMCPDeleteWorkflow:        "Delete workflow",
+	ws.ActionMCPDeleteWorkflowStep:    "Delete workflow step",
+	ws.ActionMCPDeleteAgentProfile:    "Delete agent profile",
+	ws.ActionMCPDeleteExecutorProfile: "Delete executor profile",
+	ws.ActionMCPDeleteTaskPlan:        "Delete task plan",
+}
+
+var readActions = []string{
+	ws.ActionMCPListWorkspaces, ws.ActionMCPListPluginTools, ws.ActionMCPListWorkflows,
+	ws.ActionMCPListWorkflowSteps, ws.ActionMCPListRepositories, ws.ActionMCPListTasks,
+	ws.ActionMCPGetTaskChangeRequests, ws.ActionMCPGetTaskPRAutomation, ws.ActionMCPGetTaskMRAutomation,
+	ws.ActionMCPGetTaskConversation, ws.ActionMCPGetTaskMessageOperation, ws.ActionMCPGetTaskMessageStatus,
+	ws.ActionMCPListTaskSessions, ws.ActionMCPListPendingAgentPermissions, ws.ActionMCPGetTaskPlan,
+	ws.ActionMCPListTaskPlanRevisions, ws.ActionMCPGetTaskPlanRevision, ws.ActionMCPGetWalkthrough,
+	ws.ActionTaskWalkthroughGet, ws.ActionMCPGetDiagnosticBundle, ws.ActionMCPListPendingQuestions,
+	ws.ActionMCPExportWorkflow, ws.ActionMCPListAgents, ws.ActionMCPListAgentProfiles,
+	ws.ActionMCPListExecutors, ws.ActionMCPListExecutorProfiles, ws.ActionMCPGetMcpConfig,
+	ws.ActionMCPListRelatedTasks, ws.ActionMCPListTaskDocuments, ws.ActionMCPGetTaskDocument,
+	ws.ActionMCPGetSettings, ws.ActionMCPDescribeSetting, ws.ActionMCPSearchSettings,
+	ws.ActionMCPListSettingsResources, ws.ActionMCPListSharedPrompts, ws.ActionMCPGetSharedPrompt,
+	ws.ActionMCPGetCanvas, ws.ActionMCPGetCanvasState, ws.ActionMCPListCanvases,
+	ws.ActionMCPReadCanvasAuthoringSkill, ws.ActionTaskReviewGet,
+	coordinator.ActionGetItem, coordinator.ActionListActivity, coordinator.ActionListTurns,
+}
+
+var reversibleActions = []string{
+	ws.ActionMCPInvokePluginTool, ws.ActionMCPUpdateTaskChangeRequestAutomation, ws.ActionMCPUpdateTaskPRAutomation,
+	ws.ActionMCPReportPRAutoFixOutcome, ws.ActionMCPReportTaskChangeRequestAutoFixOutcome,
+	ws.ActionMCPUpdateTaskMRAutomation, ws.ActionMCPResolveAgentPermission,
+	ws.ActionMCPCreateTask, ws.ActionMCPUpdateTask, ws.ActionMCPSetTaskTitle, ws.ActionMCPLinkTaskPR,
+	ws.ActionMCPUnlinkTaskPR, ws.ActionMCPReplaceTaskPR, ws.ActionMCPManageTaskChangeRequest,
+	ws.ActionMCPAddTaskDependency, ws.ActionMCPRemoveTaskDependency, ws.ActionMCPAddBranchToTask,
+	ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateRepositoryBaseBranch, ws.ActionMCPStepComplete,
+	ws.ActionMCPMessageTask, ws.ActionMCPStopTask, ws.ActionMCPSendTaskMessage, ws.ActionMCPStopTaskSession,
+	ws.ActionMCPSpawnSession, ws.ActionMCPCreateTaskPlan, ws.ActionMCPUpdateTaskPlan, ws.ActionMCPEditTaskPlan,
+	ws.ActionMCPRestoreTaskPlanRevision, ws.ActionMCPShowWalkthrough, ws.ActionMCPDeleteWalkthrough,
+	ws.ActionTaskWalkthroughDelete, ws.ActionMCPAskUserQuestion, ws.ActionMCPAskParentQuestion,
+	ws.ActionMCPClarificationTimeout, ws.ActionMCPCancelNativeClarification, ws.ActionMCPAnswerQuestion,
+	ws.ActionMCPCreateAutomation, ws.ActionMCPCreateSharedPrompt, ws.ActionMCPUpdateSharedPrompt,
+	ws.ActionMCPCreateWorkflow, ws.ActionMCPUpdateWorkflow, ws.ActionMCPImportWorkflow,
+	ws.ActionMCPCreateWorkflowStep, ws.ActionMCPUpdateWorkflowStep, ws.ActionMCPReorderWorkflowStep,
+	ws.ActionMCPUpdateAgent, ws.ActionMCPCreateAgentProfile, ws.ActionMCPUpdateAgentProfile,
+	ws.ActionMCPUpdateMcpConfig, ws.ActionMCPWriteTaskDocument, ws.ActionMCPCreateExecutorProfile,
+	ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPUpdateSettings, ws.ActionMCPMoveTask,
+	ws.ActionMCPArchiveTask, ws.ActionMCPUpdateTaskState, ws.ActionMCPTransferTask,
+	ws.ActionMCPAuditTaskTransferAttempt, ws.ActionMCPCreateCanvas, ws.ActionMCPSetCanvasState,
+	ws.ActionMCPPublishCanvas, ws.ActionMCPPublishReviewFindings, ws.ActionTaskReviewCancel,
+	ws.ActionTaskReviewClear, ws.ActionTaskReviewFindingUpdate, ws.ActionTaskReviewRun,
+	coordinator.ActionProposeTask, coordinator.ActionProposeResume, coordinator.ActionProposeMessage,
+	coordinator.ActionProposeMove, coordinator.ActionProposeImprovement,
+}
+
+var actionEffects = buildActionEffects()
+
+func buildActionEffects() map[string]EffectClass {
+	effects := make(map[string]EffectClass, len(readActions)+len(reversibleActions)+len(irreversibleActions))
+	for _, action := range readActions {
+		effects[action] = EffectRead
+	}
+	for _, action := range reversibleActions {
+		effects[action] = EffectReversible
+	}
+	for action := range irreversibleActions {
+		effects[action] = EffectIrreversible
+	}
+	return effects
+}
+
+// actionEffect returns the declared class of an MCP action. An unclassed
+// action panics at registration so no tool can bypass the hold.
+func actionEffect(action string) EffectClass {
+	class, ok := actionEffects[action]
+	if !ok {
+		panic(fmt.Sprintf("mcp action %q has no effect class", action))
+	}
+	return class
+}
