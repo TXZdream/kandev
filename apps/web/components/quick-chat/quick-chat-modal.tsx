@@ -1,17 +1,18 @@
 "use client";
 
-import { memo, useCallback, useMemo, useRef, type CSSProperties } from "react";
+import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import { Dialog, DialogContent, DialogTitle } from "@kandev/ui/dialog";
 import dynamic from "@/lib/routing/client-dynamic";
 import { useAppStore } from "@/components/state-provider";
 import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
+import { ConfigChatSessionBar } from "@/components/config-chat/config-chat-session-bar";
 import { QuickChatDeleteDialog } from "./quick-chat-delete-dialog";
 import { QuickChatSessionView } from "./quick-chat-session-view";
 import { QuickChatSetup } from "./quick-chat-setup";
 import { QuickChatTabs } from "./quick-chat-tab-strip";
 import { useQuickChatModal } from "./use-quick-chat-modal";
-import { useQuickChatWidth } from "@/hooks/use-quick-chat-width";
+import { useAssistantPanelSurface } from "@/components/assistant/assistant-panel-host";
 import {
   ClarificationEscapeGuardProvider,
   markEscapeClaimedByDialog,
@@ -56,10 +57,6 @@ type QuickChatActiveContentProps = Omit<
 
 type QuickChatModalShellProps = QuickChatContentProps & {
   isOpen: boolean;
-  width: number;
-  leftResizeHandleProps: ReturnType<typeof useQuickChatWidth>["leftResizeHandleProps"];
-  rightResizeHandleProps: ReturnType<typeof useQuickChatWidth>["rightResizeHandleProps"];
-  onOpenChange: (open: boolean) => void;
   sessionToDelete: ReturnType<typeof useQuickChatModal>["sessionToClose"];
   onDeleteDialogOpenChange: (open: boolean) => void;
   onConfirmDelete: (options: DeleteTaskParams) => void;
@@ -220,16 +217,26 @@ function QuickChatConversationContent({
     : null;
   if (!quickChat.activeSessionNeedsAgent) {
     return (
-      <QuickChatSessionView
-        session={quickChat.activeSession}
-        onInitialPromptAttempted={() => {
-          const sessionId = quickChat.activeSessionId!;
-          setQuickChatInitialPrompt(sessionId, undefined);
-          const pending = setupDraft.pendingCreation;
-          if (pending?.sessionId === sessionId)
-            setupDraft.updatePendingCreation(pending.creationId, { messageAttempted: true });
-        }}
-      />
+      <>
+        {quickChat.activeSession.kind === "config" && !setupKind && (
+          <ConfigChatSessionBar
+            session={quickChat.activeSession}
+            busy={configChat.isStarting || configChat.restartBlocked}
+            error={configChat.restartBlocked ? null : configChat.error}
+            onRestart={(session) => void configChat.restartSession(session)}
+          />
+        )}
+        <QuickChatSessionView
+          session={quickChat.activeSession}
+          onInitialPromptAttempted={() => {
+            const sessionId = quickChat.activeSessionId!;
+            setQuickChatInitialPrompt(sessionId, undefined);
+            const pending = setupDraft.pendingCreation;
+            if (pending?.sessionId === sessionId)
+              setupDraft.updatePendingCreation(pending.creationId, { messageAttempted: true });
+          }}
+        />
+      </>
     );
   }
   if (setupKind) {
@@ -270,33 +277,48 @@ function QuickChatConversationContent({
   return null;
 }
 
-function QuickChatResizeHandle({
-  edge,
-  onMouseDown,
+type EscapeContentProps = { onEscapeKeyDown?: (event: KeyboardEvent) => void };
+
+function QuickChatPanelFrame({
+  contentProps,
+  guards,
+  onClose,
+  children,
 }: {
-  edge: "left" | "right";
-  onMouseDown: (event: React.MouseEvent) => void;
+  contentProps: EscapeContentProps & {
+    "aria-labelledby"?: string;
+    "aria-describedby"?: string;
+    style?: React.CSSProperties;
+  };
+  guards: Map<string, ClarificationEscapePredicate>;
+  onClose: () => void;
+  children: React.ReactNode;
 }) {
   const { t } = useTranslation();
+  const [frame, setFrame] = useState<HTMLElement | null>(null);
+  useEffect(() => {
+    if (!frame || frame.contains(document.activeElement)) return;
+    const target = frame.querySelector<HTMLElement>("textarea, [contenteditable='true'], input");
+    (target ?? frame).focus({ preventScroll: true });
+  }, [frame]);
+  const { onEscapeKeyDown: _escape, ...ariaProps } = contentProps;
   return (
-    <button
-      type="button"
+    <section
+      ref={setFrame}
+      role="dialog"
+      aria-label={ariaProps["aria-labelledby"] ? undefined : t("common:commandQuickChat")}
+      {...ariaProps}
       tabIndex={-1}
-      aria-label={
-        edge === "left" ? t("chat:resizeQuickChatFromLeft") : t("chat:resizeQuickChatFromRight")
-      }
-      data-testid={`quick-chat-resize-${edge}`}
-      onMouseDown={onMouseDown}
-      className={`group absolute inset-y-0 z-20 hidden w-2 cursor-ew-resize items-center justify-center sm:flex ${
-        edge === "left" ? "left-0" : "right-0"
-      }`}
+      data-testid="quick-chat-panel"
+      className="quick-chat-dialog flex h-full min-h-0 flex-col gap-0 pt-safe pb-safe outline-none"
+      onKeyDown={(event) => {
+        if (event.key !== "Escape" || event.defaultPrevented) return;
+        event.preventDefault();
+        if (!handleQuickChatEscape(event.nativeEvent, contentProps, guards)) onClose();
+      }}
     >
-      <span
-        className={`absolute inset-y-0 w-px bg-transparent transition-colors group-hover:bg-primary/60 ${
-          edge === "left" ? "-left-px" : "-right-px"
-        }`}
-      />
-    </button>
+      {children}
+    </section>
   );
 }
 
@@ -311,15 +333,10 @@ function QuickChatModalShell({
   onCloseModal,
   onRegisterSetupDiscard,
   isOpen,
-  width,
-  leftResizeHandleProps,
-  rightResizeHandleProps,
-  onOpenChange,
   sessionToDelete,
   onDeleteDialogOpenChange,
   onConfirmDelete,
 }: QuickChatModalShellProps) {
-  const { t } = useTranslation();
   const escapeGuardsRef = useRef(new Map<string, ClarificationEscapePredicate>());
   const escapeGuardRegistry = useMemo<ClarificationEscapeGuardRegistry>(
     () => ({
@@ -328,40 +345,36 @@ function QuickChatModalShell({
     }),
     [],
   );
+  const slot = useAssistantPanelSurface("chat", isOpen, onCloseModal);
   return (
     <ClarificationEscapeGuardProvider value={escapeGuardRegistry}>
       <MobileConfirmationHost open={isOpen} key={workspaceId}>
-        {({ contentProps }) => (
-          <Dialog open={isOpen} onOpenChange={onOpenChange}>
-            <DialogContent
-              {...contentProps}
-              className="quick-chat-dialog left-0 top-0 !h-dvh !max-h-dvh !w-screen !max-w-none translate-x-0 translate-y-0 flex min-h-0 flex-col gap-0 p-0 pt-safe pb-safe shadow-2xl sm:top-1/2 sm:left-1/2 sm:!h-[85dvh] sm:!max-h-[85dvh] sm:!w-[var(--quick-chat-width)] sm:!max-w-[calc(100vw-2rem)] sm:-translate-x-1/2 sm:-translate-y-1/2"
-              style={{ "--quick-chat-width": `${width}px` } as CSSProperties}
-              showCloseButton={false}
-              overlayClassName="bg-black/20 sm:bg-black/40 sm:backdrop-blur-sm"
-              onEscapeKeyDown={(event) =>
-                handleQuickChatEscape(event, contentProps, escapeGuardsRef.current)
-              }
-            >
-              <MobileConfirmationHostBody>
-                <DialogTitle className="sr-only">{t("common:commandQuickChat")}</DialogTitle>
-                <QuickChatResizeHandle edge="left" {...leftResizeHandleProps} />
-                <QuickChatResizeHandle edge="right" {...rightResizeHandleProps} />
-                <QuickChatContent
-                  workspaceId={workspaceId}
-                  configChat={configChat}
-                  quickChat={quickChat}
-                  setQuickChatInitialPrompt={setQuickChatInitialPrompt}
-                  setupDraft={setupDraft}
-                  creationActions={creationActions}
-                  discardSetupDraft={discardSetupDraft}
-                  onCloseModal={onCloseModal}
-                  onRegisterSetupDiscard={onRegisterSetupDiscard}
-                />
-              </MobileConfirmationHostBody>
-            </DialogContent>
-          </Dialog>
-        )}
+        {({ contentProps }) =>
+          isOpen && slot
+            ? createPortal(
+                <QuickChatPanelFrame
+                  contentProps={contentProps}
+                  guards={escapeGuardsRef.current}
+                  onClose={onCloseModal}
+                >
+                  <MobileConfirmationHostBody>
+                    <QuickChatContent
+                      workspaceId={workspaceId}
+                      configChat={configChat}
+                      quickChat={quickChat}
+                      setQuickChatInitialPrompt={setQuickChatInitialPrompt}
+                      setupDraft={setupDraft}
+                      creationActions={creationActions}
+                      discardSetupDraft={discardSetupDraft}
+                      onCloseModal={onCloseModal}
+                      onRegisterSetupDiscard={onRegisterSetupDiscard}
+                    />
+                  </MobileConfirmationHostBody>
+                </QuickChatPanelFrame>,
+                slot,
+              )
+            : null
+        }
       </MobileConfirmationHost>
       <QuickChatDeleteDialog
         sessionToDelete={sessionToDelete}
@@ -373,22 +386,23 @@ function QuickChatModalShell({
   );
 }
 
+/** Returns true when an inner layer claimed Escape, so the panel stays open. */
 function handleQuickChatEscape(
   event: KeyboardEvent,
-  contentProps: { onEscapeKeyDown?: (event: KeyboardEvent) => void },
+  contentProps: EscapeContentProps,
   guards: Map<string, ClarificationEscapePredicate>,
-) {
+): boolean {
   if (contentProps.onEscapeKeyDown) {
     contentProps.onEscapeKeyDown(event);
-    return;
+    return true;
   }
   for (const test of guards.values()) {
     if (test(event)) {
       markEscapeClaimedByDialog(event);
-      event.preventDefault();
-      break;
+      return true;
     }
   }
+  return false;
 }
 
 export const QuickChatModal = memo(function QuickChatModal({ workspaceId }: QuickChatModalProps) {
@@ -422,7 +436,6 @@ export const QuickChatModal = memo(function QuickChatModal({ workspaceId }: Quic
     },
     [discardSetupDraft, quickChat.handleOpenChange],
   );
-  const width = useQuickChatWidth();
   const onCloseModal = useCallback(() => handleOpenChange(false), [handleOpenChange]);
   const onDeleteDialogOpenChange = useCallback(
     (open: boolean) => !open && quickChat.setSessionToClose(null),
@@ -440,10 +453,6 @@ export const QuickChatModal = memo(function QuickChatModal({ workspaceId }: Quic
       onCloseModal={onCloseModal}
       onRegisterSetupDiscard={registerSetupDiscard}
       isOpen={quickChat.isOpen}
-      width={width.width}
-      leftResizeHandleProps={width.leftResizeHandleProps}
-      rightResizeHandleProps={width.rightResizeHandleProps}
-      onOpenChange={handleOpenChange}
       sessionToDelete={quickChat.sessionToClose}
       onDeleteDialogOpenChange={onDeleteDialogOpenChange}
       onConfirmDelete={quickChat.handleConfirmClose}

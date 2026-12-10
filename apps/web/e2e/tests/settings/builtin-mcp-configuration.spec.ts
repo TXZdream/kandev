@@ -10,18 +10,19 @@ test("configuration chats bind only Core and Configuration and expose the real c
     default_config_agent_profile_id: seedData.agentProfileId,
   });
   await testPage.goto("/settings/agents");
-  await testPage.getByRole("button", { name: "Configuration Chat", exact: true }).click();
-  const chat = testPage.getByTestId("config-chat-popover");
-  const setup = chat.getByTestId("config-chat-setup");
-  await setup
-    .getByPlaceholder("Ask anything about your configuration...")
+  await testPage.getByTestId("settings-assistant-button").click();
+  const chat = testPage.getByRole("dialog", { name: "Quick Chat" });
+  await expect(chat.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
+  await chat
+    .getByTestId("task-description-input")
     .fill("e2e:mcp:kandev-configuration:list_shared_prompts_kandev({})");
   const created = testPage.waitForResponse(
     (response) =>
       response.request().method() === "POST" &&
       new URL(response.url()).pathname.endsWith("/config-chat"),
   );
-  await setup.getByRole("button", { name: "Start configuration chat" }).click();
+  await expect(chat.getByTestId("quick-chat-send")).toBeEnabled({ timeout: 10_000 });
+  await chat.getByTestId("quick-chat-send").click();
   const response = await created;
   expect(response.ok()).toBeTruthy();
   const { session_id } = await response.json();

@@ -577,5 +577,6 @@
   "conversationSearch_title": "Paleta de comandos",
   "offlineTitle": "Está sem ligação",
   "offlineDescription": "O Kandev precisa de uma ligação ao servidor. Verifique a rede e tente novamente.",
-  "offlineRetry": "Tentar novamente"
+  "offlineRetry": "Tentar novamente",
+  "assistantClose": "Fechar assistente"
 }

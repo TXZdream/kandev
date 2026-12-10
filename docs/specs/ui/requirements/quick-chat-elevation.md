@@ -2,7 +2,7 @@
 status: active
 system: ui
 created: 2026-08-04
-updated: 2026-11-24
+updated: 2026-12-10
 owners:
   - kandev
 ---
@@ -38,10 +38,10 @@ surface without removing the current page from view.
 
 - **AC-UI-QUICK-CHAT-ELEVATION-001.1:** When the Quick Chat surface opens at
   tablet or desktop widths, the page behind it shall be visibly de-emphasized
-  by a dark semitransparent backdrop with a light background blur.
+  by a dark semitransparent backdrop with a light background blur. Superseded by AC-TASKS-COMMAND-CENTER-002.7: Quick Chat now renders in the shell's docked assistant panel beside the page, with no modal backdrop; the page stays interactive.
 - **AC-UI-QUICK-CHAT-ELEVATION-001.2:** The Quick Chat surface shall remain
   above the backdrop with its existing elevation shadow, dimensions, position,
-  content, and interaction behavior unchanged.
+  content, and interaction behavior unchanged. Superseded by AC-TASKS-COMMAND-CENTER-002.7: Quick Chat now renders in the shell's docked assistant panel beside the page, with no modal backdrop; the page stays interactive.
 - **AC-UI-QUICK-CHAT-ELEVATION-001.3:** When Quick Chat closes, the system shall
   remove the backdrop and restore the page's normal appearance and interaction.
 - **AC-UI-QUICK-CHAT-ELEVATION-001.4:** On phone widths, Quick Chat shall keep
@@ -51,10 +51,10 @@ surface without removing the current page from view.
 - **AC-UI-QUICK-CHAT-ELEVATION-001.5:** **GIVEN** Quick Chat is closed on a
   tablet or desktop viewport, **WHEN** the user opens Quick Chat, **THEN** the
   dialog shall be visible above a non-transparent backdrop with a non-default
-  background filter, and its computed panel shadow shall not be `none`.
+  background filter, and its computed panel shadow shall not be `none`. Superseded by AC-TASKS-COMMAND-CENTER-002.7: Quick Chat now renders in the shell's docked assistant panel beside the page, with no modal backdrop; the page stays interactive.
 - **AC-UI-QUICK-CHAT-ELEVATION-001.6:** **GIVEN** Quick Chat is open on a
   tablet or desktop viewport, **WHEN** the user closes it, **THEN** the dialog
-  and backdrop shall be removed so the page is fully visible again.
+  and backdrop shall be removed so the page is fully visible again. Superseded by AC-TASKS-COMMAND-CENTER-002.7: Quick Chat now renders in the shell's docked assistant panel beside the page, with no modal backdrop; the page stays interactive.
 - **AC-UI-QUICK-CHAT-ELEVATION-001.7:** **GIVEN** a phone viewport, **WHEN** the
   user opens Quick Chat from an existing mobile entry point, **THEN** the
   full-screen dialog shall remain usable, the explicit close control shall

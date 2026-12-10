@@ -21,18 +21,13 @@ export async function waitForConfigurationResponse(
     .toBe(true);
 }
 
-export async function openUncertainExpandedConfigChat(
+export async function openUncertainConfigChat(
   page: Page,
   workspaceId: string,
   sessionId: string,
   touch = false,
 ) {
-  const panel = await openConfigurationChat(page, touch);
-  const expand = panel.getByRole("button", { name: "Open in Quick Chat" });
-  if (touch) await expand.tap();
-  else await expand.click();
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
-  await expect(dialog).toBeVisible();
+  const dialog = await openConfigurationChat(page, touch);
   await page.evaluate(
     ({ workspaceId, sessionId }) => {
       (window as Window & { __KANDEV_E2E_STORE__: StoreApi<AppState> }).__KANDEV_E2E_STORE__
@@ -47,10 +42,10 @@ export async function openUncertainExpandedConfigChat(
 
 export async function openConfigurationChat(page: Page, touch = false): Promise<Locator> {
   await page.goto("/settings/agents");
-  const launcher = page.getByRole("button", { name: "Configuration Chat", exact: true });
+  const launcher = page.getByTestId("settings-assistant-button");
   if (touch) await launcher.tap();
   else await launcher.click();
-  const panel = page.getByTestId("config-chat-popover");
+  const panel = page.getByRole("dialog", { name: "Quick Chat" });
   await expect(panel).toBeVisible();
   return panel;
 }

@@ -7,7 +7,7 @@ import { Button } from "@kandev/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
 import { RightSidePanel } from "@/components/right-side-panel";
 import { useCoordinatorCopilot } from "./use-coordinator-copilot";
-import { useCopilotPanelWidth } from "./use-copilot-panel-width";
+import { useAssistantPanelWidth } from "@/components/assistant/use-assistant-panel-width";
 import { CoordinatorCopilotPanelContent } from "./coordinator-copilot-panel-content";
 
 export type CoordinatorCopilotProps = {
@@ -35,7 +35,7 @@ export function CoordinatorCopilot({
 }: CoordinatorCopilotProps) {
   const { t } = useTranslation();
   const copilot = useCoordinatorCopilot(workspaceId, coordinatorId, canManage);
-  const { widthPx, updateWidth } = useCopilotPanelWidth();
+  const { widthPx, updateWidth } = useAssistantPanelWidth();
   const launcherRef = useRef<HTMLButtonElement>(null);
   // Set by Close, Escape and the backdrop so the launcher, which is hidden while
   // the panel is open, takes focus back once it remounts. A chat card's

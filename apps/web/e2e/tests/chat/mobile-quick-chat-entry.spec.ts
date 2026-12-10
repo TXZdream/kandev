@@ -107,17 +107,9 @@ test.describe("Quick Chat entry points on mobile", () => {
 
     const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
-    const overlay = testPage.locator('[data-slot="dialog-overlay"]');
-    await expect(overlay).toBeAttached();
-    const mobileBackdropStyles = await overlay.evaluate((element) => {
-      const styles = getComputedStyle(element);
-      return {
-        backgroundColor: styles.backgroundColor,
-        backdropFilter: styles.backdropFilter,
-      };
-    });
-    expect(mobileBackdropStyles.backgroundColor).toMatch(/\/\s*0\.2\)/);
-    expect(mobileBackdropStyles.backdropFilter).toBe("none");
+    const panelBox = await testPage.getByTestId("assistant-panel").boundingBox();
+    expect(panelBox!.x).toBe(0);
+    expect(panelBox!.width).toBe(testPage.viewportSize()!.width);
     await assertNoDocumentHorizontalOverflow(testPage);
 
     await dialog.getByTestId("quick-chat-close").tap();

@@ -1,9 +1,9 @@
 "use client";
 
 import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } from "react";
-import { useTranslation } from "react-i18next";
+import { createPortal } from "react-dom";
 import { useStore } from "zustand";
-import { RightSidePanel } from "@/components/right-side-panel";
+import { useAssistantPanelSurface } from "@/components/assistant/assistant-panel-host";
 import { useWorkspaceScope } from "@/components/workspace-scope-provider";
 import { useFeature } from "@/hooks/domains/features/use-feature";
 import {
@@ -26,7 +26,6 @@ import {
   usePageContext,
   type WorkspacePageRoute,
 } from "./use-page-context";
-import { useCopilotPanelWidth } from "./use-copilot-panel-width";
 import { useTaskHasWalkthrough } from "./use-task-has-walkthrough";
 import { WorkspaceCopilotLauncher } from "./workspace-copilot-launcher";
 import { WorkspaceCopilotPanel } from "./workspace-copilot-panel";
@@ -124,14 +123,13 @@ function usePanelActions(store: WorkspaceCopilotStore, e: Eligibility) {
 type HostProps = { children: ReactNode };
 
 /**
- * The workspace shell's copilot: a launcher and right panel around the page on
- * the board, task pages and the Inbox. Eligibility, in order: flags, kanban
+ * The workspace shell's copilot: a launcher, and a conversation that renders
+ * into the shell's assistant panel, on the board, task pages and the Inbox. Eligibility, in order: flags, kanban
  * workspace, `workspace.manage`, a workspace-page route, then a loaded
- * non-empty coordinator list; an earlier failure issues no request. It renders
- * the page as the panel's `main` at all times so the route tree never remounts.
+ * non-empty coordinator list; an earlier failure issues no request. The page
+ * renders as its own child at all times so the route tree never remounts.
  */
 function EnabledHost({ children }: HostProps) {
-  const { t } = useTranslation();
   const elig = useHostEligibility();
   const { workspaceId, route, pageRoute, coordinators, eligible } = elig;
   const taskHasWalkthrough = useTaskHasWalkthrough(
@@ -141,7 +139,6 @@ function EnabledHost({ children }: HostProps) {
   const [store] = useState(createWorkspaceCopilotStore);
   const open = useStore(store, (s) => s.open);
   const coordinatorId = useStore(store, (s) => s.coordinatorId);
-  const { widthPx, updateWidth } = useCopilotPanelWidth();
   const { launcherRef, handleGone, openPanel, closePanel, switchTo } = usePanelActions(store, elig);
 
   useEffect(() => {
@@ -167,35 +164,37 @@ function EnabledHost({ children }: HostProps) {
     store.getState().clearDismissalUnless(routeKey);
   }, [store, routeKey]);
 
+  const slot = useAssistantPanelSurface("copilot", active !== null, closePanel);
+
   return (
     <WorkspaceCopilotStoreProvider store={store}>
-      <RightSidePanel
-        open={active !== null}
-        onClose={closePanel}
-        widthPx={widthPx}
-        onWidthChange={updateWidth}
-        backdropLabel={t("coordinator:copilotClose")}
-        mainSizing="fluid"
-        mobileFullScreen
-        closeOnEscape
-        panelTestId="workspace-copilot-panel"
-        main={children}
-      >
-        {active && workspaceId && (
-          <WorkspaceCopilotPanel
-            key={active.id}
-            store={store}
-            workspaceId={workspaceId}
-            coordinator={active}
-            coordinators={coordinators ?? []}
-            context={context}
-            routeKey={routeKey}
-            onClose={closePanel}
-            onSwitch={switchTo}
-            onGone={handleGone}
-          />
+      {children}
+      {slot &&
+        active &&
+        workspaceId &&
+        createPortal(
+          <div
+            data-testid="workspace-copilot-panel"
+            className="flex h-full min-h-0 flex-col"
+            onKeyDown={(event) => {
+              if (event.key === "Escape" && !event.defaultPrevented) closePanel();
+            }}
+          >
+            <WorkspaceCopilotPanel
+              key={active.id}
+              store={store}
+              workspaceId={workspaceId}
+              coordinator={active}
+              coordinators={coordinators ?? []}
+              context={context}
+              routeKey={routeKey}
+              onClose={closePanel}
+              onSwitch={switchTo}
+              onGone={handleGone}
+            />
+          </div>,
+          slot,
         )}
-      </RightSidePanel>
       {eligible && active === null && (
         <WorkspaceCopilotLauncher
           ref={launcherRef}

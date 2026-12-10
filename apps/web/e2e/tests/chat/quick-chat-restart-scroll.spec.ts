@@ -92,10 +92,10 @@ test.describe("Quick Chat restart scroll", () => {
       await expectHistoryRefreshSettled(testPage, scroller);
       await expectLatestReplyAtBottom(dialog, scroller, fixture.latestReply);
 
-      // The expanded desktop width keeps the same bottom placement.
+      // A wider assistant panel keeps the same bottom placement.
       await closeQuickChat(testPage, dialog, false);
       await testPage.evaluate(() => {
-        localStorage.setItem("kandev.quickChat.dialogWidth", JSON.stringify(1400));
+        localStorage.setItem("kandev.assistant.width", JSON.stringify(900));
       });
       await testPage.reload();
       await testPage.waitForLoadState("networkidle");
@@ -103,7 +103,7 @@ test.describe("Quick Chat restart scroll", () => {
       const expandedWidth = await dialog.evaluate(
         (element) => element.getBoundingClientRect().width,
       );
-      expect(expandedWidth).toBeGreaterThan(1200);
+      expect(expandedWidth).toBeGreaterThan(800);
       scroller = quickChatScroller(dialog);
       await expectLatestReplyAtBottom(dialog, scroller, fixture.latestReply);
     } finally {

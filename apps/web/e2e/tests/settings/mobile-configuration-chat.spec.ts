@@ -1,32 +1,31 @@
 import { test, expect } from "../../fixtures/test-base";
 
 test.describe("Configuration Chat on mobile", () => {
-  test("keeps the floating launcher visible and operable while open", async ({ testPage }) => {
+  test("opens the assistant full-screen from the Settings header and closes back", async ({
+    testPage,
+  }) => {
     await testPage.goto("/settings/agents");
-    await testPage.getByRole("button", { name: "Configuration Chat" }).tap();
-
-    const popover = testPage.getByTestId("config-chat-popover");
-    const launcher = testPage.getByRole("button", { name: "Configuration Chat", exact: true });
-    await expect(popover).toBeVisible({ timeout: 10_000 });
+    const launcher = testPage.getByTestId("settings-assistant-button");
     await expect(launcher).toBeVisible();
-    await expect(launcher).toBeEnabled();
-    await expect(launcher).not.toHaveAttribute("aria-hidden", "true");
-    await expect(launcher).not.toHaveAttribute("tabindex", "-1");
-
-    const viewport = testPage.viewportSize();
-    const launcherBox = await launcher.boundingBox();
-    expect(viewport).not.toBeNull();
-    expect(launcherBox).not.toBeNull();
-    expect(launcherBox!.x).toBeGreaterThanOrEqual(0);
-    expect(launcherBox!.x + launcherBox!.width).toBeLessThanOrEqual(viewport!.width);
-    expect(launcherBox!.y).toBeGreaterThanOrEqual(0);
-    expect(launcherBox!.y + launcherBox!.height).toBeLessThanOrEqual(viewport!.height);
-
     await launcher.tap();
-    await expect(popover).not.toBeVisible();
+
+    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
+    await expect(dialog.getByRole("switch", { name: "Configuration chat" })).toBeChecked();
+    const viewport = testPage.viewportSize()!;
+    const panelBox = (await testPage.getByTestId("assistant-panel").boundingBox())!;
+    expect(panelBox.x).toBe(0);
+    expect(panelBox.width).toBe(viewport.width);
+    expect(await testPage.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(
+      viewport.width,
+    );
+
+    await dialog.getByTestId("quick-chat-close").tap();
+    await expect(dialog).not.toBeVisible();
+    await expect(launcher).toBeFocused();
   });
 
-  test("starts floating, expands full-screen, and answers a clarification", async ({
+  test("starts a configuration conversation and answers a clarification", async ({
     testPage,
     apiClient,
     seedData,
@@ -35,36 +34,15 @@ test.describe("Configuration Chat on mobile", () => {
       default_config_agent_profile_id: seedData.agentProfileId,
     });
     await testPage.goto("/settings/agents");
-    await testPage.getByRole("button", { name: "Configuration Chat" }).tap();
-
-    const popover = testPage.getByTestId("config-chat-popover");
-    await expect(popover).toBeVisible({ timeout: 10_000 });
-    const viewport = testPage.viewportSize();
-    const popoverBox = await popover.boundingBox();
-    expect(popoverBox).not.toBeNull();
-    expect(viewport).not.toBeNull();
-    expect(popoverBox!.width).toBeLessThanOrEqual(viewport!.width);
-    expect(popoverBox!.height).toBeLessThan(viewport!.height);
-
-    const setup = popover.getByTestId("config-chat-setup");
-    const input = setup.getByPlaceholder("Ask anything about your configuration...");
-    await expect(setup.getByRole("heading", { name: "Configuration Chat" })).toHaveCount(0);
-    await expect(setup.getByRole("button", { name: "Cancel" })).toHaveCount(0);
-    await expect(input).toBeInViewport({ ratio: 1 });
-    await expect(setup.getByRole("button", { name: "Start configuration chat" })).toBeInViewport({
-      ratio: 1,
-    });
-    await input.fill("/ask-single");
-    await setup.getByRole("button", { name: "Start configuration chat" }).tap();
-    await popover.getByRole("button", { name: "Open in Quick Chat" }).tap();
+    await testPage.getByTestId("settings-assistant-button").tap();
 
     const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
-    await expect(dialog).toBeVisible({ timeout: 10_000 });
-    const box = await dialog.boundingBox();
-    expect(box).not.toBeNull();
-    expect(box!.width).toBeGreaterThanOrEqual(viewport!.width * 0.95);
-    expect(box!.height).toBeGreaterThanOrEqual(viewport!.height * 0.95);
-    await expect(dialog.getByRole("img", { name: "Configuration chat" })).toBeVisible();
+    await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
+    const viewport = testPage.viewportSize()!;
+    await dialog.getByTestId("task-description-input").fill("/ask-single");
+    await expect(dialog.getByTestId("quick-chat-send")).toBeEnabled({ timeout: 10_000 });
+    await dialog.getByTestId("quick-chat-send").tap();
+    await expect(dialog.getByTestId("config-chat-session-bar")).toBeVisible({ timeout: 15_000 });
 
     const clarification = dialog.getByTestId("clarification-overlay-container");
     await expect(clarification).toContainText("Which database", { timeout: 30_000 });
@@ -78,7 +56,7 @@ test.describe("Configuration Chat on mobile", () => {
     await expect(answer).toBeVisible();
     const answerBox = await answer.boundingBox();
     expect(answerBox).not.toBeNull();
-    expect(answerBox!.x + answerBox!.width).toBeLessThanOrEqual(viewport!.width);
+    expect(answerBox!.x + answerBox!.width).toBeLessThanOrEqual(viewport.width);
     await answer.tap();
     await clarification.getByRole("button", { name: "Send answer" }).tap();
     await expect(clarification).not.toBeVisible({ timeout: 30_000 });

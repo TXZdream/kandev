@@ -88,6 +88,7 @@ vi.mock("./workspace-copilot-panel", () => ({
 }));
 
 import { WorkspaceCopilotHost } from "./workspace-copilot-host";
+import { AssistantPanel, AssistantPanelProvider } from "@/components/assistant/assistant-panel-host";
 
 const coordinator = (id: string) => ({ id, name: id }) as Coordinator;
 const LIST = { coordinators: [coordinator("c-1"), coordinator("c-2")] };
@@ -95,9 +96,13 @@ const LIST = { coordinators: [coordinator("c-1"), coordinator("c-2")] };
 function tree() {
   return (
     <TooltipProvider>
-      <WorkspaceCopilotHost>
-        <span>page</span>
-      </WorkspaceCopilotHost>
+      <AssistantPanelProvider>
+        <AssistantPanel>
+          <WorkspaceCopilotHost>
+            <span>page</span>
+          </WorkspaceCopilotHost>
+        </AssistantPanel>
+      </AssistantPanelProvider>
     </TooltipProvider>
   );
 }

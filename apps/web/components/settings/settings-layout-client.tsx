@@ -12,8 +12,7 @@ import { safeDecodePathSegment } from "@/lib/routing/path";
 import { SettingsSaveProvider } from "@/components/settings/settings-save-provider";
 import { SettingsTargetProvider } from "@/components/settings/settings-target-provider";
 import { useSettingsBreadcrumbs } from "@/components/settings/use-settings-breadcrumbs";
-import { useConfigChatHeaderAction } from "@/components/config-chat/config-chat-header-action";
-import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
+import { SettingsAssistantButton } from "@/components/assistant/settings-assistant-button";
 import { SettingsCloseButton } from "./settings-close-button";
 
 export function SettingsLayoutClient({ children }: { children: React.ReactNode }) {
@@ -91,18 +90,9 @@ function copySourceWorkspaceId(
   return activeId ?? workspaces[0]?.id ?? null;
 }
 
-/** Mount point for the phone Configuration Chat action; the panel portals into it. */
-function ConfigChatHeaderActionSlot() {
-  const action = useConfigChatHeaderAction();
-  const { isMobile } = useResponsiveBreakpoint();
-  if (!action || !isMobile) return null;
-  return (
-    <div
-      ref={action.setHeaderActionHost}
-      className="contents"
-      data-testid="config-chat-header-action"
-    />
-  );
+function SettingsAssistantAction() {
+  const activeId = useAppStore((s) => s.workspaces.activeId);
+  return <SettingsAssistantButton workspaceId={activeId} />;
 }
 
 function SettingsShell({
@@ -153,7 +143,7 @@ function SettingsShell({
               actions={
                 <>
                   {showIntegrationCopyAction && <IntegrationCopyConfigAction />}
-                  <ConfigChatHeaderActionSlot />
+                  <SettingsAssistantAction />
                   <SettingsCloseButton />
                 </>
               }

@@ -577,5 +577,6 @@
   "conversationSearch_title": "コマンドパレット",
   "offlineTitle": "オフラインです",
   "offlineDescription": "Kandev はサーバーへの接続を必要とします。ネットワークを確認して、もう一度お試しください。",
-  "offlineRetry": "再試行"
+  "offlineRetry": "再試行",
+  "assistantClose": "アシスタントを閉じる"
 }

@@ -23,19 +23,6 @@ import {
  * Quick Chat E2E tests: basic flow, enhance prompt, queued messages, multi-tab.
  */
 
-async function waitForQuickChatWidth(dialog: Locator) {
-  await expect
-    .poll(() =>
-      dialog.evaluate((element) => {
-        const preferred = Number.parseFloat(
-          getComputedStyle(element).getPropertyValue("--quick-chat-width"),
-        );
-        return Math.abs(element.getBoundingClientRect().width - preferred);
-      }),
-    )
-    .toBeLessThan(2);
-}
-
 async function dragQuickChatTab(page: Page, source: Locator, target: Locator) {
   const [sourceBox, targetBox] = await Promise.all([
     source
@@ -144,25 +131,25 @@ test.describe("Quick Chat", () => {
     );
   });
 
-  // @covers AC-UI-QUICK-CHAT-ELEVATION-001.1 AC-UI-QUICK-CHAT-ELEVATION-001.2 AC-UI-QUICK-CHAT-ELEVATION-001.5 AC-UI-QUICK-CHAT-ELEVATION-001.6
-  test("adds a stronger elevation backdrop when opened over the page", async ({ testPage }) => {
+  // @covers AC-TASKS-COMMAND-CENTER-002.7
+  test("docks beside the page without a modal backdrop and closes on Escape", async ({
+    testPage,
+  }) => {
     const dialog = await openQuickChatSetup(testPage);
-    const overlay = testPage.locator('[data-slot="dialog-overlay"]');
+    const panel = testPage.getByTestId("assistant-panel");
 
-    await expect(overlay).toBeVisible();
-    const styles = await Promise.all([
-      overlay.evaluate((element) => getComputedStyle(element).backgroundColor),
-      overlay.evaluate((element) => getComputedStyle(element).backdropFilter),
-      dialog.evaluate((element) => getComputedStyle(element).boxShadow),
+    await expect(panel).toBeVisible();
+    await expect(testPage.locator('[data-slot="dialog-overlay"]')).toHaveCount(0);
+    const [panelBox, viewportWidth] = await Promise.all([
+      panel.boundingBox(),
+      testPage.evaluate(() => window.innerWidth),
     ]);
-    expect(styles[0]).not.toBe("rgba(0, 0, 0, 0)");
-    expect(styles[0]).not.toBe("transparent");
-    expect(styles[1]).not.toBe("none");
-    expect(styles[2]).not.toBe("none");
+    expect(Math.abs(panelBox!.x + panelBox!.width - viewportWidth)).toBeLessThanOrEqual(1);
+    await expect(testPage.getByTestId("app-sidebar")).toBeVisible();
 
     await testPage.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
-    await expect(overlay).not.toBeVisible();
+    await expect(panel).toHaveCount(0);
   });
 
   test("returns focus without a visible indicator", async ({ testPage, apiClient }) => {
@@ -579,59 +566,26 @@ test.describe("Quick Chat", () => {
     await expect(newSetup.getByRole("switch", { name: "Configuration chat" })).toHaveCount(0);
   });
 
-  test("resizes from either edge, restores width, and keeps tab actions adjacent", async ({
+  test("resizes from its edge, restores width, and keeps tab actions adjacent", async ({
     testPage,
   }) => {
     const dialog = await openQuickChatSetup(testPage);
-    await waitForQuickChatWidth(dialog);
-    const initialBox = await dialog.boundingBox();
+    const panel = testPage.getByTestId("assistant-panel");
+    const initialBox = await panel.boundingBox();
     expect(initialBox).not.toBeNull();
 
-    const rightHandle = dialog.getByTestId("quick-chat-resize-right");
-    await expect(rightHandle).toBeVisible();
-    const rightBox = await rightHandle.boundingBox();
-    expect(rightBox).not.toBeNull();
-    await testPage.mouse.move(
-      rightBox!.x + rightBox!.width / 2,
-      rightBox!.y + rightBox!.height / 2,
-    );
+    const handle = testPage.getByTestId("assistant-panel-resize-handle");
+    await expect(handle).toBeVisible();
+    const handleBox = await handle.boundingBox();
+    const handleY = handleBox!.y + handleBox!.height / 2;
+    await testPage.mouse.move(handleBox!.x + handleBox!.width / 2, handleY);
     await testPage.mouse.down();
-    await expect.poll(() => testPage.evaluate(() => document.body.style.cursor)).toBe("ew-resize");
-    await testPage.mouse.move(
-      rightBox!.x + rightBox!.width / 2 + 50,
-      rightBox!.y + rightBox!.height / 2,
-    );
+    await testPage.mouse.move(handleBox!.x + handleBox!.width / 2 - 80, handleY);
     await testPage.mouse.up();
-    await waitForQuickChatWidth(dialog);
-
-    const rightResizedBox = await dialog.boundingBox();
-    expect(rightResizedBox!.width).toBeGreaterThan(initialBox!.width + 80);
-
-    const leftHandle = dialog.getByTestId("quick-chat-resize-left");
-    const leftBox = await leftHandle.boundingBox();
-    expect(leftBox).not.toBeNull();
-    await leftHandle.hover();
-    const leftHighlightBox = await leftHandle.locator("span").boundingBox();
-    expect(leftHighlightBox).not.toBeNull();
-    expect(Math.abs(leftHighlightBox!.x - rightResizedBox!.x)).toBeLessThanOrEqual(1);
-    await testPage.mouse.move(leftBox!.x + leftBox!.width / 2, leftBox!.y + leftBox!.height / 2);
-    await testPage.mouse.down();
-    await testPage.mouse.move(
-      leftBox!.x + leftBox!.width / 2 - 40,
-      leftBox!.y + leftBox!.height / 2,
-    );
-    await testPage.mouse.up();
-    await waitForQuickChatWidth(dialog);
-
-    const finalBox = await dialog.boundingBox();
-    const finalPreferredWidth = await dialog.evaluate((element) =>
-      Number.parseFloat(getComputedStyle(element).getPropertyValue("--quick-chat-width")),
-    );
-    expect(finalBox!.width).toBeGreaterThan(rightResizedBox!.width + 50);
-    expect(finalBox!.x + finalBox!.width / 2).toBeCloseTo(
-      (await testPage.evaluate(() => window.innerWidth)) / 2,
-      0,
-    );
+    await expect
+      .poll(async () => (await panel.boundingBox())!.width)
+      .toBeGreaterThan(initialBox!.width + 60);
+    const resizedWidth = (await panel.boundingBox())!.width;
 
     const tab = dialog.getByTestId("quick-chat-tab").last();
     const newChat = dialog.getByTestId("quick-chat-add-menu-trigger");
@@ -643,12 +597,10 @@ test.describe("Quick Chat", () => {
       const setup = element.querySelector<HTMLElement>('[data-testid="quick-chat-setup"]');
       const footer = element.querySelector<HTMLElement>('[data-testid="quick-chat-setup-footer"]');
       return {
-        dialog: getComputedStyle(element).backgroundColor,
         setup: setup ? getComputedStyle(setup).backgroundColor : null,
         footer: footer ? getComputedStyle(footer).backgroundColor : null,
       };
     });
-    expect(setupSurfaces.setup).toBe(setupSurfaces.dialog);
     expect(setupSurfaces.footer).toBeNull();
 
     await startQuickChatFromSetup(dialog, testPage);
@@ -656,13 +608,12 @@ test.describe("Quick Chat", () => {
       const messages = element.querySelector<HTMLElement>('[data-testid="quick-chat-messages"]');
       const input = element.querySelector<HTMLElement>('[data-testid="chat-input-area"]');
       return {
-        dialog: getComputedStyle(element).backgroundColor,
         messages: messages ? getComputedStyle(messages).backgroundColor : null,
         input: input ? getComputedStyle(input).backgroundColor : null,
       };
     });
-    expect(surfaces.messages).toBe(surfaces.dialog);
     expect(surfaces.input).toBe(surfaces.messages);
+    expect(setupSurfaces.setup).not.toBeNull();
 
     await testPage.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();
@@ -670,13 +621,9 @@ test.describe("Quick Chat", () => {
     await testPage.waitForLoadState("networkidle");
     await testPage.getByTestId("sidebar-quick-chat-shortcut").click();
     await expect(dialog).toBeVisible();
-    await waitForQuickChatWidth(dialog);
-    const restoredBox = await dialog.boundingBox();
-    const restoredPreferredWidth = await dialog.evaluate((element) =>
-      Number.parseFloat(getComputedStyle(element).getPropertyValue("--quick-chat-width")),
-    );
-    expect(restoredPreferredWidth).toBe(finalPreferredWidth);
-    expect(Math.abs(restoredBox!.width - finalBox!.width)).toBeLessThan(2);
+    await expect
+      .poll(async () => Math.abs((await panel.boundingBox())!.width - resizedWidth))
+      .toBeLessThan(2);
   });
 
   test("explains quick chat and starts with repository context", async ({

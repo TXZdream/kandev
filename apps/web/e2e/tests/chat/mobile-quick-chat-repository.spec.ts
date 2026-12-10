@@ -23,8 +23,7 @@ test.describe("Quick Chat repository context on mobile", () => {
 
     const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
-    await expect(dialog.getByTestId("quick-chat-resize-left")).not.toBeVisible();
-    await expect(dialog.getByTestId("quick-chat-resize-right")).not.toBeVisible();
+    await expect(testPage.getByTestId("assistant-panel-resize-handle")).toHaveCount(0);
     await expect(
       dialog.getByText("Chat with an agent about an idea, question, or codebase."),
     ).toBeVisible();

@@ -86,3 +86,8 @@ In progress.
   layouts, and the command palette. Integrations stays in the rail, folded by
   default, until work order 06 decides where provider dashboards and plugin
   integration pages live (user decision, 2026-12-10).
+- Assistant host: one shell-owned panel replaces the quick chat dialog, the
+  Settings configuration popover, and the copilot's own panel. Quick chat and
+  the copilot render into it, one at a time. Configuration restart moved to a
+  bar above the configuration conversation. The panel keeps the accessible
+  name `Quick Chat` until work order 04 relabels the assistant.

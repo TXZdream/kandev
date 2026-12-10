@@ -18,12 +18,10 @@ const handleCloseTerminal = vi.fn();
 const persistTabOrder = vi.fn();
 const handleOpenChange = vi.fn();
 const handleNewChat = vi.fn();
-const escapePreventDefault = vi.fn();
 const escapeEvents: KeyboardEvent[] = [];
 const CHAT_NAME = "Chat one";
 const WORKSPACE_ID = "ws-1";
 const TERMINAL_TAB_ID = "terminal-1";
-const FIRE_ESCAPE_TESTID = "fire-escape";
 const TOGGLE_ESCAPE_GUARD_TESTID = "toggle-escape-guard";
 const responsiveMock = vi.hoisted(() => ({ isFinePointer: true, isMobile: false }));
 
@@ -54,37 +52,6 @@ vi.mock("@/lib/routing/client-dynamic", () => ({
     },
 }));
 
-vi.mock("@kandev/ui/dialog", () => ({
-  Dialog: ({ open, children }: { open: boolean; children: React.ReactNode }) =>
-    open ? <div data-testid="quick-chat-dialog">{children}</div> : null,
-  DialogContent: ({
-    children,
-    onEscapeKeyDown,
-  }: {
-    children: React.ReactNode;
-    onEscapeKeyDown?: (event: KeyboardEvent) => void;
-  }) => (
-    <div>
-      {children}
-      {/* Stands in for Radix's DismissableLayer consulting onEscapeKeyDown
-          before deciding whether to close the dialog on a real Escape press. */}
-      <button
-        type="button"
-        data-testid={FIRE_ESCAPE_TESTID}
-        onClick={() => {
-          const event = {
-            key: "Escape",
-            preventDefault: escapePreventDefault,
-          } as unknown as KeyboardEvent;
-          escapeEvents.push(event);
-          onEscapeKeyDown?.(event);
-        }}
-      />
-    </div>
-  ),
-  DialogTitle: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
-}));
-
 vi.mock("@kandev/ui/dropdown-menu", () => ({
   DropdownMenu: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
   DropdownMenuTrigger: ({ children }: { children: React.ReactNode }) => <div>{children}</div>,
@@ -104,14 +71,6 @@ vi.mock("@kandev/ui/dropdown-menu", () => ({
       {children}
     </button>
   ),
-}));
-
-vi.mock("@/hooks/use-quick-chat-width", () => ({
-  useQuickChatWidth: () => ({
-    width: 720,
-    leftResizeHandleProps: {},
-    rightResizeHandleProps: {},
-  }),
 }));
 
 vi.mock("@/components/config-chat/use-config-chat", () => ({
@@ -158,9 +117,6 @@ vi.mock("./quick-chat-session-view", () => ({
 vi.mock("./quick-chat-setup", () => ({
   QuickChatSetup: () => <div data-testid="quick-chat-setup" />,
 }));
-vi.mock("@/components/config-chat/config-chat-setup", () => ({
-  ConfigChatSetup: () => <div data-testid="config-chat-setup" />,
-}));
 const useQuickChatModalMock = vi.fn(() => defaultQuickChatModalState);
 vi.mock("./use-quick-chat-modal", () => ({
   useQuickChatModal: () => useQuickChatModalMock(),
@@ -173,7 +129,7 @@ it("hosts phone context reset inside Quick Chat without another modal", async ()
     activeKind: "conversation",
     activeSessionNeedsAgent: false,
   });
-  render(<QuickChatModal workspaceId={WORKSPACE_ID} />);
+  renderModal();
   const trigger = screen.getByTestId("reset-context-button");
   fireEvent.click(trigger);
   const confirmation = await screen.findByTestId("mobile-action-confirmation");
@@ -237,6 +193,24 @@ const defaultQuickChatModalState = {
 };
 
 import { QuickChatModal } from "./quick-chat-modal";
+import { AssistantPanel, AssistantPanelProvider } from "@/components/assistant/assistant-panel-host";
+
+function renderModal() {
+  return render(
+    <AssistantPanelProvider>
+      <AssistantPanel>{null}</AssistantPanel>
+      <QuickChatModal workspaceId={WORKSPACE_ID} />
+    </AssistantPanelProvider>,
+  );
+}
+
+function fireEscape() {
+  const panel = screen.getByTestId("quick-chat-panel");
+  const event = new KeyboardEvent("keydown", { key: "Escape", bubbles: true, cancelable: true });
+  escapeEvents.push(event);
+  fireEvent(panel, event);
+  return event;
+}
 
 afterEach(() => {
   responsiveMock.isMobile = false;
@@ -252,10 +226,10 @@ afterEach(() => {
 });
 
 describe("QuickChatModal mixed tabs", () => {
-  it("renders terminal content beside conversation tabs in one dialog", () => {
-    render(<QuickChatModal workspaceId={WORKSPACE_ID} />);
+  it("renders terminal content beside conversation tabs in one panel", () => {
+    renderModal();
 
-    expect(screen.getByTestId("quick-chat-dialog")).toBeTruthy();
+    expect(screen.getByTestId("quick-chat-panel")).toBeTruthy();
     expect(screen.queryByTestId("quick-chat-session-view")).toBeNull();
     expect(screen.queryByTestId("quick-chat-setup")).toBeNull();
     expect(screen.getByTestId("quick-chat-tab").className).toContain("text-muted-foreground");
@@ -286,7 +260,7 @@ describe("QuickChatModal mixed tabs", () => {
       ],
     });
 
-    render(<QuickChatModal workspaceId={WORKSPACE_ID} />);
+    renderModal();
 
     const tabs = screen.getAllByTestId("quick-chat-tab");
     expect(within(tabs[0]).getByRole("status", { name: "Loading" })).toBeTruthy();
@@ -299,7 +273,7 @@ describe("QuickChatModal mixed tabs", () => {
       pendingQuickChatOpen: true,
     });
 
-    render(<QuickChatModal workspaceId={WORKSPACE_ID} />);
+    renderModal();
 
     expect(screen.getByTestId("quick-chat-selection-loading")).toBeTruthy();
     expect(screen.queryByTestId("mock-quick-terminal-view")).toBeNull();
@@ -308,7 +282,7 @@ describe("QuickChatModal mixed tabs", () => {
 
   it("uses the same persisted order callback for coarse-pointer moves", () => {
     responsiveMock.isFinePointer = false;
-    render(<QuickChatModal workspaceId={WORKSPACE_ID} />);
+    renderModal();
 
     fireEvent.click(screen.getByRole("button", { name: "Actions for Terminal 1" }));
     fireEvent.click(screen.getByRole("button", { name: "Move Terminal 1 left" }));
@@ -318,7 +292,7 @@ describe("QuickChatModal mixed tabs", () => {
 
   it("gives coarse-pointer close controls a 44px target", () => {
     responsiveMock.isFinePointer = false;
-    render(<QuickChatModal workspaceId={WORKSPACE_ID} />);
+    renderModal();
 
     expect(screen.getByRole("button", { name: `Actions for ${CHAT_NAME}` }).className).toContain(
       "h-11 w-11",
@@ -354,7 +328,7 @@ describe("QuickChatModal setup draft ownership", () => {
         { sessionId: setupSessionId, workspaceId: WORKSPACE_ID, kind: "chat" },
       ],
     });
-    render(<QuickChatModal workspaceId={WORKSPACE_ID} />);
+    renderModal();
 
     closeSetupTab();
 
@@ -375,7 +349,7 @@ describe("QuickChatModal setup draft ownership", () => {
         { sessionId: setupSessionId, workspaceId: WORKSPACE_ID, kind: "chat" },
       ],
     });
-    render(<QuickChatModal workspaceId={WORKSPACE_ID} />);
+    renderModal();
 
     closeSetupTab();
 
@@ -395,36 +369,39 @@ describe("QuickChatModal — Escape with a pending clarification", () => {
       activeKind: "conversation",
       activeSessionNeedsAgent: false,
     });
-    render(<QuickChatModal workspaceId={WORKSPACE_ID} />);
+    renderModal();
   }
 
-  it("lets Escape close the modal when no clarification is guarding it", () => {
+  it("lets Escape close the panel when no clarification is guarding it", () => {
     renderWithConversationTab();
 
-    fireEvent.click(screen.getByTestId(FIRE_ESCAPE_TESTID));
+    const event = fireEscape();
 
-    expect(escapePreventDefault).not.toHaveBeenCalled();
+    expect(wasEscapeClaimedByDialog(event)).toBe(false);
+    expect(handleOpenChange).toHaveBeenCalledWith(false);
   });
 
-  it("swallows the first Escape while a clarification is pending and expanded, keeping the modal open", () => {
+  it("swallows the first Escape while a clarification is pending and expanded, keeping the panel open", () => {
     renderWithConversationTab();
 
     fireEvent.click(screen.getByTestId(TOGGLE_ESCAPE_GUARD_TESTID));
-    fireEvent.click(screen.getByTestId(FIRE_ESCAPE_TESTID));
+    const event = fireEscape();
 
-    expect(escapePreventDefault).toHaveBeenCalledTimes(1);
-    expect(wasEscapeClaimedByDialog(escapeEvents[0]!)).toBe(true);
-    expect(screen.getByTestId("quick-chat-dialog")).toBeTruthy();
+    expect(event.defaultPrevented).toBe(true);
+    expect(wasEscapeClaimedByDialog(event)).toBe(true);
+    expect(handleOpenChange).not.toHaveBeenCalled();
+    expect(screen.getByTestId("quick-chat-panel")).toBeTruthy();
   });
 
-  it("lets the second Escape close the modal once the clarification has collapsed", () => {
+  it("lets the second Escape close the panel once the clarification has collapsed", () => {
     renderWithConversationTab();
 
     fireEvent.click(screen.getByTestId(TOGGLE_ESCAPE_GUARD_TESTID)); // guard on: pending + expanded
-    fireEvent.click(screen.getByTestId(FIRE_ESCAPE_TESTID)); // 1st Escape: collapses, swallowed
+    fireEscape(); // 1st Escape: collapses, swallowed
     fireEvent.click(screen.getByTestId(TOGGLE_ESCAPE_GUARD_TESTID)); // simulates the resulting collapse
-    fireEvent.click(screen.getByTestId(FIRE_ESCAPE_TESTID)); // 2nd Escape: unguarded, would close
+    fireEscape(); // 2nd Escape: unguarded, closes
 
-    expect(escapePreventDefault).toHaveBeenCalledTimes(1);
+    expect(handleOpenChange).toHaveBeenCalledTimes(1);
+    expect(handleOpenChange).toHaveBeenCalledWith(false);
   });
 });

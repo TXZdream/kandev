@@ -29,8 +29,9 @@ keeping the user in the same configuration workflow.
 
 #### Acceptance criteria
 
-- **AC-TASKS-CONFIG-CHAT-RESTART-001.1:** The Configuration Chat panel shall expose
-  Restart session in its header before Expand and Close. It shall be available
+- **AC-TASKS-CONFIG-CHAT-RESTART-001.1:** A configuration conversation open in
+  the assistant panel shall expose Restart session in a bar above its
+  transcript. It shall be available
   for a persisted configuration conversation regardless of whether that agent
   is running, waiting, failed, or stopped. It shall be disabled during a start
   or restart and when there is no persisted conversation to replace.

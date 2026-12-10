@@ -577,5 +577,6 @@
   "conversationSearch_title": "Command Palette",
   "offlineTitle": "You are offline",
   "offlineDescription": "Kandev needs a connection to your server. Check your network, then try again.",
-  "offlineRetry": "Try again"
+  "offlineRetry": "Try again",
+  "assistantClose": "Close assistant"
 }

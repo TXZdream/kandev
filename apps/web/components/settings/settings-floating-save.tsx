@@ -13,9 +13,7 @@ import {
 } from "@kandev/ui/alert-dialog";
 import { Button } from "@kandev/ui/button";
 import { IconAlertCircle, IconCheck, IconDeviceFloppy, IconLoader2 } from "@tabler/icons-react";
-import { createPortal } from "react-dom";
 
-import { useConfigChatFloatingActionsHost } from "@/components/shared/config-chat-floating-actions-host";
 import type { NavigationIntent } from "@/lib/routing/navigation-guard";
 import { cn } from "@/lib/utils";
 import { settingsActionClassName } from "@/components/settings/settings-control";
@@ -123,16 +121,11 @@ export function SettingsFloatingSave({
   const { label: labelKey, accessible: accessibleKey } = saveButtonKeys(status, errorKind);
   const errorMessage = errorMessageKeys(errorKind);
   const accessibleLabel = t(accessibleKey);
-  const configChatFloatingActionsHost = useConfigChatFloatingActionsHost();
-  const isHostedByConfigChat = placement !== "panel" && configChatFloatingActionsHost !== null;
   const positioningClass = standalonePositioningClass(placement);
   const primaryAction = status === "error" && errorKind === "reset" ? onReset : onSave;
   const saveAction = (
     <div
-      className={cn(
-        "pointer-events-none z-40 flex w-full justify-center",
-        !isHostedByConfigChat && positioningClass,
-      )}
+      className={cn("pointer-events-none z-40 flex w-full justify-center", positioningClass)}
       data-testid="settings-floating-save"
       data-dirty-contributors={dirtyContributorIds}
       data-status={status}
@@ -177,7 +170,7 @@ export function SettingsFloatingSave({
 
   return (
     <>
-      {isHostedByConfigChat ? createPortal(saveAction, configChatFloatingActionsHost) : saveAction}
+      {saveAction}
 
       <LeaveWithUnsavedChangesDialog
         open={navigationIntent !== null}

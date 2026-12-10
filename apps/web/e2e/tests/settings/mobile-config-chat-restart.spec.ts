@@ -7,15 +7,11 @@ import {
   confirmConfigurationChatRestart,
   sendConfigurationPrompt,
   waitForConfigurationResponse,
-  openUncertainExpandedConfigChat,
+  openUncertainConfigChat,
 } from "../../helpers/config-chat-restart";
 
 test.describe("Mobile Configuration Chat restart", () => {
-  test("refreshes an uncertain restart from expanded chat with touch", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
+  test("refreshes an uncertain restart with touch", async ({ testPage, apiClient, seedData }) => {
     const capture = new PrAssetCapture(testPage, "mobile-config-chat-restart.spec.ts", {
       captureKey: "expanded",
     });
@@ -29,7 +25,7 @@ test.describe("Mobile Configuration Chat restart", () => {
       'e2e:message("phone expanded original")',
     );
     await waitForConfigurationResponse(apiClient, old.session_id, "phone expanded original");
-    const dialog = await openUncertainExpandedConfigChat(
+    const dialog = await openUncertainConfigChat(
       testPage,
       seedData.workspaceId,
       old.session_id,
@@ -59,7 +55,7 @@ test.describe("Mobile Configuration Chat restart", () => {
       viewport.width,
     );
   });
-  test("uses touch-sized header controls and an inset confirmation drawer to recover", async ({
+  test("uses a touch-sized restart control and an inset confirmation drawer to recover", async ({
     testPage,
     apiClient,
     seedData,
@@ -77,7 +73,7 @@ test.describe("Mobile Configuration Chat restart", () => {
     await waitForConfigurationResponse(apiClient, old.session_id, "phone old response");
     await expect(panel.getByText("phone old response", { exact: true })).toBeVisible();
     const restart = panel.getByRole("button", { name: "Restart session", exact: true });
-    for (const label of ["Restart session", "Open in Quick Chat", "Close configuration chat"]) {
+    for (const label of ["Restart session"]) {
       const control = panel.getByRole("button", { name: label, exact: true });
       await expect
         .poll(async () => Math.round((await control.boundingBox())?.height ?? 0))

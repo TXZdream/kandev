@@ -108,7 +108,7 @@ Use the arrow keys and **Tab** or **Enter**, or select a row with pointer or tou
 
 Use `@` for files, saved prompts, and the current plan. New task lookup is under `#`; existing saved or sent `@task` references remain readable and sendable.
 
-Select **Quick Chat** beside **New Task** in the expanded sidebar, or select its standalone row in the collapsed sidebar.
+Select **Quick Chat** beside **New Task** in the expanded sidebar, or select its standalone row in the collapsed sidebar. Quick Chat opens in a panel on the right side of the window, so the page beside it stays usable, and the panel stays open while you move between pages. Drag the panel's left edge to resize it; Kandev remembers the width. On a phone, the panel covers the screen.
 
 On a phone, open the hamburger app menu from a listing, task workbench, or
 shared page, then select **Quick Chat** or **Quick terminal**. The menu closes before the tool
@@ -236,13 +236,13 @@ Kandev never generates a suggestion of its own. For agents without native suppor
 
 The same settings page configures the **Configuration Chat Agent** for each workspace. Choose a profile, choose **No default**, or rely on the workspace default profile. Kandev remembers the first explicit selection as that workspace's configuration-chat default.
 
-Open Configuration Chat from the floating chat button on Settings pages, turn on **Configuration chat** while creating a Quick Chat, or run **Configuration Chat** from the `Cmd/Ctrl+K` command menu. A workspace currently has one configuration conversation. The Settings panel shows that conversation without tabs; **Open in Quick Chat** moves the same setup or session into the larger tabbed dialog without copying it.
+Open Configuration Chat with the **Configuration chat** button in the Settings page header, turn on **Configuration chat** while creating a Quick Chat, or run **Configuration Chat** from the `Cmd/Ctrl+K` command menu. A workspace currently has one configuration conversation, and every entry opens that same conversation in the Quick Chat panel.
 
 Configuration Chat uses a repository-less ephemeral task. Its configuration-mode MCP can inspect and change workflows, agent profiles, and MCP configuration, and can read, create, and update saved prompts by exact name. Every custom prompt is editable through these authorized tools; built-in prompts reject agent writes. The assistant should change a prompt only when the operator explicitly requests or agrees to the change, then read back the saved result. The selected profile's model, credentials, permissions, and external MCP settings apply. Review requested configuration mutations before approving them.
 
-Closing the floating Settings panel preserves the conversation. To delete it, open it in Quick Chat, close its tab, and confirm deletion. The conversation remains available until you delete it or its workspace.
+Closing the panel preserves the conversation. To delete it, close its tab and confirm deletion. The conversation remains available until you delete it or its workspace.
 
-If the session is broken, choose **Restart session** in the Settings panel header and confirm. Kandev stops the current agent, deletes the conversation and unsent prompts, and starts a blank session with the same agent profile and executor. Configuration changes already made are kept. On phones, confirmation opens in a bottom drawer. If the connection drops during restart, use **Refresh status** in the panel or expanded Quick Chat to recover the result before starting again. If a worktree has uncommitted changes, commit them before restarting.
+If the session is broken, choose **Restart session** in the bar above the conversation and confirm. Kandev stops the current agent, deletes the conversation and unsent prompts, and starts a blank session with the same agent profile and executor. Configuration changes already made are kept. On phones, confirmation opens in a bottom drawer. If the connection drops during restart, use **Refresh status** in the conversation to recover the result before starting again. If a worktree has uncommitted changes, commit them before restarting.
 
 </details>
 

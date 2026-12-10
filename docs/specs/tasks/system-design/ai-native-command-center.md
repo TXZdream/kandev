@@ -264,6 +264,26 @@ workspace_changes:
   color + icon + label, 72ch prose measure, monospace limited to branch, commit,
   and PR identifiers.
 
+## Assistant panel
+
+- `AssistantHost` (`apps/web/components/assistant/`) replaces
+  `ConfigChatProvider` and `QuickChatProvider` in the shell. It owns which
+  conversation holds the one assistant panel and keeps quick-chat sessions
+  subscribed while the panel is closed.
+- `AssistantPanel` wraps the page beside the rail in a `RightSidePanel`
+  (`fluid` sizing, full-screen below the phone breakpoint) with one persisted
+  width. Because it sits in the shell, the panel stays open across routes.
+- Conversations are surfaces that portal into the panel through
+  `useAssistantPanelSurface`: quick chat (including configuration
+  conversations) and the coordinator copilot. At most one surface owns the
+  panel; showing one closes the other through that surface's own close path.
+  Each surface handles Escape itself, since React events follow the portal's
+  owner rather than the panel frame.
+- Settings no longer carries a floating configuration popover. Its header
+  button opens the assistant on the workspace's configuration conversation;
+  restart lives in a bar above that conversation until live application
+  replaces it.
+
 ## Phone composition
 
 - Inbox: top bar (workspace, overflow), grouped list as the single scroll

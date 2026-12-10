@@ -5,7 +5,7 @@ import {
   confirmConfigurationChatRestart,
   sendConfigurationPrompt,
   waitForConfigurationResponse,
-  openUncertainExpandedConfigChat,
+  openUncertainConfigChat,
 } from "../../helpers/config-chat-restart";
 
 test.describe("Configuration Chat restart", () => {
@@ -15,16 +15,15 @@ test.describe("Configuration Chat restart", () => {
     });
   });
 
-  test("offers recovery in the header and disables it before a session exists", async ({
-    testPage,
-  }) => {
+  test("offers restart only once a configuration conversation exists", async ({ testPage }) => {
     const panel = await openConfigurationChat(testPage);
-    const restart = panel.getByRole("button", { name: "Restart session", exact: true });
-    await expect(restart).toBeDisabled();
-    await expect.poll(async () => (await restart.boundingBox())?.height).toBe(28);
+    await expect(panel.getByTestId("quick-chat-setup")).toBeVisible();
+    await expect(panel.getByRole("button", { name: "Restart session", exact: true })).toHaveCount(
+      0,
+    );
   });
 
-  test("refreshes an uncertain restart from expanded chat without another restart", async ({
+  test("refreshes an uncertain restart without another restart", async ({
     testPage,
     apiClient,
     seedData,
@@ -43,15 +42,11 @@ test.describe("Configuration Chat restart", () => {
       if (request.method() === "POST" && request.url().endsWith("/config-chat/restart"))
         restartRequests++;
     });
-    const dialog = await openUncertainExpandedConfigChat(
-      testPage,
-      seedData.workspaceId,
-      old.session_id,
-    );
+    const dialog = await openUncertainConfigChat(testPage, seedData.workspaceId, old.session_id);
     const refresh = dialog.getByRole("button", { name: "Refresh status", exact: true });
     await expect(refresh).toHaveCount(1);
     await capture.screenshot("desktop-expanded-restart-recovery", {
-      caption: "Expanded Configuration Chat can refresh an uncertain restart",
+      caption: "Configuration Chat can refresh an uncertain restart",
     });
     capture.flush();
     expect(
@@ -95,7 +90,7 @@ test.describe("Configuration Chat restart", () => {
     await expect(confirmation).toBeVisible();
     await expect(confirmation).toHaveCSS("opacity", "1");
     await prCapture.screenshot("desktop-restart-confirmation", {
-      caption: "Configuration Chat restart confirmation in the header",
+      caption: "Configuration Chat restart confirmation in the assistant panel",
     });
     await confirmation.getByRole("button", { name: "Cancel", exact: true }).click();
     await expect(editor).toContainText("unsent configuration prompt");
@@ -131,12 +126,8 @@ test.describe("Configuration Chat restart", () => {
     );
     await waitForConfigurationResponse(apiClient, replacement.session_id, "after restart response");
     await expect(panel.getByText("after restart response", { exact: true })).toBeVisible();
-    await panel.getByRole("button", { name: "Open in Quick Chat" }).click();
-    const expanded = testPage.getByRole("dialog", { name: "Quick Chat" });
-    await expect(expanded.getByText("after restart response", { exact: true })).toBeVisible();
-    await expect(expanded.getByText("old configuration response", { exact: true })).toHaveCount(0);
     await testPage.reload();
-    await testPage.getByRole("button", { name: "Configuration Chat", exact: true }).click();
+    await testPage.getByTestId("settings-assistant-button").click();
     await expect(panel.getByText("after restart response", { exact: true })).toBeVisible();
     await expect(panel.getByText("old configuration response", { exact: true })).toHaveCount(0);
   });
@@ -196,10 +187,8 @@ test.describe("Configuration Chat restart", () => {
     const panel = await openConfigurationChat(testPage);
     await expect(panel.getByTestId("chat-input-editor")).toBeVisible();
     await testPage.setViewportSize({ width: 767, height: 900 });
-    for (const label of ["Restart session", "Open in Quick Chat", "Close configuration chat"]) {
-      const control = panel.getByRole("button", { name: label, exact: true });
-      await expect.poll(async () => (await control.boundingBox())?.height).toBe(44);
-    }
+    const restartControl = panel.getByRole("button", { name: "Restart session", exact: true });
+    await expect.poll(async () => (await restartControl.boundingBox())?.height).toBe(44);
     await panel.getByRole("button", { name: "Restart session", exact: true }).click();
     await expect(testPage.getByTestId("config-chat-restart-confirmation")).toBeVisible();
     await testPage.setViewportSize({ width: 768, height: 900 });

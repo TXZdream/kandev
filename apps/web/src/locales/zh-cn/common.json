@@ -577,5 +577,6 @@
   "conversationSearch_title": "命令面板",
   "offlineTitle": "当前处于离线状态",
   "offlineDescription": "Kandev 需要连接到服务器。请检查网络，然后重试。",
-  "offlineRetry": "重试"
+  "offlineRetry": "重试",
+  "assistantClose": "关闭助手"
 }
