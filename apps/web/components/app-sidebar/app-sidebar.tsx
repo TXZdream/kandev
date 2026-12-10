@@ -305,7 +305,7 @@ export function AppSidebar() {
         data-testid="app-sidebar"
         data-collapsed={collapsed ? "true" : "false"}
         className={cn(
-          "absolute inset-y-0 left-0 flex min-h-0 flex-col border-r border-border bg-background",
+          "absolute inset-y-0 left-0 flex min-h-0 flex-col border-r-2 border-ink-rule bg-sidebar",
           // The panel is outside root flex flow, so its transition cannot make
           // the workbench or Dockview reflow on intermediate animation frames.
           // On collapse it briefly overdraws the snapped layout slot and stays

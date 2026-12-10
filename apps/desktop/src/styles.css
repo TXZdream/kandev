@@ -1,17 +1,18 @@
 :root {
-  --startup-bg: #fff;
-  --startup-dark-bg: #181818;
-  --startup-primary: oklch(0.51 0.23 277);
-  --startup-dark-primary: oklch(0.59 0.2 277);
+  --startup-bg: #f4f5f7;
+  --startup-dark-bg: #15171c;
+  --startup-primary: oklch(0.38 0.13 268);
+  --startup-dark-primary: oklch(0.74 0.11 272);
   --startup-panel: #fff;
-  --startup-border: #e5e5e5;
-  --startup-text: #181818;
-  --startup-muted: #666;
+  --startup-border: #d5d7dc;
+  --startup-text: #1a1a1a;
+  --startup-muted: #55585f;
   --startup-error: oklch(0.58 0.22 27);
   color: var(--startup-text);
   color-scheme: light dark;
   background: var(--startup-bg);
   font-family:
+    "Schibsted Grotesk",
     "Figtree",
     "Geist",
     ui-sans-serif,

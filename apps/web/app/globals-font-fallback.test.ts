@@ -168,7 +168,7 @@ describe("Nerd Font PUA glyph fallback", () => {
   it("keeps the UI typeface ahead of the glyph fallback for ordinary text", () => {
     const sans = declaration("--font-sans:");
 
-    expect(sans.indexOf("Figtree")).toBeLessThan(sans.indexOf(LOCAL_GLYPH_FAMILY));
+    expect(sans.indexOf("Schibsted Grotesk")).toBeLessThan(sans.indexOf(LOCAL_GLYPH_FAMILY));
     expect(sans.indexOf(LOCAL_GLYPH_FAMILY)).toBeLessThan(sans.indexOf(BUNDLED_GLYPH_FAMILY));
   });
 });

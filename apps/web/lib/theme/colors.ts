@@ -13,18 +13,18 @@
 // Core palette — dark
 // ---------------------------------------------------------------------------
 export const DARK = {
-  bg: "#141414",
-  fg: "#d4d4d4",
-  card: "#1c1c1c",
-  border: "#2a2a2a",
-  hover: "#333333",
-  popover: "#222222",
-  lineHighlight: "#1c1c1c",
+  bg: "#15171c",
+  fg: "#e6e7ea",
+  card: "#1d2027",
+  border: "#2e323c",
+  hover: "#2c313b",
+  popover: "#232731",
+  lineHighlight: "#1d2027",
   lineNumber: "#555555",
   lineNumberActive: "#888888",
-  selection: "#264f78",
+  selection: "#2c3e8c",
   selectionInactive: "#3a3d41",
-  cursor: "#d4d4d4",
+  cursor: "#e6e7ea",
   scrollbarShadow: "#00000000",
   scrollbarThumb: "#64646480",
   scrollbarThumbHover: "#82828299",
@@ -36,7 +36,7 @@ export const DARK = {
 // ---------------------------------------------------------------------------
 export const LIGHT = {
   bg: "#ffffff",
-  fg: "#1e1e1e",
+  fg: "#1a1a1a",
   card: "#ffffff",
   lineHighlight: "#f5f5f5",
   lineNumber: "#c0c0c0",

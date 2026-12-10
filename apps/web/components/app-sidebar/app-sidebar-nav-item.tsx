@@ -110,8 +110,10 @@ function isPathActive(pathname: string, href: string | undefined, exactMatch: bo
 
 function sidebarBadgeClass(variant: NonNullable<AppSidebarNavItemProps["badgeVariant"]>) {
   return cn(
-    "rounded-full px-1.5 py-0.5 text-xs",
-    variant === "primary" ? "bg-primary text-primary-foreground" : "bg-muted text-muted-foreground",
+    "rounded-sm px-1.5 py-0 text-xs font-bold tabular-nums",
+    variant === "primary"
+      ? "border-2 border-stamp bg-transparent text-stamp -rotate-3"
+      : "bg-muted text-muted-foreground",
   );
 }
 
