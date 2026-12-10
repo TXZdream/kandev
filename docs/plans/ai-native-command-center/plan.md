@@ -1,0 +1,252 @@
+---
+created: 2026-12-10
+status: draft
+requirements:
+  - REQ-TASKS-COMMAND-CENTER-001
+  - REQ-TASKS-COMMAND-CENTER-002
+  - REQ-TASKS-COMMAND-CENTER-003
+  - REQ-TASKS-COMMAND-CENTER-004
+  - REQ-TASKS-COMMAND-CENTER-005
+system_design:
+  - ../../specs/tasks/system-design/ai-native-command-center.md
+legacy_specs: []
+---
+
+# Implementation Plan: AI-Native Command Center
+
+## Overview
+
+Move Kandev from a form-first, IDE-shaped workbench to an inbox-first product
+driven by one assistant. Decisions fixed by the user on 2026-12-10:
+
+- Primary user directs AI work and does not read code in Kandev.
+- Home is the **Today Inbox** (`Needs you` / `Done` / `Running` + composer).
+- The assistant has the user's full capability everywhere. Reversible changes
+  apply immediately with **undo**; only irreversible actions are **held** for
+  confirmation.
+- A task is **one conversation thread** with its outcome at the top.
+- One **System Setup** page remains for installation-level configuration.
+- The visual world is chosen in an Impeccable direction round (work order 03),
+  not pinned in the specification.
+
+## Scope
+
+### In scope
+
+- Capability parity, change journal, undo, irreversible holds, live
+  application of changes (REQ-001).
+- Today Inbox and goal-to-task resolution (REQ-002).
+- Task Thread and removal of every embedded IDE surface (REQ-003).
+- In-place configuration overlays and System Setup consolidation (REQ-004).
+- Replacement visual system and phone parity (REQ-005).
+
+### Out of scope
+
+See the requirement document's exclusions.
+
+## Dependency order
+
+| Order | Wave | Depends on | File | Result |
+| --- | --- | --- | --- | --- |
+| 01 | 1 | none | [task-01-assistant-parity-and-change-journal.md](task-01-assistant-parity-and-change-journal.md) | Every entry point has configuration tools; reversible changes journaled with undo; receipts render in existing chat |
+| 03 | 1 | none | [task-03-visual-world-and-shell.md](task-03-visual-world-and-shell.md) | Direction round run, tokens replaced, slim rail, single assistant host |
+| 02 | 2 | 01 | [task-02-irreversible-holds-and-live-apply.md](task-02-irreversible-holds-and-live-apply.md) | Effect classes on tools, holds with confirm cards, restart flow removed |
+| 05 | 2 | 03 | [task-05-task-thread-and-workbench-removal.md](task-05-task-thread-and-workbench-removal.md) | Task Thread replaces Dockview; IDE surfaces deleted |
+| 04 | 3 | 01, 02, 03 | [task-04-today-inbox.md](task-04-today-inbox.md) | Today Inbox at `/`, board at `/board`, goal-to-task, assistant panel |
+| 06 | 3 | 01, 03 | [task-06-in-place-config-and-system-setup.md](task-06-in-place-config-and-system-setup.md) | Overlays on objects, `/setup`, `/settings/*` redirects |
+
+Order rationale: capability and safety (01, 02) land before any surface depends
+on them; the visual world (03) lands before new surfaces are built so nothing is
+styled twice; the Task Thread (05) only needs the shell; the inbox (04) needs
+holds to show in `Needs you`.
+
+## ASCII UI preview
+
+Structural choices (region order, what is pinned, where the composer sits,
+scroll owners, what is absent) are requirements. Copy, counts, and spacing are
+illustrative and must be localized. Colors are decided in work order 03.
+
+### UI-01: Today Inbox, desktop (`/`, 2 items need the user, assistant panel closed)
+
+```text
++-----------+----------------------------------------------------------+
+| Acme   v  |  Today                                    [History] [...]|
+|           +----------------------------------------------------------+
+| > Today 2 |  NEEDS YOU  2                                            |  <- scroll owner
+|   Board   |  ! Login flow    Support Apple sign-in too?  [Yes] [No]  |
+|           |  ! Billing CSV   PR #412 ready, checks pass  [Merge...]  |
+| ACTIVE    |                                                          |
+| o Login   |  DONE TODAY  3                                           |
+| o Billing |  v Mobile nav    Menu collapses under 768px. PR #409     |
+| o Search  |  v Rate limits   429s now retry with backoff. PR #405    |
+|           |  v Docs typo     Fixed README install step. PR #404      |
+|           |                                                          |
+|           |  RUNNING  4                                              |
+|           |  ~ Search        Writing tests (stage: Build)            |
+|           |  ~ ...                                                   |
+|           +----------------------------------------------------------+
+| Setup     |  [ Tell the AI what to build or change...          (^) ] |  <- fixed
++-----------+----------------------------------------------------------+
+```
+
+- `[Merge...]` is an Irreversible Action: activating it shows a Confirmation
+  Card inline in the row.
+- No forms, no "new task" dialog. The composer is the only way to start work.
+
+### UI-01E: Today Inbox, empty workspace
+
+```text
+|  Nothing yet. Start with one of these, or type your own:     |
+|  [ Add a health-check endpoint to acme-api ]                 |
+|  [ Fix the flaky login test in acme-web ]                    |
+|  [ Write a README section for local setup ]                  |
+|  [ Tell the AI what to build or change...              (^) ] |
+```
+
+### UI-02: Today Inbox with assistant panel open, desktop
+
+```text
++-----------+--------------------------------+-------------------------+
+| rail      |  Today (inbox, still usable)   |  Assistant          [x] |
+|           |  NEEDS YOU 2 ...               |  You: Add a QA review   |
+|           |  DONE TODAY 3 ...              |  stage before Done.     |
+|           |                                |                         |
+|           |                                |  AI: Done.              |
+|           |                                |  +-------------------+  |
+|           |                                |  | CHANGED workflow  |  |
+|           |                                |  | Build > Review >  |  |
+|           |                                |  | +QA review > Done |  |
+|           |                                |  | This workspace    |  |
+|           |                                |  | Applied   [Undo]  |  |
+|           |                                |  +-------------------+  |
+|           |                                |  [ Message...     (^) ] |
++-----------+--------------------------------+-------------------------+
+```
+
+- The panel belongs to the shell and stays open across Today, Board, and Task.
+
+### UI-02M: Phone, Today Inbox and assistant sheet
+
+```text
++---------------------------+      +---------------------------+
+| Acme v           [...]    |      | <  Assistant              |
++---------------------------+      +---------------------------+
+| NEEDS YOU 2               |      | You: Add a QA review...   |
+| ! Login flow              |      | AI: Done.                 |
+|   Apple sign-in too?      |      | [CHANGED workflow ...     |
+|   [Yes]  [No]             |      |  This workspace  [Undo]]  |
+| ! Billing CSV  [Merge...] |      |                           |
+| DONE TODAY 3              |      |                           |
+| v Mobile nav  PR #409     |      |                           |
+| RUNNING 4 ...             |      |                           |
++---------------------------+      +---------------------------+
+| [ Tell the AI...     (^) ]|      | [ Message...         (^) ]|
++---------------------------+      +---------------------------+
+  list scrolls; composer fixed       full-height sheet; back returns
+  above safe area                    to inbox at same scroll
+```
+
+### UI-03: Task Thread, desktop (`/t/:id`, one open decision)
+
+```text
++-----------+----------------------------------------------------------+
+| rail      | < Today   Login flow                 [Stage: Build v]     |
+|           | NEEDS YOU  Built email + Google login. Waiting on one     |
+|           |            question.          PR #418 ^  (opens GitHub)   |
+|           +----------------------------------------------------------+
+|           | ! Support Apple sign-in too?   [Yes] [No] [Reply...]      |  <- pinned
+|           +----------------------------------------------------------+
+|           |  You: Build login with email and Google.                 |  <- scroll owner
+|           |  AI: On it.                                              |
+|           |  > 14 steps (edited 6 files, ran tests)       [expand]   |
+|           |  +----------------------------------------------------+  |
+|           |  | CHECKS  12 passed, 0 failed                        |  |
+|           |  +----------------------------------------------------+  |
+|           |  +----------------------------------------------------+  |
+|           |  | PREVIEW  login-flow.preview.acme.dev  ^            |  |
+|           |  +----------------------------------------------------+  |
+|           |  AI: Should Apple sign-in be included?                   |
+|           +----------------------------------------------------------+
+|           |  [ Message the agent...                            (^) ] |
++-----------+----------------------------------------------------------+
+```
+
+- Absent by requirement: editors, file tree, terminal, diff panes, panel
+  tabs, layout presets.
+- Phone: same column; header collapses to back, title, outcome state, PR icon;
+  pinned decision stays above the thread; composer fixed above safe area.
+
+### UI-04: Receipt and hold states (inline in any conversation)
+
+```text
+Reversible, applied              Undo blocked                   Irreversible, held
++--------------------------+     +--------------------------+   +---------------------------+
+| CHANGED default model    |     | CHANGED default model    |   | CONFIRM  Merge PR #412    |
+| Sonnet -> Opus           |     | Sonnet -> Opus           |   | Billing CSV into main.    |
+| This workspace           |     | Can't undo: changed again|   | Can't be undone here.     |
+| Applied        [Undo]    |     | by you at 14:02. [View]  |   | [Cancel]       [Confirm]  |
++--------------------------+     +--------------------------+   +---------------------------+
+```
+
+- `Applying` precedes `Applied` until running sessions pick the change up.
+
+### UI-05: In-place overlay, desktop sheet / phone drawer
+
+```text
+Board column header [Build v] -> sheet over the board (board stays mounted)
++-------------------------------+
+| Workflow: Delivery        [x] |
+| 1 Plan                        |
+| 2 Build      instructions >   |
+| 3 QA review  (new)            |
+| 4 Done                        |
+| [+ Add stage]                 |
+| ----------------------------- |
+| Scope: This workspace [Apply] |
++-------------------------------+
+```
+
+### UI-06: Rail and System Setup
+
+```text
+rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
+/setup: one page, sections: Agents & credentials | Connections | Executors | Updates & backups
+        [x] returns to the exact prior route with composer text kept
+```
+
+## Tests
+
+| Acceptance criteria | Unit / integration |
+| --- | --- |
+| 001.1-001.5, 001.7-001.8 | `apps/backend/internal/agent/mcpconfig/builtin_policy_test.go`; new `changejournal` package tests; handler authz parity tests in `apps/backend/internal/mcp/handlers/` |
+| 001.6 | effect-class registration test in `apps/backend/internal/mcp/server/`; hold confirm/cancel idempotency tests |
+| 002.2-002.5 | needs-you merge selector test; `create_task_from_goal` resolution tests (ambiguous repository) |
+| 003.1, 003.4, 003.7 | outcome-state mapping test; tool-call folding test; route loader legacy-param test |
+| 004.7 | settings redirect table test |
+| 005.7 | i18n sweep (all locales, no em dashes) |
+
+## E2E tests
+
+| Flow | Criteria | Spec (project) |
+| --- | --- | --- |
+| From Home, ask to add a workflow stage; receipt appears; board shows it; undo removes it | 001.1, 001.3, 001.4, 002.8 | `assistant-parity.spec.ts` (chromium) |
+| Same request from a task thread succeeds | 001.1 | `assistant-parity.spec.ts` |
+| Merge request is held, confirmed, executed once | 001.6, 002.3 | `irreversible-hold.spec.ts` (chromium) |
+| Empty workspace starter prompt to created task card | 002.4, 002.6 | `today-inbox.spec.ts` (chromium) |
+| Inbox, assistant sheet, task thread on phone; 44px targets; no overflow | 002.7, 003.1, 005.5 | `mobile-today-inbox.spec.ts`, `mobile-task-thread.spec.ts` (mobile-chrome) |
+| Task thread has no IDE DOM; legacy params open cleanly | 003.5, 003.7 | `task-thread.spec.ts` (chromium) |
+| Overlay apply keeps route and draft; `/settings/...` link opens overlay | 004.1-004.3, 004.7 | `in-place-config.spec.ts` (chromium + mobile-chrome) |
+
+## Risks
+
+- **Task agents hold configuration tools.** Untrusted repository text can
+  steer a reversible change. Mitigation is journaled undo, holds for
+  irreversible actions, and a visible change history. An ADR must accept this
+  before work order 01 merges.
+- **Undo coverage.** Only registered resource kinds are reversible. A
+  mutating tool without a snapshot reader must be classed `irreversible`
+  until one exists; the registration check enforces this.
+- **E2E churn.** Workbench specs are retired in work order 05; replacement
+  coverage must land in the same PR.
+- **Visual world risk.** Work order 03 must finish its direction round and
+  `DESIGN.md` before 04 and 05 build screens.

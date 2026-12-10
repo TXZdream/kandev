@@ -35,11 +35,6 @@ function PackageRowNotes({ editor, item, scope }: PackageRowProps) {
           {t("settings:builtinMcp.blocked")}
         </p>
       )}
-      {item.id === "configuration" && (
-        <p className="text-xs text-muted-foreground">
-          {t("settings:builtinMcp.configurationAuthority")}
-        </p>
-      )}
     </>
   );
 }

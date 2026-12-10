@@ -73,9 +73,11 @@ Other restricted surfaces retain this document's existing boundaries. The extens
 **Intent:** Reduce optional tools while preserving required control paths.
 
 - **AC-AGENTS-BUILTIN-MCP-002.1:** Regular Kanban tasks shall receive Core, Rich
-  output, Walkthroughs, and Diagnostics by default. Configuration shall be off
-  by default and require an explicit human task choice. Configuration chats
-  shall receive Core and Configuration automatically. Office tasks shall retain
+  output, Walkthroughs, and Diagnostics by default, and Configuration as a
+  required package bounded by the task owner's permissions
+  ([REQ-TASKS-COMMAND-CENTER-001](../../tasks/requirements/ai-native-command-center.md),
+  revised 2026-12-10). Configuration chats shall receive Core and
+  Configuration automatically. Office tasks shall retain
   their existing Core capabilities and default Rich output. Other fixed or
   restricted surfaces shall retain their existing exact catalogs and grants.
 - **AC-AGENTS-BUILTIN-MCP-002.2:** Core shall preserve eligible lifecycle,
@@ -85,8 +87,8 @@ Other restricted surfaces retain this document's existing boundaries. The extens
   selecting a package shall not grant title, question, provider, or canvas rights.
 - **AC-AGENTS-BUILTIN-MCP-002.3:** Workspace operators shall be able to block an
   optional task package, permit explicit task selection, or enable it by default.
-  Configuration shall support only blocked or explicit selection for regular
-  tasks. Task choices shall be Inherit, On, or Off within those limits. Invalid,
+  Configuration is required on regular tasks and has no workspace or task
+  choice; stored Configuration choices are ignored. Task choices shall be Inherit, On, or Off within those limits. Invalid,
   duplicate, unknown, required-package, arbitrary-tool, and stale-revision saves
   shall reject the whole request. Reset shall restore the stated defaults.
 - **AC-AGENTS-BUILTIN-MCP-002.4:** An excluded package shall have no registered
@@ -173,7 +175,7 @@ The user approved this extension on 2026-11-11. Implementation is recorded in
 
 - **AC-AGENTS-BUILTIN-MCP-005.1:** New Task and task Customize shall show binary switches directly in the package list. Toggling shall not open package details. Package names shall open details separately. Each switch shall show the effective desired value, not current execution evidence.
 - **AC-AGENTS-BUILTIN-MCP-005.2:** An inherited choice shall show its source and value. Changing its switch shall create an explicit task override. An override shall show the workspace default and a visible Use inherited value action in its list row. Restoring inheritance shall remove the override even when the effective value stays unchanged. Later workspace changes shall affect inherited choices only.
-- **AC-AGENTS-BUILTIN-MCP-005.3:** Workspace list controls shall distinguish permission from default inclusion without dropdowns or required detail navigation. Blocking shall disable default inclusion. Allowing a blocked package shall leave it off by default. Configuration shall remain explicit-only for regular tasks.
+- **AC-AGENTS-BUILTIN-MCP-005.3:** Workspace list controls shall distinguish permission from default inclusion without dropdowns or required detail navigation. Blocking shall disable default inclusion. Allowing a blocked package shall leave it off by default. Configuration shall show as required for regular tasks.
 - **AC-AGENTS-BUILTIN-MCP-005.4:** Required packages shall show a reason instead of an editable switch. Blocked or ineligible packages shall not allow enabling. A retained task override shall remain identifiable and removable when workspace policy blocks it.
 - **AC-AGENTS-BUILTIN-MCP-005.5:** Switches and inheritance actions shall preserve save, discard, dirty, conflict, permission, and next-process timing behavior. Loading or failed reads shall not appear as confirmed Off. Existing phone navigation, keyboard access, localized copy, and touch-target requirements apply.
 

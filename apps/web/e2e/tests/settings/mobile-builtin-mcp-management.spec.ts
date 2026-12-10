@@ -48,11 +48,11 @@ test("keeps translated detail usable across phone and touch widths", async ({
       localStorage.setItem("theme", "dark");
     });
     await testPage.reload();
-    await testPage.getByTestId("builtin-mcp-package-configuration").tap();
+    await testPage.getByTestId("builtin-mcp-package-diagnostics").tap();
     const detail = testPage.getByTestId("builtin-mcp-detail");
     for (const width of [320, 393, 767, 768, 900]) {
       await testPage.setViewportSize({ width, height: 852 });
-      const choice = detail.getByTestId("builtin-mcp-choice-configuration");
+      const choice = detail.getByTestId("builtin-mcp-choice-diagnostics");
       await choice.scrollIntoViewIfNeeded();
       await expect(choice).toBeVisible();
       expect((await choice.boundingBox())!.height).toBeGreaterThanOrEqual(44);

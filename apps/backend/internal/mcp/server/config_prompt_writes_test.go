@@ -13,7 +13,7 @@ func TestSharedPromptWritesCatalog(t *testing.T) {
 			s := New(&testBackend{}, "session", "task", 10005, newTestLogger(t), "", false, mode)
 			for _, name := range []string{"create_shared_prompt_kandev", "update_shared_prompt_kandev"} {
 				tool, ok := s.mcpServer.ListTools()[name]
-				require.Equal(t, mode == ModeConfig || mode == ModeExternal, ok, name)
+				require.Equal(t, configurationToolsRegistered(mode) || mode == ModeExternal, ok, name)
 				if !ok {
 					continue
 				}

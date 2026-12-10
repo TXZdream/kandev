@@ -2,6 +2,7 @@ package mcpconfig
 
 import (
 	"errors"
+	"slices"
 	"time"
 
 	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
@@ -47,9 +48,8 @@ func ResolveBuiltinPackages(workspaceID, taskID string, surface mcpprofile.Surfa
 		Version: 1, CatalogVersion: 1, WorkspaceID: workspaceID, TaskID: taskID, Surface: surface,
 		Packages: []mcpprofile.PackageID{mcpprofile.PackageCore}, Origins: map[mcpprofile.PackageID]string{mcpprofile.PackageCore: "required"},
 	}
+	appendRequiredPackages(manifest)
 	if surface == mcpprofile.SurfaceConfiguration {
-		manifest.Packages = append(manifest.Packages, mcpprofile.PackageConfiguration)
-		manifest.Origins[mcpprofile.PackageConfiguration] = "required"
 		return manifest, manifest.Validate()
 	}
 	if policy == nil {
@@ -75,10 +75,21 @@ func ResolveBuiltinPackages(workspaceID, taskID string, surface mcpprofile.Surfa
 	return manifest, nil
 }
 
+// appendRequiredPackages adds every package the catalog requires on the
+// manifest's surface. Required packages ignore workspace and task choices.
+func appendRequiredPackages(manifest *mcpprofile.BuiltinManifest) {
+	for _, descriptor := range mcpprofile.BuiltinPackageCatalog() {
+		if descriptor.ID != mcpprofile.PackageCore && slices.Contains(descriptor.RequiredSurfaces, manifest.Surface) {
+			manifest.Packages = append(manifest.Packages, descriptor.ID)
+			manifest.Origins[descriptor.ID] = "required"
+		}
+	}
+}
+
 func appendBuiltinSelections(manifest *mcpprofile.BuiltinManifest, policy *BuiltinWorkspacePolicy, preferences *BuiltinTaskPreferences) {
 	for _, descriptor := range mcpprofile.BuiltinPackageCatalog() {
 		id := descriptor.ID
-		if id == mcpprofile.PackageCore || !mcpprofile.PackageEligible(id, manifest.Surface) {
+		if id == mcpprofile.PackageCore || !mcpprofile.PackageEligible(id, manifest.Surface) || slices.Contains(descriptor.RequiredSurfaces, manifest.Surface) {
 			continue
 		}
 		limit, preference := policy.Packages[id], preferences.Packages[id]

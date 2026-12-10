@@ -1165,7 +1165,7 @@
   "builtinMcp.required": "Obrigatório",
   "builtinMcp.coreRequired": "O pacote Base é obrigatório para o ciclo de vida das tarefas, planos, perguntas e coordenação. Não pode ser removido.",
   "builtinMcp.configurationFixed": "As conversas de configuração recebem sempre Base e Configuração. A política de tarefas não altera este conjunto fixo.",
-  "builtinMcp.configurationAuthority": "Este pacote pode alterar definições e recursos partilhados do Kandev. As permissões normais continuam a aplicar-se.",
+  "builtinMcp.configurationRequired": "Todas as tarefas e conversas do assistente recebem Configuração. Pode alterar fluxos de trabalho, agentes e outras definições partilhadas, limitada ao que o proprietário da tarefa pode fazer.",
   "builtinMcp.ineligible": "Este pacote não está disponível neste tipo de conversa.",
   "builtinMcp.taskChoice": "Escolha para esta tarefa",
   "builtinMcp.workspacePolicy": "Política da área de trabalho para tarefas normais",

@@ -14,12 +14,12 @@ func TestConfigAutomationCatalog(t *testing.T) {
 		t.Run(mode, func(t *testing.T) {
 			s := New(&testBackend{}, "session", "task", 10005, newTestLogger(t), "", false, mode)
 			_, found := s.mcpServer.ListTools()["create_automation_kandev"]
-			assert.Equal(t, mode == ModeConfig, found)
+			assert.Equal(t, configurationToolsRegistered(mode), found)
 			s.SetMode(ModeConfig)
 			assert.Contains(t, s.mcpServer.ListTools(), "create_automation_kandev")
 			s.SetMode(mode)
 			_, found = s.mcpServer.ListTools()["create_automation_kandev"]
-			assert.Equal(t, mode == ModeConfig, found)
+			assert.Equal(t, configurationToolsRegistered(mode), found)
 		})
 	}
 }

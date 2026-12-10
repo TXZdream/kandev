@@ -2,9 +2,18 @@ import { expect, test, type Page } from "@playwright/test";
 import type { SeedData } from "../fixtures/test-base";
 import type { ApiClient } from "./api-client";
 import { SessionPage } from "../pages/session-page";
-import { activate, chooseBuiltin } from "./builtin-mcp-management";
+import { activate, builtinView, chooseBuiltin } from "./builtin-mcp-management";
 
-async function openPackages(page: Page, api: ApiClient, seed: SeedData, touch: boolean) {
+async function openPackages(
+  page: Page,
+  api: ApiClient,
+  seed: SeedData,
+  touch: boolean,
+  startWithoutDiagnostics = false,
+) {
+  const policy = startWithoutDiagnostics
+    ? (await builtinView(api, "workspaces", seed.workspaceId)).policy
+    : null;
   const task = await api.createTaskWithAgent(
     seed.workspaceId,
     "Package save feedback",
@@ -14,6 +23,13 @@ async function openPackages(page: Page, api: ApiClient, seed: SeedData, touch: b
       workflow_id: seed.workflowId,
       workflow_step_id: seed.startStepId,
       repository_ids: [seed.repositoryId],
+      builtin_mcp_preferences: policy
+        ? {
+            version: 1,
+            expected_workspace_policy_revision: policy.revision,
+            packages: { diagnostics: "off" },
+          }
+        : undefined,
     },
   );
   await page.goto(`/t/${task.id}`);
@@ -22,7 +38,7 @@ async function openPackages(page: Page, api: ApiClient, seed: SeedData, touch: b
   await session.waitForChatIdle();
   await activate(page.getByTestId("mcp-status-trigger"), touch);
   await activate(page.getByTestId("mcp-customize-tab"), touch);
-  await expect(page.getByTestId("builtin-mcp-package-configuration")).toBeVisible();
+  await expect(page.getByTestId("builtin-mcp-package-diagnostics")).toBeVisible();
   return task;
 }
 
@@ -33,9 +49,9 @@ export async function checkBuiltinPendingAddition(
   seed: SeedData,
   touch: boolean,
 ) {
-  const task = await openPackages(page, api, seed, touch);
-  await activate(page.getByTestId("builtin-mcp-package-configuration"), touch);
-  await chooseBuiltin(page, "configuration", "On", touch);
+  const task = await openPackages(page, api, seed, touch, true);
+  await activate(page.getByTestId("builtin-mcp-package-diagnostics"), touch);
+  await chooseBuiltin(page, "diagnostics", "On", touch);
   const saved = page.waitForResponse(
     (response) =>
       response.request().method() === "PUT" &&
@@ -44,12 +60,12 @@ export async function checkBuiltinPendingAddition(
   await activate(page.getByTestId("builtin-mcp-save"), touch);
   expect((await saved).ok()).toBe(true);
   await activate(page.getByTestId("mcp-connections-tab"), touch);
-  const pending = page.getByTestId("builtin-mcp-pending-configuration");
-  await expect(pending).toContainText("Configuration");
+  const pending = page.getByTestId("builtin-mcp-pending-diagnostics");
+  await expect(pending).toContainText("Diagnostics");
   await expect(pending).toContainText("Add");
-  await expect(page.getByTestId("mcp-server-row-kandev-configuration")).toHaveCount(0);
+  await expect(page.getByTestId("mcp-server-row-kandev-diagnostics")).toHaveCount(0);
   await activate(pending, touch);
-  await expect(page.getByTestId("builtin-mcp-choice-configuration")).toContainText("On");
+  await expect(page.getByTestId("builtin-mcp-choice-diagnostics")).toContainText("On");
 }
 
 // @covers AC-AGENTS-BUILTIN-MCP-004.2, AC-AGENTS-BUILTIN-MCP-004.3, AC-AGENTS-BUILTIN-MCP-004.4
@@ -63,14 +79,14 @@ export async function checkBuiltinDirtyFeedback(
   await openPackages(page, api, seed, touch);
   const bar = page.getByTestId("settings-floating-save");
   await expect(page.getByTestId("builtin-mcp-save")).toHaveCount(0);
-  await activate(page.getByTestId("builtin-mcp-package-configuration"), touch);
-  const field = page.getByTestId("builtin-mcp-choice-configuration");
-  await chooseBuiltin(page, "configuration", "On", touch);
+  await activate(page.getByTestId("builtin-mcp-package-diagnostics"), touch);
+  const field = page.getByTestId("builtin-mcp-choice-diagnostics");
+  await chooseBuiltin(page, "diagnostics", "Off", touch);
   await expect(field).toHaveAttribute("data-settings-dirty", "true");
   await expect(bar).toContainText("Unsaved changes");
   if (touch) {
     await page.setViewportSize({ width: 767, height: 760 });
-    await expect(field).toContainText("On");
+    await expect(field).toContainText("Off");
     await page.setViewportSize({ width: 320, height: 760 });
   }
   const reset = bar.getByRole("button", { name: "Reset", exact: true });
@@ -82,17 +98,17 @@ export async function checkBuiltinDirtyFeedback(
     );
   }
   await activate(reset, touch);
-  await expect(page.getByTestId("builtin-mcp-source-configuration")).toContainText(
-    "Inherited from workspace: Off",
+  await expect(page.getByTestId("builtin-mcp-source-diagnostics")).toContainText(
+    "Inherited from workspace: On",
   );
   await expect(field).toHaveAttribute("data-settings-dirty", "false");
   await expect(bar).toHaveCount(0);
-  await chooseBuiltin(page, "configuration", "On", touch);
+  await chooseBuiltin(page, "diagnostics", "Off", touch);
   await activate(page.getByTestId("builtin-mcp-save"), touch);
   await expect(bar).toHaveCount(0);
   await expect(field).toHaveAttribute("data-settings-dirty", "false");
   await activate(page.getByRole("button", { name: "Back to packages", exact: true }), touch);
-  await expect(page.getByTestId("builtin-mcp-package-configuration-row")).toContainText("On");
+  await expect(page.getByTestId("builtin-mcp-package-diagnostics-row")).toContainText("Off");
 }
 
 // @covers AC-AGENTS-BUILTIN-MCP-004.2, AC-AGENTS-BUILTIN-MCP-004.4
@@ -107,10 +123,10 @@ export async function checkBuiltinPackageDetail(
   await openPackages(page, api, seed, touch);
   const explorer = page.getByTestId("mcp-server-explorer");
   await expect(explorer.getByText("Saved session exclusions: 0", { exact: true })).toHaveCount(0);
-  await activate(page.getByTestId("builtin-mcp-package-configuration"), touch);
+  await activate(page.getByTestId("builtin-mcp-package-diagnostics"), touch);
   const detail = page.getByTestId("builtin-mcp-detail");
   await expect(detail.getByText("Built-in package", { exact: true })).toBeVisible();
-  await expect(detail.getByRole("heading", { name: "Configuration", exact: true })).toBeVisible();
+  await expect(detail.getByRole("heading", { name: "Diagnostics", exact: true })).toBeVisible();
   const back = detail.getByRole("button", { name: "Back to packages", exact: true });
   await expect(back).toBeVisible();
   await expect(
@@ -121,11 +137,11 @@ export async function checkBuiltinPackageDetail(
   ).toHaveCount(1);
   const metadata = detail.getByRole("button", { name: "Package details", exact: true });
   await expect(metadata).toHaveAttribute("aria-expanded", "false");
-  await expect(detail.getByText("kandev-configuration", { exact: true })).not.toBeVisible();
+  await expect(detail.getByText("kandev-diagnostics", { exact: true })).not.toBeVisible();
   await activate(metadata, touch);
-  await expect(detail.getByText("kandev-configuration", { exact: true })).toBeVisible();
+  await expect(detail.getByText("kandev-diagnostics", { exact: true })).toBeVisible();
   await activate(metadata, touch);
-  await expect(detail.getByText("kandev-configuration", { exact: true })).not.toBeVisible();
+  await expect(detail.getByText("kandev-diagnostics", { exact: true })).not.toBeVisible();
   if (touch) {
     expect((await back.boundingBox())!.height).toBeGreaterThanOrEqual(44);
     expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -146,7 +162,7 @@ export async function checkBuiltinUnavailableAcceptance(
   seed: SeedData,
   touch: boolean,
 ) {
-  const task = await openPackages(page, api, seed, touch);
+  const task = await openPackages(page, api, seed, touch, true);
   const path = `**/api/v1/task-sessions/${task.session_id}/mcp-built-in`;
   await page.route(path, async (route) => {
     const response = await route.fetch();
@@ -154,8 +170,8 @@ export async function checkBuiltinUnavailableAcceptance(
     await route.fulfill({ response, json: { ...view, bound: null, binding_state: "legacy" } });
   });
   try {
-    await activate(page.getByTestId("builtin-mcp-package-configuration"), touch);
-    await chooseBuiltin(page, "configuration", "On", touch);
+    await activate(page.getByTestId("builtin-mcp-package-diagnostics"), touch);
+    await chooseBuiltin(page, "diagnostics", "On", touch);
     const saved = page.waitForResponse(
       (response) =>
         response.request().method() === "PUT" &&
@@ -165,14 +181,12 @@ export async function checkBuiltinUnavailableAcceptance(
     expect((await saved).ok()).toBe(true);
     await expect(page.getByTestId("settings-floating-save")).toHaveCount(0);
     await activate(page.getByTestId("mcp-connections-tab"), touch);
-    await expect(page.getByTestId("builtin-mcp-pending-configuration")).toContainText(
-      "Configuration",
-    );
-    await expect(page.getByTestId("builtin-mcp-pending-configuration")).toContainText("Selected");
+    await expect(page.getByTestId("builtin-mcp-pending-diagnostics")).toContainText("Diagnostics");
+    await expect(page.getByTestId("builtin-mcp-pending-diagnostics")).toContainText("Selected");
     await expect(page.getByTestId("builtin-mcp-pending-changes")).toContainText(
       "Current agent packages are unknown",
     );
-    await expect(page.getByTestId("mcp-server-row-kandev-configuration")).toHaveCount(0);
+    await expect(page.getByTestId("mcp-server-row-kandev-diagnostics")).toHaveCount(0);
   } finally {
     await page.unroute(path);
   }

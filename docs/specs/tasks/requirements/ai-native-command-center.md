@@ -1,0 +1,264 @@
+---
+status: draft
+system: tasks
+created: 2026-12-10
+owners:
+  - kandev
+---
+
+# AI-Native Command Center Requirements
+
+## Overview
+
+Kandev's primary user directs AI agents to deliver software outcomes and does
+not read code inside Kandev. That user wants to know whether a feature is done,
+what is waiting on them, and how to start the next piece of work.
+
+Today the product works against that user in four ways:
+
+1. The same AI has different permissions depending on where it is opened. The
+   configuration tool package is required only on the configuration surface,
+   so asking the assistant on Home or in a task to change a workflow fails.
+2. Work starts from forms and pages. The conversation is a side feature and the
+   user has no obvious first step.
+3. Task detail defaults to a multi-pane IDE workbench (editors, file trees,
+   terminals, diff panes) that this user never needs.
+4. Routine changes jump to a deep `/settings` tree, and some changes only apply
+   after a manual session restart. The user must remember where they were and
+   whether a change took effect.
+
+This specification defines an inbox-first, conversation-driven command center.
+The user opens Kandev to see what needs them, talks to one assistant that can
+do anything the user can do, and opens a task as a single conversation thread
+that leads with its outcome. The `tasks` system owns this vertical contract
+because it owns work items, workflows, sessions, human decisions, and delivery
+state.
+
+## Terminology
+
+- **Workspace Assistant:** The one assistant identity for a workspace. Every
+  conversational entry point (Home composer, task thread, board) reaches an
+  agent with the same tool capability, bounded by the user's own permissions.
+- **Change Receipt:** An inline record in a conversation, written when the
+  assistant applies a reversible change. It states what changed, from what, to
+  what, the scope, and offers `Undo`.
+- **Irreversible Action:** An action that cannot be restored from a stored
+  snapshot or that has an effect outside Kandev: deleting a task, workflow, or
+  repository link; merging, closing, or pushing to a pull request or branch;
+  creating or revoking credentials; changing executors or providers; sending
+  messages to an external system.
+- **Confirmation Card:** An inline card that holds an Irreversible Action until
+  the user confirms it.
+- **Today Inbox:** The Home surface. It lists work by what it needs from the
+  user: `Needs you`, `Done`, `Running`.
+- **Task Thread:** The task detail surface. One column: an outcome header
+  followed by the conversation with the task's agent, with evidence posted as
+  cards in the thread.
+- **System Setup:** The single remaining settings destination, for rare
+  installation-level configuration.
+
+## Requirements
+
+### REQ-TASKS-COMMAND-CENTER-001: One assistant with user-parity capability
+
+**Intent:** The assistant can do everything the signed-in user can do, from
+every entry point, and its safety comes from undo and from confirming only
+irreversible actions.
+
+**User story:** As a user directing AI work, I want to ask the assistant to
+change a workflow from wherever I am, so that I never discover that one entry
+point has fewer powers than another.
+
+#### Acceptance criteria
+
+- **AC-TASKS-COMMAND-CENTER-001.1:** When the user sends a message from the
+  Home composer, a Task Thread, or the board, the receiving agent shall have
+  the task-orchestration and workspace-configuration tool sets, limited to
+  actions the user's own workspace permissions allow.
+- **AC-TASKS-COMMAND-CENTER-001.2:** When the assistant requests an action the
+  user is not permitted to perform, the system shall refuse it and the
+  assistant shall state the missing permission in plain language, without
+  telling the user to go to another page.
+- **AC-TASKS-COMMAND-CENTER-001.3:** When the assistant applies a reversible
+  change (workflow stages, step instructions, workspace defaults, repository
+  selection, agent or model defaults, task fields, task stage moves), the
+  system shall apply it immediately and post a Change Receipt in the active
+  conversation.
+- **AC-TASKS-COMMAND-CENTER-001.4:** When the user activates `Undo` on a Change
+  Receipt and the target has not changed since, the system shall restore the
+  prior state and mark the receipt `Undone`.
+- **AC-TASKS-COMMAND-CENTER-001.5:** When the user activates `Undo` and the
+  target has changed since the receipt, the system shall not overwrite the
+  newer state and shall explain which later change blocks the undo.
+- **AC-TASKS-COMMAND-CENTER-001.6:** When the assistant requests an
+  Irreversible Action, the system shall hold it, show a Confirmation Card with
+  a plain-language summary, the affected objects, and `Confirm` and `Cancel`,
+  and execute only the exact previewed action after `Confirm`.
+- **AC-TASKS-COMMAND-CENTER-001.7:** When a confirmed change affects running
+  agent sessions, the system shall make the change effective without asking
+  the user to restart a session, and the receipt shall show `Applied` only
+  after the change is in effect.
+- **AC-TASKS-COMMAND-CENTER-001.8:** The system shall list every Change Receipt
+  and confirmed Irreversible Action for the workspace in one change history
+  reachable from the Today Inbox, newest first, each linking to the
+  conversation that produced it.
+
+### REQ-TASKS-COMMAND-CENTER-002: Today Inbox as the starting point
+
+**Intent:** Opening Kandev answers "what needs me" first, and starting new work
+is one sentence typed into an always-present composer.
+
+**User story:** As a user directing AI work, I want to land on a list of what
+needs my decision, what finished, and what is running, with a box to tell the
+AI what to do next, so that I always know where to start.
+
+#### Acceptance criteria
+
+- **AC-TASKS-COMMAND-CENTER-002.1:** When the user opens a workspace, the
+  default route shall show the Today Inbox with three groups in this order:
+  `Needs you`, `Done`, `Running`, each with a count, and a composer anchored
+  at the bottom of the viewport.
+- **AC-TASKS-COMMAND-CENTER-002.2:** `Needs you` shall include clarification
+  questions, held Confirmation Cards, pull requests ready to merge, failed
+  tasks, and tasks blocked on the user, oldest first.
+- **AC-TASKS-COMMAND-CENTER-002.3:** When a `Needs you` item has a bounded
+  answer (a choice question, a confirmation, a merge), the row shall offer
+  that answer inline, and answering shall remove the row without leaving the
+  inbox.
+- **AC-TASKS-COMMAND-CENTER-002.4:** When the user types a goal into the
+  composer, the Workspace Assistant shall resolve repository, workflow, and
+  agent from workspace defaults and recent use, create the task, and reply
+  with a task card showing those choices, each changeable from the card.
+- **AC-TASKS-COMMAND-CENTER-002.5:** When the assistant cannot resolve a
+  required choice (for example, several repositories match equally), it shall
+  ask one question with the candidates as options instead of creating the
+  task.
+- **AC-TASKS-COMMAND-CENTER-002.6:** When the workspace has no tasks, the inbox
+  shall replace the empty groups with three starter prompts derived from the
+  workspace's connected repositories and workflow, and selecting one shall
+  place it in the composer for editing.
+- **AC-TASKS-COMMAND-CENTER-002.7:** When the user sends from the Home
+  composer, the assistant conversation shall open beside the inbox on desktop
+  and as a full-height sheet on phone, and closing it shall return to the
+  inbox with the scroll position kept.
+- **AC-TASKS-COMMAND-CENTER-002.8:** The board shall remain available as a
+  secondary view from the navigation rail and on request to the assistant, and
+  it shall reflect tasks created or moved from conversation without a reload.
+- **AC-TASKS-COMMAND-CENTER-002.9:** `Done` shall list tasks completed in the
+  last 24 hours with a one-sentence outcome each, and older completions shall
+  be reachable from the group's `Show earlier` control.
+
+### REQ-TASKS-COMMAND-CENTER-003: Task Thread without an embedded IDE
+
+**Intent:** Opening a task answers "is it done and what do you need from me",
+and code inspection happens on the external code host.
+
+**User story:** As a user directing AI work, I want a task to read as one
+conversation with its outcome at the top and its evidence in the thread, so
+that I never face editors, file trees, or terminals.
+
+#### Acceptance criteria
+
+- **AC-TASKS-COMMAND-CENTER-003.1:** When the user opens a task, the system
+  shall render a single-column Task Thread whose header shows the title, an
+  outcome state (`Working`, `Needs you`, `Ready for review`, `Done`,
+  `Failed`), a one-sentence summary of the current result, the workflow stage,
+  and links to linked pull requests or branches on the code host.
+- **AC-TASKS-COMMAND-CENTER-003.2:** When the task has open decisions, the
+  header shall pin them above the thread with their inline answers, and a
+  resolved decision shall leave the pin and remain in the thread history.
+- **AC-TASKS-COMMAND-CENTER-003.3:** When the agent produces verification
+  results (checks, test results, screenshots, preview URLs, walkthroughs,
+  rich outputs), the thread shall show each as a card in conversation order.
+- **AC-TASKS-COMMAND-CENTER-003.4:** When the agent runs tools, the thread
+  shall show them as one collapsed activity line per agent turn that expands
+  on request, so tool chatter never pushes the outcome out of view.
+- **AC-TASKS-COMMAND-CENTER-003.5:** The web application shall not render
+  embedded code editors, file trees, language-server controls, embedded VS
+  Code launchers, integrated terminals, diff viewers, or multi-pane workbench
+  layouts on any route.
+- **AC-TASKS-COMMAND-CENTER-003.6:** Removing those surfaces shall not change
+  worktree isolation, agent execution, commits, pushes, or pull request
+  creation.
+- **AC-TASKS-COMMAND-CENTER-003.7:** When a task URL carries legacy workbench
+  query parameters (`layout`, `simple`, `mode`, panel identifiers), the system
+  shall open the Task Thread without an error.
+- **AC-TASKS-COMMAND-CENTER-003.8:** When the code host is unreachable, the
+  header shall show the branch name with a `Code host unavailable` note and the
+  rest of the Task Thread shall stay usable.
+
+### REQ-TASKS-COMMAND-CENTER-004: Configuration in place, one System Setup
+
+**Intent:** Daily configuration never takes the user away from their context,
+and rare installation configuration lives in one place that always returns
+them to where they were.
+
+**User story:** As a user directing AI work, I want to adjust a workflow or a
+default where I see it, so that I never have to remember my place in a
+settings tree.
+
+#### Acceptance criteria
+
+- **AC-TASKS-COMMAND-CENTER-004.1:** Workflow stages, step instructions,
+  repository selection, default agent and model, and workspace approval
+  preferences shall be editable from the object where the user sees them
+  (board column header, task card, task header, inbox menu) in an overlay that
+  keeps the underlying route mounted.
+- **AC-TASKS-COMMAND-CENTER-004.2:** Each in-place overlay shall state the
+  scope of the change (`This task`, `This workspace`, `All workspaces`) next to
+  its apply action and shall produce the same Change Receipt and undo as the
+  assistant path.
+- **AC-TASKS-COMMAND-CENTER-004.3:** Closing an in-place overlay, applied or
+  not, shall keep the route, scroll position, selection, and unsent composer
+  text.
+- **AC-TASKS-COMMAND-CENTER-004.4:** The navigation rail shall contain only
+  the Today Inbox, the board, the list of active tasks, and one `System Setup`
+  entry; standalone configuration chat, threads, canvases, office, and IDE
+  preference destinations shall not appear in the rail.
+- **AC-TASKS-COMMAND-CENTER-004.5:** System Setup shall hold only
+  installation-level configuration (agent providers and credentials, code-host
+  and tracker connections, executors, updates, backups) and shall group it on
+  one page with no nested navigation deeper than one level.
+- **AC-TASKS-COMMAND-CENTER-004.6:** Closing System Setup shall return the user
+  to the exact prior route with its unsent composer text.
+- **AC-TASKS-COMMAND-CENTER-004.7:** Configuration that moves out of `/settings`
+  shall keep working links: an old `/settings/*` URL for moved configuration
+  shall open the matching in-place overlay or System Setup section.
+
+### REQ-TASKS-COMMAND-CENTER-005: Replacement visual system and phone parity
+
+**Intent:** The product reads as a calm place to direct work, not a developer
+workbench, with the same capabilities on phone and desktop.
+
+#### Acceptance criteria
+
+- **AC-TASKS-COMMAND-CENTER-005.1:** The application shall adopt one
+  replacement visual system, chosen through a recorded visual-direction round
+  and documented in `DESIGN.md`, and remove the workbench styling it replaces.
+- **AC-TASKS-COMMAND-CENTER-005.2:** `Needs you` states shall use one
+  attention treatment reserved for user-owed decisions and used for nothing
+  else.
+- **AC-TASKS-COMMAND-CENTER-005.3:** Every status indicator shall pair color
+  with an icon and a text label and meet WCAG AA contrast in light and dark
+  themes.
+- **AC-TASKS-COMMAND-CENTER-005.4:** Conversation and summary prose shall not
+  exceed a 72-character measure, and monospace type shall be limited to branch
+  names, commit identifiers, and pull request identifiers.
+- **AC-TASKS-COMMAND-CENTER-005.5:** On viewports narrower than 768px, the
+  Today Inbox, Task Thread, board, overlays, and System Setup shall offer every
+  desktop capability in a single column with one scroll owner, no horizontal
+  document overflow, a safe-area-aware bottom composer, and touch targets of at
+  least 44px.
+- **AC-TASKS-COMMAND-CENTER-005.6:** Motion shall be limited to state changes
+  (row resolve, receipt stamp, sheet open) and shall be removed under
+  `prefers-reduced-motion`.
+- **AC-TASKS-COMMAND-CENTER-005.7:** All new or changed user-facing copy shall
+  use i18next in every supported locale and contain no Unicode em dashes.
+
+## Out of scope
+
+- Changing worktree isolation, executors, or agent transport protocols.
+- An in-app code viewer or code-review tool. Code is inspected on the code
+  host.
+- Organization administration, billing, and office-mode autonomy features.
+- Rewriting the OAuth flows of code-host and tracker integrations.

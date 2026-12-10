@@ -1,0 +1,80 @@
+---
+id: task-03-visual-world-and-shell
+title: Replacement visual world, slim rail, single assistant host
+status: pending
+wave: 1
+depends_on: []
+plan: plan.md
+requirements:
+  - REQ-TASKS-COMMAND-CENTER-004
+  - REQ-TASKS-COMMAND-CENTER-005
+acceptance_criteria:
+  - AC-TASKS-COMMAND-CENTER-004.4
+  - AC-TASKS-COMMAND-CENTER-005.1
+  - AC-TASKS-COMMAND-CENTER-005.2
+  - AC-TASKS-COMMAND-CENTER-005.3
+  - AC-TASKS-COMMAND-CENTER-005.4
+  - AC-TASKS-COMMAND-CENTER-005.6
+system_design:
+  - ../../specs/tasks/system-design/ai-native-command-center.md
+---
+
+# Work Order 03: Replacement visual world, slim rail, single assistant host
+
+## Summary
+
+Choose the new visual world with the user, replace the theme tokens, and
+reduce the shell to the slim rail and one assistant host.
+
+## Scope
+
+- Run `/impeccable` on the Today Inbox surface as a replacement world: the
+  direction round with the user, direction contract in the surface brief.
+  PRODUCT.md must first reflect the primary user decided on 2026-12-10 (directs
+  AI, does not read code); run `/impeccable init` to update it.
+- Replace light and dark tokens in `apps/packages/theme/src/globals.css` and
+  `apps/web/app/globals.css`; one reserved attention role for `Needs you`.
+- `apps/web/src/app-shell.tsx`: replace `ConfigChatProvider`,
+  `QuickChatProvider`, `WorkspaceCopilotHost` with one assistant host that owns
+  the assistant panel (desktop) / sheet (phone) across routes.
+- `apps/web/components/app-sidebar/`: rail = Today (count), Board, active task
+  list, Setup footer. Remove threads, canvases, office, configuration chat
+  entries.
+- Write `DESIGN.md` from the built world at the end (Impeccable documenter).
+
+## ASCII UI preview
+
+See [plan.md UI-06](plan.md#ui-06-rail-and-system-setup).
+
+```text
+rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
+```
+
+## Exclusions
+
+- New routes and page compositions (04, 05, 06).
+
+## Implementation acceptance conditions
+
+1. Direction contract recorded; tokens and `DESIGN.md` describe the same world.
+2. The rail renders only the four destinations; the assistant panel stays open
+   across route changes.
+3. Status indicators pass AA in light and dark with icon and label.
+
+## Verification commands
+
+```bash
+cd apps && pnpm --filter @kandev/web typecheck
+cd apps && pnpm --filter @kandev/web lint
+cd apps && pnpm --filter @kandev/web test -- app-sidebar
+```
+
+## Likely files and dependencies
+
+- `PRODUCT.md`, `DESIGN.md`
+- `apps/packages/theme/src/globals.css`, `apps/web/app/globals.css`
+- `apps/web/src/app-shell.tsx`, `apps/web/components/app-sidebar/`
+
+## Results
+
+Not started.

@@ -1165,7 +1165,7 @@
   "builtinMcp.required": "必需",
   "builtinMcp.coreRequired": "核心包用於任務生命週期、計劃、提問和協調，是必需的，無法移除。",
   "builtinMcp.configurationFixed": "設定聊天始終獲得核心包和設定包。任務策略不會改變此固定組合。",
-  "builtinMcp.configurationAuthority": "此工具包可以更改共享的 Kandev 設定和資源。各項操作仍需相應權限。",
+  "builtinMcp.configurationRequired": "每個任務和助手對話都會獲得設定工具包。它可以更改工作流程、代理程式和其他共享設定，但僅限於任務所有者本人有權執行的操作。",
   "builtinMcp.ineligible": "此對話類型不支援該工具包。",
   "builtinMcp.taskChoice": "此任務的選擇",
   "builtinMcp.workspacePolicy": "常規任務的工作區策略",

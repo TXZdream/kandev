@@ -585,25 +585,17 @@ func TestServerModeTask_RegistersCorrectTools(t *testing.T) {
 	assert.Contains(t, tools, "archive_task_kandev")
 	assert.NotContains(t, tools, "restore_task_kandev")
 
-	// Task mode should NOT have config/mutation tools
-	assert.NotContains(t, tools, "create_workflow_kandev")
-	assert.NotContains(t, tools, "update_workflow_kandev")
-	assert.NotContains(t, tools, "delete_workflow_kandev")
-	assert.NotContains(t, tools, "create_workflow_step_kandev")
-	assert.NotContains(t, tools, "update_workflow_step_kandev")
-	assert.NotContains(t, tools, "update_agent_kandev")
-	assert.NotContains(t, tools, "create_agent_profile_kandev")
-	assert.NotContains(t, tools, "delete_agent_profile_kandev")
-	assert.NotContains(t, tools, "list_agent_profiles_kandev")
-	assert.NotContains(t, tools, "update_agent_profile_kandev")
-	assert.NotContains(t, tools, "get_mcp_config_kandev")
-	assert.NotContains(t, tools, "update_mcp_config_kandev")
-	assert.NotContains(t, tools, "create_executor_profile_kandev")
-	assert.NotContains(t, tools, "update_executor_profile_kandev")
-	assert.NotContains(t, tools, "delete_executor_profile_kandev")
-	assert.NotContains(t, tools, "update_task_state_kandev")
-	assert.NotContains(t, tools, "delete_workflow_step_kandev")
-	assert.NotContains(t, tools, "reorder_workflow_steps_kandev")
+	// Task mode carries the same configuration and workspace tools as a
+	// configuration chat (REQ-TASKS-COMMAND-CENTER-001); handler authorization
+	// bounds them to the task owner's permissions.
+	for _, name := range []string{
+		"create_workflow_kandev", "update_workflow_kandev", "delete_workflow_kandev",
+		"create_workflow_step_kandev", "update_workflow_step_kandev", "delete_workflow_step_kandev",
+		"reorder_workflow_steps_kandev", "update_agent_kandev", "list_agent_profiles_kandev",
+		"get_mcp_config_kandev", "update_task_state_kandev", "list_repositories_kandev",
+	} {
+		assert.Contains(t, tools, name)
+	}
 }
 
 // TestPlanWriteTools_DescribeContentCeiling pins
@@ -751,7 +743,7 @@ func TestServerModeDefault_DefaultsToTask(t *testing.T) {
 	assert.Contains(t, tools, "create_task_kandev")
 	assert.Contains(t, tools, "create_task_plan_kandev")
 	assert.Contains(t, tools, "stop_task_kandev")
-	assert.NotContains(t, tools, "create_workflow_step_kandev")
+	assert.Contains(t, tools, "create_workflow_step_kandev")
 }
 
 func TestServerModeTask_AbsentProvidersFailClosedForReviewAutomation(t *testing.T) {
@@ -893,7 +885,7 @@ drained:
 	// as in TestServerModeTask_ToolCount and
 	// TestRegisterTools_LoggedCountMatchesRegisteredTools (list_task_sessions_test.go),
 	// which pin the per-mode registration rather than this SetProviders rebuild.
-	require.Len(t, tools, 43, "final registry should contain the complete GitLab-only task tool set")
+	require.Len(t, tools, 74, "final registry should contain the complete GitLab-only task tool set")
 	assert.NotContains(t, tools, "get_github_rate_limit_kandev")
 	assert.Contains(t, tools, "get_task_change_requests_kandev")
 	assert.Contains(t, tools, "manage_task_change_request_kandev")
@@ -1075,8 +1067,10 @@ func TestServerModeTask_ToolCount(t *testing.T) {
 	// 1 publish_review_findings + 1 related-tasks + 1 diagnostic bundle
 	// + 2 task-dependency (add/remove) + 3 neutral task change-request tools +
 	// 1 neutral outcome tool + 1 rich-output + 1 executor discovery + 1
-	// send-operation readback. The exact count below guards the complete
-	// task-mode catalog.
+	// send-operation readback + 2 workspace Core tools (list_repositories,
+	// update_task_state) + 29 Configuration tools, required on regular tasks
+	// since REQ-TASKS-COMMAND-CENTER-001. The exact count below guards the
+	// complete task-mode catalog.
 	// Task-document tools (list/get/write) are office-only.
 	assert.Contains(t, tools, "step_complete_kandev", "ADR 0015 explicit-completion signal must be registered in task mode")
 	assert.Contains(t, tools, "show_walkthrough_kandev", "walkthrough tool must be registered in task mode")
@@ -1087,7 +1081,7 @@ func TestServerModeTask_ToolCount(t *testing.T) {
 	assert.Contains(t, tools, "add_task_dependency_kandev", "dependency edges must be manageable in task mode")
 	assert.Contains(t, tools, "remove_task_dependency_kandev")
 	assert.Contains(t, tools, "show_rich_output_kandev", "native rich output must be registered in task mode")
-	assert.Equal(t, 44, len(tools))
+	assert.Equal(t, 75, len(tools))
 }
 
 func TestServerStepCompleteTool_TaskAndOfficeOnlyAndDiscoverable(t *testing.T) {

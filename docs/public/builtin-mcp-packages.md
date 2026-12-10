@@ -30,14 +30,15 @@ Use the switches under **Built-in packages** to choose tools before the first st
 Those choices are saved as part of task creation. A rejected choice prevents that
 creation from starting an agent.
 
-Core is required. Configuration starts off for regular tasks; choosing **On**
-and saving allows that task to use tools that can change shared Kandev settings
-and resources. Each operation still needs its normal permissions.
+Core and Configuration are required. Every regular task and assistant chat can
+use Configuration tools to change workflows, agents, and other shared Kandev
+settings, limited to what the task owner is allowed to do. Each operation still
+needs its normal permissions.
 
 | Package | Native server name | Regular-task default | Other eligible contexts |
 | --- | --- | --- | --- |
 | Core | `kandev` | Required | Required in Office tasks, configuration chats, and private automations |
-| Configuration | `kandev-configuration` | Off; explicit human selection | Required in configuration chats; explicit selection in private automations |
+| Configuration | `kandev-configuration` | Required | Required in configuration chats; explicit selection in private automations |
 | Rich Output | `kandev-rich-output` | On | On by default in Office tasks; explicit selection in private automations |
 | Walkthroughs | `kandev-walkthroughs` | On | Explicit selection in private automations |
 | Diagnostics | `kandev-diagnostics` | On | Explicit selection in private automations |
@@ -45,7 +46,7 @@ and resources. Each operation still needs its normal permissions.
 Private automations can select every optional package, including Configuration, in their native automation editor. Core remains required. Their choices apply at the next process start, while normal-task templates apply to newly created tasks. See [Choose MCP access](automation-and-mcp.md#choose-mcp-access).
 
 Core supplies shared discovery, lifecycle, plans, questions, and coordination
-tools. Regular tasks can discover visible executors without enabling Configuration.
+tools, including repository listing and task state updates.
 Rich Output supplies native charts, comparisons, checks, and file previews. Walkthroughs
 supplies guided explanations of changes. Diagnostics supplies diagnostic bundles.
 Package detail identifies the package and its task choice. Expand the registered
@@ -62,12 +63,12 @@ then use the switches in **Built-in packages**.
 - Turn **On by default** on to include it when a task inherits workspace policy.
   This switch is unavailable while the package is blocked.
 
-Configuration cannot be on by default for regular tasks. Configuration chats
-always receive Core and Configuration; workspace task policy does not change
-that fixed set. Office supports Core and optional Rich Output.
+Workspace policy does not apply to Configuration: regular tasks and
+configuration chats always receive it. Office supports Core and optional Rich
+Output.
 
-Configuration chats and regular tasks use the same Configuration package. Selecting
-it adds configuration tools without changing the task's identity or permissions.
+Configuration chats and regular tasks use the same Configuration package. It
+adds configuration tools without changing the task's identity or permissions.
 Core tools remain subject to the caller's capabilities and resource access.
 
 Use the shared **Save changes** bar to save workspace edits. Discard restores

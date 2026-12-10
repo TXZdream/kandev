@@ -59,7 +59,7 @@ editor, credentials, or workspace catalog row is introduced.
 | Package ID | Display name | Reserved MCP name | Regular Kanban task | Configuration chat | Office task |
 | --- | --- | --- | --- | --- | --- |
 | `core` | Kandev Core | `kandev` | Required | Required subset | Required subset |
-| `configuration` | Kandev Configuration | `kandev-configuration` | Off; explicit human opt-in | Required | Ineligible |
+| `configuration` | Kandev Configuration | `kandev-configuration` | Required | Required | Ineligible |
 | `rich-output` | Kandev Rich output | `kandev-rich-output` | On by default | Ineligible | On by default |
 | `walkthroughs` | Kandev Walkthroughs | `kandev-walkthroughs` | On by default | Ineligible | Ineligible |
 | `diagnostics` | Kandev Diagnostics | `kandev-diagnostics` | On by default | Ineligible | Ineligible |
@@ -179,9 +179,10 @@ Resolve in this order:
 2. For fixed/restricted surfaces, keep the exact existing policy and stop.
 3. Read workspace policy and task preferences with their revisions in one database
    snapshot. Validate all data, including surface eligibility.
-4. Include Core. For each eligible optional package, apply workspace block first,
-   then explicit task On/Off, then workspace default. Configuration needs explicit
-   task On. A blocked stored On remains visible as suppressed, never effective.
+4. Include Core and each package whose `RequiredSurfaces` lists the surface
+   ([ADR](../../../decisions/2026-12-10-user-parity-assistant-tools.md)). For
+   other eligible packages, apply workspace block, then task On/Off, then
+   workspace default. A blocked stored On stays visible, never effective.
 5. Create the trusted execution manifest. Profile permission/provider limits and
    each handler's resource authorization still apply inside selected packages.
 
@@ -477,7 +478,7 @@ Map blocked to false/false, available to true/false, and default to true/true.
 Disallow writes blocked. Allow writes available, without restoring an earlier
 hidden default. Default changes map to default/available only while allowed.
 Derive workspace state from the draft, not the saved policy, so unblocking works
-before Save. Configuration has only the permission switch and explicit-opt-in help.
+before Save. Configuration shows Required.
 Core shows Required. Workspace has no inheritance source.
 
 Task eligibility and blocks still constrain effective state. A blocked saved On

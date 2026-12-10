@@ -47,7 +47,7 @@ func ReservedBuiltinRuntimeName(name string) bool {
 func BuiltinPackageCatalog() []BuiltinPackageDescriptor {
 	result := []BuiltinPackageDescriptor{
 		{ID: PackageCore, RuntimeName: "kandev", DefaultPolicy: "required", Surfaces: []Surface{SurfaceKanbanTask, SurfaceOfficeTask, SurfaceConfiguration}},
-		{ID: PackageConfiguration, RuntimeName: "kandev-configuration", DefaultPolicy: "available", Surfaces: []Surface{SurfaceKanbanTask, SurfaceConfiguration}, RequiredSurfaces: []Surface{SurfaceConfiguration}},
+		{ID: PackageConfiguration, RuntimeName: "kandev-configuration", DefaultPolicy: "available", Surfaces: []Surface{SurfaceKanbanTask, SurfaceConfiguration}, RequiredSurfaces: []Surface{SurfaceKanbanTask, SurfaceConfiguration}},
 		{ID: PackageRichOutput, RuntimeName: "kandev-rich-output", DefaultPolicy: "default", Surfaces: []Surface{SurfaceKanbanTask, SurfaceOfficeTask}},
 		{ID: PackageWalkthroughs, RuntimeName: "kandev-walkthroughs", DefaultPolicy: "default", Surfaces: []Surface{SurfaceKanbanTask}},
 		{ID: PackageDiagnostics, RuntimeName: "kandev-diagnostics", DefaultPolicy: "default", Surfaces: []Surface{SurfaceKanbanTask}},

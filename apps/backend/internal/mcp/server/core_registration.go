@@ -17,7 +17,7 @@ type coreToolGroup struct {
 func (s *Server) registerCoreTools() {
 	kanban := []mcpprofile.Surface{mcpprofile.SurfaceKanbanTask}
 	external := []mcpprofile.Surface{mcpprofile.SurfaceExternal}
-	workspace := []mcpprofile.Surface{mcpprofile.SurfaceConfiguration, mcpprofile.SurfaceExternal}
+	workspace := []mcpprofile.Surface{mcpprofile.SurfaceKanbanTask, mcpprofile.SurfaceConfiguration, mcpprofile.SurfaceExternal}
 	tasks := []mcpprofile.Surface{mcpprofile.SurfaceKanbanTask, mcpprofile.SurfaceOfficeTask}
 	discovery := []mcpprofile.Surface{mcpprofile.SurfaceKanbanTask, mcpprofile.SurfaceConfiguration, mcpprofile.SurfaceExternal}
 	transfer := []mcpprofile.Surface{mcpprofile.SurfaceConfiguration, mcpprofile.SurfaceExternal, mcpprofile.SurfaceOfficeTask}

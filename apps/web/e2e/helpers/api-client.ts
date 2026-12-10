@@ -461,6 +461,11 @@ type OptionalAgentTaskOpts = {
   /** Create a prepared session without starting its agent (requires start_agent false). */
   prepare_session?: boolean;
   mcp_server_ids?: string[];
+  builtin_mcp_preferences?: {
+    version: 1;
+    expected_workspace_policy_revision: number;
+    packages: Record<string, "on" | "off" | "inherit">;
+  };
 };
 
 /** `repositories` (with per-entry branches) takes precedence over the shorthand
@@ -488,6 +493,7 @@ function buildOptionalAgentTaskFields(opts?: OptionalAgentTaskOpts): Record<stri
   setIf(fields, "attachments", opts.attachments);
   setIf(fields, "blocked_by", opts.blocked_by);
   setIf(fields, "mcp_server_ids", opts.mcp_server_ids);
+  setIf(fields, "builtin_mcp_preferences", opts.builtin_mcp_preferences);
   if (opts.start_when_unblocked !== undefined) {
     fields.start_when_unblocked = opts.start_when_unblocked;
   }

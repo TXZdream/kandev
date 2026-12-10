@@ -1165,7 +1165,7 @@
   "builtinMcp.required": "필수",
   "builtinMcp.coreRequired": "코어는 작업 수명 주기, 계획, 질문 및 조정에 필요합니다. 제거할 수 없습니다.",
   "builtinMcp.configurationFixed": "설정 채팅에는 항상 코어와 설정 패키지가 제공됩니다. 작업 정책으로 이 고정 구성을 변경할 수 없습니다.",
-  "builtinMcp.configurationAuthority": "이 패키지는 공유 Kandev 설정과 리소스를 변경할 수 있습니다. 각 작업에는 기존 권한이 필요합니다.",
+  "builtinMcp.configurationRequired": "모든 작업과 어시스턴트 채팅에 설정 패키지가 제공됩니다. 워크플로, 에이전트 및 기타 공유 설정을 변경할 수 있으며, 작업 소유자에게 허용된 작업으로 제한됩니다.",
   "builtinMcp.ineligible": "이 대화 유형에서는 이 패키지를 사용할 수 없습니다.",
   "builtinMcp.taskChoice": "이 작업의 선택",
   "builtinMcp.workspacePolicy": "일반 작업의 작업 공간 정책",

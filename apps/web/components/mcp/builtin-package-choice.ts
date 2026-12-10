@@ -34,6 +34,7 @@ function requiredPackage(
   id: BuiltinMCPPackage,
 ) {
   if (id === "core") return true;
+  if (id === "configuration") return view?.surface !== "office-task";
   if (!view?.surface || !item?.required_surfaces) return false;
   return item.required_surfaces.some((surface) => surface === view.surface);
 }
@@ -67,9 +68,10 @@ export function builtinPackageRestriction(
 ) {
   if (item.id === "core") return "settings:builtinMcp.coreRequired";
   const surface = view?.surface;
-  if (!surface) return null;
-  if (item.required_surfaces?.some((value) => value === surface))
+  if (surface && !item.surfaces.some((value) => value === surface))
+    return "settings:builtinMcp.ineligible";
+  if (item.id === "configuration") return "settings:builtinMcp.configurationRequired";
+  if (surface && item.required_surfaces?.some((value) => value === surface))
     return "settings:builtinMcp.configurationFixed";
-  if (!item.surfaces.some((value) => value === surface)) return "settings:builtinMcp.ineligible";
   return null;
 }

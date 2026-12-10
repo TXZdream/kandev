@@ -8,7 +8,7 @@ import (
 	"github.com/stretchr/testify/require"
 )
 
-func TestSharedPromptTools_AreOnlyRegisteredForConfigAndExternalModes(t *testing.T) {
+func TestSharedPromptTools_RegisteredForConfigurationCapableModes(t *testing.T) {
 	for _, tc := range []struct {
 		name      string
 		mode      string
@@ -16,7 +16,7 @@ func TestSharedPromptTools_AreOnlyRegisteredForConfigAndExternalModes(t *testing
 	}{
 		{name: "config", mode: ModeConfig, available: true},
 		{name: "external", mode: ModeExternal, available: true},
-		{name: "task", mode: ModeTask, available: false},
+		{name: "task", mode: ModeTask, available: true},
 		{name: "office", mode: ModeOffice, available: false},
 		{name: "automation", mode: ModeAutomation, available: false},
 	} {

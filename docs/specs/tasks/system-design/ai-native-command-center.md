@@ -1,0 +1,295 @@
+---
+status: draft
+system: tasks
+requirements:
+  - REQ-TASKS-COMMAND-CENTER-001
+  - REQ-TASKS-COMMAND-CENTER-002
+  - REQ-TASKS-COMMAND-CENTER-003
+  - REQ-TASKS-COMMAND-CENTER-004
+  - REQ-TASKS-COMMAND-CENTER-005
+---
+
+# AI-Native Command Center System Design
+
+## Context and boundaries
+
+This design changes how users reach and steer existing capabilities. The
+orchestrator, workflow engine, worktree isolation, executors, and agent
+transports keep their contracts. Three boundaries change:
+
+- **Tool capability resolution.** Today `ResolveBuiltinPackages`
+  (`apps/backend/internal/agent/mcpconfig/builtin_policy.go`) adds
+  `PackageConfiguration` as `required` only for `SurfaceConfiguration`. On
+  `SurfaceKanbanTask` the package is `available` and off unless a per-task
+  preference enables it. That is the source of "different permissions per
+  entry point".
+- **Change safety.** Configuration tool handlers
+  (`apps/backend/internal/mcp/handlers/config_*_handlers.go`) write directly.
+  There is no record of the prior state and no undo. Some changes reach running
+  sessions only after the restart flow in
+  `apps/web/components/config-chat/config-chat-restart-confirmation.tsx`.
+- **Web shell.** `apps/web/src/app-shell.tsx` mounts three separate assistant
+  hosts (`ConfigChatProvider`, `QuickChatProvider`, `WorkspaceCopilotHost`).
+  Task detail renders `DockviewDesktopLayout`
+  (`apps/web/components/task/dockview-desktop-layout.tsx`). Home is
+  `apps/web/src/kanban-route.tsx`.
+
+## Requirement mapping
+
+| Requirement | Design section |
+| --- | --- |
+| REQ-TASKS-COMMAND-CENTER-001 | Capability parity; Change journal and undo; Irreversible action hold; Live application of changes |
+| REQ-TASKS-COMMAND-CENTER-002 | Today Inbox; Goal-to-task resolution |
+| REQ-TASKS-COMMAND-CENTER-003 | Task Thread; Workbench removal |
+| REQ-TASKS-COMMAND-CENTER-004 | In-place configuration; System Setup |
+| REQ-TASKS-COMMAND-CENTER-005 | Visual system; Phone composition |
+
+## Capability parity
+
+- `ResolveBuiltinPackages` adds `PackageConfiguration` with origin `required`
+  for every user-facing conversational surface: `SurfaceKanbanTask` sessions
+  that the user messages directly, quick chat, and `SurfaceConfiguration`. The
+  per-task `available` toggle for this package is removed from
+  `BuiltinTaskPreferences` validation; stored preferences that disable it are
+  ignored on read.
+- Authorization stays at the handler boundary. Each configuration handler
+  already resolves the acting user; it checks the same `authz` scopes the HTTP
+  API uses for that mutation (for example `SCOPE.workspaceManage` for
+  workflows). The assistant never holds broader authority than the user who
+  sent the turn.
+- `ConfigChatProvider` and the separate configuration chat session kind are
+  retired. Every assistant entry point uses the quick-chat session path with
+  the unified manifest. One assistant identity, many entry points.
+- Prompt-injection exposure: task agents read untrusted repository content and
+  now hold configuration tools. Containment comes from three properties, not
+  from withholding tools: every reversible change is journaled and undoable,
+  every irreversible change is held for the user, and every change is listed
+  in the workspace change history. An ADR records this trade-off before
+  implementation (see Related decisions).
+
+## Change journal and undo
+
+The workflow store (`apps/backend/internal/workflow/repository`) owns table
+`workspace_changes`, because workflow steps are the first reversible resource.
+The table is kind-generic; it is listed in the workflow store's required
+tables.
+
+```text
+workspace_changes:
+  id             TEXT PRIMARY KEY
+  workspace_id   TEXT NOT NULL
+  actor_user_id  TEXT NOT NULL
+  session_id     TEXT NOT NULL   -- conversation that produced the change, '' for direct edits
+  task_id        TEXT NOT NULL
+  source         TEXT NOT NULL   -- 'assistant' (MCP principal present) | 'user'
+  kind           TEXT NOT NULL   -- 'workflow_step.create' | 'workflow_step.update' | 'workflow_step.reorder'
+  container_id   TEXT NOT NULL   -- owning workflow
+  resource_id    TEXT NOT NULL   -- step id; the workflow id for reorder
+  before_json    TEXT NOT NULL   -- snapshot the inverse restores
+  after_json     TEXT NOT NULL   -- stored snapshot after the mutation
+  status         TEXT NOT NULL   -- 'applied' | 'undone'
+  created_at     TIMESTAMP NOT NULL
+  undone_at      TIMESTAMP NULL
+```
+
+- The workflow controller journals step create, update, and reorder. REST,
+  WebSocket, and MCP all call the controller, so every entry point journals
+  identically (AC-004.2). Step delete is irreversible and is not journaled.
+- The mutation commits first; the record follows. A failed record is logged
+  and leaves that change without undo; it never fails the mutation.
+- The after snapshot is the step as read back from the store, so it carries
+  store-filled defaults.
+- The UI renders the summary from `kind` and the after snapshot, so it is
+  localized at render time.
+- Each kind has one inverse operation:
+  - create: delete the step.
+  - update: restore the before snapshot, keeping the step's current position.
+  - reorder: restore the previous order.
+- An undo applies the inverse without journaling a new change and marks the
+  original `undone` exactly once.
+- Conflict detection compares content, not revisions. A step conflicts when
+  its stored content, ignoring position and timestamps, differs from the after
+  snapshot. A reorder conflicts when the current order differs from the
+  recorded order. Position belongs to reorder changes, so reordering never
+  blocks undoing a step edit.
+- `POST /api/v1/workspaces/:id/changes/:changeId/undo` returns `200` with the
+  undone change. A conflict returns `409` with `error_code: change_conflict`
+  and `blocking_change`, the newest applied change to the same resource in the
+  workspace; it is null when the resource changed outside the journal
+  (AC-001.5). An already undone change returns `409 change_already_undone`; a
+  change outside the workspace returns `404`.
+- `GET /api/v1/workspaces/:id/changes?limit=` returns the newest changes
+  first, at most 200 (AC-001.8).
+- The workflow service publishes `workspace.change.applied` and
+  `workspace.change.undone` with a top-level `workspace_id`. The gateway
+  delivers them to that workspace only.
+- Step REST responses keep their existing shape. MCP step tool results carry
+  `change`, and the web client learns of changes through the events, keyed by
+  `session_id`.
+- Workspace defaults, task fields, and task stage join the journal as further
+  kinds, each with its own inverse.
+
+## Irreversible action hold
+
+- Each MCP tool declares an effect class in its registration
+  (`apps/backend/internal/mcp/server/builtin_registration.go`): `read`,
+  `reversible`, or `irreversible`. Registration fails at startup for a tool
+  without a class, so a new tool cannot silently bypass the hold.
+- An `irreversible` call from any conversational surface persists a hold row
+  (`assistant_holds`: id, workspace, session, task, tool, validated
+  arguments, plain-language summary, affected objects, status
+  `held|confirmed|cancelled|failed`) and returns a "waiting for user" result to
+  the agent. The coordinator's existing propose flow
+  (`apps/backend/internal/mcp/handlers/coordinator_propose.go`) is the model
+  for the hold-and-resume shape and should be reused where its contract fits.
+- `POST .../holds/:holdId/confirm` re-checks authorization, executes the stored
+  arguments exactly, and delivers the result to the waiting agent turn.
+  Confirm is idempotent by hold id. `POST .../holds/:holdId/cancel` delivers a
+  cancellation result.
+- Held items appear in `Needs you` (AC-002.2).
+
+## Live application of changes
+
+- Changes that alter a session's tool manifest or agent binding publish
+  `workspace.change.applied` with the affected kinds. The lifecycle manager
+  refreshes idle sessions immediately and running sessions at their next turn
+  boundary, using the existing MCP profile recovery path
+  (`apps/backend/internal/agent/runtime/lifecycle/mcp_profile_recovery.go`).
+- The receipt shows `Applying` until the refresh acknowledgement for the
+  originating session arrives, then `Applied` (AC-001.7). The manual restart
+  confirmation UI is removed.
+
+## Today Inbox
+
+- New route component replaces Home in `apps/web/src/kanban-route.tsx`; the
+  current kanban view moves to `/board`.
+- `Needs you` composes existing sources rather than adding a backend: the
+  needs-you inbox store behind `NeedsYouInboxBridge`
+  (`apps/web/components/needs-you-inbox/`), clarification requests, PR
+  attention rows (`pr-attention-section.tsx`), failed inbox rows, and the new
+  assistant holds. A selector merges them into one oldest-first list with a
+  typed `resolve` action per kind (AC-002.2, AC-002.3).
+- `Done` and `Running` derive from the task store by state and completion time.
+  The one-sentence outcome uses the task's latest summary field; tasks without
+  one show their stage name.
+- The composer docks at the bottom of the inbox. Sending opens the assistant
+  thread as a right-side panel on desktop (inbox stays visible and
+  interactive) and as a full-height sheet on phone. The thread panel is owned
+  by the shell, so it survives navigation between inbox, board, and tasks.
+- Empty workspace: starter prompts are built client-side from connected
+  repositories and the default workflow's first stage name (AC-002.6).
+
+## Goal-to-task resolution
+
+- A `create_task_from_goal` Core tool resolves repository (explicit mention,
+  else last used in workspace, else the single connected repository), workflow
+  (workspace default), and agent profile (workspace default). It returns
+  `ambiguous` with candidates instead of guessing when two or more
+  repositories tie (AC-002.5).
+- The assistant renders the result as a task card in the thread with each
+  resolved choice as a changeable chip; changing a chip is a reversible change
+  on the task and is journaled.
+
+## Task Thread
+
+- `apps/web/src/task-detail-route.tsx` renders `TaskThread`, replacing
+  `TaskLayout`'s Dockview tree. One column, max prose measure 72ch:
+  1. Header: title, outcome state, one-sentence summary, stage chip (opens the
+     stage overlay), code-host links from the existing PR status hooks.
+  2. Pinned decisions: open clarifications and holds for this task.
+  3. Thread: the existing session transcript, with tool calls folded into one
+     activity line per agent turn, and verification artifacts (rich output,
+     walkthroughs, check results, preview URLs) rendered as cards in order.
+  4. Composer, which messages the task's agent.
+- Outcome state mapping: running session → `Working`; open clarification or
+  hold → `Needs you`; PR open with passing checks → `Ready for review`; task
+  completed → `Done`; failed session or failed checks → `Failed`.
+- Legacy query parameters are read and discarded by the route loader
+  (AC-003.7).
+
+## Workbench removal
+
+- Delete frontend mounting and registrations for Dockview layouts, Monaco
+  editors, file tree, LSP status and controls, embedded VS Code launchers,
+  xterm terminal panels, diff viewers and `DiffWorkerPoolProvider`, and their
+  preference pages. Remove the `dockview-react` and Monaco dependencies once
+  unreferenced.
+- Backend packages `lsp`, `editors`, `terminal`, and `quickterminal` stay
+  until a separate cleanup confirms no runtime path depends on them; their
+  HTTP routes stop being called by the web app. Worktree, commit, push, and PR
+  paths are untouched (AC-003.6).
+
+## In-place configuration
+
+- Overlays under `apps/web/components/in-place-config/`: workflow stages and
+  instructions, workspace defaults, repository selection. Desktop: a right
+  sheet; phone: a bottom drawer with internal scroll. The underlying route
+  stays mounted (AC-004.3).
+- Overlays call the same journaled service endpoints as assistant tools and
+  render the returned receipt with `Undo` (AC-004.2).
+- Entry points: board column headers, task header stage chip, task card chips,
+  and the inbox overflow menu.
+
+## System Setup
+
+- `/settings/*` collapses to `/setup`, one page with anchored sections:
+  Agents and credentials, Connections, Executors, Updates and backups.
+- A redirect table maps each moved `/settings/*` path to either a `/setup`
+  section or the route plus overlay query that opens the in-place editor
+  (AC-004.7).
+- `SettingsNavigationProvider`'s return-to-route and draft preservation is kept
+  for `/setup` (AC-004.6).
+
+## Visual system
+
+- The replacement world is chosen through a recorded Impeccable direction
+  round before UI implementation and written to `DESIGN.md` and the
+  `apps/packages/theme` tokens. This design fixes only the contracts the
+  requirements name: one reserved attention role for `Needs you`, status =
+  color + icon + label, 72ch prose measure, monospace limited to branch, commit,
+  and PR identifiers.
+
+## Phone composition
+
+- Inbox: top bar (workspace, overflow), grouped list as the single scroll
+  owner, bottom composer clearing `env(safe-area-inset-bottom)`.
+- Assistant thread and Task Thread: full-height sheets/routes with a fixed
+  header, one scroll body, and a bottom composer.
+- Board: one stage column at a time with a stage switcher, reusing
+  `apps/web/components/kanban/mobile-column-tabs.tsx`.
+- Overlays: inset bottom drawers. Shared Zustand slices and WebSocket
+  subscriptions; only presentation branches on `useResponsiveBreakpoint`.
+
+## Failure and recovery
+
+- Undo conflict: `409` with the blocking change; receipt stays `Applied` and
+  shows the blocker.
+- Hold confirm after the agent session ended: the action still executes and
+  the result is posted to the thread as a system message.
+- Assistant unavailable: inbox, board, overlays, and Task Thread headers keep
+  working from stores; the composer shows a retry state.
+- Refresh never acknowledged within 30 seconds: receipt shows `Applied, takes
+  effect on next message` with the session named.
+
+## Security
+
+- Handler-level authorization equals HTTP API authorization for every tool.
+- Hold execution uses the stored validated arguments, never re-generated ones.
+- The change journal is append-only apart from the `status`/`undone_at`
+  transition.
+
+## Observability
+
+- `workspace_change_total{kind,source,outcome}` with outcomes `applied`,
+  `undone`, `undo_conflict`.
+- `assistant_hold_total{tool,outcome}` and hold confirmation latency.
+- `session_refresh_seconds` from change applied to refresh acknowledgement.
+
+## Related decisions
+
+- A new ADR is required before implementation: "User-parity assistant tools
+  with journaled undo and irreversible-action holds". It records the rejected
+  alternatives (withholding configuration tools from task agents; confirming
+  every write).
+- [ADR 0046: Settings Route Save Coordinator](../../../decisions/0046-settings-route-save-coordinator.md)
+  continues to govern `/setup` form saves.

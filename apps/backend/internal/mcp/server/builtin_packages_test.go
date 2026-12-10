@@ -142,7 +142,8 @@ func TestBuiltinDefaultUnionParity(t *testing.T) {
 				ids = append(ids, mcpprofile.PackageRichOutput)
 				origins[mcpprofile.PackageRichOutput] = "workspace"
 				if surface == mcpprofile.SurfaceKanbanTask {
-					ids = append(ids, mcpprofile.PackageWalkthroughs, mcpprofile.PackageDiagnostics)
+					ids = append(ids, mcpprofile.PackageConfiguration, mcpprofile.PackageWalkthroughs, mcpprofile.PackageDiagnostics)
+					origins[mcpprofile.PackageConfiguration] = "required"
 					origins[mcpprofile.PackageWalkthroughs] = "workspace"
 					origins[mcpprofile.PackageDiagnostics] = "workspace"
 				}

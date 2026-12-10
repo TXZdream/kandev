@@ -1,5 +1,5 @@
 import { useTranslation } from "react-i18next";
-import { IconClock, IconShieldLock } from "@tabler/icons-react";
+import { IconClock } from "@tabler/icons-react";
 import type { BuiltinMCPDescriptor } from "@/lib/types/builtin-mcp";
 import type { useBuiltinMCPManagement } from "@/hooks/domains/workspace/use-builtin-mcp-management";
 import { BuiltinMCPError } from "./builtin-package-list";
@@ -37,12 +37,6 @@ function PackageChoice({
         <TaskPackageControls editor={editor} item={item} />
       ) : (
         <WorkspacePackageControls editor={editor} item={item} />
-      )}
-      {item.id === "configuration" && scope === "tasks" && (
-        <p className="flex items-start gap-2 border-t border-border/60 pt-3 text-xs text-muted-foreground">
-          <IconShieldLock className="mt-0.5 size-4 shrink-0" aria-hidden />
-          <span>{t("settings:builtinMcp.configurationAuthority")}</span>
-        </p>
       )}
       {!view.can_edit && (
         <p className="text-sm text-muted-foreground">{t("settings:builtinMcp.readOnly")}</p>

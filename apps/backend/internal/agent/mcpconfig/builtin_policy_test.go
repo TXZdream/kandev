@@ -17,33 +17,39 @@ func TestBuiltinPolicyRejectsDuplicatePackageChoices(t *testing.T) {
 	require.Error(t, err)
 }
 
-func TestBuiltinPolicyDefaultsAndTaskOptIn(t *testing.T) {
+func TestBuiltinPolicyDefaultsAndTaskChoices(t *testing.T) {
 	manifest, err := ResolveBuiltinPackages("workspace", "task", p.SurfaceKanbanTask, nil, nil)
 	require.NoError(t, err)
-	require.ElementsMatch(t, []p.PackageID{p.PackageCore, p.PackageRichOutput, p.PackageWalkthroughs, p.PackageDiagnostics}, manifest.Packages)
+	require.ElementsMatch(t, []p.PackageID{p.PackageCore, p.PackageConfiguration, p.PackageRichOutput, p.PackageWalkthroughs, p.PackageDiagnostics}, manifest.Packages)
 	require.Equal(t, "required", manifest.Origins[p.PackageCore])
-	preferences := &BuiltinTaskPreferences{WorkspaceID: "workspace", TaskID: "task", Version: 1, Revision: 3, Packages: map[p.PackageID]string{p.PackageConfiguration: "on", p.PackageDiagnostics: "off"}}
+	require.Equal(t, "required", manifest.Origins[p.PackageConfiguration])
+	preferences := &BuiltinTaskPreferences{WorkspaceID: "workspace", TaskID: "task", Version: 1, Revision: 3, Packages: map[p.PackageID]string{p.PackageDiagnostics: "off"}}
 	manifest, err = ResolveBuiltinPackages("workspace", "task", p.SurfaceKanbanTask, nil, preferences)
 	require.NoError(t, err)
-	require.Contains(t, manifest.Packages, p.PackageConfiguration)
 	require.NotContains(t, manifest.Packages, p.PackageDiagnostics)
-	require.Equal(t, "task", manifest.Origins[p.PackageConfiguration])
 	require.EqualValues(t, 3, manifest.TaskRevision)
 	require.NoError(t, manifest.Validate())
 }
 
-func TestBuiltinPolicyBlockSuppressesStoredOptIn(t *testing.T) {
+func TestBuiltinPolicyConfigurationRequiredOnRegularTasks(t *testing.T) {
 	policy := testBuiltinWorkspacePolicy()
 	policy.Packages[p.PackageConfiguration] = "blocked"
-	preferences := &BuiltinTaskPreferences{WorkspaceID: "workspace", TaskID: "task", Version: 1, Packages: map[p.PackageID]string{p.PackageConfiguration: "on"}}
+	preferences := &BuiltinTaskPreferences{WorkspaceID: "workspace", TaskID: "task", Version: 1, Packages: map[p.PackageID]string{p.PackageConfiguration: "off"}}
 	manifest, err := ResolveBuiltinPackages("workspace", "task", p.SurfaceKanbanTask, policy, preferences)
 	require.NoError(t, err)
-	require.NotContains(t, manifest.Packages, p.PackageConfiguration)
-	require.Equal(t, "on", preferences.Packages[p.PackageConfiguration])
-	policy.Packages[p.PackageConfiguration] = "available"
-	manifest, err = ResolveBuiltinPackages("workspace", "task", p.SurfaceKanbanTask, policy, preferences)
-	require.NoError(t, err)
 	require.Contains(t, manifest.Packages, p.PackageConfiguration)
+	require.Equal(t, "required", manifest.Origins[p.PackageConfiguration])
+	require.Equal(t, 1, countPackage(manifest.Packages, p.PackageConfiguration))
+}
+
+func countPackage(packages []p.PackageID, id p.PackageID) int {
+	n := 0
+	for _, pkg := range packages {
+		if pkg == id {
+			n++
+		}
+	}
+	return n
 }
 
 func TestBuiltinPolicySurfaceBoundaries(t *testing.T) {

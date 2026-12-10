@@ -42,7 +42,8 @@ function validPackages(value: Record<string, unknown>): boolean {
     if (!PACKAGES.includes(id) || !eligible(id, value.surface)) return false;
     if (id === "core" || value.surface === "configuration") return origins[id] === "required";
     if (value.surface === "automation") return origins[id] === "automation";
-    return origins[id] === "task" || (origins[id] === "workspace" && id !== "configuration");
+    if (id === "configuration") return origins[id] === "required" || origins[id] === "task";
+    return origins[id] === "task" || origins[id] === "workspace";
   });
 }
 /**

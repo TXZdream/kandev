@@ -2,32 +2,35 @@ import { expect, it } from "vitest";
 import type { BuiltinMCPManagementView } from "@/lib/types/builtin-mcp";
 import { builtinPackageChoice, builtinPackageRestriction } from "./builtin-package-choice";
 
+const OPTIONAL = "walkthroughs";
+const TASK_SURFACE = "kanban-task" as const;
+
 function view(): BuiltinMCPManagementView {
   return {
     policy: {
       workspace_id: "ws",
       version: 1,
       revision: 0,
-      packages: { configuration: "available", diagnostics: "default" },
+      packages: { walkthroughs: "available", diagnostics: "default" },
     },
     preferences: { workspace_id: "ws", task_id: "task", version: 1, revision: 0, packages: {} },
-    catalog: ["configuration", "diagnostics"].map((id) => ({
-      id: id as "configuration" | "diagnostics",
+    catalog: [OPTIONAL, "diagnostics"].map((id) => ({
+      id: id as typeof OPTIONAL | "diagnostics",
       runtime_name: `kandev-${id}`,
       label_key: id,
       description_key: id,
       default_policy: "available",
-      surfaces: ["kanban-task"],
+      surfaces: [TASK_SURFACE],
       required_surfaces: null,
       tools: [],
     })),
     can_edit: true,
-    surface: "kanban-task",
+    surface: TASK_SURFACE,
   };
 }
 it("shows effective inherited choices without marking implicit inheritance dirty", () => {
   expect(
-    builtinPackageChoice(view(), { configuration: "inherit" }, "tasks", "configuration"),
+    builtinPackageChoice(view(), { walkthroughs: "inherit" }, "tasks", OPTIONAL),
   ).toMatchObject({
     enabled: false,
     dirty: false,
@@ -41,14 +44,14 @@ it("shows effective inherited choices without marking implicit inheritance dirty
 });
 it("marks only the changed task choice and keeps workspace blocks effective", () => {
   const value = view();
-  const draft = { configuration: "on" as const };
-  expect(builtinPackageChoice(value, draft, "tasks", "configuration")).toMatchObject({
+  const draft = { walkthroughs: "on" as const };
+  expect(builtinPackageChoice(value, draft, "tasks", OPTIONAL)).toMatchObject({
     enabled: true,
     dirty: true,
   });
   expect(builtinPackageChoice(value, draft, "tasks", "diagnostics").dirty).toBe(false);
-  value.policy.packages.configuration = "blocked";
-  expect(builtinPackageChoice(value, draft, "tasks", "configuration").enabled).toBe(false);
+  value.policy.packages.walkthroughs = "blocked";
+  expect(builtinPackageChoice(value, draft, "tasks", OPTIONAL).enabled).toBe(false);
 });
 it("compares workspace drafts with policy rather than task preferences", () => {
   const value = view();
@@ -62,9 +65,10 @@ it("compares workspace drafts with policy rather than task preferences", () => {
 it("supports initial task choices without persisted preferences", () => {
   const value = view();
   delete value.preferences;
-  expect(
-    builtinPackageChoice(value, { configuration: "on" }, "tasks", "configuration"),
-  ).toMatchObject({ dirty: true, enabled: true });
+  expect(builtinPackageChoice(value, { walkthroughs: "on" }, "tasks", OPTIONAL)).toMatchObject({
+    dirty: true,
+    enabled: true,
+  });
 });
 it("keeps required Core enabled and rejects an ineligible optional context", () => {
   const value = view();
@@ -74,9 +78,9 @@ it("keeps required Core enabled and rejects an ineligible optional context", () 
     dirty: false,
     labelKey: "settings:builtinMcp.required",
   });
-  expect(
-    builtinPackageChoice(value, { configuration: "on" }, "tasks", "configuration").enabled,
-  ).toBe(false);
+  expect(builtinPackageChoice(value, { walkthroughs: "on" }, "tasks", OPTIONAL).enabled).toBe(
+    false,
+  );
 });
 
 // @covers AC-AGENTS-BUILTIN-MCP-005.2
@@ -124,21 +128,39 @@ it("keeps a blocked task override identifiable and removable", () => {
 
 it("reports required, unavailable, and unrestricted package surfaces", () => {
   const value = view();
-  const configuration = value.catalog[0];
-  expect(builtinPackageRestriction(value, { ...configuration, id: "core" })).toBe(
+  const optional = value.catalog[0];
+  expect(builtinPackageRestriction(value, { ...optional, id: "core" })).toBe(
     "settings:builtinMcp.coreRequired",
   );
-  expect(builtinPackageRestriction(null, configuration)).toBeNull();
-  expect(builtinPackageRestriction(value, configuration)).toBeNull();
-  value.surface = "configuration";
-  configuration.surfaces.push("configuration");
-  configuration.required_surfaces = ["configuration"];
+  expect(builtinPackageRestriction(null, optional)).toBeNull();
+  expect(builtinPackageRestriction(value, optional)).toBeNull();
+  value.surface = "office-task";
+  expect(builtinPackageRestriction(value, optional)).toBe("settings:builtinMcp.ineligible");
+  expect(builtinPackageChoice(value, {}, "tasks", OPTIONAL).inheritedEnabled).toBe(false);
+  expect(builtinPackageChoice(value, {}, "tasks", "core").inheritedEnabled).toBe(true);
+});
+
+// @covers AC-TASKS-COMMAND-CENTER-001.1
+it("shows Configuration as required for tasks and workspaces", () => {
+  const value = view();
+  const configuration = {
+    ...value.catalog[0],
+    id: "configuration" as const,
+    surfaces: [TASK_SURFACE, "configuration" as const],
+    required_surfaces: [TASK_SURFACE, "configuration" as const],
+  };
+  value.catalog.push(configuration);
   expect(builtinPackageRestriction(value, configuration)).toBe(
-    "settings:builtinMcp.configurationFixed",
+    "settings:builtinMcp.configurationRequired",
   );
-  expect(builtinPackageChoice(value, {}, "tasks", "configuration").inheritedEnabled).toBe(true);
+  expect(
+    builtinPackageChoice(value, { configuration: "off" }, "tasks", "configuration"),
+  ).toMatchObject({ enabled: true, dirty: false, labelKey: "settings:builtinMcp.required" });
+  delete value.surface;
+  expect(builtinPackageRestriction(value, configuration)).toBe(
+    "settings:builtinMcp.configurationRequired",
+  );
+  expect(builtinPackageChoice(value, {}, "workspaces", "configuration").enabled).toBe(true);
   value.surface = "office-task";
   expect(builtinPackageRestriction(value, configuration)).toBe("settings:builtinMcp.ineligible");
-  expect(builtinPackageChoice(value, {}, "tasks", "configuration").inheritedEnabled).toBe(false);
-  expect(builtinPackageChoice(value, {}, "tasks", "core").inheritedEnabled).toBe(true);
 });

@@ -113,18 +113,14 @@ export function WorkspacePackageControls({ editor, item }: Props) {
         testId={`builtin-mcp-choice-${item.id}`}
         dirty={state.dirty}
       />
-      {item.id !== "configuration" && (
-        <BuiltinPackageSwitch
-          label={t("settings:builtinMcp.choices.default")}
-          checked={state.enabled}
-          disabled={disabled || !allowed}
-          onCheckedChange={(checked) =>
-            editor.setChoice(item.id, checked ? "default" : "available")
-          }
-          testId={`builtin-mcp-default-${item.id}`}
-          dirty={state.dirty}
-        />
-      )}
+      <BuiltinPackageSwitch
+        label={t("settings:builtinMcp.choices.default")}
+        checked={state.enabled}
+        disabled={disabled || !allowed}
+        onCheckedChange={(checked) => editor.setChoice(item.id, checked ? "default" : "available")}
+        testId={`builtin-mcp-default-${item.id}`}
+        dirty={state.dirty}
+      />
     </>
   );
 }

@@ -1165,7 +1165,7 @@
   "builtinMcp.required": "必須",
   "builtinMcp.coreRequired": "コアはタスクのライフサイクル、計画、質問、連携に必要です。削除できません。",
   "builtinMcp.configurationFixed": "設定チャットには常にコアと設定が付与されます。タスクポリシーではこの固定構成を変更できません。",
-  "builtinMcp.configurationAuthority": "このパッケージは共有の Kandev 設定とリソースを変更できます。各操作には通常の権限が引き続き必要です。",
+  "builtinMcp.configurationRequired": "すべてのタスクとアシスタントのチャットに設定パッケージが提供されます。ワークフロー、エージェント、その他の共有設定を変更できますが、タスク所有者に許可された操作に限られます。",
   "builtinMcp.ineligible": "この会話タイプでは、このパッケージを使用できません。",
   "builtinMcp.taskChoice": "このタスクの選択",
   "builtinMcp.workspacePolicy": "通常タスクのワークスペースポリシー",

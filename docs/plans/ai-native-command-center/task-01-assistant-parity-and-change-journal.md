@@ -1,0 +1,115 @@
+---
+id: task-01-assistant-parity-and-change-journal
+title: Assistant capability parity and change journal with undo
+status: in_progress
+wave: 1
+depends_on: []
+plan: plan.md
+requirements:
+  - REQ-TASKS-COMMAND-CENTER-001
+acceptance_criteria:
+  - AC-TASKS-COMMAND-CENTER-001.1
+  - AC-TASKS-COMMAND-CENTER-001.2
+  - AC-TASKS-COMMAND-CENTER-001.3
+  - AC-TASKS-COMMAND-CENTER-001.4
+  - AC-TASKS-COMMAND-CENTER-001.5
+  - AC-TASKS-COMMAND-CENTER-001.8
+system_design:
+  - ../../specs/tasks/system-design/ai-native-command-center.md
+---
+
+# Work Order 01: Assistant capability parity and change journal with undo
+
+## Summary
+
+Every conversational entry point gets the configuration tool package, limited
+by the user's permissions. Every reversible change is journaled and can be
+undone from a receipt in the conversation.
+
+## Scope
+
+- Record the ADR "User-parity assistant tools with journaled undo and
+  irreversible-action holds" (`/record decision`) before code.
+- `ResolveBuiltinPackages`: add `PackageConfiguration` as `required` on
+  user-messaged `SurfaceKanbanTask` and quick-chat sessions; ignore stored
+  preferences that disable it.
+- Handler authorization parity: each `config_*_handlers.go` mutation checks the
+  same scope as its HTTP API equivalent and returns a plain-language
+  permission error.
+- `workspace_changes` migration, `changejournal` service, snapshot readers and
+  restorers for workflow, workspace defaults, task fields, task stage.
+- Route the matching configuration tool handlers and HTTP mutations through
+  the journal.
+- `POST .../changes/:id/undo`, `GET .../changes`, WS
+  `workspace.change.applied` / `workspace.change.undone`.
+- A `ChangeReceipt` web component rendered for journaled tool results in the
+  existing quick-chat transcript (final styling arrives with work order 03).
+
+## Exclusions
+
+- Irreversible holds and session refresh (work order 02).
+- Inbox, Task Thread, overlays (04, 05, 06).
+
+## Implementation acceptance conditions
+
+1. A quick-chat session and a task session can both update a workflow through
+   the configuration tools for a user with workspace-manage permission, and
+   both are refused for a user without it.
+2. Every journaled change can be undone once; undo after a later change to the
+   same resource returns `409` naming that change.
+3. The change list endpoint returns changes newest first with session links.
+
+## Verification commands
+
+```bash
+make -C apps/backend test
+make -C apps/backend lint
+cd apps && pnpm --filter @kandev/web test -- change-receipt
+```
+
+## Likely files and dependencies
+
+- `apps/backend/internal/agent/mcpconfig/builtin_policy.go`
+- `apps/backend/internal/mcp/handlers/config_workflow_handlers.go`, `config_agent_handlers.go`, `config_task_handlers.go`
+- `apps/backend/internal/db/` (migration), new `apps/backend/internal/changejournal/`
+- `apps/web/components/quick-chat/` (receipt rendering)
+
+## Results
+
+Slice 1 (capability parity) implemented, uncommitted:
+
+- ADR `docs/decisions/2026-12-10-user-parity-assistant-tools.md` (proposed).
+- Configuration is a catalog-required package on `kanban-task`
+  (`RequiredSurfaces`); `ResolveBuiltinPackages` resolves required packages
+  generically and ignores stored Configuration choices. Persisted manifests with
+  the legacy `task` origin stay valid.
+- `list_repositories_kandev` and `update_task_state_kandev` register on task
+  sessions.
+- Settings UI shows Configuration as Required in task and workspace scopes;
+  `builtin-mcp-management` requirements, design, and public docs updated.
+- Verified: `internal/mcp/...`, `internal/agent/mcpconfig`, `internal/sysprompt`
+  Go tests; web unit tests for `components/mcp` and manifest validation; i18n
+  check. Built-in MCP E2E specs migrated from Configuration to Diagnostics.
+
+Slice 2 (change journal and undo) implemented, uncommitted:
+
+- `workspace_changes` in the workflow store; the workflow controller journals
+  step create, update, and reorder from every entry point. Inverses and
+  content-based conflict detection follow the system design.
+- `GET /api/v1/workspaces/:id/changes`,
+  `POST /api/v1/workspaces/:id/changes/:changeId/undo` (`409
+  change_conflict` with `blocking_change`), and the WS events
+  `workspace.change.applied` / `workspace.change.undone`.
+- Web: `workspaceChanges` slice keyed by session, WS handler, undo API client,
+  `useUndoWorkspaceChange`, and `ChangeReceipts` above the Quick Chat
+  composer, with copy in every locale.
+- Verified: `internal/workflow/...`, `internal/mcp/...`,
+  `internal/gateway/websocket`, `internal/persistence/storeconformance`
+  (SQLite; v0.93.0 upgrade manifest lists the new table), `sqlguard`; web
+  vitest for quick-chat, ws, state, and the API client; `tsc`; i18n check.
+- Not verified locally: PostgreSQL conformance (no DSN), E2E (host git 2.25
+  lacks `init -b`, no Docker), and `internal/backendapp` tests that need
+  `git init -b`.
+
+Remaining: the change history view (AC-001.8 UI). Delete step stays
+unjournaled until work order 02 classifies it as irreversible.

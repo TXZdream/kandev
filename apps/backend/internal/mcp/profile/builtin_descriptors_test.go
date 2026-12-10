@@ -29,7 +29,7 @@ func TestBuiltinDescriptorsOwnNamesDefaultsAndActions(t *testing.T) {
 			require.ElementsMatch(t, descriptor.Surfaces, descriptor.RequiredSurfaces)
 		case PackageConfiguration:
 			require.Equal(t, "available", descriptor.DefaultPolicy)
-			require.Equal(t, []Surface{SurfaceConfiguration}, descriptor.RequiredSurfaces)
+			require.Equal(t, []Surface{SurfaceKanbanTask, SurfaceConfiguration}, descriptor.RequiredSurfaces)
 		default:
 			require.Equal(t, "default", descriptor.DefaultPolicy)
 			require.Empty(t, descriptor.RequiredSurfaces)

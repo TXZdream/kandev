@@ -116,7 +116,22 @@ func (m *BuiltinManifest) validOrigin(id PackageID) bool {
 	if m.Surface == SurfaceAutomation {
 		return origin == "automation"
 	}
+	if origin == "required" {
+		return PackageRequired(id, m.Surface)
+	}
 	return origin == "task" || (origin == "workspace" && id != PackageConfiguration)
+}
+
+// PackageRequired reports whether the catalog requires a package on a surface.
+// Manifests persisted before a package became required keep their original
+// origin and stay valid.
+func PackageRequired(id PackageID, surface Surface) bool {
+	for _, descriptor := range BuiltinPackageCatalog() {
+		if descriptor.ID == id {
+			return slices.Contains(descriptor.RequiredSurfaces, surface)
+		}
+	}
+	return false
 }
 
 // PackageEligible defines the complete package allowlist for each execution surface.
