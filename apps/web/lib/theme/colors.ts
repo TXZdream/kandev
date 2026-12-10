@@ -20,8 +20,8 @@ export const DARK = {
   hover: "#2c313b",
   popover: "#232731",
   lineHighlight: "#1d2027",
-  lineNumber: "#555555",
-  lineNumberActive: "#888888",
+  lineNumber: "#6b7079",
+  lineNumberActive: "#c9ccd3",
   selection: "#2c3e8c",
   selectionInactive: "#3a3d41",
   cursor: "#e6e7ea",
@@ -38,9 +38,12 @@ export const LIGHT = {
   bg: "#ffffff",
   fg: "#1a1a1a",
   card: "#ffffff",
-  lineHighlight: "#f5f5f5",
-  lineNumber: "#c0c0c0",
-  lineNumberActive: "#555555",
+  lineHighlight: "#f4f5f7",
+  lineNumber: "#8a8f99",
+  lineNumberActive: "#1a1a1a",
+  selection: "#2c3e8c2e",
+  selectionInactive: "#2c3e8c1a",
+  cursor: "#2c3e8c",
 } as const;
 
 // ---------------------------------------------------------------------------

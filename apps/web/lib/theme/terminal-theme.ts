@@ -31,7 +31,7 @@ const lightAnsiColors = {
   red: "#cd3131",
   green: "#008000",
   yellow: "#795e00",
-  blue: "#0451a5",
+  blue: "#2c3e8c",
   magenta: "#bc05bc",
   cyan: "#005a5a",
   white: "#555555",

@@ -135,8 +135,8 @@
   --sidebar-accent: oklch(0.935 0.006 265);
   --sidebar-accent-foreground: oklch(0.218 0 0);
   --sidebar-border: oklch(0.88 0.008 265);
-  --scrollbar-thumb: oklch(0.78 0 0);
-  --scrollbar-thumb-hover: oklch(0.66 0 0);
+  --scrollbar-thumb: oklch(0.8 0.012 265);
+  --scrollbar-thumb-hover: oklch(0.66 0.02 265);
   --scrollbar-track: var(--background);
   --sidebar-ring: var(--ring);
 
@@ -201,8 +201,8 @@
   --sidebar-accent: #262a33;
   --sidebar-accent-foreground: #e6e7ea;
   --sidebar-border: #2a2e37;
-  --scrollbar-thumb: rgba(100, 100, 100, 0.5);
-  --scrollbar-thumb-hover: rgba(130, 130, 130, 0.6);
+  --scrollbar-thumb: oklch(0.42 0.015 265 / 0.7);
+  --scrollbar-thumb-hover: oklch(0.52 0.02 265 / 0.8);
   --scrollbar-track: var(--background);
   --sidebar-ring: var(--ring);
 
@@ -230,6 +230,11 @@
   }
   body {
     @apply bg-background text-foreground;
+    caret-color: var(--stamp);
+  }
+  ::selection {
+    background-color: color-mix(in oklch, var(--stamp) 24%, transparent);
+    color: inherit;
   }
 }
 

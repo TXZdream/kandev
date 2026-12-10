@@ -313,12 +313,12 @@ function QuickChatTabStrip({
         ))}
         <QuickTabAddMenu onNewAgent={onNewChat} onNewTerminal={onNewTerminal} />
       </div>
-      {/* Touch devices have no Escape key or visible overlay to dismiss the
-          full-screen dialog, so give them an explicit close control. */}
+      {/* The panel sits beside the page, so it always carries its own close
+          control; touch sizes it to a full target. */}
       <Button
         size="sm"
         variant="ghost"
-        className="h-11 w-11 shrink-0 cursor-pointer p-0 sm:hidden"
+        className="size-7 shrink-0 cursor-pointer p-0 max-sm:size-11 [@media(pointer:coarse)]:size-11"
         onClick={onCloseModal}
         aria-label={t("sidebar:quickChatClose")}
         data-testid="quick-chat-close"
