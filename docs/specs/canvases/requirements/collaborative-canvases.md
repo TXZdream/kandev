@@ -68,7 +68,7 @@ canvas must remain on the workspace Canvases page until the owner removes it.
 - **AC-CANVASES-COLLABORATIVE-CANVASES-001.1:** After a browser reload and a backend restart, the owner shall see the same ordered blocks and revision.
 - **AC-CANVASES-COLLABORATIVE-CANVASES-001.2:** When a linked task is removed, the system shall remove its links and preserve each canvas.
 - **AC-CANVASES-COLLABORATIVE-CANVASES-001.3:** When a user links one canvas to several same-workspace tasks, each task shall open the same canvas state.
-- **AC-CANVASES-COLLABORATIVE-CANVASES-001.4:** When a user changes the active workspace, the sidebar shall show canvases from the new workspace only.
+- **AC-CANVASES-COLLABORATIVE-CANVASES-001.4:** When a user changes the active workspace, the sidebar shall show canvases from the new workspace only. Superseded for the default desktop kanban rail by AC-TASKS-COMMAND-CENTER-004.4; saved custom sidebar layouts, the phone menu, workspace settings, and the command palette keep these destinations reachable.
 
 ### REQ-CANVASES-COLLABORATIVE-CANVASES-002: Closed native block contract
 
@@ -213,7 +213,7 @@ vertical scroll owner, and no page-level horizontal scroll.
 
 #### Acceptance criteria
 
-- **AC-CANVASES-COLLABORATIVE-CANVASES-009.1:** The desktop sidebar shall show a folded workspace canvas section with rows, count, and a settings-page shortcut.
+- **AC-CANVASES-COLLABORATIVE-CANVASES-009.1:** The desktop sidebar shall show a folded workspace canvas section with rows, count, and a settings-page shortcut. Superseded for the default desktop kanban rail by AC-TASKS-COMMAND-CENTER-004.4; saved custom sidebar layouts, the phone menu, workspace settings, and the command palette keep these destinations reachable.
 - **AC-CANVASES-COLLABORATIVE-CANVASES-009.2:** Task users shall create or open linked canvases in a Dockview panel and open the same canvas on its direct route.
 - **AC-CANVASES-COLLABORATIVE-CANVASES-009.3:** Users shall create, import, find, open, export, archive, and remove canvases on the workspace Canvases settings page.
 - **AC-CANVASES-COLLABORATIVE-CANVASES-009.4:** Mobile actions shall have 44 by 44 CSS pixel targets and no page-level horizontal overflow.

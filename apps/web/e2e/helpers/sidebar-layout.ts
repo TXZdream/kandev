@@ -17,3 +17,34 @@ export async function restoreSidebarLayout(
     },
   });
 }
+
+const CLASSIC_SIDEBAR_NODES = [
+  ["new-task", "new_task"],
+  ["home", "home"],
+  ["inbox", "inbox"],
+  ["needs-you-inbox", "needs_you_inbox"],
+  ["coordinators", "coordinators"],
+  ["automations", "automations"],
+  ["canvases", "canvases"],
+  ["integrations", "integrations"],
+] as const;
+
+/**
+ * Saves the full builtin layout as a custom layout. The default kanban rail
+ * omits Automations and Canvases; a saved layout still renders them.
+ */
+export async function saveClassicSidebarLayout(
+  apiClient: ApiClient,
+  workspaceId: string,
+): Promise<void> {
+  await restoreSidebarLayout(apiClient, workspaceId, {
+    version: 1,
+    revision: 0,
+    nodes: CLASSIC_SIDEBAR_NODES.map(([id, destinationId]) => ({
+      id,
+      kind: "builtin",
+      visible: true,
+      destination_id: destinationId,
+    })),
+  });
+}

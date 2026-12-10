@@ -62,7 +62,7 @@ The change does not replace task-row field preferences or task grouping rules.
   shall only expand or collapse its children. Child destinations shall be
   visibly indented without vertical guide lines and shall navigate independently.
   Open automations shall be a labelled child after the expanded automation rows,
-  matching the placement of Integration settings on desktop and phones.
+  matching the placement of Integration settings on desktop and phones. Superseded for the default desktop kanban rail by AC-TASKS-COMMAND-CENTER-004.4; saved custom sidebar layouts, the phone menu, workspace settings, and the command palette keep these destinations reachable.
 - **AC-UI-NAV-HIERARCHY-001.3:** Integrations shall retain eligible provider
   and plugin destinations and an integration-settings path when no provider
   is configured. Availability shall follow the active workspace. A collapsed
@@ -112,7 +112,7 @@ The change does not replace task-row field preferences or task grouping rules.
   Activating the label or chevron shall only toggle the disclosure.
   Header actions shall remain separate controls without nested buttons or links.
   With fast action icons disabled, the header shortcut shall be absent and the
-  existing labelled canvas destinations and settings path shall remain reachable.
+  existing labelled canvas destinations and settings path shall remain reachable. Superseded for the default desktop kanban rail by AC-TASKS-COMMAND-CENTER-004.4; saved custom sidebar layouts, the phone menu, workspace settings, and the command palette keep these destinations reachable.
 
 ### REQ-UI-NAV-HIERARCHY-004: Saved sidebar presentation preferences
 

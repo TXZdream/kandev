@@ -2,6 +2,7 @@ import { expect, test } from "../../fixtures/test-base";
 import type { Page } from "@playwright/test";
 import { waitForHttp } from "../../helpers/causal-waits";
 import { waitForSessionDone } from "../../helpers/session";
+import { saveClassicSidebarLayout } from "../../helpers/sidebar-layout";
 import { resizeColumnViaSplitview } from "../../helpers/dockview-resize";
 import { SessionPage } from "../../pages/session-page";
 import { expectTaskDescription, readTaskDescription } from "../../pages/task-description-editor";
@@ -31,6 +32,7 @@ test.describe("Plugin-backed canvases in the desktop task workbench", () => {
   }) => {
     const restore = await backend.useEnv({ KANDEV_FEATURES_CANVASES: "false" });
     try {
+      await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
       await testPage.goto(`/?workspaceId=${encodeURIComponent(seedData.workspaceId)}`);
       await expect(testPage.getByTestId("kanban-board")).toBeVisible();
       await expect(testPage.getByRole("button", { name: /canvases/i })).toHaveCount(0);
@@ -54,6 +56,7 @@ test.describe("Plugin-backed canvases in the desktop task workbench", () => {
 
     const releaseFeature = await enableCanvasFeature(backend, apiClient, seedData.workspaceId);
     try {
+      await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
       await testPage.goto(`/?workspaceId=${encodeURIComponent(seedData.workspaceId)}`);
       await expect(testPage.getByTestId("kanban-board")).toBeVisible({ timeout: 20_000 });
       const sectionHeader = testPage.getByRole("button", { name: /canvases/i }).first();

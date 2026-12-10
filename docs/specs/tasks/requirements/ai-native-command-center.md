@@ -211,10 +211,16 @@ settings tree.
 - **AC-TASKS-COMMAND-CENTER-004.3:** Closing an in-place overlay, applied or
   not, shall keep the route, scroll position, selection, and unsent composer
   text.
-- **AC-TASKS-COMMAND-CENTER-004.4:** The navigation rail shall contain only
-  the Today Inbox, the board, the list of active tasks, and one `System Setup`
+- **AC-TASKS-COMMAND-CENTER-004.4:** The navigation rail shall contain only the
+  Today Inbox, the board, the list of active tasks, and one `System Setup`
   entry; standalone configuration chat, threads, canvases, office, and IDE
-  preference destinations shall not appear in the rail.
+  preference destinations shall not appear in the rail. This supersedes, for
+  the default desktop kanban rail, AC-UI-NAV-HIERARCHY-001.2,
+  AC-UI-NAV-HIERARCHY-001.7, AC-OFFICE-AUTOMATION-RUNS-001.1,
+  AC-OFFICE-AUTOMATION-RUNS-001.3, AC-OFFICE-AUTOMATION-RUNS-001.9,
+  AC-OFFICE-AUTOMATION-RUNS-001.10, AC-OFFICE-AUTOMATION-RUNS-001.19,
+  AC-CANVASES-COLLABORATIVE-CANVASES-001.4,
+  AC-CANVASES-COLLABORATIVE-CANVASES-009.1, AC-CANVASES-AGENT-WEB-APPS-005.2.
 - **AC-TASKS-COMMAND-CENTER-004.5:** System Setup shall hold only
   installation-level configuration (agent providers and credentials, code-host
   and tracker connections, executors, updates, backups) and shall group it on

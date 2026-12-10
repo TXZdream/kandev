@@ -333,15 +333,14 @@ describe("AppSidebar canvas routes", () => {
     cleanup();
   });
 
-  it("does not force-expand the Canvases section for a direct canvas route", async () => {
+  it("keeps canvases out of the rail; they live in workspace settings", () => {
     navigationMock.pathname = "/canvases/canvas-1";
     storeState.features.canvases = true;
 
     renderSidebar();
 
-    await waitFor(() => expect(screen.getByTestId("canvases-section")).toBeTruthy());
+    expect(screen.queryByTestId("canvases-section")).toBeNull();
     expect(storeState.toggleAppSidebarSection).not.toHaveBeenCalledWith("canvases");
-    expect(storeState.appSidebar.sectionExpanded.canvases).toBe(false);
   });
 });
 

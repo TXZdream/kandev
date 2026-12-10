@@ -22,9 +22,7 @@ import { AppSidebarPrimaryNav } from "./app-sidebar-primary-nav";
 import { AppSidebarResizeHandle } from "./app-sidebar-resize-handle";
 import { AppSidebarSettingsMode } from "./app-sidebar-settings-mode";
 import { AgentsSection } from "./sections/agents-section";
-import { AutomationsSection } from "./sections/automations-section";
 import { CoordinatorsSection } from "./sections/coordinators-section";
-import { CanvasesSection } from "./sections/canvases-section";
 import { IntegrationsSection } from "./sections/integrations-section";
 import { OfficeNavigationSection } from "./sections/office-navigation-section";
 import { ProjectsSection } from "./sections/projects-section";
@@ -91,12 +89,7 @@ function AppSidebarModeNav({ collapsed, inOffice }: { collapsed: boolean; inOffi
       ) : (
         <>
           <AppSidebarPrimaryNav collapsed={collapsed} />
-          {/* Directly under New Task: an automation is a thing you keep, the
-                same weight as a project, and the list IS the nav — picking one
-                opens its history rather than a settings form. */}
           <CoordinatorsSection collapsed={collapsed} />
-          {!inOffice && <AutomationsSection collapsed={collapsed} />}
-          {!inOffice && <CanvasesSection collapsed={collapsed} />}
           <PluginNavItems collapsed={collapsed} />
         </>
       )}

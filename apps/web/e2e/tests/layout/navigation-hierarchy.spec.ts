@@ -266,7 +266,6 @@ test("tablet coarse-pointer navigation has touch targets", async ({
       await expectTouchSquareControl(sidebar.getByTestId("sidebar-quick-terminal-shortcut"));
       const sidebarBox = (await sidebar.boundingBox())!;
       for (const [action, chevronId] of [
-        [sidebar.getByTestId("sidebar-canvases-settings"), "sidebar-section-chevron-canvases"],
         [
           sidebar.getByTestId("integration-header-shortcut-github"),
           "sidebar-section-chevron-integrations",

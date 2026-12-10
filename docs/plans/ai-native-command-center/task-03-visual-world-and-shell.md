@@ -77,4 +77,12 @@ cd apps && pnpm --filter @kandev/web test -- app-sidebar
 
 ## Results
 
-Not started.
+In progress.
+
+- Direction contract recorded in the surface brief; replacement tokens and
+  fonts shipped (`177c51eef7`).
+- Rail: Automations and Canvases left the default desktop kanban rail; they
+  stay reachable from workspace settings, the phone menu, saved custom
+  layouts, and the command palette. Integrations stays in the rail, folded by
+  default, until work order 06 decides where provider dashboards and plugin
+  integration pages live (user decision, 2026-12-10).

@@ -4,6 +4,7 @@ import type { ApiClient } from "../helpers/api-client";
 import { watchWs } from "../helpers/causal-waits";
 import type { AutomationRun } from "@/lib/types/automation";
 import { summaryHasRun } from "../helpers/automation-summary-waits";
+import { saveClassicSidebarLayout } from "../helpers/sidebar-layout";
 
 /**
  * The Automations section of the app sidebar.
@@ -14,12 +15,19 @@ import { summaryHasRun } from "../helpers/automation-summary-waits";
  * row carries the one fact a recurring thing owes its reader: when it last
  * happened.
  *
+ * The default kanban rail omits this section, so every test here saves the
+ * full builtin layout first; a saved custom layout still renders it.
+ *
  * Every test here seeds real automations. A section with nothing in it renders
  * no rows, no count and no times, which would satisfy most of the assertions
  * below while the feature was entirely broken.
  */
 
 type Seed = { workspaceId: string; workflowId: string; startStepId: string };
+
+test.beforeEach(async ({ apiClient, seedData }) => {
+  await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
+});
 
 /** The section header button — the one that toggles the accordion. */
 function automationsHeader(page: Page): Locator {
