@@ -3501,5 +3501,6 @@
   "taskThreadOutcomeReady": "待审查",
   "taskThreadOutcomeDone": "已完成",
   "taskThreadOutcomeFailed": "失败",
-  "taskThreadOutcomeIdle": "空闲"
+  "taskThreadOutcomeIdle": "空闲",
+  "taskThreadCodeHostUnavailable": "代码托管平台不可用"
 }

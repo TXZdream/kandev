@@ -3501,5 +3501,6 @@
   "taskThreadOutcomeReady": "검토 준비됨",
   "taskThreadOutcomeDone": "완료",
   "taskThreadOutcomeFailed": "실패",
-  "taskThreadOutcomeIdle": "대기 중"
+  "taskThreadOutcomeIdle": "대기 중",
+  "taskThreadCodeHostUnavailable": "코드 호스트를 사용할 수 없음"
 }

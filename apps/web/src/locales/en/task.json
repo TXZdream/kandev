@@ -3501,5 +3501,6 @@
   "taskThreadOutcomeReady": "Ready for review",
   "taskThreadOutcomeDone": "Done",
   "taskThreadOutcomeFailed": "Failed",
-  "taskThreadOutcomeIdle": "Idle"
+  "taskThreadOutcomeIdle": "Idle",
+  "taskThreadCodeHostUnavailable": "Code host unavailable"
 }

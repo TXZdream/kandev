@@ -3501,5 +3501,6 @@
   "taskThreadOutcomeReady": "Pronta para revisão",
   "taskThreadOutcomeDone": "Concluída",
   "taskThreadOutcomeFailed": "Falhou",
-  "taskThreadOutcomeIdle": "Inativa"
+  "taskThreadOutcomeIdle": "Inativa",
+  "taskThreadCodeHostUnavailable": "Alojamento de código indisponível"
 }

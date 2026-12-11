@@ -3501,5 +3501,6 @@
   "taskThreadOutcomeReady": "レビュー待ち",
   "taskThreadOutcomeDone": "完了",
   "taskThreadOutcomeFailed": "失敗",
-  "taskThreadOutcomeIdle": "待機中"
+  "taskThreadOutcomeIdle": "待機中",
+  "taskThreadCodeHostUnavailable": "コードホストに接続できません"
 }

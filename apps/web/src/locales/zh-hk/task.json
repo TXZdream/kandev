@@ -3501,5 +3501,6 @@
   "taskThreadOutcomeReady": "待審查",
   "taskThreadOutcomeDone": "已完成",
   "taskThreadOutcomeFailed": "失敗",
-  "taskThreadOutcomeIdle": "閒置"
+  "taskThreadOutcomeIdle": "閒置",
+  "taskThreadCodeHostUnavailable": "程式碼託管平台無法使用"
 }

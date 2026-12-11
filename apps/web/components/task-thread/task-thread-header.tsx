@@ -12,6 +12,7 @@ import { useWorkflowStepsById } from "@/hooks/domains/kanban/use-workflow-steps-
 import { useTaskSessions } from "@/hooks/use-task-sessions";
 import { useTaskOutcomes } from "@/hooks/domains/today-inbox/use-task-outcomes";
 import type { Task } from "@/lib/types/http";
+import { TaskThreadCodeHostNote } from "./task-thread-code-host";
 import { TaskThreadOutcome } from "./task-thread-outcome";
 import { TaskThreadPanels } from "./task-thread-panels";
 import type { TaskOutcomeState } from "@/lib/task-thread/outcome-state";
@@ -65,6 +66,7 @@ export function TaskThreadHeader({
             </p>
           )}
         </div>
+        <TaskThreadCodeHostNote task={task} sessionId={sessionId} />
         <PRStatusChip taskId={task.id} />
         {hasSessions && <MobileSessionsPicker taskId={task.id} sessionId={sessionId} compact />}
         <TaskThreadPanels taskId={task.id} sessionId={sessionId} isPassthrough={isPassthrough} />

@@ -1,7 +1,7 @@
 "use client";
 
 import { useState } from "react";
-import { IconLayoutSidebarRight } from "@tabler/icons-react";
+import { IconLayoutSidebarRight, IconX } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import {
@@ -148,9 +148,21 @@ export function TaskThreadPanels({
           side={isMobile ? "bottom" : "right"}
           className="flex flex-col gap-0 p-0 data-[side=bottom]:h-[calc(100dvh-48px)] data-[side=right]:w-[min(560px,90vw)] data-[side=right]:sm:max-w-none"
           data-testid="task-thread-panel-sheet"
+          showCloseButton={false}
         >
-          <SheetHeader className="border-b border-border/70 px-4 py-3">
+          <SheetHeader className="flex-row items-center justify-between gap-2 border-b border-border/70 py-2 pr-2 pl-4">
             <SheetTitle className="text-sm">{open?.title}</SheetTitle>
+            <Button
+              type="button"
+              variant="ghost"
+              size="icon"
+              className="size-8 cursor-pointer max-md:size-11 [@media(pointer:coarse)]:size-11"
+              aria-label={t("common:close")}
+              onClick={close}
+              data-testid="task-thread-panel-close"
+            >
+              <IconX className="size-4" aria-hidden="true" />
+            </Button>
           </SheetHeader>
           <div className="flex min-h-0 flex-1 flex-col overflow-auto p-2">
             {open && (

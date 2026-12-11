@@ -108,5 +108,13 @@ handler is passed (the thread passes none): file rows are plain rows and the
 in the header PR chip. Not checked live: the dev workspace has no task with a
 conversation, and starting a real agent was out of scope.
 
-Remaining: preview URL cards, the code-host-unavailable note (AC-003.8),
-E2E specs, and the workbench deletion.
+Slice 3: AC-003.8 for GitHub: when the task uses a GitHub repository and the
+GitHub status check finished without a signed-in connection, the header shows
+the worktree branch and `Code host unavailable`
+(`lib/task-thread/code-host.ts`); local repositories never show it. GitLab
+health is not covered. The panel sheet has a touch-sized close button.
+`task-thread.spec.ts` and `mobile-task-thread.spec.ts` are written but have
+not run locally (`git init -b` is unavailable); CI runs them first.
+
+Remaining: preview URL cards, GitLab for AC-003.8, and the workbench
+deletion, which lands with turning `features.todayInbox` on by default.

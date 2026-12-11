@@ -3501,5 +3501,6 @@
   "taskThreadOutcomeReady": "Ŕēàďŷ ƒōŕ ŕēvĩēŵ",
   "taskThreadOutcomeDone": "Ďōńē",
   "taskThreadOutcomeFailed": "Ƒàĩĺēď",
-  "taskThreadOutcomeIdle": "Ĩďĺē"
+  "taskThreadOutcomeIdle": "Ĩďĺē",
+  "taskThreadCodeHostUnavailable": "Ćōďē ĥōśţ ũńàvàĩĺàƀĺē"
 }
