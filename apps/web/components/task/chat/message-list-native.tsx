@@ -829,7 +829,7 @@ function TranscriptMessageItems({
           <TurnChangedFilesCard
             sessionId={sessionId!}
             summary={summary}
-            onOpenDiff={onOpenHistoricalDiff ?? NOOP_HISTORICAL_DIFF}
+            onOpenDiff={onOpenHistoricalDiff}
           />
         </div>
       ))}
@@ -909,8 +909,6 @@ type TurnChangedFilesTranscriptProps = {
   onOpenDiff: MessageListProps["onOpenHistoricalDiff"];
 };
 
-const NOOP_HISTORICAL_DIFF = () => {};
-
 function TurnChangedFilesAfterMessage({
   item,
   sessionId,
@@ -931,7 +929,7 @@ function TurnChangedFilesAfterMessage({
         key={summary.id}
         sessionId={sessionId}
         summary={summary}
-        onOpenDiff={onOpenDiff ?? NOOP_HISTORICAL_DIFF}
+        onOpenDiff={onOpenDiff}
       />
     ));
 }

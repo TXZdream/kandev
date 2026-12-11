@@ -101,6 +101,12 @@ server on 1440 and 390 widths, light and dark: no Dockview element, no
 horizontal overflow, no page errors, `?layout=plan&mode=agent&simple=1` opens
 the thread.
 
-Remaining: evidence cards (checks, preview URLs, files-changed summary linking
-to the PR), header summary sentence and code-host-unavailable note, E2E specs,
-and the workbench deletion.
+Slice 2: the header shows the one-sentence outcome from the agent's latest
+reply. The per-turn changed-files card is a read-only summary when no diff
+handler is passed (the thread passes none): file rows are plain rows and the
+`Open diff` button is absent, so the thread has no dead controls. Checks stay
+in the header PR chip. Not checked live: the dev workspace has no task with a
+conversation, and starting a real agent was out of scope.
+
+Remaining: preview URL cards, the code-host-unavailable note (AC-003.8),
+E2E specs, and the workbench deletion.

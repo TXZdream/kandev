@@ -27,7 +27,7 @@ async function loadOutcome(task: Task, key: string): Promise<string | null> {
   return outcome;
 }
 
-/** One-sentence outcomes for finished tasks, keyed by task ID. */
+/** One-sentence outcomes from each task's latest agent reply, keyed by task ID. */
 export function useTaskOutcomes(tasks: Task[]): Record<string, string> {
   const [outcomes, setOutcomes] = useState<Record<string, string>>({});
   const keys = tasks

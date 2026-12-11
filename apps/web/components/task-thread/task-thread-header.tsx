@@ -10,6 +10,7 @@ import { WorkflowStepper } from "@/components/task/workflow-stepper";
 import { MobileSessionsPicker } from "@/components/task/mobile/mobile-sessions-section";
 import { useWorkflowStepsById } from "@/hooks/domains/kanban/use-workflow-steps-by-id";
 import { useTaskSessions } from "@/hooks/use-task-sessions";
+import { useTaskOutcomes } from "@/hooks/domains/today-inbox/use-task-outcomes";
 import type { Task } from "@/lib/types/http";
 import { TaskThreadOutcome } from "./task-thread-outcome";
 import { TaskThreadPanels } from "./task-thread-panels";
@@ -36,6 +37,7 @@ export function TaskThreadHeader({
   const steps = useWorkflowStepsById(task.workflow_id);
   const boardRow = useTaskActionsMenuBoardRow(task);
   const isArchived = task.archived_at != null;
+  const summary = useTaskOutcomes([task])[task.id];
   // Before the first session the composer starts one; there is nothing to switch.
   const hasSessions = useTaskSessions(task.id).sessions.length > 0;
   return (
@@ -57,6 +59,11 @@ export function TaskThreadHeader({
           <h1 className="truncate text-base font-semibold" data-testid="task-thread-title">
             {task.title}
           </h1>
+          {summary && (
+            <p className="truncate text-xs text-muted-foreground" data-testid="task-thread-summary">
+              {summary}
+            </p>
+          )}
         </div>
         <PRStatusChip taskId={task.id} />
         {hasSessions && <MobileSessionsPicker taskId={task.id} sessionId={sessionId} compact />}
