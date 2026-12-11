@@ -3,7 +3,6 @@
 import { KanbanTaskShell } from "@/app/tasks/[id]/kanban-task-shell";
 import { RetainedManagedConversationTranscript } from "@/components/plugins/retained-managed-conversation-transcript";
 import { TaskThread } from "@/components/task-thread/task-thread";
-import { useFeature } from "@/hooks/domains/features/use-feature";
 import { isDetachedManagedConversation } from "@/lib/plugins/retained-managed-conversation";
 import { extractInitialRepositories, extractInitialScripts } from "@/lib/ssr/session-page-state";
 import type { TaskDetailRouteView } from "./task-detail-route";
@@ -25,11 +24,10 @@ export function TaskRouteContent({
   simple?: string;
   mode?: string;
 }) {
-  const taskThreadEnabled = useFeature("todayInbox");
   if (route.task && isDetachedManagedConversation(route.task)) {
     return <RetainedManagedConversationTranscript task={route.task} sessionId={activeSessionId} />;
   }
-  if (taskThreadEnabled && route.task) {
+  if (route.task) {
     return <TaskThread task={route.task} sessionId={activeSessionId} />;
   }
   return (

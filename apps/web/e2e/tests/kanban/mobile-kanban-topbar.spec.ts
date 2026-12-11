@@ -210,7 +210,7 @@ test.describe("Shared phone listing topbar", () => {
 
   test("leaves the coarse-pointer tablet header composition intact", async ({ testPage }) => {
     await testPage.setViewportSize({ width: 820, height: 1180 });
-    await testPage.goto("/?home=overview");
+    await testPage.goto("/board?home=overview");
     const header = testPage.locator("header").first();
     await expect(header.getByTestId("mobile-topbar-page-context")).toHaveCount(0);
     await expect(header.getByTestId("app-nav-trigger")).toHaveCount(0);

@@ -139,7 +139,7 @@ test.describe("Session tab management — close behavior", () => {
       await expect(session.sessionTabBySessionId(session1Id)).not.toBeVisible({ timeout: 5_000 });
       expect((await apiClient.listTaskSessions(task.id)).sessions).toHaveLength(2);
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await testPage.reload();
       await testPage.goto(`/t/${task.id}`);
       await session.waitForLoad();

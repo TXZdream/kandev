@@ -164,7 +164,7 @@ test("managed npm review fixes: privately prepares the exact runtime on the exec
     await session.sendMessage("/e2e:simple-message");
     await session.expectChatResponseVisible("simple mock response", 1);
   } finally {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await fixture.releaseBackendEnv();
     await apiClient.deleteAgentProfile(fixture.profile.id, true);
     await fixture.registry.close();
@@ -335,7 +335,7 @@ test("managed npm review fixes: reusable verified cache repair keeps the publish
       ),
     ).toHaveLength(beforeCount + 1);
   } finally {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await fixture.releaseBackendEnv();
     await apiClient.deleteAgentProfile(fixture.profile.id, true);
     await fixture.registry.close();

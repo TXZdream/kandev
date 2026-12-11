@@ -37,7 +37,7 @@ test.describe("Coordinator missing/empty/failure states", () => {
       await apiClient.saveUserSettings({ sidebar_fast_actions_enabled: fastActions });
       const workspace = await apiClient.createWorkspace(`Coordinator Empty Sidebar ${Date.now()}`);
       try {
-        await testPage.goto("/");
+        await testPage.goto("/board");
         await testPage.getByTestId("sidebar-workspace-trigger").click();
         await testPage.getByTestId(`sidebar-workspace-item-${workspace.id}`).click();
 

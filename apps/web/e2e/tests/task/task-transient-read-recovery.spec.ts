@@ -335,7 +335,7 @@ test.describe("Task transient read recovery", () => {
       workflow_step_id: seedData.startStepId,
       repository_ids: [seedData.repositoryId],
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const sidebar = new SidebarTasksPage(testPage);
     await expect(sidebar.row(task.id)).toBeVisible({ timeout: 30_000 });
 

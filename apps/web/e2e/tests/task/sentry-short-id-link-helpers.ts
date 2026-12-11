@@ -100,7 +100,7 @@ export async function linkSentryIssue(
       contentType: "image/png",
     });
   } finally {
-    await page.goto("/");
+    await page.goto("/board");
     await api.deleteWorkspace(workspace.id, workspace.name);
   }
 }

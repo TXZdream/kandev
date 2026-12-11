@@ -60,7 +60,7 @@ test.describe("Mobile chat mention recency", () => {
     );
 
     try {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await testPage.evaluate(
         (key) => window.localStorage.removeItem(key),
         CHAT_MENTION_RECENCY_STORAGE_KEY,

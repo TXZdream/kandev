@@ -142,7 +142,7 @@ test.describe("Sidebar Home destination", () => {
     await testPage.goto("/office");
     await expect(testPage.getByText("Agents Enabled")).toBeVisible({ timeout: 15_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     await expect(testPage).toHaveURL(/\/office(\?|$)/, { timeout: 15_000 });
     await expect(testPage.getByText("Agents Enabled")).toBeVisible({ timeout: 15_000 });

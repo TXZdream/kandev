@@ -202,7 +202,7 @@ test("shows tablet cues for the full column strip", async ({
     }
     await apiClient.saveUserSettings({ workflow_filter_id: workflow.id, repository_ids: [] });
 
-    await tabletTestPage.goto("/");
+    await tabletTestPage.goto("/board");
     const scroll = tabletTestPage.getByTestId("tablet-kanban-scroll-window");
     const leftFade = tabletTestPage.getByTestId("kanban-overflow-left-fade");
     const rightFade = tabletTestPage.getByTestId("kanban-overflow-right-fade");
@@ -289,7 +289,7 @@ test("keeps tablet horizontal access available in forced colors", async ({
     });
     await apiClient.saveUserSettings({ workflow_filter_id: workflow.id, repository_ids: [] });
 
-    await tabletTestPage.goto("/");
+    await tabletTestPage.goto("/board");
     const scroll = tabletTestPage.getByTestId("tablet-kanban-scroll-window");
     await expect(scroll).toBeVisible();
     await expect

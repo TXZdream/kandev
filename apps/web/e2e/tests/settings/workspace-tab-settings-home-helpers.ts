@@ -17,7 +17,7 @@ export async function expectSettingsHomeToKeepTabWorkspace({
   activeWorkspaceId,
   mobile,
 }: WorkspaceTabSettingsHomeOptions): Promise<void> {
-  await page.goto("/");
+  await page.goto("/board");
   await expect(workspacePickerTrigger(page, mobile)).toBeVisible();
 
   const workspaceB = await apiClient.createWorkspace(`Workspace tab B ${Date.now()}`);
@@ -28,7 +28,7 @@ export async function expectSettingsHomeToKeepTabWorkspace({
       window.__KANDEV_API_PORT = port;
       window.__KANDEV_E2E_EXPOSE_STORE__ = true;
     }, String(backendPort));
-    await pageB.goto("/");
+    await pageB.goto("/board");
     await expect(workspacePickerTrigger(pageB, mobile)).toBeVisible();
     await selectWorkspace(pageB, workspaceB.id, mobile);
     await expectHomeWorkspace(pageB, workspaceB.id);

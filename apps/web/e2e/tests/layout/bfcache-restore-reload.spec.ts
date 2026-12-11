@@ -2,7 +2,7 @@ import { expect, test } from "../../fixtures/test-base";
 
 test.describe("bfcache restore reload", () => {
   test("reloads the app when the page is restored from a frozen snapshot", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     // A normal load is not a restore: the document must not reload by itself.
     expect(await testPage.evaluate(() => performance.getEntriesByType("navigation")[0]?.type)).toBe(

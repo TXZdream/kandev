@@ -75,7 +75,7 @@ export function waitForSessionSettled(ws: WsWatcher, sessionId: string) {
 
 export async function openQuickChatSetup(page: Page, navigateHome = true): Promise<Locator> {
   if (navigateHome) {
-    await page.goto("/");
+    await page.goto("/board");
     await page.waitForLoadState("networkidle");
   }
 

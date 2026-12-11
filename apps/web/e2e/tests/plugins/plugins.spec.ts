@@ -210,7 +210,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
     // --- 2. Navigate off the Settings takeover (its sidebar mode hides the
     // main nav — see app-sidebar.tsx's `settingsMode` branch) and reload:
     // boot payload now carries the active plugin. ---
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
     const navItem = testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`);
     await expect(navItem).toBeVisible({ timeout: 15_000 });
@@ -309,7 +309,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
     await expect(pluginRow.getByText("Disabled", { exact: true })).toBeVisible({ timeout: 10_000 });
     await expect(testPage.locator("#hello-status-left")).toHaveCount(0);
     await expect(testPage.locator("#hello-status-right")).toHaveCount(0);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`)).toHaveCount(0);
     await expect(testPage.locator("#hello-status-left")).toHaveCount(0);
     await expect(testPage.locator("#hello-status-right")).toHaveCount(0);
@@ -323,7 +323,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
       "right",
       { timeout: 15_000 },
     );
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`)).toBeVisible();
     await expect(testPage.locator("#hello-status-left")).toHaveText("Hello status bar no-task");
     await expect(testPage.locator("#hello-status-right")).toHaveText("Hello status bar no-task");
@@ -580,7 +580,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
     await expect(pluginRow).toBeVisible({ timeout: 15_000 });
     await expect(pluginRow.getByText("Active", { exact: true })).toBeVisible({ timeout: 30_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
     await waitForPluginBundleReady(testPage);
 
@@ -615,7 +615,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
       testPage.getByTestId(`plugin-row-${PLUGIN_ID}`).getByText("Active", { exact: true }),
     ).toBeVisible({ timeout: 30_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
     await waitForPluginBundleReady(testPage);
     await testPage.keyboard.press("ControlOrMeta+Alt+Shift+J");
@@ -700,7 +700,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
       testPage.getByTestId(`plugin-row-${PLUGIN_ID}`).getByText("Active", { exact: true }),
     ).toBeVisible({ timeout: 30_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
     await waitForPluginBundleReady(testPage);
 
@@ -738,7 +738,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
     await uploadPackage(testPage, PACKAGE_PATH);
     await expect(testPage.getByTestId(`plugin-row-${PLUGIN_ID}`)).toBeVisible({ timeout: 15_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
     await testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`).click();
 
@@ -793,7 +793,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
     await uploadPackage(testPage, PACKAGE_PATH);
     await expect(testPage.getByTestId(`plugin-row-${PLUGIN_ID}`)).toBeVisible({ timeout: 15_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
     await testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`).click();
 
@@ -977,7 +977,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
 
     // --- The nav item appears once the boot payload/store reflect the now-
     // active plugin (reload, matching the upload flow's own assertion). ---
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
     await expect(testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`)).toBeVisible({
       timeout: 15_000,
@@ -1007,7 +1007,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
       },
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
 
     const navItem = testPage.getByTestId("plugin-nav-item-e2e-insights-tools");
@@ -1060,7 +1060,7 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
     await uploadPackage(testPage, PACKAGE_PATH);
     await expect(testPage.getByTestId(`plugin-row-${PLUGIN_ID}`)).toBeVisible({ timeout: 15_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
 
     const overflowTrigger = testPage.getByTestId("sidebar-footer-more-button");

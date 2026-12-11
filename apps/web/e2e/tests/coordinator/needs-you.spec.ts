@@ -267,7 +267,7 @@ test.describe("Coordinator Needs you and Queue", () => {
         },
       );
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await testPage.getByTestId("sidebar-workspace-trigger").click();
       await testPage.getByTestId(`sidebar-workspace-item-${other.id}`).click();
       await expect(testPage.getByTestId("sidebar-workspace-trigger")).toContainText(other.name);

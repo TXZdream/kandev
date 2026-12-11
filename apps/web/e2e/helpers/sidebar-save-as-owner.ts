@@ -30,7 +30,7 @@ export function registerSaveAsOwnerTests() {
             draft,
           },
         });
-        await testPage.goto(`/?workspaceId=${workspace}`);
+        await testPage.goto(`/board?workspaceId=${workspace}`);
         const mobile = Boolean(info.project.use.isMobile);
         if (mobile) await testPage.getByTestId("app-nav-trigger").tap();
         const editor = new SidebarFilterPopoverPage(testPage);

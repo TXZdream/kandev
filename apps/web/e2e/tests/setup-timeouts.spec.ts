@@ -31,7 +31,7 @@ test.describe("First-time setup: timeouts and error handling", () => {
       }),
     );
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     // Health indicator should appear with the warning
     const healthBtn = testPage.getByRole("button", { name: "Setup Issues" });

@@ -61,7 +61,7 @@ test.describe("quick terminal tabs", () => {
       sidebar_fast_actions_enabled: true,
       sidebar_new_task_style: "compact",
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     try {
       const terminalButton = testPage.getByTestId("sidebar-quick-terminal-shortcut");
       const quickChatButton = testPage.getByTestId("sidebar-quick-chat-shortcut");
@@ -200,7 +200,7 @@ test.describe("quick terminal tabs", () => {
 
   test("keeps tablet launcher order and 44px hit targets", async ({ tabletTestPage }) => {
     const testPage = tabletTestPage;
-    await testPage.goto("/");
+    await testPage.goto("/board");
     try {
       const terminalButton = testPage.getByTestId("tablet-quick-terminal-button");
       const quickChatButton = testPage.getByTestId("tablet-quick-chat-button");

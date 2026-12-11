@@ -45,7 +45,7 @@ test.describe("Resource metrics display", () => {
     });
     expect(update.ok).toBe(true);
     await testPage.emulateMedia({ colorScheme: "dark" });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const metrics = testPage.getByTestId("app-status-metrics");
     await expect(metrics.getByLabel(/^CPU /)).toBeVisible();
     await expect(metrics.getByRole("heading")).toHaveCount(0);
@@ -77,7 +77,7 @@ test.describe("Resource metrics display", () => {
     await expect(testPage.getByTestId("app-status-metrics").getByLabel(/^CPU /)).toBeVisible();
     expect(await metricsUnavailableWasRendered(testPage)).toBe(false);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const metrics = testPage.getByTestId("app-status-metrics");
     await expect(metrics.getByLabel(/^CPU /)).toBeVisible();

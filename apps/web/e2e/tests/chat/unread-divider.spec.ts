@@ -75,7 +75,7 @@ test.describe("Unread divider", () => {
 
     // Leave and drain live read tracking before rewinding the cursor. Then
     // return through the navigation and hydration path under test.
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     await apiClient.forceSetSessionReadCursor(sessionId, readCursorMessageId);
     session = await openTaskSession(testPage, task.id);
@@ -102,7 +102,7 @@ test.describe("Unread divider", () => {
 
     // Re-visiting already advanced the cursor to the latest message, so a
     // second navigate-away-and-back shows no divider — it doesn't linger.
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     session = await openTaskSession(testPage, task.id);
     await expect(session.activeChat().getByTestId("unread-divider")).toHaveCount(0);
@@ -143,7 +143,7 @@ test.describe("Unread divider", () => {
 
     // Returning at the persisted tail starts a clean visit: it has no visible
     // divider, but the hook must also discard its latent tail anchor.
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     session = await openTaskSession(testPage, task.id);
     await expect(session.activeChat().getByTestId("unread-divider")).toHaveCount(0);

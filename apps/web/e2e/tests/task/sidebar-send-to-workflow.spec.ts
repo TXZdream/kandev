@@ -44,7 +44,7 @@ test.describe("Task sidebar send to workflow", () => {
     expect(testPage.url()).toBe(beforeUrl);
 
     const kanban = new KanbanPage(testPage);
-    await testPage.goto(`/?workflowId=${targetWorkflow.id}`);
+    await testPage.goto(`/board?workflowId=${targetWorkflow.id}`);
     await expect(kanban.board).toBeVisible();
     await expect(kanban.taskCardInColumn("Sidebar Send Candidate", targetStep.id)).toBeVisible({
       timeout: 10_000,

@@ -25,7 +25,7 @@ test.describe("Workspace copilot everywhere", () => {
       workflow_step_id: seedData.startStepId,
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const launcher = testPage.getByTestId("workspace-copilot-launcher");
     await expect(launcher).toBeVisible({ timeout: 15_000 });
     const read = waitForHttp(testPage, "GET", COORDINATOR_READ);
@@ -55,7 +55,7 @@ test.describe("Workspace copilot everywhere", () => {
       task_executor_profile_id: seedData.worktreeExecutorProfileId,
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const launcher = testPage.getByTestId("workspace-copilot-launcher");
     await expect(launcher).toBeVisible({ timeout: 15_000 });
     await launcher.click();
@@ -78,7 +78,7 @@ test.describe("Workspace copilot everywhere", () => {
       task_executor_profile_id: seedData.worktreeExecutorProfileId,
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const launcher = testPage.getByTestId("workspace-copilot-launcher");
     await expect(launcher).toBeVisible({ timeout: 15_000 });
     await launcher.click();
@@ -110,7 +110,7 @@ test.describe("Workspace copilot everywhere", () => {
     seedData,
   }) => {
     test.setTimeout(90_000);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId("workspace-copilot-launcher")).toHaveCount(0);
     await apiClient.createCoordinator(seedData.workspaceId, {
       name: "Reload Coordinator",

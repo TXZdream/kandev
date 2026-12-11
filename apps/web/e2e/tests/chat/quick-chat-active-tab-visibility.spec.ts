@@ -14,7 +14,7 @@ test("reopening the most recent terminal reveals its tab in an overflowing row",
     sidebar_fast_actions_enabled: true,
     sidebar_new_task_style: "compact",
   });
-  await page.goto("/");
+  await page.goto("/board");
   const launcher = page.getByTestId("sidebar-quick-terminal-shortcut");
   await launcher.click();
   const dialog = page.getByRole("dialog", { name: "Assistant" });

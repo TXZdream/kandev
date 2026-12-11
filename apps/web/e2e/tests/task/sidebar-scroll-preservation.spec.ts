@@ -47,7 +47,7 @@ async function selectTaskAndExpectReveal(page: Page, taskId: string, select: () 
  */
 test.describe("sidebar scrolling", () => {
   test("keeps the empty list transparent and uses the full sidebar width", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const tasksToggle = testPage.getByRole("button", { name: "Tasks", exact: true });
     if ((await tasksToggle.getAttribute("aria-expanded")) !== "true") {

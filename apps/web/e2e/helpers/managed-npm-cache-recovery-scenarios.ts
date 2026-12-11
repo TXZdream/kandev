@@ -174,7 +174,7 @@ export function registerManagedNpmCacheRecoveryTests() {
           expect(fs.readFileSync(fixture.sentinels.selected, "utf8")).toBe("preserved\n");
           expect(fs.readFileSync(fixture.sentinels.sibling, "utf8")).toBe("preserved\n");
 
-          await testPage.goto("/");
+          await testPage.goto("/board");
           const beforeRestart = new DatabaseSync(path.join(backend.tmpDir, "kandev.db"));
           const token = beforeRestart
             .prepare("SELECT resume_token FROM executors_running WHERE session_id = ?")
@@ -253,7 +253,7 @@ export function registerManagedNpmCacheRecoveryTests() {
             }
           }
           if (fixture) {
-            await testPage.goto("/");
+            await testPage.goto("/board");
             await fixture.releaseBackendEnv();
             await expectPreparedRootLifetime(preparedRoot);
             if (profileId) await apiClient.deleteAgentProfile(profileId, true);
@@ -407,7 +407,7 @@ export function registerManagedNpmCacheRecoveryTests() {
         }
       }
       if (fixture) {
-        await testPage.goto("/");
+        await testPage.goto("/board");
         await fixture.releaseBackendEnv();
         if (profileId) await apiClient.deleteAgentProfile(profileId, true);
         await fixture.registry.close().catch(() => undefined);
@@ -557,7 +557,7 @@ export function registerManagedNpmCacheRecoveryTests() {
         }
       }
       if (fixture) {
-        await testPage.goto("/");
+        await testPage.goto("/board");
         await fixture.releaseBackendEnv();
         if (profileId) await apiClient.deleteAgentProfile(profileId, true);
         await fixture.registry.close().catch(() => undefined);

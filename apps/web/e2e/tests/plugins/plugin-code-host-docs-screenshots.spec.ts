@@ -199,7 +199,7 @@ test.describe("Plugin code-host docs screenshots", () => {
     await focusedShot(testPage, "link-dialog", [linkDialog]);
     await testPage.keyboard.press("Escape");
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const taskRow = testPage
       .getByTestId("sidebar-task-item")
       .filter({ hasText: "Audit export retention controls" });

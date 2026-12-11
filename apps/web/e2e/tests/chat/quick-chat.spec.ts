@@ -157,7 +157,7 @@ test.describe("Quick Chat", () => {
       sidebar_fast_actions_enabled: true,
       sidebar_new_task_style: "compact",
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     const launcher = testPage.getByTestId("sidebar-quick-chat-shortcut");
     const restingBorder = await launcher.evaluate(
@@ -208,7 +208,7 @@ test.describe("Quick Chat", () => {
   });
 
   test("returns focus to a shortcut origin without a silent marker", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     const origin = testPage.getByTestId("create-task-button");
     await origin.focus();

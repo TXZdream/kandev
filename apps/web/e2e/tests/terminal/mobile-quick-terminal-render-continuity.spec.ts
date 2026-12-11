@@ -18,7 +18,7 @@ test.describe("Mobile Quick Terminal render continuity", () => {
       focus: async () => testPage.getByTestId("quick-terminal-terminal").tap(),
       type: async (text: string) => testPage.keyboard.type(text),
     };
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     try {
       await exerciseQuickTerminalRenderContinuity(testPage, capture, terminalInput, async () => {

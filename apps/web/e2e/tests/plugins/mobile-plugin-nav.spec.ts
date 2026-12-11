@@ -106,7 +106,7 @@ test.describe("Mobile plugin navigation", () => {
     await testPage.getByTestId("install-plugin-upload-submit").click();
     await expect(testPage.getByTestId(`plugin-row-${PLUGIN_ID}`)).toBeVisible({ timeout: 30_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
 
     // The desktop rail carries the same item but is hidden on a phone.
@@ -147,7 +147,7 @@ test.describe("Mobile plugin navigation", () => {
 
     // Desktop parity reference: the same item in the always-visible sidebar.
     const desktop = await openDesktopClient(browser, backend.frontendUrl, backend.port);
-    await desktop.page.goto("/");
+    await desktop.page.goto("/board");
     await desktop.page.waitForLoadState("networkidle");
     await expect(desktop.page.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`)).toBeVisible();
     await capture.screenshot("desktop-plugin-nav-sidebar", {
@@ -300,7 +300,7 @@ test.describe("Mobile plugin navigation", () => {
     await testPage.getByTestId("install-plugin-upload-submit").click();
     await expect(testPage.getByTestId(`plugin-row-${PLUGIN_ID}`)).toBeVisible({ timeout: 30_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
     await testPage.getByTestId("app-nav-trigger").click();
 

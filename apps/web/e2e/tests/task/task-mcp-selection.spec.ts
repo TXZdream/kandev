@@ -294,7 +294,7 @@ test.describe("Advanced MCP control", () => {
         seedData.workspaceId,
         [definitions[0].id],
       );
-      await testPage.goto("/");
+      await testPage.goto("/board");
       const create = testPage.getByRole("button", { name: "New Task", exact: true });
       await expect(create).toHaveCount(1);
       await create.click();

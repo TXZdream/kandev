@@ -251,7 +251,7 @@ test.describe("Mobile plugin composer actions", () => {
     apiClient,
   }) => {
     await installFixturePlugin(testPage);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();

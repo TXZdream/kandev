@@ -25,6 +25,8 @@ vi.mock("@/lib/ssr/session-page-state", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/ssr/session-page-state")>()),
   fetchTaskNavigationEnrichment: mocks.enrich,
 }));
+vi.mock("@/components/task-thread/task-thread", () => import("./task-thread-route-test-stub"));
+
 vi.mock("@/app/tasks/[id]/kanban-task-shell", () => ({
   KanbanTaskShell: ({ taskId }: { taskId: string }) => (
     <div data-testid={SHELL_TEST_ID}>{taskId}</div>

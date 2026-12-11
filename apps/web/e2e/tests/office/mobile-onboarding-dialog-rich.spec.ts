@@ -109,7 +109,7 @@ test.describe("First-run onboarding with realistic agent data — mobile", () =>
     // (393x851); we override to Pixel 7's 412x915 here so the spec
     // reproduces the exact width the user reports.
     await testPage.setViewportSize({ width: 412, height: 915 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const dialog = testPage.getByRole("dialog");
     await expect(dialog).toHaveCount(0);

@@ -28,7 +28,7 @@ test("complete plugin grouping is a normal saved sidebar view", async ({
 }) => {
   test.setTimeout(120_000);
   await installFixturePlugin(testPage);
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   await testPage.getByTestId("tasks-view-picker").click();
   const menu = testPage.getByRole("menu");
   await expect(menu).toBeVisible();
@@ -93,7 +93,7 @@ test("retains boot groupings through a failed catalog read and recovers without 
       (response) =>
         response.url().endsWith("/api/plugins/sidebar-groupings") && response.status() === 503,
     );
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await failure;
     await testPage.getByTestId("tasks-view-picker").click();
     const option = testPage
@@ -128,7 +128,7 @@ test("Save as preserves collapsed plugin groups through reload independently of 
   await installFixturePlugin(testPage);
   await seedCompleteGrouping(apiClient, seedData);
   await saveGroupingView(apiClient, seedData.workspaceId);
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   const header = testPage
     .getByTestId("task-sidebar")
     .locator(`[data-testid="sidebar-group-header"][data-group-key="${groupingValueKey("late")}"]`);
@@ -173,7 +173,7 @@ test("successful config restart refreshes the saved page before its next navigat
   await saveGroupingView(apiClient, seedData.workspaceId);
   const before = await readGroupingPage(apiClient, seedData.workspaceId);
   expect(before.grouping_generation).toEqual(expect.any(String));
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   await testPage
     .getByRole("separator", { name: "Resize sidebar navigation", exact: true })
     .press("Home");
@@ -242,7 +242,7 @@ test("groups the whole saved forest before pagination and recovers without rewri
   expect(first.total_visible_tasks).toBe(plain.total_tasks + 3);
   expect(first.total_tasks).toBe(plain.total_tasks);
   expect(first.grouping_revision).toBe("r1");
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   await testPage
     .getByRole("separator", { name: "Resize sidebar navigation", exact: true })
     .press("Home");
@@ -411,7 +411,7 @@ test("narrow fine-pointer grouping chooser stays reachable and returns keyboard 
 }, testInfo) => {
   await installFixturePlugin(testPage);
   await testPage.setViewportSize({ width: 320, height: 851 });
-  await testPage.goto("/");
+  await testPage.goto("/board");
   expect(await testPage.evaluate(() => matchMedia("(pointer: fine)").matches)).toBe(true);
   await testPage.getByTestId("app-nav-trigger").click();
   const trigger = testPage
@@ -476,7 +476,7 @@ test("overlapping combination values repeat whole trees before pagination", asyn
   // The root tree (root and child) repeats under A, A+B and B; Untagged follows.
   expect(grouped.total_visible_tasks).toBe(2 + 2 + (data.roots.length + 1) + 1);
 
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   const sidebar = testPage.getByTestId("task-sidebar");
   const group = (id: string) =>
     sidebar.locator(`[data-testid="sidebar-group"][data-group-key="${groupingValueKey(id)}"]`);
@@ -564,7 +564,7 @@ test("long provider value disclosure survives the bounded public query and reloa
 }, testInfo) => {
   await installFixturePlugin(testPage);
   const task = await seedLargeDisclosure(apiClient, seedData);
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   const sidebar = testPage.getByTestId("task-sidebar");
   const first = sidebar.getByTestId("sidebar-group-header").filter({ hasText: "Long group 000" });
   await expect(first).toHaveAttribute("aria-expanded", "false");

@@ -213,7 +213,7 @@ async function expectStablePaneDuringSidebarToggle(
 test.describe("Toggle sidebar shortcut (global)", () => {
   test("toggles the AppSidebar on the Kanban board", async ({ testPage, apiClient, seedData }) => {
     await bindToggleSidebar(apiClient, seedData);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expectShortcutTogglesSidebar(testPage, testPage.getByTestId("app-sidebar"));
   });
 

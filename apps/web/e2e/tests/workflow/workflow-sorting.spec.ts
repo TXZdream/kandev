@@ -121,7 +121,7 @@ test.describe("Workflow sorting", () => {
     });
 
     // Navigate to kanban
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId("swimlane-container")).toBeVisible({ timeout: 10000 });
 
     // Verify swimlane headers appear in the reordered sequence

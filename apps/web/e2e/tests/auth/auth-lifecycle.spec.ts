@@ -303,7 +303,7 @@ test.describe.serial("opt-in authentication", () => {
   test("login page renders for anonymous visitors", async ({ browser, backend }) => {
     const context = await browser.newContext({ baseURL: backend.frontendUrl });
     const page = await context.newPage();
-    await page.goto("/");
+    await page.goto("/board");
 
     // The SPA must show the login surface instead of the app shell.
     await expect(page.getByTestId("login-email")).toBeVisible({ timeout: 15_000 });

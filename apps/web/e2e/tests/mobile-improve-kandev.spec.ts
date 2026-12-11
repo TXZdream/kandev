@@ -63,7 +63,7 @@ test.describe("Improve Kandev on mobile", () => {
       });
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     const improveButton = testPage.getByTestId("mobile-improve-kandev-button");
     await expect(improveButton).toBeVisible();

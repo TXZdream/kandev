@@ -85,7 +85,7 @@ test.describe("App status bar", () => {
 
   test("starts after sidebar and tracks its layout width", async ({ testPage }) => {
     await testPage.setViewportSize({ width: 1600, height: 900 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await setConnectionIssueSeverity(testPage, "unstable");
 
     const bar = testPage.getByTestId("app-status-bar");
@@ -156,7 +156,7 @@ test.describe("App status bar", () => {
   });
 
   test("persists a modifier-mouse move across the spacer", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await setConnectionIssueSeverity(testPage, "unstable");
     const bar = testPage.getByTestId("app-status-bar");
     const connection = bar.locator('[data-status-item-id="builtin:connection"]');

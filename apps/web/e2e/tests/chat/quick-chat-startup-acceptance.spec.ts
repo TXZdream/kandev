@@ -26,7 +26,7 @@ test.describe("Quick Chat startup acceptance", () => {
     apiClient,
   }) => {
     test.setTimeout(120_000);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     const dialog = await openQuickChatSetup(testPage, false);
     await selectAgentIfNeeded(dialog, testPage);
@@ -150,7 +150,7 @@ test.describe("Quick Chat startup acceptance", () => {
     apiClient,
   }) => {
     test.setTimeout(120_000);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     const dialog = await openQuickChatSetup(testPage, false);
     await selectAgentIfNeeded(dialog, testPage);

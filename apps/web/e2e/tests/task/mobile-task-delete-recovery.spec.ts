@@ -19,7 +19,7 @@ test("phone card stays interactive after a stale deletion confirmation", async (
     parent_id: parent.id,
   });
   try {
-    await testPage.goto(`/?workflowId=${encodeURIComponent(seedData.workflowId)}`);
+    await testPage.goto(`/board?workflowId=${encodeURIComponent(seedData.workflowId)}`);
     const mobile = new MobileKanbanPage(testPage);
     await expect(mobile.mobileKanbanLayout()).toBeVisible();
     const card = mobile.taskCard(parent.id);

@@ -96,7 +96,7 @@ test.describe("Office mobile navigation", () => {
   }, testInfo) => {
     try {
       await backend.restart({ KANDEV_FEATURES_OFFICE: "false" });
-      await testPage.goto(`/?home=overview&workspaceId=${officeSeed.workspaceId}`);
+      await testPage.goto(`/board?home=overview&workspaceId=${officeSeed.workspaceId}`);
       await testPage.getByTestId("app-nav-trigger").tap();
       const home = testPage
         .getByRole("dialog", { name: "Menu" })

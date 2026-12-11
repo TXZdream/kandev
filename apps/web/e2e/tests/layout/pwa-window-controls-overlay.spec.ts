@@ -70,7 +70,7 @@ test.describe("desktop PWA window controls overlay", () => {
     await testPage.emulateMedia({ colorScheme: "light" });
     await testPage.addInitScript(() => window.localStorage.setItem("theme", "dark"));
     await installWindowControlsOverlay(testPage, { x: 72, y: 0, width: 1528, height: 40 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const shell = testPage.getByTestId("app-shell");
     const sidebarHeader = testPage.locator('[data-window-controls-overlay-region="sidebar"]');
@@ -158,7 +158,7 @@ test.describe("desktop PWA window controls overlay", () => {
     testPage,
   }) => {
     await testPage.setViewportSize({ width: 1600, height: 900 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     await expect(testPage.getByTestId("app-shell")).toHaveAttribute(
       "data-window-controls-overlay",

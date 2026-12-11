@@ -33,7 +33,7 @@ test.describe("Plugin-backed canvases in the desktop task workbench", () => {
     const restore = await backend.useEnv({ KANDEV_FEATURES_CANVASES: "false" });
     try {
       await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
-      await testPage.goto(`/?workspaceId=${encodeURIComponent(seedData.workspaceId)}`);
+      await testPage.goto(`/board?workspaceId=${encodeURIComponent(seedData.workspaceId)}`);
       await expect(testPage.getByTestId("kanban-board")).toBeVisible();
       await expect(testPage.getByRole("button", { name: /canvases/i })).toHaveCount(0);
       const response = await apiClient.rawRequest(
@@ -57,7 +57,7 @@ test.describe("Plugin-backed canvases in the desktop task workbench", () => {
     const releaseFeature = await enableCanvasFeature(backend, apiClient, seedData.workspaceId);
     try {
       await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
-      await testPage.goto(`/?workspaceId=${encodeURIComponent(seedData.workspaceId)}`);
+      await testPage.goto(`/board?workspaceId=${encodeURIComponent(seedData.workspaceId)}`);
       await expect(testPage.getByTestId("kanban-board")).toBeVisible({ timeout: 20_000 });
       const sectionHeader = testPage.getByRole("button", { name: /canvases/i }).first();
       await sectionHeader.click();
@@ -454,7 +454,7 @@ test.describe("Plugin-backed canvases in the desktop task workbench", () => {
     let taskId: string | undefined;
     let authoringPage: Page | undefined;
     try {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       authoringPage = await testPage.context().newPage();
       const seeded = await seedTaskCanvas(authoringPage, apiClient, seedData);
       canvasId = seeded.canvas.id;

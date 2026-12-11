@@ -18,7 +18,7 @@ test.describe("Sidebar workspace mode navigation", () => {
 
     // Mode switches are workspace switches, made through the picker — the
     // footer's dedicated Office↔Kanban button is gone.
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("sidebar-workspace-trigger").click();
     await testPage.getByTestId(`sidebar-workspace-item-${kanbanWorkspace.id}`).click();
     await expect(testPage).toHaveURL(

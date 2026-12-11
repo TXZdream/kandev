@@ -170,7 +170,6 @@ func provideOrchestrator(
 		return startupRecoveryOwnerContext(ctx, authSvc, ownerID, orgID)
 	})
 	orchestratorSvc.SetCanvasesEnabled(cfg != nil && cfg.Features.Canvases)
-	orchestratorSvc.SetGoalTaskEnabled(cfg != nil && cfg.Features.TodayInbox)
 	orchestratorSvc.SetWorkspaceCollaborationEnabled(cfg != nil && cfg.Features.WorkspaceCollaboration)
 	orchestratorSvc.SetAgentProfileRecentUseRecorder(userSvc)
 	if gitCredentialBroker != nil {

@@ -21,7 +21,7 @@ test("opens integration plugins from the phone disclosure and restores visibilit
 }) => {
   test.setTimeout(120_000);
   await installFixturePlugin(page);
-  await page.goto("/");
+  await page.goto("/board");
   await page.getByTestId("app-nav-trigger").click();
   const menu = page.getByTestId("app-nav-sheet");
   const toggle = menu.getByRole("button", { name: "Integrations", exact: true });
@@ -44,7 +44,7 @@ test("opens integration plugins from the phone disclosure and restores visibilit
   await expect(page).toHaveURL(/\/plugins\/e2e-hello$/);
   await expect(menu).toBeHidden();
   await setIntegrationVisibility(apiClient, seedData.workspaceId, false);
-  await page.goto("/");
+  await page.goto("/board");
   await page.reload();
   await page.getByTestId("app-nav-trigger").click();
   await toggle.tap();

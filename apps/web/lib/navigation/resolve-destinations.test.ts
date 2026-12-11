@@ -124,9 +124,7 @@ describe("resolveDestinations", () => {
     const resolved = resolveDestinations({ surface: "palette", ctx: KANBAN });
     const settings = resolved.find((destination) => destination.id === "settings");
 
-    // `/settings` resolves per surface (see `SettingsIndex`), so the command has
-    // no reason to name a page itself.
-    expect(settings?.href).toBe("/settings");
+    expect(settings?.href).toBe("/system-setup");
     expect(settings?.label).toBe("common:commandGoToSettings");
   });
 
@@ -137,7 +135,7 @@ describe("resolveDestinations", () => {
       ctx: KANBAN,
     });
 
-    expect(settings).toMatchObject({ id: "settings", href: "/settings" });
+    expect(settings).toMatchObject({ id: "settings", href: "/system-setup" });
   });
 
   it("keeps the GitHub command listed when GitHub is unconfigured, unlike the sidebar link", () => {

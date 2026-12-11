@@ -48,7 +48,7 @@ test("shift range uses the clicked later task occurrence", async ({
     },
   });
   await saveGroupingView(apiClient, seedData.workspaceId);
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   const group = (id: string) =>
     testPage.locator(`[data-testid="sidebar-group"][data-group-key="${groupingValueKey(id)}"]`);
   const row = (id: string, taskId: string) => group(id).locator(`[data-task-row-id="${taskId}"]`);
@@ -110,7 +110,7 @@ test("retired group disclosure recovers through the public query and saved journ
       views_upsert: [{ ...source, collapsed_groups: [...retired, kept] }],
     },
   });
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   const header = testPage
     .getByTestId("task-sidebar")
     .locator(`[data-testid="sidebar-group-header"][data-group-key="${kept}"]`);
@@ -192,7 +192,7 @@ test("normal Save as and disclosure edits remain writable after 27 large copies"
       },
     });
   }
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   const header = testPage
     .getByTestId("task-sidebar")
     .locator(`[data-testid="sidebar-group-header"][data-group-key="${keys[0]}"]`);
@@ -309,7 +309,7 @@ test("queued disclosure preserves another tab's added and deleted saved views", 
         views_upsert: [{ ...source, id: "remote-delete", name: "Remote deletion" }],
       },
     });
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     const header = testPage
       .getByTestId("task-sidebar")
       .locator(
@@ -441,7 +441,7 @@ test("failed retired-disclosure cleanup offers Retry without an automatic write 
       },
     });
     await testPage.route("**/api/v1/user/settings", route);
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     const sidebar = testPage.getByTestId("task-sidebar");
     const error = sidebar.getByTestId("sidebar-task-page-load-error");
     await expect(error).toBeVisible();
@@ -524,7 +524,7 @@ test("ambiguous complete provider JSON is unavailable instead of Untagged", asyn
   try {
     await writeGroupingState(apiClient, seedData.workspaceId, { snapshot: healthy });
     await saveGroupingView(apiClient, seedData.workspaceId);
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await expect(header).toBeVisible();
     for (const field of ["memberships", "MEMBERSHIPS", "groups"]) {
       const replacement = field === "groups" ? healthy.groups : [];

@@ -337,7 +337,7 @@ test.describe("Bitbucket packaged plugin", () => {
     const getDetailRequests = await mockLinkedPullRequestState(testPage, task.id);
 
     await installPackagedPlugin(testPage);
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const taskRow = testPage.getByTestId("sidebar-task-item").filter({ hasText: title });
     await expect(taskRow).toBeVisible({ timeout: 15_000 });

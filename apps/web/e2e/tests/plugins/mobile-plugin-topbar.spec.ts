@@ -311,7 +311,7 @@ test.describe("Mobile plugin menu actions", () => {
 
     if (prCapture.capturing) {
       await testPage.setViewportSize({ width: 393, height: 851 });
-      await testPage.goto("/?home=overview");
+      await testPage.goto("/board?home=overview");
       await testPage.getByTestId("app-nav-trigger").tap();
       const listingPlugins = menu.getByTestId("mobile-plugin-nav-section");
       await expect(listingPlugins).toBeVisible();

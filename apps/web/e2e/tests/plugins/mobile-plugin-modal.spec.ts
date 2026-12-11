@@ -15,7 +15,7 @@ test.describe("Mobile plugin modal content", () => {
     test.setTimeout(120_000);
 
     await installFixturePlugin(testPage);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
 
     // The route registration and the global shortcut dispatcher are fed by

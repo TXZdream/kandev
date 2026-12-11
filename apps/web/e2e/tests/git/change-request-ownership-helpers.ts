@@ -216,7 +216,7 @@ export async function preserveCreationDraft(
   } finally {
     gate.release();
     if (gate.hasRequest()) await attempt(() => gate.settled());
-    await attempt(() => page.goto("/"));
+    await attempt(() => page.goto("/board"));
     if (taskId) await attempt(() => api.deleteTask(taskId!, { discardWorktreeChanges: true }));
     if (sourceBefore)
       await attempt(() => {

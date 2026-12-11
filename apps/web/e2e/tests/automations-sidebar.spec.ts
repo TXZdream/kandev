@@ -63,7 +63,7 @@ test.describe("Automations section in the app sidebar", () => {
       "Dependency audit",
     ]);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const header = automationsHeader(testPage);
     await expect(header).toBeVisible({ timeout: 15_000 });
 
@@ -89,7 +89,7 @@ test.describe("Automations section in the app sidebar", () => {
       "Dependency audit",
     ]);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const header = automationsHeader(testPage);
     await expect(testPage.getByTestId("sidebar-section-collapsed-summary")).toBeVisible({
       timeout: 15_000,
@@ -127,7 +127,7 @@ test.describe("Automations section in the app sidebar", () => {
     });
     await apiClient.seedAutomationRun(ran.id, "succeeded", task.id);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await automationsHeader(testPage).click();
 
     const age = testPage.getByTestId(`sidebar-automation-last-run-${ran.id}`);
@@ -150,7 +150,7 @@ test.describe("Automations section in the app sidebar", () => {
     const [automation] = await seedAutomations(apiClient, seedData, ["Nightly drift"]);
     const ws = watchWs(testPage);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const header = automationsHeader(testPage);
     await expect(header).toBeVisible({ timeout: 15_000 });
 
@@ -186,7 +186,7 @@ test("external definitions update the mounted builtin after create, rename, and 
   seedData,
 }) => {
   const ws = watchWs(testPage);
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await automationsHeader(testPage).click();
   await expect(testPage.getByTestId("sidebar-automations-empty")).toBeVisible();
   const section = testPage.locator("#sidebar-section-automations");
@@ -260,7 +260,7 @@ test("latest failed run is red and recovers after a newer success", async ({
   const failed = await apiClient.seedAutomationRun(automation.id, "failed");
   await apiClient.seedAutomationRun(paused.id, "failed");
   const ws = watchWs(testPage);
-  await testPage.goto("/");
+  await testPage.goto("/board");
   const loaded = ws.waitForResponse("automation.summaries", {
     where: (payload) => summaryHasRun(payload, failed.id),
   });

@@ -146,13 +146,13 @@ test.describe("Mobile display settings groups", () => {
     testPage,
   }) => {
     await testPage.setViewportSize({ width: 767, height: 700 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("kanban-board").waitFor({ state: "visible" });
     await openMobileMenu(testPage);
     await closeMobileMenu(testPage);
 
     await testPage.setViewportSize({ width: 768, height: 700 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("kanban-board").waitFor({ state: "visible" });
     await testPage.getByRole("button", { name: "Open menu" }).tap();
     await expect(testPage.getByRole("dialog", { name: "Menu" })).toBeVisible();

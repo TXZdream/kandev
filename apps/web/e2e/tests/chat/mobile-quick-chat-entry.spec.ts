@@ -38,7 +38,7 @@ async function readDynamicViewportBounds(page: Page) {
 
 test.describe("Quick Chat entry points on mobile", () => {
   test("keeps clarification shortcuts usable after tapping a message", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
@@ -62,7 +62,7 @@ test.describe("Quick Chat entry points on mobile", () => {
 
   // @covers AC-UI-QUICK-CHAT-VIEWPORT-LAYOUT-001.5 AC-UI-QUICK-CHAT-VIEWPORT-LAYOUT-001.6
   test("preserves composer containment at the bottom of the phone dialog", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
@@ -98,7 +98,7 @@ test.describe("Quick Chat entry points on mobile", () => {
 
   // @covers AC-UI-QUICK-CHAT-ELEVATION-001.4 AC-UI-QUICK-CHAT-ELEVATION-001.7
   test("opens from the home menu and closes with the touch control", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     await assertNoDocumentHorizontalOverflow(testPage);
 
@@ -121,7 +121,7 @@ test.describe("Quick Chat entry points on mobile", () => {
   test("keeps the WebKit Quick Chat dialog full-screen below the desktop breakpoint", async ({
     testPage,
   }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     await testPage.locator("html").evaluate((root) => {
       root.setAttribute("data-rendering-engine", "webkit");
@@ -203,7 +203,7 @@ test.describe("Quick Chat entry points on mobile", () => {
   });
 
   test("chooses configuration mode on the opening composer", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const context = testPage.getByTestId("app-nav-trigger");
     await context.tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();

@@ -105,8 +105,8 @@ for (const mode of ["overwrite", "save as"] as const) {
     const other = await testPage.context().newPage();
     const barrier = await holdSidebarSettingsWrite(testPage);
     try {
-      await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
-      await other.goto(`/?workspaceId=${seedData.workspaceId}`);
+      await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
+      await other.goto(`/board?workspaceId=${seedData.workspaceId}`);
       await expect(header(other, "other")).toHaveAttribute("aria-expanded", "true");
       const editor = new SidebarFilterPopoverPage(testPage);
       await editor.open();
@@ -164,7 +164,7 @@ test("pending provider selection deliberately blocks dependent view interactions
       draft: null,
     },
   });
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   const picker = testPage.getByTestId("tasks-view-picker");
   const gear = testPage.getByTestId("sidebar-filter-gear").filter({ visible: true });
   const barrier = await holdSidebarSettingsWrite(testPage);
@@ -222,7 +222,7 @@ for (const delayed of [false, true]) {
           else route.send(message);
         });
       });
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await expect(header(testPage, "keep")).toHaveAttribute("aria-expanded", "true");
     const barrier = await holdSidebarSettingsWrite(testPage, { commit: true, responseStatus: 503 });
     try {
@@ -300,7 +300,7 @@ for (const draft of [false, true]) {
       if (!query.disclosure_view_id && query.collapsed_group_keys?.length === 1)
         bounded.push(query.collapsed_group_keys);
     });
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await expect
       .poll(async () => {
         const state = await preferences(apiClient, seedData.workspaceId);
@@ -343,7 +343,7 @@ for (const disclosure of [false, true]) {
         },
       },
     });
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await expect(header(testPage, "keep")).toBeVisible();
     const editor = new SidebarFilterPopoverPage(testPage);
     const barrier = await holdSidebarSettingsWrite(testPage, { responseStatus: 503 });
@@ -395,7 +395,7 @@ test("a dispatched draft prune cannot recreate the draft after another client sa
   });
   const barrier = await holdSidebarSettingsWrite(testPage);
   try {
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await barrier.arrived;
     await apiClient.saveUserSettings({
       sidebar_view_state: {
@@ -441,7 +441,7 @@ test("a lost reused-provider ACK cannot override a newer remote selection", asyn
       .getByRole("menuitem", { name: "Fixture grouping", exact: true })
       .click();
   };
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   await choose();
   await expect(testPage.getByTestId("tasks-view-picker")).toContainText("Fixture grouping");
   const reused = (await preferences(apiClient, seedData.workspaceId)).active_view_id;

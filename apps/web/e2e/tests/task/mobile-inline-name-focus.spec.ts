@@ -9,7 +9,7 @@ test("phone Quick Chat rename survives an external focus change", async ({
   testPage,
   apiClient,
 }) => {
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.getByTestId("app-nav-trigger").tap();
   await testPage.getByTestId("mobile-quick-chat-button").tap();
   const dialog = testPage.getByRole("dialog", { name: "Assistant" });

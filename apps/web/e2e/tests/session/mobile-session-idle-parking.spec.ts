@@ -110,7 +110,7 @@ test.describe("mobile: workspace ACP idle suspension", () => {
         })
         .toBe(priorAgentMessages + 1);
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       const session = await openTaskSession(testPage, task.id);
       await expect
         .poll(() => readSessionContentMessageCount(databasePath, task.session_id!, "agent"), {

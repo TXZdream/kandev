@@ -4,7 +4,7 @@ import { startQuickChatFromSetup } from "./quick-chat-helpers";
 import { NATIVE_SUGGESTION, setPromptSuggestions } from "./prompt-suggestion-helpers";
 
 async function openMobileQuickChat(page: Page): Promise<Locator> {
-  await page.goto("/");
+  await page.goto("/board");
   await page.waitForLoadState("networkidle");
   await page.getByTestId("app-nav-trigger").tap();
   await page.getByTestId("mobile-quick-chat-button").tap();

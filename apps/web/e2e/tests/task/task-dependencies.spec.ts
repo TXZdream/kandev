@@ -236,7 +236,7 @@ test.describe("Task dependencies", () => {
       blocked_by: [predecessor.id],
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(
       testPage.getByTestId(`task-card-${dependent.id}`).getByTestId("kanban-card-blocked-badge"),
     ).toBeVisible();

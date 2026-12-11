@@ -91,7 +91,7 @@ test.describe("Mobile Status drawer", () => {
       },
     });
     expect(orderResponse.ok).toBe(true);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
 
     await testPage.getByTestId("app-nav-trigger").click();

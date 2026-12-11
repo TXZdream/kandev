@@ -77,7 +77,7 @@ test.describe("Task creation with repository sets", () => {
       savedBases: true,
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("create-task-button").first().click();
     const dialog = testPage.getByTestId("create-task-dialog");
     await expect(dialog).toBeVisible();
@@ -138,7 +138,7 @@ test.describe("Task creation with repository sets", () => {
       dirName: "repository-sets-idempotent",
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("create-task-button").first().click();
     const dialog = testPage.getByTestId("create-task-dialog");
     await expect(dialog).toBeVisible();
@@ -159,7 +159,7 @@ test.describe("Task creation with repository sets", () => {
   test("with no sets the menu offers only Save as set", async ({ testPage, seedData }) => {
     expect(seedData.workspaceId).toBeTruthy();
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("create-task-button").first().click();
     const dialog = testPage.getByTestId("create-task-dialog");
     await expect(dialog).toBeVisible();
@@ -183,7 +183,7 @@ test.describe("Task creation with repository sets", () => {
       dirName: "repository-sets-mode-round-trip",
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("create-task-button").first().click();
     const dialog = testPage.getByTestId("create-task-dialog");
     await expect(dialog).toBeVisible();
@@ -225,7 +225,7 @@ test.describe("Task creation with repository sets", () => {
       dirName: "repository-sets-save",
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("create-task-button").first().click();
     const dialog = testPage.getByTestId("create-task-dialog");
     await expect(dialog).toBeVisible();

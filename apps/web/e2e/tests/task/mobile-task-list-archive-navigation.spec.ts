@@ -17,7 +17,7 @@ test("browses the archive by touch and offers its palette command on a phone", a
     workflow_step_id: seedData.startStepId,
   });
   await apiClient.archiveTask(archived.id);
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.getByTestId("mobile-topbar-page-context").tap();
   await testPage
     .getByRole("dialog", { name: "View options" })

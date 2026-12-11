@@ -329,7 +329,7 @@ export async function seedMultiRepoManagedCloneRelocationFixture(
     }
 
     // Keep background Git polling from discovering relocation during fixture setup.
-    await page.goto("/");
+    await page.goto("/board");
 
     for (let index = 0; index < repoIds.length; index += 1) {
       fs.mkdirSync(path.dirname(destinationClonePaths[index]), { recursive: true });

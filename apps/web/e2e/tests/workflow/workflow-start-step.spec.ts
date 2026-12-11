@@ -314,7 +314,7 @@ test.describe("Workflow start step placement", () => {
     });
 
     // Task card is in the Backlog column on the kanban board
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await kanban.board.waitFor({ state: "visible" });
     const card = kanban.taskCardInColumn("Plan Dev Task", backlogStep.id);
     await expect(card).toBeVisible({ timeout: 10_000 });

@@ -45,7 +45,7 @@ test.describe("Quick Terminal render continuity", () => {
         sidebar_fast_actions_enabled: true,
         sidebar_new_task_style: "compact",
       });
-      await testPage.goto("/");
+      await testPage.goto("/board");
 
       const launcher = testPage.getByTestId("sidebar-quick-terminal-shortcut");
       await expect(launcher).toBeVisible();

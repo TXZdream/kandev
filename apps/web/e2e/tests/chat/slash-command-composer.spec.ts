@@ -153,7 +153,7 @@ async function selectSlowCommandWithEnter(
 }
 
 async function openQuickChatWithAgent(page: Page): Promise<Locator> {
-  await page.goto("/");
+  await page.goto("/board");
   await page.waitForLoadState("networkidle");
 
   const modifier = process.platform === "darwin" ? "Meta" : "Control";

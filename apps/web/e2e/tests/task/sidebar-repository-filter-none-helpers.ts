@@ -181,7 +181,7 @@ export async function verifyRepositoryNone(
   await expectTasks(page, seeded, mobile, [seeded.none.id]);
   await expectDraft(api, seeded, ["undefined"]);
 
-  await page.goto(`/?workspaceId=${seeded.otherWorkspaceId}`);
+  await page.goto(`/board?workspaceId=${seeded.otherWorkspaceId}`);
   await expect(
     page.getByTestId(mobile ? "mobile-board-navigator" : "display-button"),
   ).toBeVisible();

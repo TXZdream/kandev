@@ -61,7 +61,7 @@ async function clearTaskCreateDrafts(page: Page) {
 
 async function openTaskCreateDialogAtWidth(page: Page, width: number) {
   await page.setViewportSize({ width, height: 844 });
-  await page.goto("/");
+  await page.goto("/board");
   await page.getByTestId("kanban-board").waitFor({ state: "visible" });
   await clearTaskCreateDrafts(page);
 

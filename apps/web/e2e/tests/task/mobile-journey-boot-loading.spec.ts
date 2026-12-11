@@ -34,7 +34,9 @@ test("boots one phone board and loads the selected workflow through its picker",
   });
 
   const mobile = new MobileKanbanPage(testPage);
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}&workflowId=${seedData.workflowId}`);
+  await testPage.goto(
+    `/board?workspaceId=${seedData.workspaceId}&workflowId=${seedData.workflowId}`,
+  );
   await expect(mobile.mobileKanbanLayout()).toBeVisible();
   await expect(mobile.taskCard(selectedTask.id)).toBeVisible();
 

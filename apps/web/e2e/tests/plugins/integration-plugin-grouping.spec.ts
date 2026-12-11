@@ -34,7 +34,7 @@ test("groups integration plugin navigation and preserves saved visibility", asyn
 }) => {
   test.setTimeout(120_000);
   await installFixturePlugin(page);
-  await page.goto("/");
+  await page.goto("/board");
   const sidebar = page.getByTestId("app-sidebar");
   const section = sidebar.getByTestId("sidebar-node-integrations");
   const toggle = section.getByRole("button", { name: "Integrations", exact: true });
@@ -50,7 +50,7 @@ test("groups integration plugin navigation and preserves saved visibility", asyn
   await toggle.click();
   await link.click();
   await expect(page).toHaveURL(/\/plugins\/e2e-hello$/);
-  await page.goto("/");
+  await page.goto("/board");
 
   await setIntegrationVisibility(apiClient, seedData.workspaceId, false);
   await page.reload();

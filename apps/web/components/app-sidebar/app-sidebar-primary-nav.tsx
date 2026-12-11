@@ -32,26 +32,24 @@ export function AppSidebarHomeItem({ collapsed }: { collapsed: boolean }) {
   const startupPage = useAppStore((s) => s.userSettings.startupPage);
   const mode = useOfficeModeState();
   const pathname = usePathname();
-  const todayInbox = useFeature("todayInbox") && mode === "kanban";
   const inOffice = mode === "office";
   const homeHref =
     mode === "unknown" ? undefined : homeDestinationHref({ workspaceId, inOffice, startupPage });
-  const homePaths = todayInbox ? ["/"] : ["/", "/tasks", "/threads"];
 
   return (
     <>
       <AppSidebarNavItem
         icon={IconHome}
-        label={todayInbox ? t("today:title") : t("sidebar:home")}
+        label={mode === "kanban" ? t("today:title") : t("sidebar:home")}
         // The same rule the brand link resolves through, so the two "home"
         // affordances in this header can never point at different URLs.
         href={homeHref}
         disabled={mode === "unknown"}
         collapsed={collapsed}
         exactMatch
-        isActive={mode === "kanban" ? homePaths.includes(pathname) : undefined}
+        isActive={mode === "kanban" ? pathname === "/" : undefined}
       />
-      {todayInbox && (
+      {mode === "kanban" && (
         <AppSidebarNavItem
           icon={IconLayoutKanban}
           label={t("today:board")}

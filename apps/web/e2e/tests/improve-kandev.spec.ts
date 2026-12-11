@@ -148,7 +148,7 @@ test.describe("Improve Kandev dialog", () => {
     await apiClient.createWorkspace("Improve Kandev");
     await apiClient.saveUserSettings({ agent_generated_task_titles: false });
     await mockImproveKandevApis(testPage, seedData, { bootstrapFailures: 1 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
     const failedStatusRead = waitForHttp(testPage, "GET", BOOTSTRAP_STATUS_PATH, {
@@ -206,7 +206,7 @@ test.describe("Improve Kandev dialog", () => {
   }) => {
     await apiClient.createWorkspace("Improve Kandev");
     await mockImproveKandevApis(testPage, seedData);
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
@@ -256,7 +256,7 @@ test.describe("Improve Kandev dialog", () => {
     // task titles are enabled; disable them so the tests can type titles.
     await apiClient.saveUserSettings({ agent_generated_task_titles: false });
     await mockImproveKandevApis(testPage, seedData, { issueWorkflowId: issueWorkflow.id });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
     const contribute = testPage.getByTestId("improve-kandev-proceed");
@@ -328,7 +328,7 @@ test.describe("Improve Kandev dialog", () => {
       bootstrapHold,
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
     const contribute = testPage.getByTestId("improve-kandev-proceed");
@@ -395,7 +395,7 @@ test.describe("Improve Kandev dialog", () => {
       repositoryId: dedicatedRepo.id,
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     // Activate the dedicated workspace — the state a user is in after their
     // first contribution navigates them there.
     await testPage.getByTestId("sidebar-workspace-trigger").click();
@@ -455,7 +455,7 @@ test.describe("Improve Kandev dialog", () => {
       workspaceId: dedicated.id,
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("sidebar-workspace-trigger").click();
     await testPage.getByTestId(`sidebar-workspace-item-${dedicated.id}`).click();
     await expect(testPage.getByTestId("kanban-board")).toBeVisible();
@@ -482,7 +482,7 @@ test.describe("Improve Kandev dialog", () => {
       fork_status: "creatable",
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     // Post-overhaul: the Improve Kandev opener moved to the AppSidebar footer.
     await testPage.getByTestId("sidebar-footer-more-button").click();
@@ -538,7 +538,7 @@ test.describe("Improve Kandev dialog", () => {
       has_write_access: true,
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     // Post-overhaul: the Improve Kandev opener moved to the AppSidebar footer.
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
@@ -569,7 +569,7 @@ test.describe("Improve Kandev dialog", () => {
       fork_reason_code: "account_cannot_fork",
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     // Post-overhaul: the Improve Kandev opener moved to the AppSidebar footer.
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
@@ -605,7 +605,7 @@ test.describe("Improve Kandev dialog", () => {
       fork_reason_code: "managed_unavailable",
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
     await testPage.getByTestId("improve-kandev-proceed").click();
@@ -638,7 +638,7 @@ test.describe("Improve Kandev dialog", () => {
 
     await mockImproveKandevApis(testPage, seedData);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     // Post-overhaul: the Improve Kandev opener moved to the AppSidebar footer.
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
@@ -677,7 +677,7 @@ test.describe("Improve Kandev dialog", () => {
 
     await mockImproveKandevApis(testPage, seedData, { bootstrapHold });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     // Post-overhaul: the Improve Kandev opener moved to the AppSidebar footer.
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
@@ -740,7 +740,7 @@ test.describe("Improve Kandev dialog", () => {
       await apiClient.deleteWorkspace(workspace.id, "Improve Kandev");
     }
     await mockImproveKandevApis(testPage, seedData);
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
@@ -770,7 +770,7 @@ test.describe("Improve Kandev dialog", () => {
     await testPage.addInitScript(() =>
       window.localStorage.setItem("kandev.improveKandev.skipIntro", "true"),
     );
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
@@ -838,7 +838,7 @@ test.describe("Improve Kandev dialog", () => {
       ],
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
 
@@ -870,7 +870,7 @@ test.describe("Improve Kandev dialog", () => {
       ],
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("sidebar-footer-more-button").click();
     await testPage.getByTestId("sidebar-improve-kandev-button").click();
 

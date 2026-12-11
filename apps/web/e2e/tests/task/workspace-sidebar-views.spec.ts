@@ -15,7 +15,7 @@ test("desktop task views stay with their workspace after switching and reload", 
 }, testInfo) => {
   const other = await apiClient.createWorkspace("Independent sidebar workspace");
   await apiClient.createWorkflow(other.id, "Independent workflow", "simple");
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   const picker = new SidebarFilterPopoverPage(testPage);
   const rename = await picker.beginNewView();
   await rename.fill("Workspace A view");

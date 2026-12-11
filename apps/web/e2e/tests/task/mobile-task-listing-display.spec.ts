@@ -86,7 +86,7 @@ test.describe("Mobile task listing display preferences", () => {
         );
       },
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await taskListLoaded;
     await expect(testPage).toHaveURL(/\/tasks/);
     await testPage.getByTestId("mobile-topbar-page-context").tap();
@@ -133,7 +133,7 @@ test.describe("Mobile task listing display preferences", () => {
       ([key, value]) => window.localStorage.setItem(key, value),
       [VIEW_STORAGE_KEY, JSON.stringify("pipeline")],
     );
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId("mobile-kanban-layout")).toBeVisible();
     await expect(testPage.getByTestId("app-sidebar-layout")).toBeHidden();
     await expect(

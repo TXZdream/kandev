@@ -69,7 +69,7 @@ test.describe("mobile quick terminal tabs", () => {
     prCapture,
   }) => {
     test.setTimeout(120_000);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     try {
       await testPage.getByTestId("app-nav-trigger").tap();
       await testPage.getByTestId("mobile-quick-terminal-button").tap();
@@ -216,7 +216,7 @@ test.describe("mobile quick terminal tabs", () => {
     testPage,
   }) => {
     test.setTimeout(120_000);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     try {
       const terminalButton = testPage.getByTestId("mobile-quick-terminal-button");
       const quickChatButton = testPage.getByTestId("mobile-quick-chat-button");

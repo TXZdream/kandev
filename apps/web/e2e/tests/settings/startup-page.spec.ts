@@ -64,10 +64,10 @@ test.describe("Threads Home default", () => {
     expect((await apiClient.getUserSettings()).settings.startup_page).toBe("threads");
     // Startup preferences apply at the root entry point; reloading /tasks must
     // preserve the current listing before Home is opened again.
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await expectThreadsHome(testPage, seedData.workspaceId);
     await testPage.evaluate((key) => localStorage.removeItem(key), VIEW_STORAGE_KEY);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expectThreadsHome(testPage, seedData.workspaceId);
 
     const fresh = await browser.newContext({ baseURL: backend.frontendUrl });
@@ -77,7 +77,7 @@ test.describe("Threads Home default", () => {
       await page.goto(APPEARANCE_PATH);
       await expect(page.getByRole("radio", { name: "Threads", exact: true })).toBeChecked();
       expect(await page.evaluate((key) => localStorage.getItem(key), VIEW_STORAGE_KEY)).toBeNull();
-      await page.goto(`/?workspaceId=${seedData.workspaceId}`);
+      await page.goto(`/board?workspaceId=${seedData.workspaceId}`);
       await expectThreadsHome(page, seedData.workspaceId);
     } finally {
       await fresh.close();
@@ -217,7 +217,9 @@ test.describe("Threads Home default", () => {
     await kanban.viewToggleKanban.click();
     await testPage.getByTestId("view-toggle-list").click();
     await expect(testPage.getByTestId("tasks-list")).toBeVisible();
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}&workflowId=${seedData.workflowId}`);
+    await testPage.goto(
+      `/board?workspaceId=${seedData.workspaceId}&workflowId=${seedData.workflowId}`,
+    );
     await expect(kanban.board).toBeVisible();
     await expect(testPage).toHaveURL(
       (url) => url.pathname === "/" && url.searchParams.get("workflowId") === seedData.workflowId,
@@ -298,7 +300,7 @@ test.describe("Startup page", () => {
       await testPage.reload();
       await expect(lastTaskRadio).toBeChecked({ timeout: 15_000 });
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage).toHaveURL(new RegExp(`/t/${task.id}$`), { timeout: 15_000 });
 
       await testPage.getByRole("link", { name: "Home", exact: true }).click();
@@ -318,7 +320,7 @@ test.describe("Startup page", () => {
     test.setTimeout(90_000);
     try {
       await apiClient.saveUserSettings({ startup_page: "last_task" });
-      await testPage.goto("/?home=overview");
+      await testPage.goto("/board?home=overview");
       await testPage.evaluate(() => {
         window.localStorage.setItem(
           "kandev.recentTasks.v1",
@@ -333,7 +335,7 @@ test.describe("Startup page", () => {
         );
       });
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage).not.toHaveURL(/\/t\//);
       await expect(testPage.getByTestId("kanban-board")).toBeVisible({ timeout: 15_000 });
     } finally {

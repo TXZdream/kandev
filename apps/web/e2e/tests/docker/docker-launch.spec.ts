@@ -183,7 +183,7 @@ test.describe("Docker executor — launch + reuse + recovery", () => {
           }
         });
       });
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect.poll(() => socketObserved, { timeout: 15_000 }).toBe(true);
       await expect.poll(() => userSubscriptionReady, { timeout: 15_000 }).toBe(true);
 

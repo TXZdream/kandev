@@ -72,7 +72,7 @@ test.describe("Setup recovery UX (mobile)", () => {
       });
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId("app-nav-trigger")).toBeVisible();
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();

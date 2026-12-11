@@ -10,7 +10,7 @@ async function waitForSidebarReveal(sidebar: Locator) {
 test("collapsed sidebar reveals after dwell without moving page content", async ({
   testPage,
 }, testInfo) => {
-  await testPage.goto("/");
+  await testPage.goto("/board");
   const sidebar = testPage.getByTestId("app-sidebar");
   await sidebar.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
   await testPage.mouse.move(600, 400);
@@ -31,7 +31,7 @@ test("collapsed sidebar reveals after dwell without moving page content", async 
 test("reveal supports the workspace menu, Escape, and permanent expansion", async ({
   testPage,
 }) => {
-  await testPage.goto("/");
+  await testPage.goto("/board");
   const sidebar = testPage.getByTestId("app-sidebar");
   await sidebar.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
   await testPage.mouse.move(600, 400);
@@ -65,7 +65,7 @@ test("reveal supports the workspace menu, Escape, and permanent expansion", asyn
 test("short hover cancels and crossing the phone breakpoint closes the reveal", async ({
   testPage,
 }) => {
-  await testPage.goto("/");
+  await testPage.goto("/board");
   const sidebar = testPage.getByTestId("app-sidebar");
   await sidebar.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
   await testPage.mouse.move(600, 400);
@@ -100,7 +100,7 @@ test("revealed tasks support context menus and navigation", async ({
     workflow_id: seedData.workflowId,
     workflow_step_id: seedData.startStepId,
   });
-  await testPage.goto("/");
+  await testPage.goto("/board");
   const sidebar = testPage.getByTestId("app-sidebar");
   await sidebar.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
   await testPage.mouse.move(600, 400);

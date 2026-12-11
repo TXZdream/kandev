@@ -68,7 +68,7 @@ test.describe("workspace ACP idle suspension", () => {
         .toContain('"idleSuspensionState":"suspended"');
 
       const focusLaunches = watchSessionFocusLaunches(testPage, sessionId);
-      await testPage.goto("/");
+      await testPage.goto("/board");
       const focusedSession = await openTaskSession(testPage, task.id);
       await expect.poll(() => focusLaunches.responses.length, { timeout: 10_000 }).toBe(1);
       await expect

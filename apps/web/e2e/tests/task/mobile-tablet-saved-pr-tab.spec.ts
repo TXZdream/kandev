@@ -23,7 +23,7 @@ test("tablet falls back to Chat when a saved PR tab has no reviews", async ({
   );
   if (!task.session_id) throw new Error("createTaskWithAgent did not return a session_id");
 
-  await tabletTestPage.goto("/");
+  await tabletTestPage.goto("/board");
   const storageKey = `${SAVED_ACTIVE_TAB_KEY}.${task.session_id}`;
   await tabletTestPage.evaluate(
     ({ key, value }) => window.sessionStorage.setItem(key, JSON.stringify(value)),

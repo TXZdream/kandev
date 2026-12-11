@@ -113,7 +113,7 @@ test("moves through the mobile task switcher and shows touch queue status", asyn
   await testPage.keyboard.press("Escape");
 
   const mobile = new MobileKanbanPage(testPage);
-  await testPage.goto(`/?workflowId=${workflow.id}`);
+  await testPage.goto(`/board?workflowId=${workflow.id}`);
   await mobile.goto();
   await mobile.boardNavigator.click();
   await testPage.getByTestId("column-tab-1").tap();

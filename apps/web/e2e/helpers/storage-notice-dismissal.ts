@@ -119,7 +119,7 @@ export function storageNoticeDismissalScenario() {
       "Quick storage dismissal",
     );
     tasks.push({ task: { id: quick.task_id }, session: { session_id: quick.session_id } });
-    await page.goto("/");
+    await page.goto("/board");
     await page.keyboard.press(`${process.platform === "darwin" ? "Meta" : "Control"}+Shift+q`);
     const dialog = page.getByRole("dialog", { name: "Assistant", exact: true });
     await expect(dialog).toBeVisible();

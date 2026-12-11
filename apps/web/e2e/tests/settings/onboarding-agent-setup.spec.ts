@@ -32,7 +32,7 @@ async function openOnboardingWithAuthRequired(page: Page, error?: string) {
     });
   });
   await page.addInitScript(() => localStorage.removeItem("kandev.onboarding.completed"));
-  await page.goto("/");
+  await page.goto("/board");
   const row = page.getByRole("button", { name: /^Mock .*No auth/ });
   await expect(row).toBeVisible();
   return row;
@@ -76,7 +76,7 @@ test.describe("Onboarding agent setup", () => {
       const viewport = { width: 1280, height: 900 };
       await testPage.setViewportSize(viewport);
       await testPage.addInitScript(() => localStorage.removeItem("kandev.onboarding.completed"));
-      await testPage.goto("/");
+      await testPage.goto("/board");
 
       const dialog = testPage.getByRole("dialog", { name: "AI Agents" });
       await expect(dialog).toBeVisible();
@@ -145,7 +145,7 @@ test.describe("Onboarding agent setup", () => {
       }
     });
     await testPage.addInitScript(() => localStorage.removeItem("kandev.onboarding.completed"));
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const dialog = testPage.getByRole("dialog");
     await expect(dialog.getByRole("heading", { name: "AI Agents" })).toBeVisible();
     const install = dialog.getByRole("link", { name: "Install agents" });
@@ -197,7 +197,7 @@ test.describe("Onboarding agent setup", () => {
       }
     });
     await testPage.addInitScript(() => localStorage.removeItem("kandev.onboarding.completed"));
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const dialog = testPage.getByRole("dialog");
     await expect(dialog.getByRole("button", { name: /Catalog agent 20/ })).toHaveCount(1);
     await expect.poll(async () => (await dialog.boundingBox())?.height).toBeLessThanOrEqual(720);
@@ -239,7 +239,7 @@ test.describe("Onboarding agent setup", () => {
     const requests = observeProfileDiscoveryRequests(testPage);
     try {
       await testPage.addInitScript(() => localStorage.removeItem("kandev.onboarding.completed"));
-      await testPage.goto("/");
+      await testPage.goto("/board");
       const trigger = testPage.getByRole("button", { name: /^Mock / });
       await trigger.click();
       const selector = testPage.getByRole("button", { name: "Profile start model settings" });
@@ -299,7 +299,7 @@ test.describe("Onboarding agent setup", () => {
     });
     try {
       await testPage.addInitScript(() => localStorage.removeItem("kandev.onboarding.completed"));
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await testPage.getByRole("button", { name: /^Mock / }).click();
       const selector = testPage.getByRole("button", { name: "Profile start model settings" });
       await expect(selector).toContainText("Mock Fast");
@@ -347,7 +347,7 @@ test.describe("Onboarding agent setup", () => {
     });
     await mockProfileProbeRequiresAuth(testPage, profile.id);
     await testPage.addInitScript(() => localStorage.removeItem("kandev.onboarding.completed"));
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByRole("button", { name: /^Mock / }).click();
     const fields = testPage.getByTestId("onboarding-agent-setup-fields");
     await expect(fields.getByRole("alert")).toContainText(/authentication.*required/i);
@@ -398,7 +398,7 @@ test.describe("Onboarding agent setup", () => {
         localStorage.removeItem("kandev.onboarding.completed");
       });
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       const dialog = testPage.getByRole("dialog");
       await expect(dialog).toBeVisible({ timeout: 15_000 });
       await expect(testPage.getByRole("heading", { name: "AI Agents" })).toBeVisible();

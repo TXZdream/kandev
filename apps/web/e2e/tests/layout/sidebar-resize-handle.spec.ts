@@ -5,7 +5,7 @@ test.describe("App sidebar resize handle", () => {
   test("straddles the sidebar edge and highlights its full width while dragging", async ({
     testPage,
   }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const sidebar = testPage.getByTestId("app-sidebar");
     const handle = sidebar.getByRole("button", { name: "Resize sidebar" });

@@ -40,7 +40,7 @@ test.describe("Quick Chat opening composer", () => {
     prCapture,
   }, testInfo) => {
     await testPage.setViewportSize({ width: 1440, height: 900 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     const dialog = await openQuickChatSetup(testPage, false);
     const setup = dialog.getByTestId("quick-chat-setup");
@@ -203,7 +203,7 @@ test.describe("Quick Chat opening composer", () => {
     apiClient,
   }) => {
     test.setTimeout(120_000);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     const dialog = await openQuickChatSetup(testPage, false);
     await selectAgentIfNeeded(dialog, testPage);

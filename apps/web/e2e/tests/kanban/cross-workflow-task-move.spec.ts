@@ -58,7 +58,7 @@ test.describe("Cross-workflow task move from home", () => {
     ).toBeVisible({ timeout: 10_000 });
     expect(testPage.url()).toBe(beforeUrl);
 
-    await testPage.goto(`/?workflowId=${targetWorkflow.id}`);
+    await testPage.goto(`/board?workflowId=${targetWorkflow.id}`);
     await expect(kanban.board).toBeVisible();
     await expect(kanban.taskCardInColumn("Cross Workflow Context Task", targetStep.id)).toBeVisible(
       { timeout: 10_000 },
@@ -118,7 +118,7 @@ test.describe("Cross-workflow task move from home", () => {
       testPage.getByTestId("toast-message").getByText("Workflow changed.", { exact: true }),
     ).toBeVisible({ timeout: 10_000 });
 
-    await testPage.goto(`/?workflowId=${targetWorkflow.id}`);
+    await testPage.goto(`/board?workflowId=${targetWorkflow.id}`);
     await expect(kanban.taskCardInColumn("Cross Workflow Actions Task", targetStep.id)).toBeVisible(
       { timeout: 10_000 },
     );

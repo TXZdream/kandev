@@ -269,7 +269,7 @@ describe("SettingsLayoutClient assistant action", () => {
 describe("SettingsLayoutClient breadcrumbs", () => {
   afterEach(() => cleanup());
 
-  it("renders the Settings crumb as a phone-only link with static desktop text", () => {
+  it("returns to System Setup instead of a Settings crumb", () => {
     pathname = "/settings/preferences/appearance";
 
     render(
@@ -278,13 +278,8 @@ describe("SettingsLayoutClient breadcrumbs", () => {
       </SettingsLayoutClient>,
     );
 
-    const link = screen.getByRole("link", { name: "Settings" });
-    expect(link.getAttribute("href")).toBe("/settings");
-    expect(link.className).toContain("md:hidden");
-    const desktopText = screen
-      .getAllByText("Settings")
-      .find((el) => el.parentElement?.className.includes("md:inline"));
-    expect(desktopText).toBeTruthy();
+    expect(screen.queryByRole("link", { name: "Settings" })).toBeNull();
+    expect(document.querySelector('a[href="/system-setup"]')).toBeTruthy();
   });
 
   it("links Workspaces and the workspace name on workspace sub-pages", () => {
@@ -373,7 +368,6 @@ describe("SettingsLayoutClient record breadcrumbs", () => {
     );
 
     expect(crumbHrefs()).toEqual([
-      "/settings",
       WORKSPACES_HREF,
       "/settings/workspaces/ws-1",
       "/settings/workspaces/ws-1/integrations",
@@ -407,7 +401,7 @@ describe("SettingsLayoutClient record breadcrumbs", () => {
       </SettingsLayoutClient>,
     );
 
-    expect(crumbHrefs()).toEqual(["/settings", "/settings/executors", "/settings/executor/exec-1"]);
+    expect(crumbHrefs()).toEqual(["/settings/executors", "/settings/executor/exec-1"]);
     expect(screen.getByRole("link", { name: "local-docker" })).toBeTruthy();
     expect(screen.getByText("Alpha").closest(CURRENT_PAGE)).toBeTruthy();
   });
@@ -421,7 +415,7 @@ describe("SettingsLayoutClient record breadcrumbs", () => {
       </SettingsLayoutClient>,
     );
 
-    expect(crumbHrefs()).toEqual(["/settings", "/settings/executors"]);
+    expect(crumbHrefs()).toEqual(["/settings/executors"]);
     expect(screen.getByRole("link", { name: "Executors" })).toBeTruthy();
   });
 });

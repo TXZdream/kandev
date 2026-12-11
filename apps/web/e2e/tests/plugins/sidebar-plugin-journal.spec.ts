@@ -75,7 +75,7 @@ test("a delayed settings ACK and queued collapse cannot resurrect another tab's 
   apiClient,
   seedData,
 }, info) => {
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   await expect(header(testPage, "keep")).toHaveAttribute("aria-expanded", "true");
   const save = await holdSidebarSettingsWrite(testPage, { commit: true });
   try {
@@ -118,7 +118,7 @@ for (const operation of ["append", "delete"] as const) {
     apiClient,
     seedData,
   }, info) => {
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await expect(header(testPage, "keep")).toHaveAttribute("aria-expanded", "true");
     const source = (await preferences(apiClient, seedData.workspaceId)).views.find(
       (view) => view.id === "complete-plugin-view",
@@ -208,7 +208,7 @@ test("presentation edits queued behind draft compaction preserve bounded disclos
   });
   const save = await holdSidebarSettingsWrite(testPage);
   try {
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await save.arrived;
     const editor = new SidebarFilterPopoverPage(testPage);
     await editor.open();
@@ -245,7 +245,7 @@ for (const remoteChange of ["rename", "group"] as const) {
     apiClient,
     seedData,
   }, info) => {
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await expect(header(testPage, "keep")).toHaveAttribute("aria-expanded", "true");
     const source = (await preferences(apiClient, seedData.workspaceId)).views.find(
       (view) => view.id === "complete-plugin-view",
@@ -336,8 +336,8 @@ test("two tabs selecting one provider reuse one generated view without replacing
         view.generated_plugin_grouping?.reference === SIDEBAR_GROUPING &&
         view.generated_plugin_grouping.name === view.name,
     );
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
-  await other.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
+  await other.goto(`/board?workspaceId=${seedData.workspaceId}`);
   await expect(header(testPage, "keep")).toBeVisible();
   await expect(header(other, "keep")).toBeVisible();
   const save = await holdSidebarSettingsWrite(testPage);

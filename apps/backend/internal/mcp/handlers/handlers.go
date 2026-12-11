@@ -370,8 +370,6 @@ type Handlers struct {
 	reviewRunner       ReviewRunner
 	pluginSvc          *plugins.Service
 	canvasAuthoringSvc CanvasAuthoringService
-	// goalTaskEnabled registers mcp.create_task_from_goal (features.todayInbox).
-	goalTaskEnabled bool
 	// pluginToolAuthEnabled reports whether endpoint authentication is
 	// enforced; external workspace scope fails closed when it cannot resolve a
 	// real caller identity.
@@ -574,12 +572,6 @@ func (h *Handlers) SetCanvasAuthoringService(svc CanvasAuthoringService) {
 	h.canvasAuthoringSvc = svc
 }
 
-// SetGoalTaskEnabled registers goal-to-task resolution. Leave it false when
-// features.todayInbox is disabled so the raw WS action is not registered.
-func (h *Handlers) SetGoalTaskEnabled(enabled bool) {
-	h.goalTaskEnabled = enabled
-}
-
 // SetCoordinatorService wires coordinator.propose_task and
 // coordinator.get_item. Leave it unset when features.coordinator is
 // disabled so neither action is registered either.
@@ -612,9 +604,7 @@ func (h *Handlers) registerTaskModeHandlers(d *guardedMCPDispatcher) {
 	h.registerTaskQuestionHandlers(d)
 	h.registerReviewHandlers(d)
 	h.registerCanvasHandlers(d)
-	if h.goalTaskEnabled {
-		d.RegisterFunc(ws.ActionMCPCreateTaskFromGoal, h.handleCreateTaskFromGoal)
-	}
+	d.RegisterFunc(ws.ActionMCPCreateTaskFromGoal, h.handleCreateTaskFromGoal)
 }
 
 func (h *Handlers) registerTaskReadHandlers(d *guardedMCPDispatcher) {

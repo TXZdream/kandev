@@ -246,7 +246,7 @@ export async function preserveMRLinkDraft(
     cleanupStart = errors.length;
     release();
     await attempt(() => page.unrouteAll({ behavior: "wait" }));
-    await attempt(() => page.goto("/"));
+    await attempt(() => page.goto("/board"));
     for (const taskId of taskIds)
       await attempt(() => api.deleteTask(taskId, { discardWorktreeChanges: true }));
     if (sourceBefore)

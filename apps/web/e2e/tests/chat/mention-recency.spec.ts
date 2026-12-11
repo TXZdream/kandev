@@ -65,7 +65,7 @@ test("ranks a selected task first and keeps the order after reload", async ({
   });
   const active = await createReadyTask(apiClient, seedData, "Mention Recency Active Task");
 
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.evaluate(
     (key) => window.localStorage.removeItem(key),
     CHAT_MENTION_RECENCY_STORAGE_KEY,

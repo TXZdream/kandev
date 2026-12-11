@@ -946,7 +946,7 @@ test.describe("Task creation from GitHub URL", () => {
     expect(worktreePathA).toBeTruthy();
 
     // --- Task B: second task from the same PR URL ---
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await kanban.board.waitFor({ state: "visible" });
 
     await kanban.createTaskButton.first().click();

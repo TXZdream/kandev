@@ -89,7 +89,7 @@ test.describe("Configuration Chat", () => {
   });
 
   test("opens the same typed setup from the command palette", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId("kanban-board")).toBeVisible({ timeout: 15_000 });
     const modifier = process.platform === "darwin" ? "Meta" : "Control";
     await testPage.keyboard.press(`${modifier}+k`);

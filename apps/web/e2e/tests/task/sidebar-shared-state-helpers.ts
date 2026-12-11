@@ -97,7 +97,7 @@ export async function exerciseSharedSidebarState(
     return forward;
   });
   try {
-    await page.goto("/");
+    await page.goto("/board");
     await waitForSharedInventory(page, seed.workspaceId);
     await page.getByTestId(`task-card-${anchor.id}`).click();
     await expect(page).toHaveURL(new RegExp(`/t/${anchor.id}$`));

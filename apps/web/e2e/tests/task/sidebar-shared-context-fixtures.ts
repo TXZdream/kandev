@@ -106,7 +106,7 @@ export async function exerciseSharedContextRecovery(
     socket = route;
     route.connectToServer();
   });
-  await page.goto(`/?workspaceId=${seed.workspaceId}`);
+  await page.goto(`/board?workspaceId=${seed.workspaceId}`);
   await waitForCoverage(page, seed.workspaceId);
   await page.getByTestId(`task-card-${contexts[0].anchor.id}`).click();
   let currentSurface = await surface(page, mobile);

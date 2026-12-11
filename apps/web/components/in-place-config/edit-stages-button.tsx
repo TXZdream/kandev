@@ -5,7 +5,6 @@ import { IconAdjustmentsHorizontal } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { useAppStore } from "@/components/state-provider";
-import { useFeature } from "@/hooks/domains/features/use-feature";
 import { boardWorkflowIdForStep } from "@/lib/in-place-config/board-workflow";
 import { WorkflowStagesOverlay } from "./workflow-stages-overlay";
 
@@ -24,9 +23,8 @@ export function EditStagesButton({
   testId: string;
 }) {
   const { t } = useTranslation("kanban");
-  const enabled = useFeature("todayInbox");
   const [open, setOpen] = useState(false);
-  if (!enabled || !workflowId) return null;
+  if (!workflowId) return null;
   return (
     <>
       <Button

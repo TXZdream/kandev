@@ -12,7 +12,7 @@ import {
 useRegularMode();
 
 async function captureSelectors(page: Page, taskId: string, sessionId: string, names: string[]) {
-  await page.goto("/");
+  await page.goto("/board");
   await page.getByTestId("create-task-button").first().click();
   const create = page.getByTestId("create-task-dialog");
   await expect(create).toBeVisible();

@@ -153,7 +153,7 @@ for (const surface of ["home", "workbench"]) {
 // @covers AC-UI-MOBILE-MENU-007.3
 test("configured integrations collapse and retain navigation", async ({ testPage, apiClient }) => {
   await apiClient.mockGitHubSetUser("menu-demo");
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.getByTestId("app-nav-trigger").tap();
   const menu = testPage.getByTestId("app-nav-sheet");
   const toggle = menu.getByRole("button", { name: "Integrations", exact: true });
@@ -171,7 +171,7 @@ test("configured integrations collapse and retain navigation", async ({ testPage
 
 // @covers AC-UI-MOBILE-MENU-007.4
 test("translated quick actions fit their phone targets", async ({ testPage }) => {
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.evaluate(() => {
     document.cookie = "kandev_locale=pt-pt; path=/; SameSite=Lax";
   });
@@ -198,7 +198,7 @@ test("translated quick actions fit their phone targets", async ({ testPage }) =>
 // @covers AC-UI-MOBILE-MENU-007.2 AC-UI-MOBILE-MENU-007.4
 test("collapsed sections do not leave flexible space before Utilities", async ({ testPage }) => {
   await testPage.setViewportSize({ width: 393, height: 1200 });
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.getByTestId("app-nav-trigger").tap();
   const menu = testPage.getByTestId("app-nav-sheet");
   await menu.getByTestId("mobile-navigation-tasks-toggle").tap();

@@ -94,14 +94,11 @@ func TestResolveGoalTaskWorkflow(t *testing.T) {
 	assert.Equal(t, GoalTaskNoWorkflow, got.Status)
 }
 
-func TestGoalTaskHandlerFollowsFeatureGate(t *testing.T) {
-	for _, enabled := range []bool{false, true} {
-		h := NewHandlers(nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, testLogger(t))
-		h.SetGoalTaskEnabled(enabled)
-		d := ws.NewDispatcher()
-		h.RegisterHandlers(d)
-		assert.Equal(t, enabled, d.HasHandler(ws.ActionMCPCreateTaskFromGoal))
-	}
+func TestGoalTaskHandlerIsRegistered(t *testing.T) {
+	h := NewHandlers(nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, testLogger(t))
+	d := ws.NewDispatcher()
+	h.RegisterHandlers(d)
+	assert.True(t, d.HasHandler(ws.ActionMCPCreateTaskFromGoal))
 }
 
 func TestGoalCreatePayloadCarriesResolvedChoices(t *testing.T) {

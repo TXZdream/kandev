@@ -44,7 +44,7 @@ test("searches conversations from a labelled phone action", async ({
     .toBe(true);
 
   const mobile = new MobileKanbanPage(testPage);
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await mobile.mobileMenuButton.tap();
   await testPage.getByRole("button", { name: "Search tasks", exact: true }).tap();
   const palette = testPage.getByRole("dialog", { name: "Command Palette", exact: true });

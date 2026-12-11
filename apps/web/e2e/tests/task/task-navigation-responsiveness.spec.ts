@@ -194,7 +194,7 @@ test("overview keeps workflow filters scoped", async ({ testPage, apiClient, see
   await apiClient.saveUserSettings({ workspace_id: seedData.workspaceId, workflow_filter_id: "" });
   try {
     const kanban = new KanbanPage(testPage);
-    await testPage.goto("/?home=overview");
+    await testPage.goto("/board?home=overview");
     await expect(kanban.taskCard(available.id)).toBeVisible();
     await expect(kanban.taskCard(delayed.id)).toBeVisible();
     await expect(testPage.getByTestId("display-button")).toBeEnabled();

@@ -15,7 +15,7 @@ async function press(control: Locator, mobile: boolean) {
   else await control.click();
 }
 async function activateWorkspace(page: Page, workspaceId: string, mobile: boolean) {
-  await page.goto("/");
+  await page.goto("/board");
   if (mobile) {
     await press(page.getByTestId("app-nav-trigger"), mobile);
     await press(

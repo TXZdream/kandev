@@ -227,7 +227,7 @@ test.describe("Plugins — task panel / kanban Edit submenu / card indicator", (
       workflow_id: seedData.workflowId,
       workflow_step_id: seedData.startStepId,
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const kanban = new KanbanPage(testPage);
     await expect(kanban.board).toBeVisible({ timeout: 15_000 });
 
@@ -432,7 +432,7 @@ test.describe("Plugins — task panel / kanban Edit submenu / card indicator", (
         workflow_step_id: seedData.startStepId,
       },
     );
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const kanban = new KanbanPage(testPage);
     await expect(kanban.board).toBeVisible({ timeout: 15_000 });
 

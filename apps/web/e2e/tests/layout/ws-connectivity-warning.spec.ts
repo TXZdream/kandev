@@ -23,7 +23,7 @@ test.describe("WebSocket connectivity warning", () => {
     testPage,
     prCapture,
   }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await setConnectionIssueSeverity(testPage, "unstable");
 
     const warning = testPage.getByTestId("app-status-connection");
@@ -52,7 +52,7 @@ test.describe("WebSocket connectivity warning", () => {
     apiClient,
   }) => {
     await setAppStatusBarEnabled(apiClient, false);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await setConnectionIssueSeverity(testPage, "unstable");
 
     await expect(testPage.getByTestId("app-status-bar")).toHaveCount(0);

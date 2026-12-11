@@ -185,7 +185,6 @@ type RouteBootstrapState = RouteDataState & {
 type SpaRouteOptions = {
   canvasesEnabled?: boolean;
   needsYouInboxEnabled?: boolean;
-  todayInboxEnabled?: boolean;
   coordinatorEnabled?: boolean;
   integratedControlEnabled?: boolean;
 };
@@ -205,7 +204,7 @@ export function resolveSpaRoute(
     resolveTopLevelRoute(normalized, searchParams) ??
     resolveCanvasRoute(normalized, options.canvasesEnabled === true) ??
     resolveNeedsYouInboxRoute(normalized, options.needsYouInboxEnabled === true) ??
-    resolveTodayInboxRoute(normalized, searchParams, options.todayInboxEnabled === true) ??
+    resolveTodayInboxRoute(normalized, searchParams) ??
     resolveCoordinatorRoute(normalized, options.coordinatorEnabled === true) ??
     resolveNestedRoute(normalized) ??
     resolvePluginRoute(normalized) ??
@@ -223,14 +222,12 @@ function resolveNeedsYouInboxRoute(normalized: string, enabled: boolean): SpaRou
 /** Query params on "/" that select something on the board, from links that predate "/board". */
 const BOARD_SELECTION_PARAMS = ["workflowId", "taskId", "sessionId", BOARD_GRAPH_FOCUS_PARAM];
 
-// With the flag on, "/" is the Today Inbox unless the link selects something
-// on the board; "/board" and every other path fall through to the board.
+// "/" is the Today Inbox unless the link selects something on the board;
+// "/board" and every other path fall through to the board.
 function resolveTodayInboxRoute(
   normalized: string,
   searchParams: URLSearchParams,
-  enabled: boolean,
 ): SpaRoute | null {
-  if (!enabled) return null;
   if (normalized === CHANGE_HISTORY_HREF) return { kind: "changeHistory" };
   if (normalized !== "/") return null;
   const selectsBoardItem = BOARD_SELECTION_PARAMS.some((param) => searchParams.has(param));
@@ -370,13 +367,11 @@ export function useResolvedSpaRoute(): SpaRoute {
   const searchParams = useSearchParams();
   const canvasesEnabled = useFeature("canvases");
   const needsYouInboxEnabled = useFeature("needsYouInbox");
-  const todayInboxEnabled = useFeature("todayInbox");
   const coordinatorEnabled = useFeature("coordinator");
   const integratedControlEnabled = useFeature("integratedControl");
   return resolveSpaRoute(pathname, searchParams, {
     canvasesEnabled,
     needsYouInboxEnabled,
-    todayInboxEnabled,
     coordinatorEnabled,
     integratedControlEnabled,
   });

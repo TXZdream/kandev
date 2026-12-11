@@ -134,7 +134,7 @@ test.describe("Sidebar customization on desktop", () => {
     }>;
     expect(nodes.slice(-2).map((node) => node.id)).toEqual(["group-2", "group-1"]);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const section = testPage.getByRole("button", { name: /Pinned/ });
     await expect(section).toBeVisible();
     await section.click();
@@ -170,7 +170,7 @@ test.describe("Sidebar customization on desktop", () => {
       ]),
     );
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const shortcut = testPage.getByTestId("sidebar-shortcut-automation-shortcut");
     const indicator = shortcut.getByTestId("sidebar-shortcut-activity-indicator");
     await expect(indicator).toHaveAttribute("data-state", "idle", { timeout: 15_000 });

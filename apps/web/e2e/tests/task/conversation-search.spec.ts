@@ -23,7 +23,7 @@ test("finds conversation text, opens its session, and removes edited text", asyn
     content: "Discuss the quartzneedle budget here.",
     authorType: "user",
   });
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.keyboard.press("Control+k");
   const palette = testPage.getByRole("dialog", { name: "Command Palette", exact: true });
   const input = palette.getByRole("combobox");

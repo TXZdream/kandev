@@ -14,7 +14,7 @@ test.describe("Display settings groups", () => {
   test("starts collapsed, expands independently, and resets after dismiss", async ({
     testPage,
   }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const trigger = await openDisplaySettings(testPage);
 
     for (const group of ["filters", "sort", "preview"] as const) {
@@ -60,7 +60,7 @@ test.describe("Display settings groups", () => {
     testPage,
   }) => {
     await testPage.setViewportSize({ width: 820, height: 360 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const trigger = await openDisplaySettings(testPage);
 
     const filtersToggle = testPage.getByTestId("display-settings-filters-toggle");

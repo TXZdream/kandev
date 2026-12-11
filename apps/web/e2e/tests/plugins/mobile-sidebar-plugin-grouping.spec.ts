@@ -27,7 +27,7 @@ test("phone task views create and restore an ordinary plugin grouping with reach
 }, testInfo) => {
   test.setTimeout(120_000);
   await installFixturePlugin(testPage);
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.setViewportSize({ width: 320, height: 700 });
   await testPage.addStyleTag({ content: "html { font-size: 12px; }" });
   await testPage.getByTestId("app-nav-trigger").tap();
@@ -142,7 +142,7 @@ test("phone complete grouped pages survive live changes and workspace switching"
   await apiClient.createWorkflow(other.id, "Other grouping workflow", "simple");
   const data = await seedCompleteGrouping(apiClient, seedData);
   await saveGroupingView(apiClient, seedData.workspaceId, data.roots[90].id);
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
   await testPage.getByTestId("app-nav-trigger").tap();
   const tasks = testPage.getByTestId("app-nav-sheet");
   const alpha = tasks.locator(

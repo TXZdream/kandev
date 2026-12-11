@@ -91,7 +91,7 @@ test.describe("Threads view", () => {
       workflow_step_id: seedData.startStepId,
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(new KanbanPage(testPage).board).toBeVisible();
     await testPage.getByTestId("view-toggle-threads").click();
     await expect(testPage).toHaveURL(/\/threads/);
@@ -106,7 +106,7 @@ test.describe("Threads view", () => {
 
     await test.step("remembers Threads as the device listing view and reopens Home there", async () => {
       await expect(testPage.getByTestId("view-toggle-threads")).toHaveAttribute("data-state", "on");
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage).toHaveURL(/\/threads/);
       await expect(column).toBeVisible();
     });

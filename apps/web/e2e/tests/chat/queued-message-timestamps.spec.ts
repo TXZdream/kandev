@@ -92,7 +92,7 @@ test("Quick Chat queue displays its server timestamp", async ({
   await apiClient.setQueueAutoRun(identity, false);
   await apiClient.queueMessage(identity, "Quick Chat timestamp message");
   const queued = (await timestampEntries(apiClient, identity))[0];
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.getByTestId("sidebar-quick-chat-shortcut").click();
   const dialog = testPage.getByRole("dialog", { name: "Assistant", exact: true });
   await dialog.getByTestId("queue-chip").click();

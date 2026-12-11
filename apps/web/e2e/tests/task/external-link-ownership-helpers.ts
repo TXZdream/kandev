@@ -163,7 +163,7 @@ export async function preserveExternalLinkDraft(
   } finally {
     release();
     await page.unrouteAll({ behavior: "wait" });
-    await page.goto("/");
+    await page.goto("/board");
     await api.deleteWorkspace(workspace.id, workspace.name);
     expect(repositorySnapshot(seed.repositoryPath)).toEqual(seedBefore);
   }

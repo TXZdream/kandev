@@ -104,7 +104,7 @@ export async function expectConversationRouteAfterRemoval(
   await page.goto(`/t/${task.task_id}?sessionId=${old.session_id}`);
   await expect(viewer.activeChat()).toHaveAttribute("data-session-id", old.session_id);
   await actor.goto(
-    `/?workflowId=${fixtureSeed.workflowId}&taskId=${task.task_id}&sessionId=${old.session_id}`,
+    `/board?workflowId=${fixtureSeed.workflowId}&taskId=${task.task_id}&sessionId=${old.session_id}`,
   );
   const preview = actor.getByTestId("task-preview-panel");
   await expect(preview.locator('[data-testid="session-chat"]:visible')).toHaveAttribute(
@@ -286,7 +286,7 @@ async function seedRoutePrimary(api: ApiClient, seed: SeedData, taskId: string) 
 }
 
 async function openPrimaryPreview(actor: Page, taskId: string, sessionId: string) {
-  await actor.goto(`/?taskId=${taskId}&sessionId=${sessionId}`);
+  await actor.goto(`/board?taskId=${taskId}&sessionId=${sessionId}`);
   await expect(
     actor.getByTestId("task-preview-panel").locator('[data-testid="session-chat"]:visible'),
   ).toHaveAttribute("data-session-id", sessionId);

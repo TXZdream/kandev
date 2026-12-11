@@ -10,7 +10,7 @@ import {
 import { WorkspaceMovePage } from "../../pages/workspace-move-page";
 
 async function openSourceBoard(page: Page, workflowId: string) {
-  await page.goto(`/?workflowId=${encodeURIComponent(workflowId)}`);
+  await page.goto(`/board?workflowId=${encodeURIComponent(workflowId)}`);
   await page.getByTestId("mobile-kanban-layout").waitFor({ state: "visible" });
 }
 

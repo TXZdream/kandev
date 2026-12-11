@@ -16,7 +16,7 @@ test.describe("Quick Chat repository context on mobile", () => {
 
   test("selects an agent and repository branch without hidden actions", async ({ testPage }) => {
     test.setTimeout(90_000);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     const modifier = process.platform === "darwin" ? "Meta" : "Control";
     await testPage.keyboard.press(`${modifier}+Shift+q`);

@@ -39,7 +39,7 @@ export async function verifyTaskCreateComposition({
   page.on("request", observeCreate);
   let taskId: string | undefined;
   try {
-    await page.goto("/");
+    await page.goto("/board");
     await expect(page.getByTestId("kanban-board")).toBeVisible();
     const opener = page.getByTestId(mobile ? "mobile-fab" : "create-task-button");
     await expect(opener).toHaveCount(1);

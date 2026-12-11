@@ -32,6 +32,6 @@ test("phone can save both hover preferences with contained touch controls", asyn
     ),
   ).toBe(0);
   await testPage.screenshot({ path: testInfo.outputPath("sidebar-hover-settings-phone.png") });
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await expect(testPage.getByTestId("app-sidebar")).toBeHidden();
 });

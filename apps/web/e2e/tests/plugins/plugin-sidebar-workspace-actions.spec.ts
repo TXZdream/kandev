@@ -34,7 +34,7 @@ test.describe("Plugins — sidebar-workspace-actions slot", () => {
     test.setTimeout(60_000);
 
     await installFixturePlugin(testPage);
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const slot = testPage.getByTestId(SLOT_TEST_ID);
     await expect(slot).toBeVisible({ timeout: 15_000 });
@@ -67,7 +67,7 @@ test.describe("Plugins — sidebar-workspace-actions slot", () => {
   test("no sidebar-workspace-actions markup renders when the plugin isn't installed (A1)", async ({
     testPage,
   }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId(QUICK_CHAT_TEST_ID)).toBeVisible({ timeout: 15_000 });
     await expect(testPage.getByTestId(SLOT_TEST_ID)).toHaveCount(0);
   });
@@ -80,14 +80,14 @@ test.describe("Plugins — sidebar-workspace-actions slot", () => {
     await installFixturePlugin(testPage);
     const pluginRow = testPage.getByTestId(`plugin-row-${PLUGIN_ID}`);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId(SLOT_TEST_ID)).toBeVisible({ timeout: 15_000 });
 
     await testPage.goto("/settings/plugins");
     await pluginRow.getByRole("button", { name: "Disable" }).click();
     await expect(pluginRow.getByText("Disabled", { exact: true })).toBeVisible({ timeout: 10_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage.getByTestId(QUICK_CHAT_TEST_ID)).toBeVisible({ timeout: 15_000 });
     await expect(testPage.getByTestId(SLOT_TEST_ID)).toHaveCount(0);
   });

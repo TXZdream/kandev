@@ -217,7 +217,7 @@ test.describe("Plugin action UX, composer on phone", () => {
     await installFixturePlugin(testPage);
     await setAppStatusBarEnabled(apiClient, true);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     const statusEntry = testPage.getByTestId("mobile-home-status-button");
     await expect(statusEntry).toBeVisible();
@@ -292,7 +292,7 @@ test.describe("Plugin action UX, composer on phone", () => {
     await expect(drawerAction).toBeFocused();
     await testPage.keyboard.press("Escape");
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-home-status-button").tap();
     const statusDrawer = testPage.getByTestId("app-status-drawer");

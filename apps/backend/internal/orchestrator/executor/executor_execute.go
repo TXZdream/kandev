@@ -299,9 +299,9 @@ func (e *Executor) withTaskCapabilities(profile mcpprofile.Context) mcpprofile.C
 }
 
 // withAssistantCapabilities grants the workspace assistant (an ephemeral
-// conversation task) the gated goal-to-task capability.
+// conversation task) the goal-to-task capability.
 func (e *Executor) withAssistantCapabilities(profile mcpprofile.Context, task *models.Task) mcpprofile.Context {
-	if e == nil || !e.goalTaskEnabled || task == nil || !task.IsEphemeral {
+	if e == nil || task == nil || !task.IsEphemeral {
 		return profile
 	}
 	if profile.Surface != mcpprofile.SurfaceKanbanTask && profile.Surface != mcpprofile.SurfaceConfiguration {

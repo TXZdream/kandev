@@ -40,7 +40,7 @@ test.describe.serial("auth screenshots", () => {
       viewport: { width: 1280, height: 900 },
     });
     const page = await ctx.newPage();
-    await page.goto("/");
+    await page.goto("/board");
     await expect(page.getByTestId("setup-email")).toBeVisible({ timeout: 15_000 });
     await page.getByTestId("setup-email").fill(ADMIN.email);
     await page.getByTestId("setup-display-name").fill(ADMIN.displayName);
@@ -65,7 +65,7 @@ test.describe.serial("auth screenshots", () => {
       viewport: { width: 1280, height: 900 },
     });
     const page = await ctx.newPage();
-    await page.goto("/");
+    await page.goto("/board");
     await expect(page.getByTestId("login-email")).toBeVisible({ timeout: 15_000 });
     await page.getByTestId("login-email").fill(ADMIN.email);
     await page.getByTestId("login-password").fill(ADMIN.password);
@@ -194,7 +194,7 @@ test.describe.serial("auth screenshots", () => {
     });
     await login(ctx, backend.baseUrl, MEMBER);
     const page = await ctx.newPage();
-    await page.goto("/");
+    await page.goto("/board");
     await dwell(
       page,
       2000,

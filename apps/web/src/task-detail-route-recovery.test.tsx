@@ -56,6 +56,8 @@ vi.mock("@/components/task/task-page-inner", () => ({
   TaskPageInner: () => <div data-testid="real-task-page-inner" />,
 }));
 
+vi.mock("@/components/task-thread/task-thread", () => import("./task-thread-route-test-stub"));
+
 vi.mock("@/app/tasks/[id]/kanban-task-shell", async () => {
   const { TaskPageContent } = await import("@/components/task/task-page-content");
   return {

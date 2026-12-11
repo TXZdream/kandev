@@ -2206,14 +2206,6 @@ func (s *Service) SetCanvasesEnabled(enabled bool) {
 	}
 }
 
-// SetGoalTaskEnabled applies the features.todayInbox gate to assistant MCP
-// profiles before agentctl receives them.
-func (s *Service) SetGoalTaskEnabled(enabled bool) {
-	if s.executor != nil {
-		s.executor.SetGoalTaskEnabled(enabled)
-	}
-}
-
 // SetManagedRuntimeSingleUserOwner wires the live single-user repair-owner
 // fallback. The callback must report allowed only for disabled authentication.
 func (s *Service) SetManagedRuntimeSingleUserOwner(owner func() (string, bool)) {

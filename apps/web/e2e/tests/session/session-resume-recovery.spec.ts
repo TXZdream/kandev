@@ -62,7 +62,7 @@ test.describe("worktree branch resume recovery", () => {
 
     // Leave the task before stopping so background workspace reads cannot
     // start a helper while the checkout is being deliberately removed.
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const stopResponse = await apiClient.stopSession({
       session_id: sessionId,

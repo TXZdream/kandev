@@ -8,7 +8,7 @@ test.describe("First-run executor discovery", () => {
       localStorage.removeItem("kandev.onboarding.completed");
     });
     await testPage.setViewportSize({ width: 1280, height: 480 });
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const dialog = testPage.getByRole("dialog");
     await expect(dialog).toBeVisible();

@@ -7,7 +7,7 @@ test("phone launcher reveals the selected terminal in an overflowing row", async
   testPage: page,
 }) => {
   test.setTimeout(120_000);
-  await page.goto("/");
+  await page.goto("/board");
   await page.getByTestId("app-nav-trigger").tap();
   await page.getByTestId("mobile-quick-terminal-button").tap();
   const dialog = page.getByRole("dialog", { name: "Assistant" });

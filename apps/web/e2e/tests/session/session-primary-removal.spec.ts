@@ -252,7 +252,7 @@ test.describe("owned removal transcript visibility", () => {
         } else {
           await apiClient.saveUserSettings({ enable_preview_on_click: true });
           await desktopTestPage.goto(
-            `/?workflowId=${seedData.workflowId}&taskId=${task.task_id}&sessionId=${old.session_id}`,
+            `/board?workflowId=${seedData.workflowId}&taskId=${task.task_id}&sessionId=${old.session_id}`,
           );
           await desktopTestPage.bringToFront();
           const preview = desktopTestPage.getByTestId("task-preview-panel");
@@ -635,7 +635,7 @@ test.describe("owned removal transcript visibility", () => {
       errorMessage: "Removed conversation",
     });
     for (const page of [testPage, desktopTestPage]) {
-      await page.goto(`/?taskId=${task.task_id}&sessionId=${old.session_id}`);
+      await page.goto(`/board?taskId=${task.task_id}&sessionId=${old.session_id}`);
       await expect(
         page.getByTestId("task-preview-panel").locator('[data-testid="session-chat"]:visible'),
       ).toHaveAttribute("data-session-id", old.session_id);
@@ -808,7 +808,7 @@ test.describe("owned removal transcript visibility", () => {
         }
         expect((await sessionReadState(apiClient, other.session_id)).cursor).toBe(before);
         const documentStart = await testPage.evaluate(() => performance.timeOrigin);
-        await desktopTestPage.goto(`/?taskId=${task.task_id}&sessionId=${old.session_id}`);
+        await desktopTestPage.goto(`/board?taskId=${task.task_id}&sessionId=${old.session_id}`);
         const preview = desktopTestPage.getByTestId("task-preview-panel");
         await expect(preview.locator('[data-testid="session-chat"]:visible')).toHaveAttribute(
           "data-session-id",
@@ -1107,7 +1107,7 @@ test.describe("owned removal transcript visibility", () => {
       });
       const documentStart = await testPage.evaluate(() => performance.timeOrigin);
       // Preview is read-only for cursors; the deleting client must not read C itself.
-      await desktopTestPage.goto(`/?taskId=${task.task_id}&sessionId=${old.session_id}`);
+      await desktopTestPage.goto(`/board?taskId=${task.task_id}&sessionId=${old.session_id}`);
       const preview = desktopTestPage.getByTestId("task-preview-panel");
       await expect(preview.locator('[data-testid="session-chat"]:visible')).toHaveAttribute(
         "data-session-id",
@@ -1226,7 +1226,7 @@ test.describe("owned removal transcript visibility", () => {
         type: "message",
         content: "Passthrough preview is not a read acknowledgement",
       });
-      await testPage.goto(`/?taskId=${task.task_id}&sessionId=${fallback.id}`);
+      await testPage.goto(`/board?taskId=${task.task_id}&sessionId=${fallback.id}`);
       const preview = testPage.getByTestId("task-preview-panel");
       await expect(preview.locator('[data-testid="session-chat"]:visible')).toHaveAttribute(
         "data-session-id",

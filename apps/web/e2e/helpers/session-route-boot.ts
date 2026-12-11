@@ -142,7 +142,7 @@ export async function expectBootConversationRoute(
       ),
     )
     .toBe(true);
-  await page.goto("/");
+  await page.goto("/board");
   if (maximized === "legacy") await seedLegacyMaximize(page, environment.id, sourceId);
   const requestedTail = await api.seedSessionMessage(requested.session_id, {
     type: "message",
@@ -154,7 +154,7 @@ export async function expectBootConversationRoute(
   await expect(viewer.sessionTabBySessionId(requested.session_id)).toHaveCount(liveOverlay ? 1 : 0);
   expect((await sessionReadState(api, requested.session_id)).cursor).toBe(requestedBefore);
   const sourceBefore = (await sessionReadState(api, sourceId)).cursor;
-  await page.goto("/");
+  await page.goto("/board");
   await api.seedSessionMessage(sourceId, {
     type: "message",
     content: "Unread saved tab must stay unread",

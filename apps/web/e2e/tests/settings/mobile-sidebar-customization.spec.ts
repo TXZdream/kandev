@@ -379,7 +379,7 @@ test("external definitions appear while the phone navigation drawer stays open",
   seedData,
 }) => {
   const ws = watchWs(testPage);
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.getByTestId("app-nav-trigger").tap();
   const section = testPage.getByTestId("mobile-automations-section");
   await section.getByRole("button", { name: "Automations", exact: true }).tap();

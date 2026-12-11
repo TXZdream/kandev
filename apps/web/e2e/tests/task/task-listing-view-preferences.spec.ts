@@ -16,7 +16,7 @@ test.describe("Task listing display preferences", () => {
       workflow_id: seedData.workflowId,
       workflow_step_id: seedData.startStepId,
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const kanban = new KanbanPage(testPage);
     await expect(kanban.board).toBeVisible();
 
@@ -31,7 +31,7 @@ test.describe("Task listing display preferences", () => {
     await expect(testPage).toHaveURL(/\/tasks/);
     await expect(testPage.getByTestId("tasks-list")).toBeVisible();
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(testPage).toHaveURL(/\/tasks/);
     await expect(testPage.getByTestId("tasks-list")).toBeVisible();
   });

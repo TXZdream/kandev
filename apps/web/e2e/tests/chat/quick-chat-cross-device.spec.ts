@@ -48,7 +48,7 @@ async function openSecondDevice(
 
 /** Opens quick chat on a client that already has at least one chat to restore. */
 async function openExistingQuickChat(page: Page): Promise<Locator> {
-  await page.goto("/");
+  await page.goto("/board");
   await page.waitForLoadState("networkidle");
   const modifier = process.platform === "darwin" ? "Meta" : "Control";
   await page.keyboard.press(`${modifier}+Shift+q`);

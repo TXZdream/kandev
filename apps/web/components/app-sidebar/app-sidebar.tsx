@@ -1,8 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useEffect, useState } from "react";
 import { usePathname } from "@/lib/routing/client-router";
-import { isSettingsRoute } from "./app-sidebar-route";
 import { useAppStore } from "@/components/state-provider";
 import { useEnsureWorkspaceWorkflows } from "@/hooks/use-workflows";
 import { useOfficeModeState } from "@/hooks/use-in-office";
@@ -20,8 +19,6 @@ import { AppSidebarFooter } from "./app-sidebar-footer";
 import { AppSidebarHeader } from "./app-sidebar-header";
 import { AppSidebarPrimaryNav } from "./app-sidebar-primary-nav";
 import { AppSidebarResizeHandle } from "./app-sidebar-resize-handle";
-import { AppSidebarSettingsMode } from "./app-sidebar-settings-mode";
-import { useFeature } from "@/hooks/domains/features/use-feature";
 import { AgentsSection } from "./sections/agents-section";
 import { CoordinatorsSection } from "./sections/coordinators-section";
 import { IntegrationsSection } from "./sections/integrations-section";
@@ -54,7 +51,6 @@ const SECTION_ROUTE_MAP: Array<{ id: string; matches: (path: string) => boolean 
 type AppSidebarNavigationProps = {
   collapsed: boolean;
   mode: WorkspaceMode;
-  settingsMode: boolean;
 };
 
 /**
@@ -129,10 +125,9 @@ function AppSidebarModeNav({ collapsed, inOffice }: { collapsed: boolean; inOffi
   );
 }
 
-function AppSidebarNavigation({ collapsed, mode, settingsMode }: AppSidebarNavigationProps) {
+function AppSidebarNavigation({ collapsed, mode }: AppSidebarNavigationProps) {
   const control = useIntegratedControl();
   function content() {
-    if (settingsMode && !collapsed) return <AppSidebarSettingsMode />;
     if (control?.active) return <IntegratedControlNavigation collapsed={collapsed} />;
     if (mode === "unknown") return <AppSidebarUnresolvedNav collapsed={collapsed} />;
     return <AppSidebarModeNav collapsed={collapsed} inOffice={mode === "office"} />;
@@ -145,21 +140,9 @@ function AppSidebarNavigation({ collapsed, mode, settingsMode }: AppSidebarNavig
   );
 }
 
-function AppSidebarFooterSlot({
-  collapsed,
-  onToggleSettingsMode,
-}: {
-  collapsed: boolean;
-  onToggleSettingsMode: () => void;
-}) {
+function AppSidebarFooterSlot({ collapsed }: { collapsed: boolean }) {
   const layoutManaged = useHasSavedSidebarLayout();
-  return (
-    <AppSidebarFooter
-      collapsed={collapsed}
-      onToggleSettingsMode={onToggleSettingsMode}
-      layoutManaged={layoutManaged}
-    />
-  );
+  return <AppSidebarFooter collapsed={collapsed} layoutManaged={layoutManaged} />;
 }
 
 /**
@@ -172,50 +155,6 @@ function AppSidebarFooterSlot({
  * Desktop-only (`hidden md:block`) — mobile surfaces carry their own nav (mobile
  * headers and menu sheets), so the global rail never overlays mobile content.
  */
-/**
- * The transient settings takeover, kept aligned with route ownership. It is
- * intentionally not persisted, so a direct reload on `/settings/...` has to
- * enter it from the current pathname.
- *
- * Keyed on actual pathname changes, and only forced when *entering* the settings
- * surface: moving within it must not reopen a takeover the user closed. Leaving
- * it closes the takeover unless the user's own toggle was the thing that
- * navigated (`togglePathnameRef`), because history updates before React renders
- * the new pathname.
- */
-function useSettingsTakeover(pathname: string | null) {
-  const settingsMode = useAppStore((s) => s.appSidebar.settingsMode);
-  const setSettingsMode = useAppStore((s) => s.setAppSidebarSettingsMode);
-  const toggleSettingsMode = useAppStore((s) => s.toggleAppSidebarSettingsMode);
-  // System Setup is a page of its own; the sidebar never swaps to the settings tree.
-  const systemSetup = useFeature("todayInbox");
-  const togglePathnameRef = useRef<string | null>(null);
-  const prevPathnameRef = useRef<string | null>(null);
-
-  const toggle = useCallback(() => {
-    togglePathnameRef.current = window.location.pathname;
-    toggleSettingsMode();
-  }, [toggleSettingsMode]);
-
-  useEffect(() => {
-    if (!pathname || prevPathnameRef.current === pathname) return;
-    const cameFromSettings = isSettingsRoute(prevPathnameRef.current);
-    prevPathnameRef.current = pathname;
-    if (isSettingsRoute(pathname) && !systemSetup) {
-      togglePathnameRef.current = null;
-      // `/settings` handing off to the last page visited (see `SettingsIndex`)
-      // is a settings-to-settings navigation, and so is every tree click.
-      if (!settingsMode && !cameFromSettings) setSettingsMode(true);
-      return;
-    }
-    if (settingsMode && togglePathnameRef.current !== pathname) {
-      setSettingsMode(false);
-    }
-  }, [pathname, settingsMode, setSettingsMode, systemSetup]);
-
-  return { settingsMode: settingsMode && !systemSetup, toggleSettingsMode: toggle };
-}
-
 export function AppSidebar() {
   const collapsed = useAppStore((s) => s.appSidebar.collapsed);
   const sectionExpanded = useAppStore((s) => s.appSidebar.sectionExpanded);
@@ -274,8 +213,6 @@ export function AppSidebar() {
 
   const expandedWidth = Math.max(APP_SIDEBAR_EXPANDED_WIDTH, storedWidth);
   const targetWidth = collapsed ? APP_SIDEBAR_COLLAPSED_WIDTH : expandedWidth;
-  const { settingsMode, toggleSettingsMode: handleToggleSettingsMode } =
-    useSettingsTakeover(pathname);
   useEffect(() => {
     if (!pathname) return;
     for (const entry of SECTION_ROUTE_MAP) {
@@ -321,15 +258,8 @@ export function AppSidebar() {
           data-testid="app-sidebar-content"
           className="flex min-h-0 flex-1 flex-col overflow-hidden"
         >
-          <AppSidebarNavigation
-            collapsed={visuallyCollapsed}
-            mode={mode}
-            settingsMode={settingsMode}
-          />
-          <AppSidebarFooterSlot
-            collapsed={visuallyCollapsed}
-            onToggleSettingsMode={handleToggleSettingsMode}
-          />
+          <AppSidebarNavigation collapsed={visuallyCollapsed} mode={mode} />
+          <AppSidebarFooterSlot collapsed={visuallyCollapsed} />
         </div>
         {!collapsed && <AppSidebarResizeHandle onMouseDown={handleResize} />}
       </aside>

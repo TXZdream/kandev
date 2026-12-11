@@ -29,7 +29,9 @@ test("boots only the selected board and loads every visible board on demand", as
     workspace_id: seedData.workspaceId,
     workflow_filter_id: seedData.workflowId,
   });
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}&workflowId=${seedData.workflowId}`);
+  await testPage.goto(
+    `/board?workspaceId=${seedData.workspaceId}&workflowId=${seedData.workflowId}`,
+  );
   const board = new KanbanPage(testPage);
   await expect(board.taskCard(selectedTask.id)).toBeVisible();
 
@@ -46,7 +48,7 @@ test("boots only the selected board and loads every visible board on demand", as
   ).toBeGreaterThan(0);
 
   await apiClient.saveUserSettings({ workflow_filter_id: "" });
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}&workflowId=`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}&workflowId=`);
   const allBoot = await readBootCapture(testPage);
   expect(Object.keys(allBoot.initialState.kanbanMulti?.snapshots ?? {})).toHaveLength(1);
   await expect(board.taskCard(selectedTask.id)).toBeVisible();

@@ -170,7 +170,7 @@ test.describe("PR status badge", () => {
     const kanban = new KanbanPage(testPage);
     // This test navigated through /tasks; explicitly select this workflow so
     // remembered listing preferences cannot redirect Home back to the task list.
-    await testPage.goto(`/?workflowId=${encodeURIComponent(workflow.id)}`);
+    await testPage.goto(`/board?workflowId=${encodeURIComponent(workflow.id)}`);
     await kanban.board.waitFor({ state: "visible" });
     const cardIcon = kanban
       .taskCardInColumn(title, inboxStep.id)
@@ -699,7 +699,7 @@ test.describe("PR status badge", () => {
 
     await darkSidebarIcon.hover();
     await expect(visibleTaskPRSummary(testPage, 143)).toContainText("Awaiting maintainer approval");
-    await testPage.goto(`/?workflowId=${encodeURIComponent(workflow.id)}`);
+    await testPage.goto(`/board?workflowId=${encodeURIComponent(workflow.id)}`);
     const kanban = new KanbanPage(testPage);
     await kanban.board.waitFor({ state: "visible" });
     const kanbanIcon = kanban

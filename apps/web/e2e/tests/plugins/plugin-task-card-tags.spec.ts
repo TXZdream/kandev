@@ -37,7 +37,7 @@ test.describe("Plugins — task-card-tags slot", () => {
       workflow_id: seedData.workflowId,
       workflow_step_id: seedData.startStepId,
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const kanban = new KanbanPage(testPage);
     await expect(kanban.board).toBeVisible({ timeout: 15_000 });
 
@@ -57,7 +57,7 @@ test.describe("Plugins — task-card-tags slot", () => {
       workflow_id: seedData.workflowId,
       workflow_step_id: seedData.startStepId,
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const kanban = new KanbanPage(testPage);
     await expect(kanban.board).toBeVisible({ timeout: 15_000 });
 
@@ -78,7 +78,7 @@ test.describe("Plugins — task-card-tags slot", () => {
       workflow_id: seedData.workflowId,
       workflow_step_id: seedData.startStepId,
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const kanban = new KanbanPage(testPage);
     await expect(kanban.board).toBeVisible({ timeout: 15_000 });
 
@@ -89,7 +89,7 @@ test.describe("Plugins — task-card-tags slot", () => {
     await pluginRow.getByRole("button", { name: "Disable" }).click();
     await expect(pluginRow.getByText("Disabled", { exact: true })).toBeVisible({ timeout: 10_000 });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expect(kanban.board).toBeVisible({ timeout: 15_000 });
     await expect(kanban.taskCard(seedTask.id).getByTestId("e2e-card-tags")).toHaveCount(0);
   });

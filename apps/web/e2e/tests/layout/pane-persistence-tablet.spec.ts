@@ -77,7 +77,7 @@ test.describe("Tablet pane persistence", () => {
     apiClient,
     seedData,
   }) => {
-    await tabletTestPage.goto("/");
+    await tabletTestPage.goto("/board");
     await tabletTestPage.evaluate(() => {
       window.localStorage.setItem("task-layout-tablet-v1", '{"left":2}');
     });

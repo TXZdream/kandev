@@ -69,7 +69,7 @@ test.describe("Task creation with branch policies", () => {
           layout: { ...layout, navigation_height: 0, navigation_expanded: false },
         },
       });
-      await testPage.goto("/");
+      await testPage.goto("/board");
       const divider = testPage.getByTestId("sidebar-navigation-divider");
       await divider.focus();
       await divider.press("Home");
@@ -213,7 +213,7 @@ test.describe("Task creation with branch policies", () => {
         localExecutor.id,
         `E2E Multi-repo Branch Policy Local ${Date.now()}`,
       );
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await openCreateTaskDialog(testPage);
       const dialog = testPage.getByTestId("create-task-dialog");
       await expect(dialog).toBeVisible();

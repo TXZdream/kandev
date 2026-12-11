@@ -91,7 +91,7 @@ test.describe("Plugin docs screenshots", () => {
     await shot(testPage, "settings-page");
 
     // --- The plugin's own native route + its sidebar nav item ---
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.reload();
     const navItem = testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`);
     await expect(navItem).toBeVisible({ timeout: 15_000 });

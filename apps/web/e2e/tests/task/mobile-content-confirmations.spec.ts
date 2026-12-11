@@ -7,7 +7,7 @@ test("Quick Chat hosts context reset without losing its draft or dialog", async 
   apiClient,
   prCapture,
 }) => {
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.getByTestId("app-nav-trigger").tap();
   await testPage.getByTestId("mobile-quick-chat-button").tap();
   const chat = testPage.getByRole("dialog", { name: "Assistant" });

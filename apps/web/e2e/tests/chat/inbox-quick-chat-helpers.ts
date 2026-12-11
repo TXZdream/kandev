@@ -10,7 +10,7 @@ import {
 export async function expectInboxToOpenQuickChat(page: Page, mobile = false) {
   const dialog = page.getByRole("dialog", { name: "Assistant" });
   if (mobile) {
-    await page.goto("/");
+    await page.goto("/board");
     await page.getByTestId("app-nav-trigger").tap();
     await page.getByTestId("mobile-quick-chat-button").tap();
   } else {

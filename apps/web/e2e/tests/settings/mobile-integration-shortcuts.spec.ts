@@ -62,7 +62,7 @@ test("configures integration hotkeys through phone settings and keeps controls c
     await saveIntegrationShortcuts(testPage, true);
     await testPage.reload();
     await expect(recorder).toContainText("G");
-    await testPage.goto("/");
+    await testPage.goto("/board");
     const navigationStatus = testPage.getByRole("button", {
       name: "Open navigation menu",
       exact: true,

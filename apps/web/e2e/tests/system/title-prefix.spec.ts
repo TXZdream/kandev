@@ -10,7 +10,7 @@ test.describe.serial("environment browser title prefixes", () => {
     });
 
     try {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage).toHaveTitle("Debug Kandev");
     } finally {
       await backend.restart();
@@ -21,7 +21,7 @@ test.describe.serial("environment browser title prefixes", () => {
     await backend.restart({ KANDEV_E2E_MOCK: "", KANDEV_DEBUG_DEV_MODE: "true" });
 
     try {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage).toHaveTitle("Dev Kandev");
     } finally {
       await backend.restart();
@@ -35,7 +35,7 @@ test.describe.serial("environment browser title prefixes", () => {
     await backend.restart({ KANDEV_WEB_TITLE_PREFIX: "Preview" });
 
     try {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage).toHaveTitle("Preview Kandev");
     } finally {
       await backend.restart();

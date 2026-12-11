@@ -335,7 +335,7 @@ export async function verifyRepeatedNativeResume(
     // journal lock the fixture must take once the session is stopped. Leave the view
     // first so the fixture seeds the journal from a quiescent session; the return
     // navigation below reopens it.
-    await page.goto("/");
+    await page.goto("/board");
     await api.stopSession({ session_id: active.id, force: true });
     await expect
       .poll(

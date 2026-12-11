@@ -78,7 +78,7 @@ test.describe("Message queue pin", () => {
 
     // Navigate away and back — the panel must already be expanded, with no
     // chip click required.
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     await testPage.goto(`/t/${taskId}`);
 
@@ -106,7 +106,7 @@ test.describe("Message queue pin", () => {
       // Open the panel (without pinning), then navigate away and back.
       await testPage.getByTestId("queue-chip").click();
       await expect(testPage.getByTestId("queued-ghost-list")).toBeVisible({ timeout: 5_000 });
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await testPage.waitForLoadState("networkidle");
       await testPage.goto(`/t/${taskId}`);
 

@@ -23,7 +23,7 @@ test("saves custom dwell and disabled hover without changing explicit expansion"
   expect((await delay.boundingBox())!.height).toBe(28);
   await testPage.screenshot({ path: testInfo.outputPath("sidebar-hover-settings-desktop.png") });
 
-  await testPage.goto("/");
+  await testPage.goto("/board");
   const sidebar = testPage.getByTestId("app-sidebar");
   await sidebar.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
   await testPage.mouse.move(600, 400);
@@ -47,7 +47,7 @@ test("saves custom dwell and disabled hover without changing explicit expansion"
   await testPage.reload();
   await expect(toggle).not.toBeChecked();
   await expect(delay).toHaveValue("1200");
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await sidebar.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
   await testPage.mouse.move(600, 400);
   await expect(sidebar).toHaveCSS("width", "56px");

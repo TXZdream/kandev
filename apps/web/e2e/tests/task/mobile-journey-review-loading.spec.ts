@@ -33,7 +33,7 @@ test("all-workflow phone reads follow the focused board", async ({
     last.id,
   );
   const requests = recordWorkflowSnapshots(testPage);
-  await testPage.goto(`/?workspaceId=${seedData.workspaceId}&workflowId=`);
+  await testPage.goto(`/board?workspaceId=${seedData.workspaceId}&workflowId=`);
   const firstId = await expectFirstBoardSeed(testPage);
   const mobile = new MobileKanbanPage(testPage);
   await expect(mobile.mobileKanbanLayout()).toBeVisible();

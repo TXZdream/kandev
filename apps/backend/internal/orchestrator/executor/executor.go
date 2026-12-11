@@ -1234,7 +1234,6 @@ type Executor struct {
 	gitlabCredentials             GitLabCredentialResolver
 	logger                        *logger.Logger
 	canvasesEnabled               bool
-	goalTaskEnabled               bool
 	workspaceCollaborationEnabled bool
 
 	// coordinators resolves a coordinator conversation task to its
@@ -1575,12 +1574,6 @@ func (e *Executor) SetAttachmentReader(reader AttachmentReader) {
 // before any new agent session is launched.
 func (e *Executor) SetCanvasesEnabled(enabled bool) {
 	e.canvasesEnabled = enabled
-}
-
-// SetGoalTaskEnabled controls whether workspace assistant sessions receive the
-// gated goal-to-task capability. Applied before any new session launch.
-func (e *Executor) SetGoalTaskEnabled(enabled bool) {
-	e.goalTaskEnabled = enabled
 }
 
 // SetWorkspaceCollaborationEnabled controls whether task MCP profiles expose

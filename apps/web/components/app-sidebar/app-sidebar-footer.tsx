@@ -31,19 +31,14 @@ import { ThemeToggle } from "@/components/theme-toggle";
 import { CurrentUserChip } from "./current-user-chip";
 import { linkToTask } from "@/lib/links";
 import { cn } from "@/lib/utils";
-import { workspaceHomeHref } from "./app-sidebar-workspace-navigation";
-import { isSettingsRoute } from "./app-sidebar-route";
 import { isConfigurationRoute, SYSTEM_SETUP_PATH } from "@/lib/settings/settings-return-navigation";
 import { useConnectionIssueCopy } from "../app-status-bar/connection-status-item";
 import type { ConnectionIssueSeverity } from "@/lib/types/connection";
 import { SIDEBAR_ITEM_ACTIVE } from "./app-sidebar-constants";
-import { useSettingsReturnHref } from "@/components/settings/settings-navigation-provider";
-import { useFeature } from "@/hooks/domains/features/use-feature";
 import { PromptConflictIndicator } from "@/components/settings/prompt-conflict-indicator";
 
 type AppSidebarFooterProps = {
   collapsed: boolean;
-  onToggleSettingsMode: () => void;
   layoutManaged?: boolean;
 };
 
@@ -301,68 +296,12 @@ function SidebarFooterMenu({
   );
 }
 
-/**
- * The gear both navigates and swaps the sidebar's content, in both directions.
- *
- * Entering: without the navigation the main panel keeps showing whatever the
- * user was on (e.g. a task session), so the first click looks like a no-op and a
- * second click on a tree leaf is what actually reaches Settings. Match the
- * Stats/Office buttons — one click gets you there.
- *
- * Leaving: swapping the sidebar back while the main panel stayed on a settings
- * page left the two disagreeing — kanban navigation beside an open settings
- * page, with no route back to the tree except the gear that had just closed it.
- *
- * Either way the swap waits for the navigation to commit. A settings page with
- * unsaved edits blocks the push, and "Continue editing" cancels it: toggling
- * regardless left the URL in Settings with the sidebar already back on kanban
- * navigation — the same disagreement, reached from the other side.
- */
-function useSettingsGearToggle(
-  settingsMode: boolean,
-  activeWorkspace: Parameters<typeof workspaceHomeHref>[0],
-  onToggleSettingsMode: () => void,
-  pathname: string,
-) {
-  const router = useRouter();
-  const startupPage = useAppStore((s) => s.userSettings.startupPage);
-  const returnHref = useSettingsReturnHref();
-
-  return () => {
-    const onSettingsRoute = isSettingsRoute(pathname);
-    if (!settingsMode && !onSettingsRoute) {
-      router.push("/settings", { onNavigated: onToggleSettingsMode });
-      return;
-    }
-    if (settingsMode && onSettingsRoute) {
-      router.push(returnHref ?? workspaceHomeHref(activeWorkspace, startupPage), {
-        onNavigated: onToggleSettingsMode,
-      });
-      return;
-    }
-    onToggleSettingsMode();
-  };
-}
-
-export function AppSidebarFooter({
-  collapsed,
-  onToggleSettingsMode,
-  layoutManaged = false,
-}: AppSidebarFooterProps) {
+export function AppSidebarFooter({ collapsed, layoutManaged = false }: AppSidebarFooterProps) {
   const { t } = useTranslation();
   const router = useRouter();
   const workspaces = useAppStore((s) => s.workspaces);
   const workspaceId = workspaces.activeId;
-  const activeWorkspace = workspaces.items.find((workspace) => workspace.id === workspaceId);
-  const settingsMode = useAppStore((s) => s.appSidebar.settingsMode);
-  const systemSetup = useFeature("todayInbox");
   const pathname = usePathname();
-  const toggleSettings = useSettingsGearToggle(
-    settingsMode,
-    activeWorkspace,
-    onToggleSettingsMode,
-    pathname,
-  );
   const appStatusBarEnabled = useAppStore((s) => s.userSettings.appStatusBarEnabled);
   const allInsightDestinations = useStaticDestinations("sidebar", "insights");
   const statsDestination = allInsightDestinations.find((destination) => destination.id === "stats");
@@ -386,29 +325,16 @@ export function AppSidebarFooter({
       )}
     >
       {showCurrentUser && <CurrentUserChip collapsed={collapsed} />}
-      {systemSetup ? (
-        <FooterIconButton
-          showLabel={!collapsed}
-          icon={IconSettings}
-          label={t("settings:systemSetupTitle")}
-          collapsed={collapsed}
-          href={SYSTEM_SETUP_PATH}
-          current={isConfigurationRoute(pathname)}
-          testId="sidebar-system-setup"
-          indicator={<PromptConflictIndicator className="absolute left-4 top-1" />}
-        />
-      ) : (
-        <FooterIconButton
-          showLabel={!collapsed}
-          icon={IconSettings}
-          label={settingsMode ? t("sidebar:closeSettings") : t("common:settings")}
-          collapsed={collapsed}
-          onClick={toggleSettings}
-          active={settingsMode}
-          testId="sidebar-settings-gear"
-          indicator={<PromptConflictIndicator className="absolute left-4 top-1" />}
-        />
-      )}
+      <FooterIconButton
+        showLabel={!collapsed}
+        icon={IconSettings}
+        label={t("settings:systemSetupTitle")}
+        collapsed={collapsed}
+        href={SYSTEM_SETUP_PATH}
+        current={isConfigurationRoute(pathname)}
+        testId="sidebar-system-setup"
+        indicator={<PromptConflictIndicator className="absolute left-4 top-1" />}
+      />
       {statsDestination && (
         <FooterIconButton
           icon={statsDestination.icon}

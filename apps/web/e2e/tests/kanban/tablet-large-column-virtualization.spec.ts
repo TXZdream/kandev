@@ -20,7 +20,7 @@ test("virtualizes a large tablet column in the snap-scrolling layout", async ({
 }) => {
   await seedLargeColumnTasks(apiClient, seedData, "Tablet large column task");
 
-  await tabletTestPage.goto("/");
+  await tabletTestPage.goto("/board");
   const layout = tabletTestPage.getByTestId("tablet-kanban-layout");
   await expect(layout).toBeVisible();
 

@@ -1,6 +1,5 @@
 import { SSH_CONNECTIONS_SETTINGS_HREF } from "@/lib/settings/ssh-connection-settings-routes";
 /* eslint-disable max-lines -- the settings route table is one public dispatch boundary. */
-import { useFeature } from "@/hooks/domains/features/use-feature";
 import { SYSTEM_SETUP_PATH } from "@/lib/settings/settings-return-navigation";
 
 import type { ReactNode } from "react";
@@ -32,9 +31,7 @@ import {
   AppearanceSettings,
   KeyboardShortcutsSettings,
 } from "@/components/settings/general-settings";
-import { SettingsIndex } from "@/components/settings/settings-index";
 import { LegacyExecutorSettingsRoute } from "@/components/settings/legacy-executor-settings-route";
-import { readLastSettingsPath } from "@/lib/settings/last-settings-page";
 import {
   SettingsRedirect,
   SettingsRouteFallback,
@@ -116,7 +113,8 @@ const licenseEntries = licenses as LicenseEntry[];
 const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
   // The index resolves per surface: the tree as a page on a phone, a handoff to
   // the last visited settings page on desktop. See `SettingsIndex`.
-  "/settings": () => <SettingsHome />,
+  // Bare `/settings` opens System Setup, the index of every settings page.
+  "/settings": () => <SettingsRedirect to={SYSTEM_SETUP_PATH} />,
   // Preferences pages (the former General group).
   "/settings/preferences": () => <SettingsRedirect to={APPEARANCE_SETTINGS_HREF} />,
   "/settings/preferences/appearance": () => <AppearanceSettings />,
@@ -248,13 +246,6 @@ const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
  * from the table above so a removed route leaves the set in the same commit.
  */
 export const SETTINGS_ROUTE_PATHS: ReadonlySet<string> = new Set(Object.keys(SETTINGS_ROUTES));
-
-/** With System Setup on, bare `/settings` opens it instead of the settings index. */
-function SettingsHome() {
-  const systemSetup = useFeature("todayInbox");
-  if (systemSetup) return <SettingsRedirect to={SYSTEM_SETUP_PATH} />;
-  return <SettingsIndex restoreTo={readLastSettingsPath(SETTINGS_ROUTE_PATHS)} />;
-}
 
 export function SettingsRoutes({ pathname }: { pathname: string }) {
   const normalizedPathname = normalizeSettingsPath(pathname);

@@ -45,7 +45,7 @@ test.describe("Workspace picker shortcut (global)", () => {
     apiClient,
   }) => {
     await withDisposableWorkspace(apiClient, "Picker Shortcut Workspace", async (second) => {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage.getByTestId("sidebar-workspace-trigger")).toBeVisible({
         timeout: 10_000,
       });
@@ -84,7 +84,7 @@ test.describe("Workspace picker shortcut (global)", () => {
 
   test("expands a collapsed sidebar before opening the picker", async ({ testPage, apiClient }) => {
     await withDisposableWorkspace(apiClient, "Collapsed Picker Workspace", async () => {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       const sidebar = testPage.getByTestId("app-sidebar");
       await expect(sidebar).toBeVisible({ timeout: 10_000 });
 
@@ -107,7 +107,7 @@ test.describe("Workspace picker shortcut (global)", () => {
     apiClient,
   }) => {
     await withDisposableWorkspace(apiClient, "Escape Picker Workspace", async () => {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage.getByTestId("sidebar-workspace-trigger")).toBeVisible({
         timeout: 10_000,
       });
@@ -134,7 +134,7 @@ test.describe("Workspace picker shortcut (global)", () => {
       // display:none, but the menu portals to document.body — without the
       // viewport guard it opened detached at the corner with a scroll lock.
       await testPage.setViewportSize({ width: 700, height: 800 });
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await testPage.waitForLoadState("networkidle");
 
       await pressWorkspacePickerShortcut(testPage);

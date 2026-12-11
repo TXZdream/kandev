@@ -19,7 +19,7 @@ test.describe("quick chat activity indicators", () => {
     apiClient,
   }) => {
     const ws = watchWs(testPage);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     const menu = testPage.getByTestId("app-nav-sheet");
     await expect(menu).toBeVisible();

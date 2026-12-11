@@ -4,7 +4,7 @@ import { openQuickChatSetup } from "./quick-chat-helpers";
 
 async function prepareDesktopPage(testPage: Page) {
   await testPage.setViewportSize({ width: 1200, height: 901 });
-  await testPage.goto("/");
+  await testPage.goto("/board");
   await testPage.waitForLoadState("networkidle");
 }
 

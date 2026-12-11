@@ -244,7 +244,7 @@ test.describe("Pipeline view", () => {
 
     const kanban = new KanbanPage(testPage);
     await testPage.setViewportSize({ width: 1280, height: 800 });
-    await testPage.goto(`/?workflowId=${workflow.id}`);
+    await testPage.goto(`/board?workflowId=${workflow.id}`);
     await expect(kanban.board).toBeVisible();
     await kanban.switchToPipelineView();
     await expect(kanban.pipelineTask(task.id)).toBeVisible();

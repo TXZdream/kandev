@@ -15,7 +15,7 @@ test.describe("First-run onboarding availability — mobile", () => {
     await testPage.addInitScript(() => {
       localStorage.removeItem("kandev.onboarding.completed");
     });
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const dialog = testPage.getByRole("dialog");
     await expect(dialog).toHaveCount(0);

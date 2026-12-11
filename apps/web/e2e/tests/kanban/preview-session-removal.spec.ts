@@ -53,7 +53,7 @@ test.describe("Preview owned deletion", () => {
       const { task, old, other, primary } = await seedRemovalChoiceTask(apiClient, seedData);
       const proof = await holdRemovalMembership(testPage, task.task_id, old.session_id);
       const watcher = watchWs(testPage);
-      await testPage.goto(`/?taskId=${task.task_id}&sessionId=${old.session_id}`);
+      await testPage.goto(`/board?taskId=${task.task_id}&sessionId=${old.session_id}`);
       const preview = testPage.getByTestId("task-preview-panel");
       const chat = preview.locator('[data-testid="session-chat"]:visible');
       await expect(chat).toHaveAttribute("data-session-id", old.session_id);
@@ -163,7 +163,9 @@ test.describe("Preview owned deletion", () => {
     let history: Awaited<ReturnType<typeof observeRemovalSelection>> | undefined;
     try {
       await apiClient.saveUserSettings({ workflow_filter_id: scenario.workflow.id });
-      await testPage.goto(`/?taskId=${scenario.task.id}&sessionId=${scenario.secondarySessionId}`);
+      await testPage.goto(
+        `/board?taskId=${scenario.task.id}&sessionId=${scenario.secondarySessionId}`,
+      );
       const preview = testPage.getByTestId("task-preview-panel");
       const chat = preview.locator('[data-testid="session-chat"]:visible');
       await expect(chat).toHaveAttribute("data-session-id", scenario.secondarySessionId);
@@ -223,7 +225,7 @@ test.describe("Preview owned deletion", () => {
     const { task, old, primary, other } = await seedRemovalChoiceTask(apiClient, seedData);
     const deletion = await holdDeletionTraffic(testPage, old.session_id);
     const proof = await holdRemovalMembership(testPage, task.task_id, old.session_id);
-    await testPage.goto(`/?taskId=${task.task_id}&sessionId=${other.session_id}`);
+    await testPage.goto(`/board?taskId=${task.task_id}&sessionId=${other.session_id}`);
     const preview = testPage.getByTestId("task-preview-panel");
     const chat = preview.locator('[data-testid="session-chat"]:visible');
     await expect(chat).toHaveAttribute("data-session-id", other.session_id);
@@ -282,7 +284,7 @@ test.describe("Preview owned deletion", () => {
         primary.session_id,
       ]);
       const requested = validLink ? other.session_id : old.session_id;
-      await testPage.goto(`/?taskId=${task.task_id}&sessionId=${requested}`);
+      await testPage.goto(`/board?taskId=${task.task_id}&sessionId=${requested}`);
       const preview = testPage.getByTestId("task-preview-panel");
       await expect(preview).toBeVisible();
       await waitForTaskSessionsSettled(testPage, task.task_id);
@@ -320,7 +322,7 @@ test.describe("Preview owned deletion", () => {
     const watcher = watchWs(testPage);
     let history: Awaited<ReturnType<typeof observeRemovalSelection>> | undefined;
     try {
-      await testPage.goto(`/?taskId=${task.task_id}&sessionId=${other.session_id}`);
+      await testPage.goto(`/board?taskId=${task.task_id}&sessionId=${other.session_id}`);
       await proof.queued;
       const preview = testPage.getByTestId("task-preview-panel");
       await expect(preview).toBeVisible();
@@ -375,7 +377,9 @@ test.describe("Preview owned deletion", () => {
     let history: Awaited<ReturnType<typeof observeRemovalSelection>> | undefined;
     try {
       await apiClient.saveUserSettings({ workflow_filter_id: scenario.workflow.id });
-      await testPage.goto(`/?taskId=${scenario.task.id}&sessionId=${scenario.secondarySessionId}`);
+      await testPage.goto(
+        `/board?taskId=${scenario.task.id}&sessionId=${scenario.secondarySessionId}`,
+      );
       await proof.queued;
       const preview = testPage.getByTestId("task-preview-panel");
       await expect(preview).toBeVisible();

@@ -90,7 +90,7 @@ afterEach(() => {
 describe("SpaRoutes data-backed workspace context", () => {
   it("passes the selected workspace to the kanban home client after bootstrap", async () => {
     mockGitHubWorkspaceBootstrap();
-    window.history.replaceState({}, "", `/?workspaceId=${SELECTED_WORKSPACE_ID}`);
+    window.history.replaceState({}, "", `/board?workspaceId=${SELECTED_WORKSPACE_ID}`);
 
     render(
       <StateProvider>

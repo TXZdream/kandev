@@ -72,7 +72,7 @@ export function registerManagedNpmProbeRecoveryTests() {
       });
       throw error;
     } finally {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await fixture.releaseBackendEnv();
       await apiClient.deleteAgentProfile(fixture.profile.id, true);
       await fixture.registry.close();
@@ -150,7 +150,7 @@ export function registerManagedNpmProbeRecoveryTests() {
       });
       throw error;
     } finally {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await fixture.releaseBackendEnv();
       await apiClient.deleteAgentProfile(fixture.profile.id, true);
       await fixture.registry.close();

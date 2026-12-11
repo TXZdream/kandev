@@ -121,7 +121,7 @@ test.describe("Settings sidebar takeover", () => {
   });
 
   test("the gear expands a collapsed sidebar and reveals the tree", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const sidebar = testPage.getByTestId("app-sidebar");
     const takeover = testPage.getByTestId("app-sidebar-settings-mode");
@@ -168,7 +168,7 @@ test.describe("Settings sidebar takeover", () => {
   });
 
   test("a route change cannot undo the first gear click", async ({ testPage }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     const takeover = testPage.getByTestId("app-sidebar-settings-mode");
     await expect(testPage.getByTestId("sidebar-settings-gear")).toBeVisible();

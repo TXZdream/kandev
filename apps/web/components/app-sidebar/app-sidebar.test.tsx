@@ -1,5 +1,5 @@
 import { describe, it, expect, beforeEach, vi, afterEach } from "vitest";
-import { act, cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
+import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { TooltipProvider } from "@kandev/ui/tooltip";
 import { APP_SIDEBAR_EXPANDED_WIDTH } from "@/lib/layout/app-sidebar-geometry";
 
@@ -277,52 +277,6 @@ describe("AppSidebar", () => {
     renderSidebar();
     fireEvent.click(screen.getByTestId("header-toggle"));
     expect(storeState.toggleAppSidebar).toHaveBeenCalledOnce();
-  });
-
-  it("enters settings mode on initial mount for a deep settings route", async () => {
-    navigationMock.pathname =
-      "/settings/agents/opencode-acp/profiles/1f593628-6752-4972-95ab-5c8c3e7eaeab";
-
-    renderSidebar();
-
-    await waitFor(() => {
-      expect(storeState.setAppSidebarSettingsMode).toHaveBeenCalledWith(true);
-    });
-    expect(storeState.toggleAppSidebarSettingsMode).not.toHaveBeenCalled();
-  });
-
-  it("keeps settings open when the gear is clicked before route synchronization", async () => {
-    navigationMock.pathname = "/settings";
-    storeState.toggleAppSidebarSettingsMode = vi.fn(() => {
-      storeState.appSidebar.settingsMode = !storeState.appSidebar.settingsMode;
-    });
-    storeState.setAppSidebarSettingsMode = vi.fn((settingsMode: boolean) => {
-      storeState.appSidebar.settingsMode = settingsMode;
-    });
-    footerMock.onLayout = () => storeState.toggleAppSidebarSettingsMode();
-
-    renderSidebar();
-
-    await waitFor(() => {
-      expect(storeState.toggleAppSidebarSettingsMode).toHaveBeenCalledOnce();
-      expect(storeState.setAppSidebarSettingsMode).toHaveBeenCalledOnce();
-    });
-    expect(storeState.appSidebar.settingsMode).toBe(true);
-  });
-
-  it("exits settings mode when navigating from a settings route to a non-settings route", async () => {
-    navigationMock.pathname = "/settings/agents";
-    storeState.appSidebar.settingsMode = true;
-
-    const { rerender } = renderSidebar();
-
-    navigationMock.pathname = "/office/tasks";
-    rerender(sidebar());
-
-    await waitFor(() => {
-      expect(storeState.setAppSidebarSettingsMode).toHaveBeenCalledWith(false);
-    });
-    expect(storeState.toggleAppSidebarSettingsMode).not.toHaveBeenCalled();
   });
 });
 

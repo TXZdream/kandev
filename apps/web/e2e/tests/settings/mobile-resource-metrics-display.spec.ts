@@ -77,7 +77,7 @@ test.describe("Mobile resource metrics display", () => {
     });
     expect(displayUpdate.ok).toBe(true);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-home-status-button").tap();
 
@@ -145,7 +145,7 @@ test.describe("Mobile resource metrics display", () => {
     });
     expect(displayUpdate.ok).toBe(true);
     await testPage.emulateMedia({ colorScheme: "dark" });
-    await testPage.goto("/");
+    await testPage.goto("/board");
 
     for (const width of [393, 320, 767]) {
       await testPage.setViewportSize({ width, height: 851 });
@@ -227,7 +227,7 @@ test.describe("Mobile resource metrics display", () => {
     await expect(simplified).toHaveAttribute("aria-checked", "true");
 
     await observeMetricsUnavailable(testPage);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").click();
     await testPage.getByTestId("mobile-home-status-button").click();
 

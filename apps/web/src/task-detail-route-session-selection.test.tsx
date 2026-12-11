@@ -54,6 +54,8 @@ vi.mock("@/components/state-hydrator", async (original) => {
   };
 });
 
+vi.mock("@/components/task-thread/task-thread", () => import("./task-thread-route-test-stub"));
+
 vi.mock("@/app/tasks/[id]/kanban-task-shell", async () => {
   const { useAppStore } = await import("@/components/state-provider");
   const { useTaskRouteSessionHydrated } =

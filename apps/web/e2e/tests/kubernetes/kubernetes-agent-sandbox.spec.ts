@@ -546,7 +546,7 @@ test("Sandbox profiles restore the workspace after suspension and release owned 
     if (index === 0) {
       const session = await expectSandboxTaskState(testPage, task.id, sessionID, "Running");
       await checkResumedEditor(testPage, session);
-      await testPage.goto("/");
+      await testPage.goto("/board");
     }
     if (index === 1) await apiClient.deleteTask(task.id, { discardWorktreeChanges: true });
     else await apiClient.archiveTask(task.id);

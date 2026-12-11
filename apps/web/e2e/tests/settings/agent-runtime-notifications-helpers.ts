@@ -239,7 +239,7 @@ export async function runtimeAwareness(page: Page, mobile = false, capture?: PrA
   });
   await compactRuntimeSettings(page, mobile, capture);
   const statusRead = waitForHttp(page, "GET", /\/agent-update\/status$/);
-  await page.goto("/");
+  await page.goto("/board");
   await statusRead;
   const indicator = page.getByTestId("agent-runtime-update-indicator");
   // @covers AC-AGENTS-RUNTIME-NOTIFY-001.7
@@ -254,7 +254,7 @@ export async function runtimeAwareness(page: Page, mobile = false, capture?: PrA
   await expect(
     page.getByTestId(mobile ? "runtime-manager-drawer" : "runtime-manager-dialog"),
   ).toBeVisible();
-  await page.goto("/");
+  await page.goto("/board");
   await runtime.emit("system.update_available", {
     agent_name: "kimi-acp",
     runtime_id: "kimi-acp",
@@ -292,7 +292,7 @@ export async function runtimeAwareness(page: Page, mobile = false, capture?: PrA
     /kimi/,
   );
   const statusAfterNotice = waitForHttp(page, "GET", /\/agent-update\/status$/);
-  await page.goto("/");
+  await page.goto("/board");
   await statusAfterNotice;
   await expect(indicator).toHaveCount(0);
 
@@ -345,7 +345,7 @@ export async function runtimeAwareness(page: Page, mobile = false, capture?: PrA
     page.getByTestId(mobile ? "runtime-manager-drawer" : "runtime-manager-dialog"),
   ).toBeVisible();
   await expect(summaryToast).toHaveCount(0);
-  await page.goto("/");
+  await page.goto("/board");
   await runtimeAwarenessDetails(page, {
     mobile,
     capture,

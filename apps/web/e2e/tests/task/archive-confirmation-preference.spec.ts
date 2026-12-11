@@ -5,7 +5,7 @@ import { SessionPage } from "../../pages/session-page";
 test.describe("Archive confirmation preference", () => {
   let previousConfirmation = true;
   test.beforeEach(async ({ testPage, apiClient }) => {
-    await testPage.goto("/");
+    await testPage.goto("/board");
     previousConfirmation =
       (await apiClient.getUserSettings()).settings.confirm_task_archive !== false;
     await apiClient.saveUserSettings({ confirm_task_archive: true });

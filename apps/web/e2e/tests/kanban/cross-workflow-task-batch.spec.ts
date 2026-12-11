@@ -39,7 +39,7 @@ test.describe("Cross-workflow selected batch moves", () => {
     await expect(kanban.taskCard(second.id)).not.toBeVisible();
     await expect(kanban.taskCard(unselected.id)).toBeVisible();
 
-    await testPage.goto(`/?workflowId=${targetWorkflow.id}`);
+    await testPage.goto(`/board?workflowId=${targetWorkflow.id}`);
     await expect(kanban.board).toBeVisible();
     await expect(kanban.taskCardInColumn("Batch Move First", targetStep.id)).toBeVisible({
       timeout: 10_000,
@@ -86,7 +86,7 @@ test.describe("Cross-workflow selected batch moves", () => {
     await expect(kanban.taskCard(selectedB.id)).toBeVisible();
     await expect(kanban.multiSelectToolbar).toContainText("2 selected");
 
-    await testPage.goto(`/?workflowId=${targetWorkflow.id}`);
+    await testPage.goto(`/board?workflowId=${targetWorkflow.id}`);
     await expect(kanban.board).toBeVisible();
     await expect(kanban.taskCardInColumn("Clicked Only Moved", targetStep.id)).toBeVisible({
       timeout: 10_000,

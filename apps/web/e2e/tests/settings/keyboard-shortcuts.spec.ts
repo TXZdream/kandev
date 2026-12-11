@@ -124,7 +124,7 @@ test.describe("Keyboard Shortcuts Settings", () => {
       },
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
 
     // Press the NEW shortcut — command panel should open
@@ -151,7 +151,7 @@ test.describe("Keyboard Shortcuts Settings", () => {
       },
     });
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
 
     const modifier = process.platform === "darwin" ? "Meta" : "Control";
@@ -361,7 +361,7 @@ test.describe("Integration navigation hotkeys", () => {
       const slug = `plugin:${PLUGIN_ID}:e2e-integration`;
       const recorder = await recordIntegrationShortcut(testPage, slug);
       await saveIntegrationShortcuts(testPage);
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage.getByTestId("plugin-nav-item-e2e-hello")).toBeVisible();
       await testPage.keyboard.press(INTEGRATION_CHORD);
       await expect(testPage.locator("#hello-plugin-page")).toBeVisible();
@@ -376,7 +376,7 @@ test.describe("Integration navigation hotkeys", () => {
       await testPage.goto(`/settings/plugins/${PLUGIN_ID}`);
       await testPage.getByRole("button", { name: "Enable", exact: true }).click();
       await expect(testPage.getByRole("button", { name: "Disable", exact: true })).toBeVisible();
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage.getByTestId("plugin-nav-item-e2e-hello")).toBeVisible();
       await testPage.keyboard.press(INTEGRATION_CHORD);
       await expect(testPage.locator("#hello-plugin-page")).toBeVisible();

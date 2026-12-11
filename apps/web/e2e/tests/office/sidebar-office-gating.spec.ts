@@ -29,7 +29,7 @@ test.describe("Sidebar office gating", () => {
 
     // Naming a kanban workspace in the URL switches the workspace, and the
     // chrome follows it.
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await expect(sidebar).toBeVisible();
     await expect(sidebar.getByText("Projects", { exact: true })).toHaveCount(0);
     await expect(sidebar.getByText("Agents", { exact: true })).toHaveCount(0);
@@ -50,7 +50,7 @@ test.describe("Sidebar office gating", () => {
     // picker. The switch must be an explicit selection (picking the already
     // active workspace is a no-op): selection is what records the workspace
     // for later resolutions.
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await testPage.getByTestId("sidebar-workspace-trigger").click();
     await testPage.getByTestId(`sidebar-workspace-item-${officeSeed.workspaceId}`).click();
     await expect(testPage).toHaveURL(
@@ -88,7 +88,7 @@ test.describe("Sidebar office gating", () => {
 
     // Kanban workspace active: the classic Kanban create dialog, and the rich
     // Office dialog must not leak in.
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await expect(newTask).toBeVisible({ timeout: 15_000 });
     await newTask.click();
     await expect(kanbanDialog).toBeVisible();

@@ -8,7 +8,7 @@ test.describe("Reverse search focus restoration on mobile", () => {
     testPage,
   }) => {
     test.setTimeout(90_000);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 

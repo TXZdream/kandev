@@ -258,10 +258,14 @@ workspace_changes:
   unreferenced. `@xterm/*` stays for the two exempt terminals: the CLI-mode
   session terminal and the agent sign-in terminal, which moves into System
   Setup (user decisions, 2026-12-11).
-- Removal follows the Task Thread: `TaskThread` ships behind
-  `features.todayInbox` first, and the workbench code is deleted in the same
-  change that turns the flag on by default, so no release loses the task view
-  before its replacement is complete.
+- Removal follows the Task Thread: `TaskThread` shipped behind
+  `features.todayInbox`; the workbench is deleted on the same branch that
+  retires the flag, so no release loses the task view before its replacement
+  is complete. Deleting the workbench removes the flag's off path, so the flag
+  graduates instead of staying as a kill switch: its key and environment
+  variable join the retired runtime-flag identities, the Today Inbox, Task
+  Thread, System Setup, and in-place overlays are unconditional, and the
+  assistant always receives the goal-to-task capability.
 - Backend packages `lsp`, `editors`, `terminal`, and `quickterminal` stay
   until a separate cleanup confirms no runtime path depends on them; their
   HTTP routes stop being called by the web app. Worktree, commit, push, and PR

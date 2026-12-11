@@ -41,7 +41,7 @@ test("a failed active-view change cannot leave a phantom draft after a no-op suc
     await route.continue();
   });
   try {
-    await testPage.goto(`/?workspaceId=${workspace}`);
+    await testPage.goto(`/board?workspaceId=${workspace}`);
     const editor = new SidebarFilterPopoverPage(testPage);
     await editor.selectViewByName(other.name);
     await arrived.promise;

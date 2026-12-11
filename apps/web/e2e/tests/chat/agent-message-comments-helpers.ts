@@ -195,7 +195,7 @@ export async function openSeededQuickChatReply(
     seedData.agentProfileId,
     title,
   );
-  await page.goto("/");
+  await page.goto("/board");
   await page.waitForLoadState("networkidle");
   const modifier = process.platform === "darwin" ? "Meta" : "Control";
   await page.keyboard.press(`${modifier}+Shift+q`);

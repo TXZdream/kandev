@@ -175,7 +175,7 @@ async function openQuickChatWithAgent(page: Page): Promise<{
   dialog: Locator;
   sessionId: string;
 }> {
-  await page.goto("/");
+  await page.goto("/board");
   await page.waitForLoadState("networkidle");
   await page.getByTestId("sidebar-quick-chat-shortcut").click();
 

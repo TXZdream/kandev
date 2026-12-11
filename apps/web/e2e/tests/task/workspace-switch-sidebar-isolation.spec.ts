@@ -261,7 +261,7 @@ test.describe("Sidebar — cross-workspace isolation", () => {
     ).toHaveCount(0);
 
     // The new task is on B's board and absent after switching back to A.
-    await testPage.goto(`/?workspaceId=${seedData.workspaceId}`);
+    await testPage.goto(`/board?workspaceId=${seedData.workspaceId}`);
     await kanban.board.waitFor({ state: "visible" });
     await expect(kanban.taskCard(createdTaskId)).toBeVisible({ timeout: 10_000 });
     await testPage.getByTestId("sidebar-workspace-trigger").click();

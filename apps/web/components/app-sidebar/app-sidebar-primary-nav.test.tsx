@@ -4,6 +4,9 @@ import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { defaultState } from "@/lib/state/default-state";
 import { defaultFeatureFlags, type FeatureFlags } from "@/lib/state/slices/features/types";
 
+const TODAY_LABEL = "Today";
+const ARIA_CURRENT = "aria-current";
+
 const mocks = vi.hoisted(() => ({
   openQuickChat: vi.fn(),
 }));
@@ -168,33 +171,38 @@ describe("AppSidebarPrimaryNav", () => {
   it.each([
     ["task_overview", "/?home=overview&workspaceId=ws-1"],
     ["threads", "/threads?workspace=ws-1"],
-  ] as const)("links Home for %s and marks its route active", (startupPage, href) => {
+  ] as const)("links Today through the %s startup page", (startupPage, href) => {
     state.userSettings.startupPage = startupPage;
-    pathname = href.split("?")[0];
     renderNav(false);
 
-    const home = screen.getByRole("link", { name: "Home" });
-    expect(home.getAttribute("href")).toBe(href);
-    expect(home.className).toContain("before:bg-primary");
+    expect(screen.getByRole("link", { name: TODAY_LABEL }).getAttribute("href")).toBe(href);
   });
 
   it("does not expose a Kanban Home link before workspace mode resolves", () => {
     mode = "unknown";
     renderNav(false);
 
+    expect(screen.queryByRole("link", { name: TODAY_LABEL })).toBeNull();
     expect(screen.queryByRole("link", { name: "Home" })).toBeNull();
   });
 
-  it.each(["/", "/tasks", "/threads"])("marks Home current throughout %s", (path) => {
-    pathname = path;
+  it("marks Today current at / and the Board current at /board", () => {
+    pathname = "/";
+    const view = renderNav(false);
+    expect(screen.getByRole("link", { name: TODAY_LABEL }).getAttribute(ARIA_CURRENT)).toBe("page");
+    expect(screen.getByTestId("sidebar-board").hasAttribute(ARIA_CURRENT)).toBe(false);
+
+    view.unmount();
+    pathname = "/board";
     renderNav(false);
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: TODAY_LABEL }).hasAttribute(ARIA_CURRENT)).toBe(false);
+    expect(screen.getByTestId("sidebar-board").getAttribute(ARIA_CURRENT)).toBe("page");
   });
 
-  it("does not mark Home current on an integration route", () => {
+  it("does not mark Today current on an integration route", () => {
     pathname = "/github";
     renderNav(false);
-    expect(screen.getByRole("link", { name: "Home" }).hasAttribute("aria-current")).toBe(false);
+    expect(screen.getByRole("link", { name: TODAY_LABEL }).hasAttribute(ARIA_CURRENT)).toBe(false);
   });
 });
 

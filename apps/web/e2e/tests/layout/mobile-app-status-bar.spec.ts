@@ -52,7 +52,7 @@ test.describe("Mobile App status bar preference", () => {
       .poll(async () => (await apiClient.getUserSettings()).settings.app_status_bar_enabled)
       .toBe(false);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     await expect(testPage.getByTestId("mobile-home-status-button")).toHaveCount(0);
     await testPage.keyboard.press("Escape");

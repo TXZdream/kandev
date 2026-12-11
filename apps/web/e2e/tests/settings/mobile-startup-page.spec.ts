@@ -83,7 +83,7 @@ test.describe("Mobile Threads Home default", () => {
     await expectThreadsHome(testPage, seedData.workspaceId);
     expect((await apiClient.getUserSettings()).settings.startup_page).toBe("threads");
     await testPage.evaluate((key) => localStorage.removeItem(key), VIEW_STORAGE_KEY);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await expectThreadsHome(testPage, seedData.workspaceId);
     expect(
       await testPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -198,7 +198,7 @@ test.describe("Mobile startup page", () => {
       await testPage.reload();
       await expect(lastTaskRadio).toBeChecked({ timeout: 15_000 });
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage).toHaveURL(new RegExp(`/t/${task.id}$`), { timeout: 15_000 });
 
       await testPage.getByRole("link", { name: "Task overview" }).tap();

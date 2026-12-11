@@ -94,7 +94,7 @@ test.describe("Mobile unread divider", () => {
       )
       .toBe(initialTail.id);
 
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.waitForLoadState("networkidle");
     session = await openTaskSession(testPage, task.id);
     await expect(session.activeChat().getByTestId("unread-divider")).toHaveCount(0);

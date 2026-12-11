@@ -57,7 +57,7 @@ export async function verifyQuickChatResumeRecovery(
   const ws = watchWs(page);
   let dialog;
   if (mobile) {
-    await page.goto("/");
+    await page.goto("/board");
     dialog = await openExistingQuickChat(page, true);
   } else {
     dialog = await openQuickChatSetup(page);

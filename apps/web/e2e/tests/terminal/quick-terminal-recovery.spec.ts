@@ -317,7 +317,7 @@ test.describe("quick terminal shell recovery", () => {
       await testPage.setViewportSize({ width: 1280, height: 900 });
       await closeQuickTerminals(testPage);
 
-      await tabletTestPage.goto("/");
+      await tabletTestPage.goto("/board");
       await tabletTestPage.getByTestId("tablet-quick-terminal-button").click();
       const tabletDialog = tabletTestPage.getByRole("dialog", { name: QUICK_CHAT_TITLE });
       await expect(tabletDialog).toBeVisible();

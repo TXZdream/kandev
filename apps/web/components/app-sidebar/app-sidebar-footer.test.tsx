@@ -6,7 +6,6 @@ import { t } from "@/lib/i18n";
 
 const mocks = vi.hoisted(() => ({
   routerPush: vi.fn(),
-  toggleSettingsMode: vi.fn(),
   logout: vi.fn().mockResolvedValue(undefined),
   setImproveDialogOpen: vi.fn(),
   openReleaseNotes: vi.fn(),
@@ -183,11 +182,7 @@ function renderFooter(collapsed = false, layoutManaged = false) {
   return render(
     <SettingsNavigationProvider>
       <TooltipProvider>
-        <AppSidebarFooter
-          collapsed={collapsed}
-          onToggleSettingsMode={mocks.toggleSettingsMode}
-          layoutManaged={layoutManaged}
-        />
+        <AppSidebarFooter collapsed={collapsed} layoutManaged={layoutManaged} />
       </TooltipProvider>
     </SettingsNavigationProvider>,
   );
@@ -212,16 +207,13 @@ function resetFooterState() {
   state.connection.issueSeverity = "none";
   state.userSettings.appStatusBarEnabled = true;
   mocks.routerPush.mockReset();
-  mocks.toggleSettingsMode.mockClear();
   insightDestinations = [STATS_DESTINATION];
 }
 
 let blockNavigation = false;
 
-// Where the settings gear lands when it closes settings mode: the active
-// workspace's home (kanban-1 in this suite's default state).
-const KANBAN_HOME_HREF = "/?home=overview&workspaceId=kanban-1";
-const GEAR_TEST_ID = "sidebar-settings-gear";
+const SYSTEM_SETUP_TEST_ID = "sidebar-system-setup";
+const ARIA_CURRENT = "aria-current";
 
 describe("AppSidebarFooter", () => {
   beforeEach(resetFooterState);
@@ -237,11 +229,11 @@ describe("AppSidebarFooter", () => {
     expect(statsLink).toBeTruthy();
     expect(statsLink.getAttribute("href")).toBe("/stats");
     expect(statsLink.getAttribute(ARIA_LABEL_ATTRIBUTE)).toBe(STATS_LABEL);
-    expect(statsLink.getAttribute("aria-current")).toBeNull();
+    expect(statsLink.getAttribute(ARIA_CURRENT)).toBeNull();
     expect(within(overflowMenuContent()).queryByTestId(STATS_BUTTON_TEST_ID)).toBeNull();
 
     const orderedControls = [
-      within(footer).getByTestId("sidebar-settings-gear"),
+      within(footer).getByTestId(SYSTEM_SETUP_TEST_ID),
       statsLink,
       screen.getByRole("button", { name: "Theme" }),
       within(footer).getByTestId(OVERFLOW_TRIGGER_TEST_ID),
@@ -265,7 +257,7 @@ describe("AppSidebarFooter", () => {
     renderFooter();
 
     const statsLink = screen.getByRole("link", { name: STATS_LABEL });
-    expect(statsLink.getAttribute("aria-current")).toBe("page");
+    expect(statsLink.getAttribute(ARIA_CURRENT)).toBe("page");
     expect(statsLink.getAttribute("href")).toBe("/stats");
   });
 
@@ -299,108 +291,28 @@ describe("AppSidebarFooter", () => {
   });
 });
 
-describe("AppSidebarFooter settings gear", () => {
+describe("AppSidebarFooter System Setup entry", () => {
   beforeEach(resetFooterState);
   afterEach(() => cleanup());
 
-  // @covers AC-UI-SETTINGS-RETURN-001.1
-  it("returns to the originating task after closing settings", () => {
-    const taskHref = "/t/task-origin?sessionId=selected-session&layout=review#changes";
-    window.history.replaceState({}, "", taskHref);
-    pathname = window.location.pathname;
-    mocks.routerPush.mockImplementation((href: string) => {
-      window.history.pushState({}, "", href);
-    });
+  it("links to System Setup and marks it current on every configuration page", () => {
+    pathname = DEFAULT_PATHNAME;
     const footer = renderFooter();
-    fireEvent.click(screen.getByTestId(GEAR_TEST_ID));
+    const entry = screen.getByTestId(SYSTEM_SETUP_TEST_ID);
+    expect(entry.getAttribute("href")).toBe("/system-setup");
+    expect(entry.getAttribute(ARIA_CURRENT)).toBeNull();
 
-    pathname = "/settings/preferences/appearance";
-    window.history.replaceState({}, "", pathname);
-    state.appSidebar.settingsMode = true;
-    footer.rerender(
-      <SettingsNavigationProvider>
-        <TooltipProvider>
-          <AppSidebarFooter collapsed={false} onToggleSettingsMode={mocks.toggleSettingsMode} />
-        </TooltipProvider>
-      </SettingsNavigationProvider>,
-    );
-    fireEvent.click(screen.getByTestId(GEAR_TEST_ID));
-
-    expect(mocks.routerPush).toHaveBeenLastCalledWith(taskHref, expect.anything());
-    mocks.routerPush.mockReset();
-  });
-
-  it("navigates to /settings when the gear opens settings mode from a non-settings route", () => {
-    pathname = DEFAULT_PATHNAME;
-    state.appSidebar.settingsMode = false;
-
-    renderFooter();
-    fireEvent.click(screen.getByTestId(GEAR_TEST_ID));
-
-    expect(mocks.routerPush).toHaveBeenCalledWith("/settings", expect.anything());
-    expect(mocks.toggleSettingsMode).toHaveBeenCalledOnce();
-  });
-
-  it("does not navigate when the gear reopens settings mode while already on a settings route", () => {
-    pathname = "/settings/agents";
-    state.appSidebar.settingsMode = false;
-
-    renderFooter();
-    fireEvent.click(screen.getByTestId(GEAR_TEST_ID));
-
-    expect(mocks.routerPush).not.toHaveBeenCalled();
-    expect(mocks.toggleSettingsMode).toHaveBeenCalledOnce();
-  });
-
-  it("leaves the settings surface when the gear closes an open settings mode", () => {
-    pathname = "/settings/general/appearance";
-    state.appSidebar.settingsMode = true;
-
-    renderFooter();
-    fireEvent.click(screen.getByTestId(GEAR_TEST_ID));
-
-    // Swapping the sidebar back while the main panel stayed on a settings page
-    // left kanban navigation beside an open settings page.
-    expect(mocks.routerPush).toHaveBeenCalledWith(KANBAN_HOME_HREF, expect.anything());
-    expect(mocks.toggleSettingsMode).toHaveBeenCalledOnce();
-  });
-
-  // The unsaved-changes guard cancels the push when the user picks "Continue
-  // editing". Toggling anyway left the URL in Settings with the sidebar already
-  // back on kanban navigation.
-  it("keeps the sidebar in settings mode when the guard cancels the navigation", () => {
-    pathname = "/settings/general/appearance";
-    state.appSidebar.settingsMode = true;
-    blockNavigation = true;
-
-    renderFooter();
-    fireEvent.click(screen.getByTestId(GEAR_TEST_ID));
-
-    expect(mocks.routerPush).toHaveBeenCalledWith(KANBAN_HOME_HREF, expect.anything());
-    expect(mocks.toggleSettingsMode).not.toHaveBeenCalled();
-  });
-
-  it("does not open settings mode when the guard cancels the way in", () => {
-    pathname = DEFAULT_PATHNAME;
-    state.appSidebar.settingsMode = false;
-    blockNavigation = true;
-
-    renderFooter();
-    fireEvent.click(screen.getByTestId(GEAR_TEST_ID));
-
-    expect(mocks.routerPush).toHaveBeenCalledWith("/settings", expect.anything());
-    expect(mocks.toggleSettingsMode).not.toHaveBeenCalled();
-  });
-
-  it("does not navigate when the gear closes settings mode off a settings route", () => {
-    pathname = "/tasks";
-    state.appSidebar.settingsMode = true;
-
-    renderFooter();
-    fireEvent.click(screen.getByTestId(GEAR_TEST_ID));
-
-    expect(mocks.routerPush).not.toHaveBeenCalled();
-    expect(mocks.toggleSettingsMode).toHaveBeenCalledOnce();
+    for (const current of ["/system-setup", "/settings/agents"]) {
+      pathname = current;
+      footer.rerender(
+        <SettingsNavigationProvider>
+          <TooltipProvider>
+            <AppSidebarFooter collapsed={false} />
+          </TooltipProvider>
+        </SettingsNavigationProvider>,
+      );
+      expect(screen.getByTestId(SYSTEM_SETUP_TEST_ID).getAttribute(ARIA_CURRENT)).toBe("page");
+    }
   });
 });
 

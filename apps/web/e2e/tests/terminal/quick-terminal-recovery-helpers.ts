@@ -55,7 +55,7 @@ export async function waitForTerminalText(
 }
 
 export async function openDesktopQuickTerminal(page: Page): Promise<Locator> {
-  await page.goto("/");
+  await page.goto("/board");
   await page.getByTestId("sidebar-quick-terminal-shortcut").click();
   const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible();
@@ -64,7 +64,7 @@ export async function openDesktopQuickTerminal(page: Page): Promise<Locator> {
 }
 
 export async function openMobileQuickTerminal(page: Page): Promise<Locator> {
-  await page.goto("/");
+  await page.goto("/board");
   const menuButton = page.getByTestId("app-nav-trigger");
   if ((await menuButton.getAttribute("aria-expanded")) !== "true") await menuButton.tap();
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");

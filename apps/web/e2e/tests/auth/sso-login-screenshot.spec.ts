@@ -85,7 +85,7 @@ test.describe.serial("sso login screenshot", () => {
       viewport: { width: 1280, height: 900 },
     });
     const page = await ctx.newPage();
-    await page.goto("/");
+    await page.goto("/board");
     await expect(page.getByTestId("login-email")).toBeVisible({ timeout: 15_000 });
     const ssoButton = page.getByTestId("login-sso-google");
     await expect(ssoButton).toBeVisible();

@@ -25,7 +25,7 @@ async function openRepositoryPicker(page: Page, mobile: boolean) {
 }
 
 async function openSettingsFromTaskPicker(page: Page, workspaceId: string, mobile: boolean) {
-  await page.goto("/");
+  await page.goto("/board");
   const dialog = await openRepositoryPicker(page, mobile);
   await expect(page.getByRole("option", { name: /^E2E Repo/ })).toBeVisible();
   await page.keyboard.press("Escape");

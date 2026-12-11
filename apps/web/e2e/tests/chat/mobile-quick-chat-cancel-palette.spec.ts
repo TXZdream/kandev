@@ -44,7 +44,7 @@ test.describe.serial("Mobile Quick Chat cancellation", () => {
   }) => {
     test.setTimeout(120_000);
     const cancellation = await holdCancellationSettlement(testPage);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
@@ -88,7 +88,7 @@ test.describe.serial("Mobile Quick Chat cancellation", () => {
   }) => {
     test.setTimeout(120_000);
     const cancellation = await holdCancellationSettlement(testPage);
-    await testPage.goto("/");
+    await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 

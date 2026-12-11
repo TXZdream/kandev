@@ -32,7 +32,7 @@ for (const remoteChange of ["append", "disjoint reorder", "post-dispatch reorder
         active_view_id: first.id,
       },
     });
-    await testPage.goto(`/?workspaceId=${workspace}`);
+    await testPage.goto(`/board?workspaceId=${workspace}`);
     await testPage.getByTestId("app-nav-trigger").tap();
     const tasks = testPage.getByTestId("app-nav-sheet");
     const barrier = await holdSidebarSettingsWrite(testPage);
@@ -175,7 +175,7 @@ test("a rejected dispatched drag cannot return through a queued rename", async (
       active_view_id: c.id,
     },
   });
-  await testPage.goto(`/?workspaceId=${workspace}`);
+  await testPage.goto(`/board?workspaceId=${workspace}`);
   await testPage.getByTestId("app-nav-trigger").tap();
   const tasks = testPage.getByTestId("app-nav-sheet");
   const row = tasks.getByTestId("sidebar-view-chip-row");
@@ -293,7 +293,7 @@ test("a committed touch reorder survives a lost response and identical retry", a
     }
   });
   try {
-    await testPage.goto(`/?workspaceId=${workspace}`);
+    await testPage.goto(`/board?workspaceId=${workspace}`);
     await testPage.getByTestId("app-nav-trigger").tap();
     const sheet = testPage.getByTestId("app-nav-sheet");
     const row = sheet.getByTestId("sidebar-view-chip-row");

@@ -100,7 +100,7 @@ export async function exerciseSharedPaging(
   page.on("request", (request) => {
     if (request.url().endsWith("/sidebar/query")) requests++;
   });
-  await page.goto("/");
+  await page.goto("/board");
   await waitForCoverage(page, seed.workspaceId);
   expect(requests).toBe(0);
   if (mobile) {
@@ -185,7 +185,7 @@ export async function exerciseSharedFirstResponse(
   let requests = 0;
   try {
     // Finish workspace bootstrap before gating the archived-view read under test.
-    await page.goto("/");
+    await page.goto("/board");
     await waitForCoverage(page, seed.workspaceId);
     if (mobile) {
       const home = new MobileKanbanPage(page);

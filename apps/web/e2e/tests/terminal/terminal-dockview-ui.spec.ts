@@ -59,7 +59,7 @@ async function openTask(page: Page, taskId: string): Promise<SessionPage> {
 }
 
 async function openTabletTask(page: Page, taskId: string): Promise<SessionPage> {
-  await page.goto("/");
+  await page.goto("/board");
   await page.evaluate(() => {
     window.localStorage.setItem("task-right-panel-collapsed", "false");
   });

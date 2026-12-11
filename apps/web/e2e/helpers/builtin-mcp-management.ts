@@ -246,7 +246,7 @@ async function closeCreationMCP(page: Page, options: Locator, touch: boolean) {
 
 export async function checkBuiltinCreationLoading(page: Page, touch: boolean) {
   if (touch) await page.setViewportSize({ width: 320, height: 852 });
-  await page.goto("/");
+  await page.goto("/board");
   const catalog = "**/api/v1/workspaces/*/mcp-servers";
   const release = Promise.withResolvers<void>();
   const received = Promise.withResolvers<void>();
@@ -291,7 +291,7 @@ export async function checkBuiltinCreationLoading(page: Page, touch: boolean) {
 }
 
 export async function checkBuiltinCreation(page: Page, api: ApiClient, touch: boolean) {
-  await page.goto("/");
+  await page.goto("/board");
   const create = touch
     ? page.getByRole("button", { name: "Add task", exact: true })
     : page.getByTestId("create-task-button").filter({ visible: true });
@@ -361,7 +361,7 @@ export async function checkBuiltinCreationBack(
   touch: boolean,
   capture: PrAssetCapture,
 ) {
-  await page.goto("/");
+  await page.goto("/board");
   const create = touch
     ? page.getByRole("button", { name: "Add task", exact: true })
     : page.getByTestId("create-task-button").filter({ visible: true });

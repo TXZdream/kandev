@@ -211,7 +211,7 @@ test.describe("Coordinator screens on a phone viewport", () => {
         },
       });
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await testPage.getByTestId("app-nav-trigger").tap();
       const switchMenu = testPage.getByTestId("app-nav-sheet");
       await expect(switchMenu).toBeVisible();
@@ -260,7 +260,7 @@ test.describe("Coordinator screens on a phone viewport", () => {
         task_executor_profile_id: seedData.worktreeExecutorProfileId,
       });
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await testPage.getByTestId("app-nav-trigger").tap();
       const picker = testPage.getByTestId("app-nav-sheet");
       await expect(picker).toBeVisible();

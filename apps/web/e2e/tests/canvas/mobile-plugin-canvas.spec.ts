@@ -590,7 +590,7 @@ test.describe("Plugin-backed canvases on mobile", () => {
         .poll(async () => (await getCanvas(apiClient, activeCanvas.id))?.active_release_id ?? null)
         .toBe(activeReleaseId ?? null);
 
-      await testPage.goto("/");
+      await testPage.goto("/board");
       await expect(testPage.getByTestId("kanban-board")).toBeVisible({ timeout: 20_000 });
       const menuButton = testPage.getByTestId("app-nav-trigger");
       await expect(menuButton).toBeVisible();
@@ -675,7 +675,7 @@ test.describe("Plugin-backed canvases on mobile", () => {
     let taskId: string | undefined;
     let authoringPage: Page | undefined;
     try {
-      await testPage.goto("/");
+      await testPage.goto("/board");
       authoringPage = await testPage.context().newPage();
       const seeded = await seedTaskCanvas(authoringPage, apiClient, seedData, true);
       canvasId = seeded.canvas.id;

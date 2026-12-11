@@ -3,7 +3,6 @@
 import { SSHSetupContinuationProvider } from "./ssh-connections/setup-continuation";
 import { useTranslation } from "react-i18next";
 import { usePathname } from "@/lib/routing/client-router";
-import { useFeature } from "@/hooks/domains/features/use-feature";
 import { SYSTEM_SETUP_PATH } from "@/lib/settings/settings-return-navigation";
 import { TooltipProvider } from "@kandev/ui/tooltip";
 import { PageShell } from "@/components/page-shell";
@@ -22,15 +21,14 @@ export function SettingsLayoutClient({ children }: { children: React.ReactNode }
   const { t } = useTranslation();
   const pathname = usePathname();
   const { parents, title } = useSettingsBreadcrumbs(pathname);
-  const systemSetup = useFeature("todayInbox");
 
   return (
     <SSHSetupContinuationProvider>
       <SettingsShell
         title={title}
-        backHref={systemSetup ? SYSTEM_SETUP_PATH : "/"}
-        backLabel={systemSetup ? t("settings:systemSetupTitle") : "Kandev"}
-        parents={systemSetup ? parents.filter((crumb) => crumb.href !== "/settings") : parents}
+        backHref={SYSTEM_SETUP_PATH}
+        backLabel={t("settings:systemSetupTitle")}
+        parents={parents.filter((crumb) => crumb.href !== "/settings")}
         showIntegrationCopyAction={integrationFromPathname(pathname) !== null}
       >
         {children}

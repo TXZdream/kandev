@@ -10,7 +10,7 @@ import (
 	"github.com/kandev/kandev/internal/task/models"
 )
 
-func TestResolveTaskSessionMCPProfile_GoalTaskOnlyForAssistantWithFeature(t *testing.T) {
+func TestResolveTaskSessionMCPProfile_GoalTaskOnlyForAssistant(t *testing.T) {
 	tests := []struct {
 		name       string
 		task       *models.Task
@@ -33,15 +33,9 @@ func TestResolveTaskSessionMCPProfile_GoalTaskOnlyForAssistantWithFeature(t *tes
 			repo.sessions[session.ID] = session
 			exec := newTestExecutor(t, &mockAgentManager{}, repo)
 
-			exec.SetGoalTaskEnabled(true)
 			profile, err := exec.ResolveTaskSessionMCPProfile(context.Background(), tt.task.ID, session, true)
 			require.NoError(t, err)
 			require.Equal(t, tt.expect, profile.HasCapability(mcpprofile.CapabilityGoalTask))
-
-			exec.SetGoalTaskEnabled(false)
-			profile, err = exec.ResolveTaskSessionMCPProfile(context.Background(), tt.task.ID, session, true)
-			require.NoError(t, err)
-			require.False(t, profile.HasCapability(mcpprofile.CapabilityGoalTask))
 		})
 	}
 }

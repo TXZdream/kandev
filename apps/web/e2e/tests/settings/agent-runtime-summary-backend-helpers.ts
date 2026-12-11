@@ -21,7 +21,7 @@ export async function backendRuntimeUpdateSummary(
   const ws = watchWs(page);
   // Cold document loading is not a subscription round trip. Observe the
   // consumed initial state before arming the restart's correlated RPC wait.
-  await page.goto("/");
+  await page.goto("/board");
   await waitForWebSocketConnected(page);
   await expect
     .poll(
