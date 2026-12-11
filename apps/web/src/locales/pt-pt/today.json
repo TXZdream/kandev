@@ -20,5 +20,12 @@
   "starterConnectRepo": "Ajuda-me a ligar o meu primeiro repositório",
   "starterWorkflow": "Configurar um fluxo de trabalho para rever os meus pull requests",
   "starterIdea": "Transformar a minha ideia numa primeira tarefa",
-  "board": "Quadro"
+  "board": "Quadro",
+  "changeHistory": "Histórico de alterações",
+  "changeHistoryEmpty": "Ainda não há alterações.",
+  "changeHistoryLoadFailed": "Não foi possível carregar o histórico de alterações.",
+  "openConversation": "Abrir conversa",
+  "changeByYou": "Alterado por si",
+  "changeByAssistant": "Alterado pelo assistente",
+  "changeConfirmedIrreversible": "Confirmado por si, não pode ser anulado"
 }

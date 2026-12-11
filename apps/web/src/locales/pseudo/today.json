@@ -20,5 +20,12 @@
   "starterConnectRepo": "Ĥēĺƥ ḿē ćōńńēćţ ḿŷ ƒĩŕśţ ŕēƥōśĩţōŕŷ",
   "starterWorkflow": "Śēţ ũƥ à ŵōŕķƒĺōŵ ƒōŕ ŕēvĩēŵĩńĝ ḿŷ ƥũĺĺ ŕēqũēśţś",
   "starterIdea": "Ţũŕń ḿŷ ĩďēà ĩńţō à ƒĩŕśţ ţàśķ",
-  "board": "Ɓōàŕď"
+  "board": "Ɓōàŕď",
+  "changeHistory": "Ćĥàńĝē ĥĩśţōŕŷ",
+  "changeHistoryEmpty": "Ńō ćĥàńĝēś ŷēţ.",
+  "changeHistoryLoadFailed": "Ćōũĺďń'ţ ĺōàď ţĥē ćĥàńĝē ĥĩśţōŕŷ.",
+  "openConversation": "Ōƥēń ćōńvēŕśàţĩōń",
+  "changeByYou": "Ćĥàńĝēď ƀŷ ŷōũ",
+  "changeByAssistant": "Ćĥàńĝēď ƀŷ ţĥē àśśĩśţàńţ",
+  "changeConfirmedIrreversible": "Ćōńƒĩŕḿēď ƀŷ ŷōũ, ćàń'ţ ƀē ũńďōńē"
 }

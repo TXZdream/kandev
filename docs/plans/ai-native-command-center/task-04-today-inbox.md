@@ -131,6 +131,11 @@ last. Resolving a hold or answering a question removes its row in place. A
 workspace with no tasks but open holds shows `Needs you` instead of the
 starter prompts.
 
-Remaining: changing a chip from the card (journaled), change history view,
-outcome summaries, rename of the assistant,
+Slice 4: the change history at `/today/changes` (same flag), linked from the
+Today Inbox header, merges journaled changes and confirmed irreversible
+actions newest first (a confirmed action counts from when it ran). Each row
+names who made the change, marks undone changes, and opens the producing
+assistant conversation.
+
+Remaining: changing a chip from the card (journaled), outcome summaries, rename of the assistant,
 `today-inbox.spec.ts` and `mobile-today-inbox.spec.ts`.

@@ -68,7 +68,8 @@ import { TaskDetailRoute } from "./task-detail-route";
 import { CanvasRoute } from "./canvas-route";
 import { CoordinatorRoute } from "./coordinator-route";
 import { NeedsYouInboxRoute } from "./needs-you-inbox-route";
-import { TodayInboxRoute } from "./today-inbox-route";
+import { ChangeHistoryRoute, TodayInboxRoute } from "./today-inbox-route";
+import { CHANGE_HISTORY_HREF } from "@/lib/links";
 import { AuthRouteRedirect, RouteLoading } from "./spa-route-chrome";
 import { NEEDS_YOU_INBOX_HREF } from "@/lib/navigation/needs-you-inbox-destination";
 import { generateUUID } from "@/lib/utils";
@@ -134,6 +135,7 @@ export type SpaRoute =
     }
   | { kind: "needsYouInbox" }
   | { kind: "todayInbox" }
+  | { kind: "changeHistory" }
   | { kind: "integratedControl" }
   | { kind: "settings"; pathname: string }
   | { kind: "office"; pathname: string }
@@ -152,6 +154,7 @@ type DataBackedSpaRoute = Exclude<
       | "coordinator"
       | "needsYouInbox"
       | "todayInbox"
+      | "changeHistory"
       | "integratedControl"
       | "settings"
       | "office"
@@ -222,7 +225,9 @@ function resolveTodayInboxRoute(
   searchParams: URLSearchParams,
   enabled: boolean,
 ): SpaRoute | null {
-  if (!enabled || normalized !== "/") return null;
+  if (!enabled) return null;
+  if (normalized === CHANGE_HISTORY_HREF) return { kind: "changeHistory" };
+  if (normalized !== "/") return null;
   const selectsBoardItem = BOARD_SELECTION_PARAMS.some((param) => searchParams.has(param));
   return selectsBoardItem ? null : { kind: "todayInbox" };
 }
@@ -386,6 +391,7 @@ export function SpaRoutes({ routeData }: { routeData?: BootRouteData }) {
     );
   }
   if (route.kind === "todayInbox") return <TodayInboxRoute />;
+  if (route.kind === "changeHistory") return <ChangeHistoryRoute />;
   return <StandardSpaRoutes route={route} routeData={routeData && { ...routeData, tasksPage }} />;
 }
 
@@ -407,7 +413,7 @@ function StandardSpaRoutes({
   route,
   routeData,
 }: {
-  route: Exclude<SpaRoute, { kind: "integratedControl" | "todayInbox" }>;
+  route: Exclude<SpaRoute, { kind: "integratedControl" | "todayInbox" | "changeHistory" }>;
   routeData?: BootRouteData;
 }) {
   const canvasesEnabled = useFeature("canvases");

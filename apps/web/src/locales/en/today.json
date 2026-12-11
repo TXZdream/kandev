@@ -20,5 +20,12 @@
   "starterConnectRepo": "Help me connect my first repository",
   "starterWorkflow": "Set up a workflow for reviewing my pull requests",
   "starterIdea": "Turn my idea into a first task",
-  "board": "Board"
+  "board": "Board",
+  "changeHistory": "Change history",
+  "changeHistoryEmpty": "No changes yet.",
+  "changeHistoryLoadFailed": "Couldn't load the change history.",
+  "openConversation": "Open conversation",
+  "changeByYou": "Changed by you",
+  "changeByAssistant": "Changed by the assistant",
+  "changeConfirmedIrreversible": "Confirmed by you, can't be undone"
 }

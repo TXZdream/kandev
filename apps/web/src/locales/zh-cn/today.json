@@ -20,5 +20,12 @@
   "starterConnectRepo": "帮我连接第一个代码仓库",
   "starterWorkflow": "设置一个审查拉取请求的工作流",
   "starterIdea": "把我的想法变成第一个任务",
-  "board": "看板"
+  "board": "看板",
+  "changeHistory": "变更历史",
+  "changeHistoryEmpty": "还没有变更记录。",
+  "changeHistoryLoadFailed": "无法加载变更历史。",
+  "openConversation": "打开对话",
+  "changeByYou": "由你修改",
+  "changeByAssistant": "由助手修改",
+  "changeConfirmedIrreversible": "你已确认，无法撤销"
 }

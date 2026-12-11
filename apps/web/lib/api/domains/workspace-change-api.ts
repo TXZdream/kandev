@@ -1,6 +1,17 @@
 import { ApiError, fetchJson } from "../client";
 import type { WorkspaceChange } from "@/lib/types/workspace-change";
 
+/** Lists the workspace's journaled changes, newest first. */
+export async function listWorkspaceChanges(
+  workspaceId: string,
+  limit = 100,
+): Promise<WorkspaceChange[]> {
+  const response = await fetchJson<{ changes: WorkspaceChange[] | null }>(
+    `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/changes?limit=${limit}`,
+  );
+  return response.changes ?? [];
+}
+
 export type UndoWorkspaceChangeResult =
   | { status: "undone"; change: WorkspaceChange }
   | { status: "conflict"; blocking: WorkspaceChange | null }

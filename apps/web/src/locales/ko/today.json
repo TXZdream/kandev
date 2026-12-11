@@ -20,5 +20,12 @@
   "starterConnectRepo": "첫 저장소 연결 도와줘",
   "starterWorkflow": "풀 리퀘스트 검토 워크플로 설정",
   "starterIdea": "내 아이디어를 첫 작업으로 만들기",
-  "board": "보드"
+  "board": "보드",
+  "changeHistory": "변경 기록",
+  "changeHistoryEmpty": "아직 변경 사항이 없습니다.",
+  "changeHistoryLoadFailed": "변경 기록을 불러오지 못했습니다.",
+  "openConversation": "대화 열기",
+  "changeByYou": "내가 변경함",
+  "changeByAssistant": "어시스턴트가 변경함",
+  "changeConfirmedIrreversible": "확인함, 되돌릴 수 없음"
 }

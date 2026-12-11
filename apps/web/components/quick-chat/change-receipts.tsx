@@ -19,7 +19,8 @@ function stepName(change: WorkspaceChange): string {
   return typeof after?.name === "string" ? after.name : "";
 }
 
-function useReceiptSummary(change: WorkspaceChange): string {
+/** One-line localized summary of a journaled change. */
+export function useReceiptSummary(change: WorkspaceChange): string {
   const { t } = useTranslation("chat");
   if (change.kind === "workflow_step.create") {
     return t("changeReceiptStepCreated", { name: stepName(change) });

@@ -21,4 +21,11 @@ describe("resolveSpaRoute Today Inbox", () => {
   it("leaves the root on the board while the flag is off", () => {
     expect(resolveSpaRoute("/", new URLSearchParams()).kind).toBe("kanban");
   });
+
+  it("opens the change history only while the flag is on", () => {
+    expect(resolveSpaRoute("/today/changes", new URLSearchParams(), enabled).kind).toBe(
+      "changeHistory",
+    );
+    expect(resolveSpaRoute("/today/changes", new URLSearchParams()).kind).toBe("kanban");
+  });
 });

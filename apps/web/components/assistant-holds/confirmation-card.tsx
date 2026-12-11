@@ -7,6 +7,7 @@ import {
   useResolveAssistantHold,
 } from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import type { AssistantHold, AssistantHoldStatus } from "@/lib/types/assistant-hold";
+import { holdActionName, holdAffectedNames } from "./hold-action-name";
 
 const OUTCOME_KEYS: Record<Exclude<AssistantHoldStatus, "held">, string> = {
   executing: "chat:holdExecuting",
@@ -14,23 +15,6 @@ const OUTCOME_KEYS: Record<Exclude<AssistantHoldStatus, "held">, string> = {
   failed: "chat:holdFailed",
   cancelled: "chat:holdCancelled",
 };
-
-/** Localized action names; unknown actions fall back to the backend summary. */
-const ACTION_KEYS: Record<string, string> = {
-  "mcp.delete_task": "chat:holdActionDeleteTask",
-  "mcp.delete_workflow": "chat:holdActionDeleteWorkflow",
-  "mcp.delete_workflow_step": "chat:holdActionDeleteWorkflowStep",
-  "mcp.delete_agent_profile": "chat:holdActionDeleteAgentProfile",
-  "mcp.delete_executor_profile": "chat:holdActionDeleteExecutorProfile",
-  "mcp.delete_task_plan": "chat:holdActionDeleteTaskPlan",
-};
-
-function affectedNames(hold: AssistantHold): string {
-  return hold.affected
-    .map((item) => item.name || item.id)
-    .filter(Boolean)
-    .join(", ");
-}
 
 function HoldActions({ hold }: { hold: AssistantHold }) {
   const { t } = useTranslation();
@@ -82,7 +66,7 @@ export function ConfirmationCard({
 }) {
   const { t } = useTranslation();
   const hold = useAssistantHold(initial.id) ?? initial;
-  const names = affectedNames(hold);
+  const names = holdAffectedNames(hold);
   const outcomeKey = hold.status === "held" ? null : OUTCOME_KEYS[hold.status];
   return (
     <section
@@ -95,9 +79,7 @@ export function ConfirmationCard({
         <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-primary">
           {t("chat:holdKicker")}
         </span>
-        <span className="min-w-0 font-medium">
-          {ACTION_KEYS[hold.action] ? t(ACTION_KEYS[hold.action]) : hold.summary}
-        </span>
+        <span className="min-w-0 font-medium">{holdActionName(hold, t)}</span>
       </p>
       {names && <p className="mt-1 text-sm text-muted-foreground">{names}</p>}
       {outcomeKey === null ? (

@@ -20,5 +20,12 @@
   "starterConnectRepo": "幫我連接第一個程式碼儲存庫",
   "starterWorkflow": "設定一個審查提取請求的工作流程",
   "starterIdea": "把我的想法變成第一個任務",
-  "board": "看板"
+  "board": "看板",
+  "changeHistory": "變更記錄",
+  "changeHistoryEmpty": "仲未有變更記錄。",
+  "changeHistoryLoadFailed": "無法載入變更記錄。",
+  "openConversation": "開啟對話",
+  "changeByYou": "由你修改",
+  "changeByAssistant": "由助理修改",
+  "changeConfirmedIrreversible": "你已確認，無法復原"
 }

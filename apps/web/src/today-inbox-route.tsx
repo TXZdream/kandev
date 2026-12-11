@@ -14,3 +14,17 @@ export function TodayInboxRoute() {
     </Suspense>
   );
 }
+
+const ChangeHistoryPageClient = lazy(() =>
+  import("@/app/today/change-history-page-client").then((mod) => ({
+    default: mod.ChangeHistoryPageClient,
+  })),
+);
+
+export function ChangeHistoryRoute() {
+  return (
+    <Suspense fallback={<RouteLoading routeNameKey="today:changeHistory" />}>
+      <ChangeHistoryPageClient />
+    </Suspense>
+  );
+}

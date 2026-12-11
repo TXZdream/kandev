@@ -42,6 +42,9 @@ export function linkToTaskOverview({
 }
 
 /** The kanban board, when "/" is the Today Inbox. */
+/** The workspace change history, reached from the Today Inbox. */
+export const CHANGE_HISTORY_HREF = "/today/changes";
+
 export function linkToBoard({ workspaceId }: { workspaceId?: string } = {}): string {
   return workspaceId ? `/board?${new URLSearchParams({ workspaceId }).toString()}` : "/board";
 }

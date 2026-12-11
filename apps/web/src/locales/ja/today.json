@@ -20,5 +20,12 @@
   "starterConnectRepo": "最初のリポジトリの接続を手伝って",
   "starterWorkflow": "プルリクエストをレビューするワークフローを設定する",
   "starterIdea": "アイデアを最初のタスクにする",
-  "board": "ボード"
+  "board": "ボード",
+  "changeHistory": "変更履歴",
+  "changeHistoryEmpty": "まだ変更はありません。",
+  "changeHistoryLoadFailed": "変更履歴を読み込めませんでした。",
+  "openConversation": "会話を開く",
+  "changeByYou": "あなたが変更",
+  "changeByAssistant": "アシスタントが変更",
+  "changeConfirmedIrreversible": "確認済み、元に戻せません"
 }
