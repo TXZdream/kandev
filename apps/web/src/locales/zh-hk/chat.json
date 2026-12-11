@@ -228,5 +228,21 @@
   "changeReceiptUndone": "已撤銷",
   "changeReceiptConflict": "無法撤銷：之後又有新的修改。請先撤銷較新的那次更改。",
   "changeReceiptConflictExternal": "無法撤銷：之後又有新的修改。",
-  "changeReceiptFailed": "撤銷失敗，請重試。"
+  "changeReceiptFailed": "撤銷失敗，請重試。",
+  "holdLabel": "等待確認的操作",
+  "holdKicker": "需要確認",
+  "holdIrreversible": "此操作無法喺呢度復原。",
+  "holdConfirm": "確認",
+  "holdCancel": "取消",
+  "holdExecuting": "正在執行...",
+  "holdConfirmed": "已完成",
+  "holdFailed": "失敗",
+  "holdCancelled": "已取消，冇任何變更。",
+  "holdResolveFailed": "無法連接伺服器，請再試一次。",
+  "holdActionDeleteTask": "刪除任務",
+  "holdActionDeleteWorkflow": "刪除工作流程",
+  "holdActionDeleteWorkflowStep": "刪除工作流程步驟",
+  "holdActionDeleteAgentProfile": "刪除代理設定檔",
+  "holdActionDeleteExecutorProfile": "刪除執行器設定檔",
+  "holdActionDeleteTaskPlan": "刪除任務計劃"
 }

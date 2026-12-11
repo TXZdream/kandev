@@ -11,6 +11,10 @@ import { TodayNeedsYou } from "@/components/today-inbox/today-needs-you";
 import { TodayStarters } from "@/components/today-inbox/today-starters";
 import { TodayTaskRow } from "@/components/today-inbox/today-task-row";
 import { useTodayTasks } from "@/hooks/domains/today-inbox/use-today-tasks";
+import {
+  useLoadOpenAssistantHolds,
+  useOpenAssistantHolds,
+} from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import { selectAttentionCount } from "@/lib/needs-you-inbox/attention-count";
 import { groupTodayTasks } from "@/lib/today-inbox/group-today-tasks";
 import type { Task } from "@/lib/types/http";
@@ -82,11 +86,13 @@ export function TodayInboxPageClient() {
   const [goal, setGoal] = useState("");
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
   const attentionCount = useAppStore(selectAttentionCount);
+  useLoadOpenAssistantHolds(workspaceId);
+  const openHolds = useOpenAssistantHolds(workspaceId).length;
   const { state, retry } = useTodayTasks(workspaceId);
   // eslint-disable-next-line react-hooks/exhaustive-deps -- regrouped per fetch; "now" moves with it.
   const groups = useMemo(() => groupTodayTasks(state.tasks, Date.now()), [state.tasks]);
   const emptyWorkspace =
-    state.status === "ready" && state.tasks.length === 0 && attentionCount === 0;
+    state.status === "ready" && state.tasks.length === 0 && attentionCount + openHolds === 0;
 
   const pickStarter = (prompt: string) => {
     setGoal(prompt);

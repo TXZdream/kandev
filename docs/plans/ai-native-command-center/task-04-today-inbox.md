@@ -124,6 +124,13 @@ Slice 2 (same flag):
   workflow, and agent chips; ambiguous and missing-setup results render as one
   summary line.
 
+Slice 3: `Needs you` is one list, oldest first, merging clarifications, open
+assistant holds (Confirmation Cards), failed tasks, and pull requests needing
+attention (by their earliest observed reason); items without a known time go
+last. Resolving a hold or answering a question removes its row in place. A
+workspace with no tasks but open holds shows `Needs you` instead of the
+starter prompts.
+
 Remaining: changing a chip from the card (journaled), change history view,
-merged `Needs you` order, outcome summaries, rename of the assistant,
+outcome summaries, rename of the assistant,
 `today-inbox.spec.ts` and `mobile-today-inbox.spec.ts`.

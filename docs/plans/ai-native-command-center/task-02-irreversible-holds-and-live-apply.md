@@ -90,6 +90,12 @@ queued session message, and hold events. Verified with
 ./internal/gateway/websocket/ ./internal/persistence/requiredstores/
 ./internal/persistence/storeconformance/`.
 
-Remaining: the `ConfirmationCard` web component, live application of changes
-to running sessions, removal of the restart confirmation UI, and the
-`irreversible-hold.spec.ts` E2E.
+Slice 2 (web): `ConfirmationCard` renders a held action with its localized
+action name, the affected objects, Cancel, and Confirm, then the outcome. Open
+holds load from `GET /workspaces/:id/holds?status=held` and stay live through
+`assistant.hold.created` and `assistant.hold.updated`; a resolved hold never
+reopens from a late event. Cards appear under the receipts in the assistant
+conversation that held them and in the Today Inbox `Needs you` list.
+
+Remaining: live application of changes to running sessions, removal of the
+restart confirmation UI, and the `irreversible-hold.spec.ts` E2E.

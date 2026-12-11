@@ -228,5 +228,21 @@
   "changeReceiptUndone": "Undone",
   "changeReceiptConflict": "Can't undo: this was changed again afterwards. Undo the newer change first.",
   "changeReceiptConflictExternal": "Can't undo: this was changed again afterwards.",
-  "changeReceiptFailed": "Undo failed. Try again."
+  "changeReceiptFailed": "Undo failed. Try again.",
+  "holdLabel": "Action waiting for confirmation",
+  "holdKicker": "Needs confirmation",
+  "holdIrreversible": "Can't be undone here.",
+  "holdConfirm": "Confirm",
+  "holdCancel": "Cancel",
+  "holdExecuting": "Running...",
+  "holdConfirmed": "Done",
+  "holdFailed": "Failed",
+  "holdCancelled": "Cancelled. Nothing changed.",
+  "holdResolveFailed": "Couldn't reach the server. Try again.",
+  "holdActionDeleteTask": "Delete task",
+  "holdActionDeleteWorkflow": "Delete workflow",
+  "holdActionDeleteWorkflowStep": "Delete workflow step",
+  "holdActionDeleteAgentProfile": "Delete agent profile",
+  "holdActionDeleteExecutorProfile": "Delete executor profile",
+  "holdActionDeleteTaskPlan": "Delete task plan"
 }

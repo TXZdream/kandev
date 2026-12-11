@@ -1,3 +1,4 @@
+import type { AssistantHoldEventPayload } from "./assistant-hold";
 import type { WorkspaceChangeEventPayload } from "./workspace-change";
 import type {
   RepositoryDeletedPayload,
@@ -555,6 +556,8 @@ export type BackendMessageMap = SessionBackendMessageMap &
       "workspace.change.undone",
       WorkspaceChangeEventPayload
     >;
+    "assistant.hold.created": BackendMessage<"assistant.hold.created", AssistantHoldEventPayload>;
+    "assistant.hold.updated": BackendMessage<"assistant.hold.updated", AssistantHoldEventPayload>;
 
     "canvas.created": BackendMessage<"canvas.created", CanvasLifecyclePayload>;
     "canvas.updated": BackendMessage<"canvas.updated", CanvasLifecyclePayload>;

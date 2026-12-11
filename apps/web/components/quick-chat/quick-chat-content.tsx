@@ -29,6 +29,7 @@ import { useQuickChatInitialDraft } from "./use-quick-chat-initial-draft";
 import { useQuickChatInitialPromptRecovery } from "./use-quick-chat-initial-prompt-recovery";
 import { QuickChatCancelCommands } from "./quick-chat-cancel-commands";
 import { ChangeReceipts } from "./change-receipts";
+import { ConversationHolds } from "@/components/assistant-holds/conversation-holds";
 import { useLateClarificationMessage } from "@/hooks/use-late-clarification-message";
 import type { QuickChatInitialPrompt } from "@/lib/state/slices/ui/types";
 
@@ -301,6 +302,7 @@ export const QuickChatContent = memo(function QuickChatContent({
         <div ref={activityStatusRef} className="shrink-0">
           <ActivityStatusSlot line={activity.statusLine} />
           <ChangeReceipts sessionId={sessionId} />
+          <ConversationHolds sessionId={sessionId} />
         </div>
         <div ref={chatInputAreaRef} className="shrink-0">
           <QuickChatInputArea

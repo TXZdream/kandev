@@ -71,6 +71,9 @@ vi.mock("./use-quick-chat-initial-draft", () => ({
 }));
 
 vi.mock("./change-receipts", () => ({ ChangeReceipts: () => null }));
+vi.mock("@/components/assistant-holds/conversation-holds", () => ({
+  ConversationHolds: () => null,
+}));
 
 vi.mock("./quick-chat-cancel-commands", () => ({
   QuickChatCancelCommands: () => null,

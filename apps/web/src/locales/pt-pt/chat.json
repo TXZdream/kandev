@@ -228,5 +228,21 @@
   "changeReceiptUndone": "Anulado",
   "changeReceiptConflict": "Não é possível anular: foi alterado novamente depois. Anule primeiro a alteração mais recente.",
   "changeReceiptConflictExternal": "Não é possível anular: foi alterado novamente depois.",
-  "changeReceiptFailed": "Não foi possível anular. Tente novamente."
+  "changeReceiptFailed": "Não foi possível anular. Tente novamente.",
+  "holdLabel": "Ação a aguardar confirmação",
+  "holdKicker": "Requer confirmação",
+  "holdIrreversible": "Não pode ser anulado aqui.",
+  "holdConfirm": "Confirmar",
+  "holdCancel": "Cancelar",
+  "holdExecuting": "A executar...",
+  "holdConfirmed": "Concluído",
+  "holdFailed": "Falhou",
+  "holdCancelled": "Cancelado. Nada foi alterado.",
+  "holdResolveFailed": "Não foi possível contactar o servidor. Tente novamente.",
+  "holdActionDeleteTask": "Eliminar tarefa",
+  "holdActionDeleteWorkflow": "Eliminar fluxo de trabalho",
+  "holdActionDeleteWorkflowStep": "Eliminar passo do fluxo de trabalho",
+  "holdActionDeleteAgentProfile": "Eliminar perfil de agente",
+  "holdActionDeleteExecutorProfile": "Eliminar perfil de executor",
+  "holdActionDeleteTaskPlan": "Eliminar plano da tarefa"
 }

@@ -1,47 +1,74 @@
 "use client";
 
-import type { RefObject } from "react";
+import { useMemo, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/components/state-provider";
-import { PRAttentionSection } from "@/components/needs-you-inbox/pr-attention-section";
+import { ConfirmationCard } from "@/components/assistant-holds/confirmation-card";
+import { PRAttentionStatusBlock } from "@/components/needs-you-inbox/pr-attention-section";
+import { PRAttentionRow } from "@/components/needs-you-inbox/pr-attention-row";
 import { FailedInboxRow } from "@/components/needs-you-inbox/failed-inbox-row";
 import { NeedsYouInboxRowWithLateAnswer } from "@/components/needs-you-inbox/needs-you-inbox-row-with-late-answer";
 import { useFailedInboxController } from "@/hooks/domains/failed-inbox/use-failed-inbox-controller";
-import { selectAttentionCount } from "@/lib/needs-you-inbox/attention-count";
+import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
+import { selectAttentionCount, selectPRAttention } from "@/lib/needs-you-inbox/attention-count";
 import { selectNeedsYouInboxBundles } from "@/lib/state/slices/needs-you-inbox/selectors";
 import { selectFailedInboxRows } from "@/lib/state/slices/failed-inbox/selectors";
+import { mergeNeedsYou, type NeedsYouItem } from "@/lib/today-inbox/merge-needs-you";
 import { TodayEmptyLine, TodayGroup, TodayRowList } from "./today-group";
 
-/**
- * Everything waiting on the user: unanswered questions and failed tasks in
- * one list, then pull requests that need attention in their own section.
- */
-export function TodayNeedsYou({ allocationRef }: { allocationRef: RefObject<HTMLElement | null> }) {
-  const { t } = useTranslation();
+function NeedsYouRow({
+  item,
+  allocationRef,
+}: {
+  item: NeedsYouItem;
+  allocationRef: RefObject<HTMLElement | null>;
+}) {
+  switch (item.kind) {
+    case "clarification":
+      return <NeedsYouInboxRowWithLateAnswer bundle={item.bundle} allocationRef={allocationRef} />;
+    case "hold":
+      return <ConfirmationCard hold={item.hold} embedded />;
+    case "failed":
+      return <FailedInboxRow row={item.row} />;
+    case "pr":
+      return <PRAttentionRow task={item.task} />;
+  }
+}
+
+function useNeedsYouItems(workspaceId: string | null) {
   useFailedInboxController("failed");
   const bundles = useAppStore(selectNeedsYouInboxBundles);
   const failedRows = useAppStore(selectFailedInboxRows);
+  const prTasks = useAppStore((state) => selectPRAttention(state).tasks);
+  const holds = useOpenAssistantHolds(workspaceId);
   const attentionCount = useAppStore(selectAttentionCount);
-  const count = attentionCount + failedRows.length;
-  const hasRows = bundles.length > 0 || failedRows.length > 0;
+  const items = useMemo(
+    () => mergeNeedsYou({ bundles, holds, failedRows, prTasks }),
+    [bundles, holds, failedRows, prTasks],
+  );
+  return { items, count: attentionCount + failedRows.length + holds.length };
+}
+
+/**
+ * Everything waiting on the user in one list, oldest first: questions, held
+ * assistant actions, failed tasks, and pull requests that need attention.
+ */
+export function TodayNeedsYou({ allocationRef }: { allocationRef: RefObject<HTMLElement | null> }) {
+  const { t } = useTranslation();
+  const workspaceId = useAppStore((state) => state.workspaces.activeId);
+  const { items, count } = useNeedsYouItems(workspaceId);
 
   return (
     <TodayGroup id="needs-you" title={t("today:needsYou")} count={count}>
-      {hasRows && (
-        <TodayRowList testId="today-needs-you-list">
-          {bundles.map((bundle) => (
-            <NeedsYouInboxRowWithLateAnswer
-              key={bundle.pending_id}
-              bundle={bundle}
-              allocationRef={allocationRef}
-            />
-          ))}
-          {failedRows.map((row) => (
-            <FailedInboxRow key={row.task_id} row={row} />
-          ))}
-        </TodayRowList>
-      )}
-      <PRAttentionSection />
+      <PRAttentionStatusBlock>
+        {items.length > 0 && (
+          <TodayRowList testId="today-needs-you-list">
+            {items.map((item) => (
+              <NeedsYouRow key={item.key} item={item} allocationRef={allocationRef} />
+            ))}
+          </TodayRowList>
+        )}
+      </PRAttentionStatusBlock>
       {count === 0 && <TodayEmptyLine>{t("today:nothingNeedsYou")}</TodayEmptyLine>}
     </TodayGroup>
   );

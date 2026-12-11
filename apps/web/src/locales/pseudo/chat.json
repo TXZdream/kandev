@@ -228,5 +228,21 @@
   "changeReceiptUndone": "Ũńďōńē",
   "changeReceiptConflict": "Ćàń'ţ ũńďō: ţĥĩś ŵàś ćĥàńĝēď àĝàĩń àƒţēŕŵàŕďś. Ũńďō ţĥē ńēŵēŕ ćĥàńĝē ƒĩŕśţ.",
   "changeReceiptConflictExternal": "Ćàń'ţ ũńďō: ţĥĩś ŵàś ćĥàńĝēď àĝàĩń àƒţēŕŵàŕďś.",
-  "changeReceiptFailed": "Ũńďō ƒàĩĺēď. Ţŕŷ àĝàĩń."
+  "changeReceiptFailed": "Ũńďō ƒàĩĺēď. Ţŕŷ àĝàĩń.",
+  "holdLabel": "Àćţĩōń ŵàĩţĩńĝ ƒōŕ ćōńƒĩŕḿàţĩōń",
+  "holdKicker": "Ńēēďś ćōńƒĩŕḿàţĩōń",
+  "holdIrreversible": "Ćàń'ţ ƀē ũńďōńē ĥēŕē.",
+  "holdConfirm": "Ćōńƒĩŕḿ",
+  "holdCancel": "Ćàńćēĺ",
+  "holdExecuting": "Ŕũńńĩńĝ...",
+  "holdConfirmed": "Ďōńē",
+  "holdFailed": "Ƒàĩĺēď",
+  "holdCancelled": "Ćàńćēĺĺēď. Ńōţĥĩńĝ ćĥàńĝēď.",
+  "holdResolveFailed": "Ćōũĺďń'ţ ŕēàćĥ ţĥē śēŕvēŕ. Ţŕŷ àĝàĩń.",
+  "holdActionDeleteTask": "Ďēĺēţē ţàśķ",
+  "holdActionDeleteWorkflow": "Ďēĺēţē ŵōŕķƒĺōŵ",
+  "holdActionDeleteWorkflowStep": "Ďēĺēţē ŵōŕķƒĺōŵ śţēƥ",
+  "holdActionDeleteAgentProfile": "Ďēĺēţē àĝēńţ ƥŕōƒĩĺē",
+  "holdActionDeleteExecutorProfile": "Ďēĺēţē ēxēćũţōŕ ƥŕōƒĩĺē",
+  "holdActionDeleteTaskPlan": "Ďēĺēţē ţàśķ ƥĺàń"
 }
