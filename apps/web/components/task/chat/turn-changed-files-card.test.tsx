@@ -95,7 +95,7 @@ function translateCardTestCopy(key: string, options?: Record<string, unknown>): 
   return translations[key]?.() ?? key;
 }
 
-it("keeps folder expansion separate from exact checkout file selection", () => {
+it("expands folders and lists files as read-only rows", () => {
   mockFiles.byRepository = {
     [repositoryChangeId]: [
       {
@@ -111,22 +111,13 @@ it("keeps folder expansion separate from exact checkout file selection", () => {
     ],
   };
   mockFiles.totalsByRepository = { [repositoryChangeId]: 131 };
-  const onOpenDiff = vi.fn();
-  render(<TurnChangedFilesCard sessionId={sessionId} summary={summary} onOpenDiff={onOpenDiff} />);
+  render(<TurnChangedFilesCard sessionId={sessionId} summary={summary} />);
 
   fireEvent.click(screen.getByRole("button", { name: /src folder/ }));
-  expect(onOpenDiff).not.toHaveBeenCalled();
   expect(screen.getByText("131 changed files")).toBeTruthy();
-  fireEvent.click(screen.getByRole("button", { name: /src\/main\.ts/ }));
-  expect(onOpenDiff).toHaveBeenCalledWith({
-    sessionId,
-    changeSetId: "set-1",
-    repositoryChangeId,
-    fileChangeId: "file-1",
-    checkoutId,
-    path: "src/main.ts",
-    fileKind: "modified",
-  });
+  expect(screen.getByRole("group", { name: /src\/main\.ts/ })).toBeTruthy();
+  expect(screen.queryByRole("button", { name: /src\/main\.ts/ })).toBeNull();
+  expect(document.querySelector("[data-turn-change-open-diff]")).toBeNull();
 });
 
 it("uses shared file icons, kind colors, and line statistics for known counts", () => {
@@ -181,7 +172,6 @@ it("uses shared file icons, kind colors, and line statistics for known counts", 
           binary_file_count: 1,
           unknown_count_file_count: 1,
         }}
-        onOpenDiff={vi.fn()}
       />
     </>,
   );
@@ -189,8 +179,8 @@ it("uses shared file icons, kind colors, and line statistics for known counts", 
   const card = screen.getByTestId("turn-changed-files-card");
   const sourceFolder = within(card).getByRole("button", { name: /src folder/ });
   if (sourceFolder.getAttribute("aria-expanded") !== "true") fireEvent.click(sourceFolder);
-  const knownRow = within(card).getByRole("button", { name: /src\/component\.tsx/ });
-  const unknownRow = within(card).getByRole("button", {
+  const knownRow = within(card).getByRole("group", { name: /src\/component\.tsx/ });
+  const unknownRow = within(card).getByRole("group", {
     name: /src\/unknown\.kandev-test-no-icon/,
   });
   const iconFor = (row: HTMLElement) =>
@@ -247,7 +237,7 @@ it("labels renamed binary files without inventing line counts", () => {
       },
     ],
   };
-  render(<TurnChangedFilesCard sessionId={sessionId} summary={summary} onOpenDiff={vi.fn()} />);
+  render(<TurnChangedFilesCard sessionId={sessionId} summary={summary} />);
   fireEvent.click(screen.getByRole("button", { name: /assets folder/ }));
   expect(screen.getByText("task:turnChangesBinary")).toBeTruthy();
   expect(screen.getByText(/task:turnChangesRenamedFrom/)).toBeTruthy();
@@ -273,9 +263,7 @@ it("labels incomplete repository enumeration as a loaded subset", () => {
     ...summary,
     repositories: [{ ...summary.repositories[0]!, enumeration_complete: false }],
   };
-  render(
-    <TurnChangedFilesCard sessionId={sessionId} summary={partialSummary} onOpenDiff={vi.fn()} />,
-  );
+  render(<TurnChangedFilesCard sessionId={sessionId} summary={partialSummary} />);
   expect(screen.getAllByText("1 loaded files")).toHaveLength(2);
   expect(screen.queryByText("100 changed files")).toBeNull();
 });
@@ -294,7 +282,6 @@ it("shows the shared-checkout attribution note when an overlap is known", () => 
           },
         ],
       }}
-      onOpenDiff={vi.fn()}
     />,
   );
   expect(screen.getByRole("status").textContent).toContain("task:turnChangesSharedCheckout");
@@ -307,9 +294,7 @@ it("shows content loss for the affected repository in a partial turn", () => {
     content_complete: false,
     repositories: [{ ...summary.repositories[0]!, content_complete: false }],
   };
-  render(
-    <TurnChangedFilesCard sessionId={sessionId} summary={partialSummary} onOpenDiff={vi.fn()} />,
-  );
+  render(<TurnChangedFilesCard sessionId={sessionId} summary={partialSummary} />);
   expect(screen.getByText(/task:turnChangesStatus_content_unavailable/)).toBeTruthy();
 });
 
@@ -330,10 +315,10 @@ it("exposes mode-only changes in the file's accessible name", () => {
       },
     ],
   };
-  render(<TurnChangedFilesCard sessionId={sessionId} summary={summary} onOpenDiff={vi.fn()} />);
+  render(<TurnChangedFilesCard sessionId={sessionId} summary={summary} />);
   fireEvent.click(screen.getByRole("button", { name: /bin folder/ }));
   expect(
-    screen.getByRole("button", { name: /bin\/tool.*Mode changed 100644 to 100755/ }),
+    screen.getByRole("group", { name: /bin\/tool.*Mode changed 100644 to 100755/ }),
   ).toBeTruthy();
 });
 
@@ -342,7 +327,6 @@ it("uses repository wording in the existing count slot for legacy captures", () 
     <TurnChangedFilesCard
       sessionId={sessionId}
       summary={{ ...summary, legacy_counts: true, file_count: 320 }}
-      onOpenDiff={vi.fn()}
     />,
   );
 
@@ -372,7 +356,6 @@ it("shows exactly one unavailable message for an uncomparable turn", () => {
           },
         ],
       }}
-      onOpenDiff={vi.fn()}
     />,
   );
 
@@ -396,7 +379,6 @@ it("keeps pending content quiet instead of showing a partial warning", () => {
           },
         ],
       }}
-      onOpenDiff={vi.fn()}
     />,
   );
 
@@ -409,7 +391,6 @@ it("uses available-change wording for a partially comparable summary", () => {
     <TurnChangedFilesCard
       sessionId={sessionId}
       summary={{ ...summary, summary_complete: false, file_count: 2 }}
-      onOpenDiff={vi.fn()}
     />,
   );
 
@@ -437,7 +418,6 @@ it("omits the numeric repository count for an unavailable root", () => {
           },
         ],
       }}
-      onOpenDiff={vi.fn()}
     />,
   );
 

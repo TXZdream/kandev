@@ -118,7 +118,7 @@ export const noLiteralStringOptions = {
       // you"). Separators are what make a token a class name or a path rather
       // than a word; English copy that needs one is rare, English copy that
       // needs none is most of it.
-      "(?:-?[a-z0-9]+(?:[:/-][a-z0-9.]+)*\\s+)*-?[a-z0-9]+(?:[:/-][a-z0-9.]+)+(?:\\s+-?[a-z0-9]+(?:[:/-][a-z0-9.]+)*)*"
+      "(?:-?[a-z0-9]+(?:[:/-][a-z0-9.]+)*\\s+)*-?[a-z0-9]+(?:[:/-][a-z0-9.]+)+(?:\\s+-?[a-z0-9]+(?:[:/-][a-z0-9.]+)*)*",
     ],
   },
   "jsx-attributes": {
@@ -165,7 +165,7 @@ export const noLiteralStringOptions = {
       ".*[Ss]aveId$",
       "aria-labelledby",
       "aria-controls",
-      "aria-describedby"
+      "aria-describedby",
     ],
   },
   callees: {
@@ -182,7 +182,7 @@ export const noLiteralStringOptions = {
       "i18n(ext)?.*",
       "require",
       "console\\.\\w+",
-      ".*\\.(getAttribute|setAttribute|matches|closest|querySelector)"
+      ".*\\.(getAttribute|setAttribute|matches|closest|querySelector)",
     ],
   },
 };
@@ -1530,15 +1530,6 @@ export const i18nGuardFiles = [
   // Quick chat: the modal, its tabs, the setup form and the delete dialog.
   // Copy lands in the existing `chat:` namespace, shared with config chat.
   "components/quick-chat/**/*.{ts,tsx}",
-  // Diff viewer: the pierre-backed viewer shell, its toolbar, the inline
-  // comment/finding surfaces and the walkthrough overlay. Whole directory —
-  // every file in it is migrated, and the `diff` namespace is not shared with
-  // anything outside it.
-  //
-  // Git statuses, file modes, hunk markers and the pierre option keys in here
-  // are protocol values, not copy, and stay in English by design; only their
-  // labels are translated.
-  "components/diff/**/*.{ts,tsx}",
   // Change-request (PR/MR) and commit dialogs, plus the shared integration
   // settings widgets: the auth-status banner, the copy-config menu, the
   // watcher card shell and the integrations nav menu. Both directories share
@@ -1926,13 +1917,11 @@ export const i18nGuardFiles = [
   "lib/api/domains/frontend-error-log-api.ts",
   "lib/api/domains/github-api.ts",
   "lib/api/domains/queue-api.ts",
-  "lib/api/domains/review-api.ts",
   "lib/kanban/view-registry.ts",
   "lib/keyboard/constants.ts",
   "lib/logger/intercept.ts",
   "lib/notifications/sound.ts",
   "lib/plugins/change-request-creation.ts",
-  "lib/review/format.ts",
   "lib/routing/client-route-helpers.ts",
   "lib/settings-discovery/catalog/index.ts",
   "lib/settings/external-mcp-snippets.ts",
@@ -1949,5 +1938,5 @@ export const i18nGuardFiles = [
   "lib/ws/handlers/empty-turn-notice.ts",
   "lib/ws/handlers/notifications.ts",
   "lib/ws/handlers/quick-chat.ts",
-  "lib/ws/use-websocket.tsx"
+  "lib/ws/use-websocket.tsx",
 ];

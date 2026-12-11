@@ -1,6 +1,6 @@
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import type { ContextFile } from "@/lib/state/context-files-store";
-import type { DiffComment } from "@/lib/diff/types";
+import type { DiffComment } from "@/lib/state/slices/comments";
 import type { TaskMentionData } from "@/hooks/use-inline-mention";
 import { planCommentRecovery } from "@/lib/plan-comment-recovery";
 import {

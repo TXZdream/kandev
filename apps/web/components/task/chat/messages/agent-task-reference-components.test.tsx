@@ -82,8 +82,7 @@ it("copies original authored Markdown instead of rendered chip text", () => {
 });
 
 // @covers AC-UI-AGENT-TASK-REFERENCE-001.6
-it("keeps file links functional and recognizes a completed streamed reference", () => {
-  const openFile = vi.fn();
+it("keeps file references and recognizes a completed streamed reference", () => {
   function Markdown({ content }: { content: string }) {
     return (
       <StateProvider>
@@ -93,7 +92,6 @@ it("keeps file links functional and recognizes a completed streamed reference", 
             components={agentTaskReferenceComponents}
             animateText
             worktreePath="/workspace"
-            onOpenFile={openFile}
           />
         </TooltipProvider>
       </StateProvider>
@@ -103,8 +101,7 @@ it("keeps file links functional and recognizes a completed streamed reference", 
   expect(screen.queryByTestId("task-mention-chip")).toBeNull();
   view.rerender(<Markdown content="See [Task](/t/id) and [File](src/file.ts)." />);
   expect(screen.getByRole("link", { name: "Task" }).querySelector("svg")).not.toBeNull();
-  fireEvent.click(screen.getByRole("link", { name: "File" }));
-  expect(openFile).toHaveBeenCalledWith("src/file.ts");
+  expect(screen.getByText("File").closest("[data-markdown-file-reference]")).not.toBeNull();
   view.rerender(<Markdown content="See [Task](/t/id) and [File](src/file.ts). More text." />);
   expect(screen.getByRole("link", { name: "Task" }).getAttribute("href")).toBe("/t/id");
 });

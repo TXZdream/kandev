@@ -109,7 +109,7 @@ afterEach(cleanup);
 // @covers AC-AGENTS-IMAGE-PREVIEW-DEFAULTS-001.1, AC-AGENTS-IMAGE-PREVIEW-DEFAULTS-001.5
 // @covers AC-AGENTS-IMAGE-PREVIEW-EXPANSION-001.1, AC-AGENTS-IMAGE-PREVIEW-EXPANSION-001.3
 it.each([1, 2])(
-  "loads and expands an image in version %i without another read or file navigation",
+  "loads and expands an image in version %i without another read",
   async (version) => {
     const target = { ...initial, path: "screenshot.PNG" };
     const props = propsFor(target);
@@ -131,8 +131,7 @@ it.each([1, 2])(
       };
     }
     transport.read.mockResolvedValue({ content: "aW1hZ2U=", is_binary: true });
-    const onOpenFile = vi.fn();
-    render(<RendererHarness {...props} onOpenFile={onOpenFile} />);
+    render(<RendererHarness {...props} />);
     expect(toggle().getAttribute(EXPANDED_ATTRIBUTE)).toBe("true");
     const triggerName = version === 1 ? "Open Report" : "Open screenshot.PNG";
     const trigger = await screen.findByRole("button", { name: triggerName });
@@ -155,7 +154,6 @@ it.each([1, 2])(
     await act(async () => fireEvent.click(within(dialog).getByRole("button", { name: "Close" })));
     expect(screen.queryByRole("dialog")).toBeNull();
     expect(toggle().getAttribute(EXPANDED_ATTRIBUTE)).toBe("true");
-    expect(onOpenFile).not.toHaveBeenCalled();
     await togglePreview();
     expect(screen.queryByRole("button", { name: triggerName })).toBeNull();
     await togglePreview();
@@ -165,8 +163,7 @@ it.each([1, 2])(
         .getAttribute("src"),
     ).toBe(image.getAttribute("src"));
     expect(transport.read).toHaveBeenCalledOnce();
-    await act(async () => fireEvent.click(screen.getByTestId("rich-output-file-open")));
-    expect(onOpenFile).toHaveBeenCalledExactlyOnceWith(target.path, target.repo);
+    expect(screen.queryByTestId("rich-output-file-open")).toBeNull();
   },
 );
 

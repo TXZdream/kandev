@@ -36,7 +36,6 @@ type KandevToolMessageProps = {
   comment: Message;
   permissionMessage?: Message;
   sessionId?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
 };
 
 // hasKandevRenderer is the matcher used by the message dispatcher. It accepts
@@ -59,7 +58,6 @@ export const KandevToolMessage = memo(function KandevToolMessage({
   comment,
   permissionMessage,
   sessionId,
-  onOpenFile,
 }: KandevToolMessageProps) {
   const meta = comment.metadata as ToolCallMetadata | undefined;
   const renderer = getKandevRenderer(kandevToolStemOf(comment));
@@ -97,7 +95,7 @@ export const KandevToolMessage = memo(function KandevToolMessage({
   // and avoids the lint rule against "components created during render".
   const rendered = (
     <KandevPermissionUIProvider value={permissionUI}>
-      {renderer({ args, result, status, sessionId, messageId: comment.id, onOpenFile })}
+      {renderer({ args, result, status, sessionId, messageId: comment.id })}
     </KandevPermissionUIProvider>
   );
 

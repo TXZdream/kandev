@@ -27,7 +27,6 @@ export type FileContextItem = ContextItemBase & {
   kind: "file";
   path: string;
   isDirectory: boolean;
-  onOpen?: (path: string) => void;
 };
 
 export type PromptContextItem = ContextItemBase & {
@@ -42,7 +41,6 @@ export type CommentContextItem = ContextItemBase & {
   repositoryName?: string;
   comments: ReviewComment[];
   onRemoveComment: (id: string) => void;
-  onOpen?: () => void;
 };
 
 export type PlanCommentContextItem = ContextItemBase & {

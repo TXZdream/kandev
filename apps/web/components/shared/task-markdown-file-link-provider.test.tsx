@@ -72,11 +72,7 @@ import { TaskMarkdownFileLinkProvider } from "./task-markdown-file-link-provider
 function ContextProbe() {
   const context = useContext(MarkdownFileLinkContext);
   return (
-    <output
-      data-testid="context"
-      data-has-action={context.onOpenFile ? "true" : "false"}
-      data-relative-base={context.relativeBasePath ?? ""}
-    >
+    <output data-testid="context" data-relative-base={context.relativeBasePath ?? ""}>
       {JSON.stringify(context.fileRootAliases)}
     </output>
   );
@@ -160,19 +156,6 @@ describe("TaskMarkdownFileLinkProvider", () => {
         },
       ]),
     );
-  });
-
-  it("keeps the existing context action and inherits it for nested renderers", () => {
-    const onOpenFile = vi.fn();
-    render(
-      <MarkdownFileLinkContext.Provider value={{ onOpenFile }}>
-        <TaskMarkdownFileLinkProvider taskId="task-1" sessionId="session-1">
-          <ContextProbe />
-        </TaskMarkdownFileLinkProvider>
-      </MarkdownFileLinkContext.Provider>,
-    );
-
-    expect(screen.getByTestId("context").dataset.hasAction).toBe("true");
   });
 
   it("uses the active workspace while the task projection omits its workspace id", () => {

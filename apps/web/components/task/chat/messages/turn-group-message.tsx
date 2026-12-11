@@ -19,7 +19,6 @@ type TurnGroupMessageProps = {
   childrenByParentToolCallId?: Map<string, Message[]>;
   taskId?: string;
   worktreePath?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
   /** Whether this is the last turn group in the current turn */
   isLastGroup?: boolean;
   /** Whether the turn is still active (agent is running) */
@@ -138,7 +137,6 @@ export type TurnGroupContentProps = {
   childrenByParentToolCallId?: Map<string, Message[]>;
   taskId?: string;
   worktreePath?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
   isTurnActive?: boolean;
   streamingMessageId?: string | null;
   onScrollToMessage?: (messageId: string) => void;
@@ -260,7 +258,6 @@ function renderMessageEntry(message: Message, props: MessageRenderProps) {
       sessionId={props.sessionId ?? undefined}
       isTurnActive={props.isTurnActive && message.id === props.streamingMessageId}
       isContainingTurnActive={props.isTurnActive}
-      onOpenFile={props.onOpenFile}
       onScrollToMessage={props.onScrollToMessage}
     />
   );
@@ -314,7 +311,6 @@ export function TurnGroupContent({
   childrenByParentToolCallId,
   taskId,
   worktreePath,
-  onOpenFile,
   isTurnActive,
   streamingMessageId,
   onScrollToMessage,
@@ -325,7 +321,6 @@ export function TurnGroupContent({
     childrenByParentToolCallId,
     taskId,
     worktreePath,
-    onOpenFile,
     isTurnActive,
     streamingMessageId,
     onScrollToMessage,
@@ -351,7 +346,6 @@ export const TurnGroupMessage = memo(function TurnGroupMessage({
   childrenByParentToolCallId,
   taskId,
   worktreePath,
-  onOpenFile,
   isLastGroup = false,
   isTurnActive = false,
   streamingMessageId,
@@ -398,7 +392,6 @@ export const TurnGroupMessage = memo(function TurnGroupMessage({
           childrenByParentToolCallId={childrenByParentToolCallId}
           taskId={taskId}
           worktreePath={worktreePath}
-          onOpenFile={onOpenFile}
           isTurnActive={isTurnActive}
           streamingMessageId={streamingMessageId}
           onScrollToMessage={onScrollToMessage}

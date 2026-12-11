@@ -280,6 +280,18 @@ settings tree.
   REQ-UI-TERMINAL-CLOSE-FEEDBACK-001, REQ-UI-MOBILE-SHELL-ARROWS-001,
   and the terminal tab criteria of REQ-UI-QUICK-TERMINAL-001 and
   REQ-UI-QUICK-TERMINAL-002.
+- **AC-TASKS-COMMAND-CENTER-004.13:** The thread shall summarize agent file
+  edits and turn changes as read-only rows (path, kind, line counts) with no
+  diff content, no open-file or open-diff action, and no in-app line or file
+  comments. File references in messages shall show as text with their
+  workspace path. A walkthrough shall appear as its step-list card. A patch
+  file the agent explicitly shows stays a rich-output preview. This supersedes
+  REQ-UI-DIFF-PRESENTATION-001, REQ-UI-WALKTHROUGH-STEP-FEEDBACK-001 to 003,
+  REQ-UI-WALKTHROUGH-NAVIGATION-LAYOUT-001,
+  REQ-UI-WALKTHROUGH-EDITOR-REVEAL-001,
+  REQ-UI-CHANGES-WALKTHROUGH-TOOLBAR-WIDTH-001,
+  REQ-TASKS-WALKTHROUGH-TIME-001, REQ-TASKS-TURN-CHANGES-006, and the
+  navigation criteria of REQ-TASKS-TURN-CHANGES-005.
 
 ### REQ-TASKS-COMMAND-CENTER-005: Replacement visual system and phone parity
 

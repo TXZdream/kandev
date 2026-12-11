@@ -1,12 +1,18 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-10-22
+updated: 2026-12-12
 owners:
   - kandev
 ---
 
 # Diff Presentation Preferences
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the in-app diff viewer whose view mode this governed.
+> This document records the removed behavior.
 
 ## Overview
 

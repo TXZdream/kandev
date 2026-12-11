@@ -21,11 +21,9 @@ export type BuildContextItemsParams = {
   unpinFile: (sid: string, path: string) => void;
   addPlan: () => void;
   promptsMap: Map<string, { content: string }>;
-  onOpenFile?: (path: string) => void;
   pendingCommentsByFile: Record<string, ReviewComment[]>;
   handleRemoveCommentFile: (filePath: string) => void;
   handleRemoveComment: (commentId: string) => void;
-  onOpenFileAtLine?: (filePath: string, repositoryName?: string) => void;
   planComments: PlanComment[];
   handleClearPlanComments: () => void;
   previewFeedback?: TaskPreviewFeedback[];
@@ -104,11 +102,7 @@ function buildPromptContextItem(
   };
 }
 
-function buildFileContextItem(
-  f: ContextFile,
-  helpers: FileItemHelpers,
-  onOpenFile: ((path: string) => void) | undefined,
-): ContextItem {
+function buildFileContextItem(f: ContextFile, helpers: FileItemHelpers): ContextItem {
   return {
     kind: "file",
     id: f.path,
@@ -118,19 +112,11 @@ function buildFileContextItem(
     pinned: f.pinned,
     onRemove: makeRemoveHandler(helpers.sid, f.path, helpers.removeContextFile),
     onUnpin: makeUnpinHandler(f.pinned, helpers.sid, f.path, helpers.unpinFile),
-    onOpen: f.isDirectory ? undefined : onOpenFile,
   };
 }
 
 function buildFileAndPromptItems(params: BuildContextItemsParams): ContextItem[] {
-  const {
-    contextFiles,
-    resolvedSessionId: sid,
-    removeContextFile,
-    unpinFile,
-    promptsMap,
-    onOpenFile,
-  } = params;
+  const { contextFiles, resolvedSessionId: sid, removeContextFile, unpinFile, promptsMap } = params;
   const helpers: FileItemHelpers = { sid, removeContextFile, unpinFile };
   const items: ContextItem[] = [];
   for (const f of contextFiles) {
@@ -138,15 +124,14 @@ function buildFileAndPromptItems(params: BuildContextItemsParams): ContextItem[]
     items.push(
       f.path.startsWith("prompt:")
         ? buildPromptContextItem(f, helpers, promptsMap)
-        : buildFileContextItem(f, helpers, onOpenFile),
+        : buildFileContextItem(f, helpers),
     );
   }
   return items;
 }
 
 function buildCommentItems(params: BuildContextItemsParams): ContextItem[] {
-  const { pendingCommentsByFile, handleRemoveCommentFile, handleRemoveComment, onOpenFileAtLine } =
-    params;
+  const { pendingCommentsByFile, handleRemoveCommentFile, handleRemoveComment } = params;
   const items: ContextItem[] = [];
   if (!pendingCommentsByFile) return items;
   for (const [groupKey, comments] of Object.entries(pendingCommentsByFile)) {
@@ -164,7 +149,6 @@ function buildCommentItems(params: BuildContextItemsParams): ContextItem[] {
       comments,
       onRemove: () => handleRemoveCommentFile(groupKey),
       onRemoveComment: (cid) => handleRemoveComment(cid),
-      onOpen: onOpenFileAtLine ? () => onOpenFileAtLine(filePath, repositoryName) : undefined,
     });
   }
   return items;

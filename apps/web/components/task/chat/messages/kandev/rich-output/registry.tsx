@@ -14,7 +14,6 @@ import { RichOutputContentBoundary } from "./error-boundary";
 export const RichOutputHostContext = createContext<{
   sessionId?: string;
   viewIdentity?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
 }>({});
 
 function Stack({

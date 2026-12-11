@@ -21,7 +21,6 @@ export const RichOutputRenderer: KandevRenderer = ({
   status,
   sessionId,
   messageId,
-  onOpenFile,
 }) => {
   const { t } = useTranslation();
   const owner = useOptionalAppStoreApi();
@@ -37,10 +36,7 @@ export const RichOutputRenderer: KandevRenderer = ({
     [owner, authIdentity, sessionId, messageId],
   );
   const viewIdentity = JSON.stringify([authIdentity, sessionId, messageId]);
-  const host = useMemo(
-    () => ({ sessionId, onOpenFile, viewIdentity }),
-    [sessionId, onOpenFile, viewIdentity],
-  );
+  const host = useMemo(() => ({ sessionId, viewIdentity }), [sessionId, viewIdentity]);
   const output = useMemo(() => normalizeRichOutput(args, result), [args, result]);
 
   const spec = useMemo(() => output && withHostElementIds(output.spec), [output]);

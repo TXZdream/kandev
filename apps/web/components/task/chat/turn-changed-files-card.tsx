@@ -10,7 +10,6 @@ import { useTurnChangeFiles } from "@/hooks/domains/session/use-turn-change-file
 import { buildTurnChangeTree, summarizeTurnChangeTreeFolder } from "@/lib/turn-changes/tree";
 import type { TurnChangeSetSummary, TurnFileChange } from "@/lib/types/turn-changes";
 import type { TurnChangeTreeFolder } from "@/lib/turn-changes/tree";
-import type { HistoricalTurnDiffTarget } from "@/lib/state/diff-target-types";
 import { readTurnChangeViewState, updateTurnChangeViewState } from "@/lib/turn-changes/view-state";
 import {
   isTurnChangePartial,
@@ -22,8 +21,6 @@ import { CardNotice, LoadMoreButton, RetryFilesButton } from "./turn-changed-fil
 type TurnChangedFilesCardProps = {
   sessionId: string;
   summary: TurnChangeSetSummary;
-  /** Opens a file or the whole change set; without it the card is a read-only summary. */
-  onOpenDiff?: (target: HistoricalTurnDiffTarget) => void;
 };
 
 function fileCounts(file: TurnFileChange) {
@@ -59,24 +56,6 @@ const KIND_COLOR_CLASS: Record<string, string> = {
   renamed: "text-purple-600",
 };
 
-function targetForFile(
-  sessionId: string,
-  summary: TurnChangeSetSummary,
-  repositoryChangeId: string,
-  file: TurnFileChange,
-): HistoricalTurnDiffTarget {
-  return {
-    sessionId,
-    changeSetId: summary.id,
-    repositoryChangeId,
-    fileChangeId: file.id,
-    checkoutId: file.checkout_id,
-    path: file.path,
-    fileKind: file.kind,
-    ...(file.old_path ? { oldPath: file.old_path } : {}),
-  };
-}
-
 function FolderRows({
   folder,
   repositoryChangeId,
@@ -84,7 +63,6 @@ function FolderRows({
   summary,
   expanded,
   onToggle,
-  onOpenFile,
   depth,
   t,
 }: {
@@ -94,7 +72,6 @@ function FolderRows({
   summary: TurnChangeSetSummary;
   expanded: Set<string>;
   onToggle: (key: string) => void;
-  onOpenFile?: (target: HistoricalTurnDiffTarget) => void;
   depth: number;
   t: (key: string, options?: Record<string, unknown>) => string;
 }) {
@@ -148,23 +125,12 @@ function FolderRows({
               summary={summary}
               expanded={expanded}
               onToggle={onToggle}
-              onOpenFile={onOpenFile}
               depth={depth + 1}
               t={t}
             />
           ))}
           {folder.files.map(({ file }) => (
-            <FileRow
-              key={file.id}
-              file={file}
-              depth={depth + 1}
-              onOpen={
-                onOpenFile
-                  ? () => onOpenFile(targetForFile(sessionId, summary, repositoryChangeId, file))
-                  : undefined
-              }
-              t={t}
-            />
+            <FileRow key={file.id} file={file} depth={depth + 1} t={t} />
           ))}
         </div>
       )}
@@ -175,15 +141,12 @@ function FolderRows({
 function FileRow({
   file,
   depth,
-  onOpen,
   t,
 }: {
   file: TurnFileChange;
   depth: number;
-  onOpen?: () => void;
   t: (key: string, options?: Record<string, unknown>) => string;
 }) {
-  const Row = onOpen ? "button" : "div";
   const counts = fileCounts(file);
   const statusContent =
     file.binary || !counts ? (
@@ -194,9 +157,9 @@ function FileRow({
       <LineStat added={counts.added} removed={counts.deleted} className="shrink-0" />
     );
   return (
-    <Row
-      {...(onOpen ? { type: "button" as const, onClick: onOpen } : {})}
-      className={`flex min-h-7 w-full min-w-0 flex-wrap items-center gap-2 rounded px-2 text-left text-xs ${onOpen ? "cursor-pointer hover:bg-muted/70 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11 [@media(pointer:coarse)]:min-h-11" : ""}`}
+    <div
+      role="group"
+      className="flex min-h-7 w-full min-w-0 flex-wrap items-center gap-2 rounded px-2 text-left text-xs"
       style={{ paddingInlineStart: `${12 + Math.min(depth, 3) * 16}px` }}
       aria-label={t("task:turnChangesFileAccessibleLabel", {
         path: file.path,
@@ -236,7 +199,7 @@ function FileRow({
           {t("task:turnChangesModeStatus", { oldMode: file.old_mode, newMode: file.new_mode })}
         </span>
       )}
-    </Row>
+    </div>
   );
 }
 
@@ -247,7 +210,6 @@ function hasFolders(tree: { folders: unknown[] }[]): boolean {
 export const TurnChangedFilesCard = memo(function TurnChangedFilesCard({
   sessionId,
   summary,
-  onOpenDiff,
 }: TurnChangedFilesCardProps) {
   const { t } = useTranslation();
   const { filesByRepository, fileTotalsByRepository, loading, error, hasMore, loadMore, retry } =
@@ -312,10 +274,8 @@ export const TurnChangedFilesCard = memo(function TurnChangedFilesCard({
           hasRows={hasRows}
           hasFolders={hasFolders(tree)}
           isExpired={isExpired}
-          isPending={isPending}
           isUnavailable={isUnavailable}
           onToggleAll={toggleAll}
-          onOpenDiff={onOpenDiff && (() => onOpenDiff({ sessionId, changeSetId: summary.id }))}
         />
         <TurnChangesAvailability
           isExpired={isExpired}
@@ -334,7 +294,6 @@ export const TurnChangedFilesCard = memo(function TurnChangedFilesCard({
           fileTotalsByRepository={fileTotalsByRepository}
           expanded={expanded}
           onToggle={toggleExpanded}
-          onOpenDiff={onOpenDiff}
         />
         {hasMore && !isExpired && (
           <LoadMoreButton loading={loading} onClick={() => void loadMore()} />
@@ -353,20 +312,16 @@ function TurnChangesCardHeader({
   hasRows,
   hasFolders,
   isExpired,
-  isPending,
   isUnavailable,
   onToggleAll,
-  onOpenDiff,
 }: {
   summary: TurnChangeSetSummary;
   allExpanded: boolean;
   hasRows: boolean;
   hasFolders: boolean;
   isExpired: boolean;
-  isPending: boolean;
   isUnavailable: boolean;
   onToggleAll: () => void;
-  onOpenDiff?: () => void;
 }) {
   const { t } = useTranslation();
   return (
@@ -387,19 +342,6 @@ function TurnChangesCardHeader({
             disabled={!hasRows}
           >
             {allExpanded ? t("task:turnChangesCollapseAll") : t("task:turnChangesExpandAll")}
-          </Button>
-        )}
-        {onOpenDiff && (
-          <Button
-            type="button"
-            size="sm"
-            variant="secondary"
-            className="h-7 min-h-7 cursor-pointer px-2 text-xs max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
-            onClick={onOpenDiff}
-            disabled={isExpired || isPending || isUnavailable || summary.file_count === 0}
-            data-turn-change-open-diff
-          >
-            {t("task:turnChangesOpenDiff")}
           </Button>
         )}
       </div>
@@ -493,7 +435,6 @@ function RepositoryRows({
   fileTotalsByRepository,
   expanded,
   onToggle,
-  onOpenDiff,
 }: {
   sessionId: string;
   summary: TurnChangeSetSummary;
@@ -502,7 +443,6 @@ function RepositoryRows({
   fileTotalsByRepository: Record<string, number>;
   expanded: Set<string>;
   onToggle: (key: string) => void;
-  onOpenDiff?: (target: HistoricalTurnDiffTarget) => void;
 }) {
   const { t } = useTranslation();
   return tree.map((repository) => {
@@ -552,23 +492,12 @@ function RepositoryRows({
                 summary={summary}
                 expanded={expanded}
                 onToggle={onToggle}
-                onOpenFile={onOpenDiff}
                 depth={0}
                 t={t}
               />
             ))}
             {repository.files.map(({ file }) => (
-              <FileRow
-                key={file.id}
-                file={file}
-                depth={0}
-                onOpen={
-                  onOpenDiff
-                    ? () => onOpenDiff(targetForFile(sessionId, summary, repository.id, file))
-                    : undefined
-                }
-                t={t}
-              />
+              <FileRow key={file.id} file={file} depth={0} t={t} />
             ))}
           </div>
         )}

@@ -2,10 +2,9 @@
 import type { ReactNode } from "react";
 import ReactMarkdown from "react-markdown";
 import { renderToStaticMarkup } from "react-dom/server";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { cleanup, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const openFile = vi.hoisted(() => vi.fn());
 const appState = vi.hoisted(() => ({
   value: {
     tasks: { activeSessionId: "session-1" },
@@ -66,27 +65,15 @@ function fileReferenceTitle(name: string): string | null {
 describe("cached transcript Markdown ownership", () => {
   afterEach(resetMarkdownComponentTestState);
 
-  it("resolves cached file links through the returning task's current context", () => {
+  it("renders cached file links as references in the returning task's context", () => {
     const content = "[Open delivery route](src/delivery-route.ts)";
-    const firstOpen = vi.fn();
-    const secondOpen = vi.fn();
-    const first = render(
-      <MemoizedMarkdown content={content} worktreePath="/workspace/first" onOpenFile={firstOpen} />,
-    );
-    fireEvent.click(first.getByText("Open delivery route"));
-    expect(firstOpen).toHaveBeenCalledWith("src/delivery-route.ts");
+    const first = render(<MemoizedMarkdown content={content} worktreePath="/workspace/first" />);
+    expect(fileReferenceTitle("Open delivery route")).toBe("src/delivery-route.ts");
+    expect(first.queryByRole("link", { name: "Open delivery route" })).toBeNull();
     first.unmount();
 
-    const second = render(
-      <MemoizedMarkdown
-        content={content}
-        worktreePath="/workspace/second"
-        onOpenFile={secondOpen}
-      />,
-    );
-    fireEvent.click(second.getByText("Open delivery route"));
-    expect(secondOpen).toHaveBeenCalledWith("src/delivery-route.ts");
-    expect(firstOpen).toHaveBeenCalledOnce();
+    render(<MemoizedMarkdown content={content} worktreePath="/workspace/second" />);
+    expect(fileReferenceTitle("Open delivery route")).toBe("src/delivery-route.ts");
   });
 
   it("binds cached diagram elements to the current task", () => {
@@ -139,7 +126,6 @@ function Markdown({ children }: { children: string }) {
 
 function resetMarkdownComponentTestState() {
   cleanup();
-  openFile.mockClear();
   appState.value.tasks.activeSessionId = "session-1";
   appState.value.taskSessions.items = {
     "session-1": {
@@ -333,10 +319,6 @@ describe("markdownComponents", () => {
     render(<Markdown>{"[service](api.service.com)"}</Markdown>);
 
     const link = screen.getByRole("link", { name: "service" });
-    link.addEventListener("click", (event) => event.preventDefault());
-    fireEvent.click(link);
-
-    expect(openFile).not.toHaveBeenCalled();
     expect(link.getAttribute("target")).toBe("_blank");
   });
 });
@@ -361,10 +343,9 @@ describe("shared Markdown image rendering", () => {
 describe("markdownComponents registered source links", () => {
   afterEach(resetMarkdownComponentTestState);
 
-  it("opens registered repository paths through the active task worktree", () => {
+  it("resolves registered repository paths through the active task worktree", () => {
     const fileLinkContext: MarkdownFileLinkContextValue = {
       worktreePath: "/root/.kandev/tasks/example",
-      onOpenFile: openFile,
       fileRootAliases: [
         {
           repositoryId: "repo-1",
@@ -380,9 +361,7 @@ describe("markdownComponents registered source links", () => {
       </MarkdownFileLinkContext.Provider>,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "bundle" }));
-
-    expect(openFile).toHaveBeenCalledWith("kandev/ui/bundle.js");
+    expect(fileReferenceTitle("bundle")).toBe("kandev/ui/bundle.js");
   });
 
   it("resolves an unmatched absolute host path as a file reference", () => {
@@ -435,7 +414,6 @@ describe("markdownComponents workspace roots", () => {
         value={{
           worktreePath: "/root/.kandev/tasks/example",
           relativeBasePath: "/root/.kandev/tasks/example/kandev",
-          onOpenFile: openFile,
           fileRootAliases: [
             {
               repositoryId: "repo-plugin",
@@ -449,16 +427,13 @@ describe("markdownComponents workspace roots", () => {
       </MarkdownFileLinkContext.Provider>,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "sibling" }));
-
-    expect(openFile).toHaveBeenCalledWith("plugin/ui/bundle.js");
+    expect(fileReferenceTitle("sibling")).toBe("plugin/ui/bundle.js");
   });
 });
 
 describe("markdownComponents omp read selectors", () => {
   afterEach(() => {
     cleanup();
-    openFile.mockClear();
     appState.value.tasks.activeSessionId = "session-1";
     appState.value.taskSessions.items = {
       "session-1": { worktree_path: "/root/.kandev/tasks/example/kandev" },

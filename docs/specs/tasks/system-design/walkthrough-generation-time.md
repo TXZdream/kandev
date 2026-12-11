@@ -1,11 +1,16 @@
 ---
-status: current
+status: superseded
 system: tasks
+updated: 2026-12-12
 requirements:
   - REQ-TASKS-WALKTHROUGH-TIME-001
 ---
 
 # Walkthrough Generation Time System Design
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The walkthrough step surface that showed the generation time no longer exists. This document records the removed design.
 
 ## Ownership and existing contracts
 

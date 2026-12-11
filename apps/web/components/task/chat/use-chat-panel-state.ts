@@ -514,8 +514,6 @@ export type UseChatPanelStateOptions = {
   detailActive?: boolean;
   /** Disable Dockview and plan-layout mutations for embedded multi-panel hosts. */
   disableWorkbenchEffects?: boolean;
-  onOpenFile?: (path: string, repo?: string) => void;
-  onOpenFileAtLine?: (filePath: string, repositoryName?: string) => void;
 };
 
 export function useChatPanelState({
@@ -523,8 +521,6 @@ export function useChatPanelState({
   taskId: taskIdHint = null,
   detailActive = true,
   disableWorkbenchEffects = false,
-  onOpenFile,
-  onOpenFileAtLine,
 }: UseChatPanelStateOptions) {
   const sessionState = useSessionState(sessionId, { taskIdHint, detailActive });
   const { resolvedSessionId, taskId } = sessionState;
@@ -591,8 +587,6 @@ export function useChatPanelState({
     comments,
     previewFeedback: previewFeedbackState.items,
     taskId,
-    onOpenFile,
-    onOpenFileAtLine,
     onOpenPreviewFeedback,
   });
 

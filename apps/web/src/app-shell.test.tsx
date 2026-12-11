@@ -20,9 +20,6 @@ vi.mock("@/components/command-panel", () => ({ CommandPanel: () => null }));
 vi.mock("@/components/config-chat/config-chat-provider", () => ({
   ConfigChatProvider: mocks.passthrough,
 }));
-vi.mock("@/components/diff-worker-pool-provider", () => ({
-  DiffWorkerPoolProvider: mocks.passthrough,
-}));
 vi.mock("@/components/desktop-command-host", () => ({ DesktopCommandHost: () => null }));
 vi.mock("@/components/global-commands", () => ({ GlobalCommands: () => null }));
 vi.mock("@/components/log-buffer-bridge", () => ({ LogBufferBridge: () => null }));

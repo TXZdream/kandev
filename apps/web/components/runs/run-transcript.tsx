@@ -62,8 +62,6 @@ export function RunTranscript({
   const panelState = useChatPanelState({
     sessionId,
     taskId,
-    onOpenFile: undefined,
-    onOpenFileAtLine: undefined,
   });
   const { isSending, handleSubmit } = useSubmitHandler(panelState, undefined);
   const { handleCancelTurn } = useChatPanelHandlers(panelState.resolvedSessionId, chatInputRef);
@@ -131,7 +129,6 @@ export function RunTranscript({
           isWorking={panelState.isWorking}
           sessionState={panelState.session?.state}
           worktreePath={panelState.session?.worktree_path}
-          onOpenFile={undefined}
         />
       </div>
       <ChatInputArea

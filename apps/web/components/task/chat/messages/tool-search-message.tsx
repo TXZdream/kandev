@@ -4,7 +4,7 @@ import { memo } from "react";
 import { IconCheck, IconX, IconSearch } from "@tabler/icons-react";
 import { GridSpinner } from "@/components/grid-spinner";
 import { toRelativePath } from "@/lib/utils";
-import { FilePathButton } from "./file-path-button";
+import { FilePathText } from "./file-path-text";
 import type { Message } from "@/lib/types/http";
 import { ExpandableRow } from "./expandable-row";
 import { useExpandState } from "./use-expand-state";
@@ -35,7 +35,6 @@ type ToolSearchMetadata = {
 type ToolSearchMessageProps = {
   comment: Message;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 };
 
 function SearchStatusIcon({ status }: { status: string | undefined }) {
@@ -56,21 +55,19 @@ function getSearchSummary(t: TFunction, searchOutput: CodeSearchOutput | undefin
 type SearchResultsProps = {
   files: string[];
   worktreePath: string | undefined;
-  onOpenFile: ((path: string) => void) | undefined;
   truncated: boolean | undefined;
 };
 
-function SearchResultFiles({ files, worktreePath, onOpenFile, truncated }: SearchResultsProps) {
+function SearchResultFiles({ files, worktreePath, truncated }: SearchResultsProps) {
   const { t } = useTranslation();
   return (
     <div className="rounded-md border border-border/50 overflow-hidden bg-muted/20">
       <div className="text-xs space-y-0.5 max-h-[200px] overflow-y-auto p-1">
         {files.map((file) => (
-          <FilePathButton
+          <FilePathText
             key={file}
             filePath={file}
             worktreePath={worktreePath}
-            onOpenFile={onOpenFile}
             variant="list-item"
           />
         ))}
@@ -97,7 +94,6 @@ function parseSearchMetadata(comment: Message) {
 export const ToolSearchMessage = memo(function ToolSearchMessage({
   comment,
   worktreePath,
-  onOpenFile,
 }: ToolSearchMessageProps) {
   const { t } = useTranslation();
   const { status, searchOutput, searchPath, searchPattern, hasOutput, isSuccess } =
@@ -134,7 +130,6 @@ export const ToolSearchMessage = memo(function ToolSearchMessage({
         <SearchResultFiles
           files={searchOutput.files}
           worktreePath={worktreePath}
-          onOpenFile={onOpenFile}
           truncated={searchOutput.truncated}
         />
       )}

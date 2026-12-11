@@ -26,13 +26,11 @@ function PlanMarkdownBody({
   className,
   taskId,
   worktreePath,
-  onOpenFile,
 }: {
   text: string;
   className?: string;
   taskId: string;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 }) {
   return (
     <div
@@ -43,7 +41,6 @@ function PlanMarkdownBody({
         content={text}
         taskId={taskId}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
       />
     </div>
   );
@@ -52,11 +49,9 @@ function PlanMarkdownBody({
 export const AgentPlanMessage = memo(function AgentPlanMessage({
   comment,
   worktreePath,
-  onOpenFile,
 }: {
   comment: Message;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 }) {
   const { t } = useTranslation();
   const [collapsed, setCollapsed] = useState(false);
@@ -101,7 +96,6 @@ export const AgentPlanMessage = memo(function AgentPlanMessage({
                 className="text-foreground/80 [&_strong]:text-foreground"
                 taskId={comment.task_id}
                 worktreePath={worktreePath}
-                onOpenFile={onOpenFile}
               />
             </div>
           </div>
@@ -113,12 +107,7 @@ export const AgentPlanMessage = memo(function AgentPlanMessage({
           <DialogHeader>
             <DialogTitle>{title}</DialogTitle>
           </DialogHeader>
-          <PlanMarkdownBody
-            text={body}
-            taskId={comment.task_id}
-            worktreePath={worktreePath}
-            onOpenFile={onOpenFile}
-          />
+          <PlanMarkdownBody text={body} taskId={comment.task_id} worktreePath={worktreePath} />
         </DialogContent>
       </Dialog>
     </>

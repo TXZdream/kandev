@@ -4,11 +4,18 @@ system: tasks
 requirements:
   - REQ-TASKS-ATTACH-WORKSPACE-SOURCES-001
 created: 2026-11-05
+updated: 2026-12-12
 owners:
   - kandev
 ---
 
 # Chat file-link context
+
+> Amended on 2026-12-12 by the
+> [AI-Native Command Center System Design](ai-native-command-center.md)
+> (AC-TASKS-COMMAND-CENTER-004.13): resolution is unchanged, but a resolved
+> file link renders as a reference titled with its Files-root-relative path
+> instead of opening a file panel.
 
 ## Ownership and mapping
 
@@ -102,7 +109,7 @@ Current absolute paths, registered source aliases, URL handling, source location
 Containment uses path components, including existing Windows separator and drive rules.
 Traversal, outside roots, ambiguous checkout identity, and unrelated host paths remain blocked.
 Never probe repositories for a matching filename or choose the first repository with a match.
-The file-open callback still receives one canonical Files-root-relative path.
+A resolved reference carries one canonical Files-root-relative path.
 The agentctl file-content API needs no change.
 
 This contract covers the recorded native working directory.
@@ -111,10 +118,8 @@ Native-session relocation and continuation retain their separate lifecycle contr
 
 ## Responsive behavior
 
-Desktop chat opens the existing file panel.
-Phone Chat opens `MobileFileViewerPanel` through its existing full-height viewer.
-Its Back/close control, safe areas, touch targets, and internal scrolling remain intact.
-Shared state and resolution determine the file on both surfaces.
+Desktop and phone render the same file reference text; neither opens a file viewer.
+Shared state and resolution determine the path on both surfaces.
 No new control, copy, preference, or breakpoint is necessary.
 
 ## Verification

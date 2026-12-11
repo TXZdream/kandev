@@ -1,22 +1,9 @@
 import { fireEvent, render, screen, within } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { MessageRenderer } from "./message-renderer";
 import { sessionId as toSessionId, taskId as toTaskId, type Message } from "@/lib/types/http";
 
 const REMOVED_PAYLOAD = "removed secret";
-
-const fallbackOpenFile = vi.hoisted(() => vi.fn());
-const useOpenFileAtLine = vi.hoisted(() =>
-  vi.fn((onOpenFile: ((path: string) => void) | undefined) => (path: string) => onOpenFile?.(path)),
-);
-
-vi.mock("@/hooks/use-panel-actions", () => ({
-  usePanelActions: () => ({ openFile: fallbackOpenFile }),
-}));
-
-vi.mock("@/hooks/use-open-file-at-line", () => ({
-  useOpenFileAtLine,
-}));
 
 vi.mock("@/components/task/chat/messages/action-message", () => ({
   ActionMessage: ({ comment }: { comment: { content: string } }) => (
@@ -48,42 +35,7 @@ function message(overrides: Partial<Message>): Message {
 }
 
 describe("MessageRenderer markdown file links", () => {
-  afterEach(() => {
-    fallbackOpenFile.mockClear();
-    useOpenFileAtLine.mockClear();
-  });
-
-  it("forwards the renderer session through edit file links", () => {
-    const onOpenFile = vi.fn();
-
-    render(
-      <MessageRenderer
-        comment={message({
-          type: "tool_edit",
-          content: "Edited /workspace/src/app.ts",
-          metadata: {
-            status: "complete",
-            normalized: {
-              modify_file: {
-                file_path: "/workspace/src/app.ts",
-                mutations: [{ type: "replace", start_line: 7 }],
-              },
-            },
-          },
-        })}
-        isTaskDescription={false}
-        worktreePath="/workspace"
-        sessionId="requested-session"
-        onOpenFile={onOpenFile}
-      />,
-    );
-
-    expect(useOpenFileAtLine).toHaveBeenCalledWith(onOpenFile, "/workspace");
-  });
-
-  it("opens agent plan file links with the renderer file opener", () => {
-    const onOpenFile = vi.fn();
-
+  it("shows agent plan file links as workspace references", () => {
     render(
       <MessageRenderer
         comment={message({
@@ -92,19 +44,16 @@ describe("MessageRenderer markdown file links", () => {
         })}
         isTaskDescription={false}
         worktreePath="/workspace/kandev"
-        onOpenFile={onOpenFile}
       />,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "AGENTS" }));
-
-    expect(onOpenFile).toHaveBeenCalledWith("apps/web/AGENTS.md");
-    expect(fallbackOpenFile).not.toHaveBeenCalled();
+    expect(screen.queryByRole("link", { name: "AGENTS" })).toBeNull();
+    expect(
+      screen.getByText("AGENTS").closest("[data-markdown-file-reference]")?.getAttribute("title"),
+    ).toBe("apps/web/AGENTS.md");
   });
 
-  it("opens thinking file links with the renderer worktree context", () => {
-    const onOpenFile = vi.fn();
-
+  it("shows thinking file links as workspace references", () => {
     const { container } = render(
       <MessageRenderer
         comment={message({
@@ -114,16 +63,13 @@ describe("MessageRenderer markdown file links", () => {
         })}
         isTaskDescription={false}
         worktreePath="/workspace/kandev"
-        onOpenFile={onOpenFile}
       />,
     );
 
     const thinking = within(container);
     fireEvent.click(thinking.getByText("Thinking", { exact: true }));
-    fireEvent.click(thinking.getByRole("link", { name: "AGENTS" }));
-
-    expect(onOpenFile).toHaveBeenCalledWith("apps/web/AGENTS.md");
-    expect(fallbackOpenFile).not.toHaveBeenCalled();
+    expect(thinking.queryByRole("link", { name: "AGENTS" })).toBeNull();
+    expect(thinking.getByText("AGENTS").closest("[data-markdown-file-reference]")).not.toBeNull();
   });
 });
 

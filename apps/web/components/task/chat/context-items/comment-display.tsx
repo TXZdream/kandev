@@ -3,7 +3,7 @@
 import { AttachmentLinks } from "@/components/shared/attachment-links";
 import { Button } from "@kandev/ui/button";
 import { IconTrash, IconEdit, IconMessage, IconPlayerPlay } from "@tabler/icons-react";
-import type { DiffComment } from "@/lib/diff/types";
+import type { DiffComment } from "@/lib/state/slices/comments";
 import { formatLineRange } from "@/lib/diff";
 import { useTranslation } from "react-i18next";
 

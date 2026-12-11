@@ -106,8 +106,6 @@ function useQuickChatState(
   useSettingsData(loadSettings);
   const panelState = useChatPanelState({
     sessionId,
-    onOpenFile: undefined,
-    onOpenFileAtLine: undefined,
   });
   const { isSending, handleSubmit } = useSubmitHandler(panelState, undefined, {
     transformOutgoing,

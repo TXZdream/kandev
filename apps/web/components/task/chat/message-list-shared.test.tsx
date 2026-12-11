@@ -41,7 +41,7 @@ const mockStoreState = vi.hoisted(() => ({
 }));
 
 vi.mock("@/components/task/chat/message-renderer", () => ({
-  MessageRenderer: (props: { onOpenFile?: unknown }) => {
+  MessageRenderer: (props: unknown) => {
     rendererSpy(props);
     return <div data-testid="renderer" />;
   },
@@ -315,7 +315,7 @@ describe("canReassertDividerScroll", () => {
   });
 });
 
-function row(onOpenFile: (p: string) => void) {
+function row(onScrollToMessage: (messageId: string) => void) {
   return (
     <MessageItem
       item={item}
@@ -324,20 +324,19 @@ function row(onOpenFile: (p: string) => void) {
       childrenByParentToolCallId={kids}
       taskId="t1"
       worktreePath="/wt"
-      onOpenFile={onOpenFile}
       isLastGroup={false}
       activeTurnId={null}
-      onScrollToMessage={noop}
+      onScrollToMessage={onScrollToMessage}
     />
   );
 }
 
-function Harness({ onOpenFile }: { onOpenFile: (p: string) => void }) {
+function Harness({ onScrollToMessage }: { onScrollToMessage: (messageId: string) => void }) {
   const [, setTick] = useState(0);
   return (
     <div>
       <button onClick={() => setTick((t) => t + 1)}>tick</button>
-      {row(onOpenFile)}
+      {row(onScrollToMessage)}
     </div>
   );
 }
@@ -349,14 +348,14 @@ describe("MessageItem memo boundary", () => {
   });
 
   it("does not re-render the row when the parent re-renders with stable props", () => {
-    const { getByText } = render(<Harness onOpenFile={noop} />);
+    const { getByText } = render(<Harness onScrollToMessage={noop} />);
     expect(rendererSpy).toHaveBeenCalledTimes(1);
     fireEvent.click(getByText("tick"));
     fireEvent.click(getByText("tick"));
     expect(rendererSpy).toHaveBeenCalledTimes(1); // memo bailed on stable props
   });
 
-  it("re-renders the row when onOpenFile identity changes (stability requirement)", () => {
+  it("re-renders the row when a callback identity changes (stability requirement)", () => {
     const { rerender } = render(row(() => {}));
     expect(rendererSpy).toHaveBeenCalledTimes(1);
     rerender(row(() => {}));

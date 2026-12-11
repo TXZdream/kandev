@@ -65,7 +65,6 @@ function MessageList({
   taskId,
   sessionId,
   worktreePath,
-  onOpenFile,
   activeTurnId,
   scrollRef,
 }: {
@@ -74,7 +73,6 @@ function MessageList({
   taskId: string;
   sessionId: string | null;
   worktreePath?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
   activeTurnId: string | null;
   scrollRef: React.RefObject<HTMLDivElement | null>;
 }) {
@@ -98,7 +96,6 @@ function MessageList({
             taskId={taskId}
             sessionId={sessionId ?? undefined}
             worktreePath={worktreePath}
-            onOpenFile={onOpenFile}
             isContainingTurnActive={Boolean(activeTurnId && msg.turn_id === activeTurnId)}
           />
         ))}

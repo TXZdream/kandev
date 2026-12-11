@@ -43,26 +43,22 @@ describe("hasKandevRenderer", () => {
 });
 
 describe("KandevToolMessage host context", () => {
-  it("passes session and repository-aware file opening to a renderer", () => {
+  it("passes the session to a renderer", () => {
     const original = KANDEV_RENDERERS.list_tasks;
     const renderer = vi.fn(() => <div>Context probe</div>);
-    const onOpenFile = vi.fn();
     KANDEV_RENDERERS.list_tasks = renderer;
     try {
       renderToStaticMarkup(
         <KandevToolMessage
           comment={kandevToolCall({ toolName: "mcp__kandev__list_tasks_kandev" })}
           sessionId="session-1"
-          onOpenFile={onOpenFile}
         />,
       );
     } finally {
       KANDEV_RENDERERS.list_tasks = original;
     }
 
-    expect(renderer).toHaveBeenCalledWith(
-      expect.objectContaining({ sessionId: "session-1", onOpenFile }),
-    );
+    expect(renderer).toHaveBeenCalledWith(expect.objectContaining({ sessionId: "session-1" }));
   });
 });
 

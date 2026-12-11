@@ -299,7 +299,6 @@ describe("ChatMessage entity references", () => {
           })}
           label="Message"
           className=""
-          onOpenFile={vi.fn()}
         />
       </Wrapper>,
     );
@@ -339,12 +338,7 @@ describe("ChatMessage entity references", () => {
 
     render(
       <Wrapper>
-        <ChatMessage
-          comment={userMessage({ content, metadata })}
-          label="Message"
-          className=""
-          onOpenFile={vi.fn()}
-        />
+        <ChatMessage comment={userMessage({ content, metadata })} label="Message" className="" />
       </Wrapper>,
     );
 
@@ -780,8 +774,7 @@ describe("ChatMessage task origin", () => {
 });
 
 describe("ChatMessage agent session config metadata", () => {
-  it("opens markdown file links with the provided chat file opener", () => {
-    const onOpenFile = vi.fn();
+  it("shows markdown file links as workspace references", () => {
     const Wrapper = wrapper([]);
 
     render(
@@ -794,14 +787,14 @@ describe("ChatMessage agent session config metadata", () => {
           label="Message"
           className=""
           worktreePath="/root/.kandev/tasks/example/kandev"
-          onOpenFile={onOpenFile}
         />
       </Wrapper>,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "spec.md" }));
-
-    expect(onOpenFile).toHaveBeenCalledWith("docs/specs/native/spec.md");
+    expect(screen.queryByRole("link", { name: "spec.md" })).toBeNull();
+    expect(
+      screen.getByText("spec.md").closest("[data-markdown-file-reference]")?.getAttribute("title"),
+    ).toBe("docs/specs/native/spec.md");
   });
 });
 

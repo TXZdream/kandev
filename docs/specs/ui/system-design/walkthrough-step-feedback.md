@@ -1,6 +1,7 @@
 ---
-status: current
+status: superseded
 system: ui
+updated: 2026-12-12
 requirements:
   - REQ-UI-WALKTHROUGH-STEP-FEEDBACK-001
   - REQ-UI-WALKTHROUGH-STEP-FEEDBACK-002
@@ -8,6 +9,10 @@ requirements:
 ---
 
 # Walkthrough Step Feedback System Design
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> Walkthrough step cards no longer exist; a walkthrough shows as its step-list card. This document records the removed design.
 
 ## Boundary and current evidence
 

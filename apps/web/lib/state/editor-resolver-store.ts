@@ -1,30 +1,19 @@
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 
-export type EditorContext =
-  | "code-editor"
-  | "diff-viewer"
-  | "chat-code-block"
-  | "chat-diff"
-  | "plan-editor";
+export type EditorContext = "code-editor" | "chat-code-block" | "plan-editor";
 
-export type EditorProvider = "codemirror" | "shiki" | "pierre-diffs" | "tiptap";
-
-const PIERRE_DIFFS: EditorProvider = "pierre-diffs";
+export type EditorProvider = "codemirror" | "shiki" | "tiptap";
 
 const VALID_PROVIDERS: Record<EditorContext, EditorProvider[]> = {
   "code-editor": ["codemirror"],
-  "diff-viewer": [PIERRE_DIFFS],
   "chat-code-block": ["shiki", "codemirror"],
-  "chat-diff": [PIERRE_DIFFS],
   "plan-editor": ["tiptap"],
 };
 
 const DEFAULT_PROVIDERS: Record<EditorContext, EditorProvider> = {
   "code-editor": "codemirror",
-  "diff-viewer": PIERRE_DIFFS,
   "chat-code-block": "shiki",
-  "chat-diff": PIERRE_DIFFS,
   "plan-editor": "tiptap",
 };
 
@@ -50,19 +39,16 @@ export const useEditorResolverStore = create<EditorResolverStore>()(
     }),
     {
       name: "kandev-editor-providers",
-      version: 5,
+      version: 6,
       migrate: (persisted) => {
-        const state = persisted as { providers: Record<EditorContext, EditorProvider> };
+        const state = persisted as { providers?: Partial<Record<string, string>> };
+        const chatCodeBlock = state.providers?.["chat-code-block"];
         return {
-          ...state,
           providers: {
-            ...state.providers,
-            "code-editor": "codemirror",
-            "diff-viewer": PIERRE_DIFFS,
-            "chat-diff": PIERRE_DIFFS,
-            "chat-code-block": "shiki",
+            ...DEFAULT_PROVIDERS,
+            "chat-code-block": chatCodeBlock === "codemirror" ? "codemirror" : "shiki",
           },
-        };
+        } as EditorResolverStore;
       },
     },
   ),

@@ -1,11 +1,17 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-07-28
+updated: 2026-12-12
 owners:
   - product
 ---
 # Stable Walkthrough Navigation Requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the walkthrough step navigation.
+> This document records the removed behavior.
 
 ## Overview
 

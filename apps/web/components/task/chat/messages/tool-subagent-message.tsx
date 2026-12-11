@@ -16,7 +16,6 @@ type ToolSubagentMessageProps = {
   childMessages: Message[];
   isContainingTurnActive?: boolean;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
   renderChild: (message: Message) => React.ReactNode;
 };
 
@@ -29,8 +28,7 @@ function arePropsEqual(
     prevProps.comment === nextProps.comment &&
     prevProps.childMessages === nextProps.childMessages &&
     prevProps.isContainingTurnActive === nextProps.isContainingTurnActive &&
-    prevProps.worktreePath === nextProps.worktreePath &&
-    prevProps.onOpenFile === nextProps.onOpenFile
+    prevProps.worktreePath === nextProps.worktreePath
   );
 }
 
@@ -397,8 +395,6 @@ export const ToolSubagentMessage = memo(function ToolSubagentMessage({
   isContainingTurnActive = false,
   // eslint-disable-next-line @typescript-eslint/no-unused-vars
   worktreePath,
-  // eslint-disable-next-line @typescript-eslint/no-unused-vars
-  onOpenFile,
   renderChild,
 }: ToolSubagentMessageProps) {
   const { t } = useTranslation();

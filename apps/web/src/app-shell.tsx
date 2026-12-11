@@ -7,7 +7,6 @@ import { AssistantHost } from "@/components/assistant/assistant-host";
 import { AssistantPanel } from "@/components/assistant/assistant-panel-host";
 import { AppStatusSurfaceProvider } from "@/components/app-status-bar/app-status-surface-provider";
 import { CommandPanel } from "@/components/command-panel";
-import { DiffWorkerPoolProvider } from "@/components/diff-worker-pool-provider";
 import { DesktopCommandHost } from "@/components/desktop-command-host";
 import { GlobalCommands } from "@/components/global-commands";
 import { LogBufferBridge } from "@/components/log-buffer-bridge";
@@ -72,60 +71,58 @@ export function AppShell({ children }: AppShellProps) {
   return (
     <I18nProvider>
       <ThemeProvider>
-        <DiffWorkerPoolProvider>
-          <TooltipProvider>
-            <ToastProvider>
-              <AppToaster />
-              <PluginModalHost />
-              <SessionFailureToastBridge />
-              <TaskDeletedToastBridge />
-              <UpdateAvailableToastBridge />
-              <SidebarViewsSyncBridge />
-              <CoordinatorCopilotResetBridge />
-              <LogBufferBridge />
-              <CommandRegistryProvider>
-                <DesktopCommandHost />
-                <WebSocketConnector />
-                <NeedsYouInboxBridge />
-                <GlobalCommands />
-                <CommandPanel />
-                <RecentTaskSwitcher />
-                <TaskWorkspaceMoveHost />
-                <AssistantHost>
-                  {/* The one scope for the whole app: everything below follows
+        <TooltipProvider>
+          <ToastProvider>
+            <AppToaster />
+            <PluginModalHost />
+            <SessionFailureToastBridge />
+            <TaskDeletedToastBridge />
+            <UpdateAvailableToastBridge />
+            <SidebarViewsSyncBridge />
+            <CoordinatorCopilotResetBridge />
+            <LogBufferBridge />
+            <CommandRegistryProvider>
+              <DesktopCommandHost />
+              <WebSocketConnector />
+              <NeedsYouInboxBridge />
+              <GlobalCommands />
+              <CommandPanel />
+              <RecentTaskSwitcher />
+              <TaskWorkspaceMoveHost />
+              <AssistantHost>
+                {/* The one scope for the whole app: everything below follows
                       the active workspace, and Office-vs-kanban chrome comes
                       from it rather than from the URL. */}
-                  <WorkspaceScopeProvider>
-                    <IntegratedControlProvider>
-                      <SettingsNavigationProvider>
-                        <div
-                          className="flex h-dvh min-h-0 w-full overflow-hidden"
-                          data-testid="app-shell"
-                          data-window-controls-overlay={titlebar.visible ? "visible" : "hidden"}
-                          data-macos-tauri-overlay={titlebar.macTauriOverlay ? "true" : undefined}
-                          style={shellStyle}
-                        >
-                          <AppSidebar />
-                          <AppStatusSurfaceProvider>
-                            <MobileTaskNavigationProvider>
-                              <AssistantPanel>
-                                <WorkspaceCopilotHost>
-                                  <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-                                    {children}
-                                  </main>
-                                </WorkspaceCopilotHost>
-                              </AssistantPanel>
-                            </MobileTaskNavigationProvider>
-                          </AppStatusSurfaceProvider>
-                        </div>
-                      </SettingsNavigationProvider>
-                    </IntegratedControlProvider>
-                  </WorkspaceScopeProvider>
-                </AssistantHost>
-              </CommandRegistryProvider>
-            </ToastProvider>
-          </TooltipProvider>
-        </DiffWorkerPoolProvider>
+                <WorkspaceScopeProvider>
+                  <IntegratedControlProvider>
+                    <SettingsNavigationProvider>
+                      <div
+                        className="flex h-dvh min-h-0 w-full overflow-hidden"
+                        data-testid="app-shell"
+                        data-window-controls-overlay={titlebar.visible ? "visible" : "hidden"}
+                        data-macos-tauri-overlay={titlebar.macTauriOverlay ? "true" : undefined}
+                        style={shellStyle}
+                      >
+                        <AppSidebar />
+                        <AppStatusSurfaceProvider>
+                          <MobileTaskNavigationProvider>
+                            <AssistantPanel>
+                              <WorkspaceCopilotHost>
+                                <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+                                  {children}
+                                </main>
+                              </WorkspaceCopilotHost>
+                            </AssistantPanel>
+                          </MobileTaskNavigationProvider>
+                        </AppStatusSurfaceProvider>
+                      </div>
+                    </SettingsNavigationProvider>
+                  </IntegratedControlProvider>
+                </WorkspaceScopeProvider>
+              </AssistantHost>
+            </CommandRegistryProvider>
+          </ToastProvider>
+        </TooltipProvider>
       </ThemeProvider>
     </I18nProvider>
   );

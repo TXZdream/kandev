@@ -1,11 +1,17 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-07-31
+updated: 2026-12-12
 owners:
   - product
 ---
 # Responsive Changes Walkthrough Action Requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the Changes walkthrough action.
+> This document records the removed behavior.
 
 ## Overview
 

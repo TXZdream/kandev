@@ -47,15 +47,13 @@ function item(overrides: Record<string, unknown> = {}): FileContextItem {
     label: "app.ts",
     path: FILE_PATH,
     isDirectory: false,
-    onOpen: vi.fn(),
     ...overrides,
   } as FileContextItem;
 }
 
 describe("FileItem", () => {
-  it("keeps file previews and open behavior for file context", () => {
-    const onOpen = vi.fn();
-    const file = item({ onOpen });
+  it("keeps file previews for file context", () => {
+    const file = item();
 
     render(<FileItem item={file} sessionId="session-1" />);
 
@@ -64,27 +62,20 @@ describe("FileItem", () => {
       expect.objectContaining({ kind: "file", leadingIcon: expect.anything() }),
     );
     expect(renderedIcon("file-icon")).toBe(true);
-    const chipProps = contextChipMock.mock.calls[0]?.[0] as { onClick?: () => void };
-    expect(chipProps.onClick).toEqual(expect.any(Function));
-    chipProps.onClick?.();
-    expect(onOpen).toHaveBeenCalledWith(FILE_PATH);
   });
 
-  it("uses a folder icon and no preview or opener for directory context", () => {
+  it("uses a folder icon and no preview for directory context", () => {
     const directory = item({
       id: "src",
       label: "src",
       path: "src",
       isDirectory: true,
-      onOpen: undefined,
     });
 
     render(<FileItem item={directory} sessionId="session-1" />);
 
     expect(lazyPreviewMock).not.toHaveBeenCalled();
-    expect(contextChipMock).toHaveBeenCalledWith(
-      expect.objectContaining({ kind: "file", onClick: undefined }),
-    );
+    expect(contextChipMock).toHaveBeenCalledWith(expect.objectContaining({ kind: "file" }));
     expect(renderedIcon("folder-icon")).toBe(true);
     expect(renderedIcon("file-icon")).toBe(false);
   });

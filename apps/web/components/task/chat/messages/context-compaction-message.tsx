@@ -20,7 +20,6 @@ type ContextCompactionMessageProps = {
   comment: Message;
   isContainingTurnActive?: boolean;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 };
 
 type ContextCompactionStatus = "in_progress" | "completed" | "failed" | "cancelled";
@@ -199,7 +198,6 @@ type CompactionDetailsProps = {
   summary: string;
   hasSummary: boolean;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 };
 
 function CompactionDetails({
@@ -209,7 +207,6 @@ function CompactionDetails({
   summary,
   hasSummary,
   worktreePath,
-  onOpenFile,
 }: CompactionDetailsProps) {
   const { t } = useTranslation();
   return (
@@ -235,7 +232,6 @@ function CompactionDetails({
               content={summary}
               taskId={comment.task_id}
               worktreePath={worktreePath}
-              onOpenFile={onOpenFile}
             />
           </div>
         </div>
@@ -248,7 +244,6 @@ export const ContextCompactionMessage = memo(function ContextCompactionMessage({
   comment,
   isContainingTurnActive = false,
   worktreePath,
-  onOpenFile,
 }: ContextCompactionMessageProps) {
   const { t } = useTranslation();
   const [expanded, setExpanded] = useState(false);
@@ -295,7 +290,6 @@ export const ContextCompactionMessage = memo(function ContextCompactionMessage({
           summary={summary}
           hasSummary={hasSummary}
           worktreePath={worktreePath}
-          onOpenFile={onOpenFile}
         />
       ) : null}
     </div>

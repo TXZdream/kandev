@@ -1,11 +1,16 @@
 ---
-status: current
+status: superseded
 system: ui
+updated: 2026-12-12
 requirements:
   - REQ-UI-DIFF-PRESENTATION-001
 ---
 
 # Diff Presentation Preferences
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The in-app diff viewer no longer exists. This document records the removed design.
 
 ## Boundary and owner
 

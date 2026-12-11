@@ -18,7 +18,6 @@ type AgentMessageContentProps = {
   onToggleRaw: () => void;
   showRichBlocks?: boolean;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
   sessionId?: string | null;
   isTurnActive: boolean;
 };
@@ -29,7 +28,6 @@ export const AgentMessageContent = memo(function AgentMessageContent({
   onToggleRaw,
   showRichBlocks,
   worktreePath,
-  onOpenFile,
   sessionId,
   isTurnActive,
 }: AgentMessageContentProps) {
@@ -62,7 +60,6 @@ export const AgentMessageContent = memo(function AgentMessageContent({
                 content={comment.content || t("task:empty")}
                 taskId={comment.task_id}
                 worktreePath={worktreePath}
-                onOpenFile={onOpenFile}
               />
             </div>
           </MessageCommentSurface>

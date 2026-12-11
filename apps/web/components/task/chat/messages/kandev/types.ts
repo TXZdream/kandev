@@ -14,7 +14,6 @@ export type KandevRendererProps = {
   status: KandevStatus;
   sessionId?: string;
   messageId?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
 };
 
 export type KandevRenderer = (props: KandevRendererProps) => ReactElement;

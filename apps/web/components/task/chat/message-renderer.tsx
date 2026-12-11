@@ -48,7 +48,6 @@ type AdapterContext = {
   childrenByParentToolCallId?: Map<string, Message[]>;
   worktreePath?: string;
   sessionId?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
   onScrollToMessage?: (messageId: string) => void;
   isTurnActive?: boolean;
   isContainingTurnActive?: boolean;
@@ -161,7 +160,6 @@ function TaskDescriptionMessage({
   taskId,
   sessionId,
   worktreePath,
-  onOpenFile,
   onScrollToMessage,
   isTurnActive = false,
 }: {
@@ -169,7 +167,6 @@ function TaskDescriptionMessage({
   taskId?: string;
   sessionId?: string;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
   onScrollToMessage?: (messageId: string) => void;
   isTurnActive?: boolean;
 }) {
@@ -187,7 +184,6 @@ function TaskDescriptionMessage({
         sessionId={sessionId}
         isTurnActive={isTurnActive}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
         onScrollToMessage={onScrollToMessage}
       />
     );
@@ -207,7 +203,6 @@ function TaskDescriptionMessage({
         sessionId={sessionId}
         isTurnActive={isTurnActive}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
         onScrollToMessage={onScrollToMessage}
       />
       {showStartButton && <TaskDescriptionStartButton taskId={taskId!} sessionId={sessionId!} />}
@@ -272,13 +267,7 @@ const adapters: MessageAdapter[] = [
   },
   {
     matches: (comment) => comment.type === "thinking",
-    render: (comment, ctx) => (
-      <ThinkingMessage
-        comment={comment}
-        worktreePath={ctx.worktreePath}
-        onOpenFile={ctx.onOpenFile}
-      />
-    ),
+    render: (comment, ctx) => <ThinkingMessage comment={comment} worktreePath={ctx.worktreePath} />,
   },
   {
     matches: (comment) => comment.type === "todo",
@@ -286,32 +275,16 @@ const adapters: MessageAdapter[] = [
   },
   {
     matches: (comment) => comment.type === "tool_edit",
-    render: (comment, ctx) => (
-      <ToolEditMessage
-        comment={comment}
-        worktreePath={ctx.worktreePath}
-        onOpenFile={ctx.onOpenFile}
-      />
-    ),
+    render: (comment, ctx) => <ToolEditMessage comment={comment} worktreePath={ctx.worktreePath} />,
   },
   {
     matches: (comment) => comment.type === "tool_read",
-    render: (comment, ctx) => (
-      <ToolReadMessage
-        comment={comment}
-        worktreePath={ctx.worktreePath}
-        onOpenFile={ctx.onOpenFile}
-      />
-    ),
+    render: (comment, ctx) => <ToolReadMessage comment={comment} worktreePath={ctx.worktreePath} />,
   },
   {
     matches: (comment) => comment.type === "tool_search",
     render: (comment, ctx) => (
-      <ToolSearchMessage
-        comment={comment}
-        worktreePath={ctx.worktreePath}
-        onOpenFile={ctx.onOpenFile}
-      />
+      <ToolSearchMessage comment={comment} worktreePath={ctx.worktreePath} />
     ),
   },
   {
@@ -333,7 +306,6 @@ const adapters: MessageAdapter[] = [
         comment={comment}
         isContainingTurnActive={ctx.isContainingTurnActive}
         worktreePath={ctx.worktreePath}
-        onOpenFile={ctx.onOpenFile}
       />
     ),
   },
@@ -385,7 +357,6 @@ const adapters: MessageAdapter[] = [
           childMessages={childMessages}
           isContainingTurnActive={ctx.isContainingTurnActive}
           worktreePath={ctx.worktreePath}
-          onOpenFile={ctx.onOpenFile}
           renderChild={renderChild}
         />
       );
@@ -407,7 +378,6 @@ const adapters: MessageAdapter[] = [
           comment={comment}
           permissionMessage={permissionMessage}
           sessionId={ctx.sessionId}
-          onOpenFile={ctx.onOpenFile}
         />
       );
     },
@@ -462,11 +432,7 @@ const adapters: MessageAdapter[] = [
   {
     matches: (comment) => comment.type === "agent_plan",
     render: (comment, ctx) => (
-      <AgentPlanMessage
-        comment={comment}
-        worktreePath={ctx.worktreePath}
-        onOpenFile={ctx.onOpenFile}
-      />
+      <AgentPlanMessage comment={comment} worktreePath={ctx.worktreePath} />
     ),
   },
   {
@@ -483,7 +449,6 @@ const adapters: MessageAdapter[] = [
             taskId={ctx.taskId}
             sessionId={ctx.sessionId}
             worktreePath={ctx.worktreePath}
-            onOpenFile={ctx.onOpenFile}
             onScrollToMessage={ctx.onScrollToMessage}
             isTurnActive={ctx.isTurnActive}
           />
@@ -497,7 +462,6 @@ const adapters: MessageAdapter[] = [
             className="bg-primary/10 text-foreground border-primary/30"
             sessionId={ctx.sessionId}
             worktreePath={ctx.worktreePath}
-            onOpenFile={ctx.onOpenFile}
             onScrollToMessage={ctx.onScrollToMessage}
             isTurnActive={ctx.isTurnActive}
           />
@@ -511,7 +475,6 @@ const adapters: MessageAdapter[] = [
           showRichBlocks={comment.type === "message" || comment.type === "content" || !comment.type}
           sessionId={ctx.sessionId}
           worktreePath={ctx.worktreePath}
-          onOpenFile={ctx.onOpenFile}
           onScrollToMessage={ctx.onScrollToMessage}
           isTurnActive={ctx.isTurnActive}
         />
@@ -528,7 +491,6 @@ type MessageRendererProps = {
   childrenByParentToolCallId?: Map<string, Message[]>;
   worktreePath?: string;
   sessionId?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
   onScrollToMessage?: (messageId: string) => void;
   isTurnActive?: boolean;
   isContainingTurnActive?: boolean;
@@ -542,7 +504,6 @@ export const MessageRenderer = memo(function MessageRenderer({
   childrenByParentToolCallId,
   worktreePath,
   sessionId,
-  onOpenFile,
   onScrollToMessage,
   isTurnActive = false,
   isContainingTurnActive = false,
@@ -556,7 +517,6 @@ export const MessageRenderer = memo(function MessageRenderer({
     childrenByParentToolCallId,
     worktreePath,
     sessionId,
-    onOpenFile,
     onScrollToMessage,
     isTurnActive,
     isContainingTurnActive,

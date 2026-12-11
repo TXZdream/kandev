@@ -38,7 +38,6 @@ type ChatMessageProps = {
   showRichBlocks?: boolean;
   sessionId?: string | null;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
   onScrollToMessage?: (messageId: string) => void;
   isTurnActive?: boolean;
 };
@@ -93,7 +92,6 @@ type UserMessageProps = {
   onToggleRaw: () => void;
   sessionId?: string | null;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
   onScrollToMessage?: (messageId: string) => void;
 };
 
@@ -330,7 +328,6 @@ function UserMessageContent({
   onToggleRaw,
   sessionId,
   worktreePath,
-  onOpenFile,
   onScrollToMessage,
 }: UserMessageProps) {
   const userNavigation = useUserMessageNavigation(sessionId ?? null, comment.id);
@@ -391,7 +388,6 @@ function UserMessageContent({
             taskMentions,
             taskId: comment.task_id,
             worktreePath,
-            onOpenFile,
             taskOrigin,
           })}
         </div>
@@ -433,7 +429,6 @@ export const ChatMessage = memo(function ChatMessage({
   showRichBlocks,
   sessionId,
   worktreePath,
-  onOpenFile,
   onScrollToMessage,
   isTurnActive = false,
 }: ChatMessageProps) {
@@ -469,7 +464,6 @@ export const ChatMessage = memo(function ChatMessage({
         onToggleRaw={toggleRaw}
         sessionId={sessionId}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
         onScrollToMessage={onScrollToMessage}
       />
     ) : (
@@ -481,7 +475,6 @@ export const ChatMessage = memo(function ChatMessage({
         sessionId={sessionId}
         isTurnActive={isTurnActive}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
       />
     );
   const wakeTurnId = wakeTurnIdOf(comment.metadata);

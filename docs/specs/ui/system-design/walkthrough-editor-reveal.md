@@ -1,11 +1,16 @@
 ---
-status: current
+status: superseded
 system: ui
+updated: 2026-12-12
 requirements:
   - REQ-UI-WALKTHROUGH-EDITOR-REVEAL-001
 ---
 
 # Walkthrough Editor Reveal System Design
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> Walkthrough steps no longer open an editor. This document records the removed design.
 
 ## Purpose and boundaries
 

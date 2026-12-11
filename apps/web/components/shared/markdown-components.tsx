@@ -1,13 +1,6 @@
 "use client";
 
-import {
-  createContext,
-  isValidElement,
-  useContext,
-  useMemo,
-  type MouseEvent,
-  type ReactNode,
-} from "react";
+import { createContext, isValidElement, useContext, useMemo, type ReactNode } from "react";
 import { useShallow } from "zustand/react/shallow";
 import ReactMarkdown, { type Options as MarkdownOptions } from "react-markdown";
 import { MarkdownImage } from "./markdown-image";
@@ -131,7 +124,6 @@ export type MarkdownFileLinkContextValue = {
   relativeBasePath?: string | null;
   /** Files-root-relative checkout directories that preserve explicit prefixes. */
   sourcePrefixes?: readonly string[];
-  onOpenFile?: (path: string) => void;
   fileRootAliases?: readonly MarkdownFileRootAlias[];
 };
 
@@ -158,13 +150,11 @@ function MarkdownFileAnchor({
   worktreePath,
   relativeBasePath,
   sourcePrefixes,
-  openFile,
   fileRootAliases,
 }: MarkdownLinkProps & {
   worktreePath: string | null | undefined;
   relativeBasePath?: string | null;
   sourcePrefixes?: readonly string[];
-  openFile?: (path: string) => void;
   fileRootAliases?: readonly MarkdownFileRootAlias[];
 }) {
   const target = resolveMarkdownFileTarget(href, {
@@ -173,34 +163,24 @@ function MarkdownFileAnchor({
     sourcePrefixes,
     fileRootAliases,
   });
-  const filePath = target?.kind === "file" ? target.path : null;
-  const isBlocked = target?.kind === "blocked";
-  const isInternal = !!target || isInternalHref(href);
 
-  // Without an owner that can open workspace files, a file reference is
-  // shown as its text rather than as a link that does nothing.
-  if (target && !openFile) {
+  // Workspace file references render as their text: the web app has no
+  // file viewer to open them in.
+  if (target) {
+    const filePath = target.kind === "file" ? target.path : undefined;
     return (
-      <span title={filePath ?? undefined} data-markdown-file-reference="">
+      <span title={filePath} data-markdown-file-reference="">
         {children}
       </span>
     );
   }
 
-  const handleClick = target
-    ? (event: MouseEvent<HTMLAnchorElement>) => {
-        event.preventDefault();
-        if (filePath) openFile?.(filePath);
-      }
-    : undefined;
-
+  const isInternal = isInternalHref(href);
   return (
     <a
       href={href}
       target={isInternal ? "_self" : "_blank"}
       rel={isInternal ? undefined : "noopener noreferrer"}
-      onClick={handleClick}
-      aria-disabled={isBlocked ? true : undefined}
     >
       {children}
     </a>
@@ -275,18 +255,6 @@ function MarkdownFallbackLink(
 
 function MarkdownLink(props: MarkdownLinkProps) {
   const linkContext = useContext(MarkdownFileLinkContext);
-  if (linkContext.onOpenFile) {
-    return (
-      <MarkdownFileAnchor
-        {...props}
-        worktreePath={linkContext.worktreePath}
-        relativeBasePath={linkContext.relativeBasePath}
-        sourcePrefixes={linkContext.sourcePrefixes}
-        fileRootAliases={linkContext.fileRootAliases}
-        openFile={linkContext.onOpenFile}
-      />
-    );
-  }
   return (
     <MarkdownFallbackLink
       {...props}

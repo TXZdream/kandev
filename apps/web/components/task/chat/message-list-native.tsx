@@ -378,7 +378,6 @@ type MessageRowProps = {
   childrenByParentToolCallId: Map<string, Message[]>;
   taskId?: string;
   worktreePath?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
   isLastGroup: boolean;
   activeTurnId: string | null;
   streamingMessageId: string | null;
@@ -401,7 +400,6 @@ function MessageRow({
   childrenByParentToolCallId,
   taskId,
   worktreePath,
-  onOpenFile,
   isLastGroup,
   activeTurnId,
   streamingMessageId,
@@ -425,7 +423,6 @@ function MessageRow({
         childrenByParentToolCallId={childrenByParentToolCallId}
         taskId={taskId}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
         isLastGroup={isLastGroup}
         activeTurnId={activeTurnId}
         streamingMessageId={streamingMessageId}
@@ -447,8 +444,6 @@ type NativeMessageListBodyProps = {
   messagesLoading: boolean;
   sessionState?: TaskSessionState;
   worktreePath?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
-  onOpenHistoricalDiff?: MessageListProps["onOpenHistoricalDiff"];
   turnChangeSummaries: NonNullable<MessageListProps["turnChangeSummaries"]>;
   messageHistoryHasMore: boolean;
   showTurnChangedFiles: boolean;
@@ -630,8 +625,6 @@ function NativeMessageListBody({
   messagesLoading,
   sessionState,
   worktreePath,
-  onOpenFile,
-  onOpenHistoricalDiff,
   turnChangeSummaries,
   showTurnChangedFiles,
   hasMore,
@@ -682,8 +675,6 @@ function NativeMessageListBody({
         taskId={taskId}
         sessionId={sessionId}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
-        onOpenHistoricalDiff={onOpenHistoricalDiff}
         turnChangeSummaries={turnChangeSummaries}
         messageHistoryHasMore={hasMore}
         showTurnChangedFiles={showTurnChangedFiles}
@@ -723,8 +714,6 @@ type TranscriptMessageItemsProps = Pick<
   | "taskId"
   | "sessionId"
   | "worktreePath"
-  | "onOpenFile"
-  | "onOpenHistoricalDiff"
   | "turnChangeSummaries"
   | "messageHistoryHasMore"
   | "showTurnChangedFiles"
@@ -742,8 +731,6 @@ function TranscriptMessageItems({
   taskId,
   sessionId,
   worktreePath,
-  onOpenFile,
-  onOpenHistoricalDiff,
   turnChangeSummaries,
   messageHistoryHasMore,
   showTurnChangedFiles,
@@ -782,7 +769,6 @@ function TranscriptMessageItems({
         childrenByParentToolCallId={childrenByParentToolCallId}
         taskId={taskId}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
         isLastGroup={item.type === "turn_group" && item.id === lastTurnGroupId}
         activeTurnId={activeTurnId}
         streamingMessageId={streamingMessageId}
@@ -794,18 +780,13 @@ function TranscriptMessageItems({
         sessionId={sessionId}
         summaries={turnChangeSummaries}
         enabled={showTurnChangedFiles}
-        onOpenDiff={onOpenHistoricalDiff}
       />
       {(fallbackByItem.get(itemIndex) ?? []).map((summary) => (
         <div
           key={`turn-change-fallback-${summary.id}`}
           data-transcript-fallback-anchor={summary.fallback_anchor}
         >
-          <TurnChangedFilesCard
-            sessionId={sessionId!}
-            summary={summary}
-            onOpenDiff={onOpenHistoricalDiff}
-          />
+          <TurnChangedFilesCard sessionId={sessionId!} summary={summary} />
         </div>
       ))}
     </div>
@@ -881,7 +862,6 @@ type TurnChangedFilesTranscriptProps = {
   sessionId: string | null;
   summaries: NonNullable<MessageListProps["turnChangeSummaries"]>;
   enabled: boolean;
-  onOpenDiff: MessageListProps["onOpenHistoricalDiff"];
 };
 
 function TurnChangedFilesAfterMessage({
@@ -889,7 +869,6 @@ function TurnChangedFilesAfterMessage({
   sessionId,
   summaries,
   enabled,
-  onOpenDiff,
 }: TurnChangedFilesTranscriptProps & { item: RenderItem }) {
   if (!enabled || !sessionId || item.type !== "message" || item.message.author_type !== "agent") {
     return null;
@@ -900,12 +879,7 @@ function TurnChangedFilesAfterMessage({
         summary.final_assistant_message_id === item.message.id && isTurnChangeCardVisible(summary),
     )
     .map((summary) => (
-      <TurnChangedFilesCard
-        key={summary.id}
-        sessionId={sessionId}
-        summary={summary}
-        onOpenDiff={onOpenDiff}
-      />
+      <TurnChangedFilesCard key={summary.id} sessionId={sessionId} summary={summary} />
     ));
 }
 
@@ -984,8 +958,6 @@ export const NativeMessageList = memo(
       isWorking,
       sessionState,
       worktreePath,
-      onOpenFile,
-      onOpenHistoricalDiff,
       lastPromptMessageId,
       lastPromptMessage,
       lastPromptUnloaded,
@@ -1137,8 +1109,6 @@ export const NativeMessageList = memo(
             messagesLoading={messagesLoading}
             sessionState={sessionState}
             worktreePath={worktreePath}
-            onOpenFile={onOpenFile}
-            onOpenHistoricalDiff={onOpenHistoricalDiff}
             turnChangeSummaries={turnChanges.summaries.filter((summary) =>
               isTurnChangeCardVisible(summary),
             )}

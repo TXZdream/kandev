@@ -17,8 +17,6 @@ type ChatContextItemsOptions = {
   comments: CommentsState;
   previewFeedback: TaskPreviewFeedback[];
   taskId: string | null;
-  onOpenFile?: (path: string, repo?: string) => void;
-  onOpenFileAtLine?: (filePath: string, repositoryName?: string) => void;
   onOpenPreviewFeedback: () => void;
 };
 
@@ -32,8 +30,6 @@ export function useChatContextItems(opts: ChatContextItemsOptions) {
     comments,
     previewFeedback,
     taskId,
-    onOpenFile,
-    onOpenFileAtLine,
     onOpenPreviewFeedback,
   } = opts;
   const { addPlan } = usePanelActions();
@@ -55,11 +51,9 @@ export function useChatContextItems(opts: ChatContextItemsOptions) {
         unpinFile,
         addPlan,
         promptsMap,
-        onOpenFile,
         pendingCommentsByFile: comments.pendingCommentsByFile,
         handleRemoveCommentFile: comments.handleRemoveCommentFile,
         handleRemoveComment: comments.handleRemoveComment,
-        onOpenFileAtLine,
         planComments: comments.planComments,
         handleClearPlanComments: comments.clearSessionPlanComments,
         previewFeedback,
@@ -82,11 +76,9 @@ export function useChatContextItems(opts: ChatContextItemsOptions) {
       unpinFile,
       addPlan,
       promptsMap,
-      onOpenFile,
       comments.pendingCommentsByFile,
       comments.handleRemoveCommentFile,
       comments.handleRemoveComment,
-      onOpenFileAtLine,
       comments.planComments,
       comments.clearSessionPlanComments,
       previewFeedback,

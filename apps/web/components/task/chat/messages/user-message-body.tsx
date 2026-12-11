@@ -30,7 +30,6 @@ type UserMessageBodyOptions = {
   taskMentions?: readonly TaskMentionReference[];
   taskId: string;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
   /** Message's originating task, from `MessageTaskOriginContext`. Only the
    *  string `"coordinator"` triggers the About-prefix tag below. */
   taskOrigin?: string;
@@ -103,14 +102,12 @@ function UserMessageMarkdown({
   taskMentions,
   taskId,
   worktreePath,
-  onOpenFile,
 }: {
   content: string;
   promptMentionComponents?: Components;
   taskMentions?: readonly TaskMentionReference[];
   taskId: string;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 }) {
   const prepared = useMemo(
     () => prepareTaskMentionContent(content, taskMentions),
@@ -127,7 +124,6 @@ function UserMessageMarkdown({
         taskId={taskId}
         components={components}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
       />
     </div>
   );
@@ -141,7 +137,6 @@ function CollapsedInstructions({
   taskMentions,
   taskId,
   worktreePath,
-  onOpenFile,
 }: {
   label: string;
   testId: string;
@@ -150,7 +145,6 @@ function CollapsedInstructions({
   taskMentions?: readonly TaskMentionReference[];
   taskId: string;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 }) {
   const [open, setOpen] = useState(false);
   return (
@@ -175,7 +169,6 @@ function CollapsedInstructions({
               taskMentions={taskMentions}
               taskId={taskId}
               worktreePath={worktreePath}
-              onOpenFile={onOpenFile}
             />
           )}
         />
@@ -191,7 +184,6 @@ function MessageSegments({
   taskMentions,
   taskId,
   worktreePath,
-  onOpenFile,
 }: {
   content: string;
   downloadSource?: string;
@@ -199,7 +191,6 @@ function MessageSegments({
   taskMentions?: readonly TaskMentionReference[];
   taskId: string;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 }) {
   const { t } = useTranslation();
   const segments = useMemo(() => {
@@ -236,7 +227,6 @@ function MessageSegments({
                   taskMentions={taskMentions}
                   taskId={taskId}
                   worktreePath={worktreePath}
-                  onOpenFile={onOpenFile}
                 />
               )}
             />
@@ -257,7 +247,6 @@ function MessageSegments({
             taskMentions={taskMentions}
             taskId={taskId}
             worktreePath={worktreePath}
-            onOpenFile={onOpenFile}
           />
         );
       })}
@@ -273,7 +262,6 @@ function CoordinatorAboutMessage({
   taskMentions,
   taskId,
   worktreePath,
-  onOpenFile,
 }: {
   id: string;
   remainder: string;
@@ -282,7 +270,6 @@ function CoordinatorAboutMessage({
   taskMentions?: readonly TaskMentionReference[];
   taskId: string;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 }) {
   return (
     <div className="space-y-2">
@@ -293,7 +280,6 @@ function CoordinatorAboutMessage({
         taskMentions={taskMentions}
         taskId={taskId}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
       />
       <CoordinatorAboutTag id={id} />
     </div>
@@ -323,7 +309,6 @@ export function renderUserMessageBody({
   taskMentions,
   taskId,
   worktreePath,
-  onOpenFile,
   taskOrigin,
 }: UserMessageBodyOptions): React.ReactNode {
   if (hasContent && showRaw) {
@@ -352,7 +337,6 @@ export function renderUserMessageBody({
           taskMentions={taskMentions}
           taskId={taskId}
           worktreePath={worktreePath}
-          onOpenFile={onOpenFile}
         />
       );
     }
@@ -363,7 +347,6 @@ export function renderUserMessageBody({
         taskMentions={taskMentions}
         taskId={taskId}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
       />
     );
   }

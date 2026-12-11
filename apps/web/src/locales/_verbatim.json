@@ -113,7 +113,6 @@
   "task:commit": "Git command name; the user types it and reads it in git's own output.",
   "task:commits": "Git command name; the user types it and reads it in git's own output.",
   "task:control": "Names a physical keyboard key, as printed on the key.",
-  "task:diff": "Git command name; the user types it and reads it in git's own output.",
   "task:executor2": "Technical term kept in English across localized developer tooling.",
   "task:filterStateBacklog": "Technical term kept in English across localized developer tooling.",
   "task:issue": "Code-host term kept in English across localized developer tooling.",

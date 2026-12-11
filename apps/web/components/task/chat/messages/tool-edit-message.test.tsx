@@ -58,20 +58,30 @@ describe("ToolEditMessage write summary", () => {
   });
 });
 
-describe("ToolEditMessage file action", () => {
-  // @covers AC-UI-FILE-TREE-PATH-SCOPE-001.1
-  it("does not treat a workspace prefix collision as an in-workspace file", () => {
-    const comment = writeComment("Write utils.ts", "only line");
-    const metadata = comment.metadata as {
-      normalized: { modify_file: { file_path: string } };
-    };
-    metadata.normalized.modify_file.file_path = "/workspace-old/apps/web/lib/utils.ts";
-
-    const html = renderToStaticMarkup(
-      <ToolEditMessage comment={comment} worktreePath="/workspace" onOpenFile={() => undefined} />,
-    );
-
+describe("ToolEditMessage summary row", () => {
+  it("shows line counts for a patch and renders no diff", () => {
+    const comment = {
+      id: "m1",
+      content: "Edit utils.ts",
+      metadata: {
+        status: "complete",
+        normalized: {
+          modify_file: {
+            file_path: "apps/web/lib/utils.ts",
+            mutations: [
+              {
+                type: "patch",
+                diff: "--- a/utils.ts\n+++ b/utils.ts\n@@ -1,2 +1,2 @@\n-old\n+new\n+extra\n ctx",
+              },
+            ],
+          },
+        },
+      },
+    } as unknown as Message;
+    const html = renderToStaticMarkup(<ToolEditMessage comment={comment} />);
+    expect(html).toContain("+2");
+    expect(html).toContain("-1");
+    expect(html).not.toContain("old");
     expect(html).toContain('title="Copy path"');
-    expect(html).not.toContain('title="Open file"');
   });
 });

@@ -7,7 +7,7 @@ import { memo } from "react";
 import type { CommentContextItem } from "@/lib/types/context";
 import { getFileName } from "@/lib/utils/file-path";
 import { ContextChip } from "./context-chip";
-import { CommentDisplay } from "@/components/diff/comment-display";
+import { CommentDisplay } from "./comment-display";
 
 export const CommentItem = memo(function CommentItem({ item }: { item: CommentContextItem }) {
   const { t } = useTranslation();
@@ -48,12 +48,6 @@ export const CommentItem = memo(function CommentItem({ item }: { item: CommentCo
   );
 
   return (
-    <ContextChip
-      kind="comment"
-      label={item.label}
-      preview={preview}
-      onClick={item.onOpen}
-      onRemove={item.onRemove}
-    />
+    <ContextChip kind="comment" label={item.label} preview={preview} onRemove={item.onRemove} />
   );
 });

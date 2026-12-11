@@ -258,13 +258,13 @@ describe("unloaded last prompt (AC-UI-PINNED-PROMPT-AVAILABILITY-001.1/.2/.6/.9)
     aroundRequest.mockReturnValueOnce(pending.promise);
     let rowMounted = false;
     scrollToMessage.mockImplementation((id: string) => rowMounted && id === prompt.id);
-    const view = render(<TaskChatPanel sessionId={SESSION} taskId="task" onOpenFile={vi.fn()} />);
+    const view = render(<TaskChatPanel sessionId={SESSION} taskId="task" />);
     fireEvent.click(screen.getByTestId(CONTROL_ID));
     await waitFor(() => expect(aroundRequest).toHaveBeenCalledTimes(1));
 
     state.messages.bySession[SESSION] = [prompt, agent];
     panelState.allMessages = [prompt, agent];
-    view.rerender(<TaskChatPanel sessionId={SESSION} taskId="task" onOpenFile={vi.fn()} />);
+    view.rerender(<TaskChatPanel sessionId={SESSION} taskId="task" />);
     await act(async () =>
       pending.resolve({
         kind: "merged",
@@ -280,7 +280,10 @@ describe("unloaded last prompt (AC-UI-PINNED-PROMPT-AVAILABILITY-001.1/.2/.6/.9)
       { type: "message", message: prompt },
       { type: "message", message: agent },
     ];
-    view.rerender(<TaskChatPanel sessionId={SESSION} taskId="task" onOpenFile={vi.fn()} />);
+    // A fresh callback prop makes the memoized panel read the mutated mock state.
+    view.rerender(
+      <TaskChatPanel sessionId={SESSION} taskId="task" onRequestChangesTooltipDismiss={vi.fn()} />,
+    );
     await waitFor(() =>
       expect(scrollToMessage.mock.calls.length).toBeGreaterThan(attemptsBeforeRow),
     );

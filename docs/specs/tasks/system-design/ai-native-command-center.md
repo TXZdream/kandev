@@ -272,6 +272,16 @@ workspace_changes:
   HTTP routes stop being called by the web app. Sign-in failures that used to
   open a shell show text guidance and a retry action instead (AC-004.12). Worktree, commit, push, and PR
   paths are untouched (AC-003.6).
+- Code and change evidence is read-only (AC-004.13). `ToolEditMessage` is one
+  row with the path, a `LineStat` from the mutation's unified diff, and a
+  copy-path button; the turn changed-files card keeps its tree and counts
+  without the Open diff entry. The `onOpenFile`, `onOpenFileAtLine`, and
+  `onOpenHistoricalDiff` props are gone, so markdown file links resolve to a
+  `data-markdown-file-reference` span titled with the workspace path. The
+  comments store keeps every source so pending comments from earlier
+  versions still render and deliver; only plan, agent-message, and PR
+  feedback comments have producers. `@pierre/diffs` is removed; the
+  rich-output patch preview renders its own lines.
 
 ## In-place configuration
 

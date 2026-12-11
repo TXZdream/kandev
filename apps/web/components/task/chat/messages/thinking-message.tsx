@@ -48,11 +48,9 @@ function firstMeaningfulLine(text: string): string {
 export const ThinkingMessage = memo(function ThinkingMessage({
   comment,
   worktreePath,
-  onOpenFile,
 }: {
   comment: Message;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 }) {
   const { t } = useTranslation();
   const animateText = useChatTextMotion();
@@ -104,7 +102,6 @@ export const ThinkingMessage = memo(function ThinkingMessage({
               animateText={animateText && isExpanded}
               content={text}
               worktreePath={worktreePath}
-              onOpenFile={onOpenFile}
             />
           </div>
         </div>

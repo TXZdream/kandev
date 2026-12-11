@@ -1,7 +1,7 @@
 "use client";
 
 import { useCallback, useId, useMemo, useEffect, useState } from "react";
-import { IconChevronDown, IconChevronRight, IconExternalLink, IconFile } from "@tabler/icons-react";
+import { IconChevronDown, IconChevronRight, IconFile } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { useTranslation } from "react-i18next";
 import { useOptionalAppStore } from "@/components/state-provider";
@@ -88,7 +88,6 @@ function FilePreviewContent({
 
 type NativeFilePreviewProps = FilePreviewProps & {
   sessionId?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
 };
 
 function expandByDefault(path: string, pluginPreview: boolean, expandImages: boolean) {
@@ -96,7 +95,7 @@ function expandByDefault(path: string, pluginPreview: boolean, expandImages: boo
   return DIFF_PATH.test(path) || (getFileCategory(path) === "image" && expandImages);
 }
 
-export function FilePreview({ sessionId, onOpenFile, ...file }: NativeFilePreviewProps) {
+export function FilePreview({ sessionId, ...file }: NativeFilePreviewProps) {
   const { t } = useTranslation();
   const previewId = useId();
   usePluginRegistry();
@@ -165,18 +164,6 @@ export function FilePreview({ sessionId, onOpenFile, ...file }: NativeFilePrevie
             )}
             {expanded ? t("task:richOutputHidePreview") : t("task:richOutputPreview")}
           </Button>
-          {onOpenFile && (
-            <Button
-              type="button"
-              variant="ghost"
-              className="cursor-pointer gap-1.5 px-2.5 max-md:h-12 [@media(pointer:coarse)]:h-12"
-              onClick={() => onOpenFile(file.path, file.repo)}
-              data-testid="rich-output-file-open"
-            >
-              <IconExternalLink className="size-4" />
-              {t("task:richOutputOpenFile")}
-            </Button>
-          )}
         </div>
       </div>
       {expanded && (

@@ -39,7 +39,6 @@ type TaskMarkdownFileLinkProviderProps = {
   /** Overrides the session's confirmed native workspace for relative links. */
   relativeBasePath?: string | null;
   detailActive?: boolean;
-  onOpenFile?: (path: string) => void;
   children: ReactNode;
 };
 
@@ -92,7 +91,6 @@ export function TaskMarkdownFileLinkProvider({
   worktreePath,
   relativeBasePath,
   detailActive = true,
-  onOpenFile,
   children,
 }: TaskMarkdownFileLinkProviderProps) {
   const task = useTask(taskId ?? null, detailActive) as TaskLinkSource | null;
@@ -146,7 +144,6 @@ export function TaskMarkdownFileLinkProvider({
       worktreePath: effectiveWorkspacePath ?? inheritedContext.worktreePath,
       relativeBasePath: effectiveRelativeBasePath ?? inheritedContext.relativeBasePath,
       sourcePrefixes,
-      onOpenFile: onOpenFile ?? inheritedContext.onOpenFile,
       fileRootAliases,
     }),
     [
@@ -155,10 +152,8 @@ export function TaskMarkdownFileLinkProvider({
       sessionId,
       inheritedContext.sessionId,
       fileRootAliases,
-      inheritedContext.onOpenFile,
       inheritedContext.relativeBasePath,
       inheritedContext.worktreePath,
-      onOpenFile,
       sourcePrefixes,
     ],
   );

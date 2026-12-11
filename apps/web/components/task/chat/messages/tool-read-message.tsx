@@ -3,11 +3,10 @@
 import { memo } from "react";
 import { IconCheck, IconX, IconFileCode2 } from "@tabler/icons-react";
 import { GridSpinner } from "@/components/grid-spinner";
-import { FilePathButton } from "./file-path-button";
+import { FilePathText } from "./file-path-text";
 import type { Message } from "@/lib/types/http";
 import { ExpandableRow } from "./expandable-row";
 import { useExpandState } from "./use-expand-state";
-import { useOpenFileAtLine } from "@/hooks/use-open-file-at-line";
 import { splitReadFiles, type ReadFileRef } from "@/lib/read-selector";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -36,7 +35,6 @@ type ToolReadMetadata = {
 type ToolReadMessageProps = {
   comment: Message;
   worktreePath?: string;
-  onOpenFile?: (path: string) => void;
 };
 
 // ReadStatusIcon renders the status glyph (complete/error/running) for a read card.
@@ -79,25 +77,12 @@ function parseReadMetadata(comment: Message) {
 
 // ReadFileLink renders one openable file link plus its line-range badge. Used
 // for each file when a single read references several comma-joined files; the
-// per-file startLine drives the scroll-to-line on open.
-function ReadFileLink({
-  file,
-  worktreePath,
-  onOpenFile,
-}: {
-  file: ReadFileRef;
-  worktreePath?: string;
-  onOpenFile?: (path: string) => void;
-}) {
-  const handleOpenFile = useOpenFileAtLine(onOpenFile, worktreePath);
+// per-file line range is shown after the path.
+function ReadFileLink({ file, worktreePath }: { file: ReadFileRef; worktreePath?: string }) {
   const lineRange = formatLineRange(file.startLine, file.lineCount);
   return (
     <span className="inline-flex items-baseline min-w-0">
-      <FilePathButton
-        filePath={file.path}
-        worktreePath={worktreePath}
-        onOpenFile={onOpenFile ? handleOpenFile : undefined}
-      />
+      <FilePathText filePath={file.path} worktreePath={worktreePath} />
       {lineRange && (
         <span className="font-mono text-xs text-muted-foreground/70 shrink-0">{lineRange}</span>
       )}
@@ -110,7 +95,6 @@ function ReadFileLink({
 export const ToolReadMessage = memo(function ToolReadMessage({
   comment,
   worktreePath,
-  onOpenFile,
 }: ToolReadMessageProps) {
   const { t } = useTranslation();
   const { status, readOutput, filePath, offset, limit, hasOutput, isSuccess } =
@@ -149,7 +133,7 @@ export const ToolReadMessage = memo(function ToolReadMessage({
             <span className="inline-flex flex-wrap items-baseline gap-x-1 min-w-0">
               {resolvedFiles.map((file, idx) => (
                 <span key={`${file.path}-${idx}`} className="inline-flex items-baseline min-w-0">
-                  <ReadFileLink file={file} worktreePath={worktreePath} onOpenFile={onOpenFile} />
+                  <ReadFileLink file={file} worktreePath={worktreePath} />
                   {idx < resolvedFiles.length - 1 && (
                     <span className="text-muted-foreground/50">,</span>
                   )}

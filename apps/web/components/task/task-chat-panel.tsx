@@ -25,7 +25,6 @@ import {
   type ChatSubmitResult,
 } from "@/components/task/chat/chat-input-container";
 import { MessageList } from "@/components/task/chat/message-list";
-import type { HistoricalTurnDiffTarget } from "@/lib/state/diff-target-types";
 import {
   type MessageListHandle,
   type LastPromptEdge,
@@ -771,12 +770,8 @@ type TaskChatPanelProps = {
    * it also drives plan mode, the composer, and read tracking.
    */
   statusTaskId?: string | null;
-  onOpenFile?: (path: string, repo?: string) => void;
-  onOpenHistoricalDiff?: (target: HistoricalTurnDiffTarget) => void;
   showRequestChangesTooltip?: boolean;
   onRequestChangesTooltipDismiss?: () => void;
-  /** Callback to open a file at a specific line (for comment clicks) */
-  onOpenFileAtLine?: (filePath: string, repositoryName?: string) => void;
   /** Hide the sessions dropdown when the host shows its own session control. */
   hideSessionsDropdown?: boolean;
   /** Mobile layout renders the task queue above its session picker. */
@@ -837,11 +832,8 @@ function SessionChatPanel({
   sessionId = null,
   taskId: taskIdHint = null,
   statusTaskId = null,
-  onOpenFile,
-  onOpenHistoricalDiff,
   showRequestChangesTooltip = false,
   onRequestChangesTooltipDismiss,
-  onOpenFileAtLine,
   hideSessionsDropdown,
   embedded = false,
   isVisible = true,
@@ -866,8 +858,6 @@ function SessionChatPanel({
     taskId: taskIdHint,
     detailActive,
     disableWorkbenchEffects: embedded,
-    onOpenFile,
-    onOpenFileAtLine,
   });
   const { isSending, handleSubmit } = useSubmitHandler(panelState, onSend);
   const {
@@ -1182,7 +1172,6 @@ function SessionChatPanel({
                   sessionId={resolvedSessionId}
                   worktreePath={getSessionWorkspacePath(session)}
                   detailActive={detailActive}
-                  onOpenFile={onOpenFile}
                 >
                   <MessageList
                     ref={messageListRef}
@@ -1203,8 +1192,6 @@ function SessionChatPanel({
                     isWorking={isWorking}
                     sessionState={session?.state}
                     worktreePath={getSessionWorkspacePath(session)}
-                    onOpenFile={onOpenFile}
-                    onOpenHistoricalDiff={onOpenHistoricalDiff}
                     dividerBeforeItemKey={dividerBeforeItemKey}
                     lastPromptMessageId={lastPromptMessageId}
                     lastPromptMessage={lastPromptMessage}

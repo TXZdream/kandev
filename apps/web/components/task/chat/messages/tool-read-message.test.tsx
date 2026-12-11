@@ -1,15 +1,6 @@
-import { afterEach, describe, expect, it, vi } from "vitest";
-import { cleanup, fireEvent, render, screen } from "@testing-library/react";
+import { afterEach, describe, expect, it } from "vitest";
+import { cleanup, render, screen } from "@testing-library/react";
 import type { Message } from "@/lib/types/http";
-
-const useOpenFileAtLine = vi.hoisted(() =>
-  vi.fn((onOpenFile: ((path: string) => void) | undefined) => (path: string) => onOpenFile?.(path)),
-);
-
-// Passthrough stub that forwards the (already selector-stripped) path.
-vi.mock("@/hooks/use-open-file-at-line", () => ({
-  useOpenFileAtLine,
-}));
 
 import { ToolReadMessage } from "./tool-read-message";
 
@@ -39,10 +30,7 @@ function readCommentWithLines(lineCount?: number): Message {
 }
 
 describe("ToolReadMessage", () => {
-  afterEach(() => {
-    cleanup();
-    useOpenFileAtLine.mockClear();
-  });
+  afterEach(cleanup);
 
   // The header label used to build its own "s" in a template literal, which no
   // i18n gate could see. It now selects _one/_other; the English must be
@@ -63,94 +51,33 @@ describe("ToolReadMessage", () => {
     expect(screen.getByText("Read")).toBeTruthy();
   });
 
-  it("opens a read file relative to the session worktree", () => {
-    const openFile = vi.fn();
-    render(
-      <ToolReadMessage
-        comment={readComment("apps/web/lib/utils.ts", 50)}
-        worktreePath="/workspace"
-        onOpenFile={openFile}
-      />,
-    );
-
-    expect(useOpenFileAtLine).toHaveBeenCalledWith(openFile, "/workspace");
-  });
-
-  it("renders one openable link for a single-file read", () => {
-    const openFile = vi.fn();
-    render(
-      <ToolReadMessage comment={readComment("apps/web/lib/utils.ts", 50)} onOpenFile={openFile} />,
-    );
-
-    const links = screen.getAllByRole("button");
-    expect(links).toHaveLength(1);
-    fireEvent.click(links[0]);
-    expect(openFile).toHaveBeenCalledWith("apps/web/lib/utils.ts");
-  });
-
-  it("opens a single-file link whose path still carries a line-range selector", () => {
+  it("shows a single-file read path relative to the worktree, without a selector", () => {
     // Legacy / not-yet-normalized reads keep the selector glued to file_path
-    // (e.g. "scripts/au/setup-au-sentry-secrets.sh:88-137"). The card must strip
-    // it so the link opens the bare path rather than a non-existent file.
-    const openFile = vi.fn();
+    // (e.g. "scripts/au/setup-au-sentry-secrets.sh:88-137"); the card shows
+    // the bare path followed by its own line range.
     render(
       <ToolReadMessage
-        comment={readComment("scripts/au/setup-au-sentry-secrets.sh:88-137")}
-        onOpenFile={openFile}
+        comment={readComment("/workspace/scripts/au/setup-au-sentry-secrets.sh:88-137")}
+        worktreePath="/workspace"
       />,
     );
 
-    const links = screen.getAllByRole("button");
-    expect(links).toHaveLength(1);
     expect(screen.getByText("scripts/au/setup-au-sentry-secrets.sh")).toBeTruthy();
-    fireEvent.click(links[0]);
-    expect(openFile).toHaveBeenCalledWith("scripts/au/setup-au-sentry-secrets.sh");
-    expect(openFile).not.toHaveBeenCalledWith("scripts/au/setup-au-sentry-secrets.sh:88-137");
+    expect(screen.queryByRole("button")).toBeNull();
   });
 
-  it("splits a comma-joined multi-file read into one link per file", () => {
-    const openFile = vi.fn();
-    render(
-      <ToolReadMessage
-        comment={readComment(
-          "deployments/values.backupprod.yaml:1-80,deployments/values.au-backupprod.yaml:1-80",
-        )}
-        onOpenFile={openFile}
-      />,
-    );
-
-    expect(screen.getByText("deployments/values.backupprod.yaml")).toBeTruthy();
-    expect(screen.getByText("deployments/values.au-backupprod.yaml")).toBeTruthy();
-
-    // Each link opens its bare path (no embedded line numbers).
-    fireEvent.click(screen.getByText("deployments/values.au-backupprod.yaml"));
-    expect(openFile).toHaveBeenCalledWith("deployments/values.au-backupprod.yaml");
-    expect(openFile).not.toHaveBeenCalledWith("deployments/values.au-backupprod.yaml:1-80");
-  });
-
-  it("splits the hyphenated multi-file example into separate openable links", () => {
-    // Exact shape seen in a real session: hyphenated dirs + per-file ranges.
-    const openFile = vi.fn();
+  it("splits a comma-joined multi-file read into one path per file", () => {
     render(
       <ToolReadMessage
         comment={readComment(
           "deployments/tailscale-ingress-extras/values.prod.yaml:1-180,deployments/tailscale-ingress-extras/values.staging.yaml:1-180",
         )}
-        onOpenFile={openFile}
       />,
     );
 
-    const prod = screen.getByText("deployments/tailscale-ingress-extras/values.prod.yaml");
-    const staging = screen.getByText("deployments/tailscale-ingress-extras/values.staging.yaml");
-    expect(prod).toBeTruthy();
-    expect(staging).toBeTruthy();
-
-    fireEvent.click(staging);
-    expect(openFile).toHaveBeenCalledWith(
-      "deployments/tailscale-ingress-extras/values.staging.yaml",
-    );
-    expect(openFile).not.toHaveBeenCalledWith(
-      "deployments/tailscale-ingress-extras/values.staging.yaml:1-180",
-    );
+    expect(screen.getByText("deployments/tailscale-ingress-extras/values.prod.yaml")).toBeTruthy();
+    expect(
+      screen.getByText("deployments/tailscale-ingress-extras/values.staging.yaml"),
+    ).toBeTruthy();
   });
 });

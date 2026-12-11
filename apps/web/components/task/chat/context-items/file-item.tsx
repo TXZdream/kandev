@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback } from "react";
+import { memo } from "react";
 import { IconFile, IconFolder } from "@tabler/icons-react";
 import type { FileContextItem } from "@/lib/types/context";
 import { ContextChip } from "./context-chip";
@@ -13,7 +13,6 @@ export const FileItem = memo(function FileItem({
   item: FileContextItem;
   sessionId?: string | null;
 }) {
-  const handleClick = useCallback(() => item.onOpen?.(item.path), [item]);
   const isDirectory = item.isDirectory;
 
   return (
@@ -34,7 +33,6 @@ export const FileItem = memo(function FileItem({
       preview={
         isDirectory ? undefined : <LazyFilePreview path={item.path} sessionId={sessionId ?? null} />
       }
-      onClick={item.onOpen ? handleClick : undefined}
       onUnpin={item.onUnpin}
       onRemove={item.onRemove}
     />

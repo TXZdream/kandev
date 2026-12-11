@@ -10,9 +10,14 @@ owners:
 
 ## Overview
 
-These requirements own how captured turn changes appear and how readers
-navigate historical diffs. Capture identity, comparison, and retained content
-are defined in [turn changed files](turn-changed-files.md).
+These requirements own how captured turn changes appear. Capture identity,
+comparison, and retained content are defined in
+[turn changed files](turn-changed-files.md).
+
+> Amended on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13 in
+> [AI-Native Command Center Requirements](ai-native-command-center.md):
+> the card is a read-only summary with no diff navigation, and
+> REQ-TASKS-TURN-CHANGES-006 is withdrawn.
 
 ### REQ-TASKS-TURN-CHANGES-005: Transcript card
 
@@ -22,15 +27,14 @@ are defined in [turn changed files](turn-changed-files.md).
 
 - **AC-TASKS-TURN-CHANGES-005.1:** For an eligible summary, one card shall appear beneath the final assistant reply with the matching durable turn identity, outside tool groups.
   Without a final reply, a stable terminal-turn row shall expose eligible captured changes.
-- **AC-TASKS-TURN-CHANGES-005.2:** A ready card shall show a pluralized file count, green plus additions, red minus deletions, and a labeled Open diff action.
+- **AC-TASKS-TURN-CHANGES-005.2:** A ready card shall show a pluralized file count, green plus additions, red minus deletions, without a diff action.
   Unknown textual counts shall not appear as zero. Status labels or icons shall supplement color.
 - **AC-TASKS-TURN-CHANGES-005.3:** The tree shall show root entries and initially collapsed folders with aggregate counts.
   Multiple contributing checkouts shall have distinct repository roots.
   File rows shall show names, actual kinds, rename details, binary labels, and available counts.
-- **AC-TASKS-TURN-CHANGES-005.4:** Folder toggles shall expand without opening the diff.
-  Expand/collapse all shall appear when folders exist.
-  Header navigation shall open all changes; file navigation shall select the exact checkout and path.
-- **AC-TASKS-TURN-CHANGES-005.5:** Expansion and file selection shall persist per session/turn across panel switches and reloads.
+- **AC-TASKS-TURN-CHANGES-005.4:** Folder toggles shall expand and collapse folders.
+  Expand/collapse all shall appear when folders exist. File rows are read-only.
+- **AC-TASKS-TURN-CHANGES-005.5:** Expansion shall persist per session/turn across panel switches and reloads.
   Keyboard navigation, visible focus, accessible expansion names, and full-path disclosure shall work.
   Phone and coarse-pointer actions shall have touch targets of at least 44 pixels.
 - **AC-TASKS-TURN-CHANGES-005.6:** Active turns, ready zero-change turns, disabled visibility, uncaptured turns, and turns without eligible Git checkouts shall have no card.
@@ -41,7 +45,7 @@ are defined in [turn changed files](turn-changed-files.md).
   Unavailable or failed summaries shall have no transcript card, including unavailable history comparisons and summaries with retained file entries.
   Desktop and phone shall omit the entire card, its actions, repository footer, and reserved spacing.
   This rule shall apply after terminal updates, reconnect, and reload.
-- **AC-TASKS-TURN-CHANGES-005.8:** Expired content shall preserve counts and explain why Open diff is unavailable.
+- **AC-TASKS-TURN-CHANGES-005.8:** Expired content shall preserve counts and say that the content expired.
   Known shared-checkout overlap shall have a visible attribution note.
 - **AC-TASKS-TURN-CHANGES-005.9:** Streaming, pagination, reconnect, and checkpoint updates shall preserve card placement and the reader's scroll position.
   Existing bottom-follow behavior shall remain authoritative.
@@ -54,7 +58,7 @@ are defined in [turn changed files](turn-changed-files.md).
 - **AC-TASKS-TURN-CHANGES-005.13:** History correction shall preserve the existing card layout, controls, and styling.
   Normal cards shall add no history-adjustment or export-progress explanations.
   Legacy counts shall use repository wording in the existing count position.
-  Loading and partial results shall reuse existing status areas. Unavailable comparison details belong in the selected historical diff.
+  Loading and partial results shall reuse existing status areas.
 
 ### REQ-TASKS-TURN-CHANGES-006: Existing desktop and mobile diff surfaces
 
@@ -62,25 +66,13 @@ are defined in [turn changed files](turn-changed-files.md).
 
 #### Acceptance criteria
 
-- **AC-TASKS-TURN-CHANGES-006.1:** Desktop shall reuse the docked diff surface. Phone shall reuse the full-height diff drawer.
-  Both shall open the exact turn and optional checkout/file from the card.
-- **AC-TASKS-TURN-CHANGES-006.2:** Diff navigation shall offer Current changes, Latest captured turn, and captured historical turns.
-  Stable session turn order and useful timestamps shall identify turns.
-  Turn and file selectors shall match adjacent desktop control text and keep their chevrons inset from the edge.
-  Phone and touch controls shall retain their minimum targets and input anti-zoom font rule.
-  An explicit historical selection shall not follow later turns or silently fall back to current changes.
-- **AC-TASKS-TURN-CHANGES-006.3:** Header totals, file lists, and patches shall use the same accepted comparison pair.
-  History adjustment shall not replace the original captured endpoints.
-  A visible whitespace filter shall change rendering only, preserving canonical totals.
-- **AC-TASKS-TURN-CHANGES-006.4:** Current-workspace, committed, PR, and commit-detail navigation shall retain their existing behavior.
-  Historical navigation shall not offer rollback, staging, restore, or undo actions.
-- **AC-TASKS-TURN-CHANGES-006.5:** Mobile shall keep count and actions readable without document horizontal scrolling.
-  Its drawer shall preserve internal scrolling, safe-area clearance, direct file selection, dismissal, and focus return.
-- **AC-TASKS-TURN-CHANGES-006.6:** New copy shall use localization and count pluralization.
-  Desktop, mobile, keyboard, light/dark themes, and required locale catalogs shall pass focused rendered checks.
-- **AC-TASKS-TURN-CHANGES-006.7:** Historical diff navigation shall preserve the selected comparison and its availability after reload and reconnect.
-  Detailed reasons shall use the existing selected-diff status area.
-  An unavailable comparison shall not fall back to current changes or a different turn.
+- **AC-TASKS-TURN-CHANGES-006.1:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13; the thread opens no diff surface.
+- **AC-TASKS-TURN-CHANGES-006.2:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13; there is no diff navigation.
+- **AC-TASKS-TURN-CHANGES-006.3:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13; the web app renders no patches.
+- **AC-TASKS-TURN-CHANGES-006.4:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13; there is no historical navigation.
+- **AC-TASKS-TURN-CHANGES-006.5:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13; there is no diff drawer.
+- **AC-TASKS-TURN-CHANGES-006.6:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13; there is no diff navigation copy.
+- **AC-TASKS-TURN-CHANGES-006.7:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.13; there is no selected historical comparison.
 
 ### REQ-TASKS-TURN-CHANGES-007: Bounded operation and measured evidence
 

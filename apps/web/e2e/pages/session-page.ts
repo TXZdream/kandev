@@ -1094,32 +1094,6 @@ export class SessionPage {
     return this.page.getByTestId(`review-pr-selector-item-${owner}-${repo}-${prNumber}`);
   }
 
-  /**
-   * Read visible Review diff text from @pierre/diffs shadow roots.
-   *
-   * Dockview can leave hidden diff surfaces mounted, so scope to the active
-   * Review dialog and ignore zero-size/hidden containers before reading them.
-   */
-  async reviewDiffText(): Promise<string> {
-    return this.reviewDialog().evaluate((dialog) => {
-      const visibleContainers = Array.from(dialog.querySelectorAll("diffs-container")).filter(
-        (container) => {
-          const bounds = container.getBoundingClientRect();
-          const style = window.getComputedStyle(container);
-          return (
-            bounds.width > 0 &&
-            bounds.height > 0 &&
-            style.display !== "none" &&
-            style.visibility !== "hidden"
-          );
-        },
-      );
-      return visibleContainers
-        .map((container) => container.shadowRoot?.textContent ?? "")
-        .join("\n");
-    });
-  }
-
   walkthroughEditorRange(): Locator {
     return this.page.getByTestId("walkthrough-editor-range");
   }

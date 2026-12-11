@@ -2,7 +2,7 @@ import { expect } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
 import type { Locator } from "@playwright/test";
 import type { SessionPage } from "../../pages/session-page";
-import { seedTaskWithScenario } from "./diff-update-helpers";
+import { seedTaskWithScenario } from "./scenario-task-helpers";
 import { dwell } from "../../helpers/causal-waits";
 
 type TurnChangeHistoryResponse = {
@@ -172,42 +172,6 @@ export async function readTurnChangeHistory(apiClient: ApiClient, sessionId: str
   );
   expect(response.ok).toBe(true);
   return (await response.json()) as TurnChangeHistoryResponse;
-}
-
-export async function openFirstTurnChangesDiff(session: SessionPage) {
-  const cards = session.activeChat().getByTestId("turn-changed-files-card");
-  const firstCard = cards.first();
-  await expect(firstCard).toContainText("untracked_test.txt");
-  await firstCard.getByRole("button", { name: "Open diff" }).click();
-  return firstCard;
-}
-
-export async function assertHistoricalSelectorStyle(viewer: Locator, touch = false) {
-  const selectors = viewer.getByRole("combobox");
-  await expect(selectors).toHaveCount(2);
-  for (const selector of await selectors.all()) {
-    const geometry = await selector.evaluate((element) => {
-      const arrow = element.parentElement!.querySelector("svg")!;
-      const bounds = element.getBoundingClientRect();
-      const arrowBounds = arrow?.getBoundingClientRect();
-      return {
-        font: getComputedStyle(element).fontSize,
-        height: bounds.height,
-        touchTarget: matchMedia("(max-width: 767px), (pointer: coarse)").matches,
-        outerFont: getComputedStyle(
-          element
-            .closest("[data-testid=historical-turn-diff]")!
-            .querySelector("input[type=checkbox]")!.parentElement!,
-        ).fontSize,
-        arrowInset: arrowBounds ? bounds.right - arrowBounds.right : 0,
-        paddingRight: parseFloat(getComputedStyle(element).paddingRight),
-      };
-    });
-    expect(geometry.height).toBeCloseTo(geometry.touchTarget ? 44 : 28, 0);
-    expect(geometry.arrowInset).toBeGreaterThanOrEqual(8);
-    expect(geometry.paddingRight).toBeGreaterThanOrEqual(28);
-    expect(geometry.font).toBe(touch ? "16px" : geometry.outerFont);
-  }
 }
 
 export async function assertLatestTurnCardInView(session: SessionPage) {

@@ -13,6 +13,11 @@ const renderControl = vi.hoisted(() => ({
   oldRenderStarted: vi.fn(),
 }));
 
+vi.mock("@/components/state-provider", () => ({
+  useAppStore: (selector: (state: unknown) => unknown) =>
+    selector({ tasks: { activeSessionId: null }, taskSessions: { items: {} } }),
+}));
+
 vi.mock("@/components/theme/app-theme", () => ({
   useTheme: () => ({ resolvedTheme: "dark" }),
 }));
@@ -80,13 +85,11 @@ async function flushRender(): Promise<void> {
 describe("chat Markdown Mermaid boundary recovery", () => {
   // @covers AC-UI-MERMAID-RENDERING-002.1, AC-UI-MERMAID-RENDERING-002.6, AC-UI-MERMAID-RENDERING-002.7
   it("recovers prose glued to a closing Mermaid fence with the current file-link context", async () => {
-    const openFile = vi.fn();
     const { container } = render(
       <MemoizedMarkdown
         content={GLUED_MESSAGE}
         taskId="mermaid-recovery-task"
         worktreePath="/workspace"
-        onOpenFile={openFile}
       />,
     );
 
@@ -105,11 +108,10 @@ describe("chat Markdown Mermaid boundary recovery", () => {
     fireEvent.click(screen.getByTitle("Show code"));
     expect(diagram?.querySelector("pre code")?.textContent).toBe(`${FLOWCHART_LR}\n  A --> B\n`);
 
-    const guide = screen.getByRole("link", { name: "guide" });
-    expect(guide.closest(".mermaid-block")).toBeNull();
-    expect(guide.closest("pre")).toBeNull();
-    fireEvent.click(guide);
-    expect(openFile).toHaveBeenCalledWith("src/guide.md");
+    const guide = screen.getByText("guide").closest("[data-markdown-file-reference]");
+    expect(guide?.getAttribute("title")).toBe("src/guide.md");
+    expect(guide?.closest(".mermaid-block")).toBeNull();
+    expect(guide?.closest("pre")).toBeNull();
   });
 
   // @covers AC-UI-MERMAID-RENDERING-002.6
@@ -170,9 +172,7 @@ describe("chat Markdown Mermaid review regressions", () => {
       "```See [guide].",
     ].join("\n");
 
-    render(
-      <MemoizedMarkdown content={content} taskId="mermaid-reference-task" onOpenFile={vi.fn()} />,
-    );
+    render(<MemoizedMarkdown content={content} taskId="mermaid-reference-task" />);
     await flushRender();
 
     expect(screen.getByRole("link", { name: "guide" }).getAttribute("href")).toBe(

@@ -6,7 +6,6 @@ import { IconAlertCircle, IconX } from "@tabler/icons-react";
 import { GridSpinner } from "@/components/grid-spinner";
 import type { Message, TaskSessionState } from "@/lib/types/http";
 import type { TurnChangeSetSummary } from "@/lib/types/turn-changes";
-import type { HistoricalTurnDiffTarget } from "@/lib/state/diff-target-types";
 import type { RenderItem } from "@/hooks/use-processed-messages";
 import { MessageRenderer } from "@/components/task/chat/message-renderer";
 import { ActivityChip } from "@/app/coordinator/copilot/activity-chip";
@@ -53,8 +52,6 @@ export type MessageListProps = {
   isWorking: boolean;
   sessionState?: TaskSessionState;
   worktreePath?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
-  onOpenHistoricalDiff?: (target: HistoricalTurnDiffTarget) => void;
   turnChangeSummaries?: TurnChangeSetSummary[];
   showTurnChangedFiles?: boolean;
   /** Render item key (see getItemKey) the unread "New" divider should
@@ -692,7 +689,6 @@ export const MessageItem = memo(function MessageItem({
   childrenByParentToolCallId,
   taskId,
   worktreePath,
-  onOpenFile,
   isLastGroup,
   activeTurnId,
   streamingMessageId,
@@ -704,7 +700,6 @@ export const MessageItem = memo(function MessageItem({
   childrenByParentToolCallId: Map<string, Message[]>;
   taskId?: string;
   worktreePath?: string;
-  onOpenFile?: (path: string, repo?: string) => void;
   isLastGroup: boolean;
   activeTurnId?: string | null;
   streamingMessageId?: string | null;
@@ -726,7 +721,6 @@ export const MessageItem = memo(function MessageItem({
         childrenByParentToolCallId={childrenByParentToolCallId}
         taskId={taskId}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
         streamingMessageId={streamingMessageId}
         onScrollToMessage={onScrollToMessage}
       />
@@ -742,7 +736,6 @@ export const MessageItem = memo(function MessageItem({
         childrenByParentToolCallId={childrenByParentToolCallId}
         taskId={taskId}
         worktreePath={worktreePath}
-        onOpenFile={onOpenFile}
         isLastGroup={isLastGroup}
         isTurnActive={isContainingTurnActive}
         streamingMessageId={streamingMessageId}
@@ -762,7 +755,6 @@ export const MessageItem = memo(function MessageItem({
       sessionId={sessionId ?? undefined}
       isTurnActive={isContainingTurnActive && item.message.id === streamingMessageId}
       isContainingTurnActive={isContainingTurnActive}
-      onOpenFile={onOpenFile}
       onScrollToMessage={onScrollToMessage}
     />
   );

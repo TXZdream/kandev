@@ -1,7 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { buildContextItems } from "./chat-context-items";
 import type { AgentMessageComment } from "@/lib/state/slices/comments";
-import type { FileContextItem } from "@/lib/types/context";
 
 const comment: AgentMessageComment = {
   id: "message-comment-1",
@@ -149,7 +148,6 @@ describe("buildContextItems file and directory context", () => {
       unpinFile: vi.fn(),
       addPlan: vi.fn(),
       promptsMap: new Map(),
-      onOpenFile: vi.fn(),
       pendingCommentsByFile: {},
       handleRemoveCommentFile: vi.fn(),
       handleRemoveComment: vi.fn(),
@@ -167,7 +165,7 @@ describe("buildContextItems file and directory context", () => {
     });
   }
 
-  it("marks directory items and does not expose file-open behavior", () => {
+  it("marks directory items", () => {
     const items = buildItems([
       { path: "src", name: "src", isDirectory: true },
       { path: "src/index.ts", name: "index.ts" },
@@ -179,16 +177,10 @@ describe("buildContextItems file and directory context", () => {
         expect.objectContaining({ kind: "file", path: "src/index.ts", isDirectory: false }),
       ]),
     );
-    const fileItems = items.filter((item): item is FileContextItem => item.kind === "file");
-    const directoryItem = fileItems.find((item) => item.id === "src");
-    const fileItem = fileItems.find((item) => item.id === "src/index.ts");
-    expect(directoryItem?.onOpen).toBeUndefined();
-    expect(fileItem?.onOpen).toEqual(expect.any(Function));
   });
 });
 
-it.each(["api", ""])("opens whole-file composer context in repository %j", (repositoryName) => {
-  const onOpenFileAtLine = vi.fn();
+it.each(["api", ""])("keeps whole-file composer context in repository %j", (repositoryName) => {
   const items = buildContextItems({
     planContextEnabled: false,
     contextFiles: [],
@@ -213,7 +205,6 @@ it.each(["api", ""])("opens whole-file composer context in repository %j", (repo
     },
     handleRemoveCommentFile: vi.fn(),
     handleRemoveComment: vi.fn(),
-    onOpenFileAtLine,
     planComments: [],
     handleClearPlanComments: vi.fn(),
     pendingPRFeedback: [],
@@ -227,7 +218,5 @@ it.each(["api", ""])("opens whole-file composer context in repository %j", (repo
     taskId: "task-1",
   });
   const item = items.find((candidate) => candidate.kind === "comment");
-  item?.onOpen?.();
-  expect(onOpenFileAtLine).toHaveBeenCalledWith("README.md", repositoryName);
   expect(item).toHaveProperty("repositoryName", repositoryName);
 });
