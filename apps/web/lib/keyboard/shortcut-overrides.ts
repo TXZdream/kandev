@@ -3,7 +3,6 @@ import { SHORTCUTS, type KeyboardShortcut } from "./constants";
 export type ConfigurableShortcutId =
   | "SEARCH"
   | "QUICK_CHAT"
-  | "BOTTOM_TERMINAL"
   | "TOGGLE_SIDEBAR"
   | "COMMAND_PANEL"
   | "NEW_TASK"
@@ -38,10 +37,6 @@ export const CONFIGURABLE_SHORTCUTS: Record<
 > = {
   SEARCH: { labelKey: "settings:shortcutCommandPanel", default: SHORTCUTS.SEARCH },
   QUICK_CHAT: { labelKey: "settings:shortcutQuickChat", default: SHORTCUTS.QUICK_CHAT },
-  BOTTOM_TERMINAL: {
-    labelKey: "settings:shortcutBottomTerminal",
-    default: SHORTCUTS.BOTTOM_TERMINAL,
-  },
   TOGGLE_SIDEBAR: { labelKey: "settings:shortcutToggleSidebar", default: UNBOUND_SHORTCUT },
   COMMAND_PANEL: { labelKey: "settings:shortcutCommandPanelAlt", default: SHORTCUTS.COMMAND_PANEL },
   NEW_TASK: { labelKey: "settings:shortcutNewTask", default: SHORTCUTS.NEW_TASK },

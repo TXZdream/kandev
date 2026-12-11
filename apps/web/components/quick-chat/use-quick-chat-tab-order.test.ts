@@ -1,6 +1,6 @@
 import { act, renderHook, waitFor } from "@testing-library/react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
-import type { QuickChatSession, QuickTerminalTab } from "@/lib/state/slices/ui/types";
+import type { QuickChatSession } from "@/lib/state/slices/ui/types";
 
 const mockUpdateUserSettings = vi.fn();
 let mockAppState: ReturnType<typeof makeAppState>;
@@ -19,18 +19,10 @@ import { useQuickChatTabOrder } from "./use-quick-chat-tab-order";
 
 const WORKSPACE_ID = "workspace-1";
 const CHAT_TAB_REFERENCE = "conversation:chat-1";
-const TERMINAL_TAB_REFERENCE = "terminal:terminal-1";
+const SECOND_CHAT_TAB_REFERENCE = "conversation:chat-2";
 const sessions: QuickChatSession[] = [
   { sessionId: "chat-1", workspaceId: WORKSPACE_ID, kind: "chat" },
-];
-const terminalTabs: QuickTerminalTab[] = [
-  {
-    tabId: "terminal-1",
-    workspaceId: WORKSPACE_ID,
-    sessionId: null,
-    sequence: 1,
-    status: "running",
-  },
+  { sessionId: "chat-2", workspaceId: WORKSPACE_ID, kind: "chat" },
 ];
 
 function makeAppState() {
@@ -79,15 +71,15 @@ describe("useQuickChatTabOrder", () => {
     });
     mockUpdateUserSettings.mockReturnValueOnce(firstSave).mockResolvedValue(undefined);
 
-    const { result } = renderHook(() => useQuickChatTabOrder(WORKSPACE_ID, sessions, terminalTabs));
+    const { result } = renderHook(() => useQuickChatTabOrder(WORKSPACE_ID, sessions));
 
     act(() => {
-      result.current.persistOrder([TERMINAL_TAB_REFERENCE, CHAT_TAB_REFERENCE]);
+      result.current.persistOrder([SECOND_CHAT_TAB_REFERENCE, CHAT_TAB_REFERENCE]);
     });
     await waitFor(() => expect(mockUpdateUserSettings).toHaveBeenCalledTimes(1));
 
     act(() => {
-      result.current.persistOrder([CHAT_TAB_REFERENCE, TERMINAL_TAB_REFERENCE]);
+      result.current.persistOrder([CHAT_TAB_REFERENCE, SECOND_CHAT_TAB_REFERENCE]);
     });
     expect(mockUpdateUserSettings).toHaveBeenCalledTimes(1);
 
@@ -96,7 +88,7 @@ describe("useQuickChatTabOrder", () => {
 
     expect(mockUpdateUserSettings).toHaveBeenNthCalledWith(2, {
       quick_chat_tab_order_by_workspace: {
-        [WORKSPACE_ID]: [CHAT_TAB_REFERENCE, TERMINAL_TAB_REFERENCE],
+        [WORKSPACE_ID]: [CHAT_TAB_REFERENCE, SECOND_CHAT_TAB_REFERENCE],
       },
     });
   });
@@ -104,8 +96,8 @@ describe("useQuickChatTabOrder", () => {
   it("keeps the optimistic order and reports the latest save failure", async () => {
     mockUpdateUserSettings.mockRejectedValue(new Error("settings unavailable"));
 
-    const { result } = renderHook(() => useQuickChatTabOrder(WORKSPACE_ID, sessions, terminalTabs));
-    const order = [TERMINAL_TAB_REFERENCE, CHAT_TAB_REFERENCE];
+    const { result } = renderHook(() => useQuickChatTabOrder(WORKSPACE_ID, sessions));
+    const order = [SECOND_CHAT_TAB_REFERENCE, CHAT_TAB_REFERENCE];
 
     act(() => result.current.persistOrder(order));
     await waitFor(() =>
@@ -122,8 +114,8 @@ describe("useQuickChatTabOrder", () => {
   });
 
   it("reveals a newer persisted order after the latest local save succeeds", async () => {
-    const localOrder = [TERMINAL_TAB_REFERENCE, CHAT_TAB_REFERENCE];
-    const newerServerOrder = [CHAT_TAB_REFERENCE, TERMINAL_TAB_REFERENCE];
+    const localOrder = [SECOND_CHAT_TAB_REFERENCE, CHAT_TAB_REFERENCE];
+    const newerServerOrder = [CHAT_TAB_REFERENCE, SECOND_CHAT_TAB_REFERENCE];
     mockUpdateUserSettings.mockResolvedValue({
       settings: {
         user_id: "user-1",
@@ -135,9 +127,7 @@ describe("useQuickChatTabOrder", () => {
       },
     });
 
-    const { result, rerender } = renderHook(() =>
-      useQuickChatTabOrder(WORKSPACE_ID, sessions, terminalTabs),
-    );
+    const { result, rerender } = renderHook(() => useQuickChatTabOrder(WORKSPACE_ID, sessions));
 
     act(() => result.current.persistOrder(localOrder));
     await waitFor(() => expect(mockAppState.setUserSettings).toHaveBeenCalledOnce());
@@ -154,19 +144,19 @@ describe("useQuickChatTabOrder", () => {
   });
 
   it("persists removal of a closed tab reference", async () => {
-    const savedOrder = [CHAT_TAB_REFERENCE, TERMINAL_TAB_REFERENCE];
+    const savedOrder = [CHAT_TAB_REFERENCE, SECOND_CHAT_TAB_REFERENCE];
     mockAppState.userSettings.quickChatTabOrderByWorkspace = {
       [WORKSPACE_ID]: savedOrder,
     };
 
-    const { result } = renderHook(() => useQuickChatTabOrder(WORKSPACE_ID, sessions, terminalTabs));
+    const { result } = renderHook(() => useQuickChatTabOrder(WORKSPACE_ID, sessions));
 
     act(() => result.current.removeTabReference(CHAT_TAB_REFERENCE));
     await waitFor(() => expect(mockUpdateUserSettings).toHaveBeenCalledOnce());
 
     expect(mockUpdateUserSettings).toHaveBeenCalledWith({
       quick_chat_tab_order_by_workspace: {
-        [WORKSPACE_ID]: [TERMINAL_TAB_REFERENCE],
+        [WORKSPACE_ID]: [SECOND_CHAT_TAB_REFERENCE],
       },
     });
   });
@@ -176,7 +166,7 @@ describe("useQuickChatTabOrder — workspace isolation", () => {
   it("does not resend another workspace's failed optimistic order", async () => {
     const otherWorkspaceId = "workspace-2";
     const persistedOtherOrder = ["conversation:other-server"];
-    const failedOtherOrder = ["terminal:other-failed"];
+    const failedOtherOrder = ["conversation:other-failed"];
     mockAppState.userSettings.quickChatTabOrderByWorkspace = {
       [otherWorkspaceId]: persistedOtherOrder,
     };
@@ -184,8 +174,8 @@ describe("useQuickChatTabOrder — workspace isolation", () => {
       [otherWorkspaceId]: failedOtherOrder,
     };
 
-    const localOrder = [TERMINAL_TAB_REFERENCE, CHAT_TAB_REFERENCE];
-    const { result } = renderHook(() => useQuickChatTabOrder(WORKSPACE_ID, sessions, terminalTabs));
+    const localOrder = [SECOND_CHAT_TAB_REFERENCE, CHAT_TAB_REFERENCE];
+    const { result } = renderHook(() => useQuickChatTabOrder(WORKSPACE_ID, sessions));
 
     act(() => result.current.persistOrder(localOrder));
     await waitFor(() => expect(mockUpdateUserSettings).toHaveBeenCalledOnce());

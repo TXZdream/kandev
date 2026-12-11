@@ -102,7 +102,6 @@ for (const surface of ["home", "workbench"]) {
     await testPage.getByTestId("app-nav-trigger").tap();
     const menu = testPage.getByTestId("app-nav-sheet");
     const chat = menu.getByTestId("mobile-quick-chat-button");
-    const terminal = menu.getByTestId("mobile-quick-terminal-button");
     const tasks = menu.getByTestId("mobile-navigation-tasks-toggle");
     for (const width of [393, 767]) {
       await testPage.setViewportSize({ width, height: 851 });
@@ -117,26 +116,23 @@ for (const surface of ["home", "workbench"]) {
         );
       });
       const boxes = await Promise.all(
-        [menu.getByRole("link", { name: "Home", exact: true }), chat, terminal, tasks].map((item) =>
+        [menu.getByRole("link", { name: "Home", exact: true }), chat, tasks].map((item) =>
           item.boundingBox(),
         ),
       );
-      const [home, quickChat, quickTerminal, heading] = boxes.map((box) => {
+      const [home, quickChat, heading] = boxes.map((box) => {
         expect(box).not.toBeNull();
         return box!;
       });
       expect(home.y + home.height).toBeLessThanOrEqual(quickChat.y);
-      expect(quickChat.y).toBeCloseTo(quickTerminal.y);
       const utilities = menu.getByRole("group", { name: "Utilities", exact: true });
-      await expect(utilities.getByRole("button")).toHaveCount(2);
-      expect(Math.abs(quickChat.width - quickTerminal.width)).toBeLessThan(1);
-      expect(quickChat.x + quickChat.width).toBeLessThanOrEqual(quickTerminal.x);
+      await expect(utilities.getByRole("button")).toHaveCount(1);
       expect(quickChat.y + quickChat.height).toBeLessThanOrEqual(heading.y);
-      for (const box of [quickChat, quickTerminal]) {
+      for (const box of [quickChat]) {
         expect(box.height).toBeGreaterThanOrEqual(44);
         expect(box.width).toBeGreaterThanOrEqual(44);
       }
-      for (const button of [chat, terminal]) {
+      for (const button of [chat]) {
         expect(await button.evaluate((el) => el.scrollWidth <= el.clientWidth)).toBe(true);
       }
     }
@@ -180,7 +176,7 @@ test("translated quick actions fit their phone targets", async ({ testPage }) =>
   await testPage.getByTestId("app-nav-trigger").tap();
   for (const width of [393, 767]) {
     await testPage.setViewportSize({ width, height: 851 });
-    for (const id of ["mobile-quick-chat-button", "mobile-quick-terminal-button"]) {
+    for (const id of ["mobile-quick-chat-button"]) {
       const button = testPage.getByTestId(id);
       await expect(button).toBeVisible();
       await expect(button).toHaveAttribute("data-variant", "ghost");

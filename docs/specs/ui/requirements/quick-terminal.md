@@ -2,11 +2,16 @@
 status: active
 system: ui
 created: 2026-08-03
-updated: 2026-11-12
+updated: 2026-12-12
 owners:
   - kandev
 ---
 # Quick Chat and Terminal Tabs Requirements
+
+> Terminal tabs were withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md).
+> The conversation, launcher, ordering, and remembered-selection criteria below
+> remain current for the assistant's Quick Chat tabs.
 
 ## Overview
 
@@ -20,34 +25,29 @@ Quick Chat and Quick Terminal are both short-lived utilities reached from the sa
 
 #### Acceptance criteria
 
-- **AC-UI-QUICK-TERMINAL-001.1:** Quick Chat is the single responsive dialog for ordinary chats, configuration chats, and host terminal tabs. Quick Terminal no longer opens a separate dialog.
+- **AC-UI-QUICK-TERMINAL-001.1:** Quick Chat is the single responsive dialog for ordinary chats and configuration chats.
 - **AC-UI-QUICK-TERMINAL-001.2:** Existing conversation launchers preserve their kind-specific behavior. A generic Quick Chat launcher selects an ordinary chat. A configuration entry point selects the workspace's configuration chat. Each launcher opens its setup when no matching conversation exists. On Settings routes, the Configuration Chat floating launcher remains visible and operable while its panel is open. Another activation closes the panel.
-- **AC-UI-QUICK-TERMINAL-001.3:** The existing Quick Terminal launchers use a reuse-or-create policy scoped to the active workspace: they open the most recently activated terminal tab when one exists, and create the first terminal tab otherwise.
-- **AC-UI-QUICK-TERMINAL-001.4:** The tab-strip plus button opens a creation menu grouped like the task-detail Dockview add menu: an **Agents** section with **New Agent**, a separator, and a **Terminals** section with **New Terminal**. Existing tabs remain directly selectable in the tab strip rather than being duplicated in the creation menu. Because the plus button sits at the leading edge of the tab strip, its menu opens toward the trailing edge (aligned to the button's start) so it does not overhang the workspace edge.
-- **AC-UI-QUICK-TERMINAL-001.5:** Choosing **New Agent** preserves the current ordinary/configuration setup flow. Choosing **New Terminal** always creates and activates a distinct host-shell terminal, even when another terminal exists.
-- **AC-UI-QUICK-TERMINAL-001.6:** Chat and terminal tabs share one horizontal tab strip. Configuration indicators and workspace-local terminal labels such as `Terminal 1` and `Terminal 2` remain unchanged.
+- **AC-UI-QUICK-TERMINAL-001.3:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; Quick Terminal launchers no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.4:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; the tab strip offers one new-chat control instead of a creation menu.
+- **AC-UI-QUICK-TERMINAL-001.5:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; **New Agent** is the only creation action and keeps the ordinary/configuration setup flow.
+- **AC-UI-QUICK-TERMINAL-001.6:** Conversation tabs share one horizontal tab strip. Configuration indicators remain unchanged.
 - **AC-UI-QUICK-TERMINAL-001.7:** Renameable conversation tabs expose **Rename** from a context menu on fine-pointer devices and from a visible tab action on coarse-pointer devices. The backing-task rename persistence remains unchanged. Terminal labels stay fixed.
-- **AC-UI-QUICK-TERMINAL-001.8:** Multiple terminal tabs can run concurrently. Input, output, resize, exit, and error state belong to the selected terminal and must not affect sibling terminals.
+- **AC-UI-QUICK-TERMINAL-001.8:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
 - **AC-UI-QUICK-TERMINAL-001.9:** When Escape closes the shared dialog, the system shall return focus to the launcher without a visible focus indicator. When focus later returns through ordinary keyboard navigation, the launcher shall show its normal focus indicator.
-- **AC-UI-QUICK-TERMINAL-001.10:** The user-configurable Quick Chat keyboard shortcut shall toggle the shared dialog. Activating the configured shortcut while the dialog is closed opens ordinary Quick Chat; activating it while the dialog is open closes the dialog without removing its chat or terminal sessions.
+- **AC-UI-QUICK-TERMINAL-001.10:** The user-configurable Quick Chat keyboard shortcut shall toggle the shared dialog. Activating the configured shortcut while the dialog is closed opens ordinary Quick Chat; activating it while the dialog is open closes the dialog without removing its chat sessions.
 - **AC-UI-QUICK-TERMINAL-001.11:** When a connected agent passthrough terminal owns keyboard focus inside the shared dialog, with its xterm AttachAddon installed on an open terminal WebSocket, unmodified Escape shall reach the agent TUI and the dialog shall remain open. Escape from non-terminal focus targets, or while that terminal connection is unavailable, retains the existing dialog and nested-widget behavior.
 - **AC-UI-QUICK-TERMINAL-001.12:** Phone and coarse-pointer users shall retain the existing visible Quick Chat close action and touch dismissal paths without depending on a hardware keyboard shortcut.
 
-- **AC-UI-QUICK-TERMINAL-001.13:** On phones, the selected running Quick Terminal exposes the same shortcut controls as a task terminal, including Ctrl/Shift, interrupt, EOF, Escape, Tab, navigation keys, and symbols. Shortcuts and modified keyboard input target only that terminal. The controls retain terminal focus, remain reachable above the on-screen keyboard, and disappear when selecting a conversation or dismissing the dialog. Modifiers reset when leaving the selected terminal.
-- **AC-UI-QUICK-TERMINAL-001.14:** If a terminal start is active in this client, an earlier resync response shall not replace its connecting state. The client shall continue the host-shell start.
-- **AC-UI-QUICK-TERMINAL-001.15:** When the selected terminal is exited or unavailable, the system shall expose **Start new shell**. Reopening or selecting the tab alone shall not start a shell. A failed recovery shall retain the action for explicit retry.
-- **AC-UI-QUICK-TERMINAL-001.16:** Recovery shall preserve the terminal's tab identity, workspace, label, and saved position. When its previous shell is gone, recovery shall attach a fresh shell to that same tab. If another client already recovered the tab, the system shall reuse its live shell.
-- **AC-UI-QUICK-TERMINAL-001.17:** While recovery is pending, repeated activation shall not create additional shells. The system shall show progress and disable the recovery action. A failed request shall show an error without an automatic retry loop.
-- **AC-UI-QUICK-TERMINAL-001.18:** Late results from this client's previous shell or recovery attempt shall not replace the current state or session association. Recovery shall retain the existing close-during-start and detach-on-dismiss behavior.
-- **AC-UI-QUICK-TERMINAL-001.19:** Desktop and phone users shall reach the same recovery action with a pointer, keyboard, or touch. Phone and coarse-pointer targets shall measure at least 44 CSS pixels in each dimension. The recovery controls shall remain within the dialog and clear the on-screen keyboard.
-- **AC-UI-QUICK-TERMINAL-001.20:** While a terminal close request is pending, the system shall preserve the published lifecycle generation and suppress descriptor creation and PTY startup. A failed delete shall restore the retained tab at that generation; a successful delete shall retire the generation and keep stale mounts fenced.
-- **AC-UI-QUICK-TERMINAL-001.21:** While the same terminal tab remains selected, unrelated application updates and terminal status persistence shall preserve its displayed output, partially typed command, and keyboard focus. These updates shall not reconnect its terminal stream or start another shell. This applies to desktop and phone surfaces.
-- **AC-UI-QUICK-TERMINAL-001.22:** After a terminal connection detaches or is replaced, late events from that connection shall not change terminal status, alter displayed output, or send input. Events from that connection shall not disrupt another terminal.
-
-#### Shell recovery compatibility
-
-Recovery adds an explicit action inside an existing terminal tab. **New Terminal** continues to create a distinct tab and shell.
-Shell processes and output remain ephemeral across a backend restart. Recovery does not restore the previous shell's environment or command history.
+- **AC-UI-QUICK-TERMINAL-001.13:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.14:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.15:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.16:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.17:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.18:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.19:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.20:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.21:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
+- **AC-UI-QUICK-TERMINAL-001.22:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
 
 ## Out of scope
 
@@ -63,7 +63,7 @@ Shell processes and output remain ephemeral across a backend restart. Recovery d
 
 #### Acceptance criteria
 
-- **AC-UI-QUICK-TERMINAL-002.1:** A workspace keeps one stable order for persisted conversation and terminal tabs. The order survives dialog close, page reload, browser restart, and a later load by the same user on another client.
+- **AC-UI-QUICK-TERMINAL-002.1:** A workspace keeps one stable order for persisted conversation tabs. The order survives dialog close, page reload, browser restart, and a later load by the same user on another client. Saved terminal references from earlier releases are ignored as unknown.
 - **AC-UI-QUICK-TERMINAL-002.2:** Fine-pointer users can drag persisted tabs into any position. Touch users can press and hold a tab to drag it without blocking ordinary taps or horizontal tab-strip scrolling.
 - **AC-UI-QUICK-TERMINAL-002.3:** Keyboard users and coarse-pointer users can move a tab without a precision drag. Coarse-pointer tab actions have a target size of at least 44 by 44 CSS pixels.
 - **AC-UI-QUICK-TERMINAL-002.4:** The system ignores unknown, duplicate, and stale saved tab references. It appends new persisted tabs in a stable baseline order. Temporary setup tabs remain at the trailing edge and do not enter the saved order.

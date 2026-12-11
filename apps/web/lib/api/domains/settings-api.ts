@@ -35,11 +35,10 @@ export {
   getAgentLoginStatus,
   resizeAgentLogin,
   startAgentLogin,
-  startHostShell,
   stopAgentLogin,
-} from "./host-shell-api";
+} from "./agent-login-api";
 export { probeAgentProfile } from "./profile-capability-api";
-export type { AgentLoginSession, HostShellStartOptions } from "./host-shell-api";
+export type { AgentLoginSession } from "./agent-login-api";
 
 // User settings
 export async function fetchUserSettings(options?: ApiRequestOptions) {

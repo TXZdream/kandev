@@ -28,8 +28,7 @@ export async function openMobileQuickChatSetup(page: Page): Promise<Locator> {
   await expect(dialog).toBeVisible({ timeout: 10_000 });
   const setup = dialog.getByTestId("quick-chat-setup");
   if (!(await setup.isVisible({ timeout: 1_000 }).catch(() => false))) {
-    await dialog.getByTestId("quick-chat-add-menu-trigger").tap();
-    await page.getByTestId("quick-chat-new-agent").tap();
+    await dialog.getByTestId("quick-chat-new-agent").tap();
   }
   await expect(setup).toBeVisible({ timeout: 5_000 });
   return dialog;

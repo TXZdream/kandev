@@ -41,7 +41,6 @@ vi.mock("./antigravity-login-dialog", () => ({
   },
 }));
 
-vi.mock("./host-shell-dialog", () => ({ HostShellDialog: () => null }));
 
 afterEach(() => {
   cleanup();

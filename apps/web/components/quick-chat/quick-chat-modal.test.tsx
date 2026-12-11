@@ -12,16 +12,13 @@ import { getChatDraftText, setChatDraftText } from "@/lib/local-storage";
 const setQuickChatInitialPrompt = vi.fn();
 const quickChatSessionItems: Record<string, { state: string; task_id: string }> = {};
 const quickChatPrepareProgress: Record<string, { status: string }> = {};
-const handleActivateTerminal = vi.fn();
-const handleNewTerminal = vi.fn();
-const handleCloseTerminal = vi.fn();
 const persistTabOrder = vi.fn();
 const handleOpenChange = vi.fn();
 const handleNewChat = vi.fn();
 const escapeEvents: KeyboardEvent[] = [];
 const CHAT_NAME = "Chat one";
 const WORKSPACE_ID = "ws-1";
-const TERMINAL_TAB_ID = "terminal-1";
+const SECOND_CHAT_NAME = "Chat two";
 const TOGGLE_ESCAPE_GUARD_TESTID = "toggle-escape-guard";
 const responsiveMock = vi.hoisted(() => ({ isFinePointer: true, isMobile: false }));
 
@@ -43,13 +40,6 @@ vi.mock("@/components/state-provider", () => ({
       taskSessions: { items: quickChatSessionItems },
       prepareProgress: { bySessionId: quickChatPrepareProgress },
     }),
-}));
-
-vi.mock("@/lib/routing/client-dynamic", () => ({
-  default: () =>
-    function MockTerminalView({ tab }: { tab: { tabId: string } }) {
-      return <div data-testid="mock-quick-terminal-view" data-tab-id={tab.tabId} />;
-    },
 }));
 
 vi.mock("@kandev/ui/dropdown-menu", () => ({
@@ -126,7 +116,6 @@ it("hosts phone context reset inside Quick Chat without another modal", async ()
   responsiveMock.isMobile = true;
   useQuickChatModalMock.mockReturnValue({
     ...defaultQuickChatModalState,
-    activeKind: "conversation",
     activeSessionNeedsAgent: false,
   });
   renderModal();
@@ -142,26 +131,11 @@ it("hosts phone context reset inside Quick Chat without another modal", async ()
 
 const defaultQuickChatModalState = {
   isOpen: true,
-  sessions: [{ sessionId: "chat-1", workspaceId: WORKSPACE_ID, kind: "chat", name: CHAT_NAME }],
-  terminalTabs: [
-    {
-      tabId: TERMINAL_TAB_ID,
-      workspaceId: WORKSPACE_ID,
-      sessionId: "pty-1",
-      sequence: 1,
-      status: "running",
-    },
+  sessions: [
+    { sessionId: "chat-1", workspaceId: WORKSPACE_ID, kind: "chat", name: CHAT_NAME },
+    { sessionId: "chat-2", workspaceId: WORKSPACE_ID, kind: "chat", name: SECOND_CHAT_NAME },
   ],
-  activeKind: "terminal",
   activeSessionId: "chat-1",
-  activeTerminalTabId: TERMINAL_TAB_ID,
-  activeTerminalTab: {
-    tabId: TERMINAL_TAB_ID,
-    workspaceId: WORKSPACE_ID,
-    sessionId: "pty-1",
-    sequence: 1,
-    status: "running",
-  },
   activeSession: {
     sessionId: "chat-1",
     workspaceId: WORKSPACE_ID,
@@ -176,24 +150,21 @@ const defaultQuickChatModalState = {
   setSessionToClose: vi.fn(),
   handleOpenChange,
   handleNewChat,
-  handleNewTerminal,
-  handleActivateTerminal,
-  handleTerminalStateChange: vi.fn(),
-  handleRecoverTerminal: vi.fn(),
-  terminalRecoveryByTab: {},
   handleSetupKindChange: vi.fn(),
   handleSelectAgent: vi.fn(),
   handleCloseTab: vi.fn(),
-  handleCloseTerminal,
   handleConfirmClose: vi.fn(),
   handleRename: vi.fn(),
-  tabOrder: ["conversation:chat-1", "terminal:terminal-1"],
+  tabOrder: ["conversation:chat-1", "conversation:chat-2"],
   persistTabOrder,
   tabOrderSyncError: null,
 };
 
 import { QuickChatModal } from "./quick-chat-modal";
-import { AssistantPanel, AssistantPanelProvider } from "@/components/assistant/assistant-panel-host";
+import {
+  AssistantPanel,
+  AssistantPanelProvider,
+} from "@/components/assistant/assistant-panel-host";
 
 function renderModal() {
   return render(
@@ -226,21 +197,14 @@ afterEach(() => {
 });
 
 describe("QuickChatModal mixed tabs", () => {
-  it("renders terminal content beside conversation tabs in one panel", () => {
+  it("offers a single new-chat control instead of an add menu", () => {
     renderModal();
 
     expect(screen.getByTestId("quick-chat-panel")).toBeTruthy();
-    expect(screen.queryByTestId("quick-chat-session-view")).toBeNull();
-    expect(screen.queryByTestId("quick-chat-setup")).toBeNull();
-    expect(screen.getByTestId("quick-chat-tab").className).toContain("text-muted-foreground");
-    expect(screen.getByTestId("mock-quick-terminal-view").getAttribute("data-tab-id")).toBe(
-      "terminal-1",
-    );
-    expect(screen.getByTestId("quick-chat-add-menu-trigger")).toBeTruthy();
-    expect(screen.getByText("Agents")).toBeTruthy();
-    expect(screen.getByText("Terminals")).toBeTruthy();
-    expect(screen.queryByTestId("quick-chat-menu-session-chat-1")).toBeNull();
-    expect(screen.queryByTestId("quick-chat-menu-terminal-terminal-1")).toBeNull();
+    expect(screen.getAllByTestId("quick-chat-tab")).toHaveLength(2);
+    expect(screen.queryByTestId("quick-chat-add-menu-trigger")).toBeNull();
+    fireEvent.click(screen.getByTestId("quick-chat-new-agent"));
+    expect(handleNewChat).toHaveBeenCalledOnce();
   });
 
   it("shows a spinner only for working conversation tabs", () => {
@@ -251,11 +215,9 @@ describe("QuickChatModal mixed tabs", () => {
     };
     useQuickChatModalMock.mockReturnValue({
       ...defaultQuickChatModalState,
-      activeKind: "conversation",
       activeSessionNeedsAgent: false,
-      terminalTabs: [],
       sessions: [
-        ...defaultQuickChatModalState.sessions,
+        defaultQuickChatModalState.sessions[0],
         { sessionId: "quick-chat-setup:ws-1:chat", workspaceId: WORKSPACE_ID, kind: "chat" },
       ],
     });
@@ -276,7 +238,7 @@ describe("QuickChatModal mixed tabs", () => {
     renderModal();
 
     expect(screen.getByTestId("quick-chat-selection-loading")).toBeTruthy();
-    expect(screen.queryByTestId("mock-quick-terminal-view")).toBeNull();
+    expect(screen.queryByTestId("quick-chat-setup")).toBeNull();
     expect(screen.queryByTestId("quick-chat-session-view")).toBeNull();
   });
 
@@ -284,10 +246,10 @@ describe("QuickChatModal mixed tabs", () => {
     responsiveMock.isFinePointer = false;
     renderModal();
 
-    fireEvent.click(screen.getByRole("button", { name: "Actions for Terminal 1" }));
-    fireEvent.click(screen.getByRole("button", { name: "Move Terminal 1 left" }));
+    fireEvent.click(screen.getByRole("button", { name: `Actions for ${SECOND_CHAT_NAME}` }));
+    fireEvent.click(screen.getByRole("button", { name: `Move ${SECOND_CHAT_NAME} left` }));
 
-    expect(persistTabOrder).toHaveBeenCalledWith(["terminal:terminal-1", "conversation:chat-1"]);
+    expect(persistTabOrder).toHaveBeenCalledWith(["conversation:chat-2", "conversation:chat-1"]);
   });
 
   it("gives coarse-pointer close controls a 44px target", () => {
@@ -297,9 +259,9 @@ describe("QuickChatModal mixed tabs", () => {
     expect(screen.getByRole("button", { name: `Actions for ${CHAT_NAME}` }).className).toContain(
       "h-11 w-11",
     );
-    expect(screen.getByRole("button", { name: "Actions for Terminal 1" }).className).toContain(
-      "h-11 w-11",
-    );
+    expect(
+      screen.getByRole("button", { name: `Actions for ${SECOND_CHAT_NAME}` }).className,
+    ).toContain("h-11 w-11");
   });
 });
 
@@ -319,7 +281,6 @@ describe("QuickChatModal setup draft ownership", () => {
     setChatDraftText(draftId, "Keep the background setup draft");
     useQuickChatModalMock.mockReturnValue({
       ...defaultQuickChatModalState,
-      activeKind: "conversation",
       activeSessionId: "chat-1",
       activeSession: { sessionId: "chat-1", workspaceId: WORKSPACE_ID, kind: "chat" },
       activeSessionNeedsAgent: false,
@@ -340,7 +301,6 @@ describe("QuickChatModal setup draft ownership", () => {
     setChatDraftText(draftId, "Discard this setup draft");
     useQuickChatModalMock.mockReturnValue({
       ...defaultQuickChatModalState,
-      activeKind: "conversation",
       activeSessionId: setupSessionId,
       activeSession: { sessionId: setupSessionId, workspaceId: WORKSPACE_ID, kind: "chat" },
       activeSessionNeedsAgent: true,
@@ -366,7 +326,6 @@ describe("QuickChatModal — Escape with a pending clarification", () => {
     // would cover.
     useQuickChatModalMock.mockReturnValue({
       ...defaultQuickChatModalState,
-      activeKind: "conversation",
       activeSessionNeedsAgent: false,
     });
     renderModal();

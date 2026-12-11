@@ -107,7 +107,6 @@ function makeFetchedData(id = TASK_ONE_ID): FetchedSessionData {
     },
     sessionId: "session-1",
     initialState: {},
-    initialTerminals: [],
   };
 }
 

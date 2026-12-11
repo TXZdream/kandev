@@ -54,9 +54,9 @@ const node: ProjectedSidebarNode = {
       available: true,
     },
     {
-      id: "terminal",
-      target: { kind: "host_action", id: "quick_terminal" },
-      label: "Quick terminal",
+      id: "chat",
+      target: { kind: "host_action", id: "quick_chat" },
+      label: "Quick chat",
       icon: IconList,
       source: "host_action",
       available: true,
@@ -104,7 +104,7 @@ describe("ShortcutSection", () => {
 
   it("keeps overflow and host actions reachable without turning the section into a link", () => {
     const onActivateShortcut = (shortcut: { id: string }) => {
-      if (shortcut.id === "terminal") onActivateShortcutMock();
+      if (shortcut.id === "chat") onActivateShortcutMock();
     };
     render(
       <ShortcutSection
@@ -117,8 +117,8 @@ describe("ShortcutSection", () => {
 
     const more = screen.getByRole("button", { name: "Show more actions" });
     fireEvent.pointerDown(more);
-    expect(screen.getByRole("menuitem", { name: "Quick terminal" })).toBeTruthy();
-    fireEvent.click(screen.getByRole("menuitem", { name: "Quick terminal" }));
+    expect(screen.getByRole("menuitem", { name: "Quick chat" })).toBeTruthy();
+    fireEvent.click(screen.getByRole("menuitem", { name: "Quick chat" }));
     expect(onActivateShortcutMock).toHaveBeenCalledOnce();
   });
 

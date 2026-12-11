@@ -12,7 +12,6 @@ import { migrateSidebarViewDraft, migrateView } from "../slices/ui/ui-slice";
 import { normalizeThreadViews } from "../slices/ui/thread-view-builtins";
 import {
   mergeHydratedQuickChatSessions,
-  reconcileQuickTerminalTabs,
 } from "@/lib/state/slices/ui/quick-chat-sync";
 import {
   findRememberedQuickChatSession,
@@ -934,71 +933,20 @@ function hydrateQuickChatState(
       resolveHydratedPendingOpen(draft, workspaceId, quickChat.sessions);
     }
   }
-  if (quickChat.terminalTabs) hydrateQuickTerminalState(draft, quickChat);
 }
 
-/** Merge SSR quick-chat terminal tabs per workspace, restoring the active and last-used terminal tab when they still exist. */
-function hydrateQuickTerminalState(
-  draft: Draft<AppState>,
-  quickChat: NonNullable<HydrationState["quickChat"]>,
-): void {
-  const terminalTabs = quickChat.terminalTabs;
-  if (!terminalTabs) return;
-  const workspaceIds = new Set(terminalTabs.map((tab) => tab.workspaceId));
-  for (const tab of draft.quickChat.terminalTabs) workspaceIds.add(tab.workspaceId);
-  for (const session of quickChat.sessions ?? []) workspaceIds.add(session.workspaceId);
-  for (const workspaceId of workspaceIds) {
-    const tabs = terminalTabs.filter((tab) => tab.workspaceId === workspaceId);
-    draft.quickChat = reconcileQuickTerminalTabs(draft.quickChat, workspaceId, tabs);
-  }
-
-  const activeTerminalTabId = quickChat.activeTerminalTabId;
-  if (
-    quickChat.activeKind === "terminal" &&
-    activeTerminalTabId &&
-    draft.quickChat.terminalTabs.some((tab) => tab.tabId === activeTerminalTabId)
-  ) {
-    draft.quickChat.activeKind = "terminal";
-    draft.quickChat.activeTerminalTabId = activeTerminalTabId;
-  }
-  for (const [workspaceId, tabId] of Object.entries(quickChat.lastTerminalTabIdByWorkspace ?? {})) {
-    if (draft.quickChat.terminalTabs.some((tab) => tab.tabId === tabId)) {
-      draft.quickChat.lastTerminalTabIdByWorkspace[workspaceId] = tabId;
-    }
-  }
-}
-
-/** After merging quick-chat sessions, keep the client's active chat/terminal selection, falling back to the previous workspace's session or terminal tab when the selection no longer exists. */
+/** After merging quick-chat sessions, keep the client's active chat selection, falling back to the previous workspace's session when the selection no longer exists. */
 function restoreQuickChatSelection(
   draft: Draft<AppState>,
   previousSessions: AppState["quickChat"]["sessions"],
   previousActiveSessionId: string | null,
 ): void {
-  draft.quickChat.terminalTabs ??= [];
-  draft.quickChat.activeKind ??= "conversation";
-  draft.quickChat.activeTerminalTabId ??= null;
-  draft.quickChat.lastTerminalTabIdByWorkspace ??= {};
-  if (preserveHydratedTerminalSelection(draft)) return;
   const workspaceId = previousWorkspaceId(previousSessions, previousActiveSessionId);
   if (preserveExplicitHydratedConversationSelection(draft, workspaceId)) return;
   if (restoreRememberedHydrationSelection(draft, workspaceId)) return;
   if (restoreHydratedConversationFallback(draft, workspaceId)) return;
-  if (restoreHydratedTerminalFallback(draft, workspaceId)) return;
   draft.quickChat.activeSessionId = null;
-  if (draft.quickChat.terminalTabs.length === 0) draft.quickChat.isOpen = false;
-}
-
-function preserveHydratedTerminalSelection(draft: Draft<AppState>): boolean {
-  if (draft.quickChat.activeKind !== "terminal") return false;
-  const activeTerminalTabId = draft.quickChat.activeTerminalTabId;
-  if (
-    activeTerminalTabId &&
-    draft.quickChat.terminalTabs.some((tab) => tab.tabId === activeTerminalTabId)
-  ) {
-    return true;
-  }
-  draft.quickChat.activeKind = "conversation";
-  return false;
+  draft.quickChat.isOpen = false;
 }
 
 function preserveExplicitHydratedConversationSelection(
@@ -1022,7 +970,6 @@ function restoreRememberedHydrationSelection(
   const rememberedSession = findRememberedHydrationSession(draft, workspaceId);
   if (!rememberedSession) return false;
   draft.quickChat.activeSessionId = rememberedSession.sessionId;
-  draft.quickChat.activeKind = "conversation";
   return true;
 }
 
@@ -1035,20 +982,6 @@ function restoreHydratedConversationFallback(
     draft.quickChat.sessions[0];
   if (!fallbackSession) return false;
   draft.quickChat.activeSessionId = fallbackSession.sessionId;
-  draft.quickChat.activeKind = "conversation";
-  return true;
-}
-
-function restoreHydratedTerminalFallback(
-  draft: Draft<AppState>,
-  workspaceId: string | undefined,
-): boolean {
-  const fallbackTerminal = draft.quickChat.terminalTabs.find(
-    (tab) => tab.workspaceId === workspaceId,
-  );
-  if (!fallbackTerminal) return false;
-  draft.quickChat.activeKind = "terminal";
-  draft.quickChat.activeTerminalTabId = fallbackTerminal.tabId;
   return true;
 }
 
@@ -1089,7 +1022,6 @@ function resolveHydratedPendingOpen(
     }
     draft.quickChat.activeSessionId = setupSessionId;
   }
-  draft.quickChat.activeKind = "conversation";
   draft.quickChat.isOpen = true;
   draft.quickChat.pendingOpen = null;
 }

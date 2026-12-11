@@ -6,7 +6,6 @@ import {
   expectTouchSquareControl,
 } from "../../helpers/control-sizing";
 import { seedNavigationTaskPanel } from "../../helpers/navigation-hierarchy";
-import { closeQuickTerminalTab } from "../terminal/terminal-test-helpers";
 import { enableCanvasFeature } from "../canvas/canvas-fixture";
 
 function rightEdge(box: { x: number; width: number }): number {
@@ -39,29 +38,16 @@ test("primary action, disclosure, destination and footer have distinct behavior"
   const home = sidebar.getByRole("link", { name: "Home", exact: true });
   await expect(home).toHaveAttribute("aria-current", "page");
   await expectControlHeight(create, 36);
-  const terminal = sidebar.getByTestId("sidebar-quick-terminal-shortcut");
   const chat = sidebar.getByTestId("sidebar-quick-chat-shortcut");
-  await expect(terminal).toHaveAttribute("aria-label", "Quick terminal");
   await expect(chat).toHaveAttribute("aria-label", "Assistant");
-  await expectControlWidth(terminal, 24);
   await expectControlWidth(chat, 24);
-  await expectControlHeight(terminal, 24);
   await expectControlHeight(chat, 24);
-  const terminalBox = (await terminal.boundingBox())!;
   const chatBox = (await chat.boundingBox())!;
   const createBox = (await create.boundingBox())!;
-  expect(centerY(terminalBox)).toBe(centerY(createBox));
   expect(centerY(chatBox)).toBe(centerY(createBox));
-  expect(rightEdge(createBox)).toBeLessThanOrEqual(terminalBox.x);
-  expect(rightEdge(terminalBox)).toBeLessThanOrEqual(chatBox.x);
+  expect(rightEdge(createBox)).toBeLessThanOrEqual(chatBox.x);
   const quickActions = sidebar.getByTestId("sidebar-quick-actions");
-  await expect(quickActions.getByRole("button")).toHaveCount(2);
-  await terminal.click();
-  const terminalDialog = testPage.getByRole("dialog", { name: "Assistant", exact: true });
-  await expect(terminalDialog.getByTestId("quick-terminal-tab")).toHaveCount(1);
-  await closeQuickTerminalTab(testPage, terminalDialog.getByTestId("quick-terminal-tab").first());
-  await expect(terminalDialog.getByTestId("quick-terminal-tab")).toHaveCount(0);
-  await expect(terminalDialog).toBeHidden();
+  await expect(quickActions.getByRole("button")).toHaveCount(1);
   await chat.click();
   const chatDialog = testPage.getByRole("dialog", { name: "Assistant", exact: true });
   await expect(chatDialog.getByTestId("quick-chat-setup")).toBeVisible();
@@ -175,16 +161,13 @@ test("Portuguese action labels remain contained in the compact desktop row", asy
 
   const sidebar = testPage.getByTestId("app-sidebar");
   const create = sidebar.getByTestId("create-task-button");
-  const terminal = sidebar.getByTestId("sidebar-quick-terminal-shortcut");
   const chat = sidebar.getByTestId("sidebar-quick-chat-shortcut");
   await expect(create).toHaveAccessibleName("Nova tarefa");
-  await expect(terminal).toHaveAccessibleName("Terminal rápido");
   await expect(chat).toHaveAccessibleName("Chat rápido");
-  const boxes = await Promise.all([create, terminal, chat].map((control) => control.boundingBox()));
+  const boxes = await Promise.all([create, chat].map((control) => control.boundingBox()));
   expect(boxes.every(Boolean)).toBe(true);
   expect(centerY(boxes[0]!)).toBe(centerY(boxes[1]!));
-  expect(centerY(boxes[1]!)).toBe(centerY(boxes[2]!));
-  expect(rightEdge(boxes[2]!)).toBeLessThanOrEqual(rightEdge((await sidebar.boundingBox())!));
+  expect(rightEdge(boxes[1]!)).toBeLessThanOrEqual(rightEdge((await sidebar.boundingBox())!));
   await chat.hover();
   await expect(testPage.getByRole("tooltip")).toHaveText("Chat rápido");
   await testPage.screenshot({
@@ -263,7 +246,6 @@ test("tablet coarse-pointer navigation has touch targets", async ({
       await expectTouchControl(sidebar.getByRole("button", { name: "Integrations", exact: true }));
       await expectTouchControl(sidebar.getByTestId("sidebar-system-setup"));
       await expectTouchSquareControl(sidebar.getByTestId("sidebar-quick-chat-shortcut"));
-      await expectTouchSquareControl(sidebar.getByTestId("sidebar-quick-terminal-shortcut"));
       const sidebarBox = (await sidebar.boundingBox())!;
       for (const [action, chevronId] of [
         [

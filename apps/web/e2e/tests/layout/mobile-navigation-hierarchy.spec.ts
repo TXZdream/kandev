@@ -1,7 +1,6 @@
 import { test, expect } from "../../fixtures/test-base";
 import { expectTouchControl } from "../../helpers/control-sizing";
 import { MobileGitHubPage } from "../../pages/mobile-github-page";
-import { closeQuickTerminalTab } from "../terminal/terminal-test-helpers";
 import { watchWs } from "../../helpers/causal-waits";
 import type { AutomationRun } from "@/lib/types/automation";
 import { summaryHasRun } from "../../helpers/automation-summary-waits";
@@ -140,11 +139,7 @@ test("phone drawer actions keep touch targets, focus handoff, and direct Stats a
     await trigger.tap();
     const menu = testPage.getByTestId("app-nav-sheet");
     await expect(menu).toBeVisible();
-    const actionIds = [
-      "mobile-new-task-button",
-      "mobile-quick-chat-button",
-      "mobile-quick-terminal-button",
-    ];
+    const actionIds = ["mobile-new-task-button", "mobile-quick-chat-button"];
     for (const id of actionIds) {
       const action = menu.getByTestId(id);
       await expectTouchControl(action);
@@ -194,19 +189,6 @@ test("phone drawer actions keep touch targets, focus handoff, and direct Stats a
   await expect(quickChat.getByTestId("quick-chat-setup")).toBeVisible();
   await quickChat.getByTestId("quick-chat-close").tap();
   await expect(quickChat).toBeHidden();
-  await expect(trigger).toBeFocused();
-
-  await trigger.tap();
-  await menu.getByTestId("mobile-quick-terminal-button").tap();
-  // Quick Terminal is a tab in the shared Quick Chat dialog host.
-  const quickTerminal = testPage.getByRole("dialog", { name: "Assistant", exact: true });
-  await expect(menu).toBeHidden();
-  const terminalTabs = quickTerminal.getByTestId("quick-terminal-tab");
-  await expect(terminalTabs).toHaveCount(1);
-  await expect(quickTerminal.getByTestId("quick-terminal-terminal")).toBeVisible();
-  await closeQuickTerminalTab(testPage, terminalTabs.first());
-  await expect(terminalTabs).toHaveCount(0);
-  await expect(quickTerminal).toBeHidden();
   await expect(trigger).toBeFocused();
 
   await trigger.tap();

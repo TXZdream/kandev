@@ -3,7 +3,6 @@ import { test } from "../../fixtures/test-base";
 import { SessionPage } from "../../pages/session-page";
 import {
   createMcpRecoveryFixture,
-  destroyMcpRecoveryTerminals,
   E2E_MCP_SERVER_ID,
   installAgentMcpRecoveryRoutes,
 } from "../../helpers/agent-mcp-preparation";
@@ -19,41 +18,38 @@ test.describe("Setup recovery UX (mobile)", () => {
     const fixture = await createMcpRecoveryFixture(apiClient, seedData, "Agent MCP Warning Mobile");
     await installAgentMcpRecoveryRoutes(testPage, {
       sessionId: fixture.sessionId,
-      taskEnvironmentId: fixture.taskEnvironmentId,
-      terminalId: fixture.authenticationTerminalId,
     });
 
-    try {
-      await testPage.goto(`/t/${fixture.taskId}`);
-      const session = new SessionPage(testPage);
-      await session.waitForLoad();
+    await testPage.goto(`/t/${fixture.taskId}`);
+    const session = new SessionPage(testPage);
+    await session.waitForLoad();
 
-      const preparation = testPage.getByTestId("prepare-progress-panel");
-      await expect(preparation).toHaveAttribute("data-status", "completed_with_warnings");
-      await expect(preparation).toHaveAttribute("data-expanded", "true");
+    const preparation = testPage.getByTestId("prepare-progress-panel");
+    await expect(preparation).toHaveAttribute("data-status", "completed_with_warnings");
+    await expect(preparation).toHaveAttribute("data-expanded", "true");
 
-      await expect(preparation).toContainText(`Verify connection: ${E2E_MCP_SERVER_ID}`);
-      await expect(preparation.getByTestId("prepare-step-warning-icon")).toBeVisible();
+    await expect(preparation).toContainText(`Verify connection: ${E2E_MCP_SERVER_ID}`);
+    await expect(preparation.getByTestId("prepare-step-warning-icon")).toBeVisible();
 
-      const actions = preparation.getByTestId("agent-mcp-recovery-actions");
-      await expect(actions).toBeVisible();
-      const authMessage = actions.getByText("Authentication is required.");
-      await expect(authMessage).toBeVisible();
-      await expect(authMessage).toHaveClass(/text-amber-700/);
+    const actions = preparation.getByTestId("agent-mcp-recovery-actions");
+    await expect(actions).toBeVisible();
+    const authMessage = actions.getByText(
+      "Authentication is required. Sign in to this MCP server from the agent's CLI, then retry the connection.",
+    );
+    await expect(authMessage).toBeVisible();
+    await expect(authMessage).toHaveClass(/text-amber-700/);
 
-      const authenticate = actions.getByTestId("agent-mcp-authenticate");
-      await expect(authenticate).toBeVisible();
-      const buttonBox = await authenticate.boundingBox();
-      expect(buttonBox).not.toBeNull();
-      expect(buttonBox!.height).toBeGreaterThanOrEqual(44);
+    await expect(actions.getByTestId("agent-mcp-authenticate")).toHaveCount(0);
+    const retry = actions.getByTestId("agent-mcp-retry");
+    await expect(retry).toBeVisible();
+    const buttonBox = await retry.boundingBox();
+    expect(buttonBox).not.toBeNull();
+    expect(buttonBox!.height).toBeGreaterThanOrEqual(44);
 
-      // Check no horizontal document overflow
-      const scrollWidth = await testPage.evaluate(() => document.documentElement.scrollWidth);
-      const clientWidth = await testPage.evaluate(() => document.documentElement.clientWidth);
-      expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
-    } finally {
-      await destroyMcpRecoveryTerminals(apiClient, fixture);
-    }
+    // Check no horizontal document overflow
+    const scrollWidth = await testPage.evaluate(() => document.documentElement.scrollWidth);
+    const clientWidth = await testPage.evaluate(() => document.documentElement.clientWidth);
+    expect(scrollWidth).toBeLessThanOrEqual(clientWidth);
   });
 
   test("displays inline error on mobile with accessible touch targets", async ({ testPage }) => {

@@ -10,7 +10,6 @@ import type { ResolvedTheme } from "@/components/theme/app-theme";
 import { startReconnectLoop, teardownWebSocket } from "./ws-reconnect";
 import { matchesShortcut } from "@/lib/keyboard/utils";
 import { SHORTCUTS } from "@/lib/keyboard/constants";
-import { getShortcut, type StoredShortcutOverrides } from "@/lib/keyboard/shortcut-overrides";
 import { exposeBufferReader, clearBufferReader } from "./terminal-buffer-reader";
 import { log } from "./terminal-debug";
 import { MIN_HEIGHT, MIN_WIDTH } from "./use-fit-and-resize";
@@ -32,10 +31,7 @@ export type TerminalInitOptions = {
 };
 
 type TerminalKeyHandlerOptions = {
-  onToggleBottomTerminal?: () => void;
   sendInput?: (data: string) => void;
-  /** Ref to keyboard shortcut overrides so the handler always reads the latest value. */
-  keyboardShortcutsRef?: React.MutableRefObject<StoredShortcutOverrides | undefined>;
   /** Ref to handler called when Ctrl/Cmd+F is pressed inside the terminal. */
   onFindInPanelRef?: React.MutableRefObject<(() => void) | undefined>;
 };
@@ -54,13 +50,6 @@ function handleAppShortcuts(event: KeyboardEvent, options: TerminalKeyHandlerOpt
   if (matchesShortcut(event, SHORTCUTS.FIND_IN_PANEL)) {
     event.preventDefault();
     if (event.type === "keydown") options.onFindInPanelRef?.current?.();
-    return true;
-  }
-  if (
-    matchesShortcut(event, getShortcut("BOTTOM_TERMINAL", options.keyboardShortcutsRef?.current))
-  ) {
-    event.preventDefault();
-    if (event.type === "keydown") options.onToggleBottomTerminal?.();
     return true;
   }
   return false;
@@ -223,9 +212,7 @@ export function useTerminalInit({
   fontSize,
   disableWebgl,
   resolvedTheme,
-  onToggleBottomTerminal,
   sendInput,
-  keyboardShortcutsRef,
   onFindInPanelRef,
 }: TerminalInitHookOptions) {
   const resolvedThemeRef = useRef(resolvedTheme);
@@ -259,9 +246,7 @@ export function useTerminalInit({
           fontSize,
           disableWebgl,
           resolvedTheme: resolvedThemeRef.current,
-          onToggleBottomTerminal,
           sendInput,
-          keyboardShortcutsRef,
           onFindInPanelRef,
         });
         onReady();

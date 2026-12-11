@@ -126,17 +126,12 @@ describe("browser demo worker HTTP runtime", () => {
     );
   });
 
-  it("adds the demo environment to task sessions and exposes an ordinary terminal", async () => {
+  it("adds the demo environment to task sessions", async () => {
     const sessions = await get("/api/v1/tasks/demo-task-audit/sessions");
-    const terminals = await get("/api/v1/tasks/demo-task-audit/terminals");
 
     expect(sessions).toMatchObject({
       status: 200,
       body: { sessions: [{ task_environment_id: "demo-environment-demo-task-audit" }] },
-    });
-    expect(terminals).toMatchObject({
-      status: 200,
-      body: { terminals: [{ kind: "ordinary", pty_status: "running" }] },
     });
   });
 
@@ -437,20 +432,4 @@ describe("browser demo worker WebSocket runtime", () => {
     expect(webManifest.payload.content).toContain('"name": "@acme/web"');
   });
 
-  it("lists the demo shell with the terminal union shape", () => {
-    const response = requestSocket("user_shell.list", {
-      task_id: "demo-task-audit",
-      task_environment_id: "demo-environment",
-      include_parked: true,
-    });
-
-    expect(response.payload.shells).toEqual([
-      expect.objectContaining({
-        id: "demo-terminal-1",
-        kind: "ordinary",
-        display_name: "Terminal 1",
-        state: "open",
-      }),
-    ]);
-  });
 });

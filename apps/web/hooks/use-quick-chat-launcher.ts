@@ -65,7 +65,7 @@ export function useQuickChatLauncher(
         ? matchingSessions.find((session) => session.sessionId === activeSessionId)
         : undefined) ??
       matchingSessions.find((session) => session.sessionId === rememberedSelection?.[kind]) ??
-      (selectionReady ? orderQuickChatTabs(matchingSessions, [], tabOrder).sessions[0] : undefined);
+      (selectionReady ? orderQuickChatTabs(matchingSessions, tabOrder).sessions[0] : undefined);
     if (!selectionReady && !existingSession) {
       if (tabOrder) requestQuickChatOpen(workspaceId, kind, tabOrder);
       else requestQuickChatOpen(workspaceId, kind);

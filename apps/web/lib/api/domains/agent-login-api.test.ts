@@ -1,5 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
-import { startAgentLogin } from "./host-shell-api";
+import { startAgentLogin } from "./agent-login-api";
 
 const originalFetch = global.fetch;
 afterEach(() => {

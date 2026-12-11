@@ -9,7 +9,6 @@ import {
   DEMO_SENTRY_INSTANCES,
   DEMO_SLACK_CONFIG,
   DEMO_UTILITY_AGENTS,
-  demoTerminal,
   demoWorkspace,
   empty,
   findTask,
@@ -228,8 +227,6 @@ export function routeSessionHttp(
       .map(withDemoEnvironment);
     return json({ sessions, total: sessions.length });
   }
-  const terminalsMatch = path.match(/^\/api\/v1\/tasks\/([^/]+)\/terminals$/);
-  if (terminalsMatch) return json({ terminals: [demoTerminal()], total: 1 });
   const sessionMatch = path.match(/^\/api\/v1\/task-sessions\/([^/]+)$/);
   if (sessionMatch) {
     const session = state.sessions.find((item) => item.id === sessionMatch[1]);

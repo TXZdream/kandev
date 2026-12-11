@@ -15,7 +15,6 @@ import { installFixturePlugin, PLUGIN_ID } from "../../helpers/plugin-fixture";
 import type { ApiClient } from "../../helpers/api-client";
 
 const SLOT_TEST_ID = "e2e-sidebar-workspace-actions";
-const QUICK_TERMINAL_TEST_ID = "sidebar-quick-terminal-shortcut";
 const QUICK_CHAT_TEST_ID = "sidebar-quick-chat-shortcut";
 
 async function uninstallViaApi(apiClient: ApiClient): Promise<void> {
@@ -41,27 +40,20 @@ test.describe("Plugins — sidebar-workspace-actions slot", () => {
     await expect(slot).toHaveAttribute("data-workspace-id", seedData.workspaceId);
     await expect(slot).toHaveAttribute("data-presentation", "desktop");
 
-    // A1: after both built-in icons, not before either of them.
-    const terminal = testPage.getByTestId(QUICK_TERMINAL_TEST_ID);
+    // A1: after the built-in Quick Chat icon, not before it.
     const quickChat = testPage.getByTestId(QUICK_CHAT_TEST_ID);
-    await expect(terminal).toBeVisible();
     await expect(quickChat).toBeVisible();
-    const order = await testPage.evaluate(
-      ([terminalId, chatId, slotId]) => {
+    const slotAfterChat = await testPage.evaluate(
+      ([chatId, slotId]) => {
         const byTestId = (id: string) => document.querySelector(`[data-testid="${id}"]`);
-        const terminalEl = byTestId(terminalId);
         const chatEl = byTestId(chatId);
         const slotEl = byTestId(slotId);
-        if (!terminalEl || !chatEl || !slotEl) return null;
-        const terminalPosition = terminalEl.compareDocumentPosition(slotEl);
-        const slotAfterTerminal = Boolean(terminalPosition & Node.DOCUMENT_POSITION_FOLLOWING);
-        const slotPosition = chatEl.compareDocumentPosition(slotEl);
-        const slotAfterChat = Boolean(slotPosition & Node.DOCUMENT_POSITION_FOLLOWING);
-        return { slotAfterTerminal, slotAfterChat };
+        if (!chatEl || !slotEl) return null;
+        return Boolean(chatEl.compareDocumentPosition(slotEl) & Node.DOCUMENT_POSITION_FOLLOWING);
       },
-      [QUICK_TERMINAL_TEST_ID, QUICK_CHAT_TEST_ID, SLOT_TEST_ID] as const,
+      [QUICK_CHAT_TEST_ID, SLOT_TEST_ID] as const,
     );
-    expect(order).toEqual({ slotAfterTerminal: true, slotAfterChat: true });
+    expect(slotAfterChat).toBe(true);
   });
 
   test("no sidebar-workspace-actions markup renders when the plugin isn't installed (A1)", async ({

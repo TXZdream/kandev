@@ -1,7 +1,6 @@
 import { ApiError } from "@/lib/api/client";
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import { renderHook, act } from "@testing-library/react";
-import type { QuickTerminalTab } from "@/lib/state/slices/ui/types";
 
 // Mocks must be declared before importing the hook so vi.mock hoists correctly.
 const LAUNCH_FAILED = "launch failed";
@@ -9,8 +8,6 @@ const mockToast = vi.fn();
 const mockStartQuickChat = vi.fn();
 const mockDeleteTask = vi.fn();
 const mockUpdateTask = vi.fn();
-const mockDeleteQuickTerminalTab = vi.fn();
-const mockUpdateQuickTerminalTab = vi.fn();
 const recordRecentUseMock = vi.fn();
 let mockAppState: ReturnType<typeof makeAppState>;
 
@@ -39,17 +36,12 @@ vi.mock("@/lib/api/domains/kanban-api", () => ({
   updateTask: (...args: unknown[]) => mockUpdateTask(...args),
 }));
 
-vi.mock("@/lib/api/domains/quick-terminal-api", () => ({
-  deleteQuickTerminalTab: (...args: unknown[]) => mockDeleteQuickTerminalTab(...args),
-  updateQuickTerminalTab: (...args: unknown[]) => mockUpdateQuickTerminalTab(...args),
-}));
-
 import { useAgentSelection, useQuickChatModal } from "./use-quick-chat-modal";
 import { requestQuickChatClose } from "./quick-chat-focus";
 import { getQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
 
 const WORKSPACE_ID = "ws-1";
-const TERMINAL_ONE_ID = "terminal-1";
+const SESSION_TWO_ID = "session-2";
 const SESSION_ONE_ID = "session-1";
 const CHAT_SETUP_ID = getQuickChatSetupSessionId(WORKSPACE_ID, "chat");
 type MockStore = Parameters<typeof useAgentSelection>[1];
@@ -65,10 +57,7 @@ function makeAppState() {
         taskId?: string;
       }>,
       activeSessionId: "",
-      activeKind: "conversation" as const,
       pendingQuickChatOpen: null,
-      activeTerminalTabId: null,
-      terminalTabs: [] as QuickTerminalTab[],
       tabOrderByWorkspace: {} as Record<string, string[]>,
       tabOrderSyncErrorByWorkspace: {} as Record<string, string | null>,
       tabOrderSyncPendingByWorkspace: {} as Record<string, boolean>,
@@ -78,10 +67,6 @@ function makeAppState() {
     closeQuickChatSession: vi.fn(),
     removeQuickChatSession: vi.fn(),
     setActiveQuickChatSession: vi.fn(),
-    createQuickTerminal: vi.fn(),
-    updateQuickTerminal: vi.fn(),
-    activateQuickTerminal: vi.fn(),
-    removeQuickTerminal: vi.fn(),
     renameQuickChatSession: vi.fn(),
     openQuickChat: vi.fn(),
     setQuickChatInitialPrompt: vi.fn(),
@@ -99,19 +84,12 @@ function makeStore(overrides: Partial<MockStore> = {}): MockStore {
   return {
     isOpen: true,
     sessions: [],
-    terminalTabs: [],
     activeSessionId: "",
-    activeKind: "conversation",
     pendingQuickChatOpen: null,
-    activeTerminalTabId: null,
     closeQuickChat: vi.fn(),
     closeQuickChatSession: vi.fn(),
     removeQuickChatSession: vi.fn(),
     setActiveQuickChatSession: vi.fn(),
-    createQuickTerminal: vi.fn(),
-    updateQuickTerminal: vi.fn(),
-    activateQuickTerminal: vi.fn(),
-    removeQuickTerminal: vi.fn(),
     renameQuickChatSession: vi.fn(),
     openQuickChat: vi.fn(),
     setQuickChatInitialPrompt: vi.fn(),
@@ -133,14 +111,6 @@ function flushPromises() {
 
 beforeEach(() => {
   vi.clearAllMocks();
-  mockDeleteQuickTerminalTab.mockReset();
-  mockDeleteQuickTerminalTab.mockResolvedValue(undefined);
-  mockUpdateQuickTerminalTab.mockReset();
-  mockUpdateQuickTerminalTab.mockResolvedValue({
-    sequence: 1,
-    sessionId: null,
-    status: "running",
-  });
   mockAppState = makeAppState();
   recordRecentUseMock.mockReset();
 });
@@ -284,7 +254,7 @@ describe("useQuickChatModal — persisted config lifecycle", () => {
     consoleError.mockRestore();
   });
 
-  it("activates the adjacent mixed tab after closing the active conversation", async () => {
+  it("activates the adjacent tab after closing the active conversation", async () => {
     mockAppState.quickChat.sessions = [
       {
         sessionId: SESSION_ONE_ID,
@@ -292,20 +262,11 @@ describe("useQuickChatModal — persisted config lifecycle", () => {
         kind: "chat",
         taskId: "chat-task",
       },
+      { sessionId: SESSION_TWO_ID, workspaceId: WORKSPACE_ID, kind: "chat", taskId: "other-task" },
     ];
-    mockAppState.quickChat.terminalTabs = [
-      {
-        tabId: TERMINAL_ONE_ID,
-        workspaceId: WORKSPACE_ID,
-        sessionId: "terminal-session",
-        sequence: 1,
-        status: "running",
-      },
-    ];
-    mockAppState.quickChat.activeKind = "conversation";
     mockAppState.quickChat.activeSessionId = SESSION_ONE_ID;
     mockAppState.userSettings.quickChatTabOrderByWorkspace = {
-      [WORKSPACE_ID]: [`terminal:${TERMINAL_ONE_ID}`, `conversation:${SESSION_ONE_ID}`],
+      [WORKSPACE_ID]: [`conversation:${SESSION_TWO_ID}`, `conversation:${SESSION_ONE_ID}`],
     };
     mockDeleteTask.mockResolvedValue(undefined);
 
@@ -324,7 +285,10 @@ describe("useQuickChatModal — persisted config lifecycle", () => {
       discardWorktreeChanges: true,
     });
     expect(mockAppState.removeQuickChatSession).toHaveBeenCalledWith(SESSION_ONE_ID);
-    expect(mockAppState.activateQuickTerminal).toHaveBeenCalledWith(TERMINAL_ONE_ID, WORKSPACE_ID);
+    expect(mockAppState.setActiveQuickChatSession).toHaveBeenCalledWith(
+      SESSION_TWO_ID,
+      WORKSPACE_ID,
+    );
   });
 
   it("exposes only sessions from the hydrated workspace", () => {

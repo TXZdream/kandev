@@ -58,7 +58,6 @@ it("does not reload the old route when workspace selection changes before naviga
     Promise.resolve({
       task: data.task,
       sessionId: null,
-      initialTerminals: [],
       initialState: { workspaces: { items: [], activeId: data.task.workspace_id } },
     }),
   );

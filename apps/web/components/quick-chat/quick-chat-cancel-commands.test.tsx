@@ -8,7 +8,6 @@ const mocks = vi.hoisted(() => {
   const state = {
     quickChat: {
       isOpen: true,
-      activeKind: "conversation" as "conversation" | "terminal" | "setup",
       activeSessionId: "quick-session",
     },
     tasks: { activeTaskId: "task-1", activeSessionId: "task-session" },
@@ -130,7 +129,6 @@ async function expectCancellationCount(onCommands: ReturnType<typeof vi.fn>, cou
 describe("QuickChatCancelCommands", () => {
   beforeEach(() => {
     mocks.state.quickChat.isOpen = true;
-    mocks.state.quickChat.activeKind = "conversation";
     mocks.state.quickChat.activeSessionId = "quick-session";
     mocks.state.taskSessions.items["quick-session"].cancellation_pending = false;
     mocks.state.taskSessions.items["quick-session-b"].cancellation_pending = false;
@@ -141,7 +139,7 @@ describe("QuickChatCancelCommands", () => {
 
   afterEach(() => cleanup());
 
-  it("registers cancellation only for the active structured conversation", async () => {
+  it("registers cancellation only while its conversation is the active Quick Chat tab", async () => {
     const onCancel = vi.fn(async () => {});
     const onCommands = vi.fn();
     const { rerender } = render(
@@ -155,7 +153,7 @@ describe("QuickChatCancelCommands", () => {
     await cancelCommand(onCommands.mock.lastCall?.[0] ?? [])?.action?.();
     expect(onCancel).toHaveBeenCalledOnce();
 
-    mocks.state.quickChat.activeKind = "terminal";
+    mocks.state.quickChat.activeSessionId = "quick-session-b";
     rerender(
       <CommandRegistryProvider>
         <QuickChatCancelCommands sessionId="quick-session" isWorking onCancel={onCancel} />
@@ -255,20 +253,13 @@ describe("QuickChatCancelCommands", () => {
   });
 
   it.each([
-    ["setup", "conversation", false, null],
-    ["terminal", "terminal", true, null],
-    ["idle", "conversation", false, null],
-    [
-      "disconnected clarification",
-      "conversation",
-      true,
-      { metadata: { agent_disconnected: true } },
-    ],
+    ["idle", false, null],
+    ["disconnected clarification", true, { metadata: { agent_disconnected: true } }],
   ] as const)(
     "registers no cancellation command for %s Quick Chat state",
-    async (_name, activeKind, isWorking, pendingClarification) => {
+    async (_name, isWorking, pendingClarification) => {
       const onCommands = vi.fn();
-      const { rerender } = render(
+      render(
         <CommandRegistryProvider>
           <SessionCommands sessionId="task-session" isAgentRunning />
           <QuickChatCancelCommands
@@ -281,19 +272,6 @@ describe("QuickChatCancelCommands", () => {
         </CommandRegistryProvider>,
       );
 
-      mocks.state.quickChat.activeKind = activeKind;
-      rerender(
-        <CommandRegistryProvider>
-          <SessionCommands sessionId="task-session" isAgentRunning />
-          <QuickChatCancelCommands
-            sessionId="quick-session"
-            isWorking={isWorking}
-            pendingClarification={pendingClarification as never}
-            onCancel={vi.fn(async () => {})}
-          />
-          <CommandsProbe onCommands={onCommands} />
-        </CommandRegistryProvider>,
-      );
       await expectCancellationCount(onCommands, 0);
     },
   );

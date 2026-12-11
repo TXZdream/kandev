@@ -142,26 +142,6 @@ export type QuickChatPendingOpen = {
   tabOrder?: QuickChatSelectionOrder;
 };
 
-export type QuickTerminalStatus = "connecting" | "running" | "exited" | "error";
-
-export type QuickTerminalTab = {
-  tabId: string;
-  workspaceId: string;
-  sessionId: string | null;
-  sequence: number;
-  status: QuickTerminalStatus;
-  exitCode?: number;
-  error?: string;
-};
-
-export type QuickTerminalUpdate = {
-  sequence?: number;
-  sessionId?: string | null;
-  status?: QuickTerminalStatus;
-  exitCode?: number | null;
-  error?: string | null;
-};
-
 export type QuickChatSession = {
   kind: QuickChatSessionKind;
   sessionId: string;
@@ -176,8 +156,6 @@ export type QuickChatSession = {
   startupPending?: boolean;
   initialPrompt?: QuickChatInitialPrompt;
 };
-
-export type QuickChatActiveKind = "conversation" | "terminal";
 
 export type QuickChatSessionOwnership = {
   taskId?: string;
@@ -200,10 +178,6 @@ export type QuickChatState = {
   isOpen: boolean;
   sessions: QuickChatSession[];
   activeSessionId: string | null;
-  terminalTabs: QuickTerminalTab[];
-  activeKind: QuickChatActiveKind;
-  activeTerminalTabId: string | null;
-  lastTerminalTabIdByWorkspace: Record<string, string>;
   unseenIdleByWorkspace: Record<string, Record<string, true>>;
   lastSettledAtBySession: Record<string, string>;
   sessionOwnership: Record<string, QuickChatSessionOwnership>;
@@ -257,11 +231,6 @@ export type UpdateAvailableNotification = {
   title: string;
   body: string;
   occurrence_id: string;
-};
-
-export type BottomTerminalState = {
-  isOpen: boolean;
-  pendingCommand: string | null;
 };
 
 export type SidebarTaskPrefsState = {
@@ -340,7 +309,6 @@ export type UISliceState = {
   /** Set when the background updates poller reports a newly detected release. */
   updateAvailableNotification: UpdateAvailableNotification | null;
   updateAvailableNotificationQueue: UpdateAvailableNotification[];
-  bottomTerminal: BottomTerminalState;
   quickChatSetupSeed: QuickChatSetupSeed | null;
   /** Whether every directory browser reveals entries whose name begins with a
    * dot. A stored user preference, off by default. */
@@ -420,19 +388,12 @@ export type UISliceActions = {
     kind?: QuickChatSessionKind,
     taskId?: string,
   ) => void;
-  reuseOrCreateQuickTerminal: (workspaceId: string) => string;
-  createQuickTerminal: (workspaceId: string) => string;
-  updateQuickTerminal: (tabId: string, update: QuickTerminalUpdate) => void;
-  activateQuickTerminal: (tabId: string, workspaceId: string) => void;
-  removeQuickTerminal: (tabId: string) => void;
   closeQuickChat: () => void;
   closeQuickChatSession: (sessionId: string) => void;
   setActiveQuickChatSession: (sessionId: string, workspaceId: string) => void;
   renameQuickChatSession: (sessionId: string, name: string) => void;
   /** Replaces a workspace's quick-chat tabs with the server's authoritative list. */
   syncQuickChatSessions: (workspaceId: string, sessions: QuickChatSession[]) => void;
-  /** Replaces a workspace's terminal descriptors with the server's list. */
-  syncQuickTerminalTabs: (workspaceId: string, tabs: QuickTerminalTab[]) => void;
   /** Adds or updates a tab observed on the wire, without stealing focus. */
   upsertQuickChatSessionFromEvent: (session: QuickChatSession) => void;
   /** Drops tabs whose backing task was deleted (possibly on another device). */
@@ -443,7 +404,7 @@ export type UISliceActions = {
   recordQuickChatSettled: (sessionId: string, updatedAt: string) => boolean;
   /** Removes a server-backed quick-chat session and suppresses late task events. */
   removeQuickChatSession: (sessionId: string) => void;
-  /** Sets the optimistic mixed conversation/terminal order for a workspace. */
+  /** Sets the optimistic conversation tab order for a workspace. */
   setQuickChatTabOrder: (workspaceId: string, order: string[]) => void;
   /** Clears a matching optimistic order after its authoritative save succeeds. */
   clearQuickChatTabOrder: (workspaceId: string, expectedOrder: string[]) => void;
@@ -475,9 +436,6 @@ export type UISliceActions = {
   setSessionFailureNotification: (n: SessionFailureNotification | null) => void;
   setTaskDeletedNotification: (n: TaskDeletedNotification | null) => void;
   setUpdateAvailableNotification: (n: UpdateAvailableNotification | null) => void;
-  toggleBottomTerminal: () => void;
-  openBottomTerminalWithCommand: (command: string) => void;
-  clearBottomTerminalCommand: () => void;
   setSidebarActiveView: (viewId: string) => void;
   createSidebarView: () => string | null;
   selectSidebarPluginGrouping: (grouping: {

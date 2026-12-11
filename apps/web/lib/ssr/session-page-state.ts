@@ -12,7 +12,6 @@ import {
 } from "@/lib/api";
 import { toSelectorProfileOptions } from "@/lib/settings/agent-profile-selector-order";
 import { listSessionTurns } from "@/lib/api/domains/session-api";
-import { fetchTerminals } from "@/lib/api/domains/user-shell-api";
 import type {
   ListMessagesResponse,
   Task,
@@ -21,7 +20,6 @@ import type {
   UserSettingsResponse,
   MessageTurnCoverage,
 } from "@/lib/types/http";
-import type { Terminal } from "@/hooks/domains/session/use-terminals";
 import { taskToState, workflowStepToState } from "@/lib/ssr/mapper";
 import { mapUserSettingsResponse } from "@/lib/ssr/user-settings";
 import { prepareResultToSessionState } from "@/lib/state/slices/session-runtime/prepare-result";
@@ -46,7 +44,6 @@ import {
   readJourneyUserSettings,
 } from "@/hooks/journey-metadata-resources";
 
-import { hydrateSessionTerminals } from "@/lib/ssr/session-terminal-hydration";
 
 export { OPTIONAL_HYDRATION_TIMEOUT_MS } from "@/lib/ssr/optional-hydration";
 
@@ -301,7 +298,6 @@ export type FetchedSessionData = {
   task: Task;
   sessionId: string | null;
   initialState: ReturnType<typeof taskToState>;
-  initialTerminals: Terminal[];
   sidebarTaskPage?: SidebarTaskPageResponse;
 };
 
@@ -376,7 +372,6 @@ export async function fetchTaskNavigationData(
       allSessions: allSessionsResponse.sessions,
       activeSession: null,
     }),
-    initialTerminals: [],
   };
 }
 
@@ -424,7 +419,6 @@ export function buildTaskNavigationShellData(
       activeSession: null,
       taskSessionsLoaded: !identity.sessionListUnavailable,
     }),
-    initialTerminals: [],
   };
 }
 
@@ -548,7 +542,7 @@ async function fetchTaskDataOnly(
     messagesResponse: null,
   });
 
-  return { task, sessionId: null, initialState, initialTerminals: [] };
+  return { task, sessionId: null, initialState };
 }
 
 async function fetchSharedTaskSessions(store: StoreApi<AppState>, taskId: string) {
@@ -565,9 +559,9 @@ async function fetchSharedTaskSessions(store: StoreApi<AppState>, taskId: string
 
 /**
  * Shared SSR pipeline: fans out optional enrichment requests (workflow steps,
- * agents, repositories, workspaces, workflows, user settings, terminals, and
+ * agents, repositories, workspaces, workflows, user settings, and
  * a bounded message-turn window under one optional-hydration deadline, then assembles the initial
- * state and the hydrated terminals.
+ * state.
  */
 async function fetchSessionDataFromTask(
   task: Task,
@@ -582,18 +576,8 @@ async function fetchSessionDataFromTask(
 ): Promise<FetchedSessionData> {
   const { activeSessionResponse, optionalHydration, store } = options;
   const loadAgentList = options.loadAgentList ?? (() => listAgents({ cache: "no-store" }));
-  // User shells are env-scoped — look up this session's task_environment_id
-  // from the already-fetched session list. Sessions w/o env (legacy) skip
-  // the terminal SSR fetch; the boot-time heal pass + WS-driven user_shell.list
-  // will populate it once the env mapping lands.
-  const sessionEnvId =
-    allSessionsResponse.sessions?.find((s) => s.id === sessionId)?.task_environment_id ?? "";
-
   const results = await Promise.all([
     ...routeMetadataReads(task, optionalHydration, loadAgentList, store),
-    optionalHydration.load("terminals", () =>
-      sessionEnvId ? fetchTerminals(task.id, sessionEnvId) : Promise.resolve([]),
-    ),
     optionalHydration.load("messages", () =>
       listTaskSessionMessages(
         sessionId,
@@ -610,7 +594,6 @@ async function fetchSessionDataFromTask(
     workspacesResponse,
     workflowsResponse,
     userSettingsResponse,
-    terminalsResponse,
     messagesResponse,
     activeSessionResult,
   ] = results;
@@ -621,7 +604,6 @@ async function fetchSessionDataFromTask(
   const { repositories, revision } = optionalValue(repositoriesResponse) ?? {};
   const workspaces = optionalValue(workspacesResponse)?.workspaces;
   const workflows = optionalValue(workflowsResponse)?.workflows;
-  const terminals = optionalValue(terminalsResponse) ?? [];
   const messages = optionalValue(messagesResponse);
   const activeSession = optionalValue(activeSessionResult)?.session ?? null;
   const { turns, turnCoverage } = await resolveMessageTurnWindow(
@@ -630,8 +612,6 @@ async function fetchSessionDataFromTask(
     optionalHydration,
   );
   optionalHydration.complete();
-
-  const initialTerminals: Terminal[] = hydrateSessionTerminals(terminals);
 
   const initialState = buildSessionPageState({
     task,
@@ -650,7 +630,7 @@ async function fetchSessionDataFromTask(
     messagesResponse: messages,
   });
 
-  return { task, sessionId, initialState, initialTerminals };
+  return { task, sessionId, initialState };
 }
 
 async function resolveMessageTurnWindow(

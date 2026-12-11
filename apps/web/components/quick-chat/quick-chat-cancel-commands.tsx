@@ -25,10 +25,7 @@ export function QuickChatCancelCommands({
   const { t } = useTranslation();
   const storeApi = useAppStoreApi();
   const isActiveConversation = useAppStore(
-    (state) =>
-      state.quickChat.isOpen &&
-      state.quickChat.activeKind === "conversation" &&
-      state.quickChat.activeSessionId === sessionId,
+    (state) => state.quickChat.isOpen && state.quickChat.activeSessionId === sessionId,
   );
   const canCancel =
     isActiveConversation && shouldShowCancelAgent(isWorking, pendingClarification, sessionId);

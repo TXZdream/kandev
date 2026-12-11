@@ -1,4 +1,4 @@
-import { DEMO_TERMINAL_ID, demoTerminal, respond } from "./runtime-state";
+import { respond } from "./runtime-state";
 import {
   buildFileTree,
   normalizeFilePath,
@@ -157,59 +157,6 @@ export function routeWorkspaceFileRename(
     }
     respond(socketId, id, { old_path: oldPath, new_path: newPath, success: true });
     notifyFileChange(String(payload.session_id || ""), newPath, "rename");
-    return true;
-  }
-  return false;
-}
-
-export function routeUserShellList(
-  socketId: string,
-  id: string,
-  action: string,
-  _payload: Record<string, unknown>,
-): boolean {
-  if (action === "user_shell.list") {
-    respond(socketId, id, { shells: [demoTerminal()] });
-    return true;
-  }
-  return false;
-}
-
-export function routeUserShellCreate(
-  socketId: string,
-  id: string,
-  action: string,
-  _payload: Record<string, unknown>,
-): boolean {
-  if (action === "user_shell.create") {
-    respond(socketId, id, {
-      terminal_id: DEMO_TERMINAL_ID,
-      kind: "ordinary",
-      seq: 1,
-      display_name: "Terminal 1",
-      state: "open",
-      pty_status: "running",
-      closable: true,
-    });
-    return true;
-  }
-  return false;
-}
-
-export function routeUserShellDestroy(
-  socketId: string,
-  id: string,
-  action: string,
-  _payload: Record<string, unknown>,
-): boolean {
-  if (
-    action === "user_shell.destroy" ||
-    action === "user_shell.stop" ||
-    action === "user_shell.rename" ||
-    action === "user_shell.park" ||
-    action === "user_shell.resume"
-  ) {
-    respond(socketId, id, { success: true });
     return true;
   }
   return false;

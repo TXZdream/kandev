@@ -153,7 +153,7 @@ function StepRowActions({
 }) {
   if (isAgentMcp) {
     if (step.status === "failed" && taskId) {
-      return <AgentMcpPrepareActions step={step} sessionId={sessionId} taskId={taskId} />;
+      return <AgentMcpPrepareActions step={step} sessionId={sessionId} />;
     }
     return null;
   }

@@ -26,7 +26,6 @@ vi.mock("@/hooks/use-app-destinations", () => ({
   useAppDestinations: () => [],
 }));
 vi.mock("@/hooks/use-quick-chat-launcher", () => ({ useQuickChatLauncher: () => vi.fn() }));
-vi.mock("@/hooks/use-quick-terminal-launcher", () => ({ useQuickTerminalLauncher: () => vi.fn() }));
 vi.mock("./app-sidebar-new-task-item", () => ({ AppSidebarNewTaskItem: () => null }));
 vi.mock("@/hooks/use-responsive-breakpoint", () => ({
   useResponsiveBreakpoint: () => ({ isMobile: false }),

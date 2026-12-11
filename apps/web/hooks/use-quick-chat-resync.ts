@@ -3,7 +3,6 @@
 import { useEffect, useRef } from "react";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { listQuickChatSessions } from "@/lib/api/domains/workspace-api";
-import { listQuickTerminalTabs, toQuickTerminalTab } from "@/lib/api/domains/quick-terminal-api";
 import { getStoredQuickChatNames } from "@/lib/local-storage";
 import { toQuickChatSessions } from "@/lib/quick-chat/map-sessions";
 import { migrateStoredQuickChatNames } from "@/lib/quick-chat/rename";
@@ -46,7 +45,6 @@ export function useQuickChatResync(workspaceId: string | null): void {
   const store = useAppStoreApi();
   const connectionStatus = useAppStore((state) => state.connection.status);
   const syncQuickChatSessions = useAppStore((state) => state.syncQuickChatSessions);
-  const syncQuickTerminalTabs = useAppStore((state) => state.syncQuickTerminalTabs);
   const setTaskSession = useAppStore((state) => state.setTaskSession);
   const syncConfigChatRestart = useAppStore((state) => state.syncConfigChatRestart);
   // Resync once per connection, not on every unrelated status re-render.
@@ -67,17 +65,6 @@ export function useQuickChatResync(workspaceId: string | null): void {
       while (!cancelled) {
         const revision = store.getState().quickChat.syncRevisionByWorkspace[workspaceId] ?? 0;
         try {
-          void listQuickTerminalTabs(workspaceId)
-            .then((terminalResponse) => {
-              if (
-                !cancelled &&
-                (store.getState().quickChat.syncRevisionByWorkspace[workspaceId] ?? 0) === revision
-              )
-                syncQuickTerminalTabs(workspaceId, terminalResponse.tabs.map(toQuickTerminalTab));
-            })
-            .catch(() => {
-              if (!cancelled) lastSyncedConnection.current = null;
-            });
           const response = await listQuickChatSessions(workspaceId, {
             cache: "no-store",
             init: { signal: AbortSignal.timeout(10_000) },
@@ -141,7 +128,6 @@ export function useQuickChatResync(workspaceId: string | null): void {
     store,
     setTaskSession,
     syncQuickChatSessions,
-    syncQuickTerminalTabs,
     syncConfigChatRestart,
   ]);
 }

@@ -1,5 +1,5 @@
 import { isQuickChatSetupSessionId } from "./quick-chat-session";
-import type { QuickChatSession, QuickTerminalTab } from "./types";
+import type { QuickChatSession } from "./types";
 
 /** A live Quick Chat tab and its position in the stable creation baseline. */
 export type QuickChatTabDescriptor = {
@@ -9,14 +9,13 @@ export type QuickChatTabDescriptor = {
 
 export type OrderedQuickChatTabs = {
   sessions: QuickChatSession[];
-  terminalTabs: QuickTerminalTab[];
   order: string[];
 };
 
 /**
- * Resolves a saved mixed conversation/terminal order against the tabs that
- * exist now. Unknown and duplicate saved references are ignored. Tabs that
- * are not in the saved order are appended in the stable baseline order.
+ * Resolves a saved conversation order against the tabs that exist now.
+ * Unknown and duplicate saved references are ignored. Tabs that are not in
+ * the saved order are appended in the stable baseline order.
  */
 export function resolveQuickChatTabOrder(
   baseline: readonly QuickChatTabDescriptor[],
@@ -48,31 +47,23 @@ export function resolveQuickChatTabOrder(
   return ordered;
 }
 
-/** Resolves live Quick Chat tabs into one mixed conversation/terminal list. */
+/** Resolves live Quick Chat conversations into their saved tab order. */
 export function orderQuickChatTabs(
   sessions: QuickChatSession[],
-  terminalTabs: QuickTerminalTab[],
   saved: string[] | undefined,
 ): OrderedQuickChatTabs {
   const reorderableSessions = sessions.filter(
     (session) => !isQuickChatSetupSessionId(session.sessionId),
   );
   const setupSessions = sessions.filter((session) => isQuickChatSetupSessionId(session.sessionId));
-  const descriptors: QuickChatTabDescriptor[] = [
-    ...reorderableSessions.map((session, index) => ({
-      reference: `conversation:${session.sessionId}`,
-      baselineOrder: index,
-    })),
-    ...terminalTabs.map((tab, index) => ({
-      reference: `terminal:${tab.tabId}`,
-      baselineOrder: reorderableSessions.length + index,
-    })),
-  ];
+  const descriptors: QuickChatTabDescriptor[] = reorderableSessions.map((session, index) => ({
+    reference: `conversation:${session.sessionId}`,
+    baselineOrder: index,
+  }));
   const order = resolveQuickChatTabOrder(descriptors, saved);
   const sessionByReference = new Map(
     reorderableSessions.map((session) => [`conversation:${session.sessionId}`, session]),
   );
-  const terminalByReference = new Map(terminalTabs.map((tab) => [`terminal:${tab.tabId}`, tab]));
 
   return {
     order,
@@ -83,9 +74,5 @@ export function orderQuickChatTabs(
       }),
       ...setupSessions,
     ],
-    terminalTabs: order.flatMap((reference) => {
-      const tab = terminalByReference.get(reference);
-      return tab ? [tab] : [];
-    }),
   };
 }

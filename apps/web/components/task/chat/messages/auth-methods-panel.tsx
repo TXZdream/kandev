@@ -46,12 +46,8 @@ export function AuthMethodsPanel({
 }
 
 export function GenericAuthPanel({
-  onOpenTerminal,
-  allowTerminal = true,
   executionHostGuidance = false,
 }: {
-  onOpenTerminal: () => void;
-  allowTerminal?: boolean;
   executionHostGuidance?: boolean;
 }) {
   const { t } = useTranslation();
@@ -60,19 +56,8 @@ export function GenericAuthPanel({
       <div className="text-xs font-medium text-amber-600 dark:text-amber-400">
         {executionHostGuidance
           ? t("task:authenticationRequiredOnExecutionHost")
-          : t("task:authenticationRequiredPleaseLogInVia")}
+          : t("task:authenticationRequiredSignInThenRetry")}
       </div>
-      {allowTerminal && (
-        <Button
-          variant="outline"
-          size="sm"
-          className={controlSizingClassName("standard", "text-[11px] cursor-pointer gap-1 px-2")}
-          onClick={onOpenTerminal}
-        >
-          <IconTerminal2 className="h-3 w-3" />
-          {t("task:openTerminal")}
-        </Button>
-      )}
     </div>
   );
 }

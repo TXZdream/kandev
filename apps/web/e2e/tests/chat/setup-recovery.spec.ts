@@ -3,7 +3,6 @@ import { test } from "../../fixtures/test-base";
 import { SessionPage } from "../../pages/session-page";
 import {
   createMcpRecoveryFixture,
-  destroyMcpRecoveryTerminals,
   E2E_MCP_SERVER_ID,
   installAgentMcpRecoveryRoutes,
 } from "../../helpers/agent-mcp-preparation";
@@ -11,7 +10,7 @@ import {
 import { openQuickChatSetup, selectAgentIfNeeded } from "./quick-chat-helpers";
 
 test.describe("Setup recovery UX (desktop)", () => {
-  test("shows authentication warning with amber styling and recovery actions", async ({
+  test("shows sign-in guidance with amber styling and a retry action", async ({
     testPage,
     apiClient,
     seedData,
@@ -24,33 +23,29 @@ test.describe("Setup recovery UX (desktop)", () => {
     );
     await installAgentMcpRecoveryRoutes(testPage, {
       sessionId: fixture.sessionId,
-      taskEnvironmentId: fixture.taskEnvironmentId,
-      terminalId: fixture.authenticationTerminalId,
     });
 
-    try {
-      await testPage.goto(`/t/${fixture.taskId}`);
-      const session = new SessionPage(testPage);
-      await session.waitForLoad();
+    await testPage.goto(`/t/${fixture.taskId}`);
+    const session = new SessionPage(testPage);
+    await session.waitForLoad();
 
-      const preparation = testPage.getByTestId("prepare-progress-panel");
-      await expect(preparation).toHaveAttribute("data-status", "completed_with_warnings");
-      await expect(preparation).toHaveAttribute("data-expanded", "true");
+    const preparation = testPage.getByTestId("prepare-progress-panel");
+    await expect(preparation).toHaveAttribute("data-status", "completed_with_warnings");
+    await expect(preparation).toHaveAttribute("data-expanded", "true");
 
-      await expect(preparation).toContainText(`Verify connection: ${E2E_MCP_SERVER_ID}`);
-      await expect(preparation.getByTestId("prepare-step-warning-icon")).toBeVisible();
+    await expect(preparation).toContainText(`Verify connection: ${E2E_MCP_SERVER_ID}`);
+    await expect(preparation.getByTestId("prepare-step-warning-icon")).toBeVisible();
 
-      const actions = preparation.getByTestId("agent-mcp-recovery-actions");
-      await expect(actions).toBeVisible();
-      const authMessage = actions.getByText("Authentication is required.");
-      await expect(authMessage).toBeVisible();
-      await expect(authMessage).toHaveClass(/text-amber-700/);
+    const actions = preparation.getByTestId("agent-mcp-recovery-actions");
+    await expect(actions).toBeVisible();
+    const authMessage = actions.getByText(
+      "Authentication is required. Sign in to this MCP server from the agent's CLI, then retry the connection.",
+    );
+    await expect(authMessage).toBeVisible();
+    await expect(authMessage).toHaveClass(/text-amber-700/);
 
-      await expect(actions.getByTestId("agent-mcp-authenticate")).toBeVisible();
-      await expect(actions.getByTestId("agent-mcp-retry")).toBeVisible();
-    } finally {
-      await destroyMcpRecoveryTerminals(apiClient, fixture);
-    }
+    await expect(actions.getByTestId("agent-mcp-authenticate")).toHaveCount(0);
+    await expect(actions.getByTestId("agent-mcp-retry")).toBeVisible();
   });
 
   test("displays inline error on pre-session setup failure", async ({ testPage }) => {
@@ -115,8 +110,7 @@ test.describe("Setup recovery UX (desktop)", () => {
       await expect(
         dialog.locator(`[data-tab-reference="conversation:${created.session_id}"]`),
       ).toHaveCount(1);
-      await dialog.getByTestId("quick-chat-add-menu-trigger").click();
-      await testPage.getByTestId("quick-chat-new-agent").click();
+      await dialog.getByTestId("quick-chat-new-agent").click();
       const response = testPage.waitForResponse(
         (r) => r.url().endsWith("/quick-chat") && r.request().method() === "POST",
       );

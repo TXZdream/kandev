@@ -31,7 +31,6 @@ vi.mock("@/hooks/use-responsive-breakpoint", () => ({
   useResponsiveBreakpoint: () => ({ isMobile: false, isFinePointer: true }),
 }));
 vi.mock("@/hooks/use-quick-chat-launcher", () => ({ useQuickChatLauncher: () => vi.fn() }));
-vi.mock("@/hooks/use-quick-terminal-launcher", () => ({ useQuickTerminalLauncher: () => vi.fn() }));
 vi.mock("@/hooks/domains/sidebar/use-sidebar-layout-navigation", () => ({
   useSidebarLayoutNavigation: () => ({
     workspaceId: "ws",

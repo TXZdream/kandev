@@ -5,11 +5,17 @@ requirements:
   - REQ-UI-QUICK-TERMINAL-001
   - REQ-UI-QUICK-TERMINAL-002
 created: 2026-08-03
-updated: 2026-11-12
+updated: 2026-12-12
 owners:
   - kandev
 ---
 # Quick Chat and Terminal Tabs System Design
+
+> The terminal-tab parts of this design were superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md):
+> the assistant tab strip holds only conversation tabs and a new-chat control,
+> and the web app no longer calls the quick-terminal tab API. The conversation
+> tab, ordering, and selection parts remain current.
 
 ## Purpose and boundaries
 
@@ -487,20 +493,3 @@ authorization remain unchanged.
 [Quick Chat tab order and editing](../../../plans/quick-chat-tab-order/plan.md)
 
 [Explicit shell recovery](../../../plans/quick-terminal-shell-recovery/plan.md)
-
-## Phone terminal shortcut controls
-
-`QuickTerminalTabView` enables inline `MobileTerminalKeybar` controls through
-`PtyTerminalView` on phones. Local send/focus callbacks target the host PTY's
-socket and xterm, bypassing the task terminal sender registry. Physical and
-shortcut input share Ctrl/Shift transforms. Control activation, owner changes,
-and dismissal reset modifiers. Latched modifiers are consumed only
-after an open socket accepts input. Authentication PTYs retain raw input.
-
-The task terminal keybar is the mobile exemplar: output scrolls vertically,
-while the 44px shortcut row scrolls horizontally.
-Visual viewport occlusion reduces terminal panel space above the keyboard;
-dialog safe-area padding stays authoritative. Desktop omits the row.
-
-[Shortcut parity repair](../../../plans/quick-terminal-mobile-controls/plan.md)
-implements AC-UI-QUICK-TERMINAL-001.13 and preserves sibling isolation (001.8).

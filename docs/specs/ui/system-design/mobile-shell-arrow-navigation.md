@@ -1,11 +1,16 @@
 ---
-status: current
+status: superseded
 system: ui
 requirements:
   - REQ-UI-MOBILE-SHELL-ARROWS-001
 ---
 
 # Mobile Shell Arrow Navigation System Design
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The task shell keybar no longer exists. This document records the removed design.
+
 
 ## Purpose and mapping
 

@@ -219,7 +219,7 @@ test.describe("Shared phone listing topbar", () => {
     const menu = header.getByRole("button", { name: "Open menu", exact: true });
     await expect(menu).toBeVisible();
     // Tablet retains its existing composition and direct 44px tool launchers.
-    for (const id of ["tablet-quick-chat-button", "tablet-quick-terminal-button"]) {
+    for (const id of ["tablet-quick-chat-button"]) {
       const box = await requireBox(header.getByTestId(id), "tablet launcher");
       expect(box.height).toBeGreaterThanOrEqual(44);
       expect(box.width).toBeGreaterThanOrEqual(44);

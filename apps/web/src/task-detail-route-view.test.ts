@@ -44,7 +44,6 @@ function loadedState(id: string): TaskDetailRouteState {
       task: task(id),
       sessionId: "session-1",
       initialState: {},
-      initialTerminals: [],
     },
   } as unknown as TaskDetailRouteState;
 }

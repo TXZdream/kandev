@@ -4,12 +4,11 @@ import { useCallback, useEffect, useState } from "react";
 import { useTranslation } from "react-i18next";
 import dynamic from "@/lib/routing/client-dynamic";
 import { useRouter } from "@/lib/routing/client-router";
-import { IconMessageCircle, IconSquarePlus, IconTerminal2 } from "@tabler/icons-react";
+import { IconMessageCircle, IconSquarePlus } from "@tabler/icons-react";
 import type { Icon as TablerIcon } from "@tabler/icons-react";
 import { useAppStore } from "@/components/state-provider";
 import { useInOffice } from "@/hooks/use-in-office";
 import { useQuickChatLauncher } from "@/hooks/use-quick-chat-launcher";
-import { useQuickTerminalLauncher } from "@/hooks/use-quick-terminal-launcher";
 import { TaskCreateDialog } from "@/components/task-create-dialog";
 import { IMPROVE_KANDEV_WORKSPACE_NAME } from "@/components/improve-kandev-dialog-model";
 import { linkToTask } from "@/lib/links";
@@ -159,7 +158,6 @@ export function AppSidebarNewTaskItem({ collapsed }: AppSidebarNewTaskItemProps)
   const inOffice = useInOffice();
   const handleOpenQuickChat = useQuickChatLauncher(workspaceId);
   const { activity: quickChatActivity, label: quickChatLabel } = useQuickChatActivity(workspaceId);
-  const handleOpenQuickTerminal = useQuickTerminalLauncher(workspaceId);
   const [open, setOpen] = useState(false);
   const isImproveWorkspace = activeWorkspace?.name === IMPROVE_KANDEV_WORKSPACE_NAME;
 
@@ -198,7 +196,6 @@ export function AppSidebarNewTaskItem({ collapsed }: AppSidebarNewTaskItemProps)
         workspaceId={workspaceId}
         workspaceName={activeWorkspace?.name}
         handleOpenNewTask={handleOpenNewTask}
-        handleOpenQuickTerminal={handleOpenQuickTerminal}
         handleOpenQuickChat={handleOpenQuickChat}
         quickChatActivity={quickChatActivity}
         quickChatLabel={quickChatLabel}
@@ -222,7 +219,6 @@ function NewTaskButtons({
   workspaceId,
   workspaceName,
   handleOpenNewTask,
-  handleOpenQuickTerminal,
   handleOpenQuickChat,
   quickChatActivity,
   quickChatLabel,
@@ -231,7 +227,6 @@ function NewTaskButtons({
   workspaceId: string | null;
   workspaceName?: string;
   handleOpenNewTask: () => void;
-  handleOpenQuickTerminal: () => void;
   handleOpenQuickChat: () => void;
   quickChatActivity: QuickChatActivityState;
   quickChatLabel: string;
@@ -267,12 +262,6 @@ function NewTaskButtons({
                 className="flex shrink-0 items-center gap-0.5 sidebar-fade-in"
               >
                 <RowActionButton
-                  icon={IconTerminal2}
-                  label={t("sidebar:quickTerminal")}
-                  testId="sidebar-quick-terminal-shortcut"
-                  onClick={handleOpenQuickTerminal}
-                />
-                <RowActionButton
                   icon={IconMessageCircle}
                   label={quickChatLabel}
                   testId="sidebar-quick-chat-shortcut"
@@ -295,7 +284,6 @@ function NewTaskButtons({
             canOpenRowActions ? (
               <NewTaskUtilityActions
                 handleOpenQuickChat={handleOpenQuickChat}
-                handleOpenQuickTerminal={handleOpenQuickTerminal}
                 quickChatLabel={quickChatLabel}
                 quickChatActivity={quickChatActivity}
               />
@@ -332,12 +320,10 @@ function CompactNewTaskTrigger({
 
 function NewTaskUtilityActions({
   handleOpenQuickChat,
-  handleOpenQuickTerminal,
   quickChatLabel,
   quickChatActivity,
 }: {
   handleOpenQuickChat: () => void;
-  handleOpenQuickTerminal: () => void;
   quickChatLabel: string;
   quickChatActivity: QuickChatActivityState;
 }) {
@@ -359,13 +345,6 @@ function NewTaskUtilityActions({
         label={quickChatLabel}
         onClick={handleOpenQuickChat}
         testId="sidebar-quick-chat-shortcut"
-      />
-      <span aria-hidden="true" className="h-4 border-l" />
-      <LabelledUtility
-        icon={<IconTerminal2 className="size-4" />}
-        label={t("sidebar:quickTerminal")}
-        onClick={handleOpenQuickTerminal}
-        testId="sidebar-quick-terminal-shortcut"
       />
     </div>
   );

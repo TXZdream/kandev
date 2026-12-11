@@ -3,7 +3,6 @@
 import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
-import dynamic from "@/lib/routing/client-dynamic";
 import { useAppStore } from "@/components/state-provider";
 import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
 import { ConfigChatSessionBar } from "@/components/config-chat/config-chat-session-bar";
@@ -29,11 +28,6 @@ import type { QuickChatInitialPrompt } from "@/lib/state/slices/ui/types";
 import { useQuickChatSetupDraft } from "./use-quick-chat-setup-draft";
 import { useQuickChatCreation, type QuickChatCreationActions } from "./use-quick-chat-creation";
 import type { DeleteTaskParams } from "@/lib/api/domains/kanban-api";
-
-const QuickTerminalTabView = dynamic(
-  () => import("./quick-terminal-tab-view").then((module) => module.QuickTerminalTabView),
-  { ssr: false },
-);
 
 type QuickChatModalProps = {
   workspaceId: string;
@@ -78,34 +72,20 @@ function QuickChatContent({
     <>
       <QuickChatTabs
         sessions={quickChat.sessions}
-        terminalTabs={quickChat.terminalTabs}
-        activeKind={quickChat.activeKind}
         activeSessionId={quickChat.activeSessionId}
-        activeTerminalTabId={quickChat.activeTerminalTabId}
         onTabChange={quickChat.setActiveQuickChatSession}
         onTabClose={(sessionId) => {
-          if (
-            quickChat.activeKind === "conversation" &&
-            sessionId === quickChat.activeSessionId &&
-            isQuickChatSetupSessionId(sessionId)
-          ) {
+          if (sessionId === quickChat.activeSessionId && isQuickChatSetupSessionId(sessionId)) {
             discardSetupDraft();
           }
           quickChat.handleCloseTab(sessionId);
         }}
         onNewChat={() => {
-          if (
-            quickChat.activeKind === "conversation" &&
-            quickChat.activeSessionId &&
-            isQuickChatSetupSessionId(quickChat.activeSessionId)
-          ) {
+          if (quickChat.activeSessionId && isQuickChatSetupSessionId(quickChat.activeSessionId)) {
             discardSetupDraft();
           }
           quickChat.handleNewChat();
         }}
-        onNewTerminal={quickChat.handleNewTerminal}
-        onTerminalActivate={quickChat.handleActivateTerminal}
-        onTerminalClose={quickChat.handleCloseTerminal}
         onRename={quickChat.handleRename}
         onCloseModal={onCloseModal}
         tabOrderSyncError={quickChat.tabOrderSyncError}
@@ -141,19 +121,16 @@ function QuickChatActiveContent({
   if (quickChat.pendingQuickChatOpen) return <QuickChatSelectionLoading />;
 
   return (
-    <>
-      <QuickChatTerminalContent quickChat={quickChat} />
-      <QuickChatConversationContent
-        workspaceId={workspaceId}
-        configChat={configChat}
-        quickChat={quickChat}
-        setQuickChatInitialPrompt={setQuickChatInitialPrompt}
-        setupDraft={setupDraft}
-        creationActions={creationActions}
-        onRegisterSetupDiscard={onRegisterSetupDiscard}
-        canCreateConfigurationChat={canCreateConfigurationChat}
-      />
-    </>
+    <QuickChatConversationContent
+      workspaceId={workspaceId}
+      configChat={configChat}
+      quickChat={quickChat}
+      setQuickChatInitialPrompt={setQuickChatInitialPrompt}
+      setupDraft={setupDraft}
+      creationActions={creationActions}
+      onRegisterSetupDiscard={onRegisterSetupDiscard}
+      canCreateConfigurationChat={canCreateConfigurationChat}
+    />
   );
 }
 
@@ -170,32 +147,6 @@ function QuickChatSelectionLoading() {
   );
 }
 
-function QuickChatTerminalContent({
-  quickChat,
-}: {
-  quickChat: QuickChatContentProps["quickChat"];
-}) {
-  if (quickChat.activeKind !== "terminal" || !quickChat.activeTerminalTab) return null;
-  const tab = quickChat.activeTerminalTab;
-  const recovery = quickChat.terminalRecoveryByTab[tab.tabId];
-  return (
-    <QuickTerminalTabView
-      key={tab.tabId}
-      tab={tab}
-      recoveryGeneration={recovery?.generation ?? 0}
-      recoveryPhase={recovery?.phase}
-      recoveryClosing={recovery?.closing}
-      onRecover={() => quickChat.handleRecoverTerminal(tab.tabId)}
-      onStateChange={(state) =>
-        quickChat.handleTerminalStateChange(tab.tabId, state, recovery?.generation ?? 0)
-      }
-      onDescriptorReady={(descriptor) =>
-        quickChat.handleTerminalDescriptorReady(tab.tabId, descriptor, recovery?.generation ?? 0)
-      }
-    />
-  );
-}
-
 function QuickChatConversationContent({
   workspaceId,
   configChat,
@@ -206,13 +157,7 @@ function QuickChatConversationContent({
   onRegisterSetupDiscard,
   canCreateConfigurationChat,
 }: QuickChatActiveContentProps & { canCreateConfigurationChat: boolean }) {
-  if (
-    quickChat.activeKind !== "conversation" ||
-    !quickChat.activeSessionId ||
-    !quickChat.activeSession
-  ) {
-    return null;
-  }
+  if (!quickChat.activeSessionId || !quickChat.activeSession) return null;
   const setupKind = isQuickChatSetupSessionId(quickChat.activeSession.sessionId)
     ? quickChat.activeSession.kind
     : null;

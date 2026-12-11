@@ -724,7 +724,6 @@
   "externalMcpToolListTaskSessions": "タスクの全エージェントセッションを新しい順で一覧。別ツールがID指定で処理できる。",
   "integrationShortcuts": "連携",
   "shortcutOpenIntegration": "{{integration}} を開く",
-  "shortcutBottomTerminal": "下部ターミナル切替",
   "shortcutCommandPanel": "コマンドパネル",
   "shortcutCommandPanelAlt": "コマンドパネル（Alt）",
   "shortcutFileSearch": "ファイル検索",

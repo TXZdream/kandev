@@ -25,10 +25,7 @@ import {
 
 async function dragQuickChatTab(page: Page, source: Locator, target: Locator) {
   const [sourceBox, targetBox] = await Promise.all([
-    source
-      .locator('[data-testid="quick-chat-tab"], [data-testid="quick-terminal-tab"]')
-      .first()
-      .boundingBox(),
+    source.getByTestId("quick-chat-tab").first().boundingBox(),
     target.boundingBox(),
   ]);
   expect(sourceBox).not.toBeNull();
@@ -183,12 +180,9 @@ test.describe("Quick Chat", () => {
     expect(silentStyles.boxShadow).toBe("none");
     await expect(launcher).toHaveCSS("border-color", restingBorder);
 
-    const terminalLauncher = testPage.getByTestId("sidebar-quick-terminal-shortcut");
     await testPage.getByTestId("create-task-button").focus();
     await expect(launcher).not.toHaveAttribute("data-quick-chat-silent-focus");
 
-    await testPage.keyboard.press("Tab");
-    await expect(terminalLauncher).toBeFocused();
     await testPage.keyboard.press("Tab");
     await expect(launcher).toBeFocused();
 
@@ -559,8 +553,7 @@ test.describe("Quick Chat", () => {
       .click();
     await expect(configTab).toHaveClass(/bg-background/);
 
-    await dialog.getByTestId("quick-chat-add-menu-trigger").click();
-    await testPage.getByTestId("quick-chat-new-agent").click();
+    await dialog.getByTestId("quick-chat-new-agent").click();
     const newSetup = dialog.getByTestId("quick-chat-setup");
     await expect(newSetup).toBeVisible();
     await expect(newSetup.getByRole("switch", { name: "Configuration chat" })).toHaveCount(0);
@@ -588,7 +581,7 @@ test.describe("Quick Chat", () => {
     const resizedWidth = (await panel.boundingBox())!.width;
 
     const tab = dialog.getByTestId("quick-chat-tab").last();
-    const newChat = dialog.getByTestId("quick-chat-add-menu-trigger");
+    const newChat = dialog.getByTestId("quick-chat-new-agent");
     const tabBox = await tab.boundingBox();
     const newChatBox = await newChat.boundingBox();
     expect(newChatBox!.x - (tabBox!.x + tabBox!.width)).toBeLessThanOrEqual(8);
@@ -980,7 +973,7 @@ test.describe("Quick Chat", () => {
     await expect(tabletTestPage.getByRole("menuitem", { name: /^Close .*$/ })).toBeVisible();
   });
 
-  test("preserves mixed tab order, generated title, and rename after reload", async ({
+  test("preserves tab order, generated title, and rename after reload", async ({
     testPage,
     apiClient,
     seedData,
@@ -1040,21 +1033,8 @@ test.describe("Quick Chat", () => {
       timeout: 30_000,
     });
 
-    // Add a terminal between the first chat and the next chat.
-    await dialog.getByTestId("quick-chat-add-menu-trigger").click();
-    await testPage.getByTestId("quick-chat-new-terminal").click();
-    await expect(dialog.getByTestId("quick-terminal-tab")).toHaveCount(1, { timeout: 15_000 });
-    await expect(dialog.getByTestId("quick-terminal-terminal")).toBeVisible({ timeout: 15_000 });
-    const terminalSortable = dialog.locator(
-      '[data-testid="quick-chat-sortable-tab"][data-tab-reference^="terminal:"]',
-    );
-    const terminalReference = await terminalSortable.getAttribute("data-tab-reference");
-    if (!terminalReference) throw new Error("quick terminal reference was not rendered");
-
-    // Create a second chat after the terminal. The stable baseline puts all
-    // conversations first and terminals after them until the user reorders it.
-    await dialog.getByTestId("quick-chat-add-menu-trigger").click();
-    await testPage.getByTestId("quick-chat-new-agent").click();
+    // Create a second chat; new conversations append after existing tabs.
+    await dialog.getByTestId("quick-chat-new-agent").click();
 
     // Setup guidance remains visible for every new chat.
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 5_000 });
@@ -1069,7 +1049,7 @@ test.describe("Quick Chat", () => {
     const secondReference = `conversation:${second.session_id}`;
     await expect
       .poll(() => quickChatTabReferences(dialog), { timeout: 15_000 })
-      .toEqual([firstReference, secondReference, terminalReference]);
+      .toEqual([firstReference, secondReference]);
 
     // Rename the second chat through the desktop context-menu path.
     const secondTab = dialog.locator(
@@ -1091,18 +1071,20 @@ test.describe("Quick Chat", () => {
     await renameInput.press("Enter");
     await expect(secondTab.getByTestId("quick-chat-tab-name")).toHaveText("Cache follow-up");
 
-    // Drag the terminal ahead of both conversations. This exercises the real
-    // pointer sensor and persists the mixed conversation/terminal order.
+    // Drag the second chat ahead of the first. This exercises the real
+    // pointer sensor and persists the user's tab order.
     await dragQuickChatTab(
       testPage,
-      terminalSortable,
+      dialog.locator(
+        `[data-testid="quick-chat-sortable-tab"][data-tab-reference="${secondReference}"]`,
+      ),
       dialog.locator(
         `[data-testid="quick-chat-sortable-tab"][data-tab-reference="${firstReference}"]`,
       ),
     );
     await expect
       .poll(() => quickChatTabReferences(dialog), { timeout: 15_000 })
-      .toEqual([terminalReference, firstReference, secondReference]);
+      .toEqual([secondReference, firstReference]);
 
     const beforeReloadResponse = await apiClient.rawRequest(
       "GET",
@@ -1113,18 +1095,6 @@ test.describe("Quick Chat", () => {
       tasks: Array<{ id: string }>;
     };
     expect(beforeReload.tasks).toHaveLength(2);
-
-    const terminalBeforeReloadResponse = await apiClient.rawRequest(
-      "GET",
-      `/api/v1/quick-terminal-tabs?workspace_id=${quickChatWorkspace.id}`,
-    );
-    expect(terminalBeforeReloadResponse.ok).toBe(true);
-    const terminalsBeforeReload = (await terminalBeforeReloadResponse.json()) as {
-      tabs: Array<{ tabId: string }>;
-    };
-    expect(terminalsBeforeReload.tabs.map((tab) => tab.tabId)).toEqual([
-      terminalReference.replace("terminal:", ""),
-    ]);
 
     await testPage.reload();
     await testPage.waitForLoadState("networkidle");
@@ -1141,24 +1111,11 @@ test.describe("Quick Chat", () => {
     await testPage.keyboard.press(`${modifier}+Shift+q`);
     const restoredDialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(restoredDialog).toBeVisible({ timeout: 10_000 });
-    await expect
-      .poll(() =>
-        testPage.evaluate(
-          "window.__KANDEV_E2E_STORE__?.getState().quickChat.terminalTabs?.length ?? -1",
-        ),
-      )
-      .toBe(1);
-    const restoredTerminalState = await testPage.evaluate(
-      "JSON.stringify(window.__KANDEV_E2E_STORE__?.getState().quickChat.terminalTabs ?? [])",
-    );
-    expect(restoredTerminalState).toContain(terminalReference.replace("terminal:", ""));
-    expect(restoredTerminalState).toContain(quickChatWorkspace.id);
-
     const restoredTabs = restoredDialog.getByTestId("quick-chat-sortable-tab");
-    await expect(restoredTabs).toHaveCount(3);
+    await expect(restoredTabs).toHaveCount(2);
     await expect
       .poll(() => quickChatTabReferences(restoredDialog), { timeout: 15_000 })
-      .toEqual([terminalReference, firstReference, secondReference]);
+      .toEqual([secondReference, firstReference]);
     await expect
       .poll(() =>
         testPage.evaluate("window.__KANDEV_E2E_STORE__?.getState().quickChat.activeSessionId"),
@@ -1175,7 +1132,5 @@ test.describe("Quick Chat", () => {
       ),
     ).toHaveText("Cache follow-up");
     await expect(restoredDialog.getByTestId("quick-chat-setup")).not.toBeVisible();
-
-    await expect(restoredDialog.getByTestId("quick-terminal-tab")).toHaveCount(1);
   });
 });

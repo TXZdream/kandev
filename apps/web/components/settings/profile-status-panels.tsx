@@ -16,7 +16,6 @@ import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
 import { useAppStore } from "@/components/state-provider";
 import { AgentLoginDialog } from "@/components/settings/agent-login-dialog";
 import { AntigravityLoginDialog } from "@/components/settings/antigravity-login-dialog";
-import { HostShellDialog } from "@/components/settings/host-shell-dialog";
 import type { AntigravityRuntimeVariant, AvailableAgent } from "@/lib/types/http";
 
 /**
@@ -124,7 +123,7 @@ type NoAuthPanelProps = {
   runtimeVariant?: AntigravityRuntimeVariant;
 };
 
-type NoAuthDialogMode = "login" | "standalone" | "shell" | null;
+type NoAuthDialogMode = "login" | "standalone" | null;
 
 function noAuthDialogMode(
   agentName: string,
@@ -133,7 +132,7 @@ function noAuthDialogMode(
   hasLoginCommand: boolean,
 ): NoAuthDialogMode {
   if (status !== "auth_required") return null;
-  if (agentName !== "antigravity-acp") return hasLoginCommand ? "login" : "shell";
+  if (agentName !== "antigravity-acp") return hasLoginCommand ? "login" : null;
   if (runtimeVariant === "standalone") return "standalone";
   if (runtimeVariant === "cli" && hasLoginCommand) return "login";
   return null;
@@ -176,14 +175,6 @@ function NoAuthDialogs({
           open={openMode === "standalone"}
           onOpenChange={(open) => setOpenMode(open ? "standalone" : null)}
           onComplete={() => void onRefresh()}
-        />
-      );
-    case "shell":
-      return (
-        <HostShellDialog
-          open={openMode === "shell"}
-          onOpenChange={(open) => setOpenMode(open ? "shell" : null)}
-          onClose={() => void onRefresh()}
         />
       );
     default:

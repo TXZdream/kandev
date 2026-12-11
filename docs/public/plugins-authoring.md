@@ -970,7 +970,7 @@ to strings, but an unmounted name renders nowhere.
 | task-card-indicators      | Kanban card, beside the PR status icon                                                                | { taskId, workspaceId, workflowStepId }                       |
 | task-card-tags            | Kanban card, its own row below the badges row                                                         | { taskId, workspaceId, workflowStepId }                       |
 | task-row-metadata         | Sidebar task tree and `/tasks` rows                                                                   | TaskRowMetadataSlotProps                                      |
-| sidebar-workspace-actions | Desktop New Task row or phone navigation action group, after Quick Terminal and Quick Chat            | SidebarWorkspaceActionsSlotProps                              |
+| sidebar-workspace-actions | Desktop New Task row or phone navigation action group, after Quick Chat                               | SidebarWorkspaceActionsSlotProps                              |
 
 ### Standard actions in component slots
 

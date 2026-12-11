@@ -60,8 +60,6 @@ export type {
   ContextWindowEntry,
   ContextWindowState,
   AgentState,
-  UserShellInfo,
-  UserShellsState,
   PreviewStage,
   PreviewViewMode,
   PreviewDevicePreset,

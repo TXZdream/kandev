@@ -24,7 +24,6 @@ import { AgentLoginDialog } from "@/components/settings/agent-login-dialog";
 import { AntigravityLoginDialog } from "@/components/settings/antigravity-login-dialog";
 import { AgentRuntimeUpdateControl } from "@/components/settings/agent-runtime-update-control";
 import { settingsActionClassName } from "@/components/settings/settings-control";
-import { HostShellDialog } from "@/components/settings/host-shell-dialog";
 import type {
   AgentUpdateJob,
   AgentUpdateMode,
@@ -86,7 +85,7 @@ type Props = {
 function authTooltipKey(antigravityLogin: boolean, loginAvailable: boolean): string {
   if (antigravityLogin) return "agents:authRequiredOpenAntigravityLogin";
   if (loginAvailable) return "agents:authRequiredOpenLoginTerminal";
-  return "agents:authRequiredOpenShell";
+  return "agents:authRequiredSignInOnHost";
 }
 
 function safelyToggleCollapsedAgent(
@@ -327,7 +326,6 @@ export function InstalledAgentCard(props: Props) {
   const hasAgentRecord = Boolean(savedAgent);
   const agentHref = `/settings/agents/${encodeURIComponent(agent.name)}`;
   const [loginOpen, setLoginOpen] = useState(false);
-  const [shellOpen, setShellOpen] = useState(false);
   const [antigravityLoginOpen, setAntigravityLoginOpen] = useState(false);
   const authRequired = capabilityStatus === "auth_required";
   const probing = capabilityStatus === "probing";
@@ -337,13 +335,10 @@ export function InstalledAgentCard(props: Props) {
   const antigravityStandaloneLogin = antigravityAgent && runtimeVariant === "standalone";
   const profileCount = savedAgent?.profiles.length ?? 0;
 
-  // Either we have a registered login command (open the dedicated login PTY)
-  // or we don't (open a plain host shell so the user can explore via
-  // `<agent> --help`, run their own auth recipe, etc.).
+  // Without a registered login command the lock only explains how to sign in.
   const handleAuthClick = () => {
     if (antigravityStandaloneLogin) setAntigravityLoginOpen(true);
     else if (loginAvailable) setLoginOpen(true);
-    else setShellOpen(true);
   };
 
   return (
@@ -402,8 +397,6 @@ export function InstalledAgentCard(props: Props) {
         agent={agent}
         loginOpen={loginOpen}
         setLoginOpen={setLoginOpen}
-        shellOpen={shellOpen}
-        setShellOpen={setShellOpen}
         loginAvailable={loginAvailable}
         runtimeVariant={runtimeVariant}
         loginCommand={loginCommand}
@@ -469,8 +462,6 @@ function AuthDialogs({
   agent,
   loginOpen,
   setLoginOpen,
-  shellOpen,
-  setShellOpen,
   loginAvailable,
   runtimeVariant,
   loginCommand,
@@ -481,8 +472,6 @@ function AuthDialogs({
   agent: AgentDiscovery;
   loginOpen: boolean;
   setLoginOpen: (open: boolean) => void;
-  shellOpen: boolean;
-  setShellOpen: (open: boolean) => void;
   loginAvailable: boolean;
   runtimeVariant?: AntigravityRuntimeVariant;
   loginCommand?: AgentDiscovery["login_command"];
@@ -516,5 +505,5 @@ function AuthDialogs({
       />
     );
   }
-  return <HostShellDialog open={shellOpen} onOpenChange={setShellOpen} onClose={onAuthComplete} />;
+  return null;
 }

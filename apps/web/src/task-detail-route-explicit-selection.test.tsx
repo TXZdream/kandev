@@ -42,7 +42,6 @@ vi.mock("@/lib/ssr/session-page-state", async (original) => ({
       task: identity.task,
       sessionId: requested ?? null,
       initialState: {},
-      initialTerminals: [],
     }),
   ),
 }));

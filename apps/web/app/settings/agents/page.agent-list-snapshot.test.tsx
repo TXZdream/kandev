@@ -35,7 +35,6 @@ vi.mock("@/hooks/domains/settings/use-profile-order", () => ({ useProfileOrder: 
 vi.mock("@/components/settings/agents/agent-profiles-section", () => ({
   AgentProfilesSubList: () => null,
 }));
-vi.mock("@/components/settings/host-shell-dialog", () => ({ HostShellDialog: () => null }));
 vi.mock("@/components/settings/custom-tui-mcp-card", () => ({ CustomTUIMcpCard: () => null }));
 vi.mock("@/components/settings/dynamic-agents-card", () => ({ DynamicAgentsCard: () => null }));
 vi.mock("@/components/settings/agent-runtime-policies", () => ({

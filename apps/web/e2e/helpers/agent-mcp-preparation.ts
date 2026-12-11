@@ -95,20 +95,10 @@ export async function createMcpRecoveryFixture(
     },
   });
 
-  const existingTerminal = await apiClient.wsRequest<{ terminal_id: string }>("user_shell.create", {
-    task_id: task.id,
-    task_environment_id: taskEnvironmentId,
-  });
-  const authenticationTerminal = await apiClient.wsRequest<{ terminal_id: string }>(
-    "user_shell.create",
-    { task_id: task.id, task_environment_id: taskEnvironmentId },
-  );
   return {
     taskId: task.id,
     sessionId,
     taskEnvironmentId,
-    existingTerminalId: existingTerminal.terminal_id,
-    authenticationTerminalId: authenticationTerminal.terminal_id,
   };
 }
 
@@ -206,28 +196,7 @@ export async function seedCursorMcpDiscoveryPreparation(
   });
 }
 
-export async function destroyMcpRecoveryTerminals(
-  apiClient: ApiClient,
-  fixture: {
-    taskId: string;
-    taskEnvironmentId: string;
-    existingTerminalId: string;
-    authenticationTerminalId: string;
-  },
-) {
-  await Promise.allSettled(
-    [fixture.existingTerminalId, fixture.authenticationTerminalId].map((terminalId) =>
-      apiClient.wsRequest("user_shell.destroy", {
-        task_id: fixture.taskId,
-        task_environment_id: fixture.taskEnvironmentId,
-        terminal_id: terminalId,
-      }),
-    ),
-  );
-}
-
 export type McpRecoveryRequests = {
-  authenticate: Array<{ server_id?: string; [key: string]: unknown }>;
   retry: Array<{ server_id?: string; [key: string]: unknown }>;
 };
 
@@ -235,26 +204,11 @@ export async function installAgentMcpRecoveryRoutes(
   page: Page,
   args: {
     sessionId: string;
-    taskEnvironmentId: string;
-    terminalId: string;
     retryResponses?: Array<{ status: number; body: Record<string, unknown> }>;
   },
 ): Promise<McpRecoveryRequests> {
-  const requests: McpRecoveryRequests = { authenticate: [], retry: [] };
+  const requests: McpRecoveryRequests = { retry: [] };
   let retryCount = 0;
-  await page.route(`**/api/v1/task-sessions/${args.sessionId}/mcp/authenticate`, async (route) => {
-    requests.authenticate.push(route.request().postDataJSON() as { server_id?: string });
-    await route.fulfill({
-      status: 200,
-      contentType: "application/json",
-      body: JSON.stringify({
-        terminal_id: args.terminalId,
-        task_environment_id: args.taskEnvironmentId,
-        label: "Sign in to Atlassian",
-        reused: false,
-      }),
-    });
-  });
   await page.route(`**/api/v1/task-sessions/${args.sessionId}/mcp/retry`, async (route) => {
     requests.retry.push(route.request().postDataJSON() as { server_id?: string });
     const retryResponse =

@@ -21,17 +21,15 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@kandev/ui/button";
-import { IconX } from "@tabler/icons-react";
+import { IconPlus, IconX } from "@tabler/icons-react";
 import { useAppStore } from "@/components/state-provider";
 import { selectQuickChatSessionIsWorking } from "@/lib/state/slices/ui/quick-chat-activity-selectors";
 import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
-import type { QuickChatSession, QuickTerminalTab } from "@/lib/state/slices/ui/types";
+import type { QuickChatSession } from "@/lib/state/slices/ui/types";
 import type { TFunction } from "i18next";
 import { cn } from "@/lib/utils";
 import { QuickChatTabItem, type QuickChatTabDragProps } from "./quick-chat-tab-item";
-import { QuickTerminalTabItem } from "./quick-terminal-tab-item";
-import { QuickTabAddMenu } from "./quick-tab-add-menu";
-import { conversationTabReference, terminalTabReference } from "./use-quick-chat-tab-order";
+import { conversationTabReference } from "./use-quick-chat-tab-order";
 import { useActiveQuickChatTabReveal } from "./use-active-quick-chat-tab-reveal";
 
 const DRAG_ACTIVATION_DISTANCE = 8;
@@ -144,16 +142,13 @@ function useQuickChatTabDnd(sortableOrder: string[], onTabOrderChange?: (order: 
 
 type QuickChatSortableTabItemProps = {
   reference: string;
-  session?: QuickChatSession;
-  terminal?: QuickTerminalTab;
-  name?: string;
+  session: QuickChatSession;
+  name: string;
   isActive: boolean;
   canMoveLeft: boolean;
   canMoveRight: boolean;
   onTabChange: (sessionId: string) => void;
   onTabClose: (sessionId: string) => void;
-  onTerminalClose: (tabId: string) => void;
-  onTerminalActivate: (tabId: string) => void;
   onRename: (sessionId: string, name: string) => void;
   moveTab: (reference: string, delta: -1 | 1) => void;
 };
@@ -161,55 +156,50 @@ type QuickChatSortableTabItemProps = {
 function QuickChatSortableTabItem({
   reference,
   session,
-  terminal,
   name,
   isActive,
   canMoveLeft,
   canMoveRight,
   onTabChange,
   onTabClose,
-  onTerminalClose,
-  onTerminalActivate,
   onRename,
   moveTab,
 }: QuickChatSortableTabItemProps) {
   return (
     <SortableQuickChatTab reference={reference} isActive={isActive}>
-      {(dragProps) => {
-        if (session) {
-          return (
-            <QuickChatConversationTab
-              session={session}
-              name={name ?? ""}
-              isActive={isActive}
-              onActivate={() => onTabChange(session.sessionId)}
-              onClose={() => onTabClose(session.sessionId)}
-              onRename={(nextName) => onRename(session.sessionId, nextName)}
-              onMoveLeft={() => moveTab(reference, -1)}
-              onMoveRight={() => moveTab(reference, 1)}
-              canMoveLeft={canMoveLeft}
-              canMoveRight={canMoveRight}
-              dragProps={dragProps}
-            />
-          );
-        }
-        if (!terminal) return null;
-        return (
-          <QuickTerminalTabItem
-            sequence={terminal.sequence}
-            isActive={isActive}
-            error={terminal.error}
-            onActivate={() => onTerminalActivate(terminal.tabId)}
-            onClose={() => onTerminalClose(terminal.tabId)}
-            onMoveLeft={() => moveTab(reference, -1)}
-            onMoveRight={() => moveTab(reference, 1)}
-            canMoveLeft={canMoveLeft}
-            canMoveRight={canMoveRight}
-            dragProps={dragProps}
-          />
-        );
-      }}
+      {(dragProps) => (
+        <QuickChatConversationTab
+          session={session}
+          name={name}
+          isActive={isActive}
+          onActivate={() => onTabChange(session.sessionId)}
+          onClose={() => onTabClose(session.sessionId)}
+          onRename={(nextName) => onRename(session.sessionId, nextName)}
+          onMoveLeft={() => moveTab(reference, -1)}
+          onMoveRight={() => moveTab(reference, 1)}
+          canMoveLeft={canMoveLeft}
+          canMoveRight={canMoveRight}
+          dragProps={dragProps}
+        />
+      )}
     </SortableQuickChatTab>
+  );
+}
+
+function QuickChatNewChatButton({ onNewChat }: { onNewChat: () => void }) {
+  const { t } = useTranslation();
+  return (
+    <Button
+      type="button"
+      size="icon"
+      variant="ghost"
+      className="h-11 w-11 shrink-0 cursor-pointer sm:h-6 sm:w-6"
+      aria-label={t("sidebar:quickChatNewAgent")}
+      data-testid="quick-chat-new-agent"
+      onClick={onNewChat}
+    >
+      <IconPlus className="h-4 w-4 sm:h-3.5 sm:w-3.5" aria-hidden />
+    </Button>
   );
 }
 
@@ -217,16 +207,10 @@ type QuickChatTabStripProps = {
   sessions: QuickChatSession[];
   sortableOrder: string[];
   sessionByReference: Map<string, QuickChatSession>;
-  terminalByReference: Map<string, QuickTerminalTab>;
-  activeKind: "conversation" | "terminal";
   activeSessionId: string | null;
-  activeTerminalTabId: string | null;
   onTabChange: (sessionId: string) => void;
   onTabClose: (sessionId: string) => void;
   onNewChat: () => void;
-  onNewTerminal: () => void;
-  onTerminalClose: (tabId: string) => void;
-  onTerminalActivate: (tabId: string) => void;
   onRename: (sessionId: string, name: string) => void;
   moveTab: (reference: string, delta: -1 | 1) => void;
   onCloseModal: () => void;
@@ -236,24 +220,19 @@ function QuickChatTabStrip({
   sessions,
   sortableOrder,
   sessionByReference,
-  terminalByReference,
-  activeKind,
   activeSessionId,
-  activeTerminalTabId,
   onTabChange,
   onTabClose,
   onNewChat,
-  onNewTerminal,
-  onTerminalClose,
-  onTerminalActivate,
   onRename,
   moveTab,
   onCloseModal,
 }: QuickChatTabStripProps) {
   const { t } = useTranslation();
   const setupSessions = sessions.filter((session) => isQuickChatSetupSessionId(session.sessionId));
-  const activeId = activeKind === "conversation" ? activeSessionId : activeTerminalTabId;
-  const stripRef = useActiveQuickChatTabReveal(activeId ? `${activeKind}:${activeId}` : null);
+  const stripRef = useActiveQuickChatTabReveal(
+    activeSessionId ? conversationTabReference(activeSessionId) : null,
+  );
 
   return (
     <div className="flex min-w-0 items-center gap-1 border-b bg-muted/20 px-2 py-1">
@@ -263,29 +242,19 @@ function QuickChatTabStrip({
       >
         {sortableOrder.map((reference, index) => {
           const session = sessionByReference.get(reference);
-          const terminal = terminalByReference.get(reference);
-          if (!session && !terminal) return null;
-          const sessionIndex = session
-            ? sessions.findIndex((item) => item.sessionId === session.sessionId)
-            : -1;
+          if (!session) return null;
+          const sessionIndex = sessions.findIndex((item) => item.sessionId === session.sessionId);
           return (
             <QuickChatSortableTabItem
               key={reference}
               reference={reference}
               session={session}
-              terminal={terminal}
-              name={session ? quickChatTabName(t, session, sessionIndex) : undefined}
-              isActive={
-                session
-                  ? activeKind === "conversation" && session.sessionId === activeSessionId
-                  : activeKind === "terminal" && terminal?.tabId === activeTerminalTabId
-              }
+              name={quickChatTabName(t, session, sessionIndex)}
+              isActive={session.sessionId === activeSessionId}
               canMoveLeft={index > 0}
               canMoveRight={index < sortableOrder.length - 1}
               onTabChange={onTabChange}
               onTabClose={onTabClose}
-              onTerminalClose={onTerminalClose}
-              onTerminalActivate={onTerminalActivate}
               onRename={onRename}
               moveTab={moveTab}
             />
@@ -295,23 +264,19 @@ function QuickChatTabStrip({
           <div
             key={session.sessionId || `new-${index}`}
             className="shrink-0"
-            data-quick-chat-active={
-              activeKind === "conversation" && session.sessionId === activeSessionId
-                ? ""
-                : undefined
-            }
+            data-quick-chat-active={session.sessionId === activeSessionId ? "" : undefined}
           >
             <QuickChatConversationTab
               session={session}
               name={quickChatTabName(t, session, sessions.indexOf(session))}
-              isActive={activeKind === "conversation" && session.sessionId === activeSessionId}
+              isActive={session.sessionId === activeSessionId}
               onActivate={() => onTabChange(session.sessionId)}
               onClose={() => onTabClose(session.sessionId)}
               onRename={(name) => onRename(session.sessionId, name)}
             />
           </div>
         ))}
-        <QuickTabAddMenu onNewAgent={onNewChat} onNewTerminal={onNewTerminal} />
+        <QuickChatNewChatButton onNewChat={onNewChat} />
       </div>
       {/* The panel sits beside the page, so it always carries its own close
           control; touch sizes it to a full target. */}
@@ -331,16 +296,10 @@ function QuickChatTabStrip({
 
 type QuickChatTabsProps = {
   sessions: QuickChatSession[];
-  terminalTabs: QuickTerminalTab[];
-  activeKind: "conversation" | "terminal";
   activeSessionId: string | null;
-  activeTerminalTabId: string | null;
   onTabChange: (sessionId: string) => void;
   onTabClose: (sessionId: string) => void;
   onNewChat: () => void;
-  onNewTerminal: () => void;
-  onTerminalClose: (tabId: string) => void;
-  onTerminalActivate: (tabId: string) => void;
   onRename: (sessionId: string, name: string) => void;
   onCloseModal: () => void;
   tabOrderSyncError: string | null;
@@ -350,16 +309,10 @@ type QuickChatTabsProps = {
 
 export function QuickChatTabs({
   sessions,
-  terminalTabs,
-  activeKind,
   activeSessionId,
-  activeTerminalTabId,
   onTabChange,
   onTabClose,
   onNewChat,
-  onNewTerminal,
-  onTerminalClose,
-  onTerminalActivate,
   onRename,
   onCloseModal,
   tabOrderSyncError,
@@ -368,13 +321,11 @@ export function QuickChatTabs({
 }: QuickChatTabsProps) {
   const { t } = useTranslation();
   const fallbackOrder = useMemo(
-    () => [
-      ...sessions
+    () =>
+      sessions
         .filter((session) => !isQuickChatSetupSessionId(session.sessionId))
         .map((session) => conversationTabReference(session.sessionId)),
-      ...terminalTabs.map((tab) => terminalTabReference(tab.tabId)),
-    ],
-    [sessions, terminalTabs],
+    [sessions],
   );
   const sortableOrder = tabOrder ?? fallbackOrder;
   const sessionByReference = useMemo(
@@ -386,10 +337,6 @@ export function QuickChatTabs({
       ),
     [sessions],
   );
-  const terminalByReference = useMemo(
-    () => new Map(terminalTabs.map((tab) => [terminalTabReference(tab.tabId), tab])),
-    [terminalTabs],
-  );
   const { sensors, moveTab, handleDragEnd } = useQuickChatTabDnd(sortableOrder, onTabOrderChange);
   return (
     <>
@@ -399,16 +346,10 @@ export function QuickChatTabs({
             sessions={sessions}
             sortableOrder={sortableOrder}
             sessionByReference={sessionByReference}
-            terminalByReference={terminalByReference}
-            activeKind={activeKind}
             activeSessionId={activeSessionId}
-            activeTerminalTabId={activeTerminalTabId}
             onTabChange={onTabChange}
             onTabClose={onTabClose}
             onNewChat={onNewChat}
-            onNewTerminal={onNewTerminal}
-            onTerminalClose={onTerminalClose}
-            onTerminalActivate={onTerminalActivate}
             onRename={onRename}
             moveTab={moveTab}
             onCloseModal={onCloseModal}

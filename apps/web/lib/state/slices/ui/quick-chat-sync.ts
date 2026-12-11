@@ -1,6 +1,6 @@
 import { getStoredQuickChatNames } from "@/lib/local-storage";
 import { getQuickChatSetupSessionId, isQuickChatSetupSessionId } from "./quick-chat-session";
-import type { QuickChatSession, QuickChatState, QuickTerminalTab } from "./types";
+import type { QuickChatSession, QuickChatState } from "./types";
 
 const QUICK_CHAT_LIFECYCLE_RETENTION_MS = 60 * 60 * 1000;
 const SETTLED_LEDGER_MAX_ENTRIES = 500;
@@ -303,122 +303,10 @@ export function closeQuickChatSession(state: QuickChatState, sessionId: string):
   return withLifecyclePruning(state, new Set([sessionId]), false);
 }
 
-/** Reconciles one workspace's server-owned terminal descriptors. */
-export function reconcileQuickTerminalTabs(
-  state: QuickChatState,
-  workspaceId: string,
-  serverTabs: QuickTerminalTab[],
-): QuickChatState {
-  const otherWorkspaces = state.terminalTabs.filter((tab) => tab.workspaceId !== workspaceId);
-  const serverById = new Map(serverTabs.map((tab) => [tab.tabId, tab]));
-  const pendingLocal = state.terminalTabs.filter((tab) => {
-    if (tab.workspaceId !== workspaceId || tab.status !== "connecting" || tab.sessionId) {
-      return false;
-    }
-    const serverTab = serverById.get(tab.tabId);
-    return !serverTab || (serverTab.status === "exited" && !serverTab.sessionId);
-  });
-  const pendingIds = new Set(pendingLocal.map((tab) => tab.tabId));
-
-  // A reconnect read can observe a newly created descriptor before the
-  // local start binds its PTY. Keep that start mounted until its own request
-  // settles; descriptors restored without a local start remain authoritative.
-  const startingById = new Map(
-    state.terminalTabs
-      .filter(
-        (tab) => tab.workspaceId === workspaceId && tab.status === "connecting" && !tab.sessionId,
-      )
-      .map((tab) => [tab.tabId, tab]),
-  );
-  const nextTabs = [
-    ...otherWorkspaces,
-    ...[...serverTabs]
-      .sort((a, b) => a.sequence - b.sequence)
-      .filter((tab) => !pendingIds.has(tab.tabId))
-      .map((tab) => (!tab.sessionId ? (startingById.get(tab.tabId) ?? tab) : tab)),
-    ...pendingLocal,
-  ];
-  const validIds = new Set(nextTabs.map((tab) => tab.tabId));
-  const lastTerminalTabIdByWorkspace = Object.fromEntries(
-    Object.entries(state.lastTerminalTabIdByWorkspace).filter(([, tabId]) => validIds.has(tabId)),
-  );
-  const next = { ...state, terminalTabs: nextTabs, lastTerminalTabIdByWorkspace };
-  if (next.activeKind !== "terminal") return next;
-  const active = nextTabs.find((tab) => tab.tabId === next.activeTerminalTabId);
-  if (active)
-    return {
-      ...next,
-      lastTerminalTabIdByWorkspace: {
-        ...lastTerminalTabIdByWorkspace,
-        [active.workspaceId]: active.tabId,
-      },
-    };
-  const replacement = nextTabs
-    .filter((tab) => tab.workspaceId === workspaceId)
-    .sort((a, b) => a.sequence - b.sequence)[0];
-  if (replacement)
-    return {
-      ...next,
-      activeTerminalTabId: replacement.tabId,
-      lastTerminalTabIdByWorkspace: {
-        ...lastTerminalTabIdByWorkspace,
-        [replacement.workspaceId]: replacement.tabId,
-      },
-    };
-  const conversation = next.sessions.find((session) => session.workspaceId === workspaceId);
-  return {
-    ...next,
-    activeKind: "conversation",
-    activeTerminalTabId: null,
-    activeSessionId: conversation?.sessionId ?? null,
-    isOpen: conversation ? next.isOpen : false,
-  };
-}
-
-function preserveTerminalSelection(
-  state: QuickChatState,
-  sessions: QuickChatSession[],
-): QuickChatState | null {
-  if (state.activeKind !== "terminal") return null;
-  const active = state.terminalTabs.find((tab) => tab.tabId === state.activeTerminalTabId);
-  if (active) return { ...state, sessions };
-  const workspaceId = Object.entries(state.lastTerminalTabIdByWorkspace).find(
-    ([, tabId]) => tabId === state.activeTerminalTabId,
-  )?.[0];
-  const terminal = state.terminalTabs.find(
-    (tab) => !workspaceId || tab.workspaceId === workspaceId,
-  );
-  if (!terminal) {
-    const conversation =
-      sessions.find((session) => session.workspaceId === workspaceId) ??
-      sessions.find((session) => session.sessionId === state.activeSessionId) ??
-      sessions[0];
-    return {
-      ...state,
-      sessions,
-      activeKind: "conversation",
-      activeTerminalTabId: null,
-      activeSessionId: conversation?.sessionId ?? null,
-      isOpen: conversation ? state.isOpen : false,
-    };
-  }
-  return {
-    ...state,
-    sessions,
-    activeTerminalTabId: terminal.tabId,
-    lastTerminalTabIdByWorkspace: {
-      ...state.lastTerminalTabIdByWorkspace,
-      [terminal.workspaceId]: terminal.tabId,
-    },
-  };
-}
-
 function withValidActiveSession(
   state: QuickChatState,
   sessions: QuickChatSession[],
 ): QuickChatState {
-  const terminalSelection = preserveTerminalSelection(state, sessions);
-  if (terminalSelection) return terminalSelection;
   if (
     !state.activeSessionId ||
     sessions.some((session) => session.sessionId === state.activeSessionId)
@@ -428,20 +316,10 @@ function withValidActiveSession(
     (session) => session.sessionId === state.activeSessionId,
   )?.workspaceId;
   const fallback = sessions.find((session) => session.workspaceId === workspaceId);
-  const terminalFallback = state.terminalTabs.find((tab) => tab.workspaceId === workspaceId);
-  if (!fallback && terminalFallback)
-    return {
-      ...state,
-      sessions,
-      activeKind: "terminal",
-      activeTerminalTabId: terminalFallback.tabId,
-    };
   return {
     ...state,
     sessions,
     activeSessionId: fallback?.sessionId ?? null,
-    activeKind: "conversation",
-    activeTerminalTabId: null,
     isOpen: fallback ? state.isOpen : false,
   };
 }

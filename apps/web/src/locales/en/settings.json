@@ -724,7 +724,6 @@
   "externalMcpToolListTaskSessions": "List every agent session on a task, newest first, so another tool can address one by ID.",
   "integrationShortcuts": "Integrations",
   "shortcutOpenIntegration": "Open {{integration}}",
-  "shortcutBottomTerminal": "Toggle Bottom Terminal",
   "shortcutCommandPanel": "Command Panel",
   "shortcutCommandPanelAlt": "Command Panel (Alt)",
   "shortcutFileSearch": "File Search",

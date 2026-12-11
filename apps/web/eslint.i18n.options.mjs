@@ -528,11 +528,9 @@ export const i18nGuardFiles = [
   // Shared with surfaces that are not migrated. The guard is per-file, so the
   // task-side CLI profile editor, the onboarding dialog, Utility Agents, the
   // chat model selector and the session tabs are all unaffected.
-  // `host-shell-dialog.tsx` is also opened from a chat action message;
-  // `pty-terminal-dialog.tsx` is reached only through it and the agent login
-  // dialog, both of which are migrated here.
+  // `pty-terminal-dialog.tsx` is reached only through the agent login dialog,
+  // which is migrated here.
   "components/model-config-selector.tsx",
-  "components/settings/host-shell-dialog.tsx",
   "components/settings/pty-terminal-dialog.tsx",
   // Settings → System → Storage: the route and the whole
   // `components/settings/system/storage` directory, plus the page's own hook.
@@ -1800,8 +1798,6 @@ export const i18nGuardFiles = [
   // English and stay off this list.
   "components/task/task-session-sidebar-archived-item.ts",
   "hooks/domains/session/use-session-resumption.ts",
-  "hooks/domains/session/use-terminals.ts",
-  "hooks/domains/session/use-user-shells.ts",
   "hooks/use-summarize-session.ts",
   "hooks/use-update-available-toast.ts",
   "lib/agent-runtime-update.ts",
@@ -1912,7 +1908,6 @@ export const i18nGuardFiles = [
   "hooks/domains/session/use-cumulative-diff.ts",
   "hooks/domains/session/use-session-launch.ts",
   "hooks/domains/session/use-session-messages.ts",
-  "hooks/domains/session/use-terminals-build.ts",
   "hooks/use-detach-task.ts",
   "hooks/use-drag-and-drop.ts",
   "hooks/use-entity-reference-search.ts",
@@ -1932,7 +1927,6 @@ export const i18nGuardFiles = [
   "lib/api/domains/github-api.ts",
   "lib/api/domains/queue-api.ts",
   "lib/api/domains/review-api.ts",
-  "lib/api/domains/user-shell-api.ts",
   "lib/kanban/view-registry.ts",
   "lib/keyboard/constants.ts",
   "lib/logger/intercept.ts",

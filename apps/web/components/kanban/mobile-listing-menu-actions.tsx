@@ -2,13 +2,12 @@
 
 import type { RefObject } from "react";
 import { Button } from "@kandev/ui/button";
-import { ButtonGroup, ButtonGroupSeparator } from "@kandev/ui/button-group";
-import { IconMessageCircle, IconSearch, IconTerminal2 } from "@tabler/icons-react";
+import { ButtonGroup } from "@kandev/ui/button-group";
+import { IconMessageCircle, IconSearch } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { QuickChatActivityIndicator } from "@/components/quick-chat/quick-chat-activity-indicator";
 import { useQuickChatActivity } from "@/components/quick-chat/use-quick-chat-activity";
 import { useQuickChatLauncher } from "@/hooks/use-quick-chat-launcher";
-import { useQuickTerminalLauncher } from "@/hooks/use-quick-terminal-launcher";
 import { MainTopBarPluginActions } from "./main-top-bar-plugin-actions";
 import { useAppStore } from "@/components/state-provider";
 import { StatusSurfaceMetrics } from "@/components/system-metrics/status-surface-metrics";
@@ -106,7 +105,6 @@ export function MobileQuickActions({
   const { t } = useTranslation();
   const { activity, label } = useQuickChatActivity(workspaceId);
   const openQuickChat = useQuickChatLauncher(workspaceId, "chat", { returnFocusRef });
-  const openQuickTerminal = useQuickTerminalLauncher(workspaceId, { returnFocusRef });
   const actionClassName = cn(
     "min-h-11 h-auto min-w-0 w-full cursor-pointer justify-start gap-2 whitespace-normal px-3 py-2 text-left text-sm",
     inline && "flex-1 justify-center border-0 font-normal text-foreground/75 hover:text-foreground",
@@ -137,20 +135,6 @@ export function MobileQuickActions({
           <QuickChatActivityIndicator activity={activity} />
         </span>
         {t("sidebar:quickChat")}
-      </Button>
-      {inline && (
-        <ButtonGroupSeparator className="bg-border/60 data-[orientation=vertical]:my-2.5" />
-      )}
-      <Button
-        variant={inline ? "ghost" : "outline"}
-        className={actionClassName}
-        aria-label={t("sidebar:quickTerminal")}
-        data-testid="mobile-quick-terminal-button"
-        data-legacy-testid="threads-menu-quick-terminal"
-        onClick={() => launch(openQuickTerminal)}
-      >
-        <IconTerminal2 className="h-4 w-4" />
-        {t(inline ? "common:terminal" : "sidebar:quickTerminal")}
       </Button>
     </ActionGroup>
   );

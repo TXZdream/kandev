@@ -9,7 +9,6 @@ const mocks = vi.hoisted(() => ({
   setActiveSession: vi.fn(),
   openQuickChat: vi.fn(),
   setImproveDialogOpen: vi.fn(),
-  openQuickTerminal: vi.fn(),
   dialogTaskSessionId: null as string | null,
   dialogWillNavigate: false,
   dialogAutoFocus: true,
@@ -59,7 +58,6 @@ const state = {
 };
 const CREATE_TASK_TEST_ID = "create-task-button";
 const QUICK_ACTIONS_GROUP_TEST_ID = "sidebar-quick-actions";
-const QUICK_TERMINAL_TEST_ID = "sidebar-quick-terminal-shortcut";
 const QUICK_CHAT_TEST_ID = "sidebar-quick-chat-shortcut";
 const UTILITIES_LABEL = "Utilities";
 const ARIA_LABEL_ATTRIBUTE = "aria-label";
@@ -88,9 +86,6 @@ vi.mock("@/components/state-provider", () => ({
 }));
 vi.mock("@/hooks/use-quick-chat-launcher", () => ({
   useQuickChatLauncher: () => mocks.openQuickChat,
-}));
-vi.mock("@/hooks/use-quick-terminal-launcher", () => ({
-  useQuickTerminalLauncher: () => mocks.openQuickTerminal,
 }));
 vi.mock("@/hooks/domains/features/use-feature", () => ({
   useFeature: () => officeEnabled,
@@ -168,7 +163,6 @@ function resetTestState() {
   mocks.setActiveSession.mockClear();
   mocks.openQuickChat.mockClear();
   mocks.setImproveDialogOpen.mockClear();
-  mocks.openQuickTerminal.mockClear();
   mocks.dialogTaskSessionId = null;
   mocks.dialogWillNavigate = false;
   mocks.dialogAutoFocus = true;
@@ -276,45 +270,32 @@ describe("AppSidebarNewTaskItem dialog routing", () => {
 });
 
 describe("AppSidebarNewTaskItem row actions", () => {
-  it("keeps icon-only Terminal and Quick Chat actions beside New Task", () => {
+  it("keeps an icon-only Quick Chat action beside New Task", () => {
     renderItem(false);
 
     const create = screen.getByTestId(CREATE_TASK_TEST_ID);
     const actions = screen.getByTestId(QUICK_ACTIONS_GROUP_TEST_ID);
-    const terminal = screen.getByTestId(QUICK_TERMINAL_TEST_ID);
     const quickChat = screen.getByTestId(QUICK_CHAT_TEST_ID);
     expect(create.parentElement).toBe(actions.parentElement);
     expect(actions.parentElement?.firstElementChild).toBe(create);
     expect(actions.getAttribute(ARIA_LABEL_ATTRIBUTE)).toBe(UTILITIES_LABEL);
-    expect(Array.from(actions.querySelectorAll("button"))).toEqual([terminal, quickChat]);
-    expect(terminal.getAttribute(ARIA_LABEL_ATTRIBUTE)).toBe("Quick terminal");
+    expect(Array.from(actions.querySelectorAll("button"))).toEqual([quickChat]);
     expect(quickChat.getAttribute(ARIA_LABEL_ATTRIBUTE)).toBe("Assistant");
-    expect(terminal.textContent).toBe("");
     expect(quickChat.textContent).toBe("");
-
-    terminal.click();
-    expect(mocks.openQuickTerminal).toHaveBeenCalledOnce();
   });
 
-  it.each([QUICK_CHAT_TEST_ID, QUICK_TERMINAL_TEST_ID])(
-    "%s exposes its name on keyboard focus and hover",
-    (testId) => {
-      renderItem(false);
+  it("exposes the Quick Chat name on keyboard focus and hover", () => {
+    renderItem(false);
 
-      const action = screen.getByTestId(testId);
-      fireEvent.focus(action);
-      expect(screen.getByRole("tooltip").textContent).toBe(
-        action.getAttribute(ARIA_LABEL_ATTRIBUTE),
-      );
+    const action = screen.getByTestId(QUICK_CHAT_TEST_ID);
+    fireEvent.focus(action);
+    expect(screen.getByRole("tooltip").textContent).toBe(action.getAttribute(ARIA_LABEL_ATTRIBUTE));
 
-      fireEvent.pointerEnter(action);
-      expect(screen.getByRole("tooltip").textContent).toBe(
-        action.getAttribute(ARIA_LABEL_ATTRIBUTE),
-      );
-      fireEvent.pointerLeave(action);
-      expect(screen.queryByRole("tooltip")).toBeNull();
-    },
-  );
+    fireEvent.pointerEnter(action);
+    expect(screen.getByRole("tooltip").textContent).toBe(action.getAttribute(ARIA_LABEL_ATTRIBUTE));
+    fireEvent.pointerLeave(action);
+    expect(screen.queryByRole("tooltip")).toBeNull();
+  });
 
   it("opens quick chat from its labelled secondary action", () => {
     renderItem(false);
@@ -362,14 +343,12 @@ describe("AppSidebarNewTaskItem row actions", () => {
   it("hides the quick chat shortcut when the rail is collapsed", () => {
     renderItem(true);
     expect(screen.queryByTestId(QUICK_CHAT_TEST_ID)).toBeNull();
-    expect(screen.queryByTestId(QUICK_TERMINAL_TEST_ID)).toBeNull();
   });
 
   it("hides the quick chat shortcut when there is no active workspace", () => {
     state.workspaces.activeId = null;
     renderItem(false);
     expect(screen.queryByTestId(QUICK_CHAT_TEST_ID)).toBeNull();
-    expect(screen.queryByTestId(QUICK_TERMINAL_TEST_ID)).toBeNull();
   });
 });
 
@@ -388,18 +367,17 @@ describe("AppSidebarNewTaskItem sidebar-workspace-actions plugin slot", () => {
     }));
   }
 
-  it("A1: renders a registered component after Quick Terminal and Quick Chat", () => {
+  it("A1: renders a registered component after Quick Chat", () => {
     registerPlugin(() => <button type="button" data-testid={PLUGIN_TEST_ID} />);
     renderItem(false);
 
-    const terminal = screen.getByTestId(QUICK_TERMINAL_TEST_ID);
     const quickChat = screen.getByTestId(QUICK_CHAT_TEST_ID);
     const plugin = screen.getByTestId(PLUGIN_TEST_ID);
     const pluginSlot = plugin.parentElement;
     expect(pluginSlot?.getAttribute("data-plugin-slot")).toBe("sidebar-workspace-actions");
     expect(
       Array.from(screen.getByTestId(QUICK_ACTIONS_GROUP_TEST_ID).querySelectorAll("button")),
-    ).toEqual([terminal, quickChat]);
+    ).toEqual([quickChat]);
     expect(screen.getByTestId(QUICK_ACTIONS_GROUP_TEST_ID).nextElementSibling).toBe(pluginSlot);
   });
 
@@ -461,7 +439,7 @@ describe("AppSidebarNewTaskItem sidebar-workspace-actions plugin slot", () => {
     expect(screen.queryByTestId(PLUGIN_TEST_ID)).toBeNull();
   });
 
-  it("A5: a throwing plugin component leaves Quick Terminal and Quick Chat functional", () => {
+  it("A5: a throwing plugin component leaves Quick Chat functional", () => {
     registerPlugin(() => {
       throw new Error("boom");
     });
@@ -469,9 +447,6 @@ describe("AppSidebarNewTaskItem sidebar-workspace-actions plugin slot", () => {
     renderItem(false);
 
     expect(screen.queryByTestId(PLUGIN_TEST_ID)).toBeNull();
-    const terminal = screen.getByTestId(QUICK_TERMINAL_TEST_ID);
-    terminal.click();
-    expect(mocks.openQuickTerminal).toHaveBeenCalledOnce();
     screen.getByTestId(QUICK_CHAT_TEST_ID).click();
     expect(mocks.openQuickChat).toHaveBeenCalledOnce();
 
@@ -538,7 +513,5 @@ it.each([
   expect(Boolean(screen.queryByTestId(QUICK_ACTIONS_GROUP_TEST_ID))).toBe(fast);
   expect(Boolean(screen.queryByTestId("sidebar-labelled-utilities"))).toBe(!fast);
   fireEvent.click(screen.getByTestId(QUICK_CHAT_TEST_ID));
-  fireEvent.click(screen.getByTestId(QUICK_TERMINAL_TEST_ID));
   expect(mocks.openQuickChat).toHaveBeenCalledOnce();
-  expect(mocks.openQuickTerminal).toHaveBeenCalledOnce();
 });

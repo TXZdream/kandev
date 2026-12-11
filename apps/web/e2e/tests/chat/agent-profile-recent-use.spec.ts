@@ -38,8 +38,7 @@ test.describe("Agent profile recent use", () => {
         })
         .toBe(profileB.id);
 
-      await dialog.getByTestId("quick-chat-add-menu-trigger").click();
-      await testPage.getByTestId("quick-chat-new-agent").click();
+      await dialog.getByTestId("quick-chat-new-agent").click();
       const cancelledSetup = dialog;
       const cancelledSelector = cancelledSetup.getByTestId("agent-profile-selector");
       await cancelledSelector.click();
@@ -50,8 +49,7 @@ test.describe("Agent profile recent use", () => {
       await cancelledSetup.getByRole("button", { name: "Close New Chat", exact: true }).click();
 
       await expect(cancelledSetup.getByTestId("quick-chat-setup")).toHaveCount(0);
-      await cancelledSetup.getByTestId("quick-chat-add-menu-trigger").click();
-      await testPage.getByTestId("quick-chat-new-agent").click();
+      await cancelledSetup.getByTestId("quick-chat-new-agent").click();
       const reopenedSetup = cancelledSetup.getByTestId("quick-chat-setup");
       await expect(reopenedSetup).toBeVisible();
       const reopenedSelector = reopenedSetup.getByTestId("agent-profile-selector");

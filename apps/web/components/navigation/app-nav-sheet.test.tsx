@@ -84,7 +84,6 @@ vi.mock("@/components/state-provider", () => ({
 
 vi.mock("@/hooks/use-select-workspace", () => ({ useSelectWorkspace: () => vi.fn() }));
 vi.mock("@/hooks/use-quick-chat-launcher", () => ({ useQuickChatLauncher: () => vi.fn() }));
-vi.mock("@/hooks/use-quick-terminal-launcher", () => ({ useQuickTerminalLauncher: () => vi.fn() }));
 vi.mock("@/components/quick-chat/use-quick-chat-activity", () => ({
   useQuickChatActivity: () => ({ activity: null, label: "Quick Chat" }),
 }));
@@ -226,7 +225,7 @@ function verifyMenuOrder() {
     ),
   ).toBe(true);
   expect(
-    precedes(screen.getByTestId("mobile-quick-terminal-button"), screen.getByTestId("page-nav")),
+    precedes(screen.getByTestId("mobile-quick-chat-button"), screen.getByTestId("page-nav")),
   ).toBe(true);
   expect(
     precedes(

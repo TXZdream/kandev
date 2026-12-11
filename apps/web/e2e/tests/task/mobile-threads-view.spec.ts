@@ -8,7 +8,6 @@ import { assertNoHorizontalOverflow } from "../../helpers/session-stream-overloa
 import { waitForLatestSessionDone } from "../../helpers/session";
 import { attachGatewayTrafficCapture, type GatewayTrafficFrame } from "../../helpers/ws-traffic";
 import { expectTouchControl } from "../../helpers/control-sizing";
-import { closeQuickTerminalTab } from "../terminal/terminal-test-helpers";
 import { swipeDeckLeft, swipeDeckRight } from "./mobile-threads-swipe-helpers";
 import {
   captureThreadSettings,
@@ -343,7 +342,7 @@ test.describe("Mobile Threads view", () => {
     await expectSwipeCue(testPage, activeColumn, 3);
   });
 
-  test("keeps home, status, Quick Chat, and terminal reachable from the menu", async ({
+  test("keeps home, status, and Quick Chat reachable from the menu", async ({
     testPage,
     apiClient,
   }) => {
@@ -356,27 +355,14 @@ test.describe("Mobile Threads view", () => {
     await expect(menu.getByRole("link", { name: "Home", exact: true })).toBeVisible();
     await expect(menu.getByTestId("mobile-home-status-button")).toBeVisible();
     const quickChat = menu.getByTestId("mobile-quick-chat-button");
-    const terminal = menu.getByTestId("mobile-quick-terminal-button");
     await waitForFiniteAnimations(menu);
-    for (const action of [quickChat, terminal]) {
-      await expect(action).toBeVisible();
-      expect((await action.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
-    }
+    await expect(quickChat).toBeVisible();
+    expect((await quickChat.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
     await quickChat.tap();
     await expect(menu).toBeHidden();
     const dialog = testPage.getByRole("dialog", { name: "Assistant", exact: true });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible();
     await dialog.getByTestId("quick-chat-close").tap();
-    await expect(dialog).toBeHidden();
-    await trigger.tap();
-    await terminal.tap();
-    await expect(menu).toBeHidden();
-    try {
-      await expect(dialog.getByTestId("quick-terminal-tab-panel")).toBeVisible();
-    } finally {
-      await closeQuickTerminalTab(testPage, dialog.getByTestId("quick-terminal-tab"));
-    }
-    await expect(dialog.getByTestId("quick-terminal-tab")).toHaveCount(0);
     await expect(dialog).toBeHidden();
   });
 

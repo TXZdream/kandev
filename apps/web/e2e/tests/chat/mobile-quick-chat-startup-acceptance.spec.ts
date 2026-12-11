@@ -131,8 +131,7 @@ test("keeps phone recovery reachable while a Quick Chat creation is incomplete",
     .toBe(1);
   expect(creationIds).toHaveLength(1);
 
-  await dialog.getByTestId("quick-chat-add-menu-trigger").tap();
-  await testPage.getByTestId("quick-chat-new-agent").tap();
+  await dialog.getByTestId("quick-chat-new-agent").tap();
   await expect(dialog.getByTestId("task-description-input")).toHaveValue(newerDraft);
   await expectNoHorizontalOverflow(testPage);
 });

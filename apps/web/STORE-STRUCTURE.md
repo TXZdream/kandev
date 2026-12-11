@@ -19,7 +19,7 @@ hooks/domains/{kanban,session,workspace,settings,comments,github,gitlab}/  # Dom
 lib/api/domains/                    # API clients
 ├── kanban-api, session-api, workspace-api, settings-api, process-api
 ├── plan-api, queue-api, workflow-api, stats-api, github-api
-├── user-shell-api, debug-api, secrets-api, sprites-api, vscode-api
+├── agent-login-api, debug-api, secrets-api, sprites-api, vscode-api
 ├── health-api, utility-api
 ```
 

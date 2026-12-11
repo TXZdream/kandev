@@ -101,11 +101,7 @@ test.describe("Mobile plugin menu actions", () => {
       await expect(pluginSection.getByRole("heading", { name: "Task", exact: true })).toHaveCount(
         0,
       );
-      for (const target of [
-        plugin,
-        menu.getByTestId("mobile-quick-chat-button"),
-        menu.getByTestId("mobile-quick-terminal-button"),
-      ]) {
+      for (const target of [plugin, menu.getByTestId("mobile-quick-chat-button")]) {
         const box = await requireBox(target, "menu action");
         expect(box.height).toBeGreaterThanOrEqual(44);
         expect(box.width).toBeGreaterThanOrEqual(44);

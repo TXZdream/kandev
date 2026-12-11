@@ -31,9 +31,6 @@ import {
   routeTaskSubscribe,
 } from "./socket-session-runtime";
 import {
-  routeUserShellCreate,
-  routeUserShellDestroy,
-  routeUserShellList,
   routeWorkspaceFileCreate,
   routeWorkspaceFileDelete,
   routeWorkspaceFileGet,
@@ -102,9 +99,6 @@ export function routeSocketRequest(
     routeWorkspaceFileCreate,
     routeWorkspaceFileDelete,
     routeWorkspaceFileRename,
-    routeUserShellList,
-    routeUserShellCreate,
-    routeUserShellDestroy,
     routeMessageList,
     routeMessageAdd,
     routeMessageQueueGet,

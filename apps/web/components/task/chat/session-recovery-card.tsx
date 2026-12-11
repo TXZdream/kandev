@@ -251,7 +251,6 @@ function RecoveryAuthenticationGuidance({
           remediation_url: metadata?.remediation_url,
           provider_error: metadata?.provider_error,
         }}
-        allowGenericTerminal={false}
         executionHostGuidance
       />
       {standaloneAntigravitySession && (

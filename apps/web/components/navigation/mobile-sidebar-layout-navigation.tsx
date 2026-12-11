@@ -8,7 +8,6 @@ import { Badge } from "@kandev/ui/badge";
 import Link from "@/components/routing/app-link";
 import { useAppStore } from "@/components/state-provider";
 import { useQuickChatLauncher } from "@/hooks/use-quick-chat-launcher";
-import { useQuickTerminalLauncher } from "@/hooks/use-quick-terminal-launcher";
 import { useStaticDestinations } from "@/hooks/use-app-destinations";
 import { useOfficeModeState } from "@/hooks/use-in-office";
 import { useFeature } from "@/hooks/domains/features/use-feature";
@@ -415,7 +414,6 @@ export function MobileSidebarLayoutNavigation({
   });
   const workspaceMode = useOfficeModeState();
   const openQuickChat = useQuickChatLauncher(workspaceId);
-  const openQuickTerminal = useQuickTerminalLauncher(workspaceId);
   const primary = useStaticDestinations("mobileMenu", "primary");
   const destinationHrefs = useMemo(
     () =>
@@ -432,9 +430,8 @@ export function MobileSidebarLayoutNavigation({
       onNavigate();
       if (shortcut.target.id === "new_task") requestNewTaskCreation();
       if (shortcut.target.id === "quick_chat") openQuickChat();
-      if (shortcut.target.id === "quick_terminal") void openQuickTerminal();
     },
-    [onNavigate, openQuickChat, openQuickTerminal],
+    [onNavigate, openQuickChat],
   );
   // The phone projection keeps saved tools in order without rewriting desktop preferences.
   const grouped = integrationPluginLayout(projection.nodes);

@@ -44,17 +44,6 @@ describe("Quick Chat remembered selection actions", () => {
     );
   });
 
-  it("does not let terminal activation change the remembered conversation", () => {
-    const store = makeStore();
-    store.getState().setQuickChatSelectionIdentity("user-a");
-    store.getState().openQuickChat("chat-a", WORKSPACE_A);
-    const before = store.getState().quickChat.rememberedSelectionByWorkspace;
-
-    store.getState().createQuickTerminal(WORKSPACE_A);
-
-    expect(store.getState().quickChat.rememberedSelectionByWorkspace).toEqual(before);
-  });
-
   it("does not persist a temporary setup tab as a remembered conversation", () => {
     const store = makeStore();
     store.getState().setQuickChatSelectionIdentity("user-a");

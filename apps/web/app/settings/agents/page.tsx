@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, useState, type ReactNode } from "react";
+import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { settingsActionClassName } from "@/components/settings/settings-control";
 import { SettingsGroup } from "@/components/settings/settings-group";
@@ -19,7 +19,6 @@ import type {
 } from "@/lib/api";
 import { AddTUIAgentDialog } from "@/components/settings/add-tui-agent-dialog";
 import { AgentProfilesSubList } from "@/components/settings/agents/agent-profiles-section";
-import { HostShellDialog } from "@/components/settings/host-shell-dialog";
 import { CustomTUIMcpCard } from "@/components/settings/custom-tui-mcp-card";
 import { InstalledAgentsHeader } from "@/components/settings/installed-agents-header";
 import { InstalledAgentCard } from "@/components/settings/installed-agent-card";
@@ -229,7 +228,6 @@ function InstalledAgentsSection({
 }: InstalledAgentsSectionProps) {
   const { t } = useTranslation();
   const nativeCodexAvailable = useAppStore((state) => state.features?.codexAppServer ?? false);
-  const [shellOpen, setShellOpen] = useState(false);
   const requestProfileOrder = useProfileOrder();
 
   // One ranked list rather than "detected, then the rest". Two groups meant an
@@ -248,23 +246,12 @@ function InstalledAgentsSection({
       action={
         <InstalledAgentsHeader
           rescanning={rescanning}
-          onOpenShell={() => setShellOpen(true)}
           onOpenTuiDialog={canManage ? () => setTuiDialogOpen(true) : undefined}
           onRescan={() => void handleRescan()}
         />
       }
       contentClassName="space-y-4 divide-y-0"
     >
-      <HostShellDialog
-        open={shellOpen}
-        onOpenChange={setShellOpen}
-        onClose={() => {
-          // Rescan after the user closes the shell - they may have installed
-          // an agent CLI or fixed an auth issue inside the terminal.
-          void handleRescan();
-        }}
-      />
-
       <DynamicAgentsCard agent={dynamicAgent} />
 
       {cards.length === 0 && (

@@ -1,9 +1,7 @@
-import { useCallback, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { SessionErrorDetails } from "@/components/task/session-error-details";
 import { AuthMethodsPanel, GenericAuthPanel } from "./auth-methods-panel";
 import { RemediationLink } from "@/components/task/remediation-link";
-import { HostShellDialog } from "@/components/settings/host-shell-dialog";
 import type { MessageAction, RecoveryAuthMethod } from "@/components/task/chat/types";
 import type { AgentErrorCause } from "@/lib/types/task-status-summary";
 import type { SessionErrorDetailsField } from "@/lib/session-error-details";
@@ -73,20 +71,13 @@ export function TechnicalDetails({
 export function ActionMessageDetails({
   metadata,
   technicalDetails,
-  allowGenericTerminal = true,
   executionHostGuidance = false,
 }: {
   metadata: ActionMeta | undefined;
   technicalDetails?: string;
-  allowGenericTerminal?: boolean;
   executionHostGuidance?: boolean;
 }) {
-  const [hostShellOpen, setHostShellOpen] = useState(false);
   const { t } = useTranslation();
-
-  const openHostShell = useCallback(() => {
-    setHostShellOpen(true);
-  }, []);
 
   if (!metadata) return null;
   const errorOutput = metadata.error_output || technicalDetails;
@@ -104,13 +95,8 @@ export function ActionMessageDetails({
         />
       )}
       {metadata.is_auth_error && (!metadata.auth_methods || metadata.auth_methods.length === 0) && (
-        <GenericAuthPanel
-          onOpenTerminal={openHostShell}
-          allowTerminal={allowGenericTerminal}
-          executionHostGuidance={executionHostGuidance}
-        />
+        <GenericAuthPanel executionHostGuidance={executionHostGuidance} />
       )}
-      <HostShellDialog open={hostShellOpen} onOpenChange={setHostShellOpen} />
     </>
   );
 }

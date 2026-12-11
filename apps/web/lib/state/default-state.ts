@@ -26,7 +26,6 @@ import {
 } from "./slices";
 import { mergeHydratedQuickChatSessions } from "@/lib/state/slices/ui/quick-chat-sync";
 import type { AgentRuntimeAvailability } from "@/lib/types/agent-runtime";
-import { mergeUserShellsState } from "@/lib/state/user-shell-scope";
 import type { HydrationState } from "./store";
 import { seedSettledSessionBoundaries } from "@/lib/state/slices/session/turn-actions";
 import { migrateSidebarViewDraft, migrateView } from "./slices/ui/ui-slice";
@@ -117,7 +116,6 @@ export const defaultState = {
   agents: defaultSessionRuntimeState.agents,
   availableCommands: defaultSessionRuntimeState.availableCommands,
   sessionMode: defaultSessionRuntimeState.sessionMode,
-  userShells: defaultSessionRuntimeState.userShells,
   prepareProgress: defaultSessionRuntimeState.prepareProgress,
   launchWarning: defaultSessionRuntimeState.launchWarning,
   sessionTodos: defaultSessionRuntimeState.sessionTodos,
@@ -173,7 +171,6 @@ export const defaultState = {
   systemHealth: defaultUIState.systemHealth,
   quickChat: defaultUIState.quickChat,
   sessionFailureNotification: defaultUIState.sessionFailureNotification,
-  bottomTerminal: defaultUIState.bottomTerminal,
   quickChatSetupSeed: defaultUIState.quickChatSetupSeed,
   sidebarViews: defaultUIState.sidebarViews,
   sidebarViewsByWorkspace: defaultUIState.sidebarViewsByWorkspace,
@@ -534,7 +531,6 @@ export function mergeInitialState(initialState?: HydrationState): DefaultState {
     contextWindow: { ...defaultState.contextWindow, ...initialState.contextWindow },
     agents: { ...defaultState.agents, ...initialState.agents },
     sessionMode: { ...defaultState.sessionMode, ...initialState.sessionMode },
-    userShells: mergeUserShellsState(defaultState.userShells, initialState.userShells),
     prepareProgress: { ...defaultState.prepareProgress, ...initialState.prepareProgress },
     launchWarning: { ...defaultState.launchWarning, ...initialState.launchWarning },
     sessionTodos: { ...defaultState.sessionTodos, ...initialState.sessionTodos },
@@ -634,7 +630,6 @@ function mergeUIPanelState(initialState: HydrationState) {
     systemHealth: { ...defaultState.systemHealth, ...initialState.systemHealth },
     quickChat: mergeQuickChatState(initialState),
     sessionFailureNotification: mergeSessionFailureNotification(initialState),
-    bottomTerminal: { ...defaultState.bottomTerminal, ...initialState.bottomTerminal },
     sidebarViews: mergeSidebarViewState(initialState),
     sidebarViewsByWorkspace: mapSidebarWorkspaces(
       initialState.userSettings?.sidebarViewsByWorkspace,

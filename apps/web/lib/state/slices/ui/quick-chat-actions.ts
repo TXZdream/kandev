@@ -5,7 +5,6 @@ import {
   pruneStaleSettledLedger,
   pruneTombstones,
   reconcileQuickChatSessions,
-  reconcileQuickTerminalTabs,
   removeQuickChatSession,
   removeQuickChatSessionsForTask,
   upsertQuickChatSession,
@@ -206,14 +205,12 @@ function resolvePendingOpen(
   );
   if (sessionId) {
     quickChat.activeSessionId = sessionId;
-    quickChat.activeKind = "conversation";
   } else {
     const setupSessionId = getQuickChatSetupSessionId(workspaceId, pending.kind);
     if (!quickChat.sessions.some((session) => session.sessionId === setupSessionId)) {
       quickChat.sessions.push({ sessionId: setupSessionId, workspaceId, kind: pending.kind });
     }
     quickChat.activeSessionId = setupSessionId;
-    quickChat.activeKind = "conversation";
   }
   quickChat.isOpen = true;
   quickChat.pendingOpen = null;
@@ -243,7 +240,6 @@ function openQuickChat(set: ImmerSet, get: ImmerGet) {
         }
         draft.quickChat.isOpen = true;
         draft.quickChat.activeSessionId = existing?.sessionId ?? setupSessionId;
-        draft.quickChat.activeKind = "conversation";
         bumpSelectionRevision(draft.quickChat, workspaceId);
         // The dialog is open now, so every workspace's dots are obsolete.
         draft.quickChat.unseenIdleByWorkspace = {};
@@ -262,7 +258,6 @@ function openQuickChat(set: ImmerSet, get: ImmerGet) {
       draft.quickChat.pendingOpen = null;
       draft.quickChat.isOpen = true;
       draft.quickChat.activeSessionId = sessionId;
-      draft.quickChat.activeKind = "conversation";
       const session = draft.quickChat.sessions.find((item) => item.sessionId === sessionId);
       if (session) rememberSelectedSession(draft.quickChat, session);
       // Only a successful open clears the dots; a rejected cross-workspace open
@@ -298,7 +293,6 @@ function addQuickChatSession(set: ImmerSet, get: ImmerGet) {
       draft.quickChat.pendingOpen = null;
       if (!draft.quickChat.isOpen || !activeWorkspaceId || activeWorkspaceId === workspaceId) {
         draft.quickChat.activeSessionId = sessionId;
-        draft.quickChat.activeKind = "conversation";
         const active = draft.quickChat.sessions.find((item) => item.sessionId === sessionId);
         if (active) rememberSelectedSession(draft.quickChat, active);
       }
@@ -352,9 +346,7 @@ function closeQuickChatSessionAction(set: ImmerSet, get: ImmerGet) {
     const sessions = get().quickChat.sessions;
     set((draft) => {
       const closing = sessions.find((session) => session.sessionId === sessionId);
-      const wasActiveConversation =
-        draft.quickChat.activeKind === "conversation" &&
-        draft.quickChat.activeSessionId === sessionId;
+      const wasActiveConversation = draft.quickChat.activeSessionId === sessionId;
       draft.quickChat = closeQuickChatSession(draft.quickChat, sessionId);
       clearRememberedSession(draft.quickChat, sessions, sessionId);
       if (!closing || !wasActiveConversation) return;
@@ -411,7 +403,6 @@ function buildQuickChatSessionActions(set: ImmerSet, get: ImmerGet) {
         );
         draft.quickChat.pendingOpen = null;
         draft.quickChat.activeSessionId = sessionId;
-        draft.quickChat.activeKind = "conversation";
         rememberSelectedSession(draft.quickChat, session);
         selected = true;
       });
@@ -426,10 +417,6 @@ function buildQuickChatSessionActions(set: ImmerSet, get: ImmerGet) {
           (draft.quickChat.syncRevisionByWorkspace[session.workspaceId] ?? 0) + 1;
       }),
     syncQuickChatSessions: syncQuickChatSessionsAction(set, get),
-    syncQuickTerminalTabs: (workspaceId: string, tabs: UISlice["quickChat"]["terminalTabs"]) =>
-      set((draft) => {
-        draft.quickChat = reconcileQuickTerminalTabs(draft.quickChat, workspaceId, tabs);
-      }),
     upsertQuickChatSessionFromEvent: (session: QuickChatSession) =>
       set((draft) => {
         draft.quickChat = upsertQuickChatSession(draft.quickChat, session);
@@ -527,9 +514,7 @@ function buildQuickChatSelectionActions(set: ImmerSet) {
           ...(tabOrder ? { tabOrder: [...tabOrder] } : {}),
         };
         draft.quickChat.isOpen = true;
-        draft.quickChat.activeKind = "conversation";
         draft.quickChat.activeSessionId = null;
-        draft.quickChat.activeTerminalTabId = null;
         draft.quickChat.unseenIdleByWorkspace = {};
       }),
     setQuickChatSelectionIdentity: (identity: string | null) =>

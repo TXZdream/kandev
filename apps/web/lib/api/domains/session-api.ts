@@ -37,13 +37,6 @@ export type SearchMessagesResponse = {
   total: number;
 };
 
-export type AgentMcpAuthenticateResponse = {
-  terminal_id: string;
-  task_environment_id: string;
-  label: string;
-  reused: boolean;
-};
-
 export type AgentMcpRetryResponse = {
   provider_id: "cursor";
   server_id: string;
@@ -63,24 +56,6 @@ export function isAgentMcpRecoveryBusyError(error: unknown): boolean {
     error instanceof ApiError &&
     error.status === 409 &&
     error.errorCode === "mcp_recovery_session_busy"
-  );
-}
-
-export function authenticateAgentMcp(
-  taskSessionId: string,
-  serverId: string,
-  options?: ApiRequestOptions,
-): Promise<AgentMcpAuthenticateResponse> {
-  return fetchJson<AgentMcpAuthenticateResponse>(
-    `/api/v1/task-sessions/${encodeURIComponent(taskSessionId)}/mcp/authenticate`,
-    {
-      ...options,
-      init: {
-        ...(options?.init ?? {}),
-        method: "POST",
-        body: JSON.stringify({ server_id: serverId }),
-      },
-    },
   );
 }
 

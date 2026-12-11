@@ -12,7 +12,6 @@ import { CanvasesSection } from "./sections/canvases-section";
 import { IntegrationsSection } from "./sections/integrations-section";
 import { ShortcutSection } from "./shortcut-section";
 import { useQuickChatLauncher } from "@/hooks/use-quick-chat-launcher";
-import { useQuickTerminalLauncher } from "@/hooks/use-quick-terminal-launcher";
 import { useSidebarLayoutNavigation } from "@/hooks/domains/sidebar/use-sidebar-layout-navigation";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import { requestNewTaskCreation } from "@/lib/desktop/new-task-request";
@@ -90,7 +89,6 @@ export function SidebarLayoutNavigation({ collapsed, inOffice }: SidebarLayoutNa
     active: !isMobile,
   });
   const openQuickChat = useQuickChatLauncher(workspaceId);
-  const openQuickTerminal = useQuickTerminalLauncher(workspaceId);
   const destinationHrefs = useMemo(
     () =>
       new Map(
@@ -106,9 +104,8 @@ export function SidebarLayoutNavigation({ collapsed, inOffice }: SidebarLayoutNa
       if (shortcut.target.kind !== "host_action") return;
       if (shortcut.target.id === "new_task") requestNewTaskCreation();
       if (shortcut.target.id === "quick_chat") openQuickChat();
-      if (shortcut.target.id === "quick_terminal") void openQuickTerminal();
     },
-    [openQuickChat, openQuickTerminal],
+    [openQuickChat],
   );
 
   const plugins = integrationPluginDestinations(projection.nodes, catalog.catalog);

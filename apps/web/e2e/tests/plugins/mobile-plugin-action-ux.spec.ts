@@ -183,7 +183,7 @@ test.describe("Plugin action UX, composer on phone", () => {
       return { flexWrap: style.flexWrap, maxWidth: style.maxWidth };
     });
     expect(wideGroupLayout).toEqual({ flexWrap: "wrap", maxWidth: "100%" });
-    const wideSidebarNative = testPage.getByTestId("sidebar-quick-terminal-shortcut");
+    const wideSidebarNative = testPage.getByTestId("sidebar-quick-chat-shortcut");
     const wideSidebarAction = testPage.getByTestId("e2e-sidebar-standard-action");
     await expect(wideSidebarAction).toBeVisible();
     for (const action of [wideSidebarNative, wideSidebarAction]) {
@@ -195,7 +195,7 @@ test.describe("Plugin action UX, composer on phone", () => {
 
     await testPage.setViewportSize({ width: 800, height: 900 });
     await testPage.goto("/tasks");
-    const tabletNativeAction = testPage.getByTestId("tablet-quick-terminal-button");
+    const tabletNativeAction = testPage.getByTestId("tablet-quick-chat-button");
     const tabletPluginAction = testPage.getByTestId("e2e-main-topbar-action");
     await expect(tabletNativeAction).toBeVisible();
     await expect(tabletPluginAction).toBeVisible();

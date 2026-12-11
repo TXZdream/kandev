@@ -70,7 +70,6 @@ vi.mock("./mobile-menu-sheet", () => ({
 
 const launchers = vi.hoisted(() => ({
   openQuickChat: vi.fn(),
-  openQuickTerminal: vi.fn(),
 }));
 const status = vi.hoisted(() => ({
   issueSeverity: "none" as "none" | "unstable" | "lost",
@@ -83,9 +82,6 @@ const chat = vi.hoisted(() => ({
 vi.mock("@/hooks/use-quick-chat-launcher", () => ({
   useQuickChatLauncher: () => launchers.openQuickChat,
 }));
-vi.mock("@/hooks/use-quick-terminal-launcher", () => ({
-  useQuickTerminalLauncher: () => launchers.openQuickTerminal,
-}));
 vi.mock("@/components/app-status-bar/app-status-surface-provider", () => ({
   useAppStatusDrawer: () => status,
 }));
@@ -95,7 +91,6 @@ vi.mock("@/components/quick-chat/use-quick-chat-activity", () => ({
 
 const MENU = "app-nav-trigger";
 const CHAT = "mobile-quick-chat-button";
-const TERMINAL = "mobile-quick-terminal-button";
 const CONTEXT = "mobile-topbar-page-context";
 const SEARCH = "mobile-search-toggle";
 const WORKSPACE = "workspace-1";
@@ -226,25 +221,24 @@ describe("shared phone listing header", () => {
   });
 
   // @covers AC-UI-MOBILE-QUICK-CHAT-TOPBAR-001.2 AC-UI-MOBILE-QUICK-CHAT-TOPBAR-001.3
-  it.each([
-    [CHAT, "openQuickChat"],
-    [TERMINAL, "openQuickTerminal"],
-  ] as const)("closes the menu before launching %s", (testId, launcher) => {
-    renderHeader();
-    expect(screen.queryByTestId(testId)).toBeNull();
-    openMenu();
-    fireEvent.click(screen.getByTestId(testId));
-    expect(screen.getByRole("dialog").getAttribute("data-state")).toBe("closed");
-    expect(launchers[launcher]).not.toHaveBeenCalled();
-    frame();
-    expect(launchers[launcher]).toHaveBeenCalledTimes(1);
-  });
+  it.each([[CHAT, "openQuickChat"]] as const)(
+    "closes the menu before launching %s",
+    (testId, launcher) => {
+      renderHeader();
+      expect(screen.queryByTestId(testId)).toBeNull();
+      openMenu();
+      fireEvent.click(screen.getByTestId(testId));
+      expect(screen.getByRole("dialog").getAttribute("data-state")).toBe("closed");
+      expect(launchers[launcher]).not.toHaveBeenCalled();
+      frame();
+      expect(launchers[launcher]).toHaveBeenCalledTimes(1);
+    },
+  );
 
   it("omits workspace launchers without an active workspace", () => {
     renderHeader({ workspaceId: undefined });
     openMenu();
     expect(screen.queryByTestId(CHAT)).toBeNull();
-    expect(screen.queryByTestId(TERMINAL)).toBeNull();
   });
 
   // @covers AC-UI-MOBILE-QUICK-CHAT-TOPBAR-001.10

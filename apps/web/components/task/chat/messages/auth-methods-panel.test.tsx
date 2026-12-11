@@ -1,5 +1,5 @@
 import { cleanup, render, screen } from "@testing-library/react";
-import { afterEach, describe, expect, it, vi } from "vitest";
+import { afterEach, describe, expect, it } from "vitest";
 import type { RecoveryAuthMethod } from "@/components/task/chat/types";
 import { TooltipProvider } from "@kandev/ui/tooltip";
 import { AuthMethodsPanel, GenericAuthPanel } from "./auth-methods-panel";
@@ -38,11 +38,11 @@ describe("authentication method guidance", () => {
     ).toBeTruthy();
   });
 
-  it("can omit the terminal action when the failed execution is no longer owned", () => {
-    render(<GenericAuthPanel allowTerminal={false} onOpenTerminal={vi.fn()} />);
-    expect(screen.queryByRole("button", { name: "Open terminal" })).toBeNull();
+  it("asks the user to sign in and retry without offering a terminal", () => {
+    render(<GenericAuthPanel />);
+    expect(screen.queryByRole("button")).toBeNull();
     expect(
-      screen.getByText("Authentication required; please log in via the terminal"),
+      screen.getByText("Authentication required; sign in to the agent's CLI, then retry"),
     ).toBeTruthy();
   });
 });

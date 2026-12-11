@@ -11,7 +11,6 @@ import {
   IconLayoutKanban,
   IconMenu2,
   IconMessageCircle,
-  IconTerminal2,
   IconHierarchy3,
   IconTimeline,
 } from "@tabler/icons-react";
@@ -39,7 +38,6 @@ import { useKanbanDisplaySettings } from "@/hooks/use-kanban-display-settings";
 import { useReleaseNotes } from "@/hooks/use-release-notes";
 import { useSystemHealthIndicator } from "@/hooks/use-system-health-indicator";
 import { useQuickChatLauncher } from "@/hooks/use-quick-chat-launcher";
-import { useQuickTerminalLauncher } from "@/hooks/use-quick-terminal-launcher";
 import { TopbarMetrics } from "@/components/system-metrics/topbar-metrics";
 import { SurfaceAction } from "@/components/actions/surface-action";
 import type { ComponentProps, ReactNode, RefObject } from "react";
@@ -181,22 +179,12 @@ function useIsHeaderNarrow(ref: RefObject<HTMLElement | null>): boolean {
 }
 
 function TabletQuickActions({ workspaceId }: { workspaceId?: string }) {
-  const { t } = useTranslation();
   const handleOpenQuickChat = useQuickChatLauncher(workspaceId);
   const { activity: quickChatActivity, label: quickChatLabel } = useQuickChatActivity(workspaceId);
-  const handleOpenQuickTerminal = useQuickTerminalLauncher(workspaceId);
   if (!workspaceId) return null;
 
   return (
     <>
-      <SurfaceAction
-        surface="topbar"
-        presentation="mobile"
-        label={t("sidebar:quickTerminal")}
-        icon={<IconTerminal2 className="h-4 w-4" />}
-        onClick={handleOpenQuickTerminal}
-        data-testid="tablet-quick-terminal-button"
-      />
       <SurfaceAction
         surface="topbar"
         presentation="mobile"

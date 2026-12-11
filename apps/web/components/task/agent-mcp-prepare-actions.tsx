@@ -3,14 +3,11 @@
 import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
-import { useAppStoreApi } from "@/components/state-provider";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import {
-  authenticateAgentMcp,
   isAgentMcpRecoveryBusyError,
   retryAgentMcpConnection,
 } from "@/lib/api/domains/session-api";
-import { fetchTerminals, type TerminalInfo } from "@/lib/api/domains/user-shell-api";
 import { isAgentMcpAuthWarning } from "@/lib/prepare/agent-mcp-warning";
 import {
   normalizeNativeMcpDiagnostic,
@@ -19,15 +16,10 @@ import {
   type NativeMCPDiagnosticStage,
 } from "@/lib/prepare/native-mcp-diagnostic";
 import { cn } from "@/lib/utils";
-import {
-  captureUserShellPublicationOwner,
-  isActiveUserShellPublicationOwner,
-  makeUserShellScope,
-} from "@/lib/state/user-shell-scope";
-import type { PrepareStepInfo, UserShellInfo } from "@/lib/state/slices/session-runtime/types";
+import type { PrepareStepInfo } from "@/lib/state/slices/session-runtime/types";
 
 const FAILURE_LABEL_KEYS: Record<string, string> = {
-  authentication_required: "task:agentMcpAuthenticationRequired",
+  authentication_required: "task:agentMcpAuthenticationSignInThenRetry",
   session_busy: "task:agentMcpSessionBusy",
   approval_failed: "task:agentMcpApprovalFailed",
   connection_failed: "task:agentMcpConnectionFailed",
@@ -54,49 +46,6 @@ function diagnosticOperationFailureLabelKey(diagnostic?: NativeMCPDiagnostic): s
   if (diagnostic?.operation === "enable") return "task:agentMcpApprovalCommandFailed";
   if (diagnostic?.operation === "list_tools") return "task:agentMcpVerificationCommandFailed";
   return undefined;
-}
-
-function userShellFromTerminalInfo(terminal: TerminalInfo, label: string): UserShellInfo | null {
-  const terminalId = terminal.id ?? terminal.terminal_id;
-  if (!terminalId || (terminal.kind && terminal.kind !== "ordinary")) return null;
-  return {
-    terminalId,
-    kind: terminal.kind ?? "ordinary",
-    seq: terminal.seq,
-    customName: terminal.custom_name,
-    displayName: label,
-    state: terminal.state ?? "open",
-    ptyStatus: terminal.pty_status ?? (terminal.running ? "running" : "stopped"),
-    label,
-    running: terminal.running ?? terminal.pty_status === "running",
-    closable: true,
-  };
-}
-
-async function resolveRecoveryShell(
-  taskId: string,
-  result: { terminal_id: string; task_environment_id: string; label: string },
-): Promise<UserShellInfo> {
-  try {
-    const terminals = await fetchTerminals(taskId, result.task_environment_id);
-    const terminal = terminals.find(
-      (candidate) => (candidate.id ?? candidate.terminal_id) === result.terminal_id,
-    );
-    const shell = terminal ? userShellFromTerminalInfo(terminal, result.label) : null;
-    if (shell) return shell;
-  } catch {
-    // Fall back to direct result shell
-  }
-  return {
-    terminalId: result.terminal_id,
-    kind: "ordinary",
-    displayName: result.label,
-    label: result.label,
-    state: "open",
-    ptyStatus: "stopped",
-    running: false,
-    closable: true,
-  };
 }
 
 export function agentMcpFailureLabelKey(
@@ -180,49 +129,30 @@ async function runAgentMcpRetry(
 }
 
 function RecoveryActionControls({
-  failureCode,
   pending,
   feedback,
   isFinePointer,
   buttonSize,
-  onAuthenticate,
   onRetry,
 }: {
-  failureCode?: string;
-  pending: "authenticate" | "retry" | null;
+  pending: boolean;
   feedback: string;
   isFinePointer: boolean;
   buttonSize: string;
-  onAuthenticate: () => Promise<void>;
   onRetry: () => Promise<void>;
 }) {
   const { t } = useTranslation();
-  let statusMessage = feedback;
-  if (pending === "authenticate") statusMessage = t("task:openingAgentMcpAuthentication");
-  if (pending === "retry") statusMessage = t("task:checkingAgentMcpConnection");
+  const statusMessage = pending ? t("task:checkingAgentMcpConnection") : feedback;
 
   return (
     <>
       <div className={`flex ${isFinePointer ? "flex-row" : "flex-col"} gap-2`}>
-        {failureCode === "authentication_required" ? (
-          <Button
-            type="button"
-            variant="outline"
-            size="sm"
-            className={`cursor-pointer ${buttonSize}`}
-            disabled={pending !== null}
-            onClick={() => void onAuthenticate()}
-            data-testid="agent-mcp-authenticate"
-          >
-            {t("task:authenticateAgentMcp")}
-          </Button>
-        ) : null}
         <Button
           type="button"
           variant="outline"
           size="sm"
           className={`cursor-pointer ${buttonSize}`}
-          disabled={pending !== null}
+          disabled={pending}
           onClick={() => void onRetry()}
           data-testid="agent-mcp-retry"
         >
@@ -236,75 +166,16 @@ function RecoveryActionControls({
   );
 }
 
-type AuthenticateOptions = {
-  sessionId: string;
-  taskId: string;
-  serverId: string | undefined;
-  pending: "authenticate" | "retry" | null;
-  setPending: (value: "authenticate" | null) => void;
-  setFeedback: (value: string) => void;
-};
-
-function useAgentMcpAuthenticate({
-  sessionId,
-  taskId,
-  serverId,
-  pending,
-  setPending,
-  setFeedback,
-}: AuthenticateOptions) {
-  const { t } = useTranslation();
-  const store = useAppStoreApi();
-  return async () => {
-    if (!serverId || pending) return;
-    const stateAtStart = store.getState();
-    const ownerScope = makeUserShellScope(
-      stateAtStart.environmentIdBySessionId[sessionId] ?? null,
-      taskId,
-    );
-    const owner = ownerScope ? captureUserShellPublicationOwner(stateAtStart, ownerScope) : null;
-    setPending("authenticate");
-    setFeedback("");
-    try {
-      const result = await authenticateAgentMcp(sessionId, serverId);
-      const shell = await resolveRecoveryShell(taskId, result);
-      const scope = makeUserShellScope(result.task_environment_id, taskId);
-      if (scope) store.getState().addUserShell(scope, shell);
-      // The login terminal always lands in its captured cache. Opening it in
-      // the UI waits until the user is still in that task/environment and the
-      // surrounding workspace context has not been replaced.
-      if (!owner || !isActiveUserShellPublicationOwner(store.getState(), owner)) return;
-      if (
-        !scope ||
-        scope.environmentId !== owner.scope.environmentId ||
-        scope.taskId !== owner.scope.taskId
-      ) {
-        return;
-      }
-      const state = store.getState();
-      state.setRightPanelActiveTab(sessionId, result.terminal_id);
-      state.setMobileSessionPanel(sessionId, "terminal");
-      setFeedback(t("task:agentMcpAuthenticationTerminalOpened"));
-    } catch {
-      setFeedback(t("task:agentMcpRecoveryFailed"));
-    } finally {
-      setPending(null);
-    }
-  };
-}
-
 export function AgentMcpPrepareActions({
   step,
   sessionId,
-  taskId,
 }: {
   step: PrepareStepInfo;
   sessionId: string;
-  taskId: string;
 }) {
   const { t } = useTranslation();
   const { isFinePointer, isMobile } = useResponsiveBreakpoint();
-  const [pending, setPending] = useState<"authenticate" | "retry" | null>(null);
+  const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState("");
   const [retryDiagnosticOverride, setRetryDiagnosticOverride] = useState<{
     source: PrepareStepInfo;
@@ -318,18 +189,9 @@ export function AgentMcpPrepareActions({
       : step.mcpDiagnostic;
   const buttonSize = isFinePointer && !isMobile ? "min-h-7" : "min-h-11 w-full";
 
-  const authenticate = useAgentMcpAuthenticate({
-    sessionId,
-    taskId,
-    serverId,
-    pending,
-    setPending,
-    setFeedback,
-  });
-
   const retry = async () => {
     if (!serverId || pending) return;
-    setPending("retry");
+    setPending(true);
     setFeedback("");
     try {
       const result = await runAgentMcpRetry(sessionId, serverId);
@@ -339,7 +201,7 @@ export function AgentMcpPrepareActions({
       });
       setFeedback(t(result.feedbackKey));
     } finally {
-      setPending(null);
+      setPending(false);
     }
   };
 
@@ -364,12 +226,10 @@ export function AgentMcpPrepareActions({
       </p>
       {currentDiagnostic && <NativeMcpDiagnosticDetails diagnostic={currentDiagnostic} />}
       <RecoveryActionControls
-        failureCode={step.failureCode}
         pending={pending}
         feedback={feedback}
         isFinePointer={isFinePointer}
         buttonSize={buttonSize}
-        onAuthenticate={authenticate}
         onRetry={retry}
       />
     </div>

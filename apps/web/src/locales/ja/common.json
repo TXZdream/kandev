@@ -514,7 +514,6 @@
   "noOptionFound": "オプションなし。",
   "searchPlaceholder": "検索...",
   "selectOption": "オプションを選択...",
-  "terminalNumbered": "ターミナル {{seq}}",
   "preciseDated": "{{date}}、{{time}}",
   "preciseToday": "今日、{{time}}",
   "preciseYesterday": "昨日、{{time}}",

@@ -400,12 +400,6 @@ function usePassthroughEffects({
     sendResize,
   });
   const sendInput = useSendInput(wsRef);
-  const toggleBottomTerminal = useAppStore((s) => s.toggleBottomTerminal);
-  const keyboardShortcuts = useAppStore((s) => s.userSettings.keyboardShortcuts);
-  const keyboardShortcutsRef = useRef(keyboardShortcuts);
-  useEffect(() => {
-    keyboardShortcutsRef.current = keyboardShortcuts;
-  }, [keyboardShortcuts]);
   const containerRef = useRef<HTMLDivElement>(null);
   const { search, onFindInPanelRef } = useXtermSearchIntegration(
     xtermRef,
@@ -427,9 +421,7 @@ function usePassthroughEffects({
     fontSize: terminalFontSize ?? undefined,
     disableWebgl,
     resolvedTheme,
-    onToggleBottomTerminal: toggleBottomTerminal,
     sendInput,
-    keyboardShortcutsRef,
     onFindInPanelRef,
   });
   useTerminalTheme({

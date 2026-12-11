@@ -35,7 +35,6 @@ import { normalizeSidebarSort } from "@/lib/sidebar/sidebar-sort-chain";
 import type { SystemHealthResponse } from "@/lib/types/health";
 import type { ActiveDocument, UISlice, UISliceState } from "./types";
 import { buildQuickChatActions } from "./quick-chat-actions";
-import { buildQuickTerminalActions } from "./quick-terminal-actions";
 import { buildQuickChatSetupSeedActions } from "./quick-chat-setup-seed-actions";
 
 /** Key for the stored directory-browser hidden-entry preference. Namespaced
@@ -154,10 +153,6 @@ export const defaultUIState: UISliceState = {
     isOpen: false,
     sessions: [],
     activeSessionId: null,
-    terminalTabs: [],
-    activeKind: "conversation",
-    activeTerminalTabId: null,
-    lastTerminalTabIdByWorkspace: {},
     unseenIdleByWorkspace: {},
     lastSettledAtBySession: {},
     sessionOwnership: {},
@@ -178,7 +173,6 @@ export const defaultUIState: UISliceState = {
   taskDeletedNotification: null,
   updateAvailableNotification: null,
   updateAvailableNotificationQueue: [],
-  bottomTerminal: { isOpen: false, pendingCommand: null },
   quickChatSetupSeed: null,
   directoryBrowserShowHidden: loadDirectoryBrowserShowHidden(),
   sidebarViews: createDefaultSidebarState(),
@@ -318,28 +312,6 @@ function buildDirectoryBrowserActions(set: ImmerSet) {
   };
 }
 
-/** Builds the bottom terminal's open/toggle and pending-command actions, persisting open state to localStorage. */
-function buildBottomTerminalActions(set: ImmerSet) {
-  return {
-    toggleBottomTerminal: () =>
-      set((draft) => {
-        const newValue = !draft.bottomTerminal.isOpen;
-        draft.bottomTerminal.isOpen = newValue;
-        setLocalStorage("bottom-terminal-open", String(newValue));
-      }),
-    openBottomTerminalWithCommand: (command: string) =>
-      set((draft) => {
-        draft.bottomTerminal.isOpen = true;
-        draft.bottomTerminal.pendingCommand = command;
-        setLocalStorage("bottom-terminal-open", "true");
-      }),
-    clearBottomTerminalCommand: () =>
-      set((draft) => {
-        draft.bottomTerminal.pendingCommand = null;
-      }),
-  };
-}
-
 /** Builds the system-health cache's set/loading/invalidate actions. */
 function buildSystemHealthActions(set: ImmerSet) {
   return {
@@ -436,7 +408,6 @@ export const createUISlice: SliceCreator<UISlice> = (set, get) => ({
   ...buildChatMotionActions(set),
   ...buildPreviewActions(set),
   ...buildMobileActions(set),
-  ...buildBottomTerminalActions(set),
   ...buildDirectoryBrowserActions(set),
   ...buildSidebarViewActions(set, get),
   ...buildThreadViewActions(set, get),
@@ -445,7 +416,6 @@ export const createUISlice: SliceCreator<UISlice> = (set, get) => ({
   ...buildSystemHealthActions(set),
   ...buildDismissedAgentErrors(set),
   ...buildNotificationActions(set),
-  ...buildQuickTerminalActions(set),
   ...buildQuickChatActions(set, get),
   ...buildQuickChatSetupSeedActions(set),
   setRightPanelActiveTab: (sessionId, tab) =>

@@ -29,7 +29,6 @@ import type * as SettingsSliceTypes from "./slices/settings/types";
 import type * as UISliceTypes from "./slices/ui/types";
 import type { AgentUpdateJob } from "@/lib/api";
 import type { InstallJob, NotificationProvidersUpdate } from "./slices/settings/types";
-import type { UserShellScope } from "./user-shell-scope";
 import {
   defaultWorkspaceState,
   defaultSettingsState,
@@ -99,7 +98,6 @@ import type {
   PromptUsageEntry,
   SessionPollMode,
   TodoEntry,
-  UserShellInfo,
 } from "./slices/session-runtime/types";
 import type {
   QueueMeta,
@@ -169,7 +167,6 @@ export type AppState = KanbanSlice & {
   agents: (typeof defaultSessionRuntimeState)["agents"];
   availableCommands: (typeof defaultSessionRuntimeState)["availableCommands"];
   sessionMode: (typeof defaultSessionRuntimeState)["sessionMode"];
-  userShells: (typeof defaultSessionRuntimeState)["userShells"];
   prepareProgress: (typeof defaultSessionRuntimeState)["prepareProgress"];
   launchWarning: (typeof defaultSessionRuntimeState)["launchWarning"];
   sessionTodos: (typeof defaultSessionRuntimeState)["sessionTodos"];
@@ -276,7 +273,6 @@ export type AppState = KanbanSlice & {
   taskDeletedNotification: (typeof defaultUIState)["taskDeletedNotification"];
   updateAvailableNotification: (typeof defaultUIState)["updateAvailableNotification"];
   updateAvailableNotificationQueue: (typeof defaultUIState)["updateAvailableNotificationQueue"];
-  bottomTerminal: (typeof defaultUIState)["bottomTerminal"];
   quickChatSetupSeed: (typeof defaultUIState)["quickChatSetupSeed"];
   directoryBrowserShowHidden: (typeof defaultUIState)["directoryBrowserShowHidden"];
   sidebarViews: (typeof defaultUIState)["sidebarViews"];
@@ -428,13 +424,7 @@ export type AppState = KanbanSlice & {
   setAgentRuntime: (snapshot: AgentRuntimeAvailability | null) => void;
   openQuickChat: UIA["openQuickChat"];
   addQuickChatSession: UIA["addQuickChatSession"];
-  reuseOrCreateQuickTerminal: UIA["reuseOrCreateQuickTerminal"];
-  createQuickTerminal: UIA["createQuickTerminal"];
-  updateQuickTerminal: UIA["updateQuickTerminal"];
-  activateQuickTerminal: UIA["activateQuickTerminal"];
-  removeQuickTerminal: UIA["removeQuickTerminal"];
   syncQuickChatSessions: UIA["syncQuickChatSessions"];
-  syncQuickTerminalTabs: UIA["syncQuickTerminalTabs"];
   upsertQuickChatSessionFromEvent: UIA["upsertQuickChatSessionFromEvent"];
   removeQuickChatSessionsForTask: UIA["removeQuickChatSessionsForTask"];
   markQuickChatUnseenIdle: UIA["markQuickChatUnseenIdle"];
@@ -451,9 +441,6 @@ export type AppState = KanbanSlice & {
   setSessionFailureNotification: (n: UISliceTypes.SessionFailureNotification | null) => void;
   setTaskDeletedNotification: (n: UISliceTypes.TaskDeletedNotification | null) => void;
   setUpdateAvailableNotification: (n: UISliceTypes.UpdateAvailableNotification | null) => void;
-  toggleBottomTerminal: () => void;
-  openBottomTerminalWithCommand: (command: string) => void;
-  clearBottomTerminalCommand: () => void;
   setMessages: (
     sessionId: string,
     messages: Message[],
@@ -688,21 +675,6 @@ export type AppState = KanbanSlice & {
   bumpSessionUsageInvalidation: (sessionId: string) => void;
   // Session todos actions
   setSessionTodos: (sessionId: string, entries: TodoEntry[]) => void;
-  // User shells actions
-  setUserShells: (
-    scope: UserShellScope,
-    shells: UserShellInfo[],
-    sharedGeneration?: number,
-  ) => void;
-  setUserShellsLoading: (scope: UserShellScope, loading: boolean) => void;
-  setUserShellsFailed: (scope: UserShellScope) => void;
-  addUserShell: (scope: UserShellScope, shell: UserShellInfo) => void;
-  removeUserShell: (scope: UserShellScope, terminalId: string) => void;
-  updateUserShell: (
-    scope: UserShellScope,
-    terminalId: string,
-    patch: Partial<Omit<UserShellInfo, "terminalId">>,
-  ) => void;
   setSessionPollMode: (sessionId: string, mode: SessionPollMode) => void;
   setEmbeddedVscodeSupport: (sessionId: string, supported: boolean) => void;
   setLaunchWarning: (

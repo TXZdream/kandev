@@ -143,7 +143,6 @@ function makeEnrichedData(identity: TaskNavigationIdentity): FetchedSessionData 
     task: identity.task,
     sessionId: SECONDARY_SESSION_ID,
     initialState: {},
-    initialTerminals: [],
   } as FetchedSessionData;
 }
 

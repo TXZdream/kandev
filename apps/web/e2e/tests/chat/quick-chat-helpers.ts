@@ -100,14 +100,9 @@ export async function openQuickChatSetup(page: Page, navigateHome = true): Promi
   return dialog;
 }
 
-/** Finish the owned menu's exit and focus return before opening a setup picker. */
-export async function openNewQuickChatSetup(dialog: Locator, page: Page): Promise<void> {
-  const trigger = dialog.getByTestId("quick-chat-add-menu-trigger");
-  await trigger.click();
-  const menu = page.getByTestId("quick-chat-add-menu-content");
-  await menu.getByTestId("quick-chat-new-agent").click();
-  await expect(menu).toHaveCount(0, { timeout: 5_000 });
-  await expect(trigger).toBeFocused({ timeout: 5_000 });
+/** Open a fresh setup tab from the tab strip's new-chat control. */
+export async function openNewQuickChatSetup(dialog: Locator, _page?: Page): Promise<void> {
+  await dialog.getByTestId("quick-chat-new-agent").click();
   await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 5_000 });
 }
 

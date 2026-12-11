@@ -1,17 +1,14 @@
 import { act, cleanup, renderHook, waitFor } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type { ListQuickTerminalTabsResponse } from "@/lib/api/domains/quick-terminal-api";
 import type { ListQuickChatSessionsResponse } from "@/lib/api/domains/workspace-api";
 import type { TaskSession } from "@/lib/types/http";
 const apiMock = vi.hoisted(() => ({
   listQuickChatSessions: vi.fn(),
-  listQuickTerminalTabs: vi.fn(),
 }));
 
 const syncMock = vi.hoisted(() => ({
   migrateStoredQuickChatNames: vi.fn(),
   toQuickChatSessions: vi.fn((sessions: unknown[]) => sessions),
-  toQuickTerminalTab: vi.fn((tab: unknown) => tab),
 }));
 
 const storeApiMock = vi.hoisted(() => ({
@@ -27,7 +24,6 @@ type MockState = {
   taskSessions: { items: Record<string, TaskSession> };
   setTaskSession: (session: TaskSession) => void;
   syncQuickChatSessions: (...args: unknown[]) => void;
-  syncQuickTerminalTabs: (...args: unknown[]) => void;
   syncConfigChatRestart: (...args: unknown[]) => void;
   setConfigChatRestart: (...args: unknown[]) => void;
 };
@@ -40,10 +36,6 @@ vi.mock("@/components/state-provider", () => ({
 }));
 vi.mock("@/lib/api/domains/workspace-api", () => ({
   listQuickChatSessions: apiMock.listQuickChatSessions,
-}));
-vi.mock("@/lib/api/domains/quick-terminal-api", () => ({
-  listQuickTerminalTabs: apiMock.listQuickTerminalTabs,
-  toQuickTerminalTab: syncMock.toQuickTerminalTab,
 }));
 vi.mock("@/lib/local-storage", () => ({ getStoredQuickChatNames: vi.fn(() => ({})) }));
 vi.mock("@/lib/quick-chat/map-sessions", () => ({
@@ -75,7 +67,6 @@ function taskSession(state: TaskSession["state"], updatedAt: string): TaskSessio
 
 const WORKSPACE_ID = "workspace-1";
 const EMPTY_SESSIONS_RESPONSE = { sessions: [], task_sessions: [] };
-const EMPTY_TABS_RESPONSE = { tabs: [] };
 
 // eslint-disable-next-line max-lines-per-function -- resync scenarios share one connection fixture.
 describe("useQuickChatResync", () => {
@@ -86,7 +77,6 @@ describe("useQuickChatResync", () => {
       setTaskSession: vi.fn(),
       taskSessions: { items: {} },
       syncQuickChatSessions: vi.fn(),
-      syncQuickTerminalTabs: vi.fn(),
       syncConfigChatRestart: vi.fn(),
       setConfigChatRestart: vi.fn(),
     };
@@ -102,7 +92,6 @@ describe("useQuickChatResync", () => {
       config_chat_restart_pending: true,
       config_chat_retiring_session_id: "retiring-session",
     });
-    apiMock.listQuickTerminalTabs.mockResolvedValue({ tabs: [] });
     renderHook(() => useQuickChatResync(WORKSPACE_ID));
     await waitFor(() =>
       expect(mockState.syncConfigChatRestart).toHaveBeenCalledWith(
@@ -115,22 +104,16 @@ describe("useQuickChatResync", () => {
 
   it("discards a superseded response and retries the latest workspace state", async () => {
     const firstSessions = deferred<ListQuickChatSessionsResponse>();
-    const firstTerminals = deferred<ListQuickTerminalTabsResponse>();
     const latestSessions = deferred<ListQuickChatSessionsResponse>();
-    const latestTerminals = deferred<ListQuickTerminalTabsResponse>();
     apiMock.listQuickChatSessions
       .mockReturnValueOnce(firstSessions.promise)
       .mockReturnValueOnce(latestSessions.promise);
-    apiMock.listQuickTerminalTabs
-      .mockReturnValueOnce(firstTerminals.promise)
-      .mockReturnValueOnce(latestTerminals.promise);
 
     renderHook(() => useQuickChatResync(WORKSPACE_ID));
 
     await act(async () => {
       mockState.quickChat.syncRevisionByWorkspace[WORKSPACE_ID] = 1;
       firstSessions.resolve(EMPTY_SESSIONS_RESPONSE);
-      firstTerminals.resolve(EMPTY_TABS_RESPONSE);
       await Promise.resolve();
     });
 
@@ -138,25 +121,21 @@ describe("useQuickChatResync", () => {
 
     await act(async () => {
       latestSessions.resolve(EMPTY_SESSIONS_RESPONSE);
-      latestTerminals.resolve(EMPTY_TABS_RESPONSE);
       await Promise.resolve();
     });
 
     await waitFor(() => expect(mockState.syncQuickChatSessions).toHaveBeenCalledTimes(1));
-    expect(mockState.syncQuickTerminalTabs).toHaveBeenCalledTimes(1);
   });
 
   it("accepts a snapshot when the workspace has no revision entry yet", async () => {
     mockState.quickChat.syncRevisionByWorkspace = {};
     apiMock.listQuickChatSessions.mockResolvedValueOnce(EMPTY_SESSIONS_RESPONSE);
-    apiMock.listQuickTerminalTabs.mockResolvedValueOnce(EMPTY_TABS_RESPONSE);
 
     renderHook(() => useQuickChatResync(WORKSPACE_ID));
 
     await waitFor(() => expect(mockState.syncQuickChatSessions).toHaveBeenCalledTimes(1));
 
     expect(apiMock.listQuickChatSessions).toHaveBeenCalledTimes(1);
-    expect(mockState.syncQuickTerminalTabs).toHaveBeenCalledTimes(1);
   });
 
   it("does not overwrite a newer live task session with a stale resync row", async () => {
@@ -166,7 +145,6 @@ describe("useQuickChatResync", () => {
       sessions: [],
       task_sessions: [stale],
     });
-    apiMock.listQuickTerminalTabs.mockResolvedValueOnce(EMPTY_TABS_RESPONSE);
 
     renderHook(() => useQuickChatResync(WORKSPACE_ID));
 
@@ -184,7 +162,6 @@ describe("useQuickChatResync", () => {
       sessions: [],
       task_sessions: [stale],
     });
-    apiMock.listQuickTerminalTabs.mockResolvedValueOnce(EMPTY_TABS_RESPONSE);
 
     renderHook(() => useQuickChatResync(WORKSPACE_ID));
 
@@ -200,7 +177,6 @@ describe("useQuickChatResync", () => {
       sessions: [],
       task_sessions: [fresh],
     });
-    apiMock.listQuickTerminalTabs.mockResolvedValueOnce(EMPTY_TABS_RESPONSE);
 
     renderHook(() => useQuickChatResync(WORKSPACE_ID));
 
@@ -219,7 +195,6 @@ describe("useQuickChatResync", () => {
       });
       return response;
     });
-    apiMock.listQuickTerminalTabs.mockResolvedValue(EMPTY_TABS_RESPONSE);
 
     renderHook(() => useQuickChatResync(WORKSPACE_ID));
 
@@ -243,7 +218,6 @@ describe("useQuickChatResync", () => {
       }
       return response;
     });
-    apiMock.listQuickTerminalTabs.mockResolvedValue(EMPTY_TABS_RESPONSE);
 
     const rendered = renderHook(() => useQuickChatResync(WORKSPACE_ID));
     await waitFor(() => expect(apiMock.listQuickChatSessions).toHaveBeenCalledTimes(4));
@@ -263,12 +237,11 @@ describe("useQuickChatResync", () => {
     expect(apiMock.listQuickChatSessions).toHaveBeenCalledTimes(6);
   });
 
-  it("settles chat restart even when terminal tab resync fails", async () => {
+  it("settles chat restart after the session list resyncs", async () => {
     apiMock.listQuickChatSessions.mockReset().mockResolvedValue({
       ...EMPTY_SESSIONS_RESPONSE,
       config_chat_restart_pending: false,
     });
-    apiMock.listQuickTerminalTabs.mockReset().mockRejectedValue(new Error("terminal unavailable"));
     mockState.quickChat.configChatRestarts[WORKSPACE_ID] = {
       sessionId: "old",
       source: "server",
@@ -298,7 +271,6 @@ describe("useQuickChatResync", () => {
           );
         }),
     );
-    apiMock.listQuickTerminalTabs.mockReset().mockResolvedValue(EMPTY_TABS_RESPONSE);
     mockState.quickChat.configChatRestarts[WORKSPACE_ID] = {
       sessionId: "old",
       source: "server",

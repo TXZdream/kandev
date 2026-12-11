@@ -514,7 +514,6 @@
   "noOptionFound": "옵션을 찾을 수 없습니다.",
   "searchPlaceholder": "검색...",
   "selectOption": "옵션 선택...",
-  "terminalNumbered": "터미널 {{seq}}",
   "preciseDated": "{{date}}, {{time}}",
   "preciseToday": "오늘, {{time}}",
   "preciseYesterday": "어제, {{time}}",

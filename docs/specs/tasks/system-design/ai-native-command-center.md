@@ -266,9 +266,11 @@ workspace_changes:
   variable join the retired runtime-flag identities, the Today Inbox, Task
   Thread, System Setup, and in-place overlays are unconditional, and the
   assistant always receives the goal-to-task capability.
-- Backend packages `lsp`, `editors`, `terminal`, and `quickterminal` stay
+- Backend packages `lsp`, `editors`, `terminal`, and `quickterminal`, the
+  user-shell API, the host-shell route, and the MCP authenticate route stay
   until a separate cleanup confirms no runtime path depends on them; their
-  HTTP routes stop being called by the web app. Worktree, commit, push, and PR
+  HTTP routes stop being called by the web app. Sign-in failures that used to
+  open a shell show text guidance and a retry action instead (AC-004.12). Worktree, commit, push, and PR
   paths are untouched (AC-003.6).
 
 ## In-place configuration

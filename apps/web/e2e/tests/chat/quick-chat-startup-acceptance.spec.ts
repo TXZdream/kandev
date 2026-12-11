@@ -139,8 +139,7 @@ test.describe("Quick Chat startup acceptance", () => {
       })
       .toBe(1);
 
-    await dialog.getByTestId("quick-chat-add-menu-trigger").click();
-    await testPage.getByTestId("quick-chat-new-agent").click();
+    await dialog.getByTestId("quick-chat-new-agent").click();
     await expect(dialog.getByTestId("task-description-input")).toHaveValue(newerDraft);
     expect(creationIds).toHaveLength(1);
   });
@@ -250,8 +249,7 @@ test.describe("Quick Chat startup acceptance", () => {
     expect(sessions.sessions.filter((session) => session.id === allocated.session_id)).toHaveLength(
       1,
     );
-    await reopened.getByTestId("quick-chat-add-menu-trigger").click();
-    await testPage.getByTestId("quick-chat-new-agent").click();
+    await reopened.getByTestId("quick-chat-new-agent").click();
     await expect(reopened.getByTestId("task-description-input")).toHaveValue("");
   });
 });

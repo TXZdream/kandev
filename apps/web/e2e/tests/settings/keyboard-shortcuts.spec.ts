@@ -23,13 +23,11 @@ test.describe("Keyboard Shortcuts Settings", () => {
 
     await expect(testPage.locator("#chat-submit-key")).toBeVisible({ timeout: 10_000 });
 
-    // Original 3 shortcuts
+    // Original shortcuts
     await expect(testPage.getByTestId("shortcut-recorder-SEARCH")).toBeVisible();
-    await expect(testPage.getByTestId("shortcut-recorder-FILE_SEARCH")).toBeVisible();
     await expect(testPage.getByTestId("shortcut-recorder-QUICK_CHAT")).toBeVisible();
 
     // Newly exposed shortcuts
-    await expect(testPage.getByTestId("shortcut-recorder-BOTTOM_TERMINAL")).toBeVisible();
     await expect(testPage.getByTestId("shortcut-recorder-TOGGLE_SIDEBAR")).toBeVisible();
     await expect(testPage.getByTestId("shortcut-recorder-COMMAND_PANEL")).toBeVisible();
     await expect(testPage.getByTestId("shortcut-recorder-NEW_TASK")).toBeVisible();
@@ -53,8 +51,7 @@ test.describe("Keyboard Shortcuts Settings", () => {
 
     await testPage.goto(KEYBOARD_SETTINGS_PATH);
 
-    // Find the BOTTOM_TERMINAL recorder and verify it shows the default (Cmd+J or Ctrl+J)
-    const recorder = testPage.getByTestId("shortcut-recorder-BOTTOM_TERMINAL");
+    const recorder = testPage.getByTestId("shortcut-recorder-NEW_TASK");
     await expect(recorder).toBeVisible({ timeout: 10_000 });
 
     // Click to start recording
@@ -75,7 +72,7 @@ test.describe("Keyboard Shortcuts Settings", () => {
 
     // Reload the page and verify the shortcut persisted
     await testPage.goto(KEYBOARD_SETTINGS_PATH);
-    const recorderAfterReload = testPage.getByTestId("shortcut-recorder-BOTTOM_TERMINAL");
+    const recorderAfterReload = testPage.getByTestId("shortcut-recorder-NEW_TASK");
     await expect(recorderAfterReload).toBeVisible({ timeout: 10_000 });
     await expect(recorderAfterReload).toContainText("T");
   });

@@ -1,14 +1,20 @@
 ---
-status: draft
+status: superseded
 system: ui
 requirements:
   - REQ-UI-QUICK-TERMINAL-001
 created: 2026-11-11
+updated: 2026-12-12
 owners:
   - kandev
 ---
 
 # Quick Terminal render lifecycle
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> Quick Terminal tabs no longer exist. This document records the removed design.
+
 
 ## Purpose and ownership
 

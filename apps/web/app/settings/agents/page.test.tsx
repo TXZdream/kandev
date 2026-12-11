@@ -73,7 +73,6 @@ vi.mock("@/components/settings/agents/agent-profiles-section", () => ({
 }));
 vi.mock("@/components/settings/custom-tui-mcp-card", () => ({ CustomTUIMcpCard: () => null }));
 vi.mock("@/components/settings/dynamic-agents-card", () => ({ DynamicAgentsCard: () => null }));
-vi.mock("@/components/settings/host-shell-dialog", () => ({ HostShellDialog: () => null }));
 vi.mock("@/components/settings/add-tui-agent-dialog", () => ({ AddTUIAgentDialog: () => null }));
 
 import AgentsSettingsPage from "./page";

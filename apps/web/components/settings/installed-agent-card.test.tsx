@@ -25,9 +25,6 @@ vi.mock("@/components/settings/agent-login-dialog", () => ({
 vi.mock("@/components/settings/agent-runtime-update-control", () => ({
   AgentRuntimeUpdateControl: () => null,
 }));
-vi.mock("@/components/settings/host-shell-dialog", () => ({
-  HostShellDialog: () => null,
-}));
 vi.mock("@/components/routing/app-link", () => ({
   default: ({ children, ...props }: { children?: ReactNode }) => <a {...props}>{children}</a>,
 }));

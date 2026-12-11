@@ -11,11 +11,6 @@ export type AgentLoginSession = {
   exit_code?: number;
 };
 
-export type HostShellStartOptions = ApiRequestOptions & {
-  /** Stable browser-local identity used to isolate Quick Chat terminal tabs. */
-  clientId?: string;
-};
-
 export type AgentLoginStartOptions = ApiRequestOptions & {
   commandVariant?: string;
 };
@@ -62,26 +57,6 @@ export function agentLoginStreamUrl(sessionID: string): string {
   const url = new URL(apiBaseUrl);
   const proto = url.protocol === "https:" ? "wss:" : "ws:";
   return `${proto}//${url.host}/api/v1/agent-login/sessions/${sessionID}/stream`;
-}
-
-/**
- * Start a plain host shell PTY (spawns $SHELL, or bash/sh fallback). Reuses
- * the same session manager as agent-login, so stop/resize/stream all use the
- * same session-ID-based endpoints.
- */
-export async function startHostShell(
-  size: { cols: number; rows: number },
-  options?: HostShellStartOptions,
-): Promise<AgentLoginSession> {
-  const { clientId, ...requestOptions } = options ?? {};
-  return fetchJson<AgentLoginSession>("/api/v1/host-shell/start", {
-    ...requestOptions,
-    init: {
-      method: "POST",
-      body: JSON.stringify({ ...size, ...(clientId ? { client_id: clientId } : {}) }),
-      ...(requestOptions.init ?? {}),
-    },
-  });
 }
 
 export async function getAgentLoginStatus(sessionID: string): Promise<AgentLoginSession> {

@@ -4,7 +4,6 @@ import {
   IconMessageCircle,
   IconPlus,
   IconPuzzle,
-  IconTerminal2,
 } from "@tabler/icons-react";
 import type { Canvas } from "@/lib/api/domains/canvas-api";
 import { canvasHref } from "@/lib/api/domains/canvas-api";
@@ -13,7 +12,7 @@ import type { Automation } from "@/lib/types/automation";
 import type { ResolvedDestination, DestinationIcon } from "@/lib/navigation/types";
 import type { SidebarShortcutTarget } from "./layout-types";
 
-export type SidebarHostActionId = "new_task" | "quick_chat" | "quick_terminal";
+export type SidebarHostActionId = "new_task" | "quick_chat";
 
 export type ShortcutCatalogEntry = {
   target: SidebarShortcutTarget;
@@ -52,7 +51,6 @@ const DEFAULT_HOST_ACTIONS: Array<{
 }> = [
   { id: "new_task", labelKey: "sidebar:newTask", icon: IconPlus },
   { id: "quick_chat", labelKey: "sidebar:quickChat", icon: IconMessageCircle },
-  { id: "quick_terminal", labelKey: "sidebar:quickTerminal", icon: IconTerminal2 },
 ];
 
 function isEligibleCanvas(canvas: Canvas, workspaceId: string | undefined): boolean {

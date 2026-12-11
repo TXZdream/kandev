@@ -270,6 +270,16 @@ settings tree.
   REQ-PLATFORM-LSP-FILE-INTELLIGENCE-001,
   REQ-PLATFORM-LSP-CONTINUITY-GRADUATION-001, and
   AC-TASKS-TASK-UNREAD-DOT-001.12.
+- **AC-TASKS-COMMAND-CENTER-004.12:** The web app shall open no general
+  shell: Quick Terminal, its launchers and shortcut entries, task user shells,
+  the bottom terminal and its shortcut, and the host shell dialog shall not
+  exist. The assistant tab strip shall offer only conversation tabs and one
+  new-chat control. Where a CLI or MCP server needs a sign-in, the surface
+  shall tell the user to sign in from the agent's CLI and retry; the agent
+  sign-in terminal and the CLI-mode session terminal remain. This supersedes
+  REQ-UI-TERMINAL-CLOSE-FEEDBACK-001, REQ-UI-MOBILE-SHELL-ARROWS-001,
+  and the terminal tab criteria of REQ-UI-QUICK-TERMINAL-001 and
+  REQ-UI-QUICK-TERMINAL-002.
 
 ### REQ-TASKS-COMMAND-CENTER-005: Replacement visual system and phone parity
 

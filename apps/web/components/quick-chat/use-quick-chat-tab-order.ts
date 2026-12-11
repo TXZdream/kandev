@@ -6,10 +6,9 @@ import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { createQueuedUserSettingsSyncWithResponse } from "@/lib/user-settings-sync";
 import { mapUserSettingsResponse } from "@/lib/ssr/user-settings";
 import { orderQuickChatTabs } from "@/lib/state/slices/ui/quick-chat-tab-order";
-import type { QuickChatSession, QuickTerminalTab } from "@/lib/state/slices/ui/types";
+import type { QuickChatSession } from "@/lib/state/slices/ui/types";
 
 export const conversationTabReference = (sessionId: string) => `conversation:${sessionId}`;
-export const terminalTabReference = (tabId: string) => `terminal:${tabId}`;
 
 export function adjacentQuickChatTabReference(
   order: readonly string[],
@@ -41,12 +40,8 @@ function cloneTabOrderMap(source: Record<string, string[]> | undefined) {
   );
 }
 
-/** Provides mixed-tab ordering and a serialized user-settings save queue. */
-export function useQuickChatTabOrder(
-  workspaceId: string,
-  sessions: QuickChatSession[],
-  terminalTabs: QuickTerminalTab[],
-) {
+/** Provides conversation tab ordering and a serialized user-settings save queue. */
+export function useQuickChatTabOrder(workspaceId: string, sessions: QuickChatSession[]) {
   const appStore = useAppStoreApi();
   const state = useAppStore(
     useShallow((store) => ({
@@ -67,12 +62,8 @@ export function useQuickChatTabOrder(
   const saveVersion = useRef(0);
 
   const ordered = useMemo(() => {
-    return orderQuickChatTabs(
-      sessions,
-      terminalTabs,
-      state.optimisticOrder ?? state.persistedOrder,
-    );
-  }, [sessions, state.optimisticOrder, state.persistedOrder, terminalTabs]);
+    return orderQuickChatTabs(sessions, state.optimisticOrder ?? state.persistedOrder);
+  }, [sessions, state.optimisticOrder, state.persistedOrder]);
 
   const persistOrder = useCallback(
     (order: string[]) => {

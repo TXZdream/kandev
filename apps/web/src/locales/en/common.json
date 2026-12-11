@@ -514,7 +514,6 @@
   "noOptionFound": "No option found.",
   "searchPlaceholder": "Search...",
   "selectOption": "Select option...",
-  "terminalNumbered": "Terminal {{seq}}",
   "preciseDated": "{{date}}, {{time}}",
   "preciseToday": "Today, {{time}}",
   "preciseYesterday": "Yesterday, {{time}}",

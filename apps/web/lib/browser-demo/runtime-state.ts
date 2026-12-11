@@ -171,21 +171,6 @@ export function withDemoEnvironment(session: TaskSession): TaskSession {
   return { ...session, task_environment_id: session.task_environment_id ?? DEMO_ENVIRONMENT_ID };
 }
 
-export function demoTerminal() {
-  return {
-    id: DEMO_TERMINAL_ID,
-    terminal_id: DEMO_TERMINAL_ID,
-    kind: "ordinary",
-    seq: 1,
-    display_name: "Terminal 1",
-    custom_name: null,
-    state: "open",
-    pty_status: "running",
-    label: "Terminal 1",
-    closable: true,
-  };
-}
-
 export const scope: DedicatedWorkerGlobalScope = self as never;
 
 export let state = createDemoState();
@@ -221,7 +206,6 @@ export const conversationRuntime = createDemoConversationRuntime(socketMessage);
 
 export const DEMO_ENVIRONMENT_ID = "demo-environment";
 
-export const DEMO_TERMINAL_ID = "demo-terminal-1";
 
 export const TASK_UPDATED_EVENT = "task.updated";
 

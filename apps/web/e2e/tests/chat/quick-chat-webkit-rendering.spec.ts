@@ -26,7 +26,7 @@ async function readPanelGeometry(panel: Locator) {
 
 test.describe("Quick Chat WebKit rendering", () => {
   // @covers AC-UI-QUICK-CHAT-ELEVATION-001.8
-  test("keeps the docked panel transform-free and pixel-aligned for chat and terminal", async ({
+  test("keeps the docked panel transform-free and pixel-aligned across tab changes", async ({
     testPage,
     apiClient,
   }) => {
@@ -43,11 +43,10 @@ test.describe("Quick Chat WebKit rendering", () => {
     expect(initial.transformFree).toBe(true);
     expect(Number.isInteger(initial.x)).toBe(true);
 
-    await dialog.getByTestId("quick-chat-add-menu-trigger").click();
-    await testPage.getByTestId("quick-chat-new-terminal").click();
-    await expect(dialog.getByTestId("quick-terminal-terminal")).toBeVisible({ timeout: 15_000 });
-    const terminal = await readPanelGeometry(panel);
-    expect(terminal).toEqual(initial);
+    await dialog.getByTestId("quick-chat-new-agent").click();
+    await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 5_000 });
+    const afterNewTab = await readPanelGeometry(panel);
+    expect(afterNewTab).toEqual(initial);
 
     await testPage.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible();

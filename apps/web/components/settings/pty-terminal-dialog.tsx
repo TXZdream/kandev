@@ -105,7 +105,7 @@ function PtySessionView({
   );
 }
 
-/** Dialog wrapper used by agent-login and host-shell settings flows. */
+/** Dialog wrapper used by agent-login settings flows. */
 export function PtyTerminalDialog({
   open,
   onOpenChange,

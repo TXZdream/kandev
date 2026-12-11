@@ -10,7 +10,6 @@ vi.mock("@/lib/ws/connection", () => ({ getWebSocketClient: vi.fn() }));
 
 import { ApiError } from "../client";
 import {
-  authenticateAgentMcp,
   isAgentMcpRecoveryBusyError,
   retryAgentMcpConnection,
 } from "./session-api";
@@ -18,27 +17,6 @@ import {
 describe("task MCP recovery API", () => {
   beforeEach(() => fetchJson.mockReset());
 
-  it("posts only the native server ID for authentication", async () => {
-    fetchJson.mockResolvedValue({
-      terminal_id: "terminal-1",
-      task_environment_id: "environment-1",
-      label: "Sign in to Figma",
-      reused: false,
-    });
-
-    await authenticateAgentMcp("session/1", SERVER_ID);
-
-    expect(fetchJson).toHaveBeenCalledWith(
-      "/api/v1/task-sessions/session%2F1/mcp/authenticate",
-      expect.objectContaining({
-        init: {
-          method: "POST",
-          body: JSON.stringify({ server_id: SERVER_ID }),
-        },
-      }),
-    );
-    expect(JSON.stringify(fetchJson.mock.calls[0])).not.toContain("command");
-  });
 
   it("posts only the native server ID to retry and returns typed readiness", async () => {
     fetchJson.mockResolvedValue({

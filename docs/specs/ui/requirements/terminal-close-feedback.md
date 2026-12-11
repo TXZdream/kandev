@@ -1,12 +1,18 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-08-14
-updated: 2026-09-10
+updated: 2026-12-12
 owners:
   - kandev
 ---
 # Terminal close feedback Requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the task terminals this feedback applied to.
+> This document records the removed behavior.
+
 
 ## Overview
 

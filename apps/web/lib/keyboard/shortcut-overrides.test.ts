@@ -14,7 +14,6 @@ describe("CONFIGURABLE_SHORTCUTS", () => {
     const ids = Object.keys(CONFIGURABLE_SHORTCUTS);
     expect(ids).toContain("SEARCH");
     expect(ids).toContain("QUICK_CHAT");
-    expect(ids).toContain("BOTTOM_TERMINAL");
     expect(ids).toContain("TOGGLE_SIDEBAR");
     expect(ids).toContain("COMMAND_PANEL");
     expect(ids).toContain("NEW_TASK");
@@ -26,14 +25,14 @@ describe("CONFIGURABLE_SHORTCUTS", () => {
     expect(ids).toContain("REVERSE_SEARCH");
     expect(ids).toContain("OPEN_TASK_PR");
     expect(ids).toContain("WORKSPACE_PICKER");
-    expect(ids).toHaveLength(14);
+    expect(ids).toHaveLength(13);
   });
 
   it("each entry has a catalog key and default matching SHORTCUTS", () => {
     for (const entry of Object.values(CONFIGURABLE_SHORTCUTS)) {
       expect(entry.labelKey).toMatch(/^settings:shortcut/);
     }
-    expect(CONFIGURABLE_SHORTCUTS.BOTTOM_TERMINAL.default).toBe(SHORTCUTS.BOTTOM_TERMINAL);
+    expect(CONFIGURABLE_SHORTCUTS.QUICK_CHAT.default).toBe(SHORTCUTS.QUICK_CHAT);
     expect(CONFIGURABLE_SHORTCUTS.TOGGLE_SIDEBAR.default).toBe(UNBOUND_SHORTCUT);
     expect(CONFIGURABLE_SHORTCUTS.COMMAND_PANEL.default).toBe(SHORTCUTS.COMMAND_PANEL);
     expect(CONFIGURABLE_SHORTCUTS.NEW_TASK.default).toBe(SHORTCUTS.NEW_TASK);
@@ -54,22 +53,22 @@ describe("CONFIGURABLE_SHORTCUTS", () => {
 
 describe("getShortcut", () => {
   it("returns default when no overrides provided", () => {
-    expect(getShortcut("BOTTOM_TERMINAL")).toBe(SHORTCUTS.BOTTOM_TERMINAL);
+    expect(getShortcut("QUICK_CHAT")).toBe(SHORTCUTS.QUICK_CHAT);
     expect(getShortcut("TOGGLE_SIDEBAR")).toBe(UNBOUND_SHORTCUT);
   });
 
   it("returns default when override does not contain the ID", () => {
-    expect(getShortcut("BOTTOM_TERMINAL", {})).toBe(SHORTCUTS.BOTTOM_TERMINAL);
+    expect(getShortcut("QUICK_CHAT", {})).toBe(SHORTCUTS.QUICK_CHAT);
   });
 
   it("returns override when present", () => {
     const override = { key: "t", modifiers: { ctrlOrCmd: true, shift: true } };
-    const result = getShortcut("BOTTOM_TERMINAL", { BOTTOM_TERMINAL: override });
+    const result = getShortcut("QUICK_CHAT", { QUICK_CHAT: override });
     expect(result).toEqual(override);
   });
 
   it("does not affect other shortcuts when one is overridden", () => {
-    const overrides = { BOTTOM_TERMINAL: { key: "x", modifiers: { ctrlOrCmd: true } } };
+    const overrides = { QUICK_CHAT: { key: "x", modifiers: { ctrlOrCmd: true } } };
     expect(getShortcut("TOGGLE_SIDEBAR", overrides)).toBe(UNBOUND_SHORTCUT);
   });
 });
@@ -82,7 +81,7 @@ describe("isUnboundShortcut", () => {
   });
 
   it("returns false for a real shortcut", () => {
-    expect(isUnboundShortcut(SHORTCUTS.BOTTOM_TERMINAL)).toBe(false);
+    expect(isUnboundShortcut(SHORTCUTS.QUICK_CHAT)).toBe(false);
   });
 });
 
@@ -99,7 +98,7 @@ describe("resolveAllShortcuts", () => {
     const override = { key: "m", modifiers: { alt: true } };
     const result = resolveAllShortcuts({ TOGGLE_SIDEBAR: override });
     expect(result.TOGGLE_SIDEBAR).toEqual(override);
-    expect(result.BOTTOM_TERMINAL).toBe(SHORTCUTS.BOTTOM_TERMINAL);
+    expect(result.QUICK_CHAT).toBe(SHORTCUTS.QUICK_CHAT);
     expect(result.SEARCH).toBe(SHORTCUTS.SEARCH);
     expect(result.TASK_SWITCHER).toBe(SHORTCUTS.TASK_SWITCHER);
   });

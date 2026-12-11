@@ -8,7 +8,6 @@ import { defaultState, mergeInitialState } from "@/lib/state/default-state";
 import type { AppState } from "@/lib/state/store";
 import type { MCPAttachmentHistory } from "@/lib/state/slices/session-runtime/types";
 
-const TERMINAL_TAB_ID = "terminal-1";
 const AGENTCTL_SESSION_ID = "session-1";
 const AGENTCTL_TASK_ID = "task-1";
 const FIRST_AGENT_EXECUTION_ID = "execution-1";
@@ -303,36 +302,6 @@ describe("hydrateUI — quick chat lifecycle", () => {
     expect(result.quickChat.activeSessionId).toBe("quick-chat-setup:ws-1:chat");
   });
 
-  it("restores server-owned terminal tabs during a fresh hydration", () => {
-    const result = produce(makeDraft(), (draft: Draft<AppState>) => {
-      hydrateUI(draft, {
-        quickChat: {
-          isOpen: false,
-          activeSessionId: null,
-          sessions: [],
-          terminalTabs: [
-            {
-              tabId: TERMINAL_TAB_ID,
-              workspaceId: "ws-1",
-              sessionId: "pty-1",
-              sequence: 1,
-              status: "running",
-            },
-          ],
-          activeKind: "terminal",
-          activeTerminalTabId: TERMINAL_TAB_ID,
-          lastTerminalTabIdByWorkspace: { "ws-1": TERMINAL_TAB_ID },
-        },
-      });
-    });
-
-    expect(result.quickChat.terminalTabs).toEqual([
-      expect.objectContaining({ tabId: TERMINAL_TAB_ID, sessionId: "pty-1" }),
-    ]);
-    expect(result.quickChat.activeKind).toBe("terminal");
-    expect(result.quickChat.activeTerminalTabId).toBe(TERMINAL_TAB_ID);
-  });
-
   it("preserves live quick chat sessions omitted by stale hydration", () => {
     const result = produce(makeDraft(), (draft: Draft<AppState>) => {
       draft.quickChat = {
@@ -353,80 +322,6 @@ describe("hydrateUI — quick chat lifecycle", () => {
     expect(result.quickChat.sessions).toHaveLength(1);
     expect(result.quickChat.sessions[0].sessionId).toBe("stale-session");
     expect(result.quickChat.isOpen).toBe(true);
-  });
-
-  it("preserves browser-local terminal tabs when server conversations resync", () => {
-    const result = produce(makeDraft(), (draft: Draft<AppState>) => {
-      draft.quickChat = {
-        ...draft.quickChat,
-        isOpen: true,
-        activeSessionId: "chat-1",
-        sessions: [{ sessionId: "chat-1", workspaceId: "ws-1", kind: "chat" }],
-        terminalTabs: [
-          {
-            tabId: TERMINAL_TAB_ID,
-            workspaceId: "ws-1",
-            sessionId: "pty-1",
-            sequence: 1,
-            status: "running",
-          },
-        ],
-        activeKind: "terminal",
-        activeTerminalTabId: TERMINAL_TAB_ID,
-        lastTerminalTabIdByWorkspace: { "ws-1": TERMINAL_TAB_ID },
-      };
-      hydrateUI(draft, {
-        quickChat: {
-          isOpen: false,
-          activeSessionId: null,
-          sessions: [],
-        },
-      });
-    });
-
-    expect(result.quickChat.sessions).toHaveLength(1);
-    expect(result.quickChat.terminalTabs).toHaveLength(1);
-    expect(result.quickChat.activeKind).toBe("terminal");
-    expect(result.quickChat.activeTerminalTabId).toBe(TERMINAL_TAB_ID);
-    expect(result.quickChat.isOpen).toBe(true);
-  });
-});
-
-describe("hydrateUI — terminal descriptor reconciliation", () => {
-  it("treats an empty server terminal list as authoritative during hydration", () => {
-    const result = produce(makeDraft(), (draft: Draft<AppState>) => {
-      draft.quickChat = {
-        ...draft.quickChat,
-        isOpen: true,
-        activeSessionId: null,
-        sessions: [],
-        terminalTabs: [
-          {
-            tabId: TERMINAL_TAB_ID,
-            workspaceId: "ws-1",
-            sessionId: "pty-stale",
-            sequence: 1,
-            status: "running",
-          },
-        ],
-        activeKind: "terminal",
-        activeTerminalTabId: TERMINAL_TAB_ID,
-        lastTerminalTabIdByWorkspace: { "ws-1": TERMINAL_TAB_ID },
-      };
-      hydrateUI(draft, {
-        quickChat: {
-          isOpen: false,
-          activeSessionId: null,
-          sessions: [],
-          terminalTabs: [],
-        },
-      });
-    });
-
-    expect(result.quickChat.terminalTabs).toEqual([]);
-    expect(result.quickChat.activeKind).toBe("conversation");
-    expect(result.quickChat.activeTerminalTabId).toBeNull();
-    expect(result.quickChat.isOpen).toBe(false);
   });
 });
 

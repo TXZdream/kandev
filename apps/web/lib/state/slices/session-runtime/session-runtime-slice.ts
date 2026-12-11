@@ -17,11 +17,6 @@ import { buildSessionViewActions } from "./session-runtime-view-actions";
 import { buildSessionGitCheckoutActions } from "./session-runtime-git-checkout-actions";
 import { buildBackgroundWorkActions } from "./session-runtime-background-work";
 import { buildSessionConfigurationFeedbackActions } from "./session-configuration-feedback";
-import {
-  buildUserShellActions,
-  migrateUserShellScopes,
-  purgeUserShellEnvironment,
-} from "./user-shells-state";
 
 const maxProcessOutputBytes = 2 * 1024 * 1024;
 // Shell + terminal streams are unbounded over a session's lifetime; cap them at
@@ -102,7 +97,6 @@ function purgeEnvScopedRuntime(state: SessionRuntimeSliceState, envKey: string) 
   delete state.sessionCommits.loading[envKey];
   delete state.sessionCommits.refetchTrigger[envKey];
   delete state.gitCheckoutGeneration.byEnvironmentId[envKey];
-  purgeUserShellEnvironment(state.userShells, envKey);
   delete state.workspaceRestoration.byEnvironmentId[envKey];
 }
 
@@ -148,16 +142,6 @@ export const defaultSessionRuntimeState: SessionRuntimeSliceState = {
   promptUsage: { bySessionId: {} },
   usageInvalidation: { bySessionId: {} },
   sessionTodos: { bySessionId: {} },
-  userShells: {
-    byScope: {},
-    byEnvironmentId: {},
-    dismissedByScope: {},
-    dismissedByEnvironmentId: {},
-    loading: {},
-    loaded: {},
-    listed: {},
-    sharedGeneration: {},
-  },
   prepareProgress: { bySessionId: {} },
   launchWarning: { bySessionId: {} },
   sessionPollMode: { bySessionId: {} },
@@ -348,9 +332,6 @@ export function migrateEnvKeyedData(
   migrate(draft.gitStatus.byEnvironmentId);
   migrate(draft.shell.outputs);
   migrate(draft.shell.statuses);
-  migrate(draft.userShells.byEnvironmentId);
-  migrate(draft.userShells.dismissedByEnvironmentId);
-  migrateUserShellScopes(draft, sessionId, environmentId);
   const workspaceAttempt = draft.workspaceRestoration.byEnvironmentId[sessionId];
   if (workspaceAttempt) {
     if (!(environmentId in draft.workspaceRestoration.byEnvironmentId)) {
@@ -585,5 +566,8 @@ export const createSessionRuntimeSlice: SliceCreator<SessionRuntimeSlice> = (set
     }),
   ...buildSessionViewActions(set),
   ...buildBackgroundWorkActions(set),
-  ...buildUserShellActions(set),
+  setSessionPollMode: (sessionId, mode) =>
+    set((draft) => {
+      draft.sessionPollMode.bySessionId[sessionId] = mode;
+    }),
 });

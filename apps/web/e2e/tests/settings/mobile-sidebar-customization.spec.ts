@@ -33,7 +33,7 @@ type MobileSidebarLayoutNode = {
   name?: string;
   shortcuts?: Array<{
     id: string;
-    target: { kind: "host_action"; id: "quick_chat" | "quick_terminal" };
+    target: { kind: "host_action"; id: "quick_chat" };
   }>;
 };
 
@@ -64,10 +64,7 @@ async function seedMobileLayout(
             kind: "shortcuts",
             visible: true,
             name: "Pinned",
-            shortcuts: [
-              { id: "chat", target: { kind: "host_action", id: "quick_chat" } },
-              { id: "terminal", target: { kind: "host_action", id: "quick_terminal" } },
-            ],
+            shortcuts: [{ id: "chat", target: { kind: "host_action", id: "quick_chat" } }],
           } satisfies MobileSidebarLayoutNode,
         ],
       },
@@ -292,7 +289,6 @@ for (const homeVisible of [true, false]) {
     await expect(layout).toBeVisible();
     const chat = layout.getByTestId("mobile-quick-chat-button");
     await expect(chat).toBeVisible();
-    await expect(layout.getByTestId("mobile-quick-terminal-button")).toBeVisible();
     const home = layout.getByRole("link", { name: "Home", exact: true });
     await expect(home).toHaveCount(homeVisible ? 1 : 0);
     if (homeVisible) {

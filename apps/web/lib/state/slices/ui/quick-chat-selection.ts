@@ -80,7 +80,7 @@ export function restoreQuickChatSession(
   const matching = sessions.filter(
     (session) => session.workspaceId === workspaceId && (session.kind ?? "chat") === kind,
   );
-  return orderQuickChatTabs(matching, [], savedOrder).sessions[0]?.sessionId;
+  return orderQuickChatTabs(matching, savedOrder).sessions[0]?.sessionId;
 }
 
 export function touchQuickChatSelectionOrder(

@@ -9,31 +9,19 @@ const WAIT_DELAY_MESSAGE = "WaitDelay expired before I/O complete";
 const RETRY_BUTTON_TEST_ID = "agent-mcp-retry";
 const DIAGNOSTIC_MESSAGE_TEST_ID = "agent-mcp-diagnostic-message";
 const TEST_SERVER_ID = "server-a";
+const AUTH_GUIDANCE =
+  "Authentication is required. Sign in to this MCP server from the agent's CLI, then retry the connection.";
 
 vi.mock("@/lib/api/domains/session-api", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/api/domains/session-api")>();
   return { ...actual, retryAgentMcpConnection };
 });
 
-vi.mock("@/components/state-provider", () => ({
-  useAppStoreApi: () => ({
-    getState: () => ({
-      addUserShell: vi.fn(),
-      setRightPanelActiveTab: vi.fn(),
-      setMobileSessionPanel: vi.fn(),
-    }),
-  }),
-}));
-
 vi.mock("@/hooks/use-responsive-breakpoint", () => ({
   useResponsiveBreakpoint: () => ({
     isFinePointer: true,
     usesDesktopWorkbench: true,
   }),
-}));
-
-vi.mock("@/lib/state/dockview-store", () => ({
-  useDockviewStore: () => vi.fn(),
 }));
 
 describe("agent MCP recovery feedback", () => {
@@ -69,7 +57,7 @@ describe("agent MCP recovery feedback", () => {
     ).toBe("task:agentMcpVerificationCommandFailed");
   });
 
-  it("renders authentication required feedback with warning styling", () => {
+  it("asks the user to sign in from the agent CLI and retry, with warning styling", () => {
     const step: PrepareStepInfo = {
       name: "",
       kind: "agent_mcp_verification",
@@ -78,11 +66,10 @@ describe("agent MCP recovery feedback", () => {
       status: "failed",
     };
 
-    render(<AgentMcpPrepareActions step={step} sessionId="session-1" taskId="task-1" />);
+    render(<AgentMcpPrepareActions step={step} sessionId="session-1" />);
 
-    const message = screen.getByText("Authentication is required.");
+    const message = screen.getByText(AUTH_GUIDANCE);
     expect(message.className).toContain("text-amber-700");
-    expect(screen.getByTestId("agent-mcp-authenticate")).toBeTruthy();
     expect(screen.getByTestId(RETRY_BUTTON_TEST_ID)).toBeTruthy();
   });
 
@@ -95,11 +82,10 @@ describe("agent MCP recovery feedback", () => {
       status: "failed",
     };
 
-    render(<AgentMcpPrepareActions step={step} sessionId="session-1" taskId="task-1" />);
+    render(<AgentMcpPrepareActions step={step} sessionId="session-1" />);
 
     const message = screen.getByText("Could not connect to this MCP server.");
     expect(message.className).toContain("text-destructive");
-    expect(screen.queryByTestId("agent-mcp-authenticate")).toBeNull();
     expect(screen.getByTestId(RETRY_BUTTON_TEST_ID)).toBeTruthy();
   });
 });
@@ -124,7 +110,7 @@ describe("agent MCP diagnostic details", () => {
       },
     };
 
-    render(<AgentMcpPrepareActions step={step} sessionId="session-1" taskId="task-1" />);
+    render(<AgentMcpPrepareActions step={step} sessionId="session-1" />);
 
     expect(screen.getByText("Native command failed during server approval.")).toBeTruthy();
     const details = screen.getByTestId("agent-mcp-diagnostic");
@@ -154,7 +140,7 @@ describe("agent MCP diagnostic details", () => {
       },
     };
 
-    render(<AgentMcpPrepareActions step={step} sessionId="session-1" taskId="task-1" />);
+    render(<AgentMcpPrepareActions step={step} sessionId="session-1" />);
 
     expect(screen.getByTestId("agent-mcp-diagnostic").textContent).toContain(
       "Cleanup error: process cleanup failed",
@@ -189,7 +175,7 @@ describe("agent MCP diagnostic details", () => {
         tool_count: 1,
       });
 
-    render(<AgentMcpPrepareActions step={step} sessionId="session-1" taskId="task-1" />);
+    render(<AgentMcpPrepareActions step={step} sessionId="session-1" />);
 
     fireEvent.click(screen.getByTestId(RETRY_BUTTON_TEST_ID));
     expect(
@@ -246,7 +232,6 @@ describe("agent MCP retry command feedback", () => {
           status: "failed",
         }}
         sessionId="session-1"
-        taskId="task-1"
       />,
     );
 
@@ -257,7 +242,7 @@ describe("agent MCP retry command feedback", () => {
     expect(screen.queryByText("Could not connect to this MCP server.")).toBeNull();
   });
 
-  it("keeps authentication-required feedback and controls when the retry diagnostic is command-scoped", async () => {
+  it("keeps authentication-required guidance when the retry diagnostic is command-scoped", async () => {
     retryAgentMcpConnection.mockResolvedValueOnce({
       provider_id: "cursor",
       server_id: TEST_SERVER_ID,
@@ -281,14 +266,12 @@ describe("agent MCP retry command feedback", () => {
           status: "failed",
         }}
         sessionId="session-1"
-        taskId="task-1"
       />,
     );
 
     fireEvent.click(screen.getByTestId(RETRY_BUTTON_TEST_ID));
 
-    await waitFor(() => expect(screen.getAllByText("Authentication is required.")).toHaveLength(2));
-    expect(screen.getByTestId("agent-mcp-authenticate")).toBeTruthy();
+    await waitFor(() => expect(screen.getAllByText(AUTH_GUIDANCE)).toHaveLength(2));
     expect(screen.getByTestId(DIAGNOSTIC_MESSAGE_TEST_ID).textContent).toBe(
       "sign in before approving this server",
     );

@@ -10,7 +10,6 @@ import type {
 } from "./workspace-restoration";
 import type { NativeMCPDiagnostic } from "@/lib/prepare/native-mcp-diagnostic";
 import type { ModelCatalog } from "@kandev/types/model-catalog";
-import type { UserShellScope } from "@/lib/state/user-shell-scope";
 import type { WorkspaceRootFilesResponse } from "@/lib/types/workspace-files";
 import type * as ConfigurationFeedback from "./session-configuration-feedback";
 
@@ -468,74 +467,6 @@ export type PromptUsageState = {
   bySessionId: Record<string, PromptUsageEntry>;
 };
 
-/**
- * User shell terminal info. Discriminated by `kind`:
- * - `ordinary` — a DB-backed first-class terminal. Carries seq + custom_name
- *   + state. Renameable, parkable, gets a `#N` badge.
- * - `fixed` — the hardcoded `bottom-panel` terminal (cmd+J). No badge, no
- *   rename, never parked.
- * - `script` — a script-driven terminal. Lifecycle tied to the script.
- *
- * Legacy fields (processId, running, label, closable) are kept optional so
- * old wire shapes still parse cleanly during the transition; new UI reads
- * the discriminated fields below.
- */
-export type UserShellKind = "ordinary" | "fixed" | "script";
-export type UserShellState = "open" | "parked";
-export type UserShellPTYStatus = "running" | "stopped";
-
-export type UserShellInfo = {
-  terminalId: string;
-  kind?: UserShellKind;
-
-  // Ordinary-only metadata.
-  seq?: number;
-  customName?: string | null;
-  displayName?: string;
-  state?: UserShellState;
-  ptyStatus?: UserShellPTYStatus;
-
-  // Legacy / common fields.
-  processId?: string;
-  running?: boolean;
-  label?: string;
-  closable?: boolean;
-  initialCommand?: string;
-};
-
-export type UserShellsState = {
-  /**
-   * Ordinary (DB-backed, task-owned) rows keyed by `userShellScopeKey`.
-   * Different tasks sharing an environment never share this namespace.
-   */
-  byScope: Record<string, UserShellInfo[]>;
-  /**
-   * Unmanaged rows only - fixed (`bottom-panel`), script, and supported
-   * legacy passthrough shells keyed by environmentId. These stay shared
-   * across every task in the environment.
-   */
-  byEnvironmentId: Record<string, UserShellInfo[]>;
-  /** Optimistically dismissed ordinary IDs, scoped by task/environment. */
-  dismissedByScope: Record<string, Record<string, true>>;
-  /** Optimistically dismissed unmanaged IDs, keyed by environmentId. */
-  dismissedByEnvironmentId: Record<string, Record<string, true>>;
-  /** Keyed by `userShellScopeKey`; true while a read for that scope is in flight. */
-  loading: Record<string, boolean>;
-  /** Keyed by `userShellScopeKey`; true once a read settled, successful or not. */
-  loaded: Record<string, boolean>;
-  /**
-   * Keyed by `userShellScopeKey`; true only after a successful list. A settled
-   * failure is `loaded` but not `listed`, so it cannot authorize creation.
-   */
-  listed: Record<string, boolean>;
-  /**
-   * Newest shell-list request generation applied to the environment-shared
-   * rows. Task-scoped lists can finish out of order, so a delayed response
-   * may not overwrite newer fixed/script rows.
-   */
-  sharedGeneration: Record<string, number>;
-};
-
 export type PrepareStepInfo = {
   name: string;
   kind?: string;
@@ -647,7 +578,6 @@ export type SessionRuntimeSliceState = ConfigurationFeedback.ConfigurationFeedba
   promptUsage: PromptUsageState;
   usageInvalidation: { bySessionId: Record<string, number> };
   sessionTodos: SessionTodosState;
-  userShells: UserShellsState;
   prepareProgress: PrepareProgressState;
   launchWarning: LaunchWarningState;
   sessionPollMode: SessionPollModeState;
@@ -761,26 +691,6 @@ export type SessionRuntimeSliceActions = ConfigurationFeedback.ConfigurationFeed
   bumpSessionUsageInvalidation: (sessionId: string) => void;
   // Session todos actions
   setSessionTodos: (sessionId: string, entries: TodoEntry[]) => void;
-  // User shells actions - ordinary rows are task/environment scoped; unmanaged
-  // rows (fixed/script) remain environment scoped.
-  setUserShells: (
-    scope: UserShellScope,
-    shells: UserShellInfo[],
-    sharedGeneration?: number,
-  ) => void;
-  setUserShellsLoading: (scope: UserShellScope, loading: boolean) => void;
-  /** Settles a failed read without granting creation authority. */
-  setUserShellsFailed: (scope: UserShellScope) => void;
-  addUserShell: (scope: UserShellScope, shell: UserShellInfo) => void;
-  removeUserShell: (scope: UserShellScope, terminalId: string) => void;
-  updateUserShell: (
-    scope: UserShellScope,
-    terminalId: string,
-    // `terminalId` is the row key — patching it would silently break
-    // future lookups while leaving the array index pointing at the old
-    // entry. `Omit` removes it from the patch surface.
-    patch: Partial<Omit<UserShellInfo, "terminalId">>,
-  ) => void;
   setSessionPollMode: (sessionId: string, mode: SessionPollMode) => void;
   setEmbeddedVscodeSupport: (sessionId: string, supported: boolean) => void;
   beginWorkspaceRestoration: (
