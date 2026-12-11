@@ -8,59 +8,25 @@ import (
 	"slices"
 	"time"
 
-	"github.com/google/uuid"
-
-	"github.com/kandev/kandev/internal/auth/authn"
-	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/workflow/models"
 )
-
-type undoContextKey struct{}
-
-// withoutJournal marks mutations performed by an undo so they do not record
-// new changes; the undone change carries the history.
-func withoutJournal(ctx context.Context) context.Context {
-	return context.WithValue(ctx, undoContextKey{}, true)
-}
-
-func journalDisabled(ctx context.Context) bool {
-	disabled, _ := ctx.Value(undoContextKey{}).(bool)
-	return disabled
-}
 
 // recordChange journals a committed reversible mutation and returns the
 // change, or nil when the journal is disabled or the record failed.
 func (c *Controller) recordChange(
 	ctx context.Context, kind models.ChangeKind, workflowID, resourceID string, before, after any,
 ) *models.WorkspaceChange {
-	if journalDisabled(ctx) {
+	if models.JournalDisabled(ctx) {
 		return nil
 	}
 	workflow, err := c.svc.GetWorkflow(ctx, workflowID)
 	if err != nil || workflow == nil {
 		return nil
 	}
-	beforeJSON, beforeErr := json.Marshal(before)
-	afterJSON, afterErr := json.Marshal(after)
-	if beforeErr != nil || afterErr != nil {
-		return nil
-	}
-	change := &models.WorkspaceChange{
-		ID: uuid.New().String(), WorkspaceID: workflow.WorkspaceID, Source: models.ChangeSourceUser,
-		Kind: kind, ContainerID: workflowID, ResourceID: resourceID,
-		Before: beforeJSON, After: afterJSON, CreatedAt: time.Now().UTC(),
-	}
-	if identity, ok := authn.IdentityFromContext(ctx); ok {
-		change.ActorUserID = identity.UserID
-	}
-	if principal, ok := mcpscope.PrincipalFromContext(ctx); ok {
-		change.Source = models.ChangeSourceAssistant
-		change.SessionID, change.TaskID = principal.CallerSessionID, principal.CallerTaskID
-	}
-	if !c.svc.RecordChange(ctx, change) {
-		return nil
-	}
-	return change
+	return c.svc.RecordResourceChange(ctx, models.ResourceChange{
+		WorkspaceID: workflow.WorkspaceID, Kind: kind, ContainerID: workflowID,
+		ResourceID: resourceID, Before: before, After: after,
+	})
 }
 
 // recordStepChange journals a step mutation with the stored step as its after
@@ -68,7 +34,7 @@ func (c *Controller) recordChange(
 func (c *Controller) recordStepChange(
 	ctx context.Context, kind models.ChangeKind, step *models.WorkflowStep, before any,
 ) *models.WorkspaceChange {
-	if journalDisabled(ctx) {
+	if models.JournalDisabled(ctx) {
 		return nil
 	}
 	stored, err := c.svc.GetStep(ctx, step.ID)
@@ -115,14 +81,14 @@ func (c *Controller) UndoChange(ctx context.Context, workspaceID, changeID strin
 	if err := c.svc.AuthorizeWorkflow(ctx, change.ContainerID); err != nil {
 		return nil, err
 	}
-	if err := c.applyInverse(withoutJournal(ctx), change); err != nil {
+	if err := c.applyInverse(models.WithoutJournal(ctx), change); err != nil {
 		return nil, c.explainConflict(ctx, change, err)
 	}
 	return c.svc.MarkChangeUndone(ctx, change.ID)
 }
 
 // errResourceChanged reports that a resource no longer matches the change.
-var errResourceChanged = errors.New("resource changed since the journaled change")
+var errResourceChanged = models.ErrChangeResourceChanged
 
 func (c *Controller) explainConflict(ctx context.Context, change *models.WorkspaceChange, err error) error {
 	if !errors.Is(err, errResourceChanged) {
@@ -144,6 +110,9 @@ func (c *Controller) applyInverse(ctx context.Context, change *models.WorkspaceC
 	case models.ChangeKindStepReorder:
 		return c.undoStepReorder(ctx, change)
 	default:
+		if inverse := c.svc.ChangeInverse(change.Kind); inverse != nil {
+			return inverse(ctx, change)
+		}
 		return fmt.Errorf("change kind %q has no inverse", change.Kind)
 	}
 }

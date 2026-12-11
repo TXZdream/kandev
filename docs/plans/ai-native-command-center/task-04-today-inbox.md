@@ -151,5 +151,13 @@ that called a conversation a quick chat. Search keywords keep the old name so
 existing habits still find it. The rename is copy only and is not gated by
 the flag; E2E locators moved to the new name.
 
-Remaining: changing a chip from the card (journaled),
-`today-inbox.spec.ts` and `mobile-today-inbox.spec.ts`.
+Slice 7: the goal task card's workflow chip opens the change-workflow dialog;
+the move is journaled as `task.workflow` with an undo that restores workflow,
+step, and agent choices, and its receipt appears in the conversation through
+`origin_session_id`. Repository and agent chips stay read-only because the
+agent starts on creation (user decision, 2026-12-11). Verified against a
+running backend: move journaled, undo restored the step, second undo `409`.
+
+`today-inbox.spec.ts` and `mobile-today-inbox.spec.ts` are written but have
+not run: local E2E needs `git init -b`, which the local git lacks. CI runs
+them first.

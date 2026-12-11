@@ -222,6 +222,7 @@
   "changeReceiptLabel": "Ćĥàńĝēś ḿàďē ĩń ţĥĩś ćĥàţ",
   "changeReceiptStepCreated": "Àďďēď śţàĝē \"{{name}}\"",
   "changeReceiptStepUpdated": "Ũƥďàţēď śţàĝē \"{{name}}\"",
+  "changeReceiptTaskWorkflow": "Ḿōvēď {{task}} ţō {{workflow}}",
   "changeReceiptStepReordered": "Ŕēōŕďēŕēď śţàĝēś",
   "changeReceiptUndo": "Ũńďō",
   "changeReceiptUndoing": "Ũńďōĩńĝ…",

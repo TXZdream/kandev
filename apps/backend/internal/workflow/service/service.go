@@ -37,6 +37,7 @@ type Service struct {
 	workflowAuthorizationRequired  func(context.Context) bool
 	repo                           *repository.Repository
 	changeEvents                   bus.EventBus
+	changeInverses                 map[models.ChangeKind]ChangeInverse
 	holdResolver                   HoldResolver
 	logger                         *logger.Logger
 	exclusionAdvisor               ImportExclusionAdvisor

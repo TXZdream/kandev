@@ -5,6 +5,7 @@ export type GoalTaskChoice = { id: string; name: string; reason?: string };
 
 export type GoalTaskResult = {
   status?: "resolved" | "ambiguous" | "no_repository" | "no_workflow";
+  workspaceId?: string;
   repository?: GoalTaskChoice;
   workflow?: GoalTaskChoice;
   agentProfileId?: string;
@@ -46,6 +47,7 @@ export function parseGoalTaskResult(result: unknown): GoalTaskResult {
     : [];
   return {
     status: status && STATUSES.has(status) ? (status as GoalTaskResult["status"]) : undefined,
+    workspaceId: asString(record.workspace_id),
     repository: asChoice(record.repository),
     workflow: asChoice(record.workflow),
     agentProfileId: asString(record.agent_profile_id),

@@ -3490,6 +3490,7 @@
   "goalTaskCreated": "タスクを作成しました",
   "goalTaskRepository": "リポジトリ",
   "goalTaskWorkflow": "ワークフロー",
+  "goalTaskChangeWorkflow": "ワークフローを変更（現在: {{name}}）",
   "goalTaskAgent": "エージェント",
   "goalTaskWorkspaceDefaultAgent": "ワークスペースの既定",
   "goalTaskAmbiguous": "使用するリポジトリを確認中: {{names}}",

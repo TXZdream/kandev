@@ -3490,6 +3490,7 @@
   "goalTaskCreated": "작업을 만들었습니다",
   "goalTaskRepository": "저장소",
   "goalTaskWorkflow": "워크플로",
+  "goalTaskChangeWorkflow": "워크플로 변경, 현재 {{name}}",
   "goalTaskAgent": "에이전트",
   "goalTaskWorkspaceDefaultAgent": "워크스페이스 기본값",
   "goalTaskAmbiguous": "사용할 저장소를 물었습니다: {{names}}",

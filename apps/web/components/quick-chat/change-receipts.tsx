@@ -19,11 +19,22 @@ function stepName(change: WorkspaceChange): string {
   return typeof after?.name === "string" ? after.name : "";
 }
 
+function snapshotText(snapshot: unknown, field: string): string {
+  const value = (snapshot as Record<string, unknown> | null)?.[field];
+  return typeof value === "string" ? value : "";
+}
+
 /** One-line localized summary of a journaled change. */
 export function useReceiptSummary(change: WorkspaceChange): string {
   const { t } = useTranslation("chat");
   if (change.kind === "workflow_step.create") {
     return t("changeReceiptStepCreated", { name: stepName(change) });
+  }
+  if (change.kind === "task.workflow") {
+    return t("changeReceiptTaskWorkflow", {
+      task: snapshotText(change.after, "task_title"),
+      workflow: snapshotText(change.after, "workflow_name"),
+    });
   }
   if (change.kind === "workflow_step.update") {
     return t("changeReceiptStepUpdated", { name: stepName(change) });

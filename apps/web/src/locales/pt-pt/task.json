@@ -3490,6 +3490,7 @@
   "goalTaskCreated": "Tarefa criada",
   "goalTaskRepository": "Repositório",
   "goalTaskWorkflow": "Fluxo de trabalho",
+  "goalTaskChangeWorkflow": "Alterar fluxo de trabalho, atualmente {{name}}",
   "goalTaskAgent": "Agente",
   "goalTaskWorkspaceDefaultAgent": "Predefinição do espaço de trabalho",
   "goalTaskAmbiguous": "Perguntou qual repositório: {{names}}",

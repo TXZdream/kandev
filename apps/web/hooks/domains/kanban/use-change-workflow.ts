@@ -169,12 +169,14 @@ export function useChangeWorkflow({
   workspaceId,
   onOpenChange,
   onSuccess,
+  originSessionId,
 }: {
   open: boolean;
   taskId: string | null;
   workspaceId: string | null;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
+  originSessionId?: string;
 }) {
   const taskData = useChangeWorkflowTask({ open, taskId, workspaceId });
   const workflowData = useChangeWorkflowCatalog(open, workspaceId);
@@ -202,13 +204,20 @@ export function useChangeWorkflow({
     if (refreshed) setSourceChanged(true);
     return refreshed;
   }, [taskData.refreshTask]);
+  const workflowChange = useMemo(
+    () =>
+      draft.workflowChange && originSessionId
+        ? { ...draft.workflowChange, origin_session_id: originSessionId }
+        : draft.workflowChange,
+    [draft.workflowChange, originSessionId],
+  );
   const submitState = useChangeWorkflowSubmit({
     open,
     canSubmit: draft.canSubmit,
     task: taskData.task,
     selectedWorkflow: draft.selectedWorkflow,
     selectedStepId: destination.selectedStepId,
-    workflowChange: draft.workflowChange,
+    workflowChange,
     refreshTask,
     onOpenChange,
     onSuccess,

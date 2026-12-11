@@ -3490,6 +3490,7 @@
   "goalTaskCreated": "已创建任务",
   "goalTaskRepository": "仓库",
   "goalTaskWorkflow": "工作流",
+  "goalTaskChangeWorkflow": "更改工作流，当前为 {{name}}",
   "goalTaskAgent": "智能体",
   "goalTaskWorkspaceDefaultAgent": "工作区默认",
   "goalTaskAmbiguous": "已询问使用哪个仓库：{{names}}",

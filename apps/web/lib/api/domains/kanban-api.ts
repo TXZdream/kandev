@@ -381,6 +381,8 @@ export type WorkflowChangePayload = {
   expected_step_id: string;
   expected_updated_at: string;
   agent_overrides: Record<string, string>;
+  /** Conversation whose card asked for the change; its receipt appears there. */
+  origin_session_id?: string;
 };
 
 export type MoveTaskPayload = {

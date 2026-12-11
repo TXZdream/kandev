@@ -3490,6 +3490,7 @@
   "goalTaskCreated": "已建立任務",
   "goalTaskRepository": "儲存庫",
   "goalTaskWorkflow": "工作流程",
+  "goalTaskChangeWorkflow": "更改工作流程，目前為 {{name}}",
   "goalTaskAgent": "代理",
   "goalTaskWorkspaceDefaultAgent": "工作區預設",
   "goalTaskAmbiguous": "已詢問使用哪個儲存庫：{{names}}",

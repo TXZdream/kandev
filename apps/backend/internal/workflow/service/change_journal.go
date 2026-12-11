@@ -2,9 +2,14 @@ package service
 
 import (
 	"context"
+	"encoding/json"
 	"time"
 
+	"github.com/google/uuid"
 	"go.uber.org/zap"
+
+	"github.com/kandev/kandev/internal/auth/authn"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 
 	"github.com/kandev/kandev/internal/events"
 	"github.com/kandev/kandev/internal/events/bus"
@@ -44,6 +49,55 @@ func (s *Service) RecordChange(ctx context.Context, change *models.WorkspaceChan
 	}
 	s.publishChange(ctx, events.WorkspaceChangeApplied, change)
 	return true
+}
+
+// ChangeInverse applies the inverse of a change kind owned outside the
+// workflow store. It returns models.ErrChangeResourceChanged when the
+// resource no longer matches the change.
+type ChangeInverse func(ctx context.Context, change *models.WorkspaceChange) error
+
+// RegisterChangeInverse lets the service that owns a resource undo its
+// journaled changes. Registration happens during startup wiring.
+func (s *Service) RegisterChangeInverse(kind models.ChangeKind, inverse ChangeInverse) {
+	if s.changeInverses == nil {
+		s.changeInverses = map[models.ChangeKind]ChangeInverse{}
+	}
+	s.changeInverses[kind] = inverse
+}
+
+// ChangeInverse returns the registered inverse for a kind, or nil.
+func (s *Service) ChangeInverse(kind models.ChangeKind) ChangeInverse {
+	return s.changeInverses[kind]
+}
+
+// RecordResourceChange journals a mutation with the caller's identity and,
+// for MCP callers, the conversation that produced it. It returns nil when
+// the journal is disabled or the record failed.
+func (s *Service) RecordResourceChange(ctx context.Context, rc models.ResourceChange) *models.WorkspaceChange {
+	if models.JournalDisabled(ctx) {
+		return nil
+	}
+	beforeJSON, beforeErr := json.Marshal(rc.Before)
+	afterJSON, afterErr := json.Marshal(rc.After)
+	if beforeErr != nil || afterErr != nil {
+		return nil
+	}
+	change := &models.WorkspaceChange{
+		ID: uuid.New().String(), WorkspaceID: rc.WorkspaceID, Source: models.ChangeSourceUser,
+		SessionID: rc.SessionID, Kind: rc.Kind, ContainerID: rc.ContainerID, ResourceID: rc.ResourceID,
+		Before: beforeJSON, After: afterJSON, CreatedAt: time.Now().UTC(),
+	}
+	if identity, ok := authn.IdentityFromContext(ctx); ok {
+		change.ActorUserID = identity.UserID
+	}
+	if principal, ok := mcpscope.PrincipalFromContext(ctx); ok {
+		change.Source = models.ChangeSourceAssistant
+		change.SessionID, change.TaskID = principal.CallerSessionID, principal.CallerTaskID
+	}
+	if !s.RecordChange(ctx, change) {
+		return nil
+	}
+	return change
 }
 
 // GetChange reads a change visible to the caller.

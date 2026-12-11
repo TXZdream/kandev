@@ -1,6 +1,7 @@
 package models
 
 import (
+	"context"
 	"encoding/json"
 	"errors"
 	"time"
@@ -14,6 +15,9 @@ const (
 	ChangeKindStepCreate  ChangeKind = "workflow_step.create"
 	ChangeKindStepUpdate  ChangeKind = "workflow_step.update"
 	ChangeKindStepReorder ChangeKind = "workflow_step.reorder"
+	// ChangeKindTaskWorkflow moves a task to another workflow. The task
+	// service applies its inverse.
+	ChangeKindTaskWorkflow ChangeKind = "task.workflow"
 )
 
 // ChangeStatus is the lifecycle of a journaled change.
@@ -37,6 +41,9 @@ var (
 	ErrChangeNotFound = errors.New("workspace change not found")
 	// ErrChangeNotUndoable reports a change that was already undone.
 	ErrChangeNotUndoable = errors.New("workspace change was already undone")
+	// ErrChangeResourceChanged reports a resource that no longer matches the
+	// change's after snapshot, so its inverse would overwrite newer work.
+	ErrChangeResourceChanged = errors.New("resource changed since the journaled change")
 )
 
 // WorkspaceChange is one journaled reversible mutation. Before and After hold
@@ -67,4 +74,31 @@ type ChangeConflictError struct {
 
 func (e *ChangeConflictError) Error() string {
 	return "the resource changed after this change; undo would overwrite newer work"
+}
+
+// ResourceChange describes a committed reversible mutation to journal.
+type ResourceChange struct {
+	WorkspaceID string
+	Kind        ChangeKind
+	ContainerID string
+	ResourceID  string
+	// SessionID routes the receipt to a conversation when the change was made
+	// outside one, such as from a card the assistant rendered.
+	SessionID string
+	Before    any
+	After     any
+}
+
+type journalContextKey struct{}
+
+// WithoutJournal marks mutations performed by an undo so they do not record
+// new changes; the undone change carries the history.
+func WithoutJournal(ctx context.Context) context.Context {
+	return context.WithValue(ctx, journalContextKey{}, true)
+}
+
+// JournalDisabled reports whether the context belongs to an undo.
+func JournalDisabled(ctx context.Context) bool {
+	disabled, _ := ctx.Value(journalContextKey{}).(bool)
+	return disabled
 }

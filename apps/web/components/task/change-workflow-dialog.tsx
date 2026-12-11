@@ -38,6 +38,8 @@ type ChangeWorkflowDialogProps = {
   workspaceId: string | null;
   focusReturnRef?: RefObject<HTMLElement | null>;
   onSuccess?: () => void;
+  /** Conversation that opened the dialog, so the change's receipt appears there. */
+  originSessionId?: string;
 };
 
 function ChangeWorkflowForm({
@@ -46,6 +48,7 @@ function ChangeWorkflowForm({
   open,
   onOpenChange,
   onSuccess,
+  originSessionId,
   isTouchSurface,
 }: {
   taskId: string | null;
@@ -53,11 +56,19 @@ function ChangeWorkflowForm({
   open: boolean;
   onOpenChange: (open: boolean) => void;
   onSuccess?: () => void;
+  originSessionId?: string;
   isTouchSurface: boolean;
 }) {
   const workflowSelectId = useId();
   const stepSelectId = useId();
-  const state = useChangeWorkflow({ open, taskId, workspaceId, onOpenChange, onSuccess });
+  const state = useChangeWorkflow({
+    open,
+    taskId,
+    workspaceId,
+    onOpenChange,
+    onSuccess,
+    originSessionId,
+  });
   const sectionClass = cn("grid min-w-0 grid-cols-1 gap-3", isTouchSurface && "gap-4");
 
   return (
@@ -105,6 +116,7 @@ export function ChangeWorkflowDialog({
   workspaceId,
   focusReturnRef,
   onSuccess,
+  originSessionId,
 }: ChangeWorkflowDialogProps) {
   const { t } = useTranslation();
   const { isFinePointer, isMobile } = useResponsiveBreakpoint();
@@ -144,6 +156,7 @@ export function ChangeWorkflowDialog({
         open={open}
         onOpenChange={onOpenChange}
         onSuccess={onSuccess}
+        originSessionId={originSessionId}
         isTouchSurface={isTouchSurface}
       />
     </>

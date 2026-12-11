@@ -579,6 +579,7 @@ type Service struct {
 	workspaceBootstrapper           WorkspaceBootstrapper
 	workspaceCloner                 WorkspaceClonePersistence
 	workflowStepGetter              WorkflowStepGetter
+	workflowChangeJournal           WorkflowChangeJournal
 	workflowMovePreflight           WorkflowMovePreflight
 	startStepResolver               StartStepResolver
 	stepHistoryRecorder             StepHistoryRecorder

@@ -126,8 +126,18 @@ workspace_changes:
 - Step REST responses keep their existing shape. MCP step tool results carry
   `change`, and the web client learns of changes through the events, keyed by
   `session_id`.
-- Workspace defaults, task fields, and task stage join the journal as further
-  kinds, each with its own inverse.
+- `task.workflow` journals a move of a task to another workflow (a move
+  request carrying `workflow_change`). The task service records it through
+  `RecordResourceChange` with `container_id` the destination workflow,
+  `resource_id` the task, and snapshots holding workflow, step, grouped agent
+  choices, and the names a receipt shows. The task service registers its
+  inverse on the workflow service: the task moves back to the recorded
+  workflow, step, and agent choices; it conflicts when the task is no longer in
+  the destination workflow. A move from a card the assistant rendered carries
+  `workflow_change.origin_session_id`, which routes the receipt to that
+  conversation when the session belongs to the workspace.
+- Workspace defaults, other task fields, and task stage join the journal as
+  further kinds, each with its own inverse.
 
 ## Irreversible action hold
 
@@ -202,8 +212,11 @@ workspace_changes:
   `ambiguous` with candidates instead of guessing when two or more
   repositories tie (AC-002.5).
 - The assistant renders the result as a task card in the thread with each
-  resolved choice as a changeable chip; changing a chip is a reversible change
-  on the task and is journaled.
+  resolved choice as a chip. The workflow chip opens the change-workflow
+  dialog and the change is journaled as `task.workflow`. The task starts its
+  agent on creation, so the repository and agent chips are read-only: changing
+  either after the agent has started cannot be undone cleanly (user decision,
+  2026-12-11).
 
 ## Task Thread
 

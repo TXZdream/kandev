@@ -3490,6 +3490,7 @@
   "goalTaskCreated": "Ţàśķ ćŕēàţēď",
   "goalTaskRepository": "Ŕēƥōśĩţōŕŷ",
   "goalTaskWorkflow": "Ŵōŕķƒĺōŵ",
+  "goalTaskChangeWorkflow": "Ćĥàńĝē ŵōŕķƒĺōŵ, ćũŕŕēńţĺŷ {{name}}",
   "goalTaskAgent": "Àĝēńţ",
   "goalTaskWorkspaceDefaultAgent": "Ŵōŕķśƥàćē ďēƒàũĺţ",
   "goalTaskAmbiguous": "Àśķēď ŵĥĩćĥ ŕēƥōśĩţōŕŷ: {{names}}",

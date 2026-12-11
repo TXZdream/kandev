@@ -41,6 +41,9 @@ type WorkflowChangeRequest struct {
 	ExpectedStepID     string            `json:"expected_step_id"`
 	ExpectedUpdatedAt  time.Time         `json:"expected_updated_at"`
 	AgentOverrides     map[string]string `json:"agent_overrides"`
+	// OriginSessionID names the conversation whose card asked for the change,
+	// so its receipt appears there. Optional; ignored outside the workspace.
+	OriginSessionID string `json:"origin_session_id,omitempty"`
 }
 
 // WorkflowChangeSource pins a guarded workflow-change write to the source

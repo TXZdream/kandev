@@ -222,6 +222,7 @@
   "changeReceiptLabel": "Changes made in this chat",
   "changeReceiptStepCreated": "Added stage \"{{name}}\"",
   "changeReceiptStepUpdated": "Updated stage \"{{name}}\"",
+  "changeReceiptTaskWorkflow": "Moved {{task}} to {{workflow}}",
   "changeReceiptStepReordered": "Reordered stages",
   "changeReceiptUndo": "Undo",
   "changeReceiptUndoing": "Undoing…",

@@ -13,6 +13,7 @@ describe("parseGoalTaskResult", () => {
     });
     expect(parsed).toEqual({
       status: "resolved",
+      workspaceId: "ws",
       repository: { id: "repo-api", name: "api", reason: "only" },
       workflow: { id: "wf", name: "Development", reason: "default" },
       agentProfileId: "profile",

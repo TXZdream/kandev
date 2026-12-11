@@ -3490,6 +3490,7 @@
   "goalTaskCreated": "Task created",
   "goalTaskRepository": "Repository",
   "goalTaskWorkflow": "Workflow",
+  "goalTaskChangeWorkflow": "Change workflow, currently {{name}}",
   "goalTaskAgent": "Agent",
   "goalTaskWorkspaceDefaultAgent": "Workspace default",
   "goalTaskAmbiguous": "Asked which repository: {{names}}",

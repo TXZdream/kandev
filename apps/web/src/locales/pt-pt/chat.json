@@ -222,6 +222,7 @@
   "changeReceiptLabel": "Alterações feitas nesta conversa",
   "changeReceiptStepCreated": "Etapa \"{{name}}\" adicionada",
   "changeReceiptStepUpdated": "Etapa \"{{name}}\" atualizada",
+  "changeReceiptTaskWorkflow": "{{task}} movida para {{workflow}}",
   "changeReceiptStepReordered": "Etapas reordenadas",
   "changeReceiptUndo": "Anular",
   "changeReceiptUndoing": "A anular…",

@@ -222,6 +222,7 @@
   "changeReceiptLabel": "本次對話中的變更",
   "changeReceiptStepCreated": "已新增階段「{{name}}」",
   "changeReceiptStepUpdated": "已更新階段「{{name}}」",
+  "changeReceiptTaskWorkflow": "已將 {{task}} 移至 {{workflow}}",
   "changeReceiptStepReordered": "已調整階段順序",
   "changeReceiptUndo": "復原",
   "changeReceiptUndoing": "正在復原…",

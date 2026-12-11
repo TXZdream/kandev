@@ -222,6 +222,7 @@
   "changeReceiptLabel": "本次对话中的更改",
   "changeReceiptStepCreated": "已添加阶段“{{name}}”",
   "changeReceiptStepUpdated": "已更新阶段“{{name}}”",
+  "changeReceiptTaskWorkflow": "已将 {{task}} 移至 {{workflow}}",
   "changeReceiptStepReordered": "已调整阶段顺序",
   "changeReceiptUndo": "撤销",
   "changeReceiptUndoing": "正在撤销…",
