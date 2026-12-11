@@ -13,7 +13,7 @@ import { countAdmittedTasks, formatWipCount, isOverWipLimit } from "@/lib/kanban
 import { partitionWipTasks } from "@/lib/kanban/wip-queue";
 import { pickKanbanColumnComparator } from "@/lib/kanban/task-order";
 import { useTranslation } from "react-i18next";
-import { ColumnStagesButton } from "@/components/in-place-config/column-stages-button";
+import { ColumnStagesButton } from "@/components/in-place-config/edit-stages-button";
 import {
   VirtualizedColumnTaskList,
   type KeyboardReorderDraft,

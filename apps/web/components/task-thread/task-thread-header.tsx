@@ -12,6 +12,7 @@ import { useWorkflowStepsById } from "@/hooks/domains/kanban/use-workflow-steps-
 import { useTaskSessions } from "@/hooks/use-task-sessions";
 import { useTaskOutcomes } from "@/hooks/domains/today-inbox/use-task-outcomes";
 import type { Task } from "@/lib/types/http";
+import { EditStagesButton } from "@/components/in-place-config/edit-stages-button";
 import { TaskThreadCodeHostNote } from "./task-thread-code-host";
 import { TaskThreadOutcome } from "./task-thread-outcome";
 import { TaskThreadPanels } from "./task-thread-panels";
@@ -80,15 +81,18 @@ export function TaskThreadHeader({
         />
       </div>
       {steps.length > 0 && (
-        <div className="mt-1 min-w-0" data-testid="task-thread-stage">
-          <WorkflowStepper
-            steps={steps}
-            currentStepId={task.workflow_step_id ?? null}
-            taskId={task.id}
-            workflowId={task.workflow_id ?? null}
-            taskState={task.state}
-            isArchived={isArchived}
-          />
+        <div className="mt-1 flex min-w-0 items-center gap-1" data-testid="task-thread-stage">
+          <div className="min-w-0 flex-1">
+            <WorkflowStepper
+              steps={steps}
+              currentStepId={task.workflow_step_id ?? null}
+              taskId={task.id}
+              workflowId={task.workflow_id ?? null}
+              taskState={task.state}
+              isArchived={isArchived}
+            />
+          </div>
+          <EditStagesButton workflowId={task.workflow_id} testId="task-thread-edit-stages" />
         </div>
       )}
     </header>

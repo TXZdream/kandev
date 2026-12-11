@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { KanbanColumn } from "@/components/kanban-column";
-import { ColumnStagesButton } from "@/components/in-place-config/column-stages-button";
+import { ColumnStagesButton } from "@/components/in-place-config/edit-stages-button";
 import { type Task } from "@/components/kanban-card";
 import type { WorkflowStep } from "@/components/kanban-column";
 import type { MoveTaskError } from "@/hooks/use-drag-and-drop";

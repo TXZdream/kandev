@@ -122,6 +122,13 @@ Apply and sends only changed fields, so an edit never rewrites instructions
 the board's copy of the step did not carry. Checked live at both widths:
 rename with instructions, receipt, undo of the edit and of the create.
 
-Remaining: the task header stage chip and task card chip entry points, workspace default
+Slice 4: the Task Thread header has the same `Edit stages` entry beside the
+stage bar. The overlay now takes a workflow ID and reads stages through
+`useWorkflowStepsById`, which loads them when the board is not in memory and
+refreshes on stage events. Checked live from the task page and the board at
+both widths. An E2E case covers unsent composer text surviving the overlay
+(AC-004.3).
+
+Remaining: the task card chip entry point, workspace default
 agent and approval preferences, settings search on System Setup, composer
 draft preservation (AC-004.6 second half), and the agent login terminal.

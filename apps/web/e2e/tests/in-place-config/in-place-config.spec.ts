@@ -67,4 +67,33 @@ test.describe("In-place configuration", () => {
       await release();
     }
   });
+
+  test("edits stages from the task header without losing unsent composer text", async ({
+    testPage,
+    backend,
+    apiClient,
+    seedData,
+  }) => {
+    test.setTimeout(90_000);
+    const release = await backend.useEnv({ KANDEV_FEATURES_TODAY_INBOX: "true" });
+    try {
+      const task = await apiClient.createTask(seedData.workspaceId, "Stage chip origin", {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+      });
+      await testPage.goto(`/t/${task.id}`);
+      const editor = testPage.getByTestId("chat-input-editor");
+      await editor.fill("Unsent note");
+
+      await testPage.getByTestId("task-thread-edit-stages").click();
+      const overlay = testPage.getByTestId("workflow-stages-overlay");
+      await expect(overlay.getByTestId("workflow-stage-row").first()).toBeVisible();
+      await testPage.getByTestId("workflow-stages-overlay-close").click();
+
+      await expect(testPage).toHaveURL(new RegExp(`/t/${task.id}$`));
+      await expect(editor).toContainText("Unsent note");
+    } finally {
+      await release();
+    }
+  });
 });
