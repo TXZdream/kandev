@@ -12,8 +12,8 @@ function firstSentence(text: string): string {
   return (match ? match[0] : line).trim();
 }
 
-export function TodayTaskRow({ task }: { task: Task }) {
-  const summary = firstSentence(task.description ?? "");
+export function TodayTaskRow({ task, outcome }: { task: Task; outcome?: string }) {
+  const summary = outcome ?? firstSentence(task.description ?? "");
   return (
     <TaskLink
       taskId={task.id}

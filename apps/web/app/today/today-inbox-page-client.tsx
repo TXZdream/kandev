@@ -14,6 +14,7 @@ import { TodayNeedsYou } from "@/components/today-inbox/today-needs-you";
 import { TodayStarters } from "@/components/today-inbox/today-starters";
 import { TodayTaskRow } from "@/components/today-inbox/today-task-row";
 import { useTodayTasks } from "@/hooks/domains/today-inbox/use-today-tasks";
+import { useTaskOutcomes } from "@/hooks/domains/today-inbox/use-task-outcomes";
 import {
   useLoadOpenAssistantHolds,
   useOpenAssistantHolds,
@@ -26,12 +27,13 @@ function TodayDoneGroup({ today, earlier }: { today: Task[]; earlier: Task[] }) 
   const { t } = useTranslation();
   const [showEarlier, setShowEarlier] = useState(false);
   const rows = showEarlier ? [...today, ...earlier] : today;
+  const outcomes = useTaskOutcomes(rows);
   return (
     <TodayGroup id="done" title={t("today:done")} count={today.length}>
       {rows.length > 0 ? (
         <TodayRowList>
           {rows.map((task) => (
-            <TodayTaskRow key={task.id} task={task} />
+            <TodayTaskRow key={task.id} task={task} outcome={outcomes[task.id]} />
           ))}
         </TodayRowList>
       ) : (

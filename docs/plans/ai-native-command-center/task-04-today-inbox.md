@@ -137,5 +137,12 @@ actions newest first (a confirmed action counts from when it ran). Each row
 names who made the change, marks undone changes, and opens the producing
 assistant conversation.
 
-Remaining: changing a chip from the card (journaled), outcome summaries, rename of the assistant,
+Slice 5: `Done` rows show a one-sentence outcome: the first sentence of the
+newest agent text reply in the task's primary session (markdown stripped,
+160 characters at most), read from the 20 latest messages of at most 20
+visible tasks and cached per session revision. Tasks have no stored summary
+field, so a task without an agent reply keeps the first sentence of its
+description rather than its stage name.
+
+Remaining: changing a chip from the card (journaled), rename of the assistant,
 `today-inbox.spec.ts` and `mobile-today-inbox.spec.ts`.
