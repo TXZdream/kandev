@@ -1,3 +1,4 @@
+import type { WorkspaceChange } from "@/lib/types/workspace-change";
 import { fetchJson, type ApiRequestOptions } from "../client";
 import {
   agentProfileId,
@@ -154,10 +155,14 @@ export async function createWorkflowStep(
   },
   options?: ApiRequestOptions,
 ) {
-  const step = await fetchJson<WorkflowStep>("/api/v1/workflow/steps", {
-    ...options,
-    init: { method: "POST", body: JSON.stringify(payload), ...(options?.init ?? {}) },
-  });
+  // The response carries the journaled change so callers can offer undo.
+  const step = await fetchJson<WorkflowStep & { change?: WorkspaceChange }>(
+    "/api/v1/workflow/steps",
+    {
+      ...options,
+      init: { method: "POST", body: JSON.stringify(payload), ...(options?.init ?? {}) },
+    },
+  );
   return {
     ...step,
     disable_unclassified_fallback: step.disable_unclassified_fallback ?? false,

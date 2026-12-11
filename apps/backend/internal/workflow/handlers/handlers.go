@@ -196,7 +196,14 @@ func (h *Handlers) httpCreateStep(c *gin.Context) {
 	}
 	h.publishWorkflowStepEvents(ctx, events.WorkflowStepUpdated, resp.DemotedStartSteps)
 	h.publishWorkflowStepEvent(ctx, events.WorkflowStepCreated, resp.Step)
-	c.JSON(http.StatusCreated, resp.Step)
+	c.JSON(http.StatusCreated, createStepResponse{WorkflowStep: resp.Step, Change: resp.Change})
+}
+
+// createStepResponse is the created step with the journaled change, so an
+// in-place editor can offer the same receipt and undo as the assistant.
+type createStepResponse struct {
+	*models.WorkflowStep
+	Change *models.WorkspaceChange `json:"change,omitempty"`
 }
 
 func (h *Handlers) httpUpdateStep(c *gin.Context) {

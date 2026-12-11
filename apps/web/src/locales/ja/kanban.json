@@ -134,5 +134,13 @@
   "selectTasks": "タスクを選択",
   "cancelTaskSelection": "選択をキャンセル",
   "groupTasksIntoSectionsByWorkflowStep": "タスクをワークフローのステップ、ワークフロー、リポジトリ、プラグインが提供する値でセクションにまとめるか、グループ化しない設定を選びます。",
-  "graph": "グラフ"
+  "graph": "グラフ",
+  "inPlaceEditStages": "ステージを編集",
+  "inPlaceWorkflowTitle": "ワークフロー: {{name}}",
+  "inPlaceAddStage": "ステージを追加",
+  "inPlaceStageName": "ステージ名",
+  "inPlaceScopeWorkspace": "範囲: このワークスペース",
+  "inPlaceApply": "適用",
+  "inPlaceAddStageFailed": "ステージを追加できませんでした。もう一度お試しください。",
+  "inPlaceChanges": "ここで行った変更"
 }

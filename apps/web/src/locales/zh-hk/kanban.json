@@ -134,5 +134,13 @@
   "cancelTaskSelection": "取消選擇",
   "bulkSelected_one": "已選擇 {{count}} 個",
   "groupTasksIntoSectionsByWorkflowStep": "按工作流程步驟、工作流程、儲存庫、外掛程式提供的值分組，或不分組。",
-  "graph": "關係圖"
+  "graph": "關係圖",
+  "inPlaceEditStages": "編輯階段",
+  "inPlaceWorkflowTitle": "工作流程：{{name}}",
+  "inPlaceAddStage": "新增階段",
+  "inPlaceStageName": "階段名稱",
+  "inPlaceScopeWorkspace": "範圍：此工作區",
+  "inPlaceApply": "套用",
+  "inPlaceAddStageFailed": "無法新增階段，請再試一次。",
+  "inPlaceChanges": "在此處所做的變更"
 }

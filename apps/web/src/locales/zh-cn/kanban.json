@@ -134,5 +134,13 @@
   "cancelTaskSelection": "取消选择",
   "bulkSelected_one": "已选择 {{count}} 个",
   "groupTasksIntoSectionsByWorkflowStep": "按工作流步骤、工作流、仓库、插件提供的值分组，或不分组。",
-  "graph": "关系图"
+  "graph": "关系图",
+  "inPlaceEditStages": "编辑阶段",
+  "inPlaceWorkflowTitle": "工作流：{{name}}",
+  "inPlaceAddStage": "添加阶段",
+  "inPlaceStageName": "阶段名称",
+  "inPlaceScopeWorkspace": "范围：此工作区",
+  "inPlaceApply": "应用",
+  "inPlaceAddStageFailed": "无法添加阶段，请重试。",
+  "inPlaceChanges": "在此处所做的更改"
 }

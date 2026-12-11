@@ -3,10 +3,25 @@ import { useAppStoreApi } from "@/components/state-provider";
 import { undoWorkspaceChange } from "@/lib/api/domains/workspace-change-api";
 import type { WorkspaceChange } from "@/lib/types/workspace-change";
 
+type UndoResult = Awaited<ReturnType<typeof undoWorkspaceChange>>;
+
+function undoneChange(change: WorkspaceChange, result: UndoResult): WorkspaceChange | null {
+  if (result.status === "undone") return result.change;
+  if (result.status === "already-undone") return { ...change, status: "undone" };
+  return null;
+}
+
 export type UndoFeedback = "conflict" | "conflict-external" | "failed" | null;
 
-/** Undoes one journaled change and records the outcome in the store. */
-export function useUndoWorkspaceChange(change: WorkspaceChange) {
+/**
+ * Undoes one journaled change and records the outcome in the store. Changes
+ * made outside a conversation are not kept in the store, so `onUpdated` lets
+ * their owner track the new status.
+ */
+export function useUndoWorkspaceChange(
+  change: WorkspaceChange,
+  onUpdated?: (change: WorkspaceChange) => void,
+) {
   const store = useAppStoreApi();
   const [pending, setPending] = useState(false);
   const [feedback, setFeedback] = useState<UndoFeedback>(null);
@@ -16,16 +31,19 @@ export function useUndoWorkspaceChange(change: WorkspaceChange) {
     setFeedback(null);
     try {
       const result = await undoWorkspaceChange(change.workspace_id, change.id);
-      if (result.status === "undone") store.getState().upsertWorkspaceChange(result.change);
-      else if (result.status === "already-undone")
-        store.getState().upsertWorkspaceChange({ ...change, status: "undone" });
-      else setFeedback(result.blocking ? "conflict" : "conflict-external");
+      const updated = undoneChange(change, result);
+      if (updated) {
+        store.getState().upsertWorkspaceChange(updated);
+        onUpdated?.(updated);
+      } else if (result.status === "conflict") {
+        setFeedback(result.blocking ? "conflict" : "conflict-external");
+      }
     } catch {
       setFeedback("failed");
     } finally {
       setPending(false);
     }
-  }, [change, store]);
+  }, [change, onUpdated, store]);
 
   return { undo, pending, feedback };
 }

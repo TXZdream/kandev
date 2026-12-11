@@ -2,6 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef } from "react";
 import { KanbanColumn } from "@/components/kanban-column";
+import { ColumnStagesButton } from "@/components/in-place-config/column-stages-button";
 import { type Task } from "@/components/kanban-card";
 import type { WorkflowStep } from "@/components/kanban-column";
 import type { MoveTaskError } from "@/hooks/use-drag-and-drop";
@@ -152,16 +153,21 @@ function MobileKanbanLayout({
       className="flex h-full min-h-0 flex-col overflow-hidden"
       data-testid="mobile-kanban-layout"
     >
-      {mobileWorkflowNavigation && (
-        <MobileColumnTabs
-          steps={steps}
-          activeIndex={activeIndex}
-          taskCounts={taskCounts}
-          onColumnChange={onIndexChange}
-          workflowNavigation={mobileWorkflowNavigation}
-          allStepsAutoHidden={allStepsAutoHidden}
-        />
-      )}
+      <div className="flex items-center">
+        <div className="min-w-0 flex-1">
+          {mobileWorkflowNavigation && (
+            <MobileColumnTabs
+              steps={steps}
+              activeIndex={activeIndex}
+              taskCounts={taskCounts}
+              onColumnChange={onIndexChange}
+              workflowNavigation={mobileWorkflowNavigation}
+              allStepsAutoHidden={allStepsAutoHidden}
+            />
+          )}
+        </div>
+        {steps[activeIndex] && <ColumnStagesButton stepId={steps[activeIndex].id} />}
+      </div>
       {steps.length === 0 ? (
         <MobileKanbanEmptyState allStepsAutoHidden={allStepsAutoHidden} />
       ) : (

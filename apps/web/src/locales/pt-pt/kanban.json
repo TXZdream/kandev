@@ -134,5 +134,13 @@
   "selectTasks": "Selecionar tarefas",
   "cancelTaskSelection": "Cancelar seleção",
   "groupTasksIntoSectionsByWorkflowStep": "Agrupar as tarefas em secções por etapa do fluxo de trabalho, fluxo de trabalho, repositório, valores de plugin ou não agrupar.",
-  "graph": "Grafo"
+  "graph": "Grafo",
+  "inPlaceEditStages": "Editar etapas",
+  "inPlaceWorkflowTitle": "Fluxo de trabalho: {{name}}",
+  "inPlaceAddStage": "Adicionar etapa",
+  "inPlaceStageName": "Nome da etapa",
+  "inPlaceScopeWorkspace": "Âmbito: este espaço de trabalho",
+  "inPlaceApply": "Aplicar",
+  "inPlaceAddStageFailed": "Não foi possível adicionar a etapa. Tente novamente.",
+  "inPlaceChanges": "Alterações feitas aqui"
 }

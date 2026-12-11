@@ -102,3 +102,25 @@ func TestHTTPChangeHistoryAndUndo(t *testing.T) {
 		t.Fatalf("change events = %v, want three applied then one undone", got)
 	}
 }
+
+// @covers AC-TASKS-COMMAND-CENTER-004.2
+func TestHTTPCreateStepReturnsItsChange(t *testing.T) {
+	h, _ := setupChangeRouter(t)
+	rec := doJSON(t, h.router, http.MethodPost, "/api/v1/workflow/steps",
+		map[string]interface{}{"workflow_id": "workflow-1", "name": "QA review", "position": 0})
+	if rec.Code != http.StatusCreated {
+		t.Fatalf("create status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	var body struct {
+		ID     string                  `json:"id"`
+		Name   string                  `json:"name"`
+		Change *models.WorkspaceChange `json:"change"`
+	}
+	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
+		t.Fatalf("decode step: %v", err)
+	}
+	if body.Name != "QA review" || body.Change == nil || body.Change.Kind != models.ChangeKindStepCreate ||
+		body.Change.ResourceID != body.ID || body.Change.WorkspaceID != "ws-1" {
+		t.Fatalf("body = %+v, want the step with its create change", body)
+	}
+}

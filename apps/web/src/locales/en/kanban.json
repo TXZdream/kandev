@@ -134,5 +134,13 @@
   "selectTasks": "Select tasks",
   "cancelTaskSelection": "Cancel selection",
   "groupTasksIntoSectionsByWorkflowStep": "Group tasks into sections by workflow step, workflow, repository, plugin-provided values, or none.",
-  "graph": "Graph"
+  "graph": "Graph",
+  "inPlaceEditStages": "Edit stages",
+  "inPlaceWorkflowTitle": "Workflow: {{name}}",
+  "inPlaceAddStage": "Add stage",
+  "inPlaceStageName": "Stage name",
+  "inPlaceScopeWorkspace": "Scope: This workspace",
+  "inPlaceApply": "Apply",
+  "inPlaceAddStageFailed": "Could not add the stage. Try again.",
+  "inPlaceChanges": "Changes made here"
 }

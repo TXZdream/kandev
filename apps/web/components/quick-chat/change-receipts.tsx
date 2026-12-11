@@ -48,10 +48,17 @@ const FEEDBACK_KEYS: Record<Exclude<UndoFeedback, null>, string> = {
   failed: "changeReceiptFailed",
 };
 
-function ChangeReceipt({ change }: { change: WorkspaceChange }) {
+/** One reversible change with its Undo; `onChange` receives the undone change. */
+export function ChangeReceipt({
+  change,
+  onChange,
+}: {
+  change: WorkspaceChange;
+  onChange?: (change: WorkspaceChange) => void;
+}) {
   const { t } = useTranslation("chat");
   const summary = useReceiptSummary(change);
-  const { undo, pending, feedback } = useUndoWorkspaceChange(change);
+  const { undo, pending, feedback } = useUndoWorkspaceChange(change, onChange);
   const undone = change.status === "undone";
   return (
     <li

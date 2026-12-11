@@ -134,5 +134,13 @@
   "bulkActions": "작업",
   "selectTasks": "작업 선택",
   "cancelTaskSelection": "선택 취소",
-  "graph": "그래프"
+  "graph": "그래프",
+  "inPlaceEditStages": "단계 편집",
+  "inPlaceWorkflowTitle": "워크플로: {{name}}",
+  "inPlaceAddStage": "단계 추가",
+  "inPlaceStageName": "단계 이름",
+  "inPlaceScopeWorkspace": "범위: 이 워크스페이스",
+  "inPlaceApply": "적용",
+  "inPlaceAddStageFailed": "단계를 추가하지 못했습니다. 다시 시도하세요.",
+  "inPlaceChanges": "여기에서 변경한 내용"
 }

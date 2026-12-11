@@ -134,5 +134,13 @@
   "selectTasks": "Śēĺēćţ ţàśķś",
   "cancelTaskSelection": "Ćàńćēĺ śēĺēćţĩōń",
   "groupTasksIntoSectionsByWorkflowStep": "Ĝŕōũƥ ţàśķś ĩńţō śēćţĩōńś ƀŷ ŵōŕķƒĺōŵ śţēƥ, ŵōŕķƒĺōŵ, ŕēƥōśĩţōŕŷ, ƥĺũĝĩń-ƥŕōvĩďēď vàĺũēś, ōŕ ńōńē.",
-  "graph": "Ĝŕàƥĥ"
+  "graph": "Ĝŕàƥĥ",
+  "inPlaceEditStages": "Ēďĩţ śţàĝēś",
+  "inPlaceWorkflowTitle": "Ŵōŕķƒĺōŵ: {{name}}",
+  "inPlaceAddStage": "Àďď śţàĝē",
+  "inPlaceStageName": "Śţàĝē ńàḿē",
+  "inPlaceScopeWorkspace": "Śćōƥē: Ţĥĩś ŵōŕķśƥàćē",
+  "inPlaceApply": "Àƥƥĺŷ",
+  "inPlaceAddStageFailed": "Ćōũĺď ńōţ àďď ţĥē śţàĝē. Ţŕŷ àĝàĩń.",
+  "inPlaceChanges": "Ćĥàńĝēś ḿàďē ĥēŕē"
 }

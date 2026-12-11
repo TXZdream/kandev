@@ -98,6 +98,24 @@ Slice 1 (System Setup, behind `features.todayInbox`):
 - `system-setup.spec.ts` and `mobile-system-setup.spec.ts` are written but not
   run locally (`git init -b` is unavailable).
 
-Not done in this slice: settings search on the System Setup page, composer
-draft preservation across the visit (AC-004.6 second half), the agent login
-terminal, and the in-place overlays (AC-004.1 to 004.3).
+Slice 2 (stage overlay from the board, behind `features.todayInbox`):
+
+- `POST /api/v1/workflow/steps` now returns the journaled change next to the
+  step fields (`change`), so the in-place editor gets the same receipt and
+  undo as the assistant.
+- `InPlaceSheet` (right sheet on desktop, bottom sheet on a phone, route kept
+  mounted) is shared with the Task Thread panels.
+- `Edit stages` sits in each desktop column header and next to the phone
+  column switcher. The overlay lists the workflow's stages, adds a stage with
+  `Scope: This workspace` beside Apply, and shows a receipt with Undo for each
+  change made there. Changes made outside a conversation stay in the overlay,
+  not the session-keyed store.
+- Checked in the dev server at 1440 and 390 widths: add, receipt, undo
+  (stage removed), close back to the board; no overflow, no page errors.
+- `in-place-config.spec.ts` and `mobile-in-place-config.spec.ts` are written
+  but not run locally.
+
+Remaining: renaming stages and editing step instructions in the overlay, the
+task header stage chip and task card chip entry points, workspace default
+agent and approval preferences, settings search on System Setup, composer
+draft preservation (AC-004.6 second half), and the agent login terminal.
