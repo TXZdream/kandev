@@ -236,7 +236,7 @@ func (e *Executor) resolveTaskSessionMCPProfile(ctx context.Context, taskID stri
 		if session.IsPassthrough {
 			capabilities = nil
 		}
-		return e.withTaskCapabilities(mcpprofile.New(mcpprofile.SurfaceConfiguration, capabilities, nil)), nil
+		return e.withAssistantCapabilities(e.withTaskCapabilities(mcpprofile.New(mcpprofile.SurfaceConfiguration, capabilities, nil)), task), nil
 	}
 
 	if noRow {
@@ -268,7 +268,7 @@ func (e *Executor) resolveTaskSessionMCPProfile(ctx context.Context, taskID stri
 	if allowTitleTool && surface == mcpprofile.SurfaceKanbanTask && models.IsAgentTitleOwner(task.Metadata, session.ID) {
 		capabilities = append(capabilities, mcpprofile.CapabilityTaskTitle)
 	}
-	return e.withTaskCapabilities(mcpprofile.New(surface, capabilities, nil)), nil
+	return e.withAssistantCapabilities(e.withTaskCapabilities(mcpprofile.New(surface, capabilities, nil)), task), nil
 }
 
 // ResolveTaskSessionMCPProfile returns the backend-owned MCP profile that will
@@ -296,6 +296,18 @@ func (e *Executor) withTaskCapabilities(profile mcpprofile.Context) mcpprofile.C
 		profile = profile.WithCapability(mcpprofile.CapabilityWorkspaceCollaborationReport)
 	}
 	return profile
+}
+
+// withAssistantCapabilities grants the workspace assistant (an ephemeral
+// conversation task) the gated goal-to-task capability.
+func (e *Executor) withAssistantCapabilities(profile mcpprofile.Context, task *models.Task) mcpprofile.Context {
+	if e == nil || !e.goalTaskEnabled || task == nil || !task.IsEphemeral {
+		return profile
+	}
+	if profile.Surface != mcpprofile.SurfaceKanbanTask && profile.Surface != mcpprofile.SurfaceConfiguration {
+		return profile
+	}
+	return profile.WithCapability(mcpprofile.CapabilityGoalTask)
 }
 
 // isContainerizedExecutor returns true for executor types that run agents in

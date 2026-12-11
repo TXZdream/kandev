@@ -44,6 +44,7 @@ func (s *Server) registerCoreTools() {
 		{tasks, (*Server).registerRelatedTasksTool},
 		{tasks, (*Server).registerStepCompleteTool},
 		{[]mcpprofile.Surface{mcpprofile.SurfaceOfficeTask}, (*Server).registerTaskDocumentTools},
+		{[]mcpprofile.Surface{mcpprofile.SurfaceKanbanTask, mcpprofile.SurfaceConfiguration}, (*Server).registerCoreGoalTaskTool},
 	}
 	for _, group := range groups {
 		if slices.Contains(group.surfaces, s.profile.Surface) {
@@ -74,6 +75,12 @@ func (s *Server) registerCoreTaskCapabilities() {
 	}
 	if s.profile.HasCapability(mcpprofile.CapabilityCanvas) {
 		s.registerCanvasTools()
+	}
+}
+
+func (s *Server) registerCoreGoalTaskTool() {
+	if s.profile.HasCapability(mcpprofile.CapabilityGoalTask) {
+		s.registerGoalTaskTool()
 	}
 }
 

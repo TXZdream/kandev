@@ -3484,5 +3484,15 @@
   "commentRunActionRecorded": "已記錄代理操作",
   "commentRunTurnRecorded": "已記錄代理回覆",
   "commentRunWaitingForWorkspace": "正在等待工作區",
-  "commentRunView": "檢視執行"
+  "commentRunView": "檢視執行",
+  "goalTaskToolTitle": "依目標建立任務",
+  "goalTaskCardLabel": "新任務",
+  "goalTaskCreated": "已建立任務",
+  "goalTaskRepository": "儲存庫",
+  "goalTaskWorkflow": "工作流程",
+  "goalTaskAgent": "代理",
+  "goalTaskWorkspaceDefaultAgent": "工作區預設",
+  "goalTaskAmbiguous": "已詢問使用哪個儲存庫：{{names}}",
+  "goalTaskNoRepository": "尚未連接儲存庫",
+  "goalTaskNoWorkflow": "尚未設定工作流程"
 }

@@ -3484,5 +3484,15 @@
   "commentRunActionRecorded": "Agent action recorded",
   "commentRunTurnRecorded": "Agent reply recorded",
   "commentRunWaitingForWorkspace": "Waiting for workspace",
-  "commentRunView": "View run"
+  "commentRunView": "View run",
+  "goalTaskToolTitle": "Create task from goal",
+  "goalTaskCardLabel": "New task",
+  "goalTaskCreated": "Task created",
+  "goalTaskRepository": "Repository",
+  "goalTaskWorkflow": "Workflow",
+  "goalTaskAgent": "Agent",
+  "goalTaskWorkspaceDefaultAgent": "Workspace default",
+  "goalTaskAmbiguous": "Asked which repository: {{names}}",
+  "goalTaskNoRepository": "No repository connected yet",
+  "goalTaskNoWorkflow": "No workflow set up yet"
 }

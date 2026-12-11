@@ -3484,5 +3484,15 @@
   "commentRunActionRecorded": "エージェントの操作を記録しました",
   "commentRunTurnRecorded": "エージェントの返信を記録しました",
   "commentRunWaitingForWorkspace": "ワークスペースを待機中",
-  "commentRunView": "実行を表示"
+  "commentRunView": "実行を表示",
+  "goalTaskToolTitle": "目標からタスクを作成",
+  "goalTaskCardLabel": "新しいタスク",
+  "goalTaskCreated": "タスクを作成しました",
+  "goalTaskRepository": "リポジトリ",
+  "goalTaskWorkflow": "ワークフロー",
+  "goalTaskAgent": "エージェント",
+  "goalTaskWorkspaceDefaultAgent": "ワークスペースの既定",
+  "goalTaskAmbiguous": "使用するリポジトリを確認中: {{names}}",
+  "goalTaskNoRepository": "リポジトリがまだ接続されていません",
+  "goalTaskNoWorkflow": "ワークフローがまだ設定されていません"
 }

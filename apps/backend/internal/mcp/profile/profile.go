@@ -43,6 +43,9 @@ const (
 	CapabilityGitHubPR       Capability = "github-pr"
 	CapabilityGitLabMR       Capability = "gitlab-mr"
 	CapabilityCanvas         Capability = "canvas-authoring"
+	// CapabilityGoalTask exposes create_task_from_goal_kandev to the workspace
+	// assistant while features.todayInbox is enabled.
+	CapabilityGoalTask Capability = "goal-task"
 	// CapabilityPostMessage exposes post_message_kandev. Only Claude ACP
 	// sessions that also have CapabilityUserQuestion receive it.
 	CapabilityPostMessage Capability = "post-message"

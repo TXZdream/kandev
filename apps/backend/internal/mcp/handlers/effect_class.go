@@ -50,7 +50,7 @@ var reversibleActions = []string{
 	ws.ActionMCPInvokePluginTool, ws.ActionMCPUpdateTaskChangeRequestAutomation, ws.ActionMCPUpdateTaskPRAutomation,
 	ws.ActionMCPReportPRAutoFixOutcome, ws.ActionMCPReportTaskChangeRequestAutoFixOutcome,
 	ws.ActionMCPUpdateTaskMRAutomation, ws.ActionMCPResolveAgentPermission,
-	ws.ActionMCPCreateTask, ws.ActionMCPUpdateTask, ws.ActionMCPSetTaskTitle, ws.ActionMCPLinkTaskPR,
+	ws.ActionMCPCreateTask, ws.ActionMCPCreateTaskFromGoal, ws.ActionMCPUpdateTask, ws.ActionMCPSetTaskTitle, ws.ActionMCPLinkTaskPR,
 	ws.ActionMCPUnlinkTaskPR, ws.ActionMCPReplaceTaskPR, ws.ActionMCPManageTaskChangeRequest,
 	ws.ActionMCPAddTaskDependency, ws.ActionMCPRemoveTaskDependency, ws.ActionMCPAddBranchToTask,
 	ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateRepositoryBaseBranch, ws.ActionMCPStepComplete,

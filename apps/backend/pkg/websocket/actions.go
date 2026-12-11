@@ -488,6 +488,7 @@ const (
 	ActionMCPListWorkflowSteps                     = "mcp.list_workflow_steps"
 	ActionMCPListRepositories                      = "mcp.list_repositories"
 	ActionMCPListTasks                             = "mcp.list_tasks"
+	ActionMCPCreateTaskFromGoal                    = "mcp.create_task_from_goal"
 	ActionMCPCreateTask                            = "mcp.create_task"
 	ActionMCPUpdateTask                            = "mcp.update_task"
 	ActionMCPGetTaskPRAutomation                   = "mcp.get_task_pr_automation"

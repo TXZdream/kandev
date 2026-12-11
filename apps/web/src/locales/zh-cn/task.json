@@ -3484,5 +3484,15 @@
   "commentRunActionRecorded": "已记录代理操作",
   "commentRunTurnRecorded": "已记录代理回复",
   "commentRunWaitingForWorkspace": "正在等待工作区",
-  "commentRunView": "查看运行"
+  "commentRunView": "查看运行",
+  "goalTaskToolTitle": "根据目标创建任务",
+  "goalTaskCardLabel": "新任务",
+  "goalTaskCreated": "已创建任务",
+  "goalTaskRepository": "仓库",
+  "goalTaskWorkflow": "工作流",
+  "goalTaskAgent": "智能体",
+  "goalTaskWorkspaceDefaultAgent": "工作区默认",
+  "goalTaskAmbiguous": "已询问使用哪个仓库：{{names}}",
+  "goalTaskNoRepository": "尚未连接仓库",
+  "goalTaskNoWorkflow": "尚未设置工作流"
 }

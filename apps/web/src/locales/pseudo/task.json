@@ -3484,5 +3484,15 @@
   "commentRunActionRecorded": "Àĝēńţ àćţĩōń ŕēćōŕďēď",
   "commentRunTurnRecorded": "Àĝēńţ ŕēƥĺŷ ŕēćōŕďēď",
   "commentRunWaitingForWorkspace": "Ŵàĩţĩńĝ ƒōŕ ŵōŕķśƥàćē",
-  "commentRunView": "Vĩēŵ ŕũń"
+  "commentRunView": "Vĩēŵ ŕũń",
+  "goalTaskToolTitle": "Ćŕēàţē ţàśķ ƒŕōḿ ĝōàĺ",
+  "goalTaskCardLabel": "Ńēŵ ţàśķ",
+  "goalTaskCreated": "Ţàśķ ćŕēàţēď",
+  "goalTaskRepository": "Ŕēƥōśĩţōŕŷ",
+  "goalTaskWorkflow": "Ŵōŕķƒĺōŵ",
+  "goalTaskAgent": "Àĝēńţ",
+  "goalTaskWorkspaceDefaultAgent": "Ŵōŕķśƥàćē ďēƒàũĺţ",
+  "goalTaskAmbiguous": "Àśķēď ŵĥĩćĥ ŕēƥōśĩţōŕŷ: {{names}}",
+  "goalTaskNoRepository": "Ńō ŕēƥōśĩţōŕŷ ćōńńēćţēď ŷēţ",
+  "goalTaskNoWorkflow": "Ńō ŵōŕķƒĺōŵ śēţ ũƥ ŷēţ"
 }

@@ -3484,5 +3484,15 @@
   "commentRunActionRecorded": "Ação do agente registada",
   "commentRunTurnRecorded": "Resposta do agente registada",
   "commentRunWaitingForWorkspace": "A aguardar o espaço de trabalho",
-  "commentRunView": "Ver execução"
+  "commentRunView": "Ver execução",
+  "goalTaskToolTitle": "Criar tarefa a partir do objetivo",
+  "goalTaskCardLabel": "Nova tarefa",
+  "goalTaskCreated": "Tarefa criada",
+  "goalTaskRepository": "Repositório",
+  "goalTaskWorkflow": "Fluxo de trabalho",
+  "goalTaskAgent": "Agente",
+  "goalTaskWorkspaceDefaultAgent": "Predefinição do espaço de trabalho",
+  "goalTaskAmbiguous": "Perguntou qual repositório: {{names}}",
+  "goalTaskNoRepository": "Ainda não há repositório ligado",
+  "goalTaskNoWorkflow": "Ainda não há fluxo de trabalho configurado"
 }

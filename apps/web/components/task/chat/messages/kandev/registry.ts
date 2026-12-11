@@ -28,6 +28,7 @@ import {
   WriteTaskDocumentRenderer,
 } from "./document-renderers";
 import { AskUserQuestionRenderer } from "./ask-user-question-renderer";
+import { CreateTaskFromGoalRenderer } from "./goal-task-renderer";
 import { ShowWalkthroughRenderer } from "./walkthrough-renderer";
 import { RichOutputRenderer } from "./rich-output/rich-output-renderer";
 import { PostMessageRenderer } from "./post-message-renderer";
@@ -50,6 +51,7 @@ export const KANDEV_RENDERERS: Record<string, KandevRenderer> = {
   list_task_documents: ListTaskDocumentsRenderer,
 
   create_task: CreateTaskRenderer,
+  create_task_from_goal: CreateTaskFromGoalRenderer,
   update_task: UpdateTaskRenderer,
   move_task: MoveTaskRenderer,
   message_task: MessageTaskRenderer,

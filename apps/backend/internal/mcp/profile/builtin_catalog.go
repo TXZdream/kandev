@@ -25,6 +25,7 @@ var builtinToolPackages = map[string]PackageID{
 	"ask_user_question_kandev":                      PackageCore,
 	"create_canvas_kandev":                          PackageCore,
 	"create_task_kandev":                            PackageCore,
+	"create_task_from_goal_kandev":                  PackageCore,
 	"create_task_plan_kandev":                       PackageCore,
 	"delete_task_kandev":                            PackageCore,
 	"delete_task_plan_kandev":                       PackageCore,

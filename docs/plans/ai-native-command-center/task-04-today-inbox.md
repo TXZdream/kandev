@@ -106,6 +106,24 @@ every profile and restart-required):
 - The composer seeds a new assistant conversation and opens the panel. The
   user still picks the agent and sends; `create_task_from_goal` is not built.
 
-Remaining: `create_task_from_goal` with the `ambiguous` result and task card,
-change history view, merged `Needs you` order, outcome summaries, rename of the
-assistant, `today-inbox.spec.ts` and `mobile-today-inbox.spec.ts`.
+Slice 2 (same flag):
+
+- `create_task_from_goal_kandev` is a Core tool granted through the
+  `goal-task` MCP capability to ephemeral assistant conversations only
+  (kanban-task and configuration surfaces) while `features.todayInbox` is on.
+  The backend action `mcp.create_task_from_goal` is registered only when the
+  flag is on.
+- The workspace comes from the authenticated calling assistant task, not the
+  payload. Repository: the explicit `repository_id`, else the one most recently
+  used in the workspace (20 latest non-ephemeral tasks), else the only one;
+  several with no history return `ambiguous` with candidates and create
+  nothing. Workflow: most recently used visible one, else first in sort order.
+  Agent: the workspace default, else the existing create policy. Creation then
+  runs through the unchanged `mcp.create_task` admission path.
+- The chat renders the created task as a card with a link and repository,
+  workflow, and agent chips; ambiguous and missing-setup results render as one
+  summary line.
+
+Remaining: changing a chip from the card (journaled), change history view,
+merged `Needs you` order, outcome summaries, rename of the assistant,
+`today-inbox.spec.ts` and `mobile-today-inbox.spec.ts`.

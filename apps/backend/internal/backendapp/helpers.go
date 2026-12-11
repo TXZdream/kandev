@@ -2726,6 +2726,7 @@ func registerMCPAndDebugRoutes(
 			lifecycleCanvasExecutionResolver{manager: p.lifecycleMgr}, p.homeDir, p.log,
 		))
 	}
+	mcpHandlers.SetGoalTaskEnabled(p.features.TodayInbox)
 	mcpHandlers.SetRemoteContributionService(newRemoteContributionCoordinator(p.services.GitHub, p.services.GitLab))
 	// Wire config-mode dependencies for agent-native configuration
 	mcpHandlers.SetConfigDeps(p.services.Workflow, p.agentSettingsController, p.mcpConfigSvc)
