@@ -86,14 +86,15 @@ func TestBuiltinFreshResumeAndModelSwitchResolveCurrentPolicy(t *testing.T) {
 	require.Contains(t, req.TaskDescription, "resume this work")
 	require.Contains(t, req.TaskDescription, "kandev-configuration")
 	require.Contains(t, req.TaskDescription, "supersedes earlier optional-tool guidance")
-	reader.snapshot.Preferences.Packages[p.PackageConfiguration] = "off"
+	reader.snapshot.Preferences.Packages[p.PackageDiagnostics] = "off"
 	switched, err := exec.buildSwitchModelRequest(context.Background(), task, session, session.ID, "model", "request", "", executorConfig{Metadata: map[string]any{}}, nil)
 	require.NoError(t, err)
 	require.NotNil(t, switched.McpProfile.BuiltinPackages)
-	require.NotContains(t, switched.McpProfile.BuiltinPackages.Packages, p.PackageConfiguration)
+	require.Contains(t, switched.McpProfile.BuiltinPackages.Packages, p.PackageConfiguration, "configuration is required on task sessions")
+	require.NotContains(t, switched.McpProfile.BuiltinPackages.Packages, p.PackageDiagnostics)
 	require.Contains(t, switched.TaskDescription, "request")
 	require.Contains(t, switched.TaskDescription, "BUILT-IN PACKAGES:")
-	require.NotContains(t, switched.TaskDescription, "kandev-configuration")
+	require.NotContains(t, switched.TaskDescription, "kandev-diagnostics")
 	require.Equal(t, 2, reader.reads)
 	for _, startAgent := range []bool{false, true} {
 		empty := &LaunchAgentRequest{StartAgent: startAgent}
