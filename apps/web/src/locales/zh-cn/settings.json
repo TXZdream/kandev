@@ -1593,5 +1593,10 @@
   "orgSecretReadOnly": "只读",
   "orgSecretLoadFailed": "无法加载密钥选项。现有引用将会保留。",
   "orgSecretConfirmationTitle": "扩大凭据访问权限？",
-  "orgSecretConfirmationConfirm": "确认访问权限"
+  "orgSecretConfirmationConfirm": "确认访问权限",
+  "systemSetupTitle": "系统设置",
+  "systemSetupAgents": "智能体与凭据",
+  "systemSetupConnections": "连接",
+  "systemSetupUpdates": "更新与备份",
+  "systemSetupAdministration": "管理"
 }

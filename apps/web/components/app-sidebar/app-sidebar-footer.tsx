@@ -33,10 +33,12 @@ import { linkToTask } from "@/lib/links";
 import { cn } from "@/lib/utils";
 import { workspaceHomeHref } from "./app-sidebar-workspace-navigation";
 import { isSettingsRoute } from "./app-sidebar-route";
+import { isConfigurationRoute, SYSTEM_SETUP_PATH } from "@/lib/settings/settings-return-navigation";
 import { useConnectionIssueCopy } from "../app-status-bar/connection-status-item";
 import type { ConnectionIssueSeverity } from "@/lib/types/connection";
 import { SIDEBAR_ITEM_ACTIVE } from "./app-sidebar-constants";
 import { useSettingsReturnHref } from "@/components/settings/settings-navigation-provider";
+import { useFeature } from "@/hooks/domains/features/use-feature";
 import { PromptConflictIndicator } from "@/components/settings/prompt-conflict-indicator";
 
 type AppSidebarFooterProps = {
@@ -353,6 +355,7 @@ export function AppSidebarFooter({
   const workspaceId = workspaces.activeId;
   const activeWorkspace = workspaces.items.find((workspace) => workspace.id === workspaceId);
   const settingsMode = useAppStore((s) => s.appSidebar.settingsMode);
+  const systemSetup = useFeature("todayInbox");
   const pathname = usePathname();
   const toggleSettings = useSettingsGearToggle(
     settingsMode,
@@ -383,16 +386,29 @@ export function AppSidebarFooter({
       )}
     >
       {showCurrentUser && <CurrentUserChip collapsed={collapsed} />}
-      <FooterIconButton
-        showLabel={!collapsed}
-        icon={IconSettings}
-        label={settingsMode ? t("sidebar:closeSettings") : t("common:settings")}
-        collapsed={collapsed}
-        onClick={toggleSettings}
-        active={settingsMode}
-        testId="sidebar-settings-gear"
-        indicator={<PromptConflictIndicator className="absolute left-4 top-1" />}
-      />
+      {systemSetup ? (
+        <FooterIconButton
+          showLabel={!collapsed}
+          icon={IconSettings}
+          label={t("settings:systemSetupTitle")}
+          collapsed={collapsed}
+          href={SYSTEM_SETUP_PATH}
+          current={isConfigurationRoute(pathname)}
+          testId="sidebar-system-setup"
+          indicator={<PromptConflictIndicator className="absolute left-4 top-1" />}
+        />
+      ) : (
+        <FooterIconButton
+          showLabel={!collapsed}
+          icon={IconSettings}
+          label={settingsMode ? t("sidebar:closeSettings") : t("common:settings")}
+          collapsed={collapsed}
+          onClick={toggleSettings}
+          active={settingsMode}
+          testId="sidebar-settings-gear"
+          indicator={<PromptConflictIndicator className="absolute left-4 top-1" />}
+        />
+      )}
       {statsDestination && (
         <FooterIconButton
           icon={statsDestination.icon}

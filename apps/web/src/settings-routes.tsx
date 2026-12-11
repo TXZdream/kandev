@@ -1,5 +1,7 @@
 import { SSH_CONNECTIONS_SETTINGS_HREF } from "@/lib/settings/ssh-connection-settings-routes";
 /* eslint-disable max-lines -- the settings route table is one public dispatch boundary. */
+import { useFeature } from "@/hooks/domains/features/use-feature";
+import { SYSTEM_SETUP_PATH } from "@/lib/settings/settings-return-navigation";
 
 import type { ReactNode } from "react";
 import { Trans, useTranslation } from "react-i18next";
@@ -114,7 +116,7 @@ const licenseEntries = licenses as LicenseEntry[];
 const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
   // The index resolves per surface: the tree as a page on a phone, a handoff to
   // the last visited settings page on desktop. See `SettingsIndex`.
-  "/settings": () => <SettingsIndex restoreTo={readLastSettingsPath(SETTINGS_ROUTE_PATHS)} />,
+  "/settings": () => <SettingsHome />,
   // Preferences pages (the former General group).
   "/settings/preferences": () => <SettingsRedirect to={APPEARANCE_SETTINGS_HREF} />,
   "/settings/preferences/appearance": () => <AppearanceSettings />,
@@ -246,6 +248,13 @@ const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
  * from the table above so a removed route leaves the set in the same commit.
  */
 export const SETTINGS_ROUTE_PATHS: ReadonlySet<string> = new Set(Object.keys(SETTINGS_ROUTES));
+
+/** With System Setup on, bare `/settings` opens it instead of the settings index. */
+function SettingsHome() {
+  const systemSetup = useFeature("todayInbox");
+  if (systemSetup) return <SettingsRedirect to={SYSTEM_SETUP_PATH} />;
+  return <SettingsIndex restoreTo={readLastSettingsPath(SETTINGS_ROUTE_PATHS)} />;
+}
 
 export function SettingsRoutes({ pathname }: { pathname: string }) {
   const normalizedPathname = normalizeSettingsPath(pathname);

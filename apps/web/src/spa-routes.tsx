@@ -85,6 +85,9 @@ const IntegratedControlPage = lazy(() =>
 const OfficeRoutes = lazy(() =>
   import("./office-routes").then((mod) => ({ default: mod.OfficeRoutes })),
 );
+const SystemSetupRoute = lazy(() =>
+  import("./system-setup-route").then((mod) => ({ default: mod.SystemSetupRoute })),
+);
 const SettingsRoutes = lazy(() =>
   import("./settings-routes").then((mod) => ({ default: mod.SettingsRoutes })),
 );
@@ -142,6 +145,7 @@ export type SpaRoute =
   | { kind: "plugin"; path: string }
   | { kind: "login" }
   | { kind: "setup" }
+  | { kind: "systemSetup" }
   | { kind: "invite"; token?: string };
 
 type DataBackedSpaRoute = Exclude<
@@ -160,6 +164,7 @@ type DataBackedSpaRoute = Exclude<
       | "office"
       | "login"
       | "setup"
+      | "systemSetup"
       | "invite"
       | "threads";
   }
@@ -392,6 +397,13 @@ export function SpaRoutes({ routeData }: { routeData?: BootRouteData }) {
   }
   if (route.kind === "todayInbox") return <TodayInboxRoute />;
   if (route.kind === "changeHistory") return <ChangeHistoryRoute />;
+  if (route.kind === "systemSetup") {
+    return (
+      <Suspense fallback={<RouteLoading routeNameKey="settings:systemSetupTitle" />}>
+        <SystemSetupRoute />
+      </Suspense>
+    );
+  }
   return <StandardSpaRoutes route={route} routeData={routeData && { ...routeData, tasksPage }} />;
 }
 
@@ -413,7 +425,10 @@ function StandardSpaRoutes({
   route,
   routeData,
 }: {
-  route: Exclude<SpaRoute, { kind: "integratedControl" | "todayInbox" | "changeHistory" }>;
+  route: Exclude<
+    SpaRoute,
+    { kind: "integratedControl" | "todayInbox" | "changeHistory" | "systemSetup" }
+  >;
   routeData?: BootRouteData;
 }) {
   const canvasesEnabled = useFeature("canvases");

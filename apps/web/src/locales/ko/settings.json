@@ -1593,5 +1593,10 @@
   "orgSecretReadOnly": "읽기 전용",
   "orgSecretLoadFailed": "시크릿 옵션을 불러올 수 없습니다. 기존 참조는 유지됩니다.",
   "orgSecretConfirmationTitle": "자격 증명 접근 권한을 확대할까요?",
-  "orgSecretConfirmationConfirm": "접근 권한 확인"
+  "orgSecretConfirmationConfirm": "접근 권한 확인",
+  "systemSetupTitle": "시스템 설정",
+  "systemSetupAgents": "에이전트 및 자격 증명",
+  "systemSetupConnections": "연결",
+  "systemSetupUpdates": "업데이트 및 백업",
+  "systemSetupAdministration": "관리"
 }

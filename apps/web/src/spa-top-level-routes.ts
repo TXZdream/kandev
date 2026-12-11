@@ -10,6 +10,7 @@ const STATIC_TOP_LEVEL_ROUTES: Record<string, SpaRoute> = {
   "/linear": { kind: "linear" },
   "/login": { kind: "login" },
   "/setup": { kind: "setup" },
+  "/system-setup": { kind: "systemSetup" },
 };
 
 export function resolveTopLevelRoute(

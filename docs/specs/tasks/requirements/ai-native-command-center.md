@@ -224,10 +224,12 @@ settings tree.
   AC-OFFICE-AUTOMATION-RUNS-001.10, AC-OFFICE-AUTOMATION-RUNS-001.19,
   AC-CANVASES-COLLABORATIVE-CANVASES-001.4,
   AC-CANVASES-COLLABORATIVE-CANVASES-009.1, AC-CANVASES-AGENT-WEB-APPS-005.2.
-- **AC-TASKS-COMMAND-CENTER-004.5:** System Setup shall hold only
-  installation-level configuration (agent providers and credentials, code-host
-  and tracker connections, executors, updates, backups) and shall group it on
-  one page with no nested navigation deeper than one level.
+- **AC-TASKS-COMMAND-CENTER-004.5:** System Setup shall group configuration
+  that has no in-place home on one page with no nested navigation deeper than
+  one level: installation-level configuration (agent providers and
+  credentials, code-host and tracker connections, executors, updates, backups)
+  first, then Preferences, Workspace, and Administration (user decision,
+  2026-12-11).
 - **AC-TASKS-COMMAND-CENTER-004.6:** Closing System Setup shall return the user
   to the exact prior route with its unsent composer text.
 - **AC-TASKS-COMMAND-CENTER-004.7:** Configuration that moves out of `/settings`

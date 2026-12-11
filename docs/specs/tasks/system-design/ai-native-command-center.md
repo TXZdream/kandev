@@ -275,13 +275,23 @@ workspace_changes:
 
 ## System Setup
 
-- `/settings/*` collapses to `/setup`, one page with anchored sections:
-  Agents and credentials, Connections, Executors, Updates and backups.
+- System Setup lives at `/system-setup` (`/setup` is the pre-auth first-run
+  account page). It is one index page with anchored sections: Agents and
+  credentials, Connections, Executors, Updates and backups, then Preferences,
+  Workspace, and Administration. Each row opens the existing settings page,
+  one level deep; page content is not rewritten (user decisions, 2026-12-11).
+- Settings pages keep their `/settings/*` URLs, so every old link still
+  resolves (AC-004.7) without a redirect table. Bare `/settings` redirects to
+  `/system-setup`; a settings page's back link and breadcrumb lead to System
+  Setup, and the sidebar no longer swaps to the settings tree.
+- Rows reuse `SETTINGS_MENU_SECTIONS` items, so labels, icons, and access
+  gating have one source; a unit test fails if a menu page is missing.
 - A redirect table maps each moved `/settings/*` path to either a `/setup`
   section or the route plus overlay query that opens the in-place editor
   (AC-004.7).
-- `SettingsNavigationProvider`'s return-to-route and draft preservation is kept
-  for `/setup` (AC-004.6).
+- `SettingsNavigationProvider`'s return-to-route treats `/system-setup` and
+  `/settings/*` as one visit, so closing returns to the route the user left
+  (AC-004.6).
 
 ## Visual system
 

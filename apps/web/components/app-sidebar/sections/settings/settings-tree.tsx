@@ -5,8 +5,6 @@ import { useState } from "react";
 import { useTranslation } from "react-i18next";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
 import { useAppStore } from "@/components/state-provider";
-import { useFeature } from "@/hooks/domains/features/use-feature";
-import { useIsAdmin } from "@/hooks/domains/auth/use-is-admin";
 import { usePlugins } from "@/hooks/domains/plugins/use-plugins";
 import { useSecrets } from "@/hooks/domains/settings/use-secrets";
 import { useSettingsDiscovery } from "@/hooks/domains/settings/use-settings-discovery";
@@ -15,6 +13,7 @@ import { PROMPTS_SETTINGS_HREF } from "@/lib/settings-discovery/catalog";
 import { PromptConflictIndicator } from "@/components/settings/prompt-conflict-indicator";
 import { SettingsBranch, SettingsLeaf, SettingsSectionHeader } from "./settings-nav-primitives";
 import { SettingsSearch } from "./settings-search";
+import { useSettingsItemVisible } from "./use-settings-item-visible";
 import { SettingsMenuNodeRow } from "./settings-menu-node";
 import type { SettingsMenuNode } from "./settings-menu-branches";
 import { useSettingsMenuBranches, useSettingsMenuForest } from "./use-settings-menu-branches";
@@ -179,19 +178,8 @@ export function SettingsTree({
   searchLayout?: "inline" | "floating";
 }) {
   const { t } = useTranslation();
-  const authEnabled = useFeature("auth");
-  const multiTenancyEnabled = useFeature("multiTenancy");
-  const authMode = useAppStore((s) => s.auth.mode);
-  const isAdmin = useIsAdmin();
-  const sshEnabled = useFeature("sshConnectionManager");
+  const itemVisible = useSettingsItemVisible();
   const canManageExecutorPolicy = useExecutorAvailability()?.can_manage;
-  const showAccountItems = authEnabled && authMode === "enabled";
-  const showUsersItem = authEnabled && isAdmin;
-  // Only the instance operator can use this page, but that answer costs a
-  // request, so the row is gated on the feature instead and the page itself
-  // turns a non-operator away. Before this it was rendered even on installs
-  // with Organizations switched off.
-  const showOrganizationsItem = authEnabled && multiTenancyEnabled;
   const discoveryItems = useSettingsDiscovery();
   const counts = useSettingsMenuCounts();
   const [query, setQuery] = useState("");
@@ -199,14 +187,6 @@ export function SettingsTree({
   const branches = useSettingsMenuBranches(mode, canManageExecutorPolicy);
   const forest = useSettingsMenuForest(branches);
   const expansion = useSettingsMenuExpansion(mode, forest, pathname);
-
-  const itemVisible = (item: SettingsMenuItem) => {
-    if (item.requires === "account") return showAccountItems;
-    if (item.requires === "users") return showUsersItem;
-    if (item.requires === "sshConnections") return sshEnabled && isAdmin;
-    if (item.requires === "organizations") return showOrganizationsItem;
-    return true;
-  };
 
   return (
     <>

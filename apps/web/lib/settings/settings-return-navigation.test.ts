@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { isSettingsRoute, settingsReturnHref } from "./settings-return-navigation";
+import {
+  isSettingsRoute,
+  settingsReturnHref,
+  SYSTEM_SETUP_PATH,
+} from "./settings-return-navigation";
 
 describe("Settings return destination", () => {
   // @covers AC-UI-SETTINGS-RETURN-001.1, AC-UI-SETTINGS-RETURN-001.2
@@ -15,6 +19,15 @@ describe("Settings return destination", () => {
     expect(settingsReturnHref("/t/task-a", "/settings/agents", "/stats")).toBeNull();
     expect(settingsReturnHref(null, "/stats?range=week", "/settings/")).toBe("/stats?range=week");
     expect(settingsReturnHref(null, "/settings", "/settings/agents")).toBeNull();
+  });
+
+  it("keeps the origin from System Setup through the settings pages it opens", () => {
+    const origin = "/t/task-b";
+    const executors = "/settings/executors";
+    const captured = settingsReturnHref(null, origin, SYSTEM_SETUP_PATH);
+    expect(captured).toBe(origin);
+    expect(settingsReturnHref(captured, SYSTEM_SETUP_PATH, executors)).toBe(origin);
+    expect(settingsReturnHref(captured, executors, SYSTEM_SETUP_PATH)).toBe(origin);
   });
 
   it.each(["https://example.com/task", "//example.com/task", "task-relative"])(

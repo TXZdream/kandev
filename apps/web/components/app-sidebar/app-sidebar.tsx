@@ -21,6 +21,7 @@ import { AppSidebarHeader } from "./app-sidebar-header";
 import { AppSidebarPrimaryNav } from "./app-sidebar-primary-nav";
 import { AppSidebarResizeHandle } from "./app-sidebar-resize-handle";
 import { AppSidebarSettingsMode } from "./app-sidebar-settings-mode";
+import { useFeature } from "@/hooks/domains/features/use-feature";
 import { AgentsSection } from "./sections/agents-section";
 import { CoordinatorsSection } from "./sections/coordinators-section";
 import { IntegrationsSection } from "./sections/integrations-section";
@@ -186,6 +187,8 @@ function useSettingsTakeover(pathname: string | null) {
   const settingsMode = useAppStore((s) => s.appSidebar.settingsMode);
   const setSettingsMode = useAppStore((s) => s.setAppSidebarSettingsMode);
   const toggleSettingsMode = useAppStore((s) => s.toggleAppSidebarSettingsMode);
+  // System Setup is a page of its own; the sidebar never swaps to the settings tree.
+  const systemSetup = useFeature("todayInbox");
   const togglePathnameRef = useRef<string | null>(null);
   const prevPathnameRef = useRef<string | null>(null);
 
@@ -198,7 +201,7 @@ function useSettingsTakeover(pathname: string | null) {
     if (!pathname || prevPathnameRef.current === pathname) return;
     const cameFromSettings = isSettingsRoute(prevPathnameRef.current);
     prevPathnameRef.current = pathname;
-    if (isSettingsRoute(pathname)) {
+    if (isSettingsRoute(pathname) && !systemSetup) {
       togglePathnameRef.current = null;
       // `/settings` handing off to the last page visited (see `SettingsIndex`)
       // is a settings-to-settings navigation, and so is every tree click.
@@ -208,9 +211,9 @@ function useSettingsTakeover(pathname: string | null) {
     if (settingsMode && togglePathnameRef.current !== pathname) {
       setSettingsMode(false);
     }
-  }, [pathname, settingsMode, setSettingsMode]);
+  }, [pathname, settingsMode, setSettingsMode, systemSetup]);
 
-  return { settingsMode, toggleSettingsMode: toggle };
+  return { settingsMode: settingsMode && !systemSetup, toggleSettingsMode: toggle };
 }
 
 export function AppSidebar() {

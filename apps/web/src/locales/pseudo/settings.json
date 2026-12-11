@@ -1593,5 +1593,10 @@
   "orgSecretReadOnly": "Ŕēàď ōńĺŷ",
   "orgSecretLoadFailed": "Ćōũĺď ńōţ ĺōàď śēćŕēţ ōƥţĩōńś. Ēxĩśţĩńĝ ŕēƒēŕēńćēś àŕē ƥŕēśēŕvēď.",
   "orgSecretConfirmationTitle": "Ēxƥàńď ćŕēďēńţĩàĺ àććēśś?",
-  "orgSecretConfirmationConfirm": "Ćōńƒĩŕḿ àććēśś"
+  "orgSecretConfirmationConfirm": "Ćōńƒĩŕḿ àććēśś",
+  "systemSetupTitle": "Śŷśţēḿ Śēţũƥ",
+  "systemSetupAgents": "Àĝēńţś àńď ćŕēďēńţĩàĺś",
+  "systemSetupConnections": "Ćōńńēćţĩōńś",
+  "systemSetupUpdates": "Ũƥďàţēś àńď ƀàćķũƥś",
+  "systemSetupAdministration": "Àďḿĩńĩśţŕàţĩōń"
 }

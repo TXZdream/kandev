@@ -1,7 +1,7 @@
 ---
 id: task-06-in-place-config-and-system-setup
 title: In-place configuration overlays and System Setup
-status: pending
+status: in_progress
 wave: 3
 depends_on:
   - task-01-assistant-parity-and-change-journal
@@ -77,4 +77,27 @@ cd apps && pnpm --filter @kandev/web e2e -- in-place-config.spec.ts
 
 ## Results
 
-Not started.
+Decisions (2026-12-11): pages with no in-place home become extra System Setup
+sections (Preferences, Workspace, Administration); System Setup is an index
+that opens the existing settings pages instead of a rewrite.
+
+Slice 1 (System Setup, behind `features.todayInbox`):
+
+- `/system-setup` page (`components/system-setup/`): seven sections, rows from
+  the settings menu model with the same access gating, plugin `settings-nav`
+  slot under Connections, close button returning to the prior route.
+- The rail gear becomes `System Setup`; the sidebar no longer swaps to the
+  settings tree; bare `/settings` redirects to `/system-setup`; settings pages
+  show a back link to System Setup without the extra Settings crumb, and their
+  close button is visible on desktop too.
+- Path changed from the planned `/setup`, which is the first-run account page.
+  Settings pages keep their `/settings/*` URLs, so old links keep working
+  without a redirect table.
+- Checked in the dev server at 1440 and 390 widths: rail entry, a row opening
+  Executors, and close returning to the task; no overflow, no page errors.
+- `system-setup.spec.ts` and `mobile-system-setup.spec.ts` are written but not
+  run locally (`git init -b` is unavailable).
+
+Not done in this slice: settings search on the System Setup page, composer
+draft preservation across the visit (AC-004.6 second half), the agent login
+terminal, and the in-place overlays (AC-004.1 to 004.3).

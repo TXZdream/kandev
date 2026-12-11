@@ -1593,5 +1593,10 @@
   "orgSecretReadOnly": "Read only",
   "orgSecretLoadFailed": "Could not load secret options. Existing references are preserved.",
   "orgSecretConfirmationTitle": "Expand credential access?",
-  "orgSecretConfirmationConfirm": "Confirm access"
+  "orgSecretConfirmationConfirm": "Confirm access",
+  "systemSetupTitle": "System Setup",
+  "systemSetupAgents": "Agents and credentials",
+  "systemSetupConnections": "Connections",
+  "systemSetupUpdates": "Updates and backups",
+  "systemSetupAdministration": "Administration"
 }

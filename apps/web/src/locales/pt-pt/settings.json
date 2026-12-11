@@ -1593,5 +1593,10 @@
   "orgSecretReadOnly": "Só de leitura",
   "orgSecretLoadFailed": "Não foi possível carregar as opções de segredos. As referências existentes são mantidas.",
   "orgSecretConfirmationTitle": "Alargar o acesso à credencial?",
-  "orgSecretConfirmationConfirm": "Confirmar acesso"
+  "orgSecretConfirmationConfirm": "Confirmar acesso",
+  "systemSetupTitle": "Configuração do sistema",
+  "systemSetupAgents": "Agentes e credenciais",
+  "systemSetupConnections": "Ligações",
+  "systemSetupUpdates": "Atualizações e cópias de segurança",
+  "systemSetupAdministration": "Administração"
 }
