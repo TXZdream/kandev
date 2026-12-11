@@ -76,6 +76,9 @@ vi.mock("@/hooks/use-responsive-breakpoint", () => ({
   }),
 }));
 
+vi.mock("@/hooks/use-plan-panel-visibility", () => ({
+  usePlanPanelVisibility: () => vi.fn(),
+}));
 vi.mock("@/components/state-provider", () => ({
   useAppStore: <T,>(selector: (state: typeof statusStore.state) => T) =>
     useSyncExternalStore(

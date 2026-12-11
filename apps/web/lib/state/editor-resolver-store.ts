@@ -8,21 +8,20 @@ export type EditorContext =
   | "chat-diff"
   | "plan-editor";
 
-export type EditorProvider = "monaco" | "codemirror" | "shiki" | "pierre-diffs" | "tiptap";
+export type EditorProvider = "codemirror" | "shiki" | "pierre-diffs" | "tiptap";
 
-const MONACO: EditorProvider = "monaco";
 const PIERRE_DIFFS: EditorProvider = "pierre-diffs";
 
 const VALID_PROVIDERS: Record<EditorContext, EditorProvider[]> = {
-  "code-editor": [MONACO, "codemirror"],
-  "diff-viewer": [MONACO, PIERRE_DIFFS], // NOTE: diff expansion not functional with Monaco
+  "code-editor": ["codemirror"],
+  "diff-viewer": [PIERRE_DIFFS],
   "chat-code-block": ["shiki", "codemirror"],
-  "chat-diff": [MONACO, PIERRE_DIFFS],
+  "chat-diff": [PIERRE_DIFFS],
   "plan-editor": ["tiptap"],
 };
 
 const DEFAULT_PROVIDERS: Record<EditorContext, EditorProvider> = {
-  "code-editor": MONACO,
+  "code-editor": "codemirror",
   "diff-viewer": PIERRE_DIFFS,
   "chat-code-block": "shiki",
   "chat-diff": PIERRE_DIFFS,
@@ -51,13 +50,14 @@ export const useEditorResolverStore = create<EditorResolverStore>()(
     }),
     {
       name: "kandev-editor-providers",
-      version: 4,
+      version: 5,
       migrate: (persisted) => {
         const state = persisted as { providers: Record<EditorContext, EditorProvider> };
         return {
           ...state,
           providers: {
             ...state.providers,
+            "code-editor": "codemirror",
             "diff-viewer": PIERRE_DIFFS,
             "chat-diff": PIERRE_DIFFS,
             "chat-code-block": "shiki",

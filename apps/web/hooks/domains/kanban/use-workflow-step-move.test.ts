@@ -18,7 +18,6 @@ const mockAppState = vi.hoisted(() => ({
 }));
 const mockLayoutStore = vi.hoisted(() => ({ closeDocument: vi.fn() }));
 const mockContextFilesStore = vi.hoisted(() => ({ removeFile: vi.fn() }));
-const mockDockviewStore = vi.hoisted(() => ({ applyBuiltInPreset: vi.fn() }));
 
 vi.mock("@/components/state-provider", () => ({
   useAppStore: (selector: (state: typeof mockAppState.value) => unknown) =>
@@ -32,9 +31,8 @@ vi.mock("@/lib/state/context-files-store", () => ({
   useContextFilesStore: (selector: (state: typeof mockContextFilesStore) => unknown) =>
     selector(mockContextFilesStore),
 }));
-vi.mock("@/lib/state/dockview-store", () => ({
-  useDockviewStore: (selector: (state: typeof mockDockviewStore) => unknown) =>
-    selector(mockDockviewStore),
+vi.mock("@/hooks/use-plan-panel-visibility", () => ({
+  usePlanPanelVisibility: () => vi.fn(),
 }));
 vi.mock("@/lib/api", () => ({
   moveTask: vi.fn(),

@@ -140,6 +140,9 @@ vi.mock("@/hooks/use-toolbar-collapsed", () => ({
   useToolbarCollapsed: () => collapsedMock(),
 }));
 
+vi.mock("@/hooks/use-plan-panel-visibility", () => ({
+  usePlanPanelVisibility: () => vi.fn(),
+}));
 vi.mock("@/components/state-provider", () => ({
   useAppStore: (selector: (state: typeof appStoreState) => unknown) => selector(appStoreState),
 }));

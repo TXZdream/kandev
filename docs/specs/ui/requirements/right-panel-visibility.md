@@ -1,5 +1,5 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-09-13
 owners:
@@ -7,6 +7,12 @@ owners:
 ---
 
 # Right panel visibility requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.11 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the workbench right panel column.
+> This document records the removed behavior.
+
 
 ## Overview
 

@@ -14,7 +14,7 @@ vi.mock("@/hooks/use-panel-actions", () => ({
   usePanelActions: () => ({ openFile: fallbackOpenFile }),
 }));
 
-vi.mock("@/hooks/use-file-editors", () => ({
+vi.mock("@/hooks/use-open-file-at-line", () => ({
   useOpenFileAtLine,
 }));
 
@@ -78,12 +78,7 @@ describe("MessageRenderer markdown file links", () => {
       />,
     );
 
-    expect(useOpenFileAtLine).toHaveBeenCalledWith(
-      onOpenFile,
-      7,
-      "/workspace",
-      "requested-session",
-    );
+    expect(useOpenFileAtLine).toHaveBeenCalledWith(onOpenFile, "/workspace");
   });
 
   it("opens agent plan file links with the renderer file opener", () => {

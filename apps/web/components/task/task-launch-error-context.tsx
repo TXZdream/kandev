@@ -11,9 +11,7 @@ import {
   type ReactNode,
 } from "react";
 import { useAppStoreApi } from "@/components/state-provider";
-import { addSessionPanel } from "@/lib/state/dockview-panel-actions";
 import { markSessionTabUserActivationIntent } from "./session-tab-activation-intent";
-import { useDockviewStore } from "@/lib/state/dockview-store";
 import { useTranslation } from "react-i18next";
 import type { TaskRepository } from "@/lib/types/http";
 import type { TaskStatusSummary } from "@/lib/types/task-status-summary";
@@ -51,10 +49,6 @@ export function TaskLaunchErrorProvider({
       store.getState().setActiveSession(value.taskId, sessionId);
       markSessionTabUserActivationIntent(sessionId);
       store.getState().setMobileSessionPanel(sessionId, "chat");
-      const dock = useDockviewStore.getState();
-      const panel = dock.api?.getPanel(`session:${sessionId}`);
-      if (panel) panel.api.setActive();
-      else if (dock.api) addSessionPanel(dock.api, dock.centerGroupId, sessionId, t("task:chat"));
       const focus = () => {
         const owner = document.getElementById(`session-recovery-${sessionId}`);
         if (!owner || (owner.checkVisibility && !owner.checkVisibility())) return false;

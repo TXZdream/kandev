@@ -21,7 +21,6 @@ import { TaskCreateDialog } from "../task-create-dialog";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 
 import { useTaskSessions } from "@/hooks/use-task-sessions";
-import { performLayoutSwitch } from "@/lib/state/dockview-store";
 import type { ForegroundActivity, TaskSession, TaskSessionState } from "@/lib/types/http";
 import { getSessionStateIcon } from "@/lib/ui/state-icons";
 import { getWebSocketClient } from "@/lib/ws/connection";
@@ -127,22 +126,13 @@ function useRunningSessionsClock(sessions: TaskSession[]) {
 
 function useSessionSelectionHandlers(taskId: string | null) {
   const setActiveSession = useAppStore((state) => state.setActiveSession);
-  const appStore = useAppStoreApi();
   const handleSelectSession = useCallback(
     (sessionId: string, close: () => void) => {
       if (!taskId) return;
-      const state = appStore.getState();
-      const oldSessionId = state.tasks.activeSessionId;
-      const oldEnvId = oldSessionId ? (state.environmentIdBySessionId[oldSessionId] ?? null) : null;
-      const newEnvId = state.environmentIdBySessionId[sessionId] ?? null;
-      const sessionIds = (state.taskSessionsByTask.itemsByTaskId[taskId] ?? []).map(
-        (session) => session.id,
-      );
       setActiveSession(taskId, sessionId);
-      if (newEnvId) performLayoutSwitch(oldEnvId, newEnvId, sessionId, sessionIds);
       close();
     },
-    [appStore, setActiveSession, taskId],
+    [setActiveSession, taskId],
   );
   return { handleSelectSession };
 }

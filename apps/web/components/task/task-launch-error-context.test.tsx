@@ -5,10 +5,7 @@ import { TaskLaunchErrorProvider, useTaskLaunchErrorContext } from "./task-launc
 
 const navigation = vi.hoisted(() => ({
   mobile: vi.fn(),
-  activate: vi.fn(),
-  add: vi.fn(),
   select: vi.fn(),
-  getPanel: vi.fn(() => ({ api: { setActive: vi.fn() } })),
 }));
 const { toastMock } = vi.hoisted(() => ({
   toastMock: vi.fn(),
@@ -28,15 +25,6 @@ vi.mock("@/components/state-provider", () => ({
       setActiveSession: navigation.select,
     }),
   }),
-}));
-vi.mock("@/lib/state/dockview-store", () => ({
-  useDockviewStore: {
-    getState: () => ({
-      api: { getPanel: navigation.getPanel },
-      centerGroupId: "center",
-      addChatPanel: navigation.add,
-    }),
-  },
 }));
 vi.mock("@/hooks/domains/task/use-task-status-summary", () => ({
   useTaskStatusSummary: statusSummaryMock,
@@ -73,7 +61,6 @@ afterEach(() => {
 });
 
 beforeEach(() => {
-  navigation.getPanel.mockImplementation(() => ({ api: { setActive: navigation.activate } }));
   toastMock.mockReset();
   statusSummaryMock.mockReset();
   statusSummaryMock.mockImplementation(
@@ -180,7 +167,7 @@ function RevealRecovery() {
     <button onClick={() => context?.revealSessionRecovery?.("session-1")}>Reveal recovery</button>
   );
 }
-it("opens the session Chat panel and focuses its recovery owner", () => {
+it("selects the session, opens its Chat panel, and focuses its recovery owner", () => {
   render(
     <TaskLaunchErrorProvider value={{ taskId: "task-1", workspaceId: WORKSPACE_ID }}>
       <RevealRecovery />
@@ -192,28 +179,9 @@ it("opens the session Chat panel and focuses its recovery owner", () => {
   const owner = document.getElementById("session-recovery-session-1")!;
   Object.defineProperty(owner, "checkVisibility", { value: () => true });
   fireEvent.click(screen.getByRole("button", { name: "Reveal recovery" }));
+  expect(navigation.select).toHaveBeenCalledWith("task-1", "session-1");
   expect(navigation.mobile).toHaveBeenCalledWith("session-1", "chat");
-  expect(navigation.activate).toHaveBeenCalled();
   expect(document.activeElement).toBe(owner);
 });
 
-vi.mock("@/lib/state/dockview-panel-actions", () => ({
-  addSessionPanel: (...args: unknown[]) => navigation.add(...args),
-}));
-it("opens the requested failed session when its panel is closed", () => {
-  navigation.getPanel.mockReturnValueOnce(undefined as never);
-  render(
-    <TaskLaunchErrorProvider value={{ taskId: "task-1", workspaceId: WORKSPACE_ID }}>
-      <RevealRecovery />
-    </TaskLaunchErrorProvider>,
-  );
-  fireEvent.click(screen.getByRole("button", { name: "Reveal recovery" }));
-  expect(navigation.select).toHaveBeenCalledWith("task-1", "session-1");
-  expect(navigation.add).toHaveBeenCalledWith(
-    expect.anything(),
-    "center",
-    "session-1",
-    expect.any(String),
-  );
-});
 const WORKSPACE_ID = "workspace-1";

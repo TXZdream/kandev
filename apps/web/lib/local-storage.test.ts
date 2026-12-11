@@ -1,13 +1,8 @@
-import { beforeEach, describe, expect, it, vi } from "vitest";
+import { beforeEach, describe, expect, it } from "vitest";
 import {
   cleanupTaskStorage,
   wasStorageNoticeDismissed,
   markStorageNoticeDismissed,
-  clearGlobalSidebarWidth,
-  getEnvLayout,
-  getEnvLayoutProfile,
-  getGlobalSidebarWidth,
-  getManualRightWidth,
   getOpenFileTabs,
   getStoredAutoScrollEnabled,
   getStoredAutoScrollTop,
@@ -16,12 +11,6 @@ import {
   markPRMergedBannerDismissed,
   markPRPanelOffered,
   restoreAttachmentPreview,
-  removeEnvLayoutProfile,
-  setEnvLayout,
-  setGlobalSidebarWidth,
-  setEnvLayoutProfile,
-  setManualRightWidth,
-  clearManualRightWidth,
   setOpenFileTabs,
   setStoredAutoScrollEnabled,
   setStoredAutoScrollTop,
@@ -133,132 +122,6 @@ describe("PR panel offered storage", () => {
 
     expect(wasPRPanelOffered("session-a")).toBe(false);
     expect(wasPRPanelOffered("session-b")).toBe(true);
-  });
-});
-
-describe("global sidebar width storage", () => {
-  beforeEach(() => {
-    window.localStorage.clear();
-  });
-
-  it("returns null when no width has been stored", () => {
-    expect(getGlobalSidebarWidth()).toBeNull();
-  });
-
-  it("persists a width globally and reads it back (rounded)", () => {
-    setGlobalSidebarWidth(412.6);
-    expect(getGlobalSidebarWidth()).toBe(413);
-  });
-
-  it("ignores non-positive or non-finite widths", () => {
-    setGlobalSidebarWidth(0);
-    setGlobalSidebarWidth(-100);
-    setGlobalSidebarWidth(Number.NaN);
-    expect(getGlobalSidebarWidth()).toBeNull();
-  });
-
-  it("clears the stored width", () => {
-    setGlobalSidebarWidth(320);
-    clearGlobalSidebarWidth();
-    expect(getGlobalSidebarWidth()).toBeNull();
-  });
-
-  it("is NOT removed by cleanupTaskStorage (it is global, not task-scoped)", () => {
-    setGlobalSidebarWidth(320);
-    cleanupTaskStorage("task-a", []);
-    expect(getGlobalSidebarWidth()).toBe(320);
-  });
-});
-
-describe("manual right width storage", () => {
-  beforeEach(() => {
-    window.sessionStorage.clear();
-  });
-
-  it("keeps a rounded width scoped to its environment", () => {
-    setManualRightWidth("env-a", 421.6);
-
-    expect(getManualRightWidth("env-a")).toBe(422);
-    expect(getManualRightWidth("env-b")).toBeNull();
-  });
-
-  it("ignores invalid widths and can clear a preference", () => {
-    setManualRightWidth("env-a", 0);
-    setManualRightWidth("env-a", Number.NaN);
-    expect(getManualRightWidth("env-a")).toBeNull();
-
-    setManualRightWidth("env-a", 320);
-    clearManualRightWidth("env-a");
-    expect(getManualRightWidth("env-a")).toBeNull();
-  });
-
-  it("cleans only the deleted task environments while preserving other widths", () => {
-    setManualRightWidth("env-a", 320);
-    setManualRightWidth("env-b", 420);
-
-    cleanupTaskStorage("task-a", [], ["env-a"]);
-
-    expect(getManualRightWidth("env-a")).toBeNull();
-    expect(getManualRightWidth("env-b")).toBe(420);
-  });
-});
-
-describe("dockview environment layout storage", () => {
-  beforeEach(() => {
-    window.sessionStorage.clear();
-  });
-
-  it("reports whether an environment layout write reached session storage", () => {
-    const layout = { panels: {} };
-    expect(setEnvLayout("env-a", layout)).toBe(true);
-    expect(getEnvLayout("env-a")).toEqual(layout);
-
-    const setItem = vi.spyOn(window.sessionStorage, "setItem").mockImplementation(() => {
-      throw new Error("storage unavailable");
-    });
-    try {
-      expect(setEnvLayout("env-b", layout)).toBe(false);
-    } finally {
-      setItem.mockRestore();
-    }
-  });
-});
-
-describe("dockview layout profile storage", () => {
-  beforeEach(() => {
-    window.sessionStorage.clear();
-  });
-
-  it("round-trips profile identity per environment", () => {
-    setEnvLayoutProfile("env-a", { kind: "custom", id: "layout-copied-default" });
-
-    expect(getEnvLayoutProfile("env-a")).toEqual({
-      kind: "custom",
-      id: "layout-copied-default",
-    });
-    expect(getEnvLayoutProfile("env-b")).toBeNull();
-  });
-
-  it("ignores malformed profile identity and supports explicit removal", () => {
-    window.sessionStorage.setItem(
-      "kandev.dockview.env-layout-profile-v1.env-a",
-      JSON.stringify({ kind: "custom" }),
-    );
-    expect(getEnvLayoutProfile("env-a")).toBeNull();
-
-    setEnvLayoutProfile("env-a", { kind: "built-in", id: "default" });
-    removeEnvLayoutProfile("env-a");
-    expect(getEnvLayoutProfile("env-a")).toBeNull();
-  });
-
-  it("cleans profile identity with the deleted environment", () => {
-    setEnvLayoutProfile("env-a", { kind: "built-in", id: "default" });
-    setEnvLayoutProfile("env-b", { kind: "custom", id: "other" });
-
-    cleanupTaskStorage("task-a", [], ["env-a"]);
-
-    expect(getEnvLayoutProfile("env-a")).toBeNull();
-    expect(getEnvLayoutProfile("env-b")).toEqual({ kind: "custom", id: "other" });
   });
 });
 

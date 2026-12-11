@@ -151,11 +151,9 @@ export type ChatStatusBarProps = {
 
 export function ComposerCIStatus({
   taskId,
-  sessionId,
   standalone = false,
 }: {
   taskId: string | null;
-  sessionId: string | null;
   standalone?: boolean;
 }) {
   return (
@@ -169,7 +167,7 @@ export function ComposerCIStatus({
     >
       <PRStatusChip taskId={taskId} />
       <MRStatusChip taskId={taskId} />
-      <RegisteredChangeRequestStatus taskId={taskId} sessionId={sessionId} surface="composer" />
+      <RegisteredChangeRequestStatus taskId={taskId} surface="composer" />
     </div>
   );
 }
@@ -413,7 +411,7 @@ export function ChatStatusBar({
         {showTodos && <TodoIndicator todos={todoItems} />}
         {autopilot && <AutopilotChatChip />}
         <TaskDependencyChip taskId={taskId} />
-        {!separateCI && <ComposerCIStatus taskId={taskId} sessionId={sessionId} />}
+        {!separateCI && <ComposerCIStatus taskId={taskId} />}
         {activeGoal && <AgentGoalChip key={sessionId ?? "none"} goal={activeGoal} />}
         <BackgroundWorkChip
           sessionId={sessionId}

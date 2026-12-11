@@ -1,5 +1,5 @@
 import { act, fireEvent, within } from "@testing-library/react";
-import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it } from "vitest";
 import {
   POLICY,
   OWNER,
@@ -22,12 +22,6 @@ import {
   withAccepted,
   type Transport,
 } from "./executor-policy-catalogue-publication.test-helpers";
-
-// The external renderer lacks its browser capability here. Keep loader exports.
-vi.mock("@monaco-editor/react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@monaco-editor/react")>()),
-  default: ({ value }: { value: string }) => <textarea value={value} readOnly />,
-}));
 
 const CREATED = "executor.profile.created";
 const NEW_CHOICE = "new-choice";

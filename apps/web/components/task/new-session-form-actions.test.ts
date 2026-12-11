@@ -72,7 +72,6 @@ const TASK_ID = "task-1";
 const PROFILE_ID = "profile-a";
 const EXECUTOR_ID = "executor-1";
 const SESSION_ID = "session-2";
-const GROUP_ID = "group-1";
 const SEED_PROMPT = "seed prompt";
 const MESSAGE_ATTACHMENTS = ["message-attachment"];
 const SUMMARY_ACTION = "summarize:session-1";
@@ -274,7 +273,6 @@ describe("useSessionLaunchSubmit", () => {
   it("creates a session and activates it with the typed prompt", async () => {
     const promptRef = createPromptRef("  hello ", [ATTACHMENT]);
     const mockSetActiveSession = vi.fn();
-    const mockActivateSession = vi.fn();
     const mockSetIsCreating = vi.fn();
     const mockOnClose = vi.fn();
 
@@ -287,12 +285,9 @@ describe("useSessionLaunchSubmit", () => {
         executorId: EXECUTOR_ID,
         contextValue: "blank",
         initialPrompt: null,
-        agentProfiles: [AGENT_PROFILE_A],
-        groupId: GROUP_ID,
         onClose: mockOnClose,
         toast: mockToast,
         setActiveSession: mockSetActiveSession,
-        activateSession: mockActivateSession,
         setIsCreating: mockSetIsCreating,
       }),
     );
@@ -315,13 +310,7 @@ describe("useSessionLaunchSubmit", () => {
       profile_id: PROFILE_ID,
       executor_id: EXECUTOR_ID,
     });
-    expect(mockActivateSession).toHaveBeenCalledWith(
-      SESSION_ID,
-      TASK_ID,
-      "Profile A",
-      GROUP_ID,
-      mockSetActiveSession,
-    );
+    expect(mockSetActiveSession).toHaveBeenCalledWith(TASK_ID, SESSION_ID);
     expect(mockOnClose).toHaveBeenCalled();
     expect(mockRecordRecentUse).toHaveBeenCalledWith(
       "task_session",
@@ -335,7 +324,6 @@ describe("useSessionLaunchSubmit", () => {
   it("passes session MCP additions to the launch request", async () => {
     const promptRef = createPromptRef("hello");
     const mockSetActiveSession = vi.fn();
-    const mockActivateSession = vi.fn();
     const mockSetIsCreating = vi.fn();
     const mockOnClose = vi.fn();
 
@@ -348,12 +336,10 @@ describe("useSessionLaunchSubmit", () => {
         executorId: EXECUTOR_ID,
         contextValue: "blank",
         initialPrompt: null,
-        agentProfiles: [AGENT_PROFILE_A],
         mcpServerIds: ["mcp-server-1"],
         onClose: mockOnClose,
         toast: mockToast,
         setActiveSession: mockSetActiveSession,
-        activateSession: mockActivateSession,
         setIsCreating: mockSetIsCreating,
       }),
     );
@@ -376,7 +362,6 @@ describe("useSessionLaunchSubmit", () => {
     });
     const promptRef = createPromptRef("hello");
     const mockSetActiveSession = vi.fn();
-    const mockActivateSession = vi.fn();
     const mockSetIsCreating = vi.fn();
     const mockOnClose = vi.fn();
 
@@ -389,11 +374,9 @@ describe("useSessionLaunchSubmit", () => {
         executorId: EXECUTOR_ID,
         contextValue: "blank",
         initialPrompt: null,
-        agentProfiles: [AGENT_PROFILE_A, AGENT_PROFILE_B],
         onClose: mockOnClose,
         toast: mockToast,
         setActiveSession: mockSetActiveSession,
-        activateSession: mockActivateSession,
         setIsCreating: mockSetIsCreating,
       }),
     );
@@ -407,13 +390,7 @@ describe("useSessionLaunchSubmit", () => {
       AGENT_PROFILE_A.id,
       expect.objectContaining({ profileExplicit: true }),
     );
-    expect(mockActivateSession).toHaveBeenCalledWith(
-      SESSION_ID,
-      TASK_ID,
-      AGENT_PROFILE_B.label,
-      undefined,
-      mockSetActiveSession,
-    );
+    expect(mockSetActiveSession).toHaveBeenCalledWith(TASK_ID, SESSION_ID);
     expect(mockRecordRecentUse).toHaveBeenCalledWith(
       "task_session",
       AGENT_PROFILE_B.id,
@@ -424,7 +401,6 @@ describe("useSessionLaunchSubmit", () => {
   it("uses initial prompt when context is copy_prompt and user did not type anything", async () => {
     const promptRef = createPromptRef("   ", [ATTACHMENT]);
     const mockSetActiveSession = vi.fn();
-    const mockActivateSession = vi.fn();
     const mockSetIsCreating = vi.fn();
     const mockOnClose = vi.fn();
 
@@ -437,11 +413,9 @@ describe("useSessionLaunchSubmit", () => {
         executorId: EXECUTOR_ID,
         contextValue: "copy_prompt",
         initialPrompt: SEED_PROMPT,
-        agentProfiles: [AGENT_PROFILE_A],
         onClose: mockOnClose,
         toast: mockToast,
         setActiveSession: mockSetActiveSession,
-        activateSession: mockActivateSession,
         setIsCreating: mockSetIsCreating,
       }),
     );
@@ -458,20 +432,13 @@ describe("useSessionLaunchSubmit", () => {
       PROFILE_ID,
       expect.objectContaining({ prompt: SEED_PROMPT }),
     );
-    expect(mockActivateSession).toHaveBeenCalledWith(
-      SESSION_ID,
-      TASK_ID,
-      "Profile A",
-      undefined,
-      mockSetActiveSession,
-    );
+    expect(mockSetActiveSession).toHaveBeenCalledWith(TASK_ID, SESSION_ID);
     expect(mockOnClose).toHaveBeenCalled();
   });
 
   it("does not call launch when prompt is empty", async () => {
     const promptRef = createPromptRef("   ", [ATTACHMENT]);
     const mockSetActiveSession = vi.fn();
-    const mockActivateSession = vi.fn();
     const mockSetIsCreating = vi.fn();
     const mockOnClose = vi.fn();
 
@@ -484,11 +451,9 @@ describe("useSessionLaunchSubmit", () => {
         executorId: EXECUTOR_ID,
         contextValue: "blank",
         initialPrompt: null,
-        agentProfiles: [AGENT_PROFILE_A],
         onClose: mockOnClose,
         toast: mockToast,
         setActiveSession: mockSetActiveSession,
-        activateSession: mockActivateSession,
         setIsCreating: mockSetIsCreating,
       }),
     );
@@ -510,7 +475,6 @@ describe("useSessionLaunchSubmit", () => {
     mockHasPendingAttachmentUploads.mockReturnValue(true);
     const promptRef = createPromptRef("hello", [ATTACHMENT]);
     const mockSetActiveSession = vi.fn();
-    const mockActivateSession = vi.fn();
     const mockSetIsCreating = vi.fn();
     const mockOnClose = vi.fn();
 
@@ -523,11 +487,9 @@ describe("useSessionLaunchSubmit", () => {
         executorId: EXECUTOR_ID,
         contextValue: "blank",
         initialPrompt: null,
-        agentProfiles: [AGENT_PROFILE_A],
         onClose: mockOnClose,
         toast: mockToast,
         setActiveSession: mockSetActiveSession,
-        activateSession: mockActivateSession,
         setIsCreating: mockSetIsCreating,
       }),
     );
@@ -547,7 +509,6 @@ describe("useSessionLaunchSubmit", () => {
     mockLaunchSession.mockRejectedValueOnce(new Error("launch failed"));
     const promptRef = createPromptRef("hello", [ATTACHMENT]);
     const mockSetActiveSession = vi.fn();
-    const mockActivateSession = vi.fn();
     const mockSetIsCreating = vi.fn();
     const mockOnClose = vi.fn();
 
@@ -560,11 +521,9 @@ describe("useSessionLaunchSubmit", () => {
         executorId: EXECUTOR_ID,
         contextValue: "blank",
         initialPrompt: null,
-        agentProfiles: [AGENT_PROFILE_A],
         onClose: mockOnClose,
         toast: mockToast,
         setActiveSession: mockSetActiveSession,
-        activateSession: mockActivateSession,
         setIsCreating: mockSetIsCreating,
       }),
     );
@@ -582,7 +541,7 @@ describe("useSessionLaunchSubmit", () => {
       variant: "error",
     });
     expect(mockRecordRecentUse).not.toHaveBeenCalled();
-    expect(mockActivateSession).not.toHaveBeenCalled();
+    expect(mockSetActiveSession).not.toHaveBeenCalled();
     expect(mockSetIsCreating).toHaveBeenLastCalledWith(false);
   });
 });

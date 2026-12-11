@@ -243,19 +243,15 @@ export function getFirstUserMessageId(messages: Message[]): string | null {
 /**
  * Whether the transcript's auto-follow-bottom behavior should force a scroll
  * to the bottom right now. `false` whenever a user-initiated programmatic
- * scroll (scroll-to-start / scroll-to-last-prompt) is still in flight or a
- * layout-rebuild restore is pending — otherwise a message streaming in
+ * scroll (scroll-to-start / scroll-to-last-prompt) is still in flight, otherwise a message streaming in
  * mid-scroll would silently snap the transcript back down and cancel the
  * user's action.
  */
 export function shouldAutoScrollToBottom(params: {
   isNearBottom: boolean;
   isProgrammaticScrollLocked: boolean;
-  hasPendingLayoutRestore: boolean;
 }): boolean {
-  return (
-    params.isNearBottom && !params.isProgrammaticScrollLocked && !params.hasPendingLayoutRestore
-  );
+  return params.isNearBottom && !params.isProgrammaticScrollLocked;
 }
 
 /** Where the last prompt sits relative to the transcript viewport: fully

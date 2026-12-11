@@ -7,7 +7,6 @@ import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
 import { useAppStore } from "@/components/state-provider";
 import { useCommentsStore } from "@/lib/state/slices/comments";
-import { useFileEditors } from "@/hooks/use-file-editors";
 import { useRunComment } from "@/hooks/domains/comments/use-run-comment";
 import { revealFileAtLine, type OpenFileFn } from "@/lib/diff/walkthrough-reveal";
 import { generateUUID } from "@/lib/utils";
@@ -32,6 +31,19 @@ import { useTranslation } from "react-i18next";
 export const WALKTHROUGH_STEP_BODY_CLASS =
   "prose prose-sm dark:prose-invert max-w-none text-left text-sm leading-6 [overflow-wrap:anywhere] [text-align:left] [&_li]:text-left [&_p]:my-2 [&_p]:text-left";
 
+const STEP_FILE_CLASS =
+  "mb-2.5 flex max-w-full items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs font-medium";
+
+function StepFileLabel({ fileName, lineLabel }: { fileName: string; lineLabel: string }) {
+  return (
+    <>
+      <IconFileCode className="size-3.5 shrink-0 text-primary" />
+      <span className="truncate font-mono">{fileName}</span>
+      <span className="shrink-0 text-muted-foreground">:{lineLabel}</span>
+    </>
+  );
+}
+
 function StepBody({
   step,
   comments,
@@ -39,7 +51,7 @@ function StepBody({
 }: {
   step: WalkthroughStep;
   comments: WalkthroughComment[];
-  onOpenFile: () => void;
+  onOpenFile?: () => void;
 }) {
   const { t } = useTranslation();
   const lineLabel = step.line_end ? `${step.line}–${step.line_end}` : `${step.line}`;
@@ -55,17 +67,21 @@ function StepBody({
             {step.title}
           </h4>
         ) : null}
-        <button
-          type="button"
-          onClick={onOpenFile}
-          title={t("diff:openFileAtLine", { file: step.file, line: step.line })}
-          data-testid="walkthrough-step-file"
-          className="mb-2.5 flex max-w-full cursor-pointer items-center gap-1.5 rounded-md bg-muted/60 px-2 py-1 text-xs font-medium hover:bg-muted"
-        >
-          <IconFileCode className="size-3.5 shrink-0 text-primary" />
-          <span className="truncate font-mono">{fileName}</span>
-          <span className="shrink-0 text-muted-foreground">:{lineLabel}</span>
-        </button>
+        {onOpenFile ? (
+          <button
+            type="button"
+            onClick={onOpenFile}
+            title={t("diff:openFileAtLine", { file: step.file, line: step.line })}
+            data-testid="walkthrough-step-file"
+            className={`${STEP_FILE_CLASS} cursor-pointer hover:bg-muted`}
+          >
+            <StepFileLabel fileName={fileName} lineLabel={lineLabel} />
+          </button>
+        ) : (
+          <div data-testid="walkthrough-step-file" className={STEP_FILE_CLASS} title={step.file}>
+            <StepFileLabel fileName={fileName} lineLabel={lineLabel} />
+          </div>
+        )}
         <div className={WALKTHROUGH_STEP_BODY_CLASS} data-testid="walkthrough-step-body">
           <ReactMarkdown
             remarkPlugins={remarkPlugins}
@@ -271,8 +287,7 @@ export function WalkthroughStepInner({
   );
   const setActiveStep = useAppStore((s) => s.setWalkthroughActiveStep);
   const markSeen = useAppStore((s) => s.markWalkthroughSeen);
-  const { openFile: defaultOpenFile } = useFileEditors();
-  const openFile = onSelectFile ?? defaultOpenFile;
+  const openFile = onSelectFile;
   const stepCount = walkthrough?.steps.length ?? 0;
   const step = walkthrough?.steps[activeStep];
   const { addWalkthroughFeedback, runWalkthroughFeedback } = useWalkthroughStepFeedback({
@@ -334,7 +349,7 @@ export function WalkthroughStepInner({
       <StepBody
         step={step}
         comments={commentsByStep[activeStep] ?? []}
-        onOpenFile={() => revealFileAtLine(openFile, step.file, step.line, step.repo)}
+        onOpenFile={openFile ? () => revealFileAtLine(openFile, step.file, step.repo) : undefined}
       />
       <WalkthroughStepFeedback
         taskId={activeTaskId}

@@ -22,13 +22,6 @@ import {
   store,
   watch,
 } from "./linear-watch-dialog-lifetime.test-helpers";
-
-// jsdom cannot mount Monaco. Preserve the real prompt wrapper/loader exports;
-// only its unrelated renderer is adapted. The edited query input is shipped code.
-vi.mock("@monaco-editor/react", async (original) => ({
-  ...(await original<typeof import("@monaco-editor/react")>()),
-  default: () => null,
-}));
 import { LinearIssueWatchDialog } from "./linear-issue-watch-dialog";
 import { useLinearIssueWatches } from "@/hooks/domains/linear/use-linear-issue-watches";
 import type { LinearIssueWatch } from "@/lib/types/linear";

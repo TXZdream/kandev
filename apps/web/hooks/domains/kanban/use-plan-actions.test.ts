@@ -66,9 +66,8 @@ vi.mock("@/lib/state/layout-store", () => ({
     selector({ closeDocument: vi.fn() }),
 }));
 
-vi.mock("@/lib/state/dockview-store", () => ({
-  useDockviewStore: (selector: (state: { applyBuiltInPreset: () => void }) => unknown) =>
-    selector({ applyBuiltInPreset: vi.fn() }),
+vi.mock("@/hooks/use-plan-panel-visibility", () => ({
+  usePlanPanelVisibility: () => vi.fn(),
 }));
 
 vi.mock("./use-implement-fresh", () => ({

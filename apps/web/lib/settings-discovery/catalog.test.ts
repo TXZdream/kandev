@@ -29,7 +29,6 @@ const STABLE_CONTROL_IDS = [
   "task-actions-agent-profile",
   "task-actions-archive-confirmation",
   "task-actions-transcript-navigation",
-  "layouts-profiles",
   "sprites-connection",
   "sprites-instances",
   "utility-default-model",
@@ -51,11 +50,13 @@ const translate = (key: string) =>
   )[key] ?? key;
 
 describe("settings discovery catalog invariants", () => {
-  it("places sidebar customization under the Layouts page", () => {
-    const sidebar = SETTINGS_DISCOVERY_DEFINITIONS.find((entry) => entry.id === "layouts-sidebar");
+  it("places sidebar customization on the Sidebar page", () => {
+    const sidebar = SETTINGS_DISCOVERY_DEFINITIONS.find(
+      (entry) => entry.id === "layouts-sidebar-fast-actions",
+    );
 
     expect(sidebar).toMatchObject({
-      kind: "section",
+      kind: "control",
       parentId: "preferences-layouts",
       href: "/settings/preferences/layouts?tab=sidebar",
     });

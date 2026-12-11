@@ -2,7 +2,7 @@ import type { ScriptPlaceholder } from "@/components/settings/profile-edit/scrip
 import type { PlaceholderInfo } from "@/lib/types/automation";
 
 /**
- * Converts backend PlaceholderInfo[] to ScriptPlaceholder[] for the Monaco editor.
+ * Converts backend PlaceholderInfo[] to ScriptPlaceholder[] for the script editor.
  * The executor_types field is empty since automation placeholders apply to all executors.
  */
 export function toScriptPlaceholders(placeholders: PlaceholderInfo[]): ScriptPlaceholder[] {

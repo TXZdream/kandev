@@ -1,7 +1,6 @@
 import { createElement } from "react";
 import { act, cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { useHoverPopover } from "@/hooks/domains/github/use-hover-popover";
 import { MRStatusChip } from "./mr-status-chip";
 import type {
   TaskMR,
@@ -82,13 +81,6 @@ vi.mock("./mr-ci-popover", () => ({
         </button>
       </div>
     );
-  },
-}));
-
-vi.mock("./mr-topbar-button", () => ({
-  useMRPopoverInteractions: () => {
-    const hover = useHoverPopover({ openDelayMs: OPEN_DELAY_MS, closeDelayMs: OPEN_DELAY_MS });
-    return { usesTouchDrawer: false, ...hover };
   },
 }));
 

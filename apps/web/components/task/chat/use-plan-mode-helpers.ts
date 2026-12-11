@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef } from "react";
 import { useAppStore } from "@/components/state-provider";
 import { useContextFilesStore } from "@/lib/state/context-files-store";
 import type { ActiveDocument } from "@/lib/state/slices/ui/types";
-import type { BuiltInPreset } from "@/lib/state/layout-manager/presets";
 
 const PLAN_CONTEXT_PATH = "plan:context";
 
@@ -54,7 +53,7 @@ type AutoDisablePlanOpts = {
   taskId: string | null;
   sessionMetaPlanMode: boolean;
   planModeFromStore: boolean;
-  applyBuiltInPreset: (preset: BuiltInPreset) => void;
+  showPlanPanel: (visible: boolean) => void;
   closeDocument: (sid: string) => void;
   setActiveDocument: (sid: string, doc: ActiveDocument | null) => void;
   setPlanMode: (sid: string, enabled: boolean) => void;
@@ -77,7 +76,7 @@ export function useAutoDisablePlanMode(opts: AutoDisablePlanOpts) {
     taskId,
     sessionMetaPlanMode,
     planModeFromStore,
-    applyBuiltInPreset,
+    showPlanPanel,
     closeDocument,
     setActiveDocument,
     setPlanMode,
@@ -93,7 +92,7 @@ export function useAutoDisablePlanMode(opts: AutoDisablePlanOpts) {
     if (!enabled || !resolvedSessionId || !taskId) return;
 
     if (wasPlanMode && !sessionMetaPlanMode && planModeFromStore) {
-      applyBuiltInPreset("default");
+      showPlanPanel(false);
       closeDocument(resolvedSessionId);
       setActiveDocument(resolvedSessionId, null);
       setPlanMode(resolvedSessionId, false);
@@ -105,7 +104,7 @@ export function useAutoDisablePlanMode(opts: AutoDisablePlanOpts) {
     enabled,
     sessionMetaPlanMode,
     planModeFromStore,
-    applyBuiltInPreset,
+    showPlanPanel,
     closeDocument,
     setActiveDocument,
     setPlanMode,
@@ -120,12 +119,11 @@ type PlanLayoutHandlersOpts = {
   resolvedSessionId: string | null;
   taskId: string | null;
   setActiveDocument: (sid: string, doc: ActiveDocument | null) => void;
-  applyBuiltInPreset: (preset: BuiltInPreset) => void;
+  showPlanPanel: (visible: boolean) => void;
   closeDocument: (sid: string) => void;
   setPlanMode: (sid: string, enabled: boolean) => void;
   addContextFile: (sid: string, file: { path: string; name: string }) => void;
   removeContextFile: (sid: string, path: string) => void;
-  refocusChatAfterLayout: () => void;
 };
 
 /** Returns togglePlanLayout and handlePlanModeChange callbacks. */
@@ -135,12 +133,11 @@ export function usePlanLayoutHandlers(opts: PlanLayoutHandlersOpts) {
     resolvedSessionId,
     taskId,
     setActiveDocument,
-    applyBuiltInPreset,
+    showPlanPanel,
     closeDocument,
     setPlanMode,
     addContextFile,
     removeContextFile,
-    refocusChatAfterLayout,
   } = opts;
 
   const togglePlanLayout = useCallback(
@@ -148,23 +145,14 @@ export function usePlanLayoutHandlers(opts: PlanLayoutHandlersOpts) {
       if (!layoutEnabled || !resolvedSessionId || !taskId) return;
       if (show) {
         setActiveDocument(resolvedSessionId, { type: "plan", taskId });
-        applyBuiltInPreset("plan");
+        showPlanPanel(true);
       } else {
-        applyBuiltInPreset("default");
+        showPlanPanel(false);
         closeDocument(resolvedSessionId);
         setActiveDocument(resolvedSessionId, null);
       }
-      refocusChatAfterLayout();
     },
-    [
-      resolvedSessionId,
-      taskId,
-      layoutEnabled,
-      setActiveDocument,
-      applyBuiltInPreset,
-      closeDocument,
-      refocusChatAfterLayout,
-    ],
+    [resolvedSessionId, taskId, layoutEnabled, setActiveDocument, showPlanPanel, closeDocument],
   );
 
   const handlePlanModeChange = useCallback(
@@ -172,29 +160,27 @@ export function usePlanLayoutHandlers(opts: PlanLayoutHandlersOpts) {
       if (!layoutEnabled || !resolvedSessionId || !taskId) return;
       if (enabled) {
         setActiveDocument(resolvedSessionId, { type: "plan", taskId });
-        applyBuiltInPreset("plan");
+        showPlanPanel(true);
         setPlanMode(resolvedSessionId, true);
         addContextFile(resolvedSessionId, { path: PLAN_CONTEXT_PATH, name: "Plan" });
       } else {
-        applyBuiltInPreset("default");
+        showPlanPanel(false);
         closeDocument(resolvedSessionId);
         setActiveDocument(resolvedSessionId, null);
         setPlanMode(resolvedSessionId, false);
         removeContextFile(resolvedSessionId, PLAN_CONTEXT_PATH);
       }
-      refocusChatAfterLayout();
     },
     [
       resolvedSessionId,
       taskId,
       layoutEnabled,
       setActiveDocument,
-      applyBuiltInPreset,
+      showPlanPanel,
       closeDocument,
       setPlanMode,
       addContextFile,
       removeContextFile,
-      refocusChatAfterLayout,
     ],
   );
 

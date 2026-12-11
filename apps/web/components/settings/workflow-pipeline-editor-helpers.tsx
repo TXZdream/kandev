@@ -19,7 +19,7 @@ import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import { cn } from "@/lib/utils";
 
 /**
- * Monaco completion entries for the step-prompt editor. `key` is the
+ * Completion entries for the step-prompt editor. `key` is the
  * substitution token the backend expands (`{{task_prompt}}`) and is never
  * translated; only the description and example are copy, so the list is built
  * at render rather than frozen at module scope where `t()` cannot run.

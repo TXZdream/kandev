@@ -6,9 +6,8 @@ const useOpenFileAtLine = vi.hoisted(() =>
   vi.fn((onOpenFile: ((path: string) => void) | undefined) => (path: string) => onOpenFile?.(path)),
 );
 
-// useOpenFileAtLine pulls in Monaco; stub it with a passthrough that forwards the
-// (already selector-stripped) path so we can assert what gets opened.
-vi.mock("@/hooks/use-file-editors", () => ({
+// Passthrough stub that forwards the (already selector-stripped) path.
+vi.mock("@/hooks/use-open-file-at-line", () => ({
   useOpenFileAtLine,
 }));
 
@@ -64,18 +63,17 @@ describe("ToolReadMessage", () => {
     expect(screen.getByText("Read")).toBeTruthy();
   });
 
-  it("forwards the message session when opening a file at its read line", () => {
+  it("opens a read file relative to the session worktree", () => {
     const openFile = vi.fn();
     render(
       <ToolReadMessage
         comment={readComment("apps/web/lib/utils.ts", 50)}
         worktreePath="/workspace"
-        sessionId="requested-session"
         onOpenFile={openFile}
       />,
     );
 
-    expect(useOpenFileAtLine).toHaveBeenCalledWith(openFile, 50, "/workspace", "requested-session");
+    expect(useOpenFileAtLine).toHaveBeenCalledWith(openFile, "/workspace");
   });
 
   it("renders one openable link for a single-file read", () => {

@@ -24,7 +24,7 @@ import { useSidebarSelection, SidebarBulkDialogs } from "./task-session-sidebar-
 import { useTaskRemoval } from "@/hooks/use-task-removal";
 import { repositorySlug } from "@/lib/repository-slug";
 import {
-  buildSwitchToSession,
+  type SwitchToSessionFn,
   effectiveTaskPendingAction,
   selectTaskWithLayout,
 } from "./task-select-helpers";
@@ -210,7 +210,7 @@ type StoreApi = ReturnType<typeof useAppStoreApi>;
 
 function useDeleteActions(store: StoreApi, pageTasks: AggregatedSidebarTasks["allTasks"]) {
   const { t } = useTranslation();
-  const { runDelete } = useTaskMenuActions({ useLayoutSwitch: true });
+  const { runDelete } = useTaskMenuActions();
   const [deletingTask, setDeletingTask] = useState<{
     id: string;
     title: string;
@@ -280,10 +280,7 @@ function useSidebarTaskSelection(params: {
     setActiveTask,
     setPreparingTaskId,
   } = params;
-  const switchToSession = useMemo(
-    () => buildSwitchToSession(store, setActiveSession),
-    [store, setActiveSession],
-  );
+  const switchToSession: SwitchToSessionFn = setActiveSession;
   const selectionControllerRef = useRef<AbortController | null>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -346,7 +343,6 @@ export function useSidebarActions(
   const pathname = usePathname();
   const { loadTaskSessionsForTask } = useTaskRemoval({
     store,
-    useLayoutSwitch: true,
   });
 
   const handleSelectTask = useSidebarTaskSelection({

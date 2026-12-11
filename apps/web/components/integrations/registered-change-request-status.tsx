@@ -7,11 +7,10 @@ import {
   useNormalizedTaskReviewsState,
 } from "@/components/task/review-panel-provider";
 import { reviewItemId } from "@/components/task/review-selection";
-import { useTouchDrawer } from "@/hooks/use-compact-task-chrome";
 import { usePluginRegistry } from "@/lib/plugins/registry";
 import type { PluginReviewProviderRegistration } from "@/lib/plugins/registry";
 import type { ReviewItemSummary } from "@/lib/plugins/types";
-import { useDockviewStore } from "@/lib/state/dockview-store";
+import { openExternalLink } from "@/lib/desktop/external-links";
 import { useToast } from "@/components/toast-provider";
 import { t } from "@/lib/i18n";
 import { IntegrationChangeRequestStatus } from "./integration-change-request-status";
@@ -21,7 +20,6 @@ const STATUS_REFRESH_INTERVAL_MS = 90_000;
 
 type RegisteredChangeRequestStatusProps = {
   taskId: string | null;
-  sessionId?: string | null;
   surface: "topbar" | "composer";
 };
 
@@ -82,20 +80,15 @@ function createUnlinkHandler({
 
 function useRegisteredStatusItems({
   taskId,
-  sessionId,
   reviews,
   loading,
-}: Pick<RegisteredChangeRequestStatusProps, "taskId" | "sessionId"> & {
+}: Pick<RegisteredChangeRequestStatusProps, "taskId"> & {
   reviews: readonly ReviewItemSummary[];
   loading: boolean;
 }) {
   const registry = usePluginRegistry();
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
   const { toast } = useToast();
-  const usesTouchDrawer = useTouchDrawer();
-  const activeSessionId = useAppStore((state) => state.tasks.activeSessionId);
-  const setMobileSessionReview = useAppStore((state) => state.setMobileSessionReview);
-  const addReviewPanel = useDockviewStore((state) => state.addReviewPanel);
   return useMemo<IntegrationChangeRequestStatusItem[]>(
     () =>
       reviews.flatMap((review) => {
@@ -133,41 +126,21 @@ function useRegisteredStatusItems({
               if (provider) await refreshReviewProvider(provider, taskId);
             },
             ...(onUnlink ? { onUnlink } : {}),
-            onOpenReview: () => {
-              const mobileSessionId = sessionId ?? activeSessionId;
-              if (usesTouchDrawer && mobileSessionId) {
-                setMobileSessionReview(mobileSessionId, reviewItemId(review));
-                return;
-              }
-              addReviewPanel(review);
-            },
+            onOpenReview: () => openExternalLink(review.url),
           },
         ];
       }),
-    [
-      activeSessionId,
-      addReviewPanel,
-      loading,
-      registry,
-      sessionId,
-      setMobileSessionReview,
-      reviews,
-      taskId,
-      toast,
-      usesTouchDrawer,
-      workspaceId,
-    ],
+    [loading, registry, reviews, taskId, toast, workspaceId],
   );
 }
 
 export function RegisteredChangeRequestStatus({
   taskId,
-  sessionId,
   surface,
 }: RegisteredChangeRequestStatusProps) {
   const { reviews, loading } = useNormalizedTaskReviewsState(taskId);
   const statusReviews = useMemo(() => reviews.filter((review) => review.taskStatus), [reviews]);
   usePeriodicStatusRefresh(taskId, statusReviews);
-  const items = useRegisteredStatusItems({ taskId, sessionId, reviews: statusReviews, loading });
+  const items = useRegisteredStatusItems({ taskId, reviews: statusReviews, loading });
   return <IntegrationChangeRequestStatus items={items} surface={surface} />;
 }

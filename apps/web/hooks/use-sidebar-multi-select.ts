@@ -39,7 +39,6 @@ function useSidebarBulkActions(
   const notifySuccess = useTaskRemovalSuccessNotifier();
   const { runTaskRemovalBatch } = useTaskRemoval({
     store: useAppStoreApi(),
-    useLayoutSwitch: true,
     notifySuccess,
   });
   const { getWorkflowIdForTask, removeTasksFromStore } = useTaskMultiSelectStore();

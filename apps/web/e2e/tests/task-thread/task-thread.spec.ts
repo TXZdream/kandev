@@ -12,13 +12,12 @@ test.describe("Task Thread", () => {
       workflow_step_id: seedData.startStepId,
     });
 
-    await testPage.goto(`/t/${task.id}?layout=plan&mode=agent&simple=1`);
+    await testPage.goto(`/t/${task.id}?mode=agent&simple=1`);
     const thread = testPage.getByTestId("task-thread");
     await expect(thread).toBeVisible();
     await expect(testPage.getByTestId("task-thread-title")).toHaveText("Task thread check");
     await expect(testPage.getByTestId("task-thread-outcome")).toBeVisible();
     await expect(testPage.getByTestId("task-thread-stage")).toBeVisible();
-    await expect(testPage.locator(".monaco-editor")).toHaveCount(0);
 
     await testPage.getByTestId("task-thread-panels").click();
     await testPage.getByTestId("task-thread-panel-plan").click();

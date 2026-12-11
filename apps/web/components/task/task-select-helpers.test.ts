@@ -1,7 +1,6 @@
 import { describe, it, expect, vi, beforeEach } from "vitest";
 import {
   prepareAndSwitchTask,
-  buildSwitchToSession,
   resolveTaskSessionId,
   selectTaskWithLayout,
 } from "./task-select-helpers";
@@ -64,30 +63,17 @@ describe("resolveTaskSessionId", () => {
   });
 });
 
-const { dockviewState } = vi.hoisted(() => ({
-  dockviewState: {
-    api: null as unknown,
-    buildDefaultLayout: vi.fn(),
-  },
-}));
-
 vi.mock("@/lib/services/session-launch-service", () => ({
   launchSession: vi.fn(),
 }));
 vi.mock("@/lib/services/session-launch-helpers", () => ({
   buildPrepareRequest: vi.fn(() => ({ request: { taskId: "task-new" } })),
 }));
-vi.mock("@/lib/state/dockview-store", () => ({
-  performLayoutSwitch: vi.fn(),
-  releaseLayoutToDefault: vi.fn(),
-  useDockviewStore: { getState: () => dockviewState },
-}));
 vi.mock("@/lib/links", () => ({
   replaceTaskUrl: vi.fn(),
 }));
 
 import { launchSession, type LaunchSessionResponse } from "@/lib/services/session-launch-service";
-import { performLayoutSwitch, releaseLayoutToDefault } from "@/lib/state/dockview-store";
 import { replaceTaskUrl } from "@/lib/links";
 import type { StoreApi } from "zustand";
 import type { AppState } from "@/lib/state/store";
@@ -108,26 +94,6 @@ function makeStore(activeSessionId: string | null, hasLinkedPR = false): StoreAp
     getState: () => state as unknown as AppState,
     setState: vi.fn(),
     subscribe: vi.fn(),
-  } as unknown as StoreApi<AppState>;
-}
-
-function makeEnvStore(
-  envIds: Record<string, string>,
-  taskSessionsByTask: Record<string, string[]> = {},
-): StoreApi<AppState> {
-  return {
-    getState: () =>
-      ({
-        environmentIdBySessionId: envIds,
-        taskSessionsByTask: {
-          itemsByTaskId: Object.fromEntries(
-            Object.entries(taskSessionsByTask).map(([taskId, sessionIds]) => [
-              taskId,
-              sessionIds.map((id) => ({ id })),
-            ]),
-          ),
-        },
-      }) as unknown as AppState,
   } as unknown as StoreApi<AppState>;
 }
 
@@ -388,11 +354,7 @@ describe("selectTaskWithLayout sessionless layout cleanup", () => {
 
     await flushTaskSelection();
     expect(launchSession).not.toHaveBeenCalled();
-    expect(releaseLayoutToDefault).toHaveBeenCalled();
     expect(setActiveTask).toHaveBeenCalledWith(TASK_ID);
-    expect(vi.mocked(releaseLayoutToDefault).mock.invocationCallOrder[0]).toBeLessThan(
-      setActiveTask.mock.invocationCallOrder[0] ?? Number.POSITIVE_INFINITY,
-    );
     expect(replaceTaskUrl).toHaveBeenCalledWith(TASK_ID);
   });
 
@@ -419,13 +381,12 @@ describe("selectTaskWithLayout sessionless layout cleanup", () => {
   });
 });
 
-describe("prepareAndSwitchTask — outgoing-env panel cleanup", () => {
+describe("prepareAndSwitchTask", () => {
   beforeEach(() => {
     vi.clearAllMocks();
-    dockviewState.api = null;
   });
 
-  it("releases the outgoing env's panels before awaiting launchSession", async () => {
+  it("switches to the prepared session once launchSession resolves", async () => {
     let resolveLaunch: (v: LaunchSessionResponse) => void = () => {};
     vi.mocked(launchSession).mockImplementation(
       () =>
@@ -439,8 +400,6 @@ describe("prepareAndSwitchTask — outgoing-env panel cleanup", () => {
     const setPreparingTaskId = vi.fn();
 
     const promise = prepareAndSwitchTask(NEW_TASK_ID, store, switchToSession, setPreparingTaskId);
-
-    expect(releaseLayoutToDefault).toHaveBeenCalledTimes(1);
     expect(switchToSession).not.toHaveBeenCalled();
 
     resolveLaunch({
@@ -471,7 +430,6 @@ describe("prepareAndSwitchTask — outgoing-env panel cleanup", () => {
     );
 
     expect(result).toBe(false);
-    expect(releaseLayoutToDefault).toHaveBeenCalledTimes(1);
     expect(switchToSession).not.toHaveBeenCalled();
     expect(setPreparingTaskId).toHaveBeenLastCalledWith(null);
   });
@@ -490,77 +448,8 @@ describe("prepareAndSwitchTask — outgoing-env panel cleanup", () => {
     );
 
     expect(result).toBe(false);
-    expect(releaseLayoutToDefault).toHaveBeenCalledTimes(1);
     expect(switchToSession).not.toHaveBeenCalled();
     expect(setPreparingTaskId).toHaveBeenLastCalledWith(null);
-  });
-
-  it("does not rebuild a user's layout when the task has a linked PR", async () => {
-    vi.mocked(launchSession).mockResolvedValue({
-      success: true,
-      task_id: NEW_TASK_ID,
-      session_id: "new-session",
-      state: "ready",
-    });
-    dockviewState.api = {};
-
-    const result = await prepareAndSwitchTask(
-      NEW_TASK_ID,
-      makeStore(OLD_SESSION_ID, true),
-      vi.fn(),
-      vi.fn(),
-    );
-
-    expect(result).toBe(true);
-    expect(dockviewState.buildDefaultLayout).not.toHaveBeenCalled();
-  });
-});
-
-describe("buildSwitchToSession", () => {
-  beforeEach(() => {
-    vi.clearAllMocks();
-  });
-
-  it("performs an env switch when the new session's environment is known", () => {
-    const store = makeEnvStore(
-      { "sess-old": "env-A", "sess-new": "env-B" },
-      { "task-new": ["sess-new", "sess-sibling"] },
-    );
-    const setActiveSession = vi.fn();
-    const switchToSession = buildSwitchToSession(store, setActiveSession);
-
-    switchToSession("task-new", "sess-new", "sess-old");
-
-    expect(setActiveSession).toHaveBeenCalledWith("task-new", "sess-new");
-    expect(performLayoutSwitch).toHaveBeenCalledWith("env-A", "env-B", "sess-new", [
-      "sess-new",
-      "sess-sibling",
-    ]);
-    expect(releaseLayoutToDefault).not.toHaveBeenCalled();
-  });
-
-  it("releases the outgoing layout when the new env is not yet registered", () => {
-    const store = makeEnvStore({ "sess-old": "env-A" });
-    const setActiveSession = vi.fn();
-    const switchToSession = buildSwitchToSession(store, setActiveSession);
-
-    switchToSession("task-new", "sess-new", "sess-old");
-
-    expect(setActiveSession).toHaveBeenCalledWith("task-new", "sess-new");
-    expect(performLayoutSwitch).not.toHaveBeenCalled();
-    expect(releaseLayoutToDefault).toHaveBeenCalled();
-  });
-
-  it("is a no-op for layout switching when the same session is reselected", () => {
-    const store = makeEnvStore({});
-    const setActiveSession = vi.fn();
-    const switchToSession = buildSwitchToSession(store, setActiveSession);
-
-    switchToSession("task-new", "sess-x", "sess-x");
-
-    expect(setActiveSession).toHaveBeenCalledWith("task-new", "sess-x");
-    expect(performLayoutSwitch).not.toHaveBeenCalled();
-    expect(releaseLayoutToDefault).not.toHaveBeenCalled();
   });
 });
 

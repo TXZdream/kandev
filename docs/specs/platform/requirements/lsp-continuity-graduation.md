@@ -1,5 +1,5 @@
 ---
-status: draft
+status: deprecated
 system: platform
 created: 2026-09-25
 owners:
@@ -7,6 +7,12 @@ owners:
 ---
 
 # LSP Continuity Graduation Requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.11 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the in-app code editor that consumed language-server results.
+> This document records the removed behavior.
+
 
 ## Overview
 

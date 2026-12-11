@@ -654,7 +654,6 @@ describe("shouldAutoScrollToBottom", () => {
   const base = {
     isNearBottom: true,
     isProgrammaticScrollLocked: false,
-    hasPendingLayoutRestore: false,
   };
 
   it("forces the scroll when near bottom with nothing else claiming it", () => {
@@ -669,20 +668,6 @@ describe("shouldAutoScrollToBottom", () => {
     // Regression: a message streaming in mid-flight must not silently
     // cancel a user-initiated scroll-to-start/scroll-to-last-prompt action.
     expect(shouldAutoScrollToBottom({ ...base, isProgrammaticScrollLocked: true })).toBe(false);
-  });
-
-  it("does not force the scroll while a layout-rebuild restore is pending", () => {
-    expect(shouldAutoScrollToBottom({ ...base, hasPendingLayoutRestore: true })).toBe(false);
-  });
-
-  it("does not force the scroll when multiple claims are active at once", () => {
-    expect(
-      shouldAutoScrollToBottom({
-        isNearBottom: true,
-        isProgrammaticScrollLocked: true,
-        hasPendingLayoutRestore: true,
-      }),
-    ).toBe(false);
   });
 });
 

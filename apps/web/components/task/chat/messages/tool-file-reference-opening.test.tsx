@@ -1,6 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
-import { consumePendingCursorPosition } from "@/hooks/file-editor-cursor";
 import type { Message } from "@/lib/types/http";
 import { ToolReadMessage } from "./tool-read-message";
 import { ToolSearchMessage } from "./tool-search-message";
@@ -27,7 +26,7 @@ afterEach(cleanup);
 describe("tool file references", () => {
   // @covers AC-UI-TOOL-FILE-OPEN-001.1 AC-UI-TOOL-FILE-OPEN-001.2
   it.each(["Dockerfile", "Makefile", "README.md", ".env"])(
-    "opens read target %s at its session-scoped line",
+    "opens read target %s relative to the worktree",
     (name) => {
       const open = vi.fn();
       const path = `/workspace/${name}`;
@@ -35,7 +34,6 @@ describe("tool file references", () => {
         <ToolReadMessage
           comment={readMessage(path, 35)}
           worktreePath="/workspace"
-          sessionId="read-session"
           onOpenFile={open}
         />,
       );
@@ -44,11 +42,6 @@ describe("tool file references", () => {
       fireEvent.click(link);
       expect(open).toHaveBeenCalledTimes(1);
       expect(open).toHaveBeenCalledWith(name);
-      expect(consumePendingCursorPosition(name, undefined, "other-session")).toBeUndefined();
-      expect(consumePendingCursorPosition(name, undefined, "read-session")).toEqual({
-        line: 35,
-        column: 1,
-      });
     },
   );
 
@@ -91,6 +84,5 @@ describe("tool file references", () => {
   it("keeps a read reference inactive without an opener", () => {
     render(<ToolReadMessage comment={readMessage("/workspace/Dockerfile", 35)} />);
     expect(screen.getByTitle("/workspace/Dockerfile").tagName).toBe("SPAN");
-    expect(consumePendingCursorPosition("Dockerfile", undefined, "read-session")).toBeUndefined();
   });
 });

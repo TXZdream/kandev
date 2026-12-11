@@ -3,17 +3,12 @@ import type { StoreApi } from "zustand";
 import type { AppState } from "@/lib/state/store";
 import type { TaskPendingAction, TaskSession } from "@/lib/types/http";
 import { launchSession } from "@/lib/services/session-launch-service";
-import { releaseLayoutToDefault } from "@/lib/state/dockview-store";
 import { replaceTaskUrl } from "@/lib/links";
 import { selectTaskWithLayout } from "./task-select-helpers";
 
 vi.mock("@/lib/services/session-launch-service", () => ({ launchSession: vi.fn() }));
 vi.mock("@/lib/services/session-launch-helpers", () => ({
   buildPrepareRequest: vi.fn(() => ({ request: { taskId: "task-new" } })),
-}));
-vi.mock("@/lib/state/dockview-store", () => ({
-  performLayoutSwitch: vi.fn(),
-  releaseLayoutToDefault: vi.fn(),
 }));
 vi.mock("@/lib/links", () => ({ replaceTaskUrl: vi.fn() }));
 
@@ -139,7 +134,6 @@ describe("selectTaskWithLayout pending selection races", () => {
     await flushTaskSelection();
 
     expect(setActiveTask).not.toHaveBeenCalledWith(sessionlessTaskId);
-    expect(releaseLayoutToDefault).not.toHaveBeenCalled();
     expect(replaceTaskUrl).not.toHaveBeenCalledWith(sessionlessTaskId);
   });
 

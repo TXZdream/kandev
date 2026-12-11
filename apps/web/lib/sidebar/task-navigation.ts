@@ -1,5 +1,3 @@
-import { releasePortalScrollRestoration } from "@/lib/layout/panel-portal-host";
-
 export const TASK_ROW_DOM_ATTR = "data-task-row-id";
 export const TASK_SIDEBAR_SCROLL_SELECTOR = '[data-testid="task-sidebar-scroll"]';
 export const TASK_ROW_REVEAL_CLASS = "task-sidebar-row-reveal";
@@ -157,7 +155,6 @@ function cueTaskRow(row: HTMLElement, viewport: HTMLElement): void {
 }
 
 type TaskRowVisibilityState = {
-  portalScrollRestoreReleased: boolean;
   scrollRequested: boolean;
   visibleFrames: number;
   previousGeometry: [number, number, number, number, number] | null;
@@ -168,10 +165,6 @@ function updateTaskRowVisibility(
   match: { row: HTMLElement; viewport: HTMLElement },
   state: TaskRowVisibilityState,
 ): boolean {
-  if (!state.portalScrollRestoreReleased) {
-    releasePortalScrollRestoration(match.viewport);
-    state.portalScrollRestoreReleased = true;
-  }
   if (!isInsideViewport(match.row, match.viewport)) {
     const correctingScroll = state.scrollRequested;
     const viewportRect = match.viewport.getBoundingClientRect();
@@ -217,7 +210,6 @@ function updateTaskRowVisibility(
   state.previousGeometry = geometry;
   if (state.visibleFrames < STABLE_VISIBLE_FRAME_COUNT) return false;
 
-  releasePortalScrollRestoration(match.viewport);
   cueTaskRow(match.row, match.viewport);
   return true;
 }
@@ -239,7 +231,6 @@ export function revealSidebarTask(
   return new Promise((resolve) => {
     let attempts = 0;
     const visibilityState: TaskRowVisibilityState = {
-      portalScrollRestoreReleased: false,
       scrollRequested: false,
       visibleFrames: 0,
       previousGeometry: null,

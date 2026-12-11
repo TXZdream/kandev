@@ -1,5 +1,5 @@
 ---
-status: current
+status: superseded
 system: ui
 created: 2026-09-13
 requirements:
@@ -9,6 +9,11 @@ owners:
 ---
 
 # Right panel visibility system design
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The workbench right panel column no longer exists. This document records the removed design.
+
 
 ## Purpose and current baseline
 

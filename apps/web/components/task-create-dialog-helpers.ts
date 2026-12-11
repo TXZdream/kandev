@@ -25,7 +25,7 @@ import { branchOptionValue } from "@/components/branch-picker-options";
 import { createDebugLogger } from "@/lib/debug/log";
 import { useContextFilesStore } from "@/lib/state/context-files-store";
 import { linkToTask } from "@/lib/links";
-import { INTENT_PLAN } from "@/lib/state/layout-manager";
+import { PLAN_PANEL_ID, useTaskThreadPanelStore } from "@/lib/state/task-thread-panel-store";
 import { createTask } from "@/lib/api";
 import type { FileAttachment } from "@/components/task/chat/file-attachment";
 import type { MessageAttachment } from "@/lib/services/session-launch-service";
@@ -202,7 +202,9 @@ export function activatePlanMode({
   setActiveDocument(sessionId, { type: "plan", taskId });
   setPlanMode(sessionId, true);
   useContextFilesStore.getState().addFile(sessionId, { path: "plan:context", name: "Plan" });
-  if (autoFocus) router.push(linkToTask(taskId, INTENT_PLAN));
+  if (!autoFocus) return;
+  useTaskThreadPanelStore.getState().openPanel(taskId, PLAN_PANEL_ID);
+  router.push(linkToTask(taskId));
 }
 
 export type BuildCreatePayloadArgs = {

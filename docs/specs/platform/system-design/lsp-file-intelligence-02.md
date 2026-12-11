@@ -1,15 +1,20 @@
 ---
-status: draft
+status: superseded
 system: platform
 requirements:
   - REQ-PLATFORM-LSP-FILE-INTELLIGENCE-001
   - REQ-PLATFORM-LSP-FILE-INTELLIGENCE-002
 created: 2026-07-09
-updated: 2026-09-24
+updated: 2026-12-12
 owners:
   - tbd
 ---
 # LSP File Intelligence System Design Part 2
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The in-app code editor and its status bar language-server item no longer exist. This document records the removed design.
+
 
 ## Purpose and boundaries
 

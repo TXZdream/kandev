@@ -1,4 +1,3 @@
-import path from "node:path";
 import { defineConfig, mergeConfig } from "vitest/config";
 
 import viteConfig from "./vite.config";
@@ -26,14 +25,6 @@ export default mergeConfig(
   defineConfig({
     // Catalogs use default imports; parse their data without generating a named export per key.
     json: { stringify: true, namedExports: false },
-    resolve: {
-      alias: [
-        {
-          find: /^monaco-editor$/,
-          replacement: path.resolve(__dirname, "vitest.monaco-editor.ts"),
-        },
-      ],
-    },
     test: {
       // Each project below inherits these shared worker and empty-selection
       // safeguards. Environment and setup are project-specific so Node-only

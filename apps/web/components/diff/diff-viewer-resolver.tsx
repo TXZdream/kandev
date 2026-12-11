@@ -1,12 +1,10 @@
 "use client";
 
 import { memo } from "react";
-import { useEditorProvider } from "@/hooks/use-editor-resolver";
 import {
   DiffViewer as PierreDiffViewer,
   DiffViewInline as PierreDiffViewInline,
 } from "./diff-viewer";
-import { MonacoDiffViewer } from "@/components/editors/monaco/monaco-diff-viewer";
 import type { FileDiffData, DiffComment, DiffCommentUpdate } from "@/lib/diff/types";
 import type { RevertBlockInfo } from "./diff-viewer";
 export type { RevertBlockInfo };
@@ -27,19 +25,19 @@ interface DiffViewerResolverProps {
   onPreviewMarkdown?: (filePath: string) => void;
   onRevert?: (filePath: string) => void;
   enableAcceptReject?: boolean;
-  /** Render and navigate to the active task walkthrough (Pierre diffs only). */
+  /** Render and navigate to the active task walkthrough. */
   enableWalkthroughAnnotations?: boolean;
   onRevertBlock?: (filePath: string, info: RevertBlockInfo) => void;
   wordWrap?: boolean;
   editable?: boolean;
   onModifiedContentChange?: (filePath: string, content: string) => void;
-  /** Enable diff expansion (pierre-diffs only - Monaco has built-in expansion) */
+  /** Enable diff expansion. */
   enableExpansion?: boolean;
-  /** Base git ref for fetching old content (pierre-diffs only) */
+  /** Base git ref for fetching old content */
   baseRef?: string;
-  /** Controlled expand-unchanged state (pierre-diffs only) */
+  /** Controlled expand-unchanged state */
   expandUnchanged?: boolean;
-  /** Callback when expand-unchanged is toggled (pierre-diffs only) */
+  /** Callback when expand-unchanged is toggled */
   onToggleExpandUnchanged?: () => void;
   /** Multi-repo subpath for the file (e.g. "kandev"); empty for single-repo. */
   repo?: string;
@@ -52,22 +50,6 @@ interface DiffViewerResolverProps {
 }
 
 export const DiffViewerResolved = memo(function DiffViewerResolved(props: DiffViewerResolverProps) {
-  const provider = useEditorProvider("diff-viewer");
-  if (provider === "monaco") {
-    // Strip pierre-diffs-only props
-    /* eslint-disable @typescript-eslint/no-unused-vars */
-    const {
-      baseRef,
-      enableExpansion,
-      enableWalkthroughAnnotations,
-      expandUnchanged,
-      onToggleExpandUnchanged,
-      onPreviewMarkdown,
-      ...rest
-    } = props;
-    /* eslint-enable @typescript-eslint/no-unused-vars */
-    return <MonacoDiffViewer {...rest} />;
-  }
   return <PierreDiffViewer {...props} />;
 });
 
@@ -78,9 +60,5 @@ export function DiffViewInlineResolved({
   data: FileDiffData;
   className?: string;
 }) {
-  const provider = useEditorProvider("chat-diff");
-  if (provider === "monaco") {
-    return <MonacoDiffViewer data={data} compact hideHeader className={className} />;
-  }
   return <PierreDiffViewInline data={data} className={className} />;
 }

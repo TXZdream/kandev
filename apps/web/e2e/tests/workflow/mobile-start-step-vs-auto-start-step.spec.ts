@@ -44,7 +44,7 @@ test.describe("mobile start step vs auto-start step", () => {
     await expect(planModeButton).toBeEnabled({ timeout: 30_000 });
     await planModeButton.tap();
     await expect(dialog).not.toBeVisible({ timeout: 15_000 });
-    await expect(testPage).toHaveURL(/\/t\/.*layout=plan/, { timeout: 15_000 });
+    await expect(testPage).toHaveURL(/\/t\/[^/?#]+/, { timeout: 15_000 });
 
     const taskId = testPage.url().match(/\/t\/([^/?#]+)/)?.[1];
     expect(taskId).toBeTruthy();

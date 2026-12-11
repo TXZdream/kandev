@@ -9,10 +9,7 @@ import {
 } from "./use-task-actions";
 
 /** Shared per-task single-flight removal. The caller owns confirmation and captures the task ID. */
-export function useTaskMenuActions(options?: {
-  stayOnListing?: boolean;
-  useLayoutSwitch?: boolean;
-}) {
+export function useTaskMenuActions(options?: { stayOnListing?: boolean }) {
   const { toast } = useToast();
   const { t } = useTranslation();
   const archive = useArchiveAndSwitchTask(options);

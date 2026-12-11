@@ -10,7 +10,6 @@ import { useSession } from "@/hooks/domains/session/use-session";
 import { useSessionLaunch } from "@/hooks/domains/session/use-session-launch";
 import { useSessionTurn } from "@/hooks/domains/session/use-session-turn";
 import { useAppStore } from "@/components/state-provider";
-import { useFileEditors } from "@/hooks/use-file-editors";
 import { getWebSocketClient } from "@/lib/ws/connection";
 import { buildStartRequest } from "@/lib/services/session-launch-helpers";
 import { MessageRenderer } from "@/components/task/chat/message-renderer";
@@ -155,7 +154,6 @@ export function AdvancedChatPanel({ taskId, sessionId, hideInput }: AdvancedChat
   const { session } = useSession(sessionId);
   const { activeTurnId } = useSessionTurn(sessionId);
   const { messages, isLoading } = useSessionMessages(sessionId);
-  const { openFile } = useFileEditors();
   const agentProfiles = useAppStore((s) => s.agentProfiles.items ?? []);
   const defaultProfile = agentProfiles[0] ?? null;
 
@@ -218,7 +216,6 @@ export function AdvancedChatPanel({ taskId, sessionId, hideInput }: AdvancedChat
         taskId={taskId}
         sessionId={sessionId}
         worktreePath={getSessionWorkspacePath(session)}
-        onOpenFile={openFile}
       >
         <MessageList
           messages={messages}
@@ -226,7 +223,6 @@ export function AdvancedChatPanel({ taskId, sessionId, hideInput }: AdvancedChat
           taskId={taskId}
           sessionId={sessionId}
           worktreePath={getSessionWorkspacePath(session)}
-          onOpenFile={openFile}
           activeTurnId={activeTurnId}
           scrollRef={scrollRef}
         />

@@ -182,7 +182,7 @@ test.describe("start step vs auto-start step", () => {
     await expect(testPage.getByTestId("submit-plan-mode")).toBeVisible({ timeout: 5_000 });
     await testPage.getByTestId("submit-plan-mode").click();
     await expect(dialog).not.toBeVisible({ timeout: 10_000 });
-    await expect(testPage).toHaveURL(/\/t\/.*layout=plan/, { timeout: 15_000 });
+    await expect(testPage).toHaveURL(/\/t\/[^/?#]+/, { timeout: 15_000 });
 
     const taskId = testPage.url().match(/\/t\/([^/?#]+)/)?.[1];
     expect(taskId).toBeTruthy();

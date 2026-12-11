@@ -2,7 +2,8 @@
 
 import { useEffect } from "react";
 import { Popover, PopoverAnchor, PopoverContent } from "@kandev/ui/popover";
-import { useMRPopoverInteractions } from "./mr-topbar-button";
+import { useHoverPopover } from "@/hooks/domains/github/use-hover-popover";
+import { useTouchDrawer } from "@/hooks/use-compact-task-chrome";
 import { MRCIPopover } from "./mr-ci-popover";
 import { MRStatusChipTriggerContent, useMRChipTriggerAttrs } from "./mr-status-chip-trigger";
 import {
@@ -12,6 +13,19 @@ import {
 } from "./mr-status-chip-selection";
 import type { MRChipStatus } from "./mr-task-icon";
 import type { TaskMR } from "@/lib/types/gitlab";
+
+const MR_POPOVER_OPEN_DELAY_MS = 150;
+const MR_POPOVER_CLOSE_DELAY_MS = 150;
+
+function useMRPopoverInteractions() {
+  const usesTouchDrawer = useTouchDrawer();
+  const hover = useHoverPopover({
+    openDelayMs: MR_POPOVER_OPEN_DELAY_MS,
+    closeDelayMs: MR_POPOVER_CLOSE_DELAY_MS,
+    disabled: usesTouchDrawer,
+  });
+  return { usesTouchDrawer, ...hover };
+}
 
 /**
  * Fine-pointer disclosure variant: reuses the topbar button's own hover

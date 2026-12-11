@@ -35,7 +35,7 @@ import { LegacyExecutorSettingsRoute } from "@/components/settings/legacy-execut
 import { SettingsRedirect, SettingsRouteFallback } from "./settings-route-helpers";
 import { renderWorkspaceCoordinatorRoute } from "./settings-routes.coordinators";
 import { NotificationsSettings } from "@/components/settings/notifications-settings";
-import { LayoutSettings } from "@/components/settings/layouts/layout-settings";
+import { SidebarSettingsPage } from "@/components/settings/sidebar-settings-page";
 import { PromptsSettings } from "@/components/settings/prompts-settings";
 import { SSHConnectionsSettings } from "@/components/settings/ssh-connections/settings";
 import { SecretsSettings } from "@/components/settings/secrets-settings";
@@ -113,7 +113,7 @@ const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
   "/settings/preferences": () => <SettingsRedirect to={APPEARANCE_SETTINGS_HREF} />,
   "/settings/preferences/appearance": () => <AppearanceSettings />,
   "/settings/preferences/keyboard-shortcuts": () => <KeyboardShortcutsSettings />,
-  "/settings/preferences/layouts": () => <LayoutSettings />,
+  "/settings/preferences/layouts": () => <SidebarSettingsPage />,
   "/settings/preferences/notifications": () => <NotificationsSettings />,
   "/settings/preferences/task-behavior": () => <TaskBehaviorSettings />,
   "/settings/preferences/terminal-editors": () => <TerminalEditorsSettings />,

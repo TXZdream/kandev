@@ -264,22 +264,10 @@ describe("shouldCatchUpOnAutoScrollEnable", () => {
 });
 
 describe("resolveNativeInitialScrollTop", () => {
-  it("defers to a pending dockview layout restore regardless of the toggle", () => {
-    expect(
-      resolveNativeInitialScrollTop({
-        enabled: false,
-        hasPendingLayoutRestore: true,
-        savedScrollTop: 42,
-        scrollHeight: 900,
-      }),
-    ).toBeNull();
-  });
-
   it("restores the saved offset when disabled", () => {
     expect(
       resolveNativeInitialScrollTop({
         enabled: false,
-        hasPendingLayoutRestore: false,
         savedScrollTop: 250,
         scrollHeight: 900,
       }),
@@ -290,7 +278,6 @@ describe("resolveNativeInitialScrollTop", () => {
     expect(
       resolveNativeInitialScrollTop({
         enabled: false,
-        hasPendingLayoutRestore: false,
         savedScrollTop: undefined,
         scrollHeight: 900,
       }),
@@ -301,7 +288,6 @@ describe("resolveNativeInitialScrollTop", () => {
     expect(
       resolveNativeInitialScrollTop({
         enabled: true,
-        hasPendingLayoutRestore: false,
         savedScrollTop: 250,
         scrollHeight: 900,
       }),
@@ -495,26 +481,6 @@ describe("useActivationPending", () => {
     expect(result.current.activationPendingRef.current).toBe(false);
 
     rerender({ isVisible: true });
-    expect(result.current.activationPendingRef.current).toBe(true);
-  });
-
-  it("treats a new external token as activation while the panel stays visible", () => {
-    const { result, rerender } = renderHook(
-      ({ token }: { token: number | null }) => useActivationPending(true, token),
-      { initialProps: { token: null as number | null } },
-    );
-
-    expect(result.current.activationPendingRef.current).toBe(false);
-
-    rerender({ token: 1 });
-
-    expect(result.current.activationPendingRef.current).toBe(true);
-
-    result.current.activationPendingRef.current = false;
-    rerender({ token: 1 });
-    expect(result.current.activationPendingRef.current).toBe(false);
-
-    rerender({ token: 2 });
     expect(result.current.activationPendingRef.current).toBe(true);
   });
 });

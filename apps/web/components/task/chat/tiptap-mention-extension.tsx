@@ -94,12 +94,12 @@ function MentionChipView({ node }: ReactNodeViewProps) {
     kind: MentionKind;
     path: string;
   };
-  const { sessionId, taskId, detailActive } = useEditorContext();
-  const { openFile, addPlan } = usePanelActions({ detailActive });
+  const { sessionId, taskId } = useEditorContext();
+  const { addPlan } = usePanelActions();
   const [hoverOpen, setHoverOpen] = useState(false);
   const suppressRef = useRef(false);
 
-  const clickable = kind === "file" || kind === "plan";
+  const clickable = kind === "plan";
 
   const handleClick = useCallback(() => {
     suppressRef.current = true;
@@ -107,12 +107,8 @@ function MentionChipView({ node }: ReactNodeViewProps) {
     setTimeout(() => {
       suppressRef.current = false;
     }, 300);
-    if (kind === "file" && path) {
-      openFile(path);
-    } else if (kind === "plan") {
-      addPlan();
-    }
-  }, [kind, path, openFile, addPlan]);
+    if (kind === "plan") addPlan();
+  }, [kind, addPlan]);
 
   const icon = getMentionIcon(kind, path);
 

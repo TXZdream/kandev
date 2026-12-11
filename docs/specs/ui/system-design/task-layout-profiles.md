@@ -1,14 +1,19 @@
 ---
-status: draft
+status: superseded
 system: ui
 requirements:
   - REQ-UI-TASK-LAYOUT-PROFILES-001
 created: 2026-07-19
-updated: 2026-12-09
+updated: 2026-12-12
 owners:
   - kandev
 ---
 # Task Layout Profiles System Design
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The workbench layout and its profiles no longer exist. This document records the removed design.
+
 
 ## Purpose and boundaries
 

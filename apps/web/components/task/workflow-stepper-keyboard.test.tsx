@@ -43,6 +43,9 @@ vi.mock("@/lib/api", () => ({
   previewWorkflowMove: previewWorkflowMoveMock,
 }));
 
+vi.mock("@/hooks/use-plan-panel-visibility", () => ({
+  usePlanPanelVisibility: () => vi.fn(),
+}));
 vi.mock("@/components/state-provider", () => ({
   useAppStore: (selector: (state: typeof appStoreState) => unknown) => selector(appStoreState),
 }));

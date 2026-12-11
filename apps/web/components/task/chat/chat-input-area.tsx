@@ -609,11 +609,7 @@ export function ChatInputArea(props: ChatInputAreaProps) {
       )}
     >
       {disclosure?.enabled && (
-        <ComposerCIStatus
-          taskId={resolveStatusRowTaskId(taskId, statusTaskId)}
-          sessionId={resolvedSessionId}
-          standalone
-        />
+        <ComposerCIStatus taskId={resolveStatusRowTaskId(taskId, statusTaskId)} standalone />
       )}
       <ComposerDisclosureRegion className={disclosure?.enabled ? "px-2 pb-2 pt-1" : undefined}>
         <ComposerStatusNotices

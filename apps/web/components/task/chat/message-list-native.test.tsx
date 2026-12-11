@@ -16,59 +16,6 @@ const transcriptScrollTopWrites = vi.hoisted(() =>
     transcriptScrollTopBySessionId.set(sessionId, scrollTop);
   }),
 );
-const mockDockviewListeners = vi.hoisted(() => new Set<(state: unknown) => void>());
-function notifyMockDockviewListeners() {
-  for (const listener of mockDockviewListeners) listener(mockDockviewState);
-}
-const mockDockviewState = vi.hoisted(
-  () =>
-    ({
-      pendingChatScrollTop: null as {
-        scrollTop: number;
-        sessionId: string | null;
-        token: number;
-      } | null,
-      completedChatScrollRestore: null as { sessionId: string | null; token: number } | null,
-      pendingChatInitialPlacement: null,
-      isRestoringLayout: false,
-      scrollTarget: null,
-      completePendingChatInitialPlacement: vi.fn((token: number) => {
-        if (mockDockviewState.pendingChatInitialPlacement?.token === token) {
-          mockDockviewState.pendingChatInitialPlacement = null;
-        }
-      }),
-      setPendingChatScrollTop: vi.fn(
-        (pending: { scrollTop: number; sessionId: string | null; token: number }) => {
-          mockDockviewState.pendingChatScrollTop = pending;
-          mockDockviewState.completedChatScrollRestore = null;
-          notifyMockDockviewListeners();
-        },
-      ),
-      completePendingChatScrollTop: vi.fn((token: number, applied: boolean) => {
-        const pending = mockDockviewState.pendingChatScrollTop;
-        if (!pending || pending.token !== token) return;
-        mockDockviewState.pendingChatScrollTop = null;
-        mockDockviewState.completedChatScrollRestore = applied
-          ? { sessionId: pending.sessionId, token }
-          : null;
-        notifyMockDockviewListeners();
-      }),
-    }) as {
-      pendingChatScrollTop: {
-        scrollTop: number;
-        sessionId: string | null;
-        token: number;
-      } | null;
-      completedChatScrollRestore: { sessionId: string | null; token: number } | null;
-      pendingChatInitialPlacement: { sessionId: string; token: number } | null;
-      isRestoringLayout: boolean;
-      scrollTarget: { sessionId: string } | null;
-      completePendingChatInitialPlacement: ReturnType<typeof vi.fn>;
-      setPendingChatScrollTop: ReturnType<typeof vi.fn>;
-      completePendingChatScrollTop: ReturnType<typeof vi.fn>;
-    },
-);
-
 vi.mock("@/hooks/use-lazy-load-sentinel", () => ({
   useLazyLoadSentinel: (...args: unknown[]) => {
     sharedSentinelCalls.push(args);
@@ -79,20 +26,6 @@ vi.mock("@/hooks/use-lazy-load-sentinel", () => ({
       recheck: sharedSentinelRecheck,
     };
   },
-}));
-
-vi.mock("@/lib/state/dockview-store", () => ({
-  useDockviewStore: Object.assign(
-    (selector: (state: typeof mockDockviewState) => unknown) => selector(mockDockviewState),
-    {
-      getState: () => mockDockviewState,
-      subscribe: (listener: (state: typeof mockDockviewState) => void) => {
-        const callback = listener as (state: unknown) => void;
-        mockDockviewListeners.add(callback);
-        return () => mockDockviewListeners.delete(callback);
-      },
-    },
-  ),
 }));
 
 vi.mock("@/components/state-provider", () => ({
@@ -114,7 +47,6 @@ import {
 } from "./message-list-native";
 import { useTranscriptEdgeTracking } from "./message-list-native";
 import { getItemKey, type LastPromptEdge } from "./message-list-shared";
-import { preserveChatScrollDuringLayout } from "@/lib/state/dockview-scroll-preserve";
 import {
   isElementInPreloadRegion,
   resolvePaginationStopReason,
@@ -359,15 +291,6 @@ function setScrollMetrics(element: HTMLElement) {
 
 afterEach(() => {
   cleanup();
-  mockDockviewState.pendingChatScrollTop = null;
-  mockDockviewState.completedChatScrollRestore = null;
-  mockDockviewState.pendingChatInitialPlacement = null;
-  mockDockviewState.isRestoringLayout = false;
-  mockDockviewState.scrollTarget = null;
-  mockDockviewState.completePendingChatInitialPlacement.mockClear();
-  mockDockviewState.setPendingChatScrollTop.mockClear();
-  mockDockviewState.completePendingChatScrollTop.mockClear();
-  mockDockviewListeners.clear();
   sharedSentinelCalls.length = 0;
   sharedSentinelUserGesture.mockReset();
   sharedSentinelRetry.mockReset();
@@ -784,21 +707,6 @@ describe("retained start target ownership", () => {
     );
   });
 
-  it("clears the target at the existing placement boundary", () => {
-    const fixture = retainedStartFixture();
-    fixture.jump();
-    mockDockviewState.pendingChatInitialPlacement = { sessionId: "retained-session", token: 100 };
-    fixture.rerender(<NativeScrollManagementHarness {...fixture.props} />);
-    act(() => {
-      fixture.root.scrollTop = 16;
-      fixture.root.dispatchEvent(new Event("scroll"));
-    });
-    fixture.prepend();
-    expect(fixture.row.getBoundingClientRect().top - fixture.root.getBoundingClientRect().top).toBe(
-      104,
-    );
-  });
-
   it("keeps the retained target local to its message list", () => {
     const first = retainedStartFixture();
     const second = retainedStartFixture();
@@ -885,69 +793,6 @@ describe("isElementInPreloadRegion", () => {
 describe("useNativeScrollManagement transcript pagination", () => {
   // @covers AC-UI-TRANSCRIPT-AUTO-SCROLL-001.11
   // @covers AC-UI-TRANSCRIPT-AUTO-SCROLL-001.14
-  it("places cached enabled history before refresh and reconciles after it settles", () => {
-    const frames: Array<FrameRequestCallback> = [];
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-      frames.push(callback);
-      return frames.length;
-    });
-    const metrics = { scrollHeight: 600, scrollTop: 275, clientHeight: 400 };
-    mockDockviewState.pendingChatInitialPlacement = { sessionId: "session-b", token: 7 };
-    mockDockviewState.isRestoringLayout = true;
-    try {
-      const { rerender } = render(
-        <NativeScrollManagementHarness
-          items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-          metrics={metrics}
-          sessionId="session-b"
-          enabled
-          historyRefreshPending
-        />,
-      );
-      const scrollContainer = screen.getByTestId(NATIVE_SCROLL_MANAGEMENT_TEST_ID);
-
-      expect(scrollContainer.scrollTop).toBe(275);
-      expect(sharedSentinelCalls.at(-1)?.[2]).toBe(true);
-
-      mockDockviewState.isRestoringLayout = false;
-      rerender(
-        <NativeScrollManagementHarness
-          items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-          metrics={metrics}
-          sessionId="session-b"
-          enabled
-          historyRefreshPending
-        />,
-      );
-      act(() => {
-        for (let frame = frames.shift(); frame; frame = frames.shift()) frame(0);
-      });
-
-      expect(scrollContainer.scrollTop).toBe(600);
-      expect(mockDockviewState.pendingChatInitialPlacement).toEqual({
-        sessionId: "session-b",
-        token: 7,
-      });
-
-      metrics.scrollHeight = 1400;
-      rerender(
-        <NativeScrollManagementHarness
-          items={[transcriptMessage(SETTLED_MESSAGE_ID)]}
-          metrics={metrics}
-          sessionId="session-b"
-          enabled
-        />,
-      );
-
-      expect(scrollContainer.scrollTop).toBe(1400);
-      expect(mockDockviewState.pendingChatInitialPlacement).toBeNull();
-      act(() => {
-        for (let frame = frames.shift(); frame; frame = frames.shift()) frame(0);
-      });
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
 
   it("keeps a manual reader position when cached history refresh completes", () => {
     const metrics = { scrollHeight: 600, scrollTop: 275, clientHeight: 400 };
@@ -1337,66 +1182,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
 
   // @covers AC-UI-TRANSCRIPT-AUTO-SCROLL-001.12
   // @covers AC-UI-TRANSCRIPT-AUTO-SCROLL-001.14
-  it("restores the incoming saved offset before refresh and reconciles afterward", () => {
-    const frames: Array<FrameRequestCallback> = [];
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-      frames.push(callback);
-      return frames.length;
-    });
-    transcriptScrollTopBySessionId.set("session-a", 810);
-    transcriptScrollTopBySessionId.set("session-b", 320);
-    const metrics = { scrollHeight: 1400, scrollTop: 810, clientHeight: 400 };
-    mockDockviewState.pendingChatInitialPlacement = { sessionId: "session-b", token: 8 };
-    mockDockviewState.isRestoringLayout = true;
-    try {
-      const { rerender } = render(
-        <NativeScrollManagementHarness
-          items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-          metrics={metrics}
-          sessionId="session-b"
-          historyRefreshPending
-        />,
-      );
-      const scrollContainer = screen.getByTestId(NATIVE_SCROLL_MANAGEMENT_TEST_ID);
-      expect(scrollContainer.scrollTop).toBe(810);
-
-      mockDockviewState.isRestoringLayout = false;
-      rerender(
-        <NativeScrollManagementHarness
-          items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-          metrics={metrics}
-          sessionId="session-b"
-          historyRefreshPending
-        />,
-      );
-      act(() => {
-        for (let frame = frames.shift(); frame; frame = frames.shift()) frame(0);
-      });
-
-      expect(scrollContainer.scrollTop).toBe(320);
-      expect(mockDockviewState.pendingChatInitialPlacement).toEqual({
-        sessionId: "session-b",
-        token: 8,
-      });
-
-      metrics.scrollTop = 915;
-      rerender(
-        <NativeScrollManagementHarness
-          items={[transcriptMessage(SETTLED_MESSAGE_ID)]}
-          metrics={metrics}
-          sessionId="session-b"
-        />,
-      );
-
-      expect(scrollContainer.scrollTop).toBe(320);
-      expect(scrollContainer.scrollTop).not.toBe(810);
-      act(() => {
-        for (let frame = frames.shift(); frame; frame = frames.shift()) frame(0);
-      });
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
 
   it("leaves provisional placement to an active unread-divider target", () => {
     const frames: Array<FrameRequestCallback> = [];
@@ -1405,7 +1190,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
       return frames.length;
     });
     const metrics = { scrollHeight: 900, scrollTop: 210, clientHeight: 400 };
-    mockDockviewState.pendingChatInitialPlacement = { sessionId: "session-b", token: 9 };
     try {
       render(
         <NativeScrollManagementHarness
@@ -1422,10 +1206,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
       });
 
       expect(screen.getByTestId(NATIVE_SCROLL_MANAGEMENT_TEST_ID).scrollTop).toBe(210);
-      expect(mockDockviewState.pendingChatInitialPlacement).toEqual({
-        sessionId: "session-b",
-        token: 9,
-      });
     } finally {
       vi.unstubAllGlobals();
     }
@@ -1440,7 +1220,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
     transcriptScrollTopBySessionId.set("session-b", 0);
     window.sessionStorage.setItem("kandev.transcript-auto-scroll-top.session-b", "320");
     const metrics = { scrollHeight: 900, scrollTop: 210, clientHeight: 400 };
-    mockDockviewState.pendingChatInitialPlacement = { sessionId: "session-b", token: 12 };
     try {
       const { rerender } = render(
         <NativeScrollManagementHarness
@@ -1457,10 +1236,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
       });
 
       expect(metrics.scrollTop).toBe(320);
-      expect(mockDockviewState.pendingChatInitialPlacement).toEqual({
-        sessionId: "session-b",
-        token: 12,
-      });
 
       rerender(
         <NativeScrollManagementHarness
@@ -1476,7 +1251,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
       });
 
       expect(metrics.scrollTop).toBe(320);
-      expect(mockDockviewState.pendingChatInitialPlacement).toBeNull();
     } finally {
       window.sessionStorage.removeItem("kandev.transcript-auto-scroll-top.session-b");
       vi.unstubAllGlobals();
@@ -1490,7 +1264,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
       return frames.length;
     });
     const metrics = { scrollHeight: 900, scrollTop: 210, clientHeight: 400 };
-    mockDockviewState.pendingChatInitialPlacement = { sessionId: "session-b", token: 10 };
     try {
       const { rerender } = render(
         <NativeScrollManagementHarness
@@ -1506,10 +1279,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
       });
 
       expect(metrics.scrollTop).toBe(900);
-      expect(mockDockviewState.pendingChatInitialPlacement).toEqual({
-        sessionId: "session-b",
-        token: 10,
-      });
 
       metrics.scrollTop = 480;
       rerender(
@@ -1523,7 +1292,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
       );
 
       expect(metrics.scrollTop).toBe(480);
-      expect(mockDockviewState.pendingChatInitialPlacement).toBeNull();
       act(() => {
         for (let frame = frames.shift(); frame; frame = frames.shift()) frame(0);
       });
@@ -1539,7 +1307,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
       frames.push(callback);
       return frames.length;
     });
-    mockDockviewState.pendingChatInitialPlacement = { sessionId: "session-b", token: 11 };
     try {
       render(
         <NativeScrollManagementHarness
@@ -1595,143 +1362,6 @@ describe("useNativeScrollManagement transcript pagination", () => {
   });
 
   // @covers AC-UI-TRANSCRIPT-AUTO-SCROLL-001.16
-  it("retries deferred initial placement after a temporary layout owner releases", () => {
-    const metrics = { scrollHeight: 1000, scrollTop: 275, clientHeight: 400 };
-    mockDockviewState.pendingChatScrollTop = { scrollTop: 42, sessionId: "session-b", token: 1 };
-    const { rerender } = render(
-      <NativeScrollManagementHarness
-        items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-        messages={TEST_MESSAGES}
-        metrics={metrics}
-        sessionId="session-b"
-        enabled
-      />,
-    );
-
-    expect(metrics.scrollTop).toBe(275);
-
-    mockDockviewState.pendingChatScrollTop = null;
-    rerender(
-      <NativeScrollManagementHarness
-        items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-        messages={TEST_MESSAGES}
-        metrics={metrics}
-        sessionId="session-b"
-        enabled
-      />,
-    );
-
-    expect(metrics.scrollTop).toBe(1000);
-  });
-
-  it("does not defer initial placement for another session's layout restore", () => {
-    const metrics = { scrollHeight: 1000, scrollTop: 275, clientHeight: 400 };
-    mockDockviewState.pendingChatScrollTop = {
-      scrollTop: 42,
-      sessionId: "session-a",
-      token: 1,
-    };
-
-    render(
-      <NativeScrollManagementHarness
-        items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-        metrics={metrics}
-        sessionId="session-b"
-        enabled
-      />,
-    );
-
-    expect(metrics.scrollTop).toBe(1000);
-  });
-
-  it("ignores a historical restore completion without a pending restore", () => {
-    const metrics = { scrollHeight: 1000, scrollTop: 275, clientHeight: 400 };
-    mockDockviewState.completedChatScrollRestore = { sessionId: "session-b", token: 1 };
-
-    render(
-      <NativeScrollManagementHarness
-        items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-        metrics={metrics}
-        sessionId="session-b"
-        enabled
-      />,
-    );
-
-    expect(metrics.scrollTop).toBe(1000);
-  });
-
-  it("keeps a completed same-session layout restore through hidden activation", () => {
-    const frames: Array<{ id: number; callback: FrameRequestCallback }> = [];
-    let nextFrameId = 0;
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-      const id = ++nextFrameId;
-      frames.push({ id, callback });
-      return id;
-    });
-    vi.stubGlobal("cancelAnimationFrame", () => {});
-    const metrics = { scrollHeight: 1000, scrollTop: 137, clientHeight: 400 };
-    mockDockviewState.isRestoringLayout = true;
-
-    try {
-      const { rerender } = render(
-        <NativeScrollManagementHarness
-          items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-          metrics={metrics}
-          sessionId="session-layout"
-          enabled
-          isVisible={false}
-        />,
-      );
-
-      preserveChatScrollDuringLayout();
-      const restoreToken = mockDockviewState.pendingChatScrollTop?.token;
-      expect(restoreToken).toEqual(expect.any(Number));
-
-      mockDockviewState.isRestoringLayout = false;
-      notifyMockDockviewListeners();
-      metrics.scrollTop = 0;
-
-      rerender(
-        <NativeScrollManagementHarness
-          items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-          metrics={metrics}
-          sessionId="session-layout"
-          enabled
-          isVisible
-        />,
-      );
-
-      // The layout helper's one-frame restore wins before deferred activation.
-      act(() => {
-        const restoreFrame = frames.shift();
-        restoreFrame?.callback(0);
-      });
-      expect(metrics.scrollTop).toBe(137);
-      expect(mockDockviewState.completedChatScrollRestore).toEqual({
-        sessionId: "session-layout",
-        token: restoreToken,
-      });
-
-      // Mirror the store subscription rerender: restore completion changes
-      // effect inputs and cancels the earlier activation callback.
-      rerender(
-        <NativeScrollManagementHarness
-          items={[transcriptMessage(CACHED_MESSAGE_ID)]}
-          metrics={metrics}
-          sessionId="session-layout"
-          enabled
-          isVisible
-        />,
-      );
-      act(() => {
-        for (let frame = frames.shift(); frame; frame = frames.shift()) frame.callback(0);
-      });
-
-      expect(metrics.scrollTop).toBe(137);
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
 
   it("defers the native initial placement until a hidden transcript is active", () => {
     const frames: Array<FrameRequestCallback> = [];
@@ -2226,111 +1856,6 @@ describe("useScrollToDividerOrBottom — anchored-bar offset", () => {
     } finally {
       vi.unstubAllGlobals();
       vi.useRealTimers();
-    }
-  });
-
-  it("does not replace a pending layout restore with activation placement", () => {
-    const frames: Array<FrameRequestCallback> = [];
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-      frames.push(callback);
-      return frames.length;
-    });
-    mockDockviewState.pendingChatScrollTop = { scrollTop: 42, sessionId: "session-1", token: 1 };
-    try {
-      const { rerender } = render(
-        <Harness
-          itemCount={2}
-          anchoredBarOffsetPx={0}
-          dividerKey={null}
-          isVisible={false}
-          scrollHeight={1000}
-        />,
-      );
-      const scrollContainer = screen.getByTestId(DIVIDER_SCROLL_CONTAINER_TEST_ID);
-      scrollContainer.scrollTop = 250;
-
-      rerender(
-        <Harness
-          itemCount={2}
-          anchoredBarOffsetPx={0}
-          dividerKey={null}
-          isVisible
-          scrollHeight={1000}
-        />,
-      );
-      act(() => {
-        for (const frame of frames.splice(0)) frame(0);
-      });
-
-      expect(scrollContainer.scrollTop).toBe(250);
-      mockDockviewState.pendingChatScrollTop = null;
-      rerender(
-        <Harness
-          itemCount={2}
-          anchoredBarOffsetPx={0}
-          dividerKey={null}
-          isVisible
-          scrollHeight={1000}
-          scrollLayoutKey="restored"
-        />,
-      );
-      expect(scrollContainer.scrollTop).toBe(250);
-    } finally {
-      vi.unstubAllGlobals();
-    }
-  });
-
-  it("does not replace an explicit message target with activation placement", () => {
-    const frames: Array<FrameRequestCallback> = [];
-    vi.stubGlobal("requestAnimationFrame", (callback: FrameRequestCallback) => {
-      frames.push(callback);
-      return frames.length;
-    });
-    mockDockviewState.scrollTarget = { sessionId: "session-1" };
-    try {
-      const { rerender } = render(
-        <Harness
-          itemCount={2}
-          anchoredBarOffsetPx={0}
-          dividerKey={null}
-          sessionId="session-1"
-          isVisible={false}
-          scrollHeight={1000}
-        />,
-      );
-      const scrollContainer = screen.getByTestId(DIVIDER_SCROLL_CONTAINER_TEST_ID);
-      scrollContainer.scrollTop = 250;
-
-      rerender(
-        <Harness
-          itemCount={2}
-          anchoredBarOffsetPx={0}
-          dividerKey={null}
-          sessionId="session-1"
-          isVisible
-          scrollHeight={1000}
-        />,
-      );
-      act(() => {
-        for (const frame of frames.splice(0)) frame(0);
-      });
-
-      expect(scrollContainer.scrollTop).toBe(250);
-      mockDockviewState.scrollTarget = null;
-      rerender(
-        <Harness
-          itemCount={2}
-          anchoredBarOffsetPx={0}
-          dividerKey={null}
-          sessionId="session-1"
-          isVisible
-          scrollHeight={1000}
-          scrollLayoutKey="target-consumed"
-        />,
-      );
-      expect(scrollContainer.scrollTop).toBe(250);
-    } finally {
-      vi.unstubAllGlobals();
     }
   });
 

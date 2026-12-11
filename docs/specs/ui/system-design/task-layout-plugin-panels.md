@@ -1,15 +1,20 @@
 ---
-status: draft
+status: superseded
 system: ui
 requirements:
   - REQ-UI-TASK-LAYOUT-PROFILES-002
 created: 2026-10-10
-updated: 2026-10-24
+updated: 2026-12-12
 owners:
   - kandev
 ---
 
 # Plugin Panels in Task Layout Profiles System Design
+
+> Superseded on 2026-12-12 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> Plugin task panels open in the Task Thread side sheet instead of a layout. This document records the removed design.
+
 
 ## Purpose and boundaries
 

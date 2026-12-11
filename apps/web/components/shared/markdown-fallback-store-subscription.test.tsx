@@ -9,12 +9,6 @@ import { sessionId as toSessionId, taskId as toTaskId, type TaskSession } from "
 import { markdownComponents, remarkPlugins } from "./markdown-components";
 import { MemoizedMarkdown } from "./memoized-markdown";
 
-const openFile = vi.hoisted(() => vi.fn());
-
-vi.mock("@/hooks/use-panel-actions", () => ({
-  usePanelActions: () => ({ openFile }),
-}));
-
 vi.mock("@/components/shared/mermaid-block", () => ({
   MermaidBlock: ({ code }: { code: string }) => <div data-kind="mermaid">{code}</div>,
 }));
@@ -122,10 +116,15 @@ function Providers({
   );
 }
 
+function fileReferenceTitle(name: string): string | null {
+  const element = screen.getByText(name).closest("[data-markdown-file-reference]");
+  expect(element).not.toBeNull();
+  return element!.getAttribute("title");
+}
+
 describe("Markdown fallback file-link snapshot", () => {
   afterEach(() => {
     cleanup();
-    openFile.mockClear();
   });
 
   it("stays mounted through unrelated store updates with an active session", async () => {
@@ -138,22 +137,17 @@ describe("Markdown fallback file-link snapshot", () => {
       </Providers>,
     );
 
-    const link = await screen.findByRole("link", { name: "work order" });
+    await screen.findByText("work order");
     await waitFor(() => expect(screen.getByRole("link", { name: "external" })).toBeTruthy());
 
-    fireEvent.click(link);
-    expect(openFile).toHaveBeenCalledWith("master/implementation_plans/task.md");
-    fireEvent.click(screen.getByRole("link", { name: "qualified" }));
-    expect(openFile).toHaveBeenLastCalledWith("master/README.md");
-    fireEvent.click(screen.getByRole("link", { name: "secondary" }));
-    expect(openFile).toHaveBeenLastCalledWith("secondary/README.md");
+    expect(fileReferenceTitle("work order")).toBe("master/implementation_plans/task.md");
+    expect(fileReferenceTitle("qualified")).toBe("master/README.md");
+    expect(fileReferenceTitle("secondary")).toBe("secondary/README.md");
 
     fireEvent.click(screen.getByRole("button", { name: "unrelated-update" }));
     await waitFor(() => expect(screen.getByRole("link", { name: "external" })).toBeTruthy());
 
-    fireEvent.click(screen.getByRole("link", { name: "work order" }));
-    expect(openFile).toHaveBeenCalledTimes(4);
-    expect(openFile).toHaveBeenLastCalledWith("master/implementation_plans/task.md");
+    expect(fileReferenceTitle("work order")).toBe("master/implementation_plans/task.md");
   });
 
   it("uses the rendering session's base when it differs from the active session", async () => {
@@ -163,9 +157,8 @@ describe("Markdown fallback file-link snapshot", () => {
       </Providers>,
     );
 
-    const link = await screen.findByRole("link", { name: "run guide" });
-    fireEvent.click(link);
+    await screen.findByText("run guide");
 
-    expect(openFile).toHaveBeenLastCalledWith("master/docs/guide.md");
+    expect(fileReferenceTitle("run guide")).toBe("master/docs/guide.md");
   });
 });

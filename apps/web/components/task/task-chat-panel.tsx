@@ -38,7 +38,6 @@ import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import { useIsTaskArchived } from "./task-archived-context";
 import { useChatPanelState } from "./chat/use-chat-panel-state";
 import { ChatInputArea, useSubmitHandler, useChatPanelHandlers } from "./chat/chat-input-area";
-import { useDockviewStore, type TranscriptScrollTarget } from "@/lib/state/dockview-store";
 import { ClarificationPanelSection } from "./chat/clarification-panel-section";
 import { useComposerAgentStartHint } from "./chat/use-composer-agent-start-hint";
 import { PanelSearchBar } from "@/components/search/panel-search-bar";
@@ -94,7 +93,7 @@ function useClarificationKey(agentMessageCount: number) {
   return { clarificationKey, handleClarificationResolved };
 }
 
-/** Identity for a transcript scroll target owned by a non-Dockview host. */
+/** Identity for a transcript scroll target requested by the chat host. */
 export type PendingMessageScrollTarget = {
   sessionId: string;
   messageId: string;
@@ -106,24 +105,12 @@ export type PendingMessageScrollTarget = {
 function hasHostScrollTarget(params: {
   pendingScrollToMessageId?: string | null;
   pendingScrollTarget?: PendingMessageScrollTarget | null;
-  panelId: string | null;
-  dockviewTarget: TranscriptScrollTarget | null;
-  sessionId: string | null;
 }) {
-  const { pendingScrollToMessageId, pendingScrollTarget, panelId, dockviewTarget, sessionId } =
-    params;
-  return Boolean(
-    pendingScrollToMessageId ||
-    pendingScrollTarget ||
-    (panelId && dockviewTarget?.sessionId === sessionId && dockviewTarget.hostPanelId === panelId),
-  );
+  return Boolean(params.pendingScrollToMessageId || params.pendingScrollTarget);
 }
 
 export function cancelOlderTranscriptNavigation(params: {
   sessionId: string | null;
-  panelId: string | null;
-  dockviewTarget: TranscriptScrollTarget | null;
-  clearDockviewTarget: (token: number) => void;
   pendingScrollTarget?: PendingMessageScrollTarget | null;
   pendingScrollToMessageId?: string | null;
   consumePendingMessage: (messageId: string) => void;
@@ -133,9 +120,6 @@ export function cancelOlderTranscriptNavigation(params: {
 }): void {
   const {
     sessionId,
-    panelId,
-    dockviewTarget,
-    clearDockviewTarget,
     pendingScrollTarget,
     pendingScrollToMessageId,
     consumePendingMessage,
@@ -143,15 +127,6 @@ export function cancelOlderTranscriptNavigation(params: {
     cancelPendingScrollToStart,
     clearPendingScrollToStart,
   } = params;
-  if (
-    sessionId &&
-    panelId &&
-    dockviewTarget?.sessionId === sessionId &&
-    dockviewTarget.hostPanelId === panelId
-  ) {
-    clearDockviewTarget(dockviewTarget.token);
-  }
-
   let pendingMessageId = pendingScrollToMessageId ?? null;
   if (pendingScrollTarget) {
     pendingMessageId =
@@ -169,7 +144,7 @@ export function isMessageRowRendered(items: readonly RenderItem[], messageId: st
   return items.some((item) => item.type === "message" && item.message.id === messageId);
 }
 
-/** Scrolls a non-Dockview host target after the message row becomes rendered. */
+/** Scrolls a host target after the message row becomes rendered. */
 type PendingMessageScrollOptions = {
   messageListRef: RefObject<MessageListHandle | null>;
   sessionId: string | null;
@@ -802,7 +777,7 @@ type TaskChatPanelProps = {
   onRequestChangesTooltipDismiss?: () => void;
   /** Callback to open a file at a specific line (for comment clicks) */
   onOpenFileAtLine?: (filePath: string, repositoryName?: string) => void;
-  /** Hide the sessions dropdown (session tabs in dockview replace it) */
+  /** Hide the sessions dropdown when the host shows its own session control. */
   hideSessionsDropdown?: boolean;
   /** Mobile layout renders the task queue above its session picker. */
   hideLaunchQueueStatus?: boolean;
@@ -816,407 +791,20 @@ type TaskChatPanelProps = {
   /**
    * Whether this panel is the one actually on screen — gates the
    * Slack-style unread-divider read tracking (see
-   * chat/use-session-read-tracking.ts). Dockview-hosted callers must pass
-   * real tab-activation state (see hooks/use-panel-active.ts); other hosts
-   * (mobile, quick chat, kanban preview) default to true since mounting
-   * already implies visibility for them.
+   * chat/use-session-read-tracking.ts). Hosts default to true since
+   * mounting already implies visibility for them.
    */
   isVisible?: boolean;
   /** Whether this panel may own rich session detail reads and subscriptions. */
   detailActive?: boolean;
   panelId?: string | null;
-  /** Legacy message-only target for non-Dockview hosts. */
+  /** Legacy message-only scroll target. */
   pendingScrollToMessageId?: string | null;
-  /** Identity-bearing target for mobile/non-Dockview prompt navigation. */
+  /** Identity-bearing target for prompt navigation. */
   pendingScrollTarget?: PendingMessageScrollTarget | null;
-  /** Called after a non-Dockview scroll target reaches a rendered row. */
+  /** Called after a scroll target reaches a rendered row. */
   onPendingScrollConsumed?: (messageId: string) => void;
 };
-
-type ScrollTargetConsumptionParams = {
-  resolvedSessionId: string | null;
-  isVisible: boolean;
-  panelId: string | null;
-  messageListRef: RefObject<MessageListHandle | null>;
-  /** Whether the target row is present in the current message snapshot. */
-  targetRendered?: boolean;
-  isInitialMessagesLoading: boolean;
-  /** Rendered-transcript revision: retry a retained target when a row mounts
-   * after the initial load or when older pages are prepended. */
-  renderedMessageCount: number;
-};
-
-function shouldDeferTargetWindowLoad(
-  messages: readonly { id: string }[],
-  targetMessageId: string,
-  isInitialMessagesLoading: boolean,
-  targetRendered: boolean,
-) {
-  if (isInitialMessagesLoading) return true;
-  return messages.some((message) => message.id === targetMessageId) && targetRendered;
-}
-
-const pendingDockviewOwnerCleanups = new Map<string, number>();
-
-function cancelDockviewOwnerCleanup(ownerKey: string) {
-  const timer = pendingDockviewOwnerCleanups.get(ownerKey);
-  if (timer === undefined) return;
-  window.clearTimeout(timer);
-  pendingDockviewOwnerCleanups.delete(ownerKey);
-}
-
-function scheduleDockviewOwnerCleanup(
-  ownerKey: string,
-  targetToken: number,
-  clearScrollTarget: (token: number) => void,
-) {
-  cancelDockviewOwnerCleanup(ownerKey);
-  const timer = window.setTimeout(() => {
-    if (pendingDockviewOwnerCleanups.get(ownerKey) !== timer) return;
-    pendingDockviewOwnerCleanups.delete(ownerKey);
-    clearScrollTarget(targetToken);
-  }, 0);
-  pendingDockviewOwnerCleanups.set(ownerKey, timer);
-}
-
-type DockviewOwnerLifecycleOptions = {
-  resolvedSessionId: string | null;
-  panelId: string | null;
-  scrollTarget: TranscriptScrollTarget | null;
-  clearScrollTarget: (token: number) => void;
-  clearScrollTargetForOwner: (sessionId: string, panelId: string) => void;
-  cancelReassertion: () => void;
-};
-
-function useDockviewOwnerLifecycle({
-  resolvedSessionId,
-  panelId,
-  scrollTarget,
-  clearScrollTarget,
-  clearScrollTargetForOwner,
-  cancelReassertion,
-}: DockviewOwnerLifecycleOptions) {
-  const previousOwnerRef = useRef<{ sessionId: string; panelId: string } | null>(null);
-  const ownerTargetRef = useRef<TranscriptScrollTarget | null>(null);
-  ownerTargetRef.current =
-    panelId && scrollTarget?.sessionId === resolvedSessionId && scrollTarget.hostPanelId === panelId
-      ? scrollTarget
-      : null;
-  const ownerKey = ownerTargetRef.current
-    ? `${ownerTargetRef.current.sessionId}\u0000${ownerTargetRef.current.hostPanelId}\u0000${ownerTargetRef.current.token}`
-    : null;
-
-  useEffect(() => {
-    if (!panelId) return;
-    const previousOwner = previousOwnerRef.current;
-    previousOwnerRef.current = resolvedSessionId ? { sessionId: resolvedSessionId, panelId } : null;
-    if (
-      previousOwner &&
-      (previousOwner.sessionId !== resolvedSessionId || previousOwner.panelId !== panelId)
-    ) {
-      clearScrollTargetForOwner(previousOwner.sessionId, previousOwner.panelId);
-      cancelReassertion();
-    }
-  }, [cancelReassertion, clearScrollTargetForOwner, panelId, resolvedSessionId]);
-
-  useEffect(() => {
-    if (ownerKey) cancelDockviewOwnerCleanup(ownerKey);
-  }, [ownerKey]);
-
-  useEffect(() => {
-    if (!panelId) return;
-    return () => {
-      cancelReassertion();
-      const target = ownerTargetRef.current;
-      if (!target || target.sessionId !== resolvedSessionId || target.hostPanelId !== panelId)
-        return;
-      const cleanupKey = `${target.sessionId}\u0000${target.hostPanelId}\u0000${target.token}`;
-      scheduleDockviewOwnerCleanup(cleanupKey, target.token, clearScrollTarget);
-    };
-  }, [cancelReassertion, clearScrollTarget, panelId, resolvedSessionId]);
-}
-
-type DockviewTargetRefs = {
-  activeTargetKey: MutableRefObject<string | null>;
-  reassertionAttempted: MutableRefObject<Set<string>>;
-  requestKeys: MutableRefObject<Set<string>>;
-  completedAround: MutableRefObject<Set<string>>;
-  scrollSucceededTarget: MutableRefObject<string | null>;
-  reassertionTimer: MutableRefObject<number | null>;
-  mounted: MutableRefObject<boolean>;
-  lifecycle: MutableRefObject<{
-    resolvedSessionId: string | null;
-    isVisible: boolean;
-    panelId: string | null;
-  }>;
-};
-
-type DockviewTargetAttemptOptions = {
-  target: TranscriptScrollTarget;
-  targetKey: string;
-  messageListRef: RefObject<MessageListHandle | null>;
-  isInitialMessagesLoading: boolean;
-  targetRendered: boolean;
-  appStore: StoreApi<AppState>;
-  refs: DockviewTargetRefs;
-  setJumpLoading: (loading: boolean) => void;
-  clearScrollTarget: (token: number) => void;
-  isCurrentTarget: () => boolean;
-};
-
-function attemptDockviewScrollTarget(options: DockviewTargetAttemptOptions) {
-  const {
-    target,
-    targetKey,
-    messageListRef,
-    isInitialMessagesLoading,
-    targetRendered,
-    appStore,
-    refs,
-    setJumpLoading,
-    clearScrollTarget,
-    isCurrentTarget,
-  } = options;
-  if (
-    refs.completedAround.current.has(targetKey) &&
-    (refs.reassertionTimer.current !== null || refs.reassertionAttempted.current.has(targetKey))
-  ) {
-    return;
-  }
-  if (!isCurrentTarget()) return;
-  const didScroll = messageListRef.current?.scrollToMessage(target.messageId, {
-    align: "start",
-  });
-  const consume = () => clearScrollTarget(target.token);
-  const scheduleReassertion = () =>
-    scheduleTargetReassertion({
-      targetKey,
-      timerRef: refs.reassertionTimer,
-      attemptedRef: refs.reassertionAttempted,
-      completedAroundRef: refs.completedAround,
-      isCurrentTarget,
-      scroll: () => {
-        messageListRef.current?.scrollToMessage(target.messageId, {
-          align: "start",
-          behavior: "auto",
-        });
-      },
-      consume,
-    });
-  if (didScroll) {
-    refs.scrollSucceededTarget.current = targetKey;
-    if (refs.completedAround.current.has(targetKey)) scheduleReassertion();
-    else if (!refs.requestKeys.current.has(targetKey)) consume();
-    return;
-  }
-  const sessionMessages = appStore.getState().messages.bySession[target.sessionId] ?? [];
-  if (
-    shouldDeferTargetWindowLoad(
-      sessionMessages,
-      target.messageId,
-      isInitialMessagesLoading,
-      targetRendered,
-    ) ||
-    refs.requestKeys.current.has(targetKey) ||
-    refs.completedAround.current.has(targetKey)
-  ) {
-    return;
-  }
-  requestMessageWindowAround({
-    sessionId: target.sessionId,
-    messageId: target.messageId,
-    targetKey,
-    store: appStore,
-    requestKeysRef: refs.requestKeys,
-    mountedRef: refs.mounted,
-    isCurrentTarget,
-    setLoading: setJumpLoading,
-    onMerged: () => {
-      refs.completedAround.current.add(targetKey);
-      if (refs.scrollSucceededTarget.current === targetKey) scheduleReassertion();
-    },
-    onCancelled: consume,
-  });
-}
-
-type DockviewTargetEffectOptions = ScrollTargetConsumptionParams & {
-  scrollTarget: TranscriptScrollTarget | null;
-  appStore: StoreApi<AppState>;
-  refs: DockviewTargetRefs;
-  setJumpLoading: (loading: boolean) => void;
-  clearScrollTarget: (token: number) => void;
-  cancelReassertion: () => void;
-};
-
-function useDockviewTargetEffect(options: DockviewTargetEffectOptions) {
-  const {
-    resolvedSessionId,
-    isVisible,
-    panelId,
-    messageListRef,
-    targetRendered = false,
-    isInitialMessagesLoading,
-    renderedMessageCount,
-    scrollTarget,
-    appStore,
-    refs,
-    setJumpLoading,
-    clearScrollTarget,
-    cancelReassertion,
-  } = options;
-  useEffect(() => {
-    if (
-      !isVisible ||
-      !scrollTarget ||
-      !panelId ||
-      scrollTarget.sessionId !== resolvedSessionId ||
-      scrollTarget.hostPanelId !== panelId
-    ) {
-      return;
-    }
-    const targetKey = `${scrollTarget.sessionId}\u0000${scrollTarget.hostPanelId}\u0000${scrollTarget.token}`;
-    if (refs.activeTargetKey.current !== targetKey) {
-      refs.activeTargetKey.current = targetKey;
-      refs.reassertionAttempted.current.delete(targetKey);
-      refs.scrollSucceededTarget.current = null;
-      cancelReassertion();
-    }
-    const isCurrentTarget = () => {
-      const latest = useDockviewStore.getState().scrollTarget;
-      return (
-        refs.mounted.current &&
-        refs.lifecycle.current.isVisible &&
-        refs.lifecycle.current.resolvedSessionId === scrollTarget.sessionId &&
-        refs.lifecycle.current.panelId === scrollTarget.hostPanelId &&
-        latest?.token === scrollTarget.token &&
-        latest.sessionId === scrollTarget.sessionId &&
-        latest.hostPanelId === scrollTarget.hostPanelId
-      );
-    };
-    let frame = requestAnimationFrame(() => {
-      frame = requestAnimationFrame(() => {
-        attemptDockviewScrollTarget({
-          target: scrollTarget,
-          targetKey,
-          messageListRef,
-          isInitialMessagesLoading,
-          targetRendered,
-          appStore,
-          refs,
-          setJumpLoading,
-          clearScrollTarget,
-          isCurrentTarget,
-        });
-      });
-    });
-    return () => cancelAnimationFrame(frame);
-  }, [
-    appStore,
-    cancelReassertion,
-    clearScrollTarget,
-    isInitialMessagesLoading,
-    isVisible,
-    messageListRef,
-    panelId,
-    refs,
-    renderedMessageCount,
-    resolvedSessionId,
-    scrollTarget,
-    setJumpLoading,
-    targetRendered,
-  ]);
-}
-
-/**
- * Consumes Dockview transcript scroll targets. Around-window targets stay owned
- * through their first rendered placement and one delayed reassertion.
- */
-export function useScrollTargetConsumption({
-  resolvedSessionId,
-  isVisible,
-  panelId,
-  messageListRef,
-  isInitialMessagesLoading,
-  targetRendered = false,
-  renderedMessageCount,
-}: ScrollTargetConsumptionParams) {
-  const scrollTarget = useDockviewStore((state) => state.scrollTarget);
-  const clearScrollTarget = useDockviewStore((state) => state.clearScrollTarget);
-  const clearScrollTargetForOwner = useDockviewStore((state) => state.clearScrollTargetForOwner);
-  const appStore = useAppStoreApi();
-  const [jumpLoading, setJumpLoading] = useState(false);
-  const refs = useMemo<DockviewTargetRefs>(
-    () => ({
-      activeTargetKey: { current: null },
-      reassertionAttempted: { current: new Set<string>() },
-      requestKeys: { current: new Set<string>() },
-      completedAround: { current: new Set<string>() },
-      scrollSucceededTarget: { current: null },
-      reassertionTimer: { current: null },
-      mounted: { current: true },
-      lifecycle: { current: { resolvedSessionId, isVisible, panelId } },
-    }),
-    [],
-  );
-  refs.lifecycle.current = { resolvedSessionId, isVisible, panelId };
-  const cancelReassertion = useCallback(
-    () => cancelTargetReassertion(refs.reassertionTimer),
-    [refs],
-  );
-  useEffect(() => {
-    refs.mounted.current = true;
-    return () => {
-      refs.mounted.current = false;
-      cancelReassertion();
-    };
-  }, [cancelReassertion, refs]);
-  useDockviewOwnerLifecycle({
-    resolvedSessionId,
-    panelId,
-    scrollTarget,
-    clearScrollTarget,
-    clearScrollTargetForOwner,
-    cancelReassertion,
-  });
-  useEffect(() => {
-    if (isVisible) return;
-    cancelReassertion();
-    if (
-      scrollTarget &&
-      panelId &&
-      scrollTarget.sessionId === resolvedSessionId &&
-      scrollTarget.hostPanelId === panelId
-    ) {
-      const targetKey = `${scrollTarget.sessionId}\u0000${scrollTarget.hostPanelId}\u0000${scrollTarget.token}`;
-      refs.completedAround.current.delete(targetKey);
-      if (refs.scrollSucceededTarget.current === targetKey) clearScrollTarget(scrollTarget.token);
-    }
-  }, [
-    cancelReassertion,
-    clearScrollTarget,
-    isVisible,
-    panelId,
-    refs,
-    resolvedSessionId,
-    scrollTarget,
-  ]);
-  useDockviewTargetEffect({
-    resolvedSessionId,
-    isVisible,
-    panelId,
-    messageListRef,
-    targetRendered,
-    isInitialMessagesLoading,
-    renderedMessageCount,
-    scrollTarget,
-    appStore,
-    refs,
-    setJumpLoading,
-    clearScrollTarget,
-    cancelReassertion,
-  });
-  return jumpLoading;
-}
 
 function usePanelLaunchStatusSummary(statusTaskId: string | null, taskIdHint: string | null) {
   const launchErrorContext = useTaskLaunchErrorContext();
@@ -1336,21 +924,8 @@ function SessionChatPanel({
   );
   // Kanban previews intentionally pass `isVisible=false` so they do not
   // advance the read cursor, but their transcript is rendered in a visible
-  // non-Dockview host. Keep read visibility separate from scroll geometry.
+  // host. Keep read visibility separate from scroll geometry.
   const transcriptIsVisible = panelId === null || isVisible;
-  const dockviewTarget = useDockviewStore((state) => state.scrollTarget);
-  const dockviewTargetMessageId = dockviewTarget?.messageId ?? null;
-  const isDockviewJumpLoading = useScrollTargetConsumption({
-    resolvedSessionId,
-    isVisible,
-    panelId,
-    messageListRef,
-    isInitialMessagesLoading,
-    targetRendered: Boolean(
-      dockviewTargetMessageId && isMessageRowRendered(groupedItems, dockviewTargetMessageId),
-    ),
-    renderedMessageCount: allMessages.length,
-  });
   const windowMessages = useAppStore((state) =>
     resolvedSessionId
       ? (state.messages.bySession[resolvedSessionId] ?? EMPTY_WINDOW_MESSAGES)
@@ -1359,9 +934,6 @@ function SessionChatPanel({
   const hasHostTarget = hasHostScrollTarget({
     pendingScrollToMessageId,
     pendingScrollTarget,
-    panelId,
-    dockviewTarget,
-    sessionId: resolvedSessionId,
   });
   const [localTarget, setLocalTarget] = useState<PendingMessageScrollTarget | null>(null);
   const localToken = useRef(0);
@@ -1409,7 +981,7 @@ function SessionChatPanel({
     isVisible: transcriptIsVisible && !hasHostTarget,
     settlementMode: "identity",
   });
-  const isJumpLoading = isDockviewJumpLoading || isPendingJumpLoading || isLocalJumpLoading;
+  const isJumpLoading = isPendingJumpLoading || isLocalJumpLoading;
   const projection = useSessionPrompts(resolvedSessionId, { firstLoadOnly: true, detailActive });
   const observed = useAppStore((state) =>
     resolvedSessionId ? state.messagePrompts.observedBySession?.[resolvedSessionId] : undefined,
@@ -1515,12 +1087,8 @@ function SessionChatPanel({
     setPendingScrollToStart(true);
   }, []);
   const jumpToLatest = useCallback(() => {
-    const dockviewState = useDockviewStore.getState();
     cancelOlderTranscriptNavigation({
       sessionId: resolvedSessionId,
-      panelId,
-      dockviewTarget: dockviewState.scrollTarget,
-      clearDockviewTarget: dockviewState.clearScrollTarget,
       pendingScrollTarget,
       pendingScrollToMessageId,
       consumePendingMessage: (messageId) => onPendingScrollConsumed?.(messageId),

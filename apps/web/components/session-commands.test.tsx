@@ -8,7 +8,6 @@ import {
   buildPanelCommands,
   buildSessionCommands,
   buildTaskCommands,
-  buildWorkspaceCommands,
 } from "./session-commands";
 
 const t = translate as unknown as TFunction;
@@ -101,7 +100,7 @@ describe("session palette copy", () => {
     runGitWithFeedback: vi.fn(),
   };
 
-  it("resolves every session, git, workspace and panel entry through the catalog", () => {
+  it("resolves every session, git and panel entry through the catalog", () => {
     const commands = [
       ...buildSessionCommands(true, vi.fn(), markerT),
       ...buildGitCommands({
@@ -109,17 +108,7 @@ describe("session palette copy", () => {
         git: gitOptions.git as unknown as Parameters<typeof buildGitCommands>[0]["git"],
         t: markerT,
       }),
-      ...buildWorkspaceCommands("session-A", markerT, vi.fn()),
-      ...buildPanelCommands(
-        {
-          addBrowser: vi.fn(),
-          addTerminal: vi.fn(),
-          addPlan: vi.fn(),
-          addChanges: vi.fn(),
-        } as unknown as Parameters<typeof buildPanelCommands>[0],
-        false,
-        markerT,
-      ),
+      ...buildPanelCommands({ addPlan: vi.fn() }, false, markerT),
       ...buildTaskCommands({
         activeTaskId: "task-A",
         isTaskArchived: false,

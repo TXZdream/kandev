@@ -22,7 +22,6 @@ const TID_COMMENTS_PANEL = "passthrough-comments-panel";
 const TID_COMMENT_CARD = "passthrough-comment-card";
 const TID_COMMENT_TEXTAREA = "passthrough-comment-textarea";
 const TID_COMMENT_REMOVE = "passthrough-comment-remove";
-const TID_COMMENT_FILE_REF = "passthrough-comment-file-ref";
 const TID_PENDING_COUNT = "passthrough-pending-count";
 const TID_PENDING_BANNER = "passthrough-pending-comments-banner";
 const TID_PLAN_TOGGLE = "plan-mode-toggle-button";
@@ -53,7 +52,6 @@ const mockToast = vi.fn();
 const mockMarkCommentsSent = vi.fn();
 const mockUpdateComment = vi.fn();
 const mockRemoveComment = vi.fn();
-const mockOpenFile = vi.fn();
 let mockWsRequestFn = vi.fn();
 const chatInputMock = vi.hoisted(() => ({
   renderProps: vi.fn(),
@@ -134,10 +132,6 @@ vi.mock("@/lib/state/slices/comments/comments-store", () => ({
     }),
 }));
 
-vi.mock("@/hooks/use-file-editors", () => ({
-  useFileEditors: () => ({ openFile: mockOpenFile }),
-}));
-
 vi.mock("@/hooks/use-responsive-breakpoint", () => ({
   useResponsiveBreakpoint: () => ({
     isMobile: responsiveMock.breakpoint === "mobile",
@@ -167,18 +161,8 @@ vi.mock("@/components/gitlab/mr-status-chip", () => ({
 }));
 
 vi.mock("@/components/integrations/registered-change-request-status", () => ({
-  RegisteredChangeRequestStatus: ({
-    taskId,
-    sessionId,
-    surface,
-  }: {
-    taskId: string;
-    sessionId: string;
-    surface: string;
-  }) => (
-    <span data-testid={`registered-change-request-${surface}`}>
-      {taskId}:{sessionId}
-    </span>
+  RegisteredChangeRequestStatus: ({ taskId, surface }: { taskId: string; surface: string }) => (
+    <span data-testid={`registered-change-request-${surface}`}>{taskId}</span>
   ),
 }));
 
@@ -366,9 +350,7 @@ describe("PassthroughToolbar – default state", () => {
   it("mounts plugin change-request status in composer chrome", () => {
     renderToolbar();
 
-    expect(screen.getByTestId("registered-change-request-composer").textContent).toBe(
-      `${TASK_ID}:${SESSION_ID}`,
-    );
+    expect(screen.getByTestId("registered-change-request-composer").textContent).toBe(TASK_ID);
   });
 
   it("allows the status row and right-side controls to wrap as complete items", () => {
@@ -783,18 +765,6 @@ describe("PassthroughToolbar – Comments panel", () => {
     expect(mockUpdateComment).toHaveBeenCalledWith("c1", { text: "Updated text" });
   });
 
-  it("clicking the file reference opens the file in an editor", async () => {
-    mockPendingByFile = { [SRC_FILE]: [makeDiffComment("c1")] };
-    renderToolbar();
-
-    fireEvent.click(screen.getByTestId(TID_TOGGLE_COMMENTS));
-    await waitFor(() => expect(screen.getByTestId(TID_COMMENTS_PANEL)).toBeTruthy());
-
-    fireEvent.click(screen.getByTestId(TID_COMMENT_FILE_REF));
-
-    expect(mockOpenFile).toHaveBeenCalledWith(SRC_FILE);
-  });
-
   it("clicking the remove button on a comment calls removeComment", async () => {
     mockPendingByFile = { [SRC_FILE]: [makeDiffComment("c1")] };
     renderToolbar();
@@ -839,16 +809,6 @@ describe("PassthroughToolbar – proceed button", () => {
     fireEvent.click(btn);
     await waitFor(() => expect(proceedFn).toHaveBeenCalledTimes(1));
   });
-});
-
-it("opens whole-file feedback in its named repository", () => {
-  mockPendingByFile = {
-    file: [{ ...makeDiffComment("whole"), source: "review-file", repositoryName: "api" }],
-  };
-  renderToolbar();
-  fireEvent.click(screen.getByTestId(TID_TOGGLE_COMMENTS));
-  fireEvent.click(screen.getByTestId(TID_COMMENT_FILE_REF));
-  expect(mockOpenFile).toHaveBeenCalledWith(SRC_FILE, "api");
 });
 
 it.each(["CANCELLED", "FAILED"])(

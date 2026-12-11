@@ -42,10 +42,6 @@ vi.mock("@/components/task/chat/messages/inline-code", () => ({
   InlineCode: ({ children }: { children: ReactNode }) => <code data-kind="inline">{children}</code>,
 }));
 
-vi.mock("@/hooks/use-panel-actions", () => ({
-  usePanelActions: () => ({ openFile }),
-}));
-
 vi.mock("@/components/state-provider", () => ({
   useAppStore: (selector: (state: typeof appState.value) => unknown) => selector(appState.value),
 }));
@@ -60,6 +56,12 @@ import {
   type MarkdownFileLinkContextValue,
 } from "./markdown-components";
 import { MemoizedMarkdown } from "./memoized-markdown";
+
+function fileReferenceTitle(name: string): string | null {
+  const element = screen.getByText(name).closest("[data-markdown-file-reference]");
+  expect(element).not.toBeNull();
+  return element!.getAttribute("title");
+}
 
 describe("cached transcript Markdown ownership", () => {
   afterEach(resetMarkdownComponentTestState);
@@ -259,19 +261,17 @@ describe("markdownComponents", () => {
     expect(html).not.toContain('data-kind="mermaid"');
   });
 
-  it("opens absolute worktree file links in the editor", () => {
+  it("resolves absolute worktree file links", () => {
     render(
       <Markdown>
         {"[spec.md](/root/.kandev/tasks/example/kandev/docs/specs/native/spec.md)"}
       </Markdown>,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "spec.md" }));
-
-    expect(openFile).toHaveBeenCalledWith("docs/specs/native/spec.md");
+    expect(fileReferenceTitle("spec.md")).toBe("docs/specs/native/spec.md");
   });
 
-  it("opens absolute worktree file links with line suffixes in the editor", () => {
+  it("resolves absolute worktree file links with line suffixes", () => {
     render(
       <Markdown>
         {
@@ -280,55 +280,39 @@ describe("markdownComponents", () => {
       </Markdown>,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "workflow" }));
-
-    expect(openFile).toHaveBeenCalledWith(".github/workflows/opencode-code-review.yml");
+    expect(fileReferenceTitle("workflow")).toBe(".github/workflows/opencode-code-review.yml");
   });
 
-  it("opens relative file links in the editor", () => {
+  it("resolves relative file links", () => {
     render(<Markdown>{"[plan.md](docs/specs/native/plan.md)"}</Markdown>);
 
-    const link = screen.getByRole("link", { name: "plan.md" });
-    expect(link.getAttribute("target")).toBe("_self");
-
-    fireEvent.click(link);
-
-    expect(openFile).toHaveBeenCalledWith("docs/specs/native/plan.md");
+    expect(fileReferenceTitle("plan.md")).toBe("docs/specs/native/plan.md");
   });
 
-  it("opens repo-root file links in the editor", () => {
+  it("resolves repo-root file links", () => {
     render(<Markdown>{"[migration](/docs/nextjs-spa-migration.md)"}</Markdown>);
 
-    const link = screen.getByRole("link", { name: "migration" });
-    fireEvent.click(link);
-
-    expect(openFile).toHaveBeenCalledWith("docs/nextjs-spa-migration.md");
+    expect(fileReferenceTitle("migration")).toBe("docs/nextjs-spa-migration.md");
   });
 
-  it("opens repo-root file links with line and column suffixes in the editor", () => {
+  it("resolves repo-root file links with line and column suffixes", () => {
     render(<Markdown>{"[migration](/docs/nextjs-spa-migration.md:12:3)"}</Markdown>);
 
-    fireEvent.click(screen.getByRole("link", { name: "migration" }));
-
-    expect(openFile).toHaveBeenCalledWith("docs/nextjs-spa-migration.md");
+    expect(fileReferenceTitle("migration")).toBe("docs/nextjs-spa-migration.md");
   });
 
-  it("opens repo-root file links when no worktree path is available", () => {
+  it("resolves repo-root file links when no worktree path is available", () => {
     appState.value.taskSessions.items = {};
 
     render(<Markdown>{"[migration](/docs/nextjs-spa-migration.md)"}</Markdown>);
 
-    fireEvent.click(screen.getByRole("link", { name: "migration" }));
-
-    expect(openFile).toHaveBeenCalledWith("docs/nextjs-spa-migration.md");
+    expect(fileReferenceTitle("migration")).toBe("docs/nextjs-spa-migration.md");
   });
 
-  it("opens read-only host-absolute file links outside the worktree", () => {
+  it("resolves read-only host-absolute file links outside the worktree", () => {
     render(<Markdown>{"[secret](/root/other-project/secret.md)"}</Markdown>);
 
-    fireEvent.click(screen.getByRole("link", { name: "secret" }));
-
-    expect(openFile).toHaveBeenCalledWith("/root/other-project/secret.md");
+    expect(fileReferenceTitle("secret")).toBe("/root/other-project/secret.md");
   });
 
   it("preserves sibling workspace absolute paths", () => {
@@ -336,19 +320,13 @@ describe("markdownComponents", () => {
 
     render(<Markdown>{"[schema](/workspace/sibling-project/schema.prisma)"}</Markdown>);
 
-    fireEvent.click(screen.getByRole("link", { name: "schema" }));
-
-    expect(openFile).toHaveBeenCalledWith("/workspace/sibling-project/schema.prisma");
+    expect(fileReferenceTitle("schema")).toBe("/workspace/sibling-project/schema.prisma");
   });
 
-  it("opens Windows drive-letter absolute file links", () => {
+  it("resolves Windows drive-letter absolute file links", () => {
     render(<Markdown>{"[hosts](/C:/Windows/System32/drivers/etc/hosts)"}</Markdown>);
 
-    const link = screen.getByRole("link", { name: "hosts" });
-    fireEvent.click(link);
-
-    expect(openFile).toHaveBeenCalledWith("C:/Windows/System32/drivers/etc/hosts");
-    expect(link.getAttribute("aria-disabled")).toBeNull();
+    expect(fileReferenceTitle("hosts")).toBe("C:/Windows/System32/drivers/etc/hosts");
   });
 
   it("does not treat bare domains as relative file links", () => {
@@ -407,20 +385,17 @@ describe("markdownComponents registered source links", () => {
     expect(openFile).toHaveBeenCalledWith("kandev/ui/bundle.js");
   });
 
-  it("opens an unmatched absolute host path through the existing file action", () => {
+  it("resolves an unmatched absolute host path as a file reference", () => {
     render(<Markdown>{"[secret](/home/other-project/secret.md)"}</Markdown>);
 
-    const link = screen.getByRole("link", { name: "secret" });
-    expect(fireEvent.click(link)).toBe(false);
-    expect(openFile).toHaveBeenCalledWith("/home/other-project/secret.md");
-    expect(link.getAttribute("aria-disabled")).toBeNull();
+    expect(fileReferenceTitle("secret")).toBe("/home/other-project/secret.md");
   });
 });
 
 describe("markdownComponents workspace roots", () => {
   afterEach(resetMarkdownComponentTestState);
 
-  it("opens multi-repository absolute links relative to the task workspace root", () => {
+  it("resolves multi-repository absolute links relative to the task workspace root", () => {
     appState.value.taskSessions.items["session-1"].workspace_path = "/root/.kandev/tasks/example";
     render(
       <Markdown>
@@ -430,14 +405,11 @@ describe("markdownComponents workspace roots", () => {
       </Markdown>,
     );
 
-    fireEvent.click(screen.getByRole("link", { name: "primary" }));
-    fireEvent.click(screen.getByRole("link", { name: "sibling" }));
-
-    expect(openFile).toHaveBeenNthCalledWith(1, "kandev/docs/specs/native/spec.md");
-    expect(openFile).toHaveBeenNthCalledWith(2, "plugin/ui/bundle.js");
+    expect(fileReferenceTitle("primary")).toBe("kandev/docs/specs/native/spec.md");
+    expect(fileReferenceTitle("sibling")).toBe("plugin/ui/bundle.js");
   });
 
-  it("opens a promoted session's relative link in its original checkout", () => {
+  it("resolves a promoted session's relative link in its original checkout", () => {
     appState.value.taskSessions.items["session-1"] = {
       worktree_path: "/root/.kandev/tasks/example/kandev",
       workspace_path: "/root/.kandev/tasks/example",
@@ -446,9 +418,9 @@ describe("markdownComponents workspace roots", () => {
 
     render(<Markdown>{"[base image work order](implementation_plans/task-00.md)"}</Markdown>);
 
-    fireEvent.click(screen.getByRole("link", { name: "base image work order" }));
-
-    expect(openFile).toHaveBeenCalledWith("kandev/implementation_plans/task-00.md");
+    expect(fileReferenceTitle("base image work order")).toBe(
+      "kandev/implementation_plans/task-00.md",
+    );
   });
 
   it("keeps an explicit source prefix without adding the native base twice", () => {
@@ -493,16 +465,14 @@ describe("markdownComponents omp read selectors", () => {
     };
   });
 
-  it("opens file links with omp range selectors in the editor", () => {
+  it("resolves file links with omp range selectors", () => {
     render(<Markdown>{"[readme](docs/README.md:16-20)"}</Markdown>);
-    fireEvent.click(screen.getByRole("link", { name: "readme" }));
-    expect(openFile).toHaveBeenCalledWith("docs/README.md");
+    expect(fileReferenceTitle("readme")).toBe("docs/README.md");
   });
 
-  it("opens file links with omp multi-range and mode selectors in the editor", () => {
+  it("resolves file links with omp multi-range and mode selectors", () => {
     render(<Markdown>{"[readme](docs/README.md:5-16,960-973:raw)"}</Markdown>);
-    fireEvent.click(screen.getByRole("link", { name: "readme" }));
-    expect(openFile).toHaveBeenCalledWith("docs/README.md");
+    expect(fileReferenceTitle("readme")).toBe("docs/README.md");
   });
 });
 

@@ -4,9 +4,6 @@ const requestFileContentMock = vi.fn();
 const triggerFileDownloadMock = vi.fn();
 
 vi.mock("@/lib/ws/workspace-files", () => ({
-  createFile: vi.fn(),
-  deleteFile: vi.fn(),
-  renameFile: vi.fn(),
   requestFileContent: (...args: unknown[]) => requestFileContentMock(...args),
 }));
 vi.mock("@/lib/utils/file-download", async (importOriginal) => {

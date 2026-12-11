@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppStore } from "@/components/state-provider";
 import { useLayoutStore } from "@/lib/state/layout-store";
-import { useDockviewStore } from "@/lib/state/dockview-store";
+import { usePlanPanelVisibility } from "@/hooks/use-plan-panel-visibility";
 import { useSessionMessages } from "@/hooks/domains/session/use-session-messages";
 import { useSessionState } from "@/hooks/domains/session/use-session-state";
 import {
@@ -37,7 +37,6 @@ import type {
   WalkthroughComment,
 } from "@/lib/state/slices/comments";
 import type { ActiveDocument } from "@/lib/state/slices/ui/types";
-import type { BuiltInPreset } from "@/lib/state/layout-manager/presets";
 import { readLastAgentError } from "@/lib/session-last-agent-error";
 import { copilotManagedPluginsWarningMessageId } from "@/lib/copilot-managed-plugins-warning";
 import { isPassthroughSession } from "@/lib/session/is-passthrough-session";
@@ -51,10 +50,8 @@ const EMPTY_CONTEXT_FILES: ContextFile[] = [];
 const PLAN_CONTEXT_PATH = "plan:context";
 
 // Tracks sessions for which the plan layout has already been auto-applied.
-// Module-scoped so it survives TaskChatPanel remounts (dockview's fromJSON
-// tears down and rebuilds the portal-hosted panel, which would otherwise
-// reset a component-local ref and cause the plan preset to be re-applied —
-// clobbering the just-restored saved layout on env switch).
+// Module-scoped so it survives TaskChatPanel remounts, which would otherwise
+// reset a component-local ref and reopen a plan panel the user has closed.
 const autoAppliedPlanSessions = new Set<string>();
 
 export type CommentsState = {
@@ -83,20 +80,6 @@ function removePendingCommentsForSession(sessionId: string | null, source: Comme
   }
 }
 
-/** Re-focus chat input after dockview layout rebuild. */
-function useRefocusChatAfterLayout() {
-  return useCallback(() => {
-    const unsub = useDockviewStore.subscribe((state) => {
-      if (!state.isRestoringLayout) {
-        unsub();
-        requestAnimationFrame(() => {
-          document.querySelector<HTMLElement>(".tiptap.ProseMirror")?.focus();
-        });
-      }
-    });
-  }, []);
-}
-
 type AutoApplyPlanLayoutOpts = {
   enabled?: boolean;
   resolvedSessionId: string | null;
@@ -104,7 +87,7 @@ type AutoApplyPlanLayoutOpts = {
   sessionMetaPlanMode: boolean;
   currentStepHasPlanMode: boolean;
   setActiveDocument: (sid: string, doc: ActiveDocument | null) => void;
-  applyBuiltInPreset: (preset: BuiltInPreset) => void;
+  showPlanPanel: (visible: boolean) => void;
   setPlanMode: (sid: string, enabled: boolean) => void;
   addContextFile: (sid: string, file: { path: string; name: string }) => void;
 };
@@ -120,7 +103,7 @@ function useAutoApplyPlanLayout(opts: AutoApplyPlanLayoutOpts) {
     sessionMetaPlanMode,
     currentStepHasPlanMode,
     setActiveDocument,
-    applyBuiltInPreset,
+    showPlanPanel,
     setPlanMode,
     addContextFile,
   } = opts;
@@ -139,7 +122,7 @@ function useAutoApplyPlanLayout(opts: AutoApplyPlanLayoutOpts) {
     if (sessionMetaPlanMode && currentStepHasPlanMode) {
       autoAppliedPlanSessions.add(resolvedSessionId);
       setActiveDocument(resolvedSessionId, { type: "plan", taskId });
-      applyBuiltInPreset("plan");
+      showPlanPanel(true);
       setPlanMode(resolvedSessionId, true);
       addContextFile(resolvedSessionId, { path: PLAN_CONTEXT_PATH, name: "Plan" });
     }
@@ -150,7 +133,7 @@ function useAutoApplyPlanLayout(opts: AutoApplyPlanLayoutOpts) {
     sessionMetaPlanMode,
     currentStepHasPlanMode,
     setActiveDocument,
-    applyBuiltInPreset,
+    showPlanPanel,
     setPlanMode,
     addContextFile,
   ]);
@@ -172,7 +155,7 @@ export function usePlanMode(
   const setPlanMode = useAppStore((state) => state.setPlanMode);
   const addContextFile = useContextFilesStore((s) => s.addFile);
   const removeContextFile = useContextFilesStore((s) => s.removeFile);
-  const applyBuiltInPreset = useDockviewStore((s) => s.applyBuiltInPreset);
+  const showPlanPanel = usePlanPanelVisibility(resolvedSessionId);
 
   const planModeFromStore = useAppStore((state) =>
     resolvedSessionId ? (state.chatInput.planModeBySessionId[resolvedSessionId] ?? false) : false,
@@ -200,7 +183,7 @@ export function usePlanMode(
     sessionMetaPlanMode,
     currentStepHasPlanMode,
     setActiveDocument,
-    applyBuiltInPreset,
+    showPlanPanel,
     setPlanMode,
     addContextFile,
   });
@@ -211,25 +194,23 @@ export function usePlanMode(
     taskId,
     sessionMetaPlanMode,
     planModeFromStore,
-    applyBuiltInPreset,
+    showPlanPanel,
     closeDocument,
     setActiveDocument,
     setPlanMode,
     removeContextFile,
   });
 
-  const refocusChatAfterLayout = useRefocusChatAfterLayout();
   const { togglePlanLayout, handlePlanModeChange } = usePlanLayoutHandlers({
     enabled: enableLayoutEffects,
     resolvedSessionId,
     taskId,
     setActiveDocument,
-    applyBuiltInPreset,
+    showPlanPanel,
     closeDocument,
     setPlanMode,
     addContextFile,
     removeContextFile,
-    refocusChatAfterLayout,
   });
 
   return {

@@ -436,14 +436,7 @@ function handleTaskDeleted(store: StoreApi<AppState>, message: TaskDeletedMessag
       sessionIds.push(primaryId);
     }
   }
-  const envIds = Array.from(
-    new Set(
-      sessionIds
-        .map((sid) => currentState.environmentIdBySessionId[sid])
-        .filter((eid): eid is string => Boolean(eid)),
-    ),
-  );
-  cleanupTaskStorage(deletedId, sessionIds, envIds);
+  cleanupTaskStorage(deletedId, sessionIds);
   // Remove the deleted task before the next sidebar preference PATCH.
   currentState.removeTaskFromSidebarPrefs(deletedId);
   invalidateTaskSessionMembership(store, deletedId);

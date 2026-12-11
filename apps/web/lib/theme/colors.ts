@@ -1,7 +1,7 @@
 /**
  * Centralized theme color palette.
  *
- * Change colors here to affect Monaco editor, Pierre diffs, xterm terminal,
+ * Change colors here to affect CodeMirror, Pierre diffs, xterm terminal,
  * and any other component that references these values.
  *
  * CSS variables in globals.css (--background, --foreground, --card, etc.)
@@ -47,12 +47,12 @@ export const LIGHT = {
 } as const;
 
 // ---------------------------------------------------------------------------
-// Git diff colors (shared across Monaco, Pierre, CSS --git-addition/deletion)
+// Git diff colors (shared across Pierre and CSS --git-addition/deletion)
 // ---------------------------------------------------------------------------
 export const DIFF_COLORS = {
   addition: "#3fb950", // GitHub addition green
   deletion: "#f47067", // GitHub deletion red (rgb(244, 112, 103))
-  /** Alpha variants for Monaco diff backgrounds */
+  /** Alpha variants for diff backgrounds */
   additionTextBg: "#3fb95040",
   deletionTextBg: "#f4706740",
   additionLineBg: "#3fb95015",

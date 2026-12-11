@@ -30,7 +30,6 @@ import { useTranslation } from "react-i18next";
 import {
   TERMINAL_FONT_FAMILY_TARGET,
   TERMINAL_FONT_SIZE_TARGET,
-  TERMINAL_LINKS_TARGET,
 } from "@/lib/settings-discovery/catalog/preferences";
 
 const CUSTOM_VALUE = "__custom__";
@@ -232,47 +231,6 @@ function TerminalFontCard({
   );
 }
 
-function TerminalLinksCard({
-  value,
-  isDirty,
-  onChange,
-}: {
-  value: "new_tab" | "browser_panel";
-  isDirty: boolean;
-  onChange: (value: "new_tab" | "browser_panel") => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <SettingsCard
-      isDirty={isDirty}
-      discoveryTargetId={TERMINAL_LINKS_TARGET}
-      data-testid="terminal-links-card"
-    >
-      <CardHeader>
-        <CardTitle className="text-base">{t("settings:terminalLinks")}</CardTitle>
-      </CardHeader>
-      <CardContent>
-        <div className="space-y-2">
-          <Label htmlFor="terminal-link-behavior">{t("settings:openLinksIn")}</Label>
-          <Select
-            value={value}
-            onValueChange={(next) => onChange(next as "new_tab" | "browser_panel")}
-          >
-            <SelectTrigger id="terminal-link-behavior" data-settings-dirty={isDirty}>
-              <SelectValue />
-            </SelectTrigger>
-            <SelectContent>
-              <SelectItem value="new_tab">{t("settings:newBrowserTab")}</SelectItem>
-              <SelectItem value="browser_panel">{t("settings:builtInBrowserPanel")}</SelectItem>
-            </SelectContent>
-          </Select>
-          <p className="text-xs text-muted-foreground">{t("settings:clickAUrlInTheTerminal")}</p>
-        </div>
-      </CardContent>
-    </SettingsCard>
-  );
-}
-
 export function TerminalSettings() {
   const { t } = useTranslation();
   const userSettings = useAppStore((state) => state.userSettings);
@@ -284,7 +242,6 @@ export function TerminalSettings() {
     terminalFontFamily: userSettings.terminalFontFamily,
     fontEditor: createTerminalFontEditor(userSettings.terminalFontFamily),
     terminalFontSize: userSettings.terminalFontSize ?? 13,
-    terminalLinkBehavior: userSettings.terminalLinkBehavior,
   }));
   const [draft, setDraft] = useState(saved);
   const revision = JSON.stringify(draft);
@@ -299,8 +256,7 @@ export function TerminalSettings() {
     isDirty:
       fontDirty ||
       draft.preferredShell !== saved.preferredShell ||
-      draft.terminalFontSize !== saved.terminalFontSize ||
-      draft.terminalLinkBehavior !== saved.terminalLinkBehavior,
+      draft.terminalFontSize !== saved.terminalFontSize,
     canSave: Number.isFinite(draft.terminalFontSize),
     invalidReason: t("settings:terminalFontSizeMustBeA"),
     save: async () => {
@@ -316,7 +272,6 @@ export function TerminalSettings() {
         preferred_shell: submitted.preferredShell.trim(),
         terminal_font_family: submitted.terminalFontFamily ?? "",
         terminal_font_size: submitted.terminalFontSize,
-        terminal_link_behavior: submitted.terminalLinkBehavior,
       });
       setSaved(submitted);
       setDraft((latest) => (latest === draft ? submitted : latest));
@@ -325,7 +280,6 @@ export function TerminalSettings() {
         preferredShell: submitted.preferredShell.trim() || null,
         terminalFontFamily: submitted.terminalFontFamily,
         terminalFontSize: submitted.terminalFontSize,
-        terminalLinkBehavior: submitted.terminalLinkBehavior,
       });
     },
     discard: () => setDraft(saved),
@@ -362,13 +316,6 @@ export function TerminalSettings() {
           fontSize={draft.terminalFontSize}
           isDirty={draft.terminalFontSize !== saved.terminalFontSize}
           onChange={(terminalFontSize) => setDraft((current) => ({ ...current, terminalFontSize }))}
-        />
-        <TerminalLinksCard
-          value={draft.terminalLinkBehavior}
-          isDirty={draft.terminalLinkBehavior !== saved.terminalLinkBehavior}
-          onChange={(terminalLinkBehavior) =>
-            setDraft((current) => ({ ...current, terminalLinkBehavior }))
-          }
         />
       </SettingsSection>
     </div>

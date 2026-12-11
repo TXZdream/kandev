@@ -25,14 +25,6 @@ vi.mock("@/lib/api/client", async (importOriginal) => ({
   fetchJson: vi.fn(),
 }));
 
-// The external editor renderer is unavailable in the DOM test environment.
-vi.mock("@monaco-editor/react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@monaco-editor/react")>()),
-  default: ({ value, options }: { value: string; options?: { ariaLabel?: string } }) => (
-    <textarea aria-label={options?.ariaLabel} value={value} readOnly />
-  ),
-}));
-
 beforeEach(() => vi.useFakeTimers());
 afterEach(cleanFixtures);
 

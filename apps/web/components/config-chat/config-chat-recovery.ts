@@ -73,8 +73,7 @@ function clearRetiredSessionCache(store: AppStoreApi, sessionId: string) {
     state.quickChat.sessions.find((item) => item.sessionId === sessionId)?.taskId ??
     state.taskSessions.items[sessionId]?.task_id;
   if (!taskId) return;
-  const environmentId = state.environmentIdBySessionId[sessionId];
-  cleanupTaskStorage(taskId, [sessionId], environmentId ? [environmentId] : []);
+  cleanupTaskStorage(taskId, [sessionId]);
   invalidateTaskSessionMembership(store, taskId);
   state.removeTaskSession(taskId, sessionId);
 }

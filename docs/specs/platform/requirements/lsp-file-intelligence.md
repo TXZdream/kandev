@@ -1,12 +1,18 @@
 ---
-status: active
+status: deprecated
 system: platform
 created: 2026-07-09
-updated: 2026-09-24
+updated: 2026-12-12
 owners:
   - tbd
 ---
 # LSP File Intelligence Requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.11 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the in-app code editor that consumed language-server results.
+> This document records the removed behavior.
+
 
 ## Overview
 

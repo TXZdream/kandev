@@ -44,7 +44,7 @@ export function useCommentedLines(comments: DiffComment[]): Set<number> {
 
 /**
  * Shared delete/update callbacks that handle external-vs-internal branching.
- * Used by both Pierre diff-viewer and Monaco diff-viewer.
+ * Used by the Pierre diff viewer.
  */
 export function useCommentActions(params: {
   removeComment: (commentId: string) => void;

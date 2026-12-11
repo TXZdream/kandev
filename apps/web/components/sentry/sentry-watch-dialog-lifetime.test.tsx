@@ -22,12 +22,6 @@ import {
   watch,
 } from "./sentry-watch-dialog-lifetime.test-helpers";
 
-// jsdom cannot mount Monaco. Preserve the real prompt wrapper/loader exports;
-// only its unrelated renderer is adapted. The edited query input is shipped code.
-vi.mock("@monaco-editor/react", async (original) => ({
-  ...(await original<typeof import("@monaco-editor/react")>()),
-  default: () => null,
-}));
 import { SentryIntegrationPage } from "./sentry-settings";
 import { SentryIssueWatchDialog } from "./sentry-issue-watch-dialog";
 import { useSentryIssueWatches } from "@/hooks/domains/sentry/use-sentry-issue-watches";

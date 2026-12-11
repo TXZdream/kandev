@@ -29,7 +29,6 @@ import { MessageListFooter } from "./message-list-footer";
 import { findMessageRow, useNativeScrollManagement } from "./message-list-native-scroll";
 import { scheduleAfterPanelRestore, useActivationPending } from "./transcript-auto-scroll";
 import { useTranscriptAutoScrollEnabled } from "./use-transcript-auto-scroll-enabled";
-import { useDockviewStore } from "@/lib/state/dockview-store";
 import {
   type MessageListProps,
   type MessageListHandle,
@@ -205,18 +204,9 @@ type ScrollToDividerOptions = {
   isReaderPositionClaimed?: () => boolean;
 };
 
-function hasCompetingInitialPositionOwner(
-  hasPendingLayoutRestore: boolean,
-  hasExplicitScrollTarget: boolean,
-  hasProgrammaticOwner: boolean,
-) {
-  return hasPendingLayoutRestore || hasExplicitScrollTarget || hasProgrammaticOwner;
-}
-
 function applyInitialDividerPosition(params: {
   element: HTMLDivElement;
   isVisibleRef: { current: boolean };
-  sessionId: string | null;
   isProgrammaticScrollLocked: () => boolean;
   didInitialScroll: { current: boolean };
   activationPendingRef: { current: boolean };
@@ -232,7 +222,6 @@ function applyInitialDividerPosition(params: {
   const {
     element,
     isVisibleRef,
-    sessionId,
     isProgrammaticScrollLocked,
     didInitialScroll,
     activationPendingRef,
@@ -246,23 +235,10 @@ function applyInitialDividerPosition(params: {
     enabled,
   } = params;
   if (!isVisibleRef.current) return;
-  const dockviewState = useDockviewStore.getState();
-  const hasPendingLayoutRestore = dockviewState.pendingChatScrollTop !== null;
-  const hasExplicitScrollTarget =
-    sessionId !== null && dockviewState.scrollTarget?.sessionId === sessionId;
-  const hasProgrammaticOwner = isProgrammaticScrollLocked();
-  if (
-    hasCompetingInitialPositionOwner(
-      hasPendingLayoutRestore,
-      hasExplicitScrollTarget,
-      hasProgrammaticOwner,
-    )
-  ) {
+  if (isProgrammaticScrollLocked()) {
     didInitialScroll.current = true;
     activationPendingRef.current = false;
-    if (hasExplicitScrollTarget || hasProgrammaticOwner) {
-      isUserScrollingRef.current = true;
-    }
+    isUserScrollingRef.current = true;
     return;
   }
   if (isReaderPositionClaimed?.()) {
@@ -590,7 +566,6 @@ export function useScrollToDividerOrBottom(
       applyInitialDividerPosition({
         element: el,
         isVisibleRef,
-        sessionId,
         isProgrammaticScrollLocked,
         didInitialScroll,
         activationPendingRef,

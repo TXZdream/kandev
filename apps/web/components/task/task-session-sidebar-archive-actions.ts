@@ -20,7 +20,7 @@ export function useArchiveActions(
   workspaceId: string | null,
 ) {
   const { t } = useTranslation();
-  const { runArchive: archiveAndSwitch } = useTaskMenuActions({ useLayoutSwitch: true });
+  const { runArchive: archiveAndSwitch } = useTaskMenuActions();
   const [archivingTask, setArchivingTask] = useState<{
     id: string;
     title: string;

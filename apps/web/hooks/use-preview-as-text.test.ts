@@ -1,9 +1,8 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, expect, it, vi } from "vitest";
-const mocks = vi.hoisted(() => ({ request: vi.fn(), build: vi.fn() }));
+const mocks = vi.hoisted(() => ({ request: vi.fn() }));
 vi.mock("@/lib/ws/connection", () => ({ getWebSocketClient: () => ({}) }));
 vi.mock("@/lib/ws/workspace-files", () => ({ requestFileContent: mocks.request }));
-vi.mock("./file-editor-state", () => ({ buildFileEditorState: mocks.build }));
 import { usePreviewAsText } from "./use-preview-as-text";
 beforeEach(() => vi.clearAllMocks());
 it("resets pending and failed text reads when the selected file changes", async () => {
@@ -43,7 +42,6 @@ it("discards a pending text read when returning to a viewer", async () => {
       resolve = yes;
     }),
   );
-  mocks.build.mockResolvedValueOnce({ content: "late text" });
   const hook = renderHook(() => usePreviewAsText("part.stl", undefined, "session"));
   let pending!: Promise<void>;
   act(() => {

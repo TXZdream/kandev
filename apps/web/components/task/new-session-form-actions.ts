@@ -7,7 +7,6 @@ import {
   toMessageAttachments,
 } from "@/components/task-create-dialog-helpers";
 import type { TaskFormInputsHandle } from "@/components/task-create-dialog-types";
-import type { AgentProfileOption } from "@/lib/state/slices";
 import type { SummarizeSessionResult } from "@/hooks/use-summarize-session";
 import { applySummarizeSessionResult, type SummaryToastFn } from "./session-context-summary";
 import { t } from "@/lib/i18n";
@@ -73,16 +72,7 @@ type SessionLaunchActionArgs = {
   prompt: string;
   selectedAttachments: ReturnType<typeof toMessageAttachments>;
   mcpServerIds: string[] | undefined;
-  agentProfiles: AgentProfileOption[];
-  groupId: string | undefined;
   setActiveSession: (taskId: string, sessionId: string) => void;
-  activateSession: (
-    sessionId: string,
-    taskId: string,
-    tabLabel: string,
-    groupId: string | undefined,
-    setActiveSession: (taskId: string, sessionId: string) => void,
-  ) => void;
   applyAgentProfileRecentUse: (
     context: "task_session",
     record: AgentProfileRecentUseRecord,
@@ -97,10 +87,7 @@ async function launchAndActivateSession({
   prompt,
   selectedAttachments,
   mcpServerIds,
-  agentProfiles,
-  groupId,
   setActiveSession,
-  activateSession,
   applyAgentProfileRecentUse,
 }: SessionLaunchActionArgs) {
   const { request } = buildStartRequest(
@@ -118,14 +105,7 @@ async function launchAndActivateSession({
   const sessionId = requireSessionId(response.session_id);
   const effectiveProfileId = response.agent_profile_id ?? selectedProfileId;
   recordTaskSessionProfileUse(effectiveProfileId, applyAgentProfileRecentUse);
-  const profile = agentProfiles.find((item) => item.id === effectiveProfileId);
-  activateSession(
-    sessionId,
-    taskId,
-    profile?.label ?? t("common:agent"),
-    groupId,
-    setActiveSession,
-  );
+  setActiveSession(taskId, sessionId);
 }
 
 export function useSessionContextChange(opts: SessionContextChangeOpts) {
@@ -158,13 +138,10 @@ export function useSessionLaunchSubmit({
   executorId,
   contextValue,
   initialPrompt,
-  agentProfiles,
-  groupId,
   mcpServerIds,
   onClose,
   toast,
   setActiveSession,
-  activateSession,
   setIsCreating,
 }: {
   promptRef: RefObject<TaskFormInputsHandle | null>;
@@ -174,19 +151,10 @@ export function useSessionLaunchSubmit({
   executorId: string;
   contextValue: string;
   initialPrompt: string | null;
-  agentProfiles: AgentProfileOption[];
-  groupId?: string;
   mcpServerIds?: string[];
   onClose: () => void;
   toast: SummaryToastFn;
   setActiveSession: (taskId: string, sessionId: string) => void;
-  activateSession: (
-    sessionId: string,
-    taskId: string,
-    tabLabel: string,
-    groupId: string | undefined,
-    setActiveSession: (taskId: string, sessionId: string) => void,
-  ) => void;
   setIsCreating: (creating: boolean) => void;
 }) {
   const applyAgentProfileRecentUse = useAppStore((state) => state.applyAgentProfileRecentUse);
@@ -207,10 +175,7 @@ export function useSessionLaunchSubmit({
           prompt,
           selectedAttachments: toMessageAttachments(selectedAttachments),
           mcpServerIds,
-          agentProfiles,
-          groupId,
           setActiveSession,
-          activateSession,
           applyAgentProfileRecentUse,
         });
         onClose();
@@ -232,13 +197,10 @@ export function useSessionLaunchSubmit({
       executorId,
       contextValue,
       initialPrompt,
-      agentProfiles,
-      groupId,
       mcpServerIds,
       onClose,
       toast,
       setActiveSession,
-      activateSession,
       setIsCreating,
       applyAgentProfileRecentUse,
     ],

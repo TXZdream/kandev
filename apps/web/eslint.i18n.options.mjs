@@ -234,7 +234,6 @@ export const i18nGuardFiles = [
   "components/needs-you-inbox/pr-attention-section.tsx",
   "components/needs-you-inbox/pr-attention-status-notice.tsx",
   // Dev-server preview control (added with the feature, per the same-PR rule).
-  "components/task/dev-server-preview-button.tsx",
   // Task dependencies (added with the feature, per the same-PR rule).
   "components/task/task-dependency-chip.tsx",
   "components/task-create-dialog-dependencies.tsx",
@@ -274,11 +273,8 @@ export const i18nGuardFiles = [
   "components/settings/lsp-language-options.ts",
   // Sprites.dev config, now a section on the Executors page.
   "components/settings/sprites-settings.tsx",
-  // Settings → Preferences → Layouts: the whole layouts component directory.
-  // `layout-editor-actions.ts` and `use-layout-settings.ts` hold no
-  // JSX, so `mode: "jsx-only"` never inspects them — the entries record that
-  // they are migrated, but only the pseudo-locale can prove it stays that way.
-  "components/settings/layouts/**/*.{ts,tsx}",
+  // Settings → Preferences → Sidebar.
+  "components/settings/sidebar-settings-page.tsx",
   // Settings → Preferences → Appearance, Keyboard Shortcuts and Task behavior.
   // The pages render from general-settings.tsx (already listed above); these
   // entries add the merged pages plus the per-setting cards those pages own.
@@ -933,7 +929,6 @@ export const i18nGuardFiles = [
   // workspace's own name, so there is no translatable type-to-confirm token
   // here to break; the name travels into the sentence as an interpolated value.
   "app/settings/workspace/page.tsx",
-  "app/settings/workspace/[[]id[]]/page.tsx",
   "app/settings/workspace/workspace-edit-client.tsx",
   "app/settings/workspace/workspace-not-found-card.tsx",
   "app/settings/workspace/workspace-repositories-client.tsx",
@@ -1381,7 +1376,6 @@ export const i18nGuardFiles = [
   "components/github/pr-ci-automation-rows.tsx",
   "components/github/pr-ci-popover.tsx",
   "components/github/pr-comments-section.tsx",
-  "components/github/pr-detail-panel.tsx",
   "components/github/pr-merge-button.tsx",
   "components/github/pr-mergeability-notice.tsx",
   "components/github/pr-mergeability-row.tsx",
@@ -1391,19 +1385,12 @@ export const i18nGuardFiles = [
   "components/gitlab/mr-auto-fix-prompt-dialog.tsx",
   "components/gitlab/mr-automation-controls.tsx",
   "components/gitlab/mr-automation-rows.tsx",
-  "components/gitlab/mr-commits-section.tsx",
   "components/gitlab/mr-task-status-summary.tsx",
-  "components/gitlab/mr-detail-panel.tsx",
-  "components/gitlab/mr-discussions-section.tsx",
-  "components/gitlab/mr-files-section.tsx",
-  "components/gitlab/mr-overview-section.tsx",
-  "components/gitlab/mr-reviewer-control.tsx",
   "components/gitlab/mr-status-chip.tsx",
   "components/gitlab/mr-status-chip-drawer.tsx",
   "components/gitlab/mr-status-chip-popover.tsx",
   "components/gitlab/mr-status-chip-selection.ts",
   "components/gitlab/mr-status-chip-trigger.tsx",
-  "components/gitlab/mr-topbar-button.tsx",
   "components/gitlab/my-gitlab/issue-list.tsx",
   "components/gitlab/my-gitlab/list-toolbar.tsx",
   "components/gitlab/my-gitlab/mr-list.tsx",
@@ -1484,7 +1471,6 @@ export const i18nGuardFiles = [
   "app/tasks/tasks-list-controls.tsx",
   "app/tasks/tasks-pagination.tsx",
   "app/tasks/rich-task-list-row.tsx",
-  "app/tasks/[[]id[]]/kanban-task-shell.tsx",
   "app/tasks/columns.tsx",
   // Auth: login, invite, first-run setup.
   "app/auth/invite-page.tsx",
@@ -1495,27 +1481,10 @@ export const i18nGuardFiles = [
   // Settings → Agents: already fully migrated to the `agents:` namespace by
   // #2193 and #2281, before this list caught up. No `settings:` copy here —
   // recorded so the guard covers them going forward.
-  "app/settings/agents/[[]agentId[]]/use-profile-mcp-config.ts",
   "app/settings/agents/page.tsx",
-  "app/settings/agents/[[]agentId[]]/profiles/[[]profileId[]]/command-preview-card.tsx",
   // Home route redirect shell.
   "app/page-client.tsx",
   // Review dialog: top bar, file tree, diff toolbar/header/list, walkthrough.
-  "components/review/review-comments-overview.tsx",
-  "components/review/review-dialog-pr-state.tsx",
-  "components/review/review-dialog-surface.tsx",
-  "components/review/review-diff-header.tsx",
-  "components/review/review-diff-list.tsx",
-  "components/review/review-diff-toolbar.tsx",
-  "components/review/review-file-tree.tsx",
-  "components/review/review-findings-button.tsx",
-  "components/review/review-findings-overview.tsx",
-  "components/review/review-fix-comments-button.tsx",
-  "components/review/review-markdown-diff-preview-content.tsx",
-  "components/review/review-pr-selector.tsx",
-  "components/review/review-run-button.tsx",
-  "components/review/review-top-bar.tsx",
-  "components/review/walkthrough-overlay.tsx",
   // Plain-TS label helpers the review diff list renders — guard-blind, so they
   // are listed to keep the entries above honest rather than because lint sees
   // anything here.
@@ -1628,7 +1597,6 @@ export const i18nGuardFiles = [
   "components/task/sidebar-filter/**/*.{ts,tsx}",
   "components/task/share/**/*.{ts,tsx}",
   "components/task/inspector/**/*.{ts,tsx}",
-  "components/task/document/**/*.{ts,tsx}",
   // Loose components directly under `components/`. Individual file entries
   // rather than a `components/*.tsx` glob: the sibling `components/task-*.tsx`
   // files match the `components/(task\/|task-)` namespace rule and belong with
@@ -1658,11 +1626,8 @@ export const i18nGuardFiles = [
   "components/improve-kandev-dialog.tsx",
   "components/onboarding-dialog.tsx",
   "components/prompt-result-recovery.tsx",
-  "components/vcs-multi-repo-menu.tsx",
-  "components/vcs-split-button.tsx",
   "components/watcher-repository-fields.tsx",
   "components/workflow-selector-row.tsx",
-  "components/workspace-content-search.tsx",
   // The loose `components/task/*.tsx` level and the `components/task-*.tsx`
   // create-dialog / preview files — the last of the task area. A single `*`,
   // not `**`: the subdirectory globs above are separate migrations, and a `**`
@@ -1812,13 +1777,6 @@ export const i18nGuardFiles = [
   // lives in the catalog now. `check-inline-plurals.mjs` does not see this
   // form — it is two independent ternaries, not a `+ "s"`.
   "app/tasks/tasks-page-client.tsx",
-  "components/github/use-pr-scoped-review-request.ts",
-  "components/task/changes-panel-hooks.ts",
-  "components/task/task-center-panel-restoration.ts",
-  "components/task/use-tunnel-actions.ts",
-  "hooks/domains/comments/use-markdown-preview-comments.ts",
-  "hooks/domains/session/use-task-environment.ts",
-  "hooks/use-file-save-delete.ts",
   "hooks/use-utility-agent-generator.ts",
   "lib/tasks/unarchive-feedback.ts",
   // Dockview panel titles. These are display copy that is ALSO persisted —
@@ -1828,14 +1786,11 @@ export const i18nGuardFiles = [
   // said they needed. `constants.ts` deliberately still holds English `title:`
   // values; they are storage, not copy, and `panel-titles.test.ts` asserts the
   // two stay apart.
-  "lib/state/dockview-panel-actions.ts",
   "lib/state/layout-manager/constants.ts",
-  "lib/state/layout-manager/serializer.ts",
   // Built-in layout profile names and descriptions, the other half of the same
   // problem: `upsertBuiltInLayoutOverride` copies `name` into a saved override,
   // so `name`/`description` stay canonical English and the settings list renders
   // `nameKey`/`descriptionKey`.
-  "lib/layout/layout-profiles.ts",
   // English `??` / `||` fallbacks — "Agent", "Terminal", "Repository",
   // "Untitled task", "An error occurred". They render whenever the real value
   // is absent, which is a normal path rather than an edge case, and none of
@@ -1843,14 +1798,10 @@ export const i18nGuardFiles = [
   // PERSISTED or sent to an agent verbatim ("New Repository", the quick-chat
   // session name, `use-plan-actions`' default prompt) are deliberately still
   // English and stay off this list.
-  "components/review/review-diff-list-groups.tsx",
-  "components/review/review-dialog.tsx",
-  "components/task/changes-git-credential-display.ts",
   "components/task/task-session-sidebar-archived-item.ts",
   "hooks/domains/session/use-session-resumption.ts",
   "hooks/domains/session/use-terminals.ts",
   "hooks/domains/session/use-user-shells.ts",
-  "hooks/use-editor-keybinds.ts",
   "hooks/use-summarize-session.ts",
   "hooks/use-update-available-toast.ts",
   "lib/agent-runtime-update.ts",
@@ -1859,7 +1810,6 @@ export const i18nGuardFiles = [
   "lib/github-auth.ts",
   "lib/recent-tasks.ts",
   "lib/state/slices/comments/format.ts",
-  "lib/utils/file-diff.ts",
   // The built-in sidebar view's name, the third persisted-and-displayed string
   // in this change. `SidebarView.name` is user-editable and synced, so the
   // built-in keeps a canonical English `name` and every surface resolves
@@ -1884,14 +1834,10 @@ export const i18nGuardFiles = [
   "hooks/domains/kanban/use-plan-actions.ts",
   "hooks/domains/review/use-finding-actions.ts",
   "hooks/domains/review/use-send-finding-to-agent.ts",
-  "hooks/domains/session/use-commit-diff.ts",
-  "hooks/domains/session/use-request-changes-walkthrough.ts",
   "hooks/domains/session/use-session-actions.ts",
   "hooks/domains/session/use-task-plan.ts",
-  "hooks/use-file-editors.ts",
   "hooks/use-file-operations.ts",
   "hooks/use-nest-task.ts",
-  "hooks/use-open-session-in-editor.ts",
   "hooks/use-sidebar-views-sync.ts",
   "hooks/use-task-workflow-move.ts",
   "lib/keyboard/shortcut-overrides.ts",
@@ -1935,13 +1881,7 @@ export const i18nGuardFiles = [
   "components/task-create-dialog-computed.ts",
   "components/task-create-dialog-pill.tsx",
   "components/task-create-dialog-setup.ts",
-  "components/task/dockview-session-handoff.ts",
-  "components/task/dockview-session-tabs.ts",
-  "components/task/editor-worktree-options.ts",
   "components/task/executor-environment-status.ts",
-  "components/task/file-browser-actions.ts",
-  "components/task/file-browser-path.ts",
-  "components/task/file-browser-tree-loader.ts",
   "components/task/new-session-form-actions.ts",
   "components/task/recent-task-switcher-model.ts",
   "components/task/review-panel-provider.ts",
@@ -1951,14 +1891,9 @@ export const i18nGuardFiles = [
   "components/task/task-cleanup-summary.ts",
   "components/task/task-session-sidebar-link-actions.ts",
   "components/task/use-passthrough-terminal.ts",
-  "components/task/use-review-dialog.ts",
   "components/task/use-subtask-submit.ts",
   "components/task/use-terminal-search.ts",
-  "components/workspace-source-picker/workspace-source-state.ts",
-  "hooks/domains/github/pr-commits-resource.ts",
   "hooks/domains/github/use-github-app-registrations.ts",
-  "hooks/domains/github/use-pr-diff.ts",
-  "hooks/domains/github/use-pr-feedback.ts",
   "hooks/domains/github/use-task-ci-options.ts",
   "hooks/domains/gitlab/use-gitlab-issue-watches.ts",
   "hooks/domains/gitlab/use-gitlab-review-watches.ts",
@@ -1998,11 +1933,9 @@ export const i18nGuardFiles = [
   "lib/api/domains/queue-api.ts",
   "lib/api/domains/review-api.ts",
   "lib/api/domains/user-shell-api.ts",
-  "lib/api/domains/walkthrough-api.ts",
   "lib/kanban/view-registry.ts",
   "lib/keyboard/constants.ts",
   "lib/logger/intercept.ts",
-  "lib/lsp/lsp-progress-view.ts",
   "lib/notifications/sound.ts",
   "lib/plugins/change-request-creation.ts",
   "lib/review/format.ts",
@@ -2010,9 +1943,6 @@ export const i18nGuardFiles = [
   "lib/settings-discovery/catalog/index.ts",
   "lib/settings/external-mcp-snippets.ts",
   "lib/ssr/session-page-state.ts",
-  "lib/state/dockview-env-switch.ts",
-  "lib/state/dockview-layout-builders.ts",
-  "lib/state/layout-manager/session-panels.ts",
   "lib/state/slices/ui/sidebar-task-prefs-actions.ts",
   "lib/state/slices/ui/sidebar-view-actions.ts",
   "lib/tasks/tasks-list-options.ts",
@@ -2020,7 +1950,6 @@ export const i18nGuardFiles = [
   "lib/theme/colors.ts",
   "lib/utils/file-change-status.ts",
   "lib/utils.ts",
-  "lib/walkthrough-request.ts",
   "lib/ws/client.ts",
   "lib/ws/handlers/agent-session.ts",
   "lib/ws/handlers/empty-turn-notice.ts",

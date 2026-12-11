@@ -10,7 +10,7 @@ import type {
 import { useAppStore } from "@/components/state-provider";
 import { useContextFilesStore } from "@/lib/state/context-files-store";
 import { useLayoutStore } from "@/lib/state/layout-store";
-import { useDockviewStore } from "@/lib/state/dockview-store";
+import { usePlanPanelVisibility } from "@/hooks/use-plan-panel-visibility";
 
 const PLAN_CONTEXT_PATH = "plan:context";
 
@@ -24,11 +24,11 @@ export function useDisablePlanMode() {
   const setActiveDocument = useAppStore((s) => s.setActiveDocument);
   const closeDocument = useLayoutStore((s) => s.closeDocument);
   const removeContextFile = useContextFilesStore((s) => s.removeFile);
-  const applyBuiltInPreset = useDockviewStore((s) => s.applyBuiltInPreset);
+  const showPlanPanel = usePlanPanelVisibility(activeSessionId);
 
   return useCallback(() => {
     if (!activeSessionId || !planModeEnabled) return;
-    applyBuiltInPreset("default");
+    showPlanPanel(false);
     closeDocument(activeSessionId);
     setActiveDocument(activeSessionId, null);
     setPlanMode(activeSessionId, false);
@@ -40,7 +40,7 @@ export function useDisablePlanMode() {
     setActiveDocument,
     closeDocument,
     removeContextFile,
-    applyBuiltInPreset,
+    showPlanPanel,
   ]);
 }
 

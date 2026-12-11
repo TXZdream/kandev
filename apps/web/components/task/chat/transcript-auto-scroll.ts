@@ -114,16 +114,12 @@ export function shouldCatchUpOnAutoScrollEnable(params: {
  *   bottom only if nothing was ever captured (first-time disable, or a
  *   session that has never been scrolled).
  * - When enabled, the pre-existing behavior (scroll to bottom) applies.
- *
- * Returns `null` when the caller should skip applying any scrollTop.
  */
 export function resolveNativeInitialScrollTop(params: {
   enabled: boolean;
-  hasPendingLayoutRestore: boolean;
   savedScrollTop: number | undefined;
   scrollHeight: number;
-}): number | null {
-  if (params.hasPendingLayoutRestore) return null;
+}): number {
   if (!params.enabled) return params.savedScrollTop ?? params.scrollHeight;
   return params.scrollHeight;
 }
@@ -170,27 +166,19 @@ export function createFrameCoalescer(run: () => void): {
  * completes its activation work. This keeps every activation owner aligned on
  * the same visibility and pending-transition contract.
  */
-export function useActivationPending(
-  isVisible: boolean,
-  externalActivationToken: number | null = null,
-) {
+export function useActivationPending(isVisible: boolean) {
   const isVisibleRef = useRef(isVisible);
   const previousVisibleRef = useRef(isVisible);
-  const previousExternalTokenRef = useRef<number | null>(null);
   const activationPendingRef = useRef(false);
   isVisibleRef.current = isVisible;
 
   useEffect(() => {
     const becameVisible = !previousVisibleRef.current && isVisible;
-    const externallyActivated =
-      externalActivationToken !== null &&
-      externalActivationToken !== previousExternalTokenRef.current;
     previousVisibleRef.current = isVisible;
-    previousExternalTokenRef.current = externalActivationToken;
     activationPendingRef.current = isVisible
-      ? becameVisible || externallyActivated || activationPendingRef.current
+      ? becameVisible || activationPendingRef.current
       : false;
-  }, [externalActivationToken, isVisible]);
+  }, [isVisible]);
 
   return { isVisibleRef, activationPendingRef };
 }

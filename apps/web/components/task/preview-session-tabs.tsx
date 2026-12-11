@@ -236,7 +236,6 @@ function PreviewSessionTabDialogHost({
       setHandoffOpen={dialogs.setHandoffOpen}
       handoffPreset={dialogs.handoffPreset}
       setHandoffPreset={dialogs.setHandoffPreset}
-      groupId={undefined}
     />
   );
 }

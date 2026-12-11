@@ -12,11 +12,7 @@ import {
   IconGitPullRequest,
   IconGitBranch,
   IconGitMerge,
-  IconBrowser,
-  IconTerminal2,
   IconFileText,
-  IconFileDiff,
-  IconFilePlus,
   IconMessagePlus,
   IconSubtask,
 } from "@tabler/icons-react";
@@ -27,14 +23,11 @@ import { usePanelActions } from "@/hooks/use-panel-actions";
 import { useVcsDialogs } from "@/components/vcs/vcs-dialogs";
 import { useAppStore } from "@/components/state-provider";
 import { getWebSocketClient } from "@/lib/ws/connection";
-import { createFile } from "@/lib/ws/workspace-files";
-import { useDockviewStore } from "@/lib/state/dockview-store";
 import { NewSessionDialog } from "@/components/task/new-session-dialog";
 import { NewSubtaskDialog } from "@/components/task/new-subtask-dialog";
 import { TaskArchiveConfirmation } from "@/components/task/task-archive-confirmation";
 import { useTaskArchiveConfirm } from "@/hooks/use-task-archive-confirm";
 import { useToast } from "@/components/toast-provider";
-import { runFileOp } from "@/hooks/file-operation-utils";
 import { searchKeywords } from "@/lib/commands/search-keywords";
 import type { CommandItem } from "@/lib/commands/types";
 
@@ -60,7 +53,6 @@ type PanelActions = ReturnType<typeof usePanelActions>;
 // must go through these constants; `global-commands.tsx` does the same.
 const GROUP_AGENT = "common:commandGroupAgent";
 const GROUP_GIT = "common:commandGroupGit";
-const GROUP_WORKSPACE = "common:commandGroupWorkspace";
 const GROUP_PANELS = "common:commandGroupPanels";
 
 export function buildSessionCommands(
@@ -164,39 +156,6 @@ export function buildGitCommands({
   ];
 }
 
-export function buildWorkspaceCommands(
-  sessionId: string,
-  t: TFunction,
-  toast: ReturnType<typeof useToast>["toast"],
-): CommandItem[] {
-  return [
-    {
-      id: "workspace-create-file",
-      label: t("common:commandCreateFile"),
-      group: t(GROUP_WORKSPACE),
-      icon: <IconFilePlus className="size-3.5" />,
-      keywords: searchKeywords(t, "common:commandCreateFileKeywords"),
-      enterMode: "input",
-      inputPlaceholder: t("common:commandCreateFilePlaceholder"),
-      onInputSubmit: async (path) => {
-        const client = getWebSocketClient();
-        const title = t("task:failedToCreateFile");
-        const unknownError = t("common:anUnknownErrorOccurred");
-        if (!client) {
-          toast({ title, description: unknownError, variant: "error" });
-          return;
-        }
-        if (
-          await runFileOp(() => createFile(client, sessionId, path), title, unknownError, toast)
-        ) {
-          const name = path.split("/").pop() || path;
-          useDockviewStore.getState().addFileEditorPanel(path, name);
-        }
-      },
-    },
-  ];
-}
-
 type TaskCommandOptions = {
   activeTaskId: string | null;
   isTaskArchived: boolean;
@@ -253,43 +212,17 @@ export function buildPanelCommands(
   isPassthrough: boolean | undefined,
   t: TFunction,
 ): CommandItem[] {
-  const group = t(GROUP_PANELS);
-  const items: CommandItem[] = [
+  if (isPassthrough) return [];
+  return [
     {
-      id: "panel-browser",
-      label: t("common:commandAddBrowserPanel"),
-      group,
-      icon: <IconBrowser className="size-3.5" />,
-      keywords: searchKeywords(t, "common:commandAddBrowserPanelKeywords"),
-      action: () => panels.addBrowser(),
-    },
-    {
-      id: "panel-terminal",
-      label: t("common:commandAddTerminalPanel"),
-      group,
-      icon: <IconTerminal2 className="size-3.5" />,
-      keywords: searchKeywords(t, "common:commandAddTerminalPanelKeywords"),
-      action: () => panels.addTerminal(),
-    },
-  ];
-  if (!isPassthrough)
-    items.push({
       id: "panel-plan",
       label: t("common:commandAddPlanPanel"),
-      group,
+      group: t(GROUP_PANELS),
       icon: <IconFileText className="size-3.5" />,
       keywords: searchKeywords(t, "common:commandAddPlanPanelKeywords"),
       action: () => panels.addPlan(),
-    });
-  items.push({
-    id: "panel-changes",
-    label: t("common:commandAddChangesPanel"),
-    group,
-    icon: <IconFileDiff className="size-3.5" />,
-    keywords: searchKeywords(t, "common:commandAddChangesPanelKeywords"),
-    action: () => panels.addChanges(),
-  });
-  return items;
+    },
+  ];
 }
 
 function useCancelTurn(sessionId: string | null) {
@@ -398,10 +331,9 @@ export function SessionCommands({
       operation: () => Promise<{ success: boolean; output: string; error?: string }>,
       operationName: string,
     ) => {
-      panels.addChanges();
       await gitWithFeedback(operation, operationName);
     },
-    [panels, gitWithFeedback],
+    [gitWithFeedback],
   );
 
   const archive = useTaskArchiveConfirm(activeTaskId);
@@ -425,7 +357,6 @@ export function SessionCommands({
                 t,
               })
             : []),
-          ...(hasWorktree ? buildWorkspaceCommands(sessionId, t, toast) : []),
           ...buildPanelCommands(panels, isPassthrough, t),
         ]
       : [];

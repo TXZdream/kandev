@@ -16,7 +16,6 @@ import type {
   PluginTaskPanelContext,
   PluginSessionKind,
 } from "@/lib/plugins/types";
-import { useDockviewStore } from "@/lib/state/dockview-store";
 import { useTaskPanelContext } from "./task-panel-context";
 
 export interface PluginTaskPanelContainerProps {
@@ -89,7 +88,6 @@ export function PluginTaskPanel({
   onOpenMessage,
 }: PluginTaskPanelContainerProps) {
   usePluginRegistry();
-  const { t } = useTranslation();
   const taskId = useAppStore((state) => state.tasks.activeTaskId);
   const activeSessionId = useAppStore((state) => state.tasks.activeSessionId);
   // Keep the deleted session identity until the host unmounts this panel.
@@ -134,16 +132,10 @@ export function PluginTaskPanel({
         if (!lease.active || !sessionId || messageId.trim() === "") {
           return { status: "unavailable" };
         }
-        if (presentation === "mobile") {
-          return onOpenMessage?.(messageId) ?? { status: "unavailable" };
-        }
-        const queued = useDockviewStore
-          .getState()
-          .scrollTranscriptToMessage(sessionId, messageId, session?.name || t("task:chat"));
-        return { status: queued ? "accepted" : "unavailable" };
+        return onOpenMessage?.(messageId) ?? { status: "unavailable" };
       },
     }),
-    [lease, onOpenMessage, presentation, session?.name, sessionId, t],
+    [lease, onOpenMessage, sessionId],
   );
 
   if (!registration || !context || !registrationVisible) {

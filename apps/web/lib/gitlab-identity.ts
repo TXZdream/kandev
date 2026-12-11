@@ -15,3 +15,8 @@ export function gitLabMRKey(host: string, projectPath: string, iid: number): str
     .toLowerCase();
   return `${normalizeGitLabOrigin(host)}|${path}!${iid}`;
 }
+
+/** Stable task-scoped key for a linked merge request. */
+export function mrTaskKey(mr: { host: string; project_path: string; mr_iid: number }): string {
+  return `${normalizeGitLabOrigin(mr.host)}|${mr.project_path}|${mr.mr_iid}`;
+}

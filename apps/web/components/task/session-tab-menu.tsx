@@ -284,7 +284,6 @@ export function SessionTabDialogs({
   setHandoffOpen,
   handoffPreset,
   setHandoffPreset,
-  groupId,
 }: {
   confirmDelete: boolean;
   menuDeleteOpen: boolean;
@@ -303,7 +302,6 @@ export function SessionTabDialogs({
   setHandoffOpen: (open: boolean) => void;
   handoffPreset: HandoffPreset | null;
   setHandoffPreset: (preset: HandoffPreset | null) => void;
-  groupId: string | undefined;
 }) {
   return (
     <>
@@ -340,7 +338,6 @@ export function SessionTabDialogs({
             if (!open) setHandoffPreset(null);
           }}
           taskId={taskId}
-          groupId={groupId}
           handoff={handoffPreset}
         />
       )}

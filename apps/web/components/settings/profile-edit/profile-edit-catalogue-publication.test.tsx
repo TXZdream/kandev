@@ -29,14 +29,6 @@ vi.mock("@/lib/api/client", async (importOriginal) => ({
   fetchJson: vi.fn(),
 }));
 
-// Only Monaco's external visual renderer needs a DOM-environment substitute.
-vi.mock("@monaco-editor/react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@monaco-editor/react")>()),
-  default: ({ value, options }: { value: string; options?: { ariaLabel?: string } }) => (
-    <textarea aria-label={options?.ariaLabel} value={value} readOnly />
-  ),
-}));
-
 beforeEach(() => vi.useFakeTimers());
 afterEach(cleanFixtures);
 

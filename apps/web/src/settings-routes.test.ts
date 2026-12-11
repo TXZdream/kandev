@@ -220,13 +220,13 @@ describe("renderSettingsRoute", () => {
     );
   });
 
-  it("renders layout profile settings from Preferences", () => {
+  it("renders sidebar settings from Preferences", () => {
     const route = renderSettingsRoute("/settings/preferences/layouts");
     expect(isValidElement(route)).toBe(true);
-    expect(((route as ReactElement).type as { name?: string }).name).toBe("LayoutSettings");
+    expect(((route as ReactElement).type as { name?: string }).name).toBe("SidebarSettingsPage");
   });
 
-  it("redirects the legacy sidebar page into the Layouts sidebar tab", () => {
+  it("redirects the legacy sidebar page to the Sidebar settings page", () => {
     const route = renderSettingsRoute("/settings/sidebar") as ReactElement<{ to: string }>;
 
     expect(isValidElement(route)).toBe(true);

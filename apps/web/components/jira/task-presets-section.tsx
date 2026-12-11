@@ -200,7 +200,7 @@ function PresetPromptEditor({
   onPatch: (patch: Partial<JiraStoredPreset>) => void;
 }) {
   const { t } = useTranslation();
-  // Memoized because `ScriptEditor` keys its Monaco completion-provider
+  // Memoized because `ScriptEditor` keys its completion-provider
   // registration on `placeholders` identity. This used to be a module-scope
   // const, so it was stable for free; now that it is built from `t`, a fresh
   // array on every render would re-register the provider on every keystroke.

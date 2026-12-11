@@ -5,16 +5,14 @@ import { RegisteredChangeRequestStatus } from "./registered-change-request-statu
 
 const PLUGIN_ID = "registered-status-test";
 const refresh = vi.fn(async () => undefined);
-const openDesktop = vi.fn();
-const openMobile = vi.fn();
+const openExternalLink = vi.fn();
 const unlink = vi.fn(async () => undefined);
 const toast = vi.fn();
 
 vi.mock("@/components/toast-provider", () => ({ useToast: () => ({ toast }) }));
 
-vi.mock("@/lib/state/dockview-store", () => ({
-  useDockviewStore: (selector: (state: { addReviewPanel: typeof openDesktop }) => unknown) =>
-    selector({ addReviewPanel: openDesktop }),
+vi.mock("@/lib/desktop/external-links", () => ({
+  openExternalLink: (url: string) => openExternalLink(url),
 }));
 
 vi.mock("@/components/state-provider", () => ({
@@ -24,7 +22,6 @@ vi.mock("@/components/state-provider", () => ({
       taskPRs: { byTaskId: {} },
       taskMRs: { byWorkspaceId: {} },
       tasks: { activeSessionId: "session-a" },
-      setMobileSessionReview: openMobile,
     }),
 }));
 
@@ -67,8 +64,7 @@ afterEach(() => {
   cleanup();
   pluginRegistry.unregisterPlugin(PLUGIN_ID);
   refresh.mockClear();
-  openDesktop.mockClear();
-  openMobile.mockClear();
+  openExternalLink.mockClear();
   unlink.mockClear();
   toast.mockClear();
   vi.useRealTimers();
@@ -95,13 +91,8 @@ describe("RegisteredChangeRequestStatus", () => {
     await act(async () => Promise.resolve());
     expect(refresh).toHaveBeenCalledOnce();
     fireEvent.click(screen.getByTestId("pr-popover-title"));
-    expect(openDesktop).toHaveBeenCalledWith(
-      expect.objectContaining({
-        providerId: "bitbucket",
-        connectionScope: "https://bitbucket.test",
-        repositoryId: "workspace/repo",
-        changeRequestNumber: 42,
-      }),
+    expect(openExternalLink).toHaveBeenCalledWith(
+      "https://bitbucket.test/workspace/repo/pull-requests/42",
     );
   });
 

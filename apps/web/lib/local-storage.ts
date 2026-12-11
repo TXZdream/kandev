@@ -1,6 +1,5 @@
 import { setWalkthroughLastSeen } from "@/lib/walkthrough-notification-storage";
 import { attachmentContentUrl } from "@/lib/api/domains/attachment-api";
-import type { LayoutProfileIdentity } from "@/lib/layout/layout-profiles";
 import {
   toStoredChatDraftAttachments,
   type StoredFileAttachment,
@@ -283,199 +282,6 @@ export function setFilesPanelScrollPosition(sessionId: string, position: number)
     window.sessionStorage.setItem(key, JSON.stringify(position));
   } catch {
     // Ignore write failures
-  }
-}
-
-// --- Dockview per-session layout (sessionStorage) ---
-// Dockview layout is keyed by `taskEnvironmentId` so sessions sharing a task
-// env reuse one layout (the env owns the workspace, terminals, files, etc.).
-//
-// v2: bumped when the sidebar/right viewport-proportional caps shipped.
-// Layouts saved by older builds capture column widths that may exceed the
-// new initial-default caps; loading them would resurface the very behaviour
-// users complained about (sidebar "maxed out" by default after upgrade).
-// Bumping the prefix invalidates legacy saves so every env opens at the
-// preset defaults once, then resumes per-env persistence. Bumped to v3 to
-// discard layouts captured with the now-removed dockview sidebar column.
-// Mirrored (deliberately, see below) by LAYOUT_KEY_PREFIX in
-// `apps/web/e2e/helpers/dockview-persistence.ts`; bump both together.
-const DOCKVIEW_ENV_LAYOUT_PREFIX = "kandev.dockview.env-layout-v3.";
-
-// The active profile is persisted separately from Dockview's serialized layout.
-// A copied Default profile can retain Default's group IDs, so the layout shape
-// alone cannot identify whether Changes auto-focus is allowed.
-const DOCKVIEW_ENV_LAYOUT_PROFILE_PREFIX = "kandev.dockview.env-layout-profile-v1.";
-
-// A serialized Dockview layout is geometry, not evidence of an intentional
-// pixel preference. Keep that preference separately so automatic restores can
-// recompute responsive defaults while genuine sash drags remain per-env.
-const DOCKVIEW_MANUAL_RIGHT_WIDTH_PREFIX = "kandev.dockview.manual-right-width-v1.";
-
-/**
- * Get the saved dockview layout for a task environment.
- * Returns null if not found.
- */
-export function getEnvLayout(envId: string): object | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.sessionStorage.getItem(`${DOCKVIEW_ENV_LAYOUT_PREFIX}${envId}`);
-    if (!raw) return null;
-    return JSON.parse(raw) as object;
-  } catch {
-    return null;
-  }
-}
-
-/** Save the dockview layout and report whether session storage accepted it. */
-export function setEnvLayout(envId: string, layout: object): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    window.sessionStorage.setItem(`${DOCKVIEW_ENV_LAYOUT_PREFIX}${envId}`, JSON.stringify(layout));
-    return true;
-  } catch {
-    // Ignore write failures (storage full, blocked, etc.)
-    return false;
-  }
-}
-
-function isLayoutProfileIdentity(value: unknown): value is LayoutProfileIdentity {
-  if (typeof value !== "object" || value === null || Array.isArray(value)) return false;
-  const profile = value as { kind?: unknown; id?: unknown };
-  return (
-    (profile.kind === "built-in" || profile.kind === "custom") &&
-    typeof profile.id === "string" &&
-    profile.id.length > 0
-  );
-}
-
-/** Read the profile identity saved with a task environment's layout. */
-export function getEnvLayoutProfile(envId: string): LayoutProfileIdentity | null {
-  const profile = getSessionStorage<LayoutProfileIdentity | null>(
-    `${DOCKVIEW_ENV_LAYOUT_PROFILE_PREFIX}${envId}`,
-    null,
-  );
-  return isLayoutProfileIdentity(profile) ? profile : null;
-}
-
-/** Save the profile identity that produced a task environment's layout. */
-export function setEnvLayoutProfile(envId: string, profile: LayoutProfileIdentity): void {
-  setSessionStorage(`${DOCKVIEW_ENV_LAYOUT_PROFILE_PREFIX}${envId}`, profile);
-}
-
-/** Remove the profile identity saved for a task environment. */
-export function removeEnvLayoutProfile(envId: string): void {
-  removeSessionStorage(`${DOCKVIEW_ENV_LAYOUT_PROFILE_PREFIX}${envId}`);
-}
-
-/** Read the manually-dragged right-panel width for a task env, or `null` if
- *  never set or invalid (sessionStorage). */
-export function getManualRightWidth(envId: string | null): number | null {
-  if (!envId) return null;
-  const value = getSessionStorage<number | null>(
-    `${DOCKVIEW_MANUAL_RIGHT_WIDTH_PREFIX}${envId}`,
-    null,
-  );
-  return typeof value === "number" && Number.isFinite(value) && value > 0
-    ? Math.round(value)
-    : null;
-}
-
-/** Record a genuine sash-drag width for the right panel of a task env. */
-export function setManualRightWidth(envId: string | null, width: number): void {
-  if (!envId || !Number.isFinite(width) || width <= 0) return;
-  setSessionStorage(`${DOCKVIEW_MANUAL_RIGHT_WIDTH_PREFIX}${envId}`, Math.round(width));
-}
-
-/** Clear the manually-dragged right-panel width for a task env, reverting
- *  to the responsive default. */
-export function clearManualRightWidth(envId: string | null): void {
-  if (!envId) return;
-  removeSessionStorage(`${DOCKVIEW_MANUAL_RIGHT_WIDTH_PREFIX}${envId}`);
-}
-
-// --- Dockview global left-sidebar width (localStorage) ---
-// The LEFT sidebar width is a single GLOBAL preference shared across every
-// task env (unlike the per-env layout above, which keys widths by envId).
-// Stores the user's raw, unclamped width — clamping to the current screen
-// happens at apply time. Written only by a genuine sash drag; read by every
-// layout build/restore/switch via getPinnedWidth.
-const DOCKVIEW_GLOBAL_SIDEBAR_WIDTH_KEY = "kandev.dockview.sidebar-width";
-
-/** Read the global left-sidebar width, or `null` if never set or invalid
- *  (localStorage, shared across every task env). */
-export function getGlobalSidebarWidth(): number | null {
-  const v = getLocalStorage<number | null>(DOCKVIEW_GLOBAL_SIDEBAR_WIDTH_KEY, null);
-  return typeof v === "number" && Number.isFinite(v) && v > 0 ? v : null;
-}
-
-/** Record a genuine sash-drag width for the global left sidebar. */
-export function setGlobalSidebarWidth(width: number): void {
-  if (!Number.isFinite(width) || width <= 0) return;
-  setLocalStorage(DOCKVIEW_GLOBAL_SIDEBAR_WIDTH_KEY, Math.round(width));
-}
-
-/** Clear the global left-sidebar width, reverting to the responsive default. */
-export function clearGlobalSidebarWidth(): void {
-  removeLocalStorage(DOCKVIEW_GLOBAL_SIDEBAR_WIDTH_KEY);
-}
-
-// --- Dockview per-env maximize state (sessionStorage) ---
-// v3: bumped in lockstep with DOCKVIEW_ENV_LAYOUT_PREFIX. The maximize blob
-// references the pre-maximize layout, which can carry the same oversized
-// widths as the env layout.
-const DOCKVIEW_ENV_MAXIMIZE_PREFIX = "kandev.dockview.env-maximize-v3.";
-
-export type EnvMaximizeState = {
-  /** The pre-maximize (normal) layout to restore on exit-maximize. */
-  preMaximizeLayout: object;
-  /** Native dockview JSON (api.toJSON()) for the maximized layout. */
-  maximizedDockviewJson: object;
-};
-
-/** Type guard validating a parsed value has the shape of {@link EnvMaximizeState}. */
-function isEnvMaximizeState(value: unknown): value is EnvMaximizeState {
-  if (!value || typeof value !== "object") return false;
-  const v = value as Record<string, unknown>;
-  return (
-    typeof v.preMaximizeLayout === "object" &&
-    v.preMaximizeLayout !== null &&
-    typeof v.maximizedDockviewJson === "object" &&
-    v.maximizedDockviewJson !== null
-  );
-}
-
-/** Read the saved pre-maximize layout + maximized dockview JSON for a task
- *  env, or `null` if absent or malformed. */
-export function getEnvMaximizeState(envId: string): EnvMaximizeState | null {
-  if (typeof window === "undefined") return null;
-  try {
-    const raw = window.sessionStorage.getItem(`${DOCKVIEW_ENV_MAXIMIZE_PREFIX}${envId}`);
-    if (!raw) return null;
-    const parsed: unknown = JSON.parse(raw);
-    return isEnvMaximizeState(parsed) ? parsed : null;
-  } catch {
-    return null;
-  }
-}
-
-/** Save the pre-maximize layout + maximized dockview JSON for a task env,
- *  so exit-maximize can restore it. */
-export function setEnvMaximizeState(envId: string, state: EnvMaximizeState): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.setItem(`${DOCKVIEW_ENV_MAXIMIZE_PREFIX}${envId}`, JSON.stringify(state));
-  } catch {
-    // Ignore write failures
-  }
-}
-
-/** Clear the saved maximize state for a task env (e.g. on layout reset). */
-export function removeEnvMaximizeState(envId: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.removeItem(`${DOCKVIEW_ENV_MAXIMIZE_PREFIX}${envId}`);
-  } catch {
-    // Ignore
   }
 }
 
@@ -788,14 +594,10 @@ export function setStoredAutoScrollTop(sessionId: string, scrollTop: number): vo
 // --- Task storage cleanup ---
 
 /**
- * Remove all session/env-scoped storage for a deleted task.
+ * Remove all session-scoped storage for a deleted task.
  * Call from task.deleted handler before the task is removed from state.
  */
-export function cleanupTaskStorage(
-  taskId: string,
-  sessionIds: string[],
-  envIds: string[] = [],
-): void {
+export function cleanupTaskStorage(taskId: string, sessionIds: string[]): void {
   // Plan notification (localStorage, keyed per task inside a Record)
   setPlanLastSeen(taskId, null);
   setWalkthroughLastSeen(taskId, null);
@@ -810,14 +612,6 @@ export function cleanupTaskStorage(
   const collapsed = getStoredCollapsedSubtaskParents();
   if (collapsed.includes(taskId)) {
     setStoredCollapsedSubtaskParents(collapsed.filter((id) => id !== taskId));
-  }
-
-  // Env-keyed storage — dockview layout + maximize live under task envs.
-  for (const envId of envIds) {
-    removeEnvMaximizeState(envId);
-    removeSessionStorage(`${DOCKVIEW_ENV_LAYOUT_PREFIX}${envId}`);
-    removeEnvLayoutProfile(envId);
-    clearManualRightWidth(envId);
   }
 
   // Session-keyed storage — drafts, files panel state, scroll, etc.

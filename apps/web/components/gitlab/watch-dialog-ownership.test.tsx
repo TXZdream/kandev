@@ -24,12 +24,6 @@ import {
   type Watch,
 } from "./watch-dialog-ownership.test-helpers";
 
-// jsdom cannot create Monaco. Preserve its real loader exports and ScriptEditor
-// wrapper; only the unrelated prompt renderer is replaced. Query inputs are real.
-vi.mock("@monaco-editor/react", async (original) => ({
-  ...(await original<typeof import("@monaco-editor/react")>()),
-  default: () => null,
-}));
 let active: ReturnType<typeof transport>;
 afterEach(async () => {
   await active?.dispose();

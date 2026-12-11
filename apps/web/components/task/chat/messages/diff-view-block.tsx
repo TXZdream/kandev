@@ -1,15 +1,8 @@
 "use client";
 
-import { lazy, Suspense } from "react";
 import { cn } from "@/lib/utils";
-import { useEditorProvider } from "@/hooks/use-editor-resolver";
 import { DiffViewInline } from "@/components/diff";
 import type { FileDiffData } from "@/lib/diff/types";
-
-const LazyMonacoInlineDiff = lazy(async () => {
-  const module = await import("@/components/editors/monaco/monaco-inline-diff");
-  return { default: module.MonacoInlineDiff };
-});
 
 type DiffViewBlockProps = {
   data: FileDiffData;
@@ -17,16 +10,6 @@ type DiffViewBlockProps = {
 };
 
 export function DiffViewBlock({ data, className }: DiffViewBlockProps) {
-  const provider = useEditorProvider("chat-diff");
-
-  if (provider === "monaco") {
-    return (
-      <Suspense fallback={null}>
-        <LazyMonacoInlineDiff data={data} className={className} />
-      </Suspense>
-    );
-  }
-
   return (
     <div
       className={cn(

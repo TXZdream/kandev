@@ -97,9 +97,7 @@ export async function expectTabletDraftDuringRestore(context: Context, screensho
         await page
           .getByRole("treeitem", { name: "tablet-draft.txt File actions", exact: true })
           .tap({ timeout: 10_000 });
-        const editor = page.locator(
-          '.cm-content[contenteditable="true"]:visible, .monaco-editor:visible',
-        );
+        const editor = page.locator('.cm-content[contenteditable="true"]:visible');
         await expect(editor).toHaveCount(1);
         await editor.click({ timeout: 10_000 });
         await expect(editor).toContainText("original live file");
@@ -124,9 +122,7 @@ export async function expectTabletDraftDuringRestore(context: Context, screensho
         );
         await expect(live).toHaveAttribute("data-state", "active");
         await expect(live).toContainText("*");
-        await expect(
-          page.locator(".cm-content:visible, .monaco-editor:visible .view-lines"),
-        ).toContainText("owned unsaved draft");
+        await expect(page.locator(".cm-content:visible")).toContainText("owned unsaved draft");
         await expect(session.activeChat()).toHaveCount(0);
         expect((await sessionReadState(api, sessionId)).cursor).toBe(oldCursor);
         expect(reads.markReads.filter((read) => read.messageId === tail.messageId)).toEqual([]);

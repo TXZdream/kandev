@@ -6,8 +6,6 @@ import { Dialog, DialogContent, DialogFooter, DialogHeader, DialogTitle } from "
 import { Button } from "@kandev/ui/button";
 import { useAppStore } from "@/components/state-provider";
 import { useToast } from "@/components/toast-provider";
-import { useDockviewStore } from "@/lib/state/dockview-store";
-import { addSessionPanel } from "@/lib/state/dockview-panel-actions";
 
 import { AgentSelector, TaskFormInputs } from "@/components/task-create-dialog-selectors";
 import type { TaskFormInputsHandle } from "@/components/task-create-dialog-types";
@@ -40,7 +38,6 @@ type NewSessionDialogProps = {
   onOpenChange: (open: boolean) => void;
   taskId: string;
   workspaceId?: string | null;
-  groupId?: string;
   handoff?: HandoffPreset;
 };
 
@@ -107,20 +104,6 @@ function useNewSessionDialogState(taskId: string) {
     executorLabel,
     sessionProfileId,
   };
-}
-
-function activateNewSession(
-  sessionId: string,
-  taskId: string,
-  tabLabel: string,
-  groupId: string | undefined,
-  setActiveSession: (taskId: string, sessionId: string) => void,
-) {
-  // New session within the same task = same env, so the env switch action
-  // no-ops naturally. We just create the chat panel + activate.
-  setActiveSession(taskId, sessionId);
-  const { api, centerGroupId } = useDockviewStore.getState();
-  if (api) addSessionPanel(api, groupId ?? centerGroupId, sessionId, tabLabel);
 }
 
 function useSessionOptions(taskId: string) {
@@ -339,7 +322,6 @@ function NewSessionForm({
   worktreeBranch,
   initialPrompt,
   agentProfiles,
-  groupId,
   handoff,
   onClose,
 }: {
@@ -352,7 +334,6 @@ function NewSessionForm({
   worktreeBranch: string | null;
   initialPrompt: string | null;
   agentProfiles: AgentProfileOption[];
-  groupId?: string;
   handoff?: HandoffPreset;
   onClose: () => void;
   portalContainer: HTMLElement | null;
@@ -410,13 +391,10 @@ function NewSessionForm({
     executorId,
     contextValue,
     initialPrompt,
-    agentProfiles,
-    groupId,
     mcpServerIds,
     onClose,
     toast,
     setActiveSession,
-    activateSession: activateNewSession,
     setIsCreating,
   });
   const isSubmitDisabled =
@@ -557,7 +535,6 @@ export function NewSessionDialog({
   onOpenChange,
   taskId,
   workspaceId,
-  groupId,
   handoff,
 }: NewSessionDialogProps) {
   const {
@@ -609,7 +586,6 @@ export function NewSessionDialog({
           worktreeBranch={worktreeBranch}
           initialPrompt={initialPrompt}
           agentProfiles={agentProfiles}
-          groupId={groupId}
           handoff={handoff}
           onClose={() => onOpenChange(false)}
         />

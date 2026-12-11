@@ -11,7 +11,7 @@ import {
   IconFolder,
   IconInfoCircle,
   IconKey,
-  IconLayoutDashboard,
+  IconLayoutSidebar,
   IconMessageCircle,
   IconPalette,
   IconPlugConnected,
@@ -59,7 +59,7 @@ import {
  * without pulling in the sidebar's hooks and plugin slots.
  */
 
-type MenuCountKey = "workspaces" | "agents" | "executors" | "layouts" | "secrets" | "plugins";
+type MenuCountKey = "workspaces" | "agents" | "executors" | "secrets" | "plugins";
 
 export type SettingsMenuItem = {
   href: string;
@@ -96,12 +96,7 @@ export const SETTINGS_MENU_SECTIONS: SettingsMenuSection[] = [
     labelKey: "settings:preferences",
     items: [
       { href: APPEARANCE_SETTINGS_HREF, labelKey: "settings:appearance", icon: IconPalette },
-      {
-        href: LAYOUTS_SETTINGS_HREF,
-        labelKey: "settings:layouts",
-        icon: IconLayoutDashboard,
-        countKey: "layouts",
-      },
+      { href: LAYOUTS_SETTINGS_HREF, labelKey: "settings:sidebar", icon: IconLayoutSidebar },
       {
         href: TERMINAL_EDITORS_SETTINGS_HREF,
         labelKey: "settings:terminalAndEditors",

@@ -260,6 +260,16 @@ settings tree.
   advanced workbench mode. This supersedes
   REQ-UI-TASK-WORKSPACE-CONTENT-SEARCH-001 and the advanced task header of
   AC-OFFICE-TASKS-001.10.
+- **AC-TASKS-COMMAND-CENTER-004.11:** The workbench layout engine and the
+  in-app code editor shall not exist: no docked panels or saved layouts, no
+  layout profile settings, no right panel column, and no status bar
+  language-server or active-file items. The Sidebar settings page keeps the
+  sidebar presentation and navigation controls, and the Task Thread opens its
+  plan, plugin, and background-work panels in its side sheet. This supersedes
+  REQ-UI-TASK-LAYOUT-PROFILES-001, REQ-UI-RIGHT-PANEL-VISIBILITY-001,
+  REQ-PLATFORM-LSP-FILE-INTELLIGENCE-001,
+  REQ-PLATFORM-LSP-CONTINUITY-GRADUATION-001, and
+  AC-TASKS-TASK-UNREAD-DOT-001.12.
 
 ### REQ-TASKS-COMMAND-CENTER-005: Replacement visual system and phone parity
 

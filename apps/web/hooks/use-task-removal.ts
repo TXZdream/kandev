@@ -9,7 +9,6 @@ import {
   taskHasSafeRemovalAncestry,
   taskIsLive,
 } from "./task-removal-candidates";
-import { performLayoutSwitch } from "@/lib/state/dockview-store";
 import { softNavigate } from "@/lib/routing/client-router";
 import {
   cascadeTaskRemovalTaskIds,
@@ -29,8 +28,6 @@ import {
 
 type TaskRemovalOptions = {
   store: StoreApi<AppState>;
-  /** Whether to call performLayoutSwitch when switching sessions (desktop sidebar uses this) */
-  useLayoutSwitch?: boolean;
   /** Listing surfaces own their viewport selection and must not navigate to task detail. */
   stayOnListing?: boolean;
   /** Show one localized success message after a fully successful operation. */
@@ -198,45 +195,16 @@ function collectTaskTreeIdsFromStore(
   ]);
 }
 
-function switchToSessionForTask(params: {
-  store: StoreApi<AppState>;
-  nextTask: KanbanState["tasks"][number];
-  sessionId: string;
-  oldEnvId: string | null;
-  useLayoutSwitch: boolean;
-}): void {
-  const { store, nextTask, sessionId, oldEnvId, useLayoutSwitch } = params;
-  setActiveSessionAutomatically(store, nextTask.id, sessionId);
-  if (!useLayoutSwitch) return;
-  const state = store.getState();
-  const newEnvId = state.environmentIdBySessionId[sessionId] ?? null;
-  const sessionIds = (state.taskSessionsByTask.itemsByTaskId[nextTask.id] ?? []).map(
-    (session) => session.id,
-  );
-  if (newEnvId) performLayoutSwitch(oldEnvId, newEnvId, sessionId, sessionIds);
-}
-
 async function switchToNextTask(params: {
   store: StoreApi<AppState>;
   nextTask: KanbanState["tasks"][number];
-  oldEnvId: string | null;
-  useLayoutSwitch: boolean;
   loadTaskSessionsForTask: (taskId: string) => Promise<TaskSession[]>;
   canCommit?: () => boolean | Promise<boolean>;
 }): Promise<boolean> {
-  const { store, nextTask, oldEnvId, useLayoutSwitch, loadTaskSessionsForTask, canCommit } = params;
+  const { store, nextTask, loadTaskSessionsForTask, canCommit } = params;
   if (nextTask.primarySessionId) {
-    if (useLayoutSwitch && !store.getState().environmentIdBySessionId[nextTask.primarySessionId]) {
-      await loadTaskSessionsForTask(nextTask.id);
-    }
     if (canCommit && !(await canCommit())) return false;
-    switchToSessionForTask({
-      store,
-      nextTask,
-      sessionId: nextTask.primarySessionId,
-      oldEnvId,
-      useLayoutSwitch,
-    });
+    setActiveSessionAutomatically(store, nextTask.id, nextTask.primarySessionId);
     softNavigate(linkToTask(nextTask.id), "replace");
     return true;
   }
@@ -245,20 +213,12 @@ async function switchToNextTask(params: {
   if (canCommit && !(await canCommit())) return false;
   const sessionId = sessions[0]?.id ?? null;
   if (sessionId) {
-    switchToSessionForTask({ store, nextTask, sessionId, oldEnvId, useLayoutSwitch });
+    setActiveSessionAutomatically(store, nextTask.id, sessionId);
   } else {
     setActiveTaskAutomatically(store, nextTask.id);
   }
   softNavigate(linkToTask(nextTask.id), "replace");
   return true;
-}
-
-function resolveOldEnvId(store: StoreApi<AppState>, opts?: RemoveFromBoardOptions): string | null {
-  const oldSessionId =
-    opts?.wasActiveSessionId !== undefined
-      ? opts.wasActiveSessionId
-      : store.getState().tasks.activeSessionId;
-  return oldSessionId ? (store.getState().environmentIdBySessionId[oldSessionId] ?? null) : null;
 }
 
 function taskTreeIdsForRequests(
@@ -406,19 +366,9 @@ async function switchAfterRemoval(params: {
   taskId: string;
   opts?: RemoveFromBoardOptions;
   excludedTaskIds?: ReadonlySet<string>;
-  oldEnvId: string | null;
-  useLayoutSwitch: boolean;
   loadTaskSessionsForTask: (taskId: string) => Promise<TaskSession[]>;
 }): Promise<{ candidateFound: boolean; switchedTaskId: string | null }> {
-  const {
-    store,
-    taskId,
-    opts,
-    excludedTaskIds,
-    oldEnvId,
-    useLayoutSwitch,
-    loadTaskSessionsForTask,
-  } = params;
+  const { store, taskId, opts, excludedTaskIds, loadTaskSessionsForTask } = params;
   const workspaceId = opts?.workspaceId ?? store.getState().workspaces?.activeId;
   const membership = observeRemovalMembership(store, workspaceId);
   const excludedForAttempt = new Set(excludedTaskIds ?? []);
@@ -460,8 +410,6 @@ async function switchAfterRemoval(params: {
       const switched = await switchToNextTask({
         store,
         nextTask: candidate,
-        oldEnvId,
-        useLayoutSwitch,
         loadTaskSessionsForTask,
         canCommit: async () => {
           if (!removalDepartureIsOwned(store, opts) || isCandidatePending(candidate.id)) {
@@ -495,11 +443,10 @@ async function removeTaskFromBoardFromStore(params: {
   store: StoreApi<AppState>;
   taskId: string;
   opts?: RemoveFromBoardOptions;
-  useLayoutSwitch: boolean;
   stayOnListing: boolean;
   loadTaskSessionsForTask: (taskId: string) => Promise<TaskSession[]>;
 }): Promise<RemoveFromBoardResult> {
-  const { store, taskId, opts, useLayoutSwitch, stayOnListing, loadTaskSessionsForTask } = params;
+  const { store, taskId, opts, stayOnListing, loadTaskSessionsForTask } = params;
   const { excludedTaskIds, removedTaskIds } = removalTaskIdsForBoard(store, taskId, opts);
   if (!opts?.switchOnly) removeTasksFromSnapshots(store, removedTaskIds);
   if (stayOnListing || !shouldSwitchAfterRemoval(store, taskId, opts)) {
@@ -511,8 +458,6 @@ async function removeTaskFromBoardFromStore(params: {
     taskId,
     opts,
     excludedTaskIds,
-    oldEnvId: resolveOldEnvId(store, opts),
-    useLayoutSwitch,
     loadTaskSessionsForTask,
   });
   if (switchResult.candidateFound) return switchResult;
@@ -530,7 +475,6 @@ async function removeTaskFromBoardFromStore(params: {
  */
 export function useTaskRemoval({
   store,
-  useLayoutSwitch = false,
   stayOnListing = false,
   notifySuccess,
 }: TaskRemovalOptions) {
@@ -557,11 +501,10 @@ export function useTaskRemoval({
         store,
         taskId,
         opts,
-        useLayoutSwitch,
         stayOnListing,
         loadTaskSessionsForTask,
       }),
-    [store, useLayoutSwitch, stayOnListing, loadTaskSessionsForTask],
+    [store, stayOnListing, loadTaskSessionsForTask],
   );
 
   const getRemovalIds = useCallback(

@@ -1,12 +1,8 @@
-import { reviewItemId } from "@/components/task/review-selection";
-import { reviewPanelId } from "@/lib/state/dockview-panel-actions";
-import { useDockviewStore } from "@/lib/state/dockview-store";
 import type {
   PluginConversationApi,
   PluginHostApi,
   PluginModalHandle,
   PluginStorageApi,
-  PluginTaskReviewOptions,
   PluginToastApi,
 } from "./types";
 
@@ -144,7 +140,7 @@ export function generationFencedHost(
     openTaskLinkDialog: (options) =>
       isCurrent() ? trackModalHandle(resources, host.openTaskLinkDialog(options)) : inertHandle(),
     openTaskReview: (options) => {
-      if (isCurrent()) openTaskReviewAndTrack(host, resources, options);
+      if (isCurrent()) host.openTaskReview(options);
     },
     toast: generationFencedToast(host.toast, isCurrent, resources),
     utils: host.utils,
@@ -332,40 +328,4 @@ function generationFencedToast(
     activeToasts.get(id)?.();
   };
   return fenced;
-}
-
-function openTaskReviewAndTrack(
-  host: PluginHostApi,
-  resources: PluginLoadResources,
-  options: PluginTaskReviewOptions,
-): void {
-  if (options.presentation === "desktop") {
-    const id = reviewPanelId(options);
-    const existed = Boolean(useDockviewStore.getState().api?.getPanel(id));
-    host.openTaskReview(options);
-    if (!existed && useDockviewStore.getState().api?.getPanel(id)) {
-      resources.track(() => {
-        const api = useDockviewStore.getState().api;
-        const panel = api?.getPanel(id);
-        if (api && panel) api.removePanel(panel);
-      });
-    }
-    return;
-  }
-
-  const before = host.store.getState();
-  const previousReview = before.mobileSession?.reviewItemIdBySessionId?.[options.sessionId];
-  const previousPanel = before.mobileSession?.activePanelBySessionId?.[options.sessionId];
-  const openedReview = reviewItemId(options);
-  host.openTaskReview(options);
-  if (typeof before.setMobileSessionReview !== "function") return;
-  resources.track(() => {
-    const current = host.store.getState();
-    if (current.mobileSession?.reviewItemIdBySessionId?.[options.sessionId] !== openedReview)
-      return;
-    current.setMobileSessionReview(options.sessionId, previousReview ?? null);
-    if (previousPanel && typeof current.setMobileSessionPanel === "function") {
-      current.setMobileSessionPanel(options.sessionId, previousPanel);
-    }
-  });
 }

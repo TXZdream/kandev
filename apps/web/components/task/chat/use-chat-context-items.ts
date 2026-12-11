@@ -24,7 +24,6 @@ type ChatContextItemsOptions = {
 
 export function useChatContextItems(opts: ChatContextItemsOptions) {
   const {
-    detailActive,
     planContextEnabled,
     contextFiles,
     resolvedSessionId,
@@ -37,7 +36,7 @@ export function useChatContextItems(opts: ChatContextItemsOptions) {
     onOpenFileAtLine,
     onOpenPreviewFeedback,
   } = opts;
-  const { addPlan } = usePanelActions({ detailActive });
+  const { addPlan } = usePanelActions();
   const { prompts } = useCustomPrompts();
 
   const promptsMap = useMemo(() => {

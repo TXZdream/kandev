@@ -1,13 +1,11 @@
 /**
  * Helpers for task selection in the sidebar. Extracted as pure functions so
- * the no-session fallback path can be unit-tested without standing up the
- * dockview runtime.
+ * the no-session fallback path can be unit-tested in isolation.
  */
 
 import type { StoreApi } from "zustand";
 import type { AppState } from "@/lib/state/store";
 import type { TaskPendingAction, TaskSession } from "@/lib/types/http";
-import { performLayoutSwitch, releaseLayoutToDefault } from "@/lib/state/dockview-store";
 import { replaceTaskUrl } from "@/lib/links";
 import { launchSession } from "@/lib/services/session-launch-service";
 import { buildPrepareRequest } from "@/lib/services/session-launch-helpers";
@@ -16,7 +14,7 @@ import { isInputCapableSessionState } from "@/lib/utils/task-pending-input";
 import { isAbortError } from "@/lib/utils/abort-error";
 import { findTaskInSnapshots } from "@/lib/kanban/find-task";
 
-const debug = createDebugLogger("dockview:task-select");
+const debug = createDebugLogger("task-select");
 let taskSelectionSequence = 0;
 
 export type SwitchToSessionFn = (
@@ -106,10 +104,6 @@ function pendingOwnerGuard(
     handlePendingSelectionOwnerChange(store, taskId, initial, taskProjectionExisted, onChanged);
 }
 
-function getTaskSessionIds(state: AppState, taskId: string): string[] {
-  return (state.taskSessionsByTask?.itemsByTaskId?.[taskId] ?? []).map((session) => session.id);
-}
-
 export function resolveLoadedSessionId(
   sessions: TaskSession[],
   preferredSessionId: string,
@@ -146,9 +140,8 @@ export function resolveTaskSessionId(args: {
  * tab then bouncing through another task does not silently snap the user
  * back to primary. Falls back to `primarySessionId` when the remembered
  * session is unknown / missing an env mapping (e.g. it was deleted), OR
- * when it belongs to a different task — the latter guards against a poisoned
- * `lastSessionByTaskId` entry written by a stale dockview panel-activation
- * during a task switch (see `setupSessionTabSync`).
+ * when it belongs to a different task, which guards against a stale
+ * `lastSessionByTaskId` entry.
  */
 export function resolvePreferredSessionId(args: {
   taskId: string;
@@ -169,44 +162,6 @@ export function resolvePreferredSessionId(args: {
   const lastTaskId = taskSessionsById[last]?.task_id;
   if (lastTaskId && lastTaskId !== taskId) return primarySessionId;
   return last;
-}
-
-export function buildSwitchToSession(
-  store: StoreApi<AppState>,
-  setActiveSession: (taskId: string, sessionId: string) => void,
-): SwitchToSessionFn {
-  return (taskId, sessionId, oldSessionId) => {
-    const state = store.getState();
-    const oldEnvId = oldSessionId ? (state.environmentIdBySessionId[oldSessionId] ?? null) : null;
-    const newEnvId = state.environmentIdBySessionId[sessionId] ?? null;
-    if (isDebug()) {
-      debug("switchToSession: entry", {
-        taskId,
-        sessionId,
-        oldSessionId: oldSessionId ?? null,
-        oldEnvId,
-        newEnvId,
-        path: newEnvId ? "performLayoutSwitch" : "releaseToDefault",
-      });
-    }
-    setActiveSession(taskId, sessionId);
-    if (newEnvId) {
-      performLayoutSwitch(oldEnvId, newEnvId, sessionId, getTaskSessionIds(state, taskId));
-      return;
-    }
-    // The new session's task_environment_id has not been loaded into the store
-    // yet (e.g. auto-started sessions whose WS payload hasn't arrived). If we
-    // skip the layout switch entirely, env-scoped panels from the outgoing
-    // task (plan, files, vscode, …) remain visible. Release the outgoing env's
-    // layout to default so the new task starts from a clean slate; when the
-    // new env id arrives, useEnvSwitchCleanup will adopt it without rebuild.
-    if (oldEnvId || oldSessionId !== sessionId) {
-      if (isDebug()) {
-        debug("switchToSession: releasing outgoing env (no newEnvId yet)", { oldEnvId });
-      }
-      releaseLayoutToDefault();
-    }
-  };
 }
 
 function nextTaskSelectionToken(): number {
@@ -259,22 +214,11 @@ export async function prepareAndSwitchTask(
   shouldContinue: () => boolean = () => true,
 ): Promise<boolean> {
   setPreparingTaskId(taskId);
-  // Release the outgoing env BEFORE awaiting `launchSession`. Otherwise the
-  // old task's env-scoped panels (file-editor, diff-viewer, commit-detail,
-  // browser, vscode, pr-detail) stay mounted in the dockview for the entire
-  // round-trip + WS env-id propagation, leaking into the new (preparing)
-  // task as stray tabs.
-  releaseLayoutToDefault();
   try {
     const { request } = buildPrepareRequest(taskId);
     const resp = await launchSession(request);
     if (!shouldContinue()) return false;
     if (resp.session_id) {
-      // Pass `null` instead of the original oldSessionId — releaseLayoutToDefault
-      // already saved + released the outgoing env, and the dockview now holds the
-      // default layout. If we forwarded oldSessionId, the subsequent
-      // switchEnvLayout would call saveOutgoingEnv(envA) a second time and
-      // overwrite envA's correctly-persisted layout with the default.
       switchToSession(taskId, resp.session_id, null);
       return true;
     }
@@ -324,7 +268,6 @@ function openTaskWithoutSession(
   params: SelectTaskWithLayoutParams,
   navigateToTask: (taskId: string, sessionId?: string) => void,
 ): void {
-  releaseLayoutToDefault();
   params.setActiveTask(params.taskId);
   navigateToTask(params.taskId);
 }

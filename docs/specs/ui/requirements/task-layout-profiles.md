@@ -1,12 +1,18 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-07-19
-updated: 2026-12-08
+updated: 2026-12-12
 owners:
   - kandev
 ---
 # Task Layout Profiles Requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.11 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the workbench layout and its saved layout profiles.
+> This document records the removed behavior.
+
 
 ## Overview
 

@@ -9,28 +9,10 @@ const DISMISSIBLE_OVERLAY_SLOTS = new Set([
   "sheet-content",
 ]);
 
-const ELIGIBLE_DOCUMENT_COMPONENTS = new Set([
-  "browser",
-  "commit-detail",
-  "diff-viewer",
-  "file-editor",
-]);
-
 const ALERT_OVERLAY_SLOT = "alert-dialog-content";
 const OVERLAY_SELECTOR = "[data-slot]";
 
-type ContextualPanel = {
-  api: {
-    component: string;
-    close: () => void;
-  };
-};
-
-export type ContextualDockApi = {
-  activePanel: ContextualPanel | undefined | null;
-};
-
-export type ContextualCloseResult = "overlay" | "blocked" | "document" | "none";
+export type ContextualCloseResult = "overlay" | "blocked" | "none";
 
 function isOpenOverlay(element: Element): element is HTMLElement {
   if (!(element instanceof HTMLElement)) return false;
@@ -82,10 +64,7 @@ function hasEditableFocus(root: Document): boolean {
   );
 }
 
-export function closeDesktopContext(
-  root: Document,
-  dockApi: ContextualDockApi | null,
-): ContextualCloseResult {
+export function closeDesktopContext(root: Document): ContextualCloseResult {
   if (hasEditableFocus(root)) return "none";
   const overlay = findTopOverlay(root);
   if (overlay) {
@@ -94,9 +73,5 @@ export function closeDesktopContext(
     if (DISMISSIBLE_OVERLAY_SLOTS.has(slot)) dismissOverlay(overlay);
     return DISMISSIBLE_OVERLAY_SLOTS.has(slot) ? "overlay" : "blocked";
   }
-
-  const panel = dockApi?.activePanel;
-  if (!panel || !ELIGIBLE_DOCUMENT_COMPONENTS.has(panel.api.component)) return "none";
-  panel.api.close();
-  return "document";
+  return "none";
 }

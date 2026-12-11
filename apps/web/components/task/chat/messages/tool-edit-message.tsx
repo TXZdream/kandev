@@ -17,7 +17,7 @@ import { DiffViewBlock } from "./diff-view-block";
 import { ExpandableRow } from "./expandable-row";
 import { transformFileMutation, type FileMutation } from "@/lib/diff";
 import { useExpandState } from "./use-expand-state";
-import { useOpenFileAtLine } from "@/hooks/use-file-editors";
+import { useOpenFileAtLine } from "@/hooks/use-open-file-at-line";
 import { workspaceRelativeFilePath } from "@/lib/workspace-file-path";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -36,7 +36,6 @@ type ToolEditMetadata = {
 type ToolEditMessageProps = {
   comment: Message;
   worktreePath?: string;
-  sessionId?: string;
   onOpenFile?: (path: string) => void;
 };
 
@@ -166,14 +165,12 @@ function parseEditMetadata(comment: Message) {
 export const ToolEditMessage = memo(function ToolEditMessage({
   comment,
   worktreePath,
-  sessionId,
   onOpenFile,
 }: ToolEditMessageProps) {
   const { t } = useTranslation();
   const {
     status,
     filePath,
-    startLine,
     writeContent,
     isWriteOperation,
     diffData,
@@ -199,7 +196,7 @@ export const ToolEditMessage = memo(function ToolEditMessage({
     }
   };
 
-  const handleOpenFile = useOpenFileAtLine(onOpenFile, startLine, worktreePath, sessionId);
+  const handleOpenFile = useOpenFileAtLine(onOpenFile, worktreePath);
 
   return (
     <ExpandableRow

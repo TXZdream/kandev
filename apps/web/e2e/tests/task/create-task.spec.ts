@@ -730,12 +730,12 @@ test.describe("Task creation", () => {
     await testPage.getByTestId("submit-plan-mode").click();
     await expect(dialog).not.toBeVisible({ timeout: 10_000 });
 
-    await expect(testPage).toHaveURL(/\/t\/.*layout=plan/, { timeout: 15_000 });
+    await expect(testPage).toHaveURL(/\/t\/[^/?#]+/, { timeout: 15_000 });
 
     const session = new SessionPage(testPage);
     await session.waitForLoad();
 
-    // Plan panel visible (plan layout)
+    // Plan panel opens on arrival
     await expect(session.planPanel).toBeVisible({ timeout: 10_000 });
 
     // The first user message (script content) is visible in the chat with plan mode badge
@@ -796,13 +796,13 @@ test.describe("Task creation", () => {
     await planModeBtn.click();
     await expect(dialog).not.toBeVisible({ timeout: 10_000 });
 
-    // activatePlanMode navigates to /t/<id>?layout=plan which applies the plan preset
-    await expect(testPage).toHaveURL(/\/t\/.*layout=plan/, { timeout: 15_000 });
+    // Plan mode opens the task with its plan panel already open.
+    await expect(testPage).toHaveURL(/\/t\/[^/?#]+/, { timeout: 15_000 });
 
     const session = new SessionPage(testPage);
     await session.waitForLoad();
 
-    // Plan panel is visible — the layout preset shows it instead of the default file tree
+    // The plan panel opens in the Task Thread side sheet
     await expect(session.planPanel).toBeVisible({ timeout: 10_000 });
 
     // Chat is still accessible in plan mode

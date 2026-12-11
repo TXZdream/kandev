@@ -7,7 +7,7 @@ import { FilePathButton } from "./file-path-button";
 import type { Message } from "@/lib/types/http";
 import { ExpandableRow } from "./expandable-row";
 import { useExpandState } from "./use-expand-state";
-import { useOpenFileAtLine } from "@/hooks/use-file-editors";
+import { useOpenFileAtLine } from "@/hooks/use-open-file-at-line";
 import { splitReadFiles, type ReadFileRef } from "@/lib/read-selector";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
@@ -36,7 +36,6 @@ type ToolReadMetadata = {
 type ToolReadMessageProps = {
   comment: Message;
   worktreePath?: string;
-  sessionId?: string;
   onOpenFile?: (path: string) => void;
 };
 
@@ -84,15 +83,13 @@ function parseReadMetadata(comment: Message) {
 function ReadFileLink({
   file,
   worktreePath,
-  sessionId,
   onOpenFile,
 }: {
   file: ReadFileRef;
   worktreePath?: string;
-  sessionId?: string;
   onOpenFile?: (path: string) => void;
 }) {
-  const handleOpenFile = useOpenFileAtLine(onOpenFile, file.startLine, worktreePath, sessionId);
+  const handleOpenFile = useOpenFileAtLine(onOpenFile, worktreePath);
   const lineRange = formatLineRange(file.startLine, file.lineCount);
   return (
     <span className="inline-flex items-baseline min-w-0">
@@ -113,7 +110,6 @@ function ReadFileLink({
 export const ToolReadMessage = memo(function ToolReadMessage({
   comment,
   worktreePath,
-  sessionId,
   onOpenFile,
 }: ToolReadMessageProps) {
   const { t } = useTranslation();
@@ -153,12 +149,7 @@ export const ToolReadMessage = memo(function ToolReadMessage({
             <span className="inline-flex flex-wrap items-baseline gap-x-1 min-w-0">
               {resolvedFiles.map((file, idx) => (
                 <span key={`${file.path}-${idx}`} className="inline-flex items-baseline min-w-0">
-                  <ReadFileLink
-                    file={file}
-                    worktreePath={worktreePath}
-                    sessionId={sessionId}
-                    onOpenFile={onOpenFile}
-                  />
+                  <ReadFileLink file={file} worktreePath={worktreePath} onOpenFile={onOpenFile} />
                   {idx < resolvedFiles.length - 1 && (
                     <span className="text-muted-foreground/50">,</span>
                   )}

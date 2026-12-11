@@ -2,7 +2,6 @@
 
 import { useEffect, useMemo } from "react";
 import { useRouter } from "@/lib/routing/client-router";
-import { useDockviewStore } from "@/lib/state/dockview-store";
 import { useTranslation } from "react-i18next";
 import { toast } from "@/lib/toast/sonner";
 import { createDesktopV1Adapter, type DesktopV1Adapter } from "@/lib/desktop/adapter";
@@ -40,7 +39,7 @@ export function DesktopCommandHost({
   const actions = useMemo(
     () =>
       createDesktopCommandActions({
-        closeContext: () => closeDesktopContext(document, useDockviewStore.getState().api),
+        closeContext: () => closeDesktopContext(document),
         navigate: router.push,
         requestNewTask: requestNewTaskCreation,
       }),

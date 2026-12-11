@@ -1,6 +1,5 @@
 "use client";
 
-import { useState } from "react";
 import { IconLayoutSidebarRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
@@ -10,6 +9,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "@kandev/ui/dropdown-menu";
+import { useTaskThreadPanelStore } from "@/lib/state/task-thread-panel-store";
 import { InPlaceSheet } from "@/components/in-place-config/in-place-sheet";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import { useFeature } from "@/hooks/domains/features/use-feature";
@@ -111,9 +111,12 @@ export function TaskThreadPanels({
   let sessionKind: PluginSessionKind = null;
   if (sessionId) sessionKind = isPassthrough ? "passthrough" : "managed";
   const entries = usePanelEntries(taskId, sessionId, sessionKind, presentation);
-  const [openId, setOpenId] = useState<string | null>(null);
+  const openId = useTaskThreadPanelStore((state) => state.openPanelByTaskId[taskId] ?? null);
+  const openPanel = useTaskThreadPanelStore((state) => state.openPanel);
+  const closePanel = useTaskThreadPanelStore((state) => state.closePanel);
+  const setOpenId = (id: string) => openPanel(taskId, id);
   const open = entries.find((entry) => entry.id === openId) ?? null;
-  const close = () => setOpenId(null);
+  const close = () => closePanel(taskId);
 
   return (
     <>

@@ -14,7 +14,7 @@ const FORBIDDEN = ["claudeBackgroundPromptHandoff", "claudeBackgroundPromptHando
 
 // Every non-test file this feature's rendering path touches (spec.md's
 // E2E / rendering surfaces touched: sidebar, board, /tasks row, session
-// switcher, reopen menu, mobile). Listed explicitly, mirroring the backend
+// switcher, mobile). Listed explicitly, mirroring the backend
 // test's own no-glob convention — a new call site must be appended here
 // rather than exempted.
 const RENDERING_SOURCE_FILES = [
@@ -22,7 +22,6 @@ const RENDERING_SOURCE_FILES = [
   "../../app/tasks/rich-task-list-row.tsx",
   "../../components/task/task-item.tsx",
   "../../components/task/sessions-dropdown.tsx",
-  "../../components/task/session-reopen-menu.tsx",
   "../../components/task/mobile/mobile-sessions-section.tsx",
   "./state-icons.tsx",
 ];

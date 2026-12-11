@@ -25,7 +25,6 @@ import { usePlanActions } from "@/hooks/domains/kanban/use-plan-actions";
 import { useKeyboardShortcut } from "@/hooks/use-keyboard-shortcut";
 import { usePendingReviewCommentsByFile } from "@/hooks/domains/comments/use-review-comments";
 import { useCommentsStore } from "@/lib/state/slices/comments/comments-store";
-import { useFileEditors } from "@/hooks/use-file-editors";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import { getShortcut, isUnboundShortcut } from "@/lib/keyboard/shortcut-overrides";
 import { formatShortcut, getKeydownElement, isEditableElement } from "@/lib/keyboard/utils";
@@ -109,15 +108,12 @@ export function PassthroughToolbar({
   const ended = useAppStore((state) =>
     isTerminalSessionState(sessionId ? state.taskSessions.items[sessionId]?.state : undefined),
   );
-  const { openFile } = useFileEditors(isVisible && detailActive);
   if (ended) {
     return (
       <TaskChatPanel
         sessionId={sessionId ?? null}
         taskId={taskId}
         statusTaskId={taskId}
-        onOpenFile={openFile}
-        onOpenFileAtLine={openFile}
         hideSessionsDropdown
         isVisible={isVisible}
         detailActive={detailActive}
@@ -148,8 +144,7 @@ function ActivePassthroughToolbar({
   const { pendingComments, pendingCount } = usePendingPassthroughComments(sessionId);
   const { isMobile, isTablet, isFinePointer: finePointer } = useResponsiveBreakpoint();
   const isTouch = isMobile || isTablet;
-  const { openFile } = useFileEditors();
-  const panelState = useChatPanelState({ sessionId: sessionId ?? null, onOpenFile: openFile });
+  const panelState = useChatPanelState({ sessionId: sessionId ?? null });
   const planActions = usePlanActions({
     resolvedSessionId: panelState.resolvedSessionId,
     taskId,
@@ -198,7 +193,6 @@ function ActivePassthroughToolbar({
       {commentsOpen && pendingCount > 0 && (
         <CommentsPanel
           comments={pendingComments}
-          openFile={openFile}
           onSend={() => handleSendMessage({ message: "" })}
           isTouch={isTouch}
         />
@@ -219,7 +213,6 @@ function ActivePassthroughToolbar({
 
       <PassthroughStatusRow
         taskId={taskId}
-        sessionId={sessionId}
         previewTarget={planActions.proceedPreviewTarget}
         nextStepName={planActions.proceedStepName}
         onProceed={planActions.proceed}
@@ -417,12 +410,10 @@ function CommentsTooltipBody({ commentsOpen, count }: { commentsOpen: boolean; c
 
 function CommentsPanel({
   comments,
-  openFile,
   onSend,
   isTouch,
 }: {
   comments: ReviewComment[];
-  openFile: (path: string, repositoryName?: string) => void;
   onSend: () => Promise<void> | void;
   isTouch: boolean;
 }) {
@@ -472,7 +463,7 @@ function CommentsPanel({
       </div>
       <div className="flex-1 space-y-2 overflow-y-auto px-2 py-2">
         {comments.map((comment) => (
-          <CommentCard key={comment.id} comment={comment} openFile={openFile} />
+          <CommentCard key={comment.id} comment={comment} />
         ))}
       </div>
     </div>
@@ -486,13 +477,7 @@ function formatLineRange(comment: ReviewComment): string {
     : `${comment.startLine}-${comment.endLine}`;
 }
 
-function CommentCard({
-  comment,
-  openFile,
-}: {
-  comment: ReviewComment;
-  openFile: (path: string, repositoryName?: string) => void;
-}) {
+function CommentCard({ comment }: { comment: ReviewComment }) {
   const { t } = useTranslation();
   const updateComment = useCommentsStore((s) => s.updateComment);
   const removeComment = useCommentsStore((s) => s.removeComment);
@@ -502,26 +487,19 @@ function CommentCard({
       ? [comment.repositoryName, comment.filePath].filter(Boolean).join("/")
       : `${[comment.repositoryName, comment.filePath].filter(Boolean).join("/")}:${lineRange}`;
 
-  const handleOpenFile = useCallback(() => {
-    if (comment.repositoryName !== undefined) openFile(comment.filePath, comment.repositoryName);
-    else openFile(comment.filePath);
-  }, [openFile, comment]);
-
   return (
     <div
       data-testid="passthrough-comment-card"
       className="rounded-md border border-amber-500/30 bg-card px-2 py-1.5 text-xs"
     >
       <div className="mb-1 flex items-center justify-between gap-2">
-        <button
-          type="button"
-          onClick={handleOpenFile}
-          className="truncate text-left font-mono text-[11px] text-primary hover:underline cursor-pointer"
+        <span
+          className="truncate font-mono text-[11px] text-muted-foreground"
           data-testid="passthrough-comment-file-ref"
           title={location}
         >
           {location}
-        </button>
+        </span>
         <button
           type="button"
           onClick={() => removeComment(comment.id)}
@@ -551,7 +529,6 @@ function CommentCard({
 
 type StatusRowProps = {
   taskId: string | null;
-  sessionId?: string | null;
   previewTarget?: WorkflowMovePreviewTarget;
   nextStepName: string | null;
   onProceed: (options?: WorkflowMoveEntryOptions) => boolean | void | Promise<boolean | void>;
@@ -568,7 +545,6 @@ type StatusRowProps = {
 
 function PassthroughStatusRow({
   taskId,
-  sessionId,
   previewTarget,
   nextStepName,
   onProceed,
@@ -605,7 +581,7 @@ function PassthroughStatusRow({
         <TaskGraphButton taskId={taskId} />
         <PRStatusChip taskId={taskId} />
         <MRStatusChip taskId={taskId} />
-        <RegisteredChangeRequestStatus taskId={taskId} sessionId={sessionId} surface="composer" />
+        <RegisteredChangeRequestStatus taskId={taskId} surface="composer" />
         {taskId && <PRMergedBanner key={taskId} taskId={taskId} />}
         {showProceed && nextStepName && (
           <WorkflowMoveProceedButton

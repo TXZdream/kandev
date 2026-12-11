@@ -2,8 +2,6 @@ import { describe, it, expect, vi, afterEach } from "vitest";
 import * as React from "react";
 import { render } from "@testing-library/react";
 import { createAppStore } from "@/lib/state/store";
-import { useDockviewStore } from "@/lib/state/dockview-store";
-import { reviewItemId } from "@/components/task/review-selection";
 import { buildHostApi } from "./host-api";
 import { registerPluginTranslations, unregisterPluginTranslations } from "./plugin-translations";
 
@@ -405,39 +403,6 @@ describe("buildHostApi — navigation and modal contract", () => {
     });
     handle.close();
     expect(pluginModalManager.getSnapshot()).toHaveLength(before);
-  });
-
-  it("opens provider-neutral desktop and mobile task review surfaces", () => {
-    const reviewKey = "cloud|workspace/repo|42";
-    const repositoryId = "repository-uuid";
-    const connectionScope = "https://bitbucket.example.test";
-    const changeRequestNumber = 42;
-    const reviewTitle = "Review #42";
-    const review = {
-      providerId: "bitbucket",
-      reviewKey,
-      connectionScope,
-      repositoryId,
-      changeRequestNumber,
-      title: reviewTitle,
-    };
-    const store = createAppStore();
-    const addReviewPanel = vi.spyOn(useDockviewStore.getState(), "addReviewPanel");
-    const setMobileSessionReview = vi.spyOn(store.getState(), "setMobileSessionReview");
-    const host = buildHostApi("bitbucket", store);
-
-    host.openTaskReview({
-      ...review,
-      presentation: "desktop",
-    });
-    expect(addReviewPanel).toHaveBeenCalledWith(expect.objectContaining(review));
-
-    host.openTaskReview({
-      ...review,
-      presentation: "mobile",
-      sessionId: "session-1",
-    });
-    expect(setMobileSessionReview).toHaveBeenCalledWith("session-1", reviewItemId(review));
   });
 });
 

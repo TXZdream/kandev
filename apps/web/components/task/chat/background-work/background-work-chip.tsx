@@ -14,7 +14,11 @@ import { useTranslation } from "react-i18next";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import { useBackgroundWork } from "@/hooks/domains/session/use-background-work";
 import { useFeature } from "@/hooks/domains/features/use-feature";
-import { useDockviewStore } from "@/lib/state/dockview-store";
+import { useAppStoreApi } from "@/components/state-provider";
+import {
+  BACKGROUND_WORK_PANEL_ID,
+  useTaskThreadPanelStore,
+} from "@/lib/state/task-thread-panel-store";
 import type { WorkloadRunObservation } from "@/lib/types/background-work";
 import { cn } from "@/lib/utils";
 import { BackgroundWorkMobileSurface } from "./background-work-mobile-surface";
@@ -39,6 +43,8 @@ export function BackgroundWorkChip(props: BackgroundWorkChipProps) {
   const [open, setOpen] = useState(false);
   const [phoneInspectionActive, setPhoneInspectionActive] = useState(false);
   const triggerRef = useRef<HTMLButtonElement>(null);
+  const store = useAppStoreApi();
+  const openPanel = useTaskThreadPanelStore((state) => state.openPanel);
   const {
     workloads,
     isLoading,
@@ -79,14 +85,10 @@ export function BackgroundWorkChip(props: BackgroundWorkChipProps) {
     onRequestComposerFocus?.();
   };
 
-  const openDesktop = (workId?: string, title?: string) => {
+  const openDesktop = () => {
     setOpen(false);
-    useDockviewStore.getState().addBackgroundWorkPanel?.({
-      sessionId: sessionId ?? undefined,
-      workId,
-      title,
-      inCenter: true,
-    });
+    const activeTaskId = store.getState().tasks.activeTaskId;
+    if (activeTaskId) openPanel(activeTaskId, BACKGROUND_WORK_PANEL_ID);
   };
 
   if (usesDrawer) {
@@ -131,7 +133,7 @@ export function BackgroundWorkChip(props: BackgroundWorkChipProps) {
         <RunningWorkSummary
           workloads={runningWorkloads}
           onOpenWorkload={openDesktop}
-          onOpenAll={() => openDesktop()}
+          onOpenAll={openDesktop}
         />
       </PopoverContent>
     </Popover>

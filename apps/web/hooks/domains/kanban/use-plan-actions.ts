@@ -8,7 +8,7 @@ import { getTaskMoveErrorDetail } from "@/components/task/task-move-error-messag
 import { resolveLatestTaskProjection } from "@/components/task/task-page-content-helpers";
 import { useContextFilesStore } from "@/lib/state/context-files-store";
 import { useLayoutStore } from "@/lib/state/layout-store";
-import { useDockviewStore } from "@/lib/state/dockview-store";
+import { usePlanPanelVisibility } from "@/hooks/use-plan-panel-visibility";
 import { generateUUID } from "@/lib/utils";
 import { useImplementFresh } from "./use-implement-fresh";
 import { markPlanImplementationStarted } from "@/lib/api/domains/plan-api";
@@ -272,18 +272,18 @@ function useDirectDisablePlanMode(resolvedSessionId: string | null) {
   const setActiveDocument = useAppStore((s) => s.setActiveDocument);
   const closeDocument = useLayoutStore((s) => s.closeDocument);
   const removeContextFile = useContextFilesStore((s) => s.removeFile);
-  const applyBuiltInPreset = useDockviewStore((s) => s.applyBuiltInPreset);
+  const showPlanPanel = usePlanPanelVisibility(resolvedSessionId);
 
   return useCallback(() => {
     if (!resolvedSessionId) return;
-    applyBuiltInPreset("default");
+    showPlanPanel(false);
     closeDocument(resolvedSessionId);
     setActiveDocument(resolvedSessionId, null);
     setPlanMode(resolvedSessionId, false);
     removeContextFile(resolvedSessionId, PLAN_CONTEXT_PATH);
   }, [
     resolvedSessionId,
-    applyBuiltInPreset,
+    showPlanPanel,
     closeDocument,
     setActiveDocument,
     setPlanMode,

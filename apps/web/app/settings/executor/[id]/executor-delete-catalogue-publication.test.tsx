@@ -18,12 +18,6 @@ import {
   teardown,
 } from "./executor-delete-catalogue-publication.test-helpers";
 
-// Monaco's external browser renderer cannot run here; retain loader exports.
-vi.mock("@monaco-editor/react", async (importOriginal) => ({
-  ...(await importOriginal<typeof import("@monaco-editor/react")>()),
-  default: ({ value }: { value: string }) => <textarea readOnly value={value} />,
-}));
-
 const CREATED_PROFILE = "executor.profile.created";
 const RETAINED_PROFILE = "retained-profile";
 

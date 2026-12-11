@@ -49,7 +49,7 @@ describe("isExcluded", () => {
       "lib/thing.test.ts",
       "components/thing.test.tsx",
       "lib/ws/handlers/tasks.test-helpers.ts",
-      "lib/state/dockview-panel-actions.test-utils.ts",
+      "lib/state/panel-actions.test-utils.ts",
       "global.d.ts",
     ]) {
       expect(isExcluded(file)).toBe(true);

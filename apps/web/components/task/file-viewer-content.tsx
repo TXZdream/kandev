@@ -1,46 +1,28 @@
 "use client";
 
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useCallback, useRef, useState } from "react";
 import CodeMirror from "@uiw/react-codemirror";
 import { vscodeDark } from "@uiw/codemirror-theme-vscode";
 import { EditorView } from "@codemirror/view";
 import type { Extension } from "@codemirror/state";
 import { getCodeMirrorExtensionFromPath } from "@/lib/languages";
 import { useCodeMirrorWalkthroughRange } from "@/components/editors/codemirror/use-codemirror-walkthrough-range";
-import {
-  clearCodeMirrorCursorFlash,
-  codeMirrorCursorFlashExtension,
-  revealPendingCodeMirrorCursor,
-} from "@/components/editors/codemirror/codemirror-cursor-navigation";
 import { cn } from "@/lib/utils";
 
 type FileViewerContentProps = {
   path: string;
   content: string;
   repo?: string;
-  sessionId?: string;
   className?: string;
 };
 
-export function FileViewerContent({
-  path,
-  content,
-  repo,
-  sessionId,
-  className,
-}: FileViewerContentProps) {
+export function FileViewerContent({ path, content, repo, className }: FileViewerContentProps) {
   const langExt = getCodeMirrorExtensionFromPath(path);
-  const extensions: Extension[] = [
-    EditorView.lineWrapping,
-    EditorView.editable.of(false),
-    codeMirrorCursorFlashExtension,
-  ];
+  const extensions: Extension[] = [EditorView.lineWrapping, EditorView.editable.of(false)];
   if (langExt) {
     extensions.push(langExt);
   }
 
-  const viewRef = useRef<EditorView | null>(null);
-  const fileIdentityRef = useRef({ path, repo, sessionId });
   const [editorView, setEditorView] = useState<EditorView | null>(null);
   const areaRef = useRef<HTMLDivElement>(null);
   const walkthroughRange = useCodeMirrorWalkthroughRange({
@@ -50,34 +32,7 @@ export function FileViewerContent({
     repo,
   });
 
-  const handleCreateEditor = useCallback(
-    (view: EditorView) => {
-      viewRef.current = view;
-      setEditorView(view);
-      revealPendingCodeMirrorCursor(view, path, repo, sessionId);
-    },
-    [path, repo, sessionId],
-  );
-
-  // The same FileViewerContent instance is reused when switching files (the
-  // path prop changes without a remount), and a pending entry may be set after
-  // the editor already mounted. Re-consume + scroll whenever path changes and
-  // the EditorView exists, so the second open of a different file still jumps.
-  useEffect(() => {
-    const view = viewRef.current;
-    const previous = fileIdentityRef.current;
-    const fileChanged =
-      previous.path !== path || previous.repo !== repo || previous.sessionId !== sessionId;
-    fileIdentityRef.current = { path, repo, sessionId };
-    if (!view || !fileChanged) return;
-    clearCodeMirrorCursorFlash(view);
-    revealPendingCodeMirrorCursor(view, path, repo, sessionId);
-  }, [path, repo, sessionId]);
-
-  useEffect(() => {
-    if (!editorView) return;
-    return () => clearCodeMirrorCursorFlash(editorView);
-  }, [editorView]);
+  const handleCreateEditor = useCallback((view: EditorView) => setEditorView(view), []);
 
   return (
     <div ref={areaRef} className={cn("relative h-full overflow-hidden", className)}>

@@ -2,8 +2,6 @@
 @import "tw-animate-css";
 @import "@kandev/theme/shadcn-tailwind.css";
 @import "@kandev/theme/fonts.css";
-@import "dockview-react/dist/styles/dockview.css";
-@import "./dockview-theme.css";
 
 @source "../components/**/*.{js,ts,jsx,tsx}";
 @source "../../packages/ui/src/**/*.{js,ts,jsx,tsx}";
@@ -1566,51 +1564,6 @@ html[data-rendering-engine="webkit"] .quick-chat-dialog[data-state="closed"] {
   font-weight: bold;
 }
 
-/* Monaco Editor - Comment decorations */
-.monaco-comment-line {
-  background-color: color-mix(in oklab, var(--primary) 12%, transparent) !important;
-}
-
-/* Lines-decoration lane for commented lines, clickable bar */
-.monaco-comment-bar {
-  cursor: pointer !important;
-  background-color: color-mix(in oklab, var(--primary) 12%, transparent) !important;
-  border-left: 3px solid color-mix(in oklab, var(--primary) 58%, transparent) !important;
-}
-.monaco-comment-bar:hover {
-  background-color: color-mix(in oklab, var(--primary) 20%, transparent) !important;
-}
-
-/* Chat bubble icon on the bar (first line of a comment only) */
-.monaco-comment-bar-icon {
-  cursor: pointer !important;
-  position: relative !important;
-  background-color: color-mix(in oklab, var(--primary) 12%, transparent) !important;
-  border-left: 3px solid color-mix(in oklab, var(--primary) 58%, transparent) !important;
-}
-.monaco-comment-bar-icon:hover {
-  background-color: color-mix(in oklab, var(--primary) 20%, transparent) !important;
-}
-.monaco-comment-bar-icon::after {
-  content: "";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  width: 12px;
-  height: 12px;
-  background: var(--primary);
-  mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/></svg>");
-  -webkit-mask-image: url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='currentColor' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'><path d='M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z'/></svg>");
-  mask-size: contain;
-  -webkit-mask-size: contain;
-}
-
-/* Line number bg tint for commented lines */
-.monaco-comment-line-number {
-  background-color: color-mix(in oklab, var(--primary) 12%, transparent) !important;
-}
-
 /* TipTap Plan Editor Styles
    Element styles (headings, lists, code, etc.) come from .markdown-body above.
    Only TipTap-specific layout, container, and editor behavior styles remain here. */
@@ -2042,127 +1995,6 @@ html[data-rendering-engine="webkit"] .quick-chat-dialog[data-state="closed"] {
   pointer-events: none;
   height: 0;
   font-size: 13px;
-}
-
-/* Monaco Editor - Diff gutter indicators (colors from --git-addition / --git-deletion CSS vars) */
-.monaco-diff-added-gutter {
-  width: 3px !important;
-  margin-left: 3px;
-  background-color: rgb(var(--git-addition)) !important;
-}
-.monaco-diff-modified-gutter {
-  width: 3px !important;
-  margin-left: 3px;
-  background-color: rgb(var(--git-addition)) !important;
-}
-.monaco-diff-deleted-gutter {
-  width: 0 !important;
-  margin-left: 2px;
-  border-left: 4px solid rgb(var(--git-deletion)) !important;
-}
-
-/* Monaco Editor - Gutter comment hint ("+" hover on decoration lane) */
-.monaco-gutter-comment-hint {
-  cursor: pointer !important;
-  position: relative !important;
-}
-.monaco-gutter-comment-hint::after {
-  content: "+";
-  position: absolute;
-  top: 50%;
-  left: 50%;
-  transform: translate(-50%, -50%);
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  width: 14px;
-  height: 14px;
-  font-size: 11px;
-  font-weight: 700;
-  line-height: 1;
-  color: var(--primary-foreground);
-  border-radius: 3px;
-  background-color: var(--primary);
-}
-
-/* Monaco Editor - Gutter line selection highlight */
-.monaco-gutter-selected-line {
-  background-color: color-mix(in oklab, var(--primary) 15%, transparent) !important;
-}
-.monaco-gutter-selected-deco {
-  background-color: color-mix(in oklab, var(--primary) 15%, transparent) !important;
-}
-
-/* Monaco Editor - Walkthrough active range */
-.monaco-walkthrough-line {
-  background-color: color-mix(in oklab, var(--primary) 11%, transparent) !important;
-}
-.monaco-walkthrough-line-number {
-  background-color: color-mix(in oklab, var(--primary) 15%, transparent) !important;
-  color: var(--foreground) !important;
-}
-.monaco-walkthrough-range,
-.monaco-walkthrough-range-start {
-  background-color: color-mix(in oklab, var(--primary) 10%, transparent) !important;
-}
-.monaco-walkthrough-range-start {
-  border-left: 3px solid color-mix(in oklab, var(--primary) 72%, transparent) !important;
-}
-
-/* The prompt editor uses the dark editor theme in every app theme. A
-   read-only one sits on a lighter dark surface (keeping the theme's text
-   contrast) without a cursor, inside a dashed frame, so it reads as
-   read-only next to an editable one. */
-.settings-prompt-editor[data-read-only="true"] .monaco-editor {
-  --vscode-editor-background: #2a2a2a !important;
-  --vscode-editorGutter-background: #2a2a2a !important;
-}
-
-.settings-prompt-editor[data-read-only="true"] .monaco-editor .cursors-layer {
-  display: none;
-}
-
-/* Monaco Editor - Peek view / references widget overrides */
-.settings-prompt-editor .monaco-editor .suggest-widget {
-  /* Keep completion rows above the mobile settings save bar. */
-  z-index: 50;
-}
-
-.monaco-editor .peekview-widget .head {
-  box-sizing: border-box;
-}
-
-.monaco-editor .peekview-widget .head .peekview-title .filename {
-  font-size: 12px;
-  font-weight: 500;
-}
-
-.monaco-editor .peekview-widget .head .peekview-title .dirname {
-  font-size: 11px;
-}
-
-/* Match references list font size to editor font size */
-.monaco-editor .reference-zone-widget .ref-tree .monaco-list-row {
-  font-size: var(--font-mono-size) !important;
-  height: 20px !important;
-  line-height: 20px !important;
-}
-
-.monaco-editor .reference-zone-widget .ref-tree .reference-file {
-  font-size: var(--font-mono-size) !important;
-  height: 22px !important;
-  line-height: 22px !important;
-}
-
-.monaco-editor .reference-zone-widget .ref-tree .monaco-tl-contents {
-  padding-left: 4px;
-}
-
-.monaco-editor .reference-zone-widget .ref-tree .reference-file .count {
-  font-size: 10px;
-  line-height: 14px;
-  padding: 0 5px;
-  border-radius: 8px;
 }
 
 /* Pipeline node glow for running tasks — static ring on the element, the pulse

@@ -290,7 +290,6 @@ const adapters: MessageAdapter[] = [
       <ToolEditMessage
         comment={comment}
         worktreePath={ctx.worktreePath}
-        sessionId={ctx.sessionId}
         onOpenFile={ctx.onOpenFile}
       />
     ),
@@ -301,7 +300,6 @@ const adapters: MessageAdapter[] = [
       <ToolReadMessage
         comment={comment}
         worktreePath={ctx.worktreePath}
-        sessionId={ctx.sessionId}
         onOpenFile={ctx.onOpenFile}
       />
     ),

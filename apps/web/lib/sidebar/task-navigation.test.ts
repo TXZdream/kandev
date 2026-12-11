@@ -1,10 +1,5 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 
-const mockReleasePortalScrollRestoration = vi.hoisted(() => vi.fn());
-vi.mock("@/lib/layout/panel-portal-host", () => ({
-  releasePortalScrollRestoration: mockReleasePortalScrollRestoration,
-}));
-
 import {
   TASK_ROW_DOM_ATTR,
   TASK_ROW_REVEAL_CLASS,
@@ -82,7 +77,6 @@ function setReducedMotion(reducedMotion: boolean) {
 afterEach(() => {
   cancelSidebarTaskReveal();
   document.body.innerHTML = "";
-  mockReleasePortalScrollRestoration.mockReset();
   vi.restoreAllMocks();
   vi.unstubAllGlobals();
   vi.useRealTimers();
@@ -168,7 +162,6 @@ describe("revealSidebarTask", () => {
       block: "nearest",
       inline: "nearest",
     });
-    expect(mockReleasePortalScrollRestoration).toHaveBeenCalledWith(viewport);
     expect(row.classList.contains(TASK_ROW_REVEAL_CLASS)).toBe(true);
   });
 

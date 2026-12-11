@@ -165,57 +165,13 @@ describe("useAppShortcuts", () => {
     expect(mockToggleAppSidebar).not.toHaveBeenCalled();
   });
 
-  it("opens task content search before an editable target handles Cmd/Ctrl+Shift+F", () => {
-    renderHook(() => useAppShortcuts());
-    const input = document.createElement("input");
-    document.body.appendChild(input);
-
-    const event = pressContentSearch("ctrlKey", input);
-
-    expect(mockOpenMode).toHaveBeenCalledWith("search-content");
-    expect(event.defaultPrevented).toBe(true);
-    input.remove();
-  });
-
-  it("opens task content search with Cmd on macOS", () => {
-    renderHook(() => useAppShortcuts());
-
-    const event = pressContentSearch("metaKey");
-
-    expect(mockOpenMode).toHaveBeenCalledWith("search-content");
-    expect(event.defaultPrevented).toBe(true);
-  });
-
-  it("does not intercept content search outside an active task workbench", () => {
-    mockPathname = "/";
+  it("leaves Cmd/Ctrl+Shift+F to the focused surface", () => {
     renderHook(() => useAppShortcuts());
 
     const event = pressContentSearch("ctrlKey");
 
     expect(mockOpenMode).not.toHaveBeenCalled();
     expect(event.defaultPrevented).toBe(false);
-  });
-
-  it("uses a stored content-search override instead of its default", () => {
-    mockShortcuts = {
-      CONTENT_SEARCH: { key: "g", modifiers: { ctrlOrCmd: true, shift: true } },
-    };
-    renderHook(() => useAppShortcuts());
-
-    pressContentSearch("ctrlKey");
-    expect(mockOpenMode).not.toHaveBeenCalled();
-
-    const event = new KeyboardEvent("keydown", {
-      key: "g",
-      ctrlKey: true,
-      shiftKey: true,
-      bubbles: true,
-      cancelable: true,
-    });
-    window.dispatchEvent(event);
-
-    expect(mockOpenMode).toHaveBeenCalledWith("search-content");
-    expect(event.defaultPrevented).toBe(true);
   });
 
   it("leaves panel-local Cmd/Ctrl+F untouched", () => {

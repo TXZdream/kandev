@@ -75,7 +75,7 @@ new messages, so that I know which tasks to return to.
 - **AC-TASKS-TASK-UNREAD-DOT-001.9:** When a task has several sessions, the dot shall show while any of them has an unread message and shall clear only when all of them have caught up.
 - **AC-TASKS-TASK-UNREAD-DOT-001.10:** Setup script output, subagent child messages, the "New session started" and "Session resumed" status notices, recovery action cards, action-footer notices (such as git-failure, stall, and retry notices that carry action buttons), permission requests, clarification requests, and message types the transcript hides shall not by themselves make a task unread.
 - **AC-TASKS-TASK-UNREAD-DOT-001.11:** After a session is deleted and an authoritative unread-state refresh succeeds, it shall stop contributing to its task's dot. If the refresh fails at deletion, the system shall preserve the last-known unread state until a later successful refresh, which shall exclude the deleted session.
-- **AC-TASKS-TASK-UNREAD-DOT-001.12:** A session whose tab was hidden instead of deleted shall keep contributing to its task's dot until the user reopens and reads it.
+- **AC-TASKS-TASK-UNREAD-DOT-001.12:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.11; session tabs no longer exist, so no session can be hidden.
 - **AC-TASKS-TASK-UNREAD-DOT-001.13:** The dot shall expose its state to assistive technology through a localized accessible name that states the task has unread messages.
 - **AC-TASKS-TASK-UNREAD-DOT-001.14:** The desktop task list shall show the dot using its existing row layout.
 - **AC-TASKS-TASK-UNREAD-DOT-001.15:** The mobile task switcher shall show the dot using its existing row layout and touch target.

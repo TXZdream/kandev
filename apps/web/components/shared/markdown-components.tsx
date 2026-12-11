@@ -21,7 +21,6 @@ import { CodeBlock } from "@/components/task/chat/messages/code-block";
 import { MermaidBlock } from "@/components/shared/mermaid-block";
 import { ResizableMarkdownTable } from "@/components/shared/resizable-markdown-table";
 import { isMermaidContent } from "@/components/editors/tiptap/tiptap-mermaid-extension";
-import { usePanelActions } from "@/hooks/use-panel-actions";
 import { useAppStore } from "@/components/state-provider";
 import { getSessionWorkspacePath } from "@/lib/session-workspace-path";
 import { remarkMathCompat } from "@/lib/markdown/remark-math-compat";
@@ -148,6 +147,11 @@ type MarkdownLinkProps = {
   children?: ReactNode;
 };
 
+function isInternalHref(href: string | undefined): boolean {
+  if (!href) return false;
+  return (href.startsWith("/") && !href.startsWith("//")) || href.startsWith("#");
+}
+
 function MarkdownFileAnchor({
   href,
   children,
@@ -160,7 +164,7 @@ function MarkdownFileAnchor({
   worktreePath: string | null | undefined;
   relativeBasePath?: string | null;
   sourcePrefixes?: readonly string[];
-  openFile: (path: string) => void;
+  openFile?: (path: string) => void;
   fileRootAliases?: readonly MarkdownFileRootAlias[];
 }) {
   const target = resolveMarkdownFileTarget(href, {
@@ -171,13 +175,22 @@ function MarkdownFileAnchor({
   });
   const filePath = target?.kind === "file" ? target.path : null;
   const isBlocked = target?.kind === "blocked";
-  const isInternal =
-    !!target || (href?.startsWith("/") && !href.startsWith("//")) || href?.startsWith("#");
+  const isInternal = !!target || isInternalHref(href);
+
+  // Without an owner that can open workspace files, a file reference is
+  // shown as its text rather than as a link that does nothing.
+  if (target && !openFile) {
+    return (
+      <span title={filePath ?? undefined} data-markdown-file-reference="">
+        {children}
+      </span>
+    );
+  }
 
   const handleClick = target
     ? (event: MouseEvent<HTMLAnchorElement>) => {
         event.preventDefault();
-        if (filePath) openFile(filePath);
+        if (filePath) openFile?.(filePath);
       }
     : undefined;
 
@@ -202,7 +215,6 @@ function MarkdownFallbackLink(
     fileRootAliases?: readonly MarkdownFileRootAlias[];
   },
 ) {
-  const { openFile } = usePanelActions();
   // Choose primitives into one shallow-compared snapshot. Returning a fresh
   // object from a bare Zustand selector makes React's external-store check see
   // a new snapshot on every read and re-render without end.
@@ -257,7 +269,6 @@ function MarkdownFallbackLink(
       relativeBasePath={props.relativeBasePath ?? activeWorkspace?.agentWorkspacePath}
       sourcePrefixes={props.sourcePrefixes ?? fallbackSourcePrefixes}
       fileRootAliases={props.fileRootAliases}
-      openFile={openFile}
     />
   );
 }

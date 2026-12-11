@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { useAppStoreApi } from "@/components/state-provider";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
-import { useDockviewStore } from "@/lib/state/dockview-store";
 import {
   authenticateAgentMcp,
   isAgentMcpRecoveryBusyError,
@@ -241,7 +240,6 @@ type AuthenticateOptions = {
   sessionId: string;
   taskId: string;
   serverId: string | undefined;
-  usesDesktopWorkbench: boolean;
   pending: "authenticate" | "retry" | null;
   setPending: (value: "authenticate" | null) => void;
   setFeedback: (value: string) => void;
@@ -251,14 +249,12 @@ function useAgentMcpAuthenticate({
   sessionId,
   taskId,
   serverId,
-  usesDesktopWorkbench,
   pending,
   setPending,
   setFeedback,
 }: AuthenticateOptions) {
   const { t } = useTranslation();
   const store = useAppStoreApi();
-  const addTerminalPanel = useDockviewStore((state) => state.addTerminalPanel);
   return async () => {
     if (!serverId || pending) return;
     const stateAtStart = store.getState();
@@ -285,19 +281,9 @@ function useAgentMcpAuthenticate({
       ) {
         return;
       }
-      if (usesDesktopWorkbench) {
-        addTerminalPanel(
-          result.terminal_id,
-          undefined,
-          result.task_environment_id,
-          taskId,
-          result.label,
-        );
-      } else {
-        const state = store.getState();
-        state.setRightPanelActiveTab(sessionId, result.terminal_id);
-        state.setMobileSessionPanel(sessionId, "terminal");
-      }
+      const state = store.getState();
+      state.setRightPanelActiveTab(sessionId, result.terminal_id);
+      state.setMobileSessionPanel(sessionId, "terminal");
       setFeedback(t("task:agentMcpAuthenticationTerminalOpened"));
     } catch {
       setFeedback(t("task:agentMcpRecoveryFailed"));
@@ -317,7 +303,7 @@ export function AgentMcpPrepareActions({
   taskId: string;
 }) {
   const { t } = useTranslation();
-  const { isFinePointer, isMobile, usesDesktopWorkbench } = useResponsiveBreakpoint();
+  const { isFinePointer, isMobile } = useResponsiveBreakpoint();
   const [pending, setPending] = useState<"authenticate" | "retry" | null>(null);
   const [feedback, setFeedback] = useState("");
   const [retryDiagnosticOverride, setRetryDiagnosticOverride] = useState<{
@@ -336,7 +322,6 @@ export function AgentMcpPrepareActions({
     sessionId,
     taskId,
     serverId,
-    usesDesktopWorkbench,
     pending,
     setPending,
     setFeedback,

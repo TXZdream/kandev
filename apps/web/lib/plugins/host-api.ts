@@ -150,8 +150,6 @@ import { generateUUID } from "@/lib/utils";
 import { softNavigate } from "@/lib/routing/client-router";
 import type { AppState } from "@/lib/state/store";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
-import { reviewItemId } from "@/components/task/review-selection";
-import { useDockviewStore } from "@/lib/state/dockview-store";
 import { PluginSettingsRowAdapter } from "./host-settings-row";
 import { pluginModalManager } from "./modal-manager";
 import { pluginRegistry } from "./registry";
@@ -169,7 +167,6 @@ import type {
   PluginI18nApi,
   PluginModalHandle,
   PluginTaskLinkDialogOptions,
-  PluginTaskReviewOptions,
   PluginTranslationOptions,
 } from "./types";
 import type { PluginUIApi, SettingsSaveContributor } from "@kdlbs/plugin-sdk";
@@ -186,7 +183,7 @@ const LazyChangeRequestDetail = React.lazy(async () => {
 });
 
 /**
- * Keep Monaco and the markdown editor graph off the plugin boot path. The
+ * Keep the markdown editor graph off the plugin boot path. The
  * shared detail view loads only when a plugin actually renders a review.
  */
 function PluginChangeRequestDetail(props: ChangeRequestDetailProps) {
@@ -565,7 +562,7 @@ export function buildHostApi(pluginId: string, storeApi: StoreApi<AppState>): Pl
     navigate: (href, options) => softNavigate(href, options?.replace ? "replace" : "push"),
     openModal: (options) => pluginModalManager.openModal(pluginId, options),
     openTaskLinkDialog: (options) => openTaskLinkDialog(pluginId, options),
-    openTaskReview: (options) => openTaskReview(storeApi, options),
+    openTaskReview: openTaskReview,
     // Sonner's imperative global. AppShell mounts <Toaster/> once, so this
     // needs no host wiring and works from plugin modal content. Scoped per
     // plugin so `.error` logs with
@@ -580,13 +577,11 @@ export function buildHostApi(pluginId: string, storeApi: StoreApi<AppState>): Pl
   };
 }
 
-function openTaskReview(storeApi: StoreApi<AppState>, options: PluginTaskReviewOptions): void {
-  if (options.presentation === "desktop") {
-    useDockviewStore.getState().addReviewPanel(options);
-    return;
-  }
-  storeApi.getState().setMobileSessionReview(options.sessionId, reviewItemId(options));
-}
+/**
+ * Task review happens on the change request itself; the host has no in-app
+ * review surface, so a plugin review request has nothing to open.
+ */
+function openTaskReview(): void {}
 
 function openTaskLinkDialog(
   pluginId: string,

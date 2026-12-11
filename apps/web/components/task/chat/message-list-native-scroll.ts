@@ -3,7 +3,6 @@
 import { cancelChatScrollMotion } from "./chat-scroll-motion";
 import { useChatScrollMotion } from "./use-chat-scroll-motion";
 import { useCallback, useEffect, useLayoutEffect, useRef, useState } from "react";
-import { useDockviewStore, type PendingChatScrollRestore } from "@/lib/state/dockview-store";
 import { useAppStoreApi } from "@/components/state-provider";
 import { getStoredAutoScrollTop } from "@/lib/local-storage";
 import {
@@ -916,11 +915,7 @@ export function useAutoScroll(params: AutoScrollParams) {
     instant: scrollNativeToBottom,
     onUserScrollIntent: markUpwardScrollIntent,
     isBlocked: () =>
-      motionBlocked ||
-      initialPlacementPending ||
-      isProgrammaticScrollLockedRef.current() ||
-      useDockviewStore.getState().pendingChatScrollTop !== null ||
-      useDockviewStore.getState().isRestoringLayout,
+      motionBlocked || initialPlacementPending || isProgrammaticScrollLockedRef.current(),
   });
   const { resyncIsNearBottom, markNotNearBottom } = useFollowIntent({
     scrollRef,
@@ -969,7 +964,6 @@ export function useAutoScroll(params: AutoScrollParams) {
     isNearBottomRef,
     enabledRef,
     hasUnreadDividerRef,
-    sessionIdRef,
     isProgrammaticScrollLockedRef,
     initialPlacementPending,
   });
@@ -1236,7 +1230,6 @@ function useAutoScrollOnContent({
       shouldAutoScrollToBottom({
         isNearBottom: isNearBottomRef.current,
         isProgrammaticScrollLocked: isProgrammaticScrollLocked(),
-        hasPendingLayoutRestore: useDockviewStore.getState().pendingChatScrollTop !== null,
       }) &&
       enabled
     ) {
@@ -1277,7 +1270,6 @@ function useAutoScrollOnContent({
       shouldAutoScrollToBottom({
         isNearBottom: isNearBottomRef.current,
         isProgrammaticScrollLocked: isProgrammaticScrollLocked(),
-        hasPendingLayoutRestore: useDockviewStore.getState().pendingChatScrollTop !== null,
       }) &&
       enabled
     ) {
@@ -1307,7 +1299,6 @@ function useCatchUpOnVisible({
   isNearBottomRef,
   enabledRef,
   hasUnreadDividerRef,
-  sessionIdRef,
   isProgrammaticScrollLockedRef,
   initialPlacementPending,
 }: {
@@ -1316,7 +1307,6 @@ function useCatchUpOnVisible({
   isNearBottomRef: React.RefObject<boolean>;
   enabledRef: React.RefObject<boolean>;
   hasUnreadDividerRef: React.RefObject<boolean>;
-  sessionIdRef: React.RefObject<string | null>;
   isProgrammaticScrollLockedRef: React.RefObject<() => boolean>;
   initialPlacementPending: boolean;
 }) {
@@ -1337,13 +1327,6 @@ function useCatchUpOnVisible({
         (isProgrammaticScrollLockedRef.current?.() ?? false)
       )
         return;
-      const dockviewState = useDockviewStore.getState();
-      if (
-        dockviewState.pendingChatScrollTop !== null ||
-        dockviewState.scrollTarget?.sessionId === sessionIdRef.current
-      ) {
-        return;
-      }
       const el = scrollRef.current;
       if (!el) return;
       scrollNativeToBottom(el);
@@ -1636,12 +1619,8 @@ type InitialScrollApplyParams = {
   activationPendingRef: React.RefObject<boolean>;
   isVisibleRef: React.RefObject<boolean>;
   isNearBottomRef: React.RefObject<boolean>;
-  pendingChatScrollTop: PendingChatScrollRestore | null;
-  completedChatScrollRestore: { sessionId: string | null; token: number } | null;
-  deferredLayoutRestoreTokenRef: React.RefObject<number | null>;
   isCurrentVisit: () => boolean;
   completeInitialPlacement: () => void;
-  envSwitchPlacementToken: number | null;
   hasUnreadDivider: boolean;
   isProgrammaticScrollLocked: () => boolean;
   phase: "provisional" | "final";
@@ -1657,39 +1636,13 @@ function markInitialScrollConsumed(
   completeInitialPlacement();
 }
 
-function completeEnvSwitchPlacement(envSwitchPlacementToken: number | null): void {
-  if (envSwitchPlacementToken !== null) {
-    if (isDebug()) {
-      placementDebug("placement request completed", { token: envSwitchPlacementToken });
-    }
-    useDockviewStore.getState().completePendingChatInitialPlacement(envSwitchPlacementToken);
-  }
-}
-
-function isCurrentEnvSwitchPlacement(
-  pending: { sessionId: string; token: number } | null,
-  sessionId: string | null,
-  token: number | null,
-): boolean {
-  if (token === null) return true;
-  return pending?.token === token && pending.sessionId === sessionId;
-}
-
-export type CompetingInitialScrollOwner =
-  | "layout-restore"
-  | "explicit-target"
-  | "unread-divider"
-  | "programmatic-scroll";
+export type CompetingInitialScrollOwner = "unread-divider" | "programmatic-scroll";
 
 export function resolveCompetingInitialScrollOwner(params: {
-  hasPendingLayoutRestore: boolean;
-  hasExplicitScrollTarget: boolean;
   hasUnreadDivider: boolean;
   enabled: boolean;
   isProgrammaticScrollLocked: () => boolean;
 }): CompetingInitialScrollOwner | null {
-  if (params.hasPendingLayoutRestore) return "layout-restore";
-  if (params.hasExplicitScrollTarget) return "explicit-target";
   if (params.enabled && params.hasUnreadDivider) return "unread-divider";
   if (params.isProgrammaticScrollLocked()) return "programmatic-scroll";
   return null;
@@ -1703,13 +1656,11 @@ function reportInitialPlacement(params: {
   phase: InitialScrollApplyParams["phase"];
   element: HTMLDivElement;
   sessionId: string | null;
-  token: number | null;
   enabled: boolean;
 }): void {
   if (!isDebug()) return;
   placementDebug(`${params.phase} placement`, {
     sessionId: params.sessionId,
-    token: params.token,
     owner: resolveInitialPlacementOwner(params.enabled),
     scrollTop: params.element.scrollTop,
     scrollHeight: params.element.scrollHeight,
@@ -1717,93 +1668,25 @@ function reportInitialPlacement(params: {
   });
 }
 
-function completeFinalEnvSwitchPlacement(
-  phase: InitialScrollApplyParams["phase"],
-  token: number | null,
-): void {
-  if (phase === "final") completeEnvSwitchPlacement(token);
-}
-
 function finishAppliedInitialPlacement(params: {
   phase: InitialScrollApplyParams["phase"];
   enabled: boolean;
   scrollTop: number;
   element: HTMLDivElement;
-  envSwitchPlacementToken: number | null;
   syncNearBottom: () => void;
 }): void {
   if (params.phase === "provisional") return;
   if (params.enabled || params.scrollTop <= 0 || params.element.scrollTop >= params.scrollTop - 1) {
-    completeEnvSwitchPlacement(params.envSwitchPlacementToken);
     return;
   }
   scheduleClampedScrollRestore({
     element: params.element,
     targetScrollTop: params.scrollTop,
     onApply: params.syncNearBottom,
-    onComplete: () => completeEnvSwitchPlacement(params.envSwitchPlacementToken),
   });
 }
 
 type InitialScrollPlacementResult = "applied" | "deferred";
-
-function getInitialPlacementDockviewState(
-  params: InitialScrollApplyParams,
-): ReturnType<typeof useDockviewStore.getState> | null {
-  if (!params.isVisibleRef.current || !params.isCurrentVisit()) return null;
-  const dockviewState = useDockviewStore.getState();
-  if (
-    !isCurrentEnvSwitchPlacement(
-      dockviewState.pendingChatInitialPlacement,
-      params.sessionId,
-      params.envSwitchPlacementToken,
-    )
-  ) {
-    return null;
-  }
-  return dockviewState;
-}
-
-function handleLayoutRestoreOwnership(
-  params: InitialScrollApplyParams,
-): InitialScrollPlacementResult | null {
-  const pendingLayoutRestore =
-    params.pendingChatScrollTop?.sessionId === params.sessionId
-      ? params.pendingChatScrollTop
-      : null;
-  if (pendingLayoutRestore) {
-    params.deferredLayoutRestoreTokenRef.current = pendingLayoutRestore.token;
-    placementDebug(`${params.phase} placement deferred`, {
-      sessionId: params.sessionId,
-      owner: "layout-restore",
-      token: pendingLayoutRestore.token,
-    });
-    return "deferred";
-  }
-
-  const deferredToken = params.deferredLayoutRestoreTokenRef.current;
-  if (deferredToken === null) return null;
-  params.deferredLayoutRestoreTokenRef.current = null;
-  if (
-    params.completedChatScrollRestore?.sessionId !== params.sessionId ||
-    params.completedChatScrollRestore.token !== deferredToken
-  ) {
-    return null;
-  }
-
-  markInitialScrollConsumed(
-    params.didInitialScroll,
-    params.activationPendingRef,
-    params.completeInitialPlacement,
-  );
-  completeEnvSwitchPlacement(params.envSwitchPlacementToken);
-  placementDebug(`${params.phase} placement delegated`, {
-    sessionId: params.sessionId,
-    owner: "layout-restore",
-    token: params.envSwitchPlacementToken,
-  });
-  return "applied";
-}
 
 function resolveCompetingInitialPlacement(
   params: InitialScrollApplyParams,
@@ -1813,7 +1696,6 @@ function resolveCompetingInitialPlacement(
     placementDebug(`${params.phase} placement deferred`, {
       sessionId: params.sessionId,
       owner,
-      token: params.envSwitchPlacementToken,
     });
     return "deferred";
   }
@@ -1821,14 +1703,12 @@ function resolveCompetingInitialPlacement(
   placementDebug(`${params.phase} placement delegated`, {
     sessionId: params.sessionId,
     owner,
-    token: params.envSwitchPlacementToken,
   });
   markInitialScrollConsumed(
     params.didInitialScroll,
     params.activationPendingRef,
     params.completeInitialPlacement,
   );
-  completeEnvSwitchPlacement(params.envSwitchPlacementToken);
   return "applied";
 }
 
@@ -1842,21 +1722,12 @@ function applyInitialScrollPosition(params: InitialScrollApplyParams): "applied"
     activationPendingRef,
     isNearBottomRef,
     completeInitialPlacement,
-    envSwitchPlacementToken,
     hasUnreadDivider,
     isProgrammaticScrollLocked,
     phase,
   } = params;
-  const dockviewState = getInitialPlacementDockviewState(params);
-  if (!dockviewState) return "deferred";
-  const restoreOutcome = handleLayoutRestoreOwnership(params);
-  if (restoreOutcome) return restoreOutcome;
-  const hasPendingLayoutRestore = false;
-  const hasExplicitScrollTarget =
-    sessionId !== null && dockviewState.scrollTarget?.sessionId === sessionId;
+  if (!params.isVisibleRef.current || !params.isCurrentVisit()) return "deferred";
   const competingOwner = resolveCompetingInitialScrollOwner({
-    hasPendingLayoutRestore,
-    hasExplicitScrollTarget,
     hasUnreadDivider,
     enabled,
     isProgrammaticScrollLocked,
@@ -1871,18 +1742,12 @@ function applyInitialScrollPosition(params: InitialScrollApplyParams): "applied"
     : undefined;
   const scrollTop = resolveNativeInitialScrollTop({
     enabled,
-    hasPendingLayoutRestore,
     savedScrollTop,
     scrollHeight: element.scrollHeight,
   });
   if (phase === "final") {
     markInitialScrollConsumed(didInitialScroll, activationPendingRef, completeInitialPlacement);
   }
-  if (scrollTop === null) {
-    completeFinalEnvSwitchPlacement(phase, envSwitchPlacementToken);
-    return phase === "final" ? "applied" : "deferred";
-  }
-
   const syncNearBottom = () => {
     isNearBottomRef.current = !hasTranscriptProgressedPastView({
       scrollTop,
@@ -1897,7 +1762,6 @@ function applyInitialScrollPosition(params: InitialScrollApplyParams): "applied"
     phase,
     element,
     sessionId,
-    token: envSwitchPlacementToken,
     enabled,
   });
   finishAppliedInitialPlacement({
@@ -1905,7 +1769,6 @@ function applyInitialScrollPosition(params: InitialScrollApplyParams): "applied"
     enabled,
     scrollTop,
     element,
-    envSwitchPlacementToken,
     syncNearBottom,
   });
   return "applied";
@@ -1920,33 +1783,19 @@ function shouldSkipProvisionalPlacement(
   return phase === "provisional" && ((enabled && hasUnreadDivider) || provisionalApplied);
 }
 
-function useInitialPlacementLatches(
-  sessionId: string | null,
-  envSwitchPlacementToken: number | null,
-) {
-  const visitRef = useRef({ sessionId, token: envSwitchPlacementToken, id: 1 });
+function useInitialPlacementLatches(sessionId: string | null) {
+  const visitRef = useRef({ sessionId, id: 1 });
   const didInitialScroll = useRef(false);
   const readerPositionClaimed = useRef(false);
   const startAlignedTargetRef = useRef<string | null>(null);
   const provisionalAppliedRef = useRef(false);
-  const deferredLayoutRestoreTokenRef = useRef<number | null>(null);
   const [completedVisitId, setCompletedVisitId] = useState<number | null>(null);
-  if (
-    visitRef.current.sessionId !== sessionId ||
-    (envSwitchPlacementToken !== null && envSwitchPlacementToken !== visitRef.current.token)
-  ) {
-    visitRef.current = {
-      sessionId,
-      token: envSwitchPlacementToken,
-      id: visitRef.current.id + 1,
-    };
+  if (visitRef.current.sessionId !== sessionId) {
+    visitRef.current = { sessionId, id: visitRef.current.id + 1 };
     didInitialScroll.current = false;
     readerPositionClaimed.current = false;
     startAlignedTargetRef.current = null;
     provisionalAppliedRef.current = false;
-    deferredLayoutRestoreTokenRef.current = null;
-  } else if (envSwitchPlacementToken !== null) {
-    visitRef.current.token = envSwitchPlacementToken;
   }
   const visitId = visitRef.current.id;
   const isCurrentVisit = useCallback(() => visitRef.current.id === visitId, [visitId]);
@@ -1960,7 +1809,6 @@ function useInitialPlacementLatches(
     readerPositionClaimed,
     startAlignedTargetRef,
     provisionalAppliedRef,
-    deferredLayoutRestoreTokenRef,
     isCurrentVisit,
     completeInitialPlacement,
     initialPlacementPending: completedVisitId !== visitId,
@@ -1970,16 +1818,8 @@ function useInitialPlacementLatches(
 type InitialPlacementLatches = ReturnType<typeof useInitialPlacementLatches>;
 
 function useNativePlacementOwnership(sessionId: string | null) {
-  const pendingChatInitialPlacement = useDockviewStore(
-    (state) => state.pendingChatInitialPlacement,
-  );
-  const isRestoringLayout = useDockviewStore((state) => state.isRestoringLayout);
-  const pendingChatScrollTop = useDockviewStore((state) => state.pendingChatScrollTop);
-  const completedChatScrollRestore = useDockviewStore((state) => state.completedChatScrollRestore);
-  const envSwitchPlacementToken =
-    pendingChatInitialPlacement?.sessionId === sessionId ? pendingChatInitialPlacement.token : null;
-  const placementLatches = useInitialPlacementLatches(sessionId, envSwitchPlacementToken);
-  const claimReaderPosition = useReaderPositionClaim(placementLatches, envSwitchPlacementToken);
+  const placementLatches = useInitialPlacementLatches(sessionId);
+  const claimReaderPosition = useReaderPositionClaim(placementLatches);
   const isReaderPositionClaimed = useIsReaderPositionClaimed(placementLatches);
   const [placementRevision, notifyPlacementRelease] = useState(0);
   const onPlacementReleased = useCallback(
@@ -1987,29 +1827,21 @@ function useNativePlacementOwnership(sessionId: string | null) {
     [],
   );
   return {
-    envSwitchPlacementToken,
     placementLatches,
     initialPlacementPending: placementLatches.initialPlacementPending,
     claimReaderPosition,
     isReaderPositionClaimed,
-    isRestoringLayout,
-    pendingChatScrollTop,
-    completedChatScrollRestore,
     placementRevision,
     onPlacementReleased,
   };
 }
 
-function useReaderPositionClaim(
-  placementLatches: InitialPlacementLatches,
-  envSwitchPlacementToken: number | null,
-) {
+function useReaderPositionClaim(placementLatches: InitialPlacementLatches) {
   return useCallback(() => {
     placementLatches.readerPositionClaimed.current = true;
     placementLatches.didInitialScroll.current = true;
     placementLatches.completeInitialPlacement();
-    completeEnvSwitchPlacement(envSwitchPlacementToken);
-  }, [envSwitchPlacementToken, placementLatches]);
+  }, [placementLatches]);
 }
 
 function useIsReaderPositionClaimed(placementLatches: InitialPlacementLatches) {
@@ -2025,11 +1857,7 @@ type InitialScrollPositionParams = {
   isNearBottomRef: React.RefObject<boolean>;
   isVisible: boolean;
   historyRefreshPending: boolean;
-  pendingChatScrollTop: PendingChatScrollRestore | null;
-  completedChatScrollRestore: { sessionId: string | null; token: number } | null;
   placementRevision: number;
-  envSwitchPlacementToken: number | null;
-  isRestoringLayout: boolean;
   isProgrammaticScrollLocked: () => boolean;
   placementLatches: InitialPlacementLatches;
 };
@@ -2040,14 +1868,12 @@ type InitialScrollPositionEffectParams = Omit<InitialScrollPositionParams, "plac
   provisionalAppliedRef: React.RefObject<boolean>;
   isVisibleRef: React.RefObject<boolean>;
   activationPendingRef: React.RefObject<boolean>;
-  deferredLayoutRestoreTokenRef: React.RefObject<number | null>;
   isCurrentVisit: () => boolean;
   completeInitialPlacement: () => void;
 };
 
 function handleEmptyTranscriptPlacement(params: {
   hasEmptyTranscript: boolean;
-  envSwitchPlacementToken: number | null;
   historyRefreshPending: boolean;
   didInitialScroll: React.RefObject<boolean>;
   activationPendingRef: React.RefObject<boolean>;
@@ -2060,7 +1886,6 @@ function handleEmptyTranscriptPlacement(params: {
       params.activationPendingRef,
       params.completeInitialPlacement,
     );
-    completeEnvSwitchPlacement(params.envSwitchPlacementToken);
   }
   return true;
 }
@@ -2077,29 +1902,18 @@ function runInitialScrollPositionEffect(
     isNearBottomRef,
     isVisible,
     historyRefreshPending,
-    pendingChatScrollTop,
-    completedChatScrollRestore,
-    envSwitchPlacementToken,
-    isRestoringLayout,
     isProgrammaticScrollLocked,
     storeApi,
     didInitialScroll,
     provisionalAppliedRef,
     isVisibleRef,
     activationPendingRef,
-    deferredLayoutRestoreTokenRef,
     isCurrentVisit,
     completeInitialPlacement,
   } = params;
-  if (!isCurrentVisit()) return;
-  // Capture only this visit's matching restore before visibility can defer it.
-  if (pendingChatScrollTop?.sessionId === sessionId) {
-    deferredLayoutRestoreTokenRef.current = pendingChatScrollTop.token;
-  }
-  if (!isVisible || isRestoringLayout) return;
+  if (!isCurrentVisit() || !isVisible) return;
   const hasEmptyTranscript = handleEmptyTranscriptPlacement({
     hasEmptyTranscript: itemCount === 0,
-    envSwitchPlacementToken,
     historyRefreshPending,
     didInitialScroll,
     activationPendingRef,
@@ -2126,12 +1940,8 @@ function runInitialScrollPositionEffect(
       activationPendingRef,
       isVisibleRef,
       isNearBottomRef,
-      pendingChatScrollTop,
-      completedChatScrollRestore,
-      deferredLayoutRestoreTokenRef,
       isCurrentVisit,
       completeInitialPlacement,
-      envSwitchPlacementToken,
       hasUnreadDivider,
       isProgrammaticScrollLocked,
       phase,
@@ -2157,26 +1967,14 @@ function useInitialScrollPosition({
   isNearBottomRef,
   isVisible,
   historyRefreshPending,
-  pendingChatScrollTop,
-  completedChatScrollRestore,
   placementRevision,
-  envSwitchPlacementToken,
-  isRestoringLayout,
   isProgrammaticScrollLocked,
   placementLatches,
 }: InitialScrollPositionParams) {
   const storeApi = useAppStoreApi();
-  const {
-    didInitialScroll,
-    provisionalAppliedRef,
-    deferredLayoutRestoreTokenRef,
-    isCurrentVisit,
-    completeInitialPlacement,
-  } = placementLatches;
-  const { isVisibleRef, activationPendingRef } = useActivationPending(
-    isVisible,
-    envSwitchPlacementToken,
-  );
+  const { didInitialScroll, provisionalAppliedRef, isCurrentVisit, completeInitialPlacement } =
+    placementLatches;
+  const { isVisibleRef, activationPendingRef } = useActivationPending(isVisible);
   useEffect(
     () =>
       runInitialScrollPositionEffect({
@@ -2188,18 +1986,13 @@ function useInitialScrollPosition({
         isNearBottomRef,
         isVisible,
         historyRefreshPending,
-        pendingChatScrollTop,
-        completedChatScrollRestore,
         placementRevision,
-        envSwitchPlacementToken,
-        isRestoringLayout,
         isProgrammaticScrollLocked,
         storeApi,
         didInitialScroll,
         provisionalAppliedRef,
         isVisibleRef,
         activationPendingRef,
-        deferredLayoutRestoreTokenRef,
         isCurrentVisit,
         completeInitialPlacement,
       }),
@@ -2212,11 +2005,7 @@ function useInitialScrollPosition({
       storeApi,
       isVisible,
       historyRefreshPending,
-      pendingChatScrollTop,
-      completedChatScrollRestore,
       placementRevision,
-      envSwitchPlacementToken,
-      isRestoringLayout,
       isProgrammaticScrollLocked,
       scrollRef,
     ],
@@ -2338,11 +2127,7 @@ function useNativePaginationAndInitialPlacement(
     initialPlacementPending: boolean;
     isProgrammaticScrollLocked: () => boolean;
     isNearBottomRef: React.RefObject<boolean>;
-    pendingChatScrollTop: PendingChatScrollRestore | null;
-    completedChatScrollRestore: { sessionId: string | null; token: number } | null;
     placementRevision: number;
-    envSwitchPlacementToken: number | null;
-    isRestoringLayout: boolean;
     placementLatches: InitialPlacementLatches;
   },
   beginOlderLoad: () => void,
@@ -2362,11 +2147,7 @@ function useNativePaginationAndInitialPlacement(
     isNearBottomRef: placement.isNearBottomRef,
     isVisible: params.isVisible,
     historyRefreshPending: params.messagesLoading || (params.historyRefreshPending ?? false),
-    pendingChatScrollTop: placement.pendingChatScrollTop,
-    completedChatScrollRestore: placement.completedChatScrollRestore,
     placementRevision: placement.placementRevision,
-    envSwitchPlacementToken: placement.envSwitchPlacementToken,
-    isRestoringLayout: placement.isRestoringLayout,
     isProgrammaticScrollLocked: placement.isProgrammaticScrollLocked,
     placementLatches: placement.placementLatches,
   });
@@ -2379,7 +2160,6 @@ function useScrollToLatestAction(params: {
   cancelScrollToMessage: () => void;
   releaseProgrammaticScroll: () => void;
   placementLatches: InitialPlacementLatches;
-  envSwitchPlacementToken: number | null;
   isNearBottomRef: React.RefObject<boolean>;
   syncOwnedScrollTop: (scrollTop: number) => void;
 }) {
@@ -2389,7 +2169,6 @@ function useScrollToLatestAction(params: {
     cancelScrollToMessage,
     releaseProgrammaticScroll,
     placementLatches,
-    envSwitchPlacementToken,
     isNearBottomRef,
     syncOwnedScrollTop,
   } = params;
@@ -2400,15 +2179,9 @@ function useScrollToLatestAction(params: {
     cancelScrollToMessage();
     releaseProgrammaticScroll();
 
-    const dockviewState = useDockviewStore.getState();
-    const pendingRestore = dockviewState.pendingChatScrollTop;
-    if (sessionId && pendingRestore?.sessionId === sessionId) {
-      dockviewState.completePendingChatScrollTop(pendingRestore.token, false);
-    }
     placementLatches.readerPositionClaimed.current = true;
     placementLatches.didInitialScroll.current = true;
     placementLatches.completeInitialPlacement();
-    completeEnvSwitchPlacement(envSwitchPlacementToken);
 
     scrollNativeToBottom(element);
     isNearBottomRef.current = true;
@@ -2417,7 +2190,6 @@ function useScrollToLatestAction(params: {
     return true;
   }, [
     cancelScrollToMessage,
-    envSwitchPlacementToken,
     isNearBottomRef,
     placementLatches,
     releaseProgrammaticScroll,
@@ -2457,14 +2229,10 @@ export function useNativeScrollManagement(params: NativeScrollManagementParams) 
     isLoadingMore,
   } = params;
   const {
-    envSwitchPlacementToken,
     placementLatches,
     initialPlacementPending,
     claimReaderPosition: claimProgrammaticPosition,
     isReaderPositionClaimed,
-    isRestoringLayout,
-    pendingChatScrollTop,
-    completedChatScrollRestore,
     placementRevision,
     onPlacementReleased,
   } = useNativePlacementOwnership(sessionId);
@@ -2511,7 +2279,6 @@ export function useNativeScrollManagement(params: NativeScrollManagementParams) 
     cancelScrollToMessage,
     releaseProgrammaticScroll,
     placementLatches,
-    envSwitchPlacementToken,
     isNearBottomRef,
     syncOwnedScrollTop,
   });
@@ -2521,11 +2288,7 @@ export function useNativeScrollManagement(params: NativeScrollManagementParams) 
       initialPlacementPending,
       isProgrammaticScrollLocked,
       isNearBottomRef,
-      pendingChatScrollTop,
-      completedChatScrollRestore,
       placementRevision,
-      envSwitchPlacementToken,
-      isRestoringLayout,
       placementLatches,
     },
     prepareOlderPage,
