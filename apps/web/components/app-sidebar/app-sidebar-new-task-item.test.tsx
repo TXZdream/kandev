@@ -288,7 +288,7 @@ describe("AppSidebarNewTaskItem row actions", () => {
     expect(actions.getAttribute(ARIA_LABEL_ATTRIBUTE)).toBe(UTILITIES_LABEL);
     expect(Array.from(actions.querySelectorAll("button"))).toEqual([terminal, quickChat]);
     expect(terminal.getAttribute(ARIA_LABEL_ATTRIBUTE)).toBe("Quick terminal");
-    expect(quickChat.getAttribute(ARIA_LABEL_ATTRIBUTE)).toBe("Quick Chat");
+    expect(quickChat.getAttribute(ARIA_LABEL_ATTRIBUTE)).toBe("Assistant");
     expect(terminal.textContent).toBe("");
     expect(quickChat.textContent).toBe("");
 
@@ -332,7 +332,7 @@ describe("AppSidebarNewTaskItem row actions", () => {
 
     renderItem(false);
 
-    const quickChat = screen.getByRole("button", { name: "Quick Chat, agent working" });
+    const quickChat = screen.getByRole("button", { name: "Assistant, agent working" });
     expect(
       quickChat
         .querySelector('[data-testid="quick-chat-activity-indicator"]')
@@ -351,7 +351,7 @@ describe("AppSidebarNewTaskItem row actions", () => {
 
     renderItem(false);
 
-    const quickChat = screen.getByRole("button", { name: "Quick Chat, new response" });
+    const quickChat = screen.getByRole("button", { name: "Assistant, new response" });
     expect(
       quickChat
         .querySelector('[data-testid="quick-chat-activity-indicator"]')

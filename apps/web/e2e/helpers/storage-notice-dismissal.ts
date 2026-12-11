@@ -121,7 +121,7 @@ export function storageNoticeDismissalScenario() {
     tasks.push({ task: { id: quick.task_id }, session: { session_id: quick.session_id } });
     await page.goto("/");
     await page.keyboard.press(`${process.platform === "darwin" ? "Meta" : "Control"}+Shift+q`);
-    const dialog = page.getByRole("dialog", { name: "Quick Chat", exact: true });
+    const dialog = page.getByRole("dialog", { name: "Assistant", exact: true });
     await expect(dialog).toBeVisible();
     await expect(dialog.getByTestId("chat-input-editor")).toBeVisible();
     notify!({

@@ -366,7 +366,7 @@ test.describe("Mobile Threads view", () => {
     }
     await quickChat.tap();
     await expect(menu).toBeHidden();
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat", exact: true });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant", exact: true });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible();
     await dialog.getByTestId("quick-chat-close").tap();
     await expect(dialog).toBeHidden();

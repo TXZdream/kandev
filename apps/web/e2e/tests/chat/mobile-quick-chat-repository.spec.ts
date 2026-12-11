@@ -21,7 +21,7 @@ test.describe("Quick Chat repository context on mobile", () => {
     const modifier = process.platform === "darwin" ? "Meta" : "Control";
     await testPage.keyboard.press(`${modifier}+Shift+q`);
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
     await expect(testPage.getByTestId("assistant-panel-resize-handle")).toHaveCount(0);
     await expect(
@@ -72,7 +72,7 @@ test.describe("Quick Chat repository context on mobile", () => {
     await testPage.waitForLoadState("networkidle");
     await testPage.keyboard.press(`${modifier}+Shift+q`);
 
-    const restoredDialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const restoredDialog = testPage.getByRole("dialog", { name: "Assistant" });
     const restoredTabs = restoredDialog.getByTestId("quick-chat-tab");
     await expect(restoredTabs).toHaveCount(2);
     await expect

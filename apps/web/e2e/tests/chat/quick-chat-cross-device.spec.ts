@@ -52,7 +52,7 @@ async function openExistingQuickChat(page: Page): Promise<Locator> {
   await page.waitForLoadState("networkidle");
   const modifier = process.platform === "darwin" ? "Meta" : "Control";
   await page.keyboard.press(`${modifier}+Shift+q`);
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible({ timeout: 15_000 });
   return dialog;
 }

@@ -40,7 +40,7 @@ async function sendCommand(page: Page, command: string, marker: string) {
 }
 
 async function closeSurvivingQuickTerminals(page: Page) {
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   if (!(await dialog.isVisible().catch(() => false))) {
     const launcher = page.getByTestId("mobile-quick-chat-button");
     const menu = page.getByTestId("app-nav-trigger");
@@ -73,7 +73,7 @@ test.describe("mobile quick terminal tabs", () => {
     try {
       await testPage.getByTestId("app-nav-trigger").tap();
       await testPage.getByTestId("mobile-quick-terminal-button").tap();
-      const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+      const dialog = testPage.getByRole("dialog", { name: "Assistant" });
       await expect(dialog).toBeVisible();
       await waitForTerminalReady(testPage);
       const bar = dialog.getByTestId("mobile-terminal-keybar");
@@ -239,7 +239,7 @@ test.describe("mobile quick terminal tabs", () => {
       }
 
       await terminalButton.tap();
-      const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+      const dialog = testPage.getByRole("dialog", { name: "Assistant" });
       await expect(dialog).toBeVisible();
       await expect(dialog).toHaveClass(/pt-safe/);
       await expect(dialog).toHaveClass(/pb-safe/);

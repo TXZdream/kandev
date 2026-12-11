@@ -45,7 +45,7 @@ export async function openConfigurationChat(page: Page, touch = false): Promise<
   const launcher = page.getByTestId("settings-assistant-button");
   if (touch) await launcher.tap();
   else await launcher.click();
-  const panel = page.getByRole("dialog", { name: "Quick Chat" });
+  const panel = page.getByRole("dialog", { name: "Assistant" });
   await expect(panel).toBeVisible();
   return panel;
 }

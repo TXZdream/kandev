@@ -20,7 +20,7 @@ const HOME_COMMAND_ALIASES: CommandAliasExpectation[] = [
   { query: "custom prompts", label: "Prompts" },
   { query: "prompt templates", label: "Prompts" },
   { query: "color theme", label: "Switch to Dark Mode" },
-  { query: "new quick chat", label: "Quick Chat" },
+  { query: "new quick chat", label: "Assistant" },
   { query: "configure kandev", label: "Configuration Chat" },
   { query: "mcp configuration", label: "Configuration Chat" },
   { query: "recent tasks", label: "Open Recent Task Switcher" },

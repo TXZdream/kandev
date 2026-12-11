@@ -22,7 +22,7 @@ async function openExistingQuickChat(page: Page, mobile: boolean) {
   } else {
     await page.keyboard.press(`${process.platform === "darwin" ? "Meta" : "Control"}+Shift+q`);
   }
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible();
   return dialog;
 }

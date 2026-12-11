@@ -256,7 +256,7 @@ const SCREENS: Screen[] = [
       "Command Panel (Alt)",
       "File Search",
       "Search Task Contents",
-      "Quick Chat",
+      "Assistant",
       "Toggle Bottom Terminal",
       "Toggle Sidebar",
       "New Task",

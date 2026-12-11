@@ -9,7 +9,7 @@ import {
 } from "./quick-terminal-render-continuity-helpers";
 
 async function closeSurvivingQuickTerminals(testPage: Page) {
-  const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = testPage.getByRole("dialog", { name: "Assistant" });
   if (!(await dialog.isVisible().catch(() => false))) {
     const launcher = testPage.getByTestId("sidebar-quick-terminal-shortcut");
     if (await launcher.isVisible().catch(() => false)) await launcher.click();
@@ -57,7 +57,7 @@ test.describe("Quick Terminal render continuity", () => {
         launcher.click(),
       );
       if (prCapture.capturing) {
-        const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+        const dialog = testPage.getByRole("dialog", { name: "Assistant" });
         await expect(dialog).toBeVisible();
         await expect(testPage.getByText("Kandev update available", { exact: true })).toBeHidden({
           timeout: 10_000,

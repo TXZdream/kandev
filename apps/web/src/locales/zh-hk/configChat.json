@@ -4,7 +4,7 @@
   "closePanel": "關閉設定聊天",
   "dialogDescription": "讓代理程式管理你的工作流程、代理程式設定檔與 MCP 設定。",
   "noAgentProfiles": "暫無可用的代理程式設定檔。請先在代理程式設定中建立一個。",
-  "openInQuickChat": "在快速聊天中開啟",
+  "openInQuickChat": "在助理中開啟",
   "profileUnavailable": "所選代理程式設定檔尚不可用。請稍後再試。",
   "promptHeading": "你想設定什麼？",
   "promptPlaceholder": "詢問任何與設定相關的問題…",

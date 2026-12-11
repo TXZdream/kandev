@@ -26,7 +26,7 @@ test.describe("Mobile Quick Terminal render continuity", () => {
         await testPage.getByTestId("mobile-quick-terminal-button").tap();
       });
 
-      const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+      const dialog = testPage.getByRole("dialog", { name: "Assistant" });
       const keybar = dialog.getByTestId("mobile-terminal-keybar");
       await expect(keybar).toBeVisible();
       for (const key of ["ctrl", "ctrl-c", "tab"]) {
@@ -62,7 +62,7 @@ test.describe("Mobile Quick Terminal render continuity", () => {
           "Phone Quick Terminal retains input and shortcut controls across unrelated renders",
       });
     } finally {
-      const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+      const dialog = testPage.getByRole("dialog", { name: "Assistant" });
       if (!(await dialog.isVisible().catch(() => false))) {
         const menu = testPage.getByTestId("app-nav-trigger");
         if (await menu.isVisible().catch(() => false)) {

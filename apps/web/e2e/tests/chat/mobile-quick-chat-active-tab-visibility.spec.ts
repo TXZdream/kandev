@@ -10,7 +10,7 @@ test("phone launcher reveals the selected terminal in an overflowing row", async
   await page.goto("/");
   await page.getByTestId("app-nav-trigger").tap();
   await page.getByTestId("mobile-quick-terminal-button").tap();
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   const tabs = dialog.getByTestId("quick-terminal-tab");
   await expect(tabs).toHaveCount(1);
   for (let count = 2; count <= 5; count += 1) {

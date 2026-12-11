@@ -8,7 +8,7 @@ import {
   waitForTerminalText,
 } from "./quick-terminal-recovery-helpers";
 
-const QUICK_CHAT_TITLE = "Quick Chat";
+const QUICK_CHAT_TITLE = "Assistant";
 
 async function selectedTerminal(dialog: Locator) {
   const panel = dialog.getByTestId("quick-terminal-tab-panel");

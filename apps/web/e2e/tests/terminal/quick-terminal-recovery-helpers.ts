@@ -57,7 +57,7 @@ export async function waitForTerminalText(
 export async function openDesktopQuickTerminal(page: Page): Promise<Locator> {
   await page.goto("/");
   await page.getByTestId("sidebar-quick-terminal-shortcut").click();
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId("quick-terminal-tab-panel")).toBeVisible();
   return dialog;
@@ -69,14 +69,14 @@ export async function openMobileQuickTerminal(page: Page): Promise<Locator> {
   if ((await menuButton.getAttribute("aria-expanded")) !== "true") await menuButton.tap();
   await expect(menuButton).toHaveAttribute("aria-expanded", "true");
   await page.getByTestId("mobile-quick-terminal-button").tap();
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible();
   await expect(dialog.getByTestId("quick-terminal-tab-panel")).toBeVisible();
   return dialog;
 }
 
 export async function closeQuickTerminals(page: Page, mobile = false): Promise<void> {
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   if (!(await dialog.isVisible().catch(() => false))) {
     if (mobile) {
       const menuButton = page.getByTestId("app-nav-trigger");

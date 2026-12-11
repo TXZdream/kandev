@@ -88,7 +88,7 @@ export async function openQuickChatSetup(page: Page, navigateHome = true): Promi
   }
 
   // Wait for Quick Chat dialog.
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible({ timeout: 10_000 });
 
   // If a stale session tab is showing, click "+" to start a fresh setup form.

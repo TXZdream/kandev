@@ -51,7 +51,7 @@ test.describe("quick chat activity indicators", () => {
 
     await shortcut.click();
     await expect(indicator).toHaveCount(0);
-    await expect(testPage.getByRole("dialog", { name: "Quick Chat" })).toBeVisible();
+    await expect(testPage.getByRole("dialog", { name: "Assistant" })).toBeVisible();
 
     await testPage.keyboard.press("Escape");
     await expect(indicator).toHaveCount(0);

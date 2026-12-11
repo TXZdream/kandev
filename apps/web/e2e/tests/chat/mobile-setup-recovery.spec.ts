@@ -77,7 +77,7 @@ test.describe("Setup recovery UX (mobile)", () => {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
     await selectAgentIfNeeded(dialog, testPage);
 

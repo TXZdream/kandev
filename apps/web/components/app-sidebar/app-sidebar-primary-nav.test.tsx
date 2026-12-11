@@ -44,9 +44,9 @@ const state = {
   taskSessions: { items: {} as Record<string, { state: string; task_id: string }> },
   prepareProgress: { bySessionId: {} as Record<string, { status: string }> },
 };
-const QUICK_CHAT_LABEL = "Quick Chat";
-const QUICK_CHAT_RUNNING_LABEL = "Quick Chat, agent working";
-const QUICK_CHAT_UNSEEN_LABEL = "Quick Chat, new response";
+const QUICK_CHAT_LABEL = "Assistant";
+const QUICK_CHAT_RUNNING_LABEL = "Assistant, agent working";
+const QUICK_CHAT_UNSEEN_LABEL = "Assistant, new response";
 let mode: "office" | "kanban" | "unknown" = "kanban";
 let pathname = "/";
 

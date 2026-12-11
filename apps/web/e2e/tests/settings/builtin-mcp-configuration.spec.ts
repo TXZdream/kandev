@@ -11,7 +11,7 @@ test("configuration chats bind only Core and Configuration and expose the real c
   });
   await testPage.goto("/settings/agents");
   await testPage.getByTestId("settings-assistant-button").click();
-  const chat = testPage.getByRole("dialog", { name: "Quick Chat" });
+  const chat = testPage.getByRole("dialog", { name: "Assistant" });
   await expect(chat.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
   await chat
     .getByTestId("task-description-input")

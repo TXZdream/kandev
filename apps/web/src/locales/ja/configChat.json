@@ -4,7 +4,7 @@
   "closePanel": "設定チャットを閉じる",
   "dialogDescription": "エージェントにワークフロー、エージェントプロファイル、MCP設定の管理を頼む。",
   "noAgentProfiles": "使えるエージェントプロファイルなし。先にAgent settingsで作成。",
-  "openInQuickChat": "Quick Chatで開く",
+  "openInQuickChat": "アシスタントで開く",
   "profileUnavailable": "選択したエージェントプロファイル、まだ使えない。少し待って再試行。",
   "promptHeading": "何を設定したい?",
   "promptPlaceholder": "設定について何でも聞いて...",

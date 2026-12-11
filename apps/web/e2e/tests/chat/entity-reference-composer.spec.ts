@@ -179,7 +179,7 @@ async function openQuickChatWithAgent(page: Page): Promise<{
   await page.waitForLoadState("networkidle");
   await page.getByTestId("sidebar-quick-chat-shortcut").click();
 
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible({ timeout: 10_000 });
   const setup = dialog.getByTestId("quick-chat-setup");
   if (!(await setup.isVisible({ timeout: 1_000 }).catch(() => false))) {

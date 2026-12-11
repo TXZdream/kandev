@@ -256,7 +256,7 @@ test.describe("Mobile plugin composer actions", () => {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible();
     await selectAgentIfNeeded(dialog, testPage);
     const editor = dialog.getByTestId("task-description-input");

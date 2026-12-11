@@ -146,7 +146,7 @@ for (const surface of ["home", "workbench"]) {
     expect((await settings.boundingBox())!.y).toBeLessThan((await stats.boundingBox())!.y);
     await chat.tap();
     await expect(menu).toBeHidden();
-    await expect(testPage.getByRole("dialog", { name: "Quick Chat", exact: true })).toBeVisible();
+    await expect(testPage.getByRole("dialog", { name: "Assistant", exact: true })).toBeVisible();
   });
 }
 

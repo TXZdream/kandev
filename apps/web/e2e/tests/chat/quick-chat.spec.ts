@@ -215,7 +215,7 @@ test.describe("Quick Chat", () => {
 
     const modifier = process.platform === "darwin" ? "Meta" : "Control";
     await testPage.keyboard.press(`${modifier}+Shift+q`);
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog).toBeVisible();
 
     await testPage.keyboard.press("Escape");
@@ -919,7 +919,7 @@ test.describe("Quick Chat", () => {
 
     const modifier = process.platform === "darwin" ? "Meta" : "Control";
     await testPage.keyboard.press(`${modifier}+Shift+q`);
-    const restoredDialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const restoredDialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(restoredDialog).toBeVisible({ timeout: 10_000 });
     const restoredTab = restoredDialog.locator(
       `[data-tab-reference="conversation:${started.session_id}"]`,
@@ -1139,7 +1139,7 @@ test.describe("Quick Chat", () => {
 
     const modifier = process.platform === "darwin" ? "Meta" : "Control";
     await testPage.keyboard.press(`${modifier}+Shift+q`);
-    const restoredDialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const restoredDialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(restoredDialog).toBeVisible({ timeout: 10_000 });
     await expect
       .poll(() =>

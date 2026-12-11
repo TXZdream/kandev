@@ -4,7 +4,7 @@
   "closePanel": "关闭配置聊天",
   "dialogDescription": "让智能体管理你的工作流、智能体配置与 MCP 配置。",
   "noAgentProfiles": "暂无可用的智能体配置。请先在智能体设置中创建一个。",
-  "openInQuickChat": "在快速聊天中打开",
+  "openInQuickChat": "在助手中打开",
   "profileUnavailable": "所选智能体配置尚不可用。请稍后再试。",
   "promptHeading": "你想配置什么？",
   "promptPlaceholder": "询问任何与配置相关的问题…",

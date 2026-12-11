@@ -25,7 +25,7 @@ test.describe("quick chat activity indicators", () => {
     await expect(menu).toBeVisible();
     await waitForFiniteAnimations(menu);
     await testPage.getByTestId("mobile-quick-chat-button").tap();
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     const created = testPage.waitForResponse(
       (response) =>
         response.url().includes("/quick-chat") && response.request().method() === "POST",
@@ -96,7 +96,7 @@ test.describe("quick chat activity indicators", () => {
         response.url().includes("/quick-chat") && response.request().method() === "POST",
     );
     await entry.tap();
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await startQuickChatFromSetup(dialog, testPage);
     const { session_id: sessionId, task_id: taskId } = (await (await created).json()) as {
       session_id: string;

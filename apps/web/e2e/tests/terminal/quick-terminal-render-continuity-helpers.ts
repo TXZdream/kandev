@@ -112,7 +112,7 @@ export async function exerciseQuickTerminalRenderContinuity(
       response.request().method() === "POST",
   );
   await openTerminal();
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible();
   const terminal = dialog.getByTestId("quick-terminal-terminal");
   await expect(terminal).toBeVisible();

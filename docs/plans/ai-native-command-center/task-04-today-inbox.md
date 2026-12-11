@@ -144,5 +144,12 @@ visible tasks and cached per session revision. Tasks have no stored summary
 field, so a task without an agent reply keeps the first sentence of its
 description rather than its stage name.
 
-Remaining: changing a chip from the card (journaled), rename of the assistant,
+Slice 6: the assistant is named Assistant (zh: 助手, zh-TW/HK: 助理, ja:
+アシスタント, ko: 어시스턴트, pt-PT: Assistente) in every locale: the panel's
+accessible name, the rail entry, the command palette, the shortcut, and copy
+that called a conversation a quick chat. Search keywords keep the old name so
+existing habits still find it. The rename is copy only and is not gated by
+the flag; E2E locators moved to the new name.
+
+Remaining: changing a chip from the card (journaled),
 `today-inbox.spec.ts` and `mobile-today-inbox.spec.ts`.

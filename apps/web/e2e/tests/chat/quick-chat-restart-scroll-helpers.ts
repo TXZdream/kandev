@@ -101,7 +101,7 @@ export async function cleanupRestartScrollFixture(
 }
 
 export async function openExistingQuickChat(page: Page, mobile: boolean): Promise<Locator> {
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   const alreadyOpen = await dialog.isVisible({ timeout: 500 }).catch(() => false);
   if (!alreadyOpen) {
     if (mobile) {

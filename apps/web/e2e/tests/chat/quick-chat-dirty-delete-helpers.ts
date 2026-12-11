@@ -32,7 +32,7 @@ export async function assertDirtyQuickChatDeletion(
     } else {
       await tab.getByRole("button", { name: /^Close / }).click();
     }
-    const confirmation = page.getByRole("alertdialog", { name: "Delete Quick Chat?" });
+    const confirmation = page.getByRole("alertdialog", { name: "Delete assistant conversation?" });
     await expect(confirmation.getByTestId("delete-discard-worktree-checkbox")).toBeVisible();
     return confirmation;
   }

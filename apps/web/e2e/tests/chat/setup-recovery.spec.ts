@@ -137,7 +137,7 @@ test.describe("Setup recovery UX (desktop)", () => {
       await testPage.keyboard.press(`${modifier}+Shift+q`);
       await expect(
         testPage
-          .getByRole("dialog", { name: "Quick Chat" })
+          .getByRole("dialog", { name: "Assistant" })
           .locator(`[data-tab-reference="conversation:${created.session_id}"]`),
       ).toHaveCount(1);
     } finally {

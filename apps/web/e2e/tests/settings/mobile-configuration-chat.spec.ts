@@ -9,7 +9,7 @@ test.describe("Configuration Chat on mobile", () => {
     await expect(launcher).toBeVisible();
     await launcher.tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
     await expect(dialog.getByRole("switch", { name: "Configuration chat" })).toBeChecked();
     const viewport = testPage.viewportSize()!;
@@ -36,7 +36,7 @@ test.describe("Configuration Chat on mobile", () => {
     await testPage.goto("/settings/agents");
     await testPage.getByTestId("settings-assistant-button").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
     const viewport = testPage.viewportSize()!;
     await dialog.getByTestId("task-description-input").fill("/ask-single");

@@ -42,7 +42,7 @@ test("primary action, disclosure, destination and footer have distinct behavior"
   const terminal = sidebar.getByTestId("sidebar-quick-terminal-shortcut");
   const chat = sidebar.getByTestId("sidebar-quick-chat-shortcut");
   await expect(terminal).toHaveAttribute("aria-label", "Quick terminal");
-  await expect(chat).toHaveAttribute("aria-label", "Quick Chat");
+  await expect(chat).toHaveAttribute("aria-label", "Assistant");
   await expectControlWidth(terminal, 24);
   await expectControlWidth(chat, 24);
   await expectControlHeight(terminal, 24);
@@ -57,13 +57,13 @@ test("primary action, disclosure, destination and footer have distinct behavior"
   const quickActions = sidebar.getByTestId("sidebar-quick-actions");
   await expect(quickActions.getByRole("button")).toHaveCount(2);
   await terminal.click();
-  const terminalDialog = testPage.getByRole("dialog", { name: "Quick Chat", exact: true });
+  const terminalDialog = testPage.getByRole("dialog", { name: "Assistant", exact: true });
   await expect(terminalDialog.getByTestId("quick-terminal-tab")).toHaveCount(1);
   await closeQuickTerminalTab(testPage, terminalDialog.getByTestId("quick-terminal-tab").first());
   await expect(terminalDialog.getByTestId("quick-terminal-tab")).toHaveCount(0);
   await expect(terminalDialog).toBeHidden();
   await chat.click();
-  const chatDialog = testPage.getByRole("dialog", { name: "Quick Chat", exact: true });
+  const chatDialog = testPage.getByRole("dialog", { name: "Assistant", exact: true });
   await expect(chatDialog.getByTestId("quick-chat-setup")).toBeVisible();
   await testPage.keyboard.press("Escape");
   await expect(chatDialog).toBeHidden();

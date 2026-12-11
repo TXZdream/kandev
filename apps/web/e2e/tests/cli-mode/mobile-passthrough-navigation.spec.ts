@@ -420,7 +420,7 @@ test("Quick Terminal keeps Ctrl when the background agent reconnects", async ({
   await expect(keybar.root).toBeVisible();
   await testPage.getByTestId("app-nav-trigger").tap();
   await testPage.getByTestId("mobile-quick-terminal-button").tap();
-  const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = testPage.getByRole("dialog", { name: "Assistant" });
   const tabs = dialog.getByTestId("quick-terminal-tab");
   try {
     const terminal = dialog.getByTestId("quick-terminal-terminal");

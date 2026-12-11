@@ -55,7 +55,7 @@ async function openQuickChatWithAgent(page: Page): Promise<Locator> {
   const modifier = process.platform === "darwin" ? "Meta" : "Control";
   await page.keyboard.press(`${modifier}+Shift+q`);
 
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible({ timeout: 10_000 });
 
   const setup = dialog.getByTestId("quick-chat-setup");

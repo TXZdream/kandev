@@ -70,7 +70,7 @@ test.describe("Coordinator copilot", () => {
     const popover = await openCopilot(testPage);
     // Out of scope for this work order: no Expand, no Quick Chat tab.
     await expect(popover.getByTestId("quick-chat-tab")).toHaveCount(0);
-    await expect(popover.getByRole("button", { name: "Open in Quick Chat" })).toHaveCount(0);
+    await expect(popover.getByRole("button", { name: "Open in assistant" })).toHaveCount(0);
     // hideSessionSelectors widens the minimal toolbar to every session kind
     // (AC .004.3): no mode or model selector, not just Submit/Stop.
     await expect(popover.getByTestId("session-mode-selector")).toHaveCount(0);

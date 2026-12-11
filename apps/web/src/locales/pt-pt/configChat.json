@@ -4,7 +4,7 @@
   "closePanel": "Fechar o chat de configuração",
   "dialogDescription": "Peça a um agente para gerir fluxos de trabalho, perfis de agente e configuração MCP.",
   "noAgentProfiles": "Não há perfis de agente disponíveis. Crie um primeiro nas definições de Agentes.",
-  "openInQuickChat": "Abrir no Chat rápido",
+  "openInQuickChat": "Abrir no assistente",
   "profileUnavailable": "O perfil de agente selecionado ainda não está disponível. Tente novamente dentro de momentos.",
   "promptHeading": "O que pretende configurar?",
   "promptPlaceholder": "Pergunte o que quiser sobre a sua configuração...",

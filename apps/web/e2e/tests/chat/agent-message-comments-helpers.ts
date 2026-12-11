@@ -199,7 +199,7 @@ export async function openSeededQuickChatReply(
   await page.waitForLoadState("networkidle");
   const modifier = process.platform === "darwin" ? "Meta" : "Control";
   await page.keyboard.press(`${modifier}+Shift+q`);
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible({ timeout: 15_000 });
   await expect(dialog.getByTestId("quick-chat-messages")).toBeVisible();
   await expect(dialog.locator(".tiptap.ProseMirror")).toBeVisible({ timeout: 30_000 });

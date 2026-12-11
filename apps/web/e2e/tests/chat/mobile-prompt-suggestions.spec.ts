@@ -8,7 +8,7 @@ async function openMobileQuickChat(page: Page): Promise<Locator> {
   await page.waitForLoadState("networkidle");
   await page.getByTestId("app-nav-trigger").tap();
   await page.getByTestId("mobile-quick-chat-button").tap();
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible({ timeout: 10_000 });
   return dialog;
 }

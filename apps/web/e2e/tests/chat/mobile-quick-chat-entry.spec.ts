@@ -42,7 +42,7 @@ test.describe("Quick Chat entry points on mobile", () => {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await startQuickChatFromSetup(dialog, testPage);
     await sendQuickChatMessage(dialog, testPage, "/e2e:clarification-multi");
 
@@ -66,7 +66,7 @@ test.describe("Quick Chat entry points on mobile", () => {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await startQuickChatFromSetup(dialog, testPage);
 
     const layout = await readQuickChatViewportLayout(dialog);
@@ -105,7 +105,7 @@ test.describe("Quick Chat entry points on mobile", () => {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
     const panelBox = await testPage.getByTestId("assistant-panel").boundingBox();
     expect(panelBox!.x).toBe(0);
@@ -130,7 +130,7 @@ test.describe("Quick Chat entry points on mobile", () => {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
 
     const expectPhoneBounds = async (width: number) => {
@@ -208,7 +208,7 @@ test.describe("Quick Chat entry points on mobile", () => {
     await context.tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     const setup = dialog.getByTestId("quick-chat-setup");
     const modeSwitch = setup.getByTestId("quick-chat-configuration-action");
     await modeSwitch.tap();
@@ -239,7 +239,7 @@ test.describe("Quick Chat entry points on mobile", () => {
     await expect(sheet).toBeVisible();
     await testPage.getByTestId("mobile-sheet-quick-chat").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
     // Opening quick chat dismisses the task switcher sheet.
     await expect(sheet).not.toBeVisible();

@@ -139,7 +139,7 @@ test.describe("Sidebar customization on desktop", () => {
     await expect(section).toBeVisible();
     await section.click();
     await expect(
-      testPage.getByRole("button", { name: "Quick Chat", exact: true }).last(),
+      testPage.getByRole("button", { name: "Assistant", exact: true }).last(),
     ).toBeVisible();
   });
 

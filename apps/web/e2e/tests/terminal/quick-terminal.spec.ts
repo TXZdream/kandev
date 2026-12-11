@@ -3,7 +3,7 @@ import { expect, test } from "../../fixtures/test-base";
 import { assertLocatorWithinViewportX } from "../../helpers/layout-assertions";
 import { closeQuickTerminalTab } from "./terminal-test-helpers";
 
-const QUICK_CHAT_TITLE = "Quick Chat";
+const QUICK_CHAT_TITLE = "Assistant";
 
 async function readQuickTerminalBuffer(page: Page): Promise<string> {
   return page.evaluate(() => {

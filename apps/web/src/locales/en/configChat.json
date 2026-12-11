@@ -4,7 +4,7 @@
   "closePanel": "Close configuration chat",
   "dialogDescription": "Ask an agent to manage workflows, agent profiles, and MCP configuration.",
   "noAgentProfiles": "No agent profiles are available. Create one in Agent settings first.",
-  "openInQuickChat": "Open in Quick Chat",
+  "openInQuickChat": "Open in assistant",
   "profileUnavailable": "The selected agent profile is not available yet. Try again shortly.",
   "promptHeading": "What would you like to configure?",
   "promptPlaceholder": "Ask anything about your configuration...",

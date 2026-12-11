@@ -12,7 +12,7 @@ test("phone Quick Chat rename survives an external focus change", async ({
   await testPage.goto("/");
   await testPage.getByTestId("app-nav-trigger").tap();
   await testPage.getByTestId("mobile-quick-chat-button").tap();
-  const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = testPage.getByRole("dialog", { name: "Assistant" });
   const started = await startQuickChatFromSetup(dialog, testPage, "/e2e:simple-message");
   const tab = dialog
     .locator(`[data-tab-reference="conversation:${started.session_id}"]`)

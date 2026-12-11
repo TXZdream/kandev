@@ -189,7 +189,7 @@ test("phone drawer actions keep touch targets, focus handoff, and direct Stats a
 
   await trigger.tap();
   await menu.getByTestId("mobile-quick-chat-button").tap();
-  const quickChat = testPage.getByRole("dialog", { name: "Quick Chat", exact: true });
+  const quickChat = testPage.getByRole("dialog", { name: "Assistant", exact: true });
   await expect(menu).toBeHidden();
   await expect(quickChat.getByTestId("quick-chat-setup")).toBeVisible();
   await quickChat.getByTestId("quick-chat-close").tap();
@@ -199,7 +199,7 @@ test("phone drawer actions keep touch targets, focus handoff, and direct Stats a
   await trigger.tap();
   await menu.getByTestId("mobile-quick-terminal-button").tap();
   // Quick Terminal is a tab in the shared Quick Chat dialog host.
-  const quickTerminal = testPage.getByRole("dialog", { name: "Quick Chat", exact: true });
+  const quickTerminal = testPage.getByRole("dialog", { name: "Assistant", exact: true });
   await expect(menu).toBeHidden();
   const terminalTabs = quickTerminal.getByTestId("quick-terminal-tab");
   await expect(terminalTabs).toHaveCount(1);

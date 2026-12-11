@@ -12,7 +12,7 @@ test.describe("Reverse search focus restoration on mobile", () => {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await startQuickChatFromSetup(dialog, testPage);
     const editor = dialog.locator(".tiptap.ProseMirror:visible");
     await expect(editor).toHaveCount(1);

@@ -8,7 +8,7 @@ async function openConfigChatFromSettings(page: Page): Promise<Locator> {
   await page.waitForLoadState("networkidle");
   expect(pageErrors, "settings page should render without client errors").toEqual([]);
   await page.getByTestId("settings-assistant-button").click();
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   await expect(dialog).toBeVisible({ timeout: 10_000 });
   return dialog;
 }
@@ -74,7 +74,7 @@ test.describe("Configuration Chat", () => {
       .getByRole("button", { name: /^Close / })
       .click();
     const deleteDialog = testPage.getByRole("alertdialog");
-    await expect(deleteDialog).toContainText("Delete Quick Chat?");
+    await expect(deleteDialog).toContainText("Delete assistant conversation?");
     const deleteResponse = testPage.waitForResponse(
       (response) => response.request().method() === "DELETE" && response.ok(),
     );
@@ -98,7 +98,7 @@ test.describe("Configuration Chat", () => {
     await palette.locator("input").fill("Configuration Chat");
     await palette.getByText("Configuration Chat", { exact: true }).click();
 
-    const dialog = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     const setup = dialog.getByTestId("quick-chat-setup");
     await expect(setup).toBeVisible({ timeout: 10_000 });
     await expect(setup.getByRole("switch", { name: "Configuration chat" })).toBeChecked();

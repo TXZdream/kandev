@@ -139,7 +139,7 @@ test.describe("compact desktop responsive layout", () => {
 
       await expect(testPage.getByPlaceholder("Search tasks...")).toBeVisible();
       await expect(kanban.createTaskButton).toBeVisible();
-      await expect(testPage.getByRole("button", { name: "Quick Chat" })).toBeVisible();
+      await expect(testPage.getByRole("button", { name: "Assistant" })).toBeVisible();
       await expect(kanban.viewTogglePipeline).toBeVisible();
 
       for (const laneTask of laneTasks) {

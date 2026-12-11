@@ -48,7 +48,7 @@ test.describe.serial("Mobile Quick Chat cancellation", () => {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const quickChat = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const quickChat = testPage.getByRole("dialog", { name: "Assistant" });
     const started = await startQuickChatFromSetup(quickChat, testPage);
     await waitForSessionSettledBaseline(apiClient, started.task_id, started.session_id);
     await sendQuickChatMessage(quickChat, testPage, "/slow 30s");
@@ -92,7 +92,7 @@ test.describe.serial("Mobile Quick Chat cancellation", () => {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage.getByTestId("mobile-quick-chat-button").tap();
 
-    const quickChat = testPage.getByRole("dialog", { name: "Quick Chat" });
+    const quickChat = testPage.getByRole("dialog", { name: "Assistant" });
     const { task_id: quickTaskId, session_id: quickSessionId } = await startQuickChatFromSetup(
       quickChat,
       testPage,

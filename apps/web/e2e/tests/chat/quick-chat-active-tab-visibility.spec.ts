@@ -17,7 +17,7 @@ test("reopening the most recent terminal reveals its tab in an overflowing row",
   await page.goto("/");
   const launcher = page.getByTestId("sidebar-quick-terminal-shortcut");
   await launcher.click();
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   const tabs = dialog.getByTestId("quick-terminal-tab");
   await expect(tabs).toHaveCount(1);
   for (let count = 2; count <= 8; count += 1) {

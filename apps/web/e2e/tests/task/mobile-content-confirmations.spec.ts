@@ -10,7 +10,7 @@ test("Quick Chat hosts context reset without losing its draft or dialog", async 
   await testPage.goto("/");
   await testPage.getByTestId("app-nav-trigger").tap();
   await testPage.getByTestId("mobile-quick-chat-button").tap();
-  const chat = testPage.getByRole("dialog", { name: "Quick Chat" });
+  const chat = testPage.getByRole("dialog", { name: "Assistant" });
   const started = await startQuickChatFromSetup(chat, testPage);
   await waitForSessionSettledBaseline(apiClient, started.task_id, started.session_id);
   const reset = chat.getByTestId("reset-context-button");

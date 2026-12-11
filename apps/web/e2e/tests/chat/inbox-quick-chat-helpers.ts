@@ -8,7 +8,7 @@ import {
 } from "./quick-chat-helpers";
 
 export async function expectInboxToOpenQuickChat(page: Page, mobile = false) {
-  const dialog = page.getByRole("dialog", { name: "Quick Chat" });
+  const dialog = page.getByRole("dialog", { name: "Assistant" });
   if (mobile) {
     await page.goto("/");
     await page.getByTestId("app-nav-trigger").tap();
