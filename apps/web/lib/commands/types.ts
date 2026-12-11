@@ -1,13 +1,7 @@
 import type { ReactNode } from "react";
 import type { KeyboardShortcut } from "@/lib/keyboard/constants";
 
-export type CommandPanelMode =
-  | "commands"
-  | "command-children"
-  | "search-tasks"
-  | "search-files"
-  | "search-content"
-  | "input";
+export type CommandPanelMode = "commands" | "command-children" | "search-tasks" | "input";
 
 export type CommandItem = {
   id: string;

@@ -21,7 +21,6 @@ function ShortcutTestHost() {
   useCommandPanelShortcuts({
     open: false,
     mode: "commands",
-    workspaceSearchAvailable: false,
     setMode,
     setOpen,
     setSearch,

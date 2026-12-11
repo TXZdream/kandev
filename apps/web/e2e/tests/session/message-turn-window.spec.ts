@@ -40,7 +40,7 @@ test("boot and older-message paging retain only the turns covered by each window
     }
   });
   await testPage.goto(`/t/${task.id}?sessionId=${session.session_id}`);
-  await expect(testPage.getByTestId("dockview-task-layout")).toBeVisible();
+  await expect(testPage.getByTestId("task-thread")).toBeVisible();
   expect(await bootMessageCount(testPage, session.session_id)).toBe(50);
   await waitForInitialMessageWindow(testPage, session.session_id);
   await expect(testPage.getByText("Windowed turn history 104", { exact: true })).toBeVisible();

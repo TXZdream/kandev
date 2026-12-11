@@ -1,4 +1,3 @@
-import { checkMarkdownOpening } from "../../helpers/markdown-default-preview";
 import { expect, test } from "../../fixtures/test-base";
 
 test("persists and resets the Markdown initial-mode preference", async ({
@@ -39,14 +38,4 @@ test("persists and resets the Markdown initial-mode preference", async ({
       markdown_preview_by_default: originalValue,
     });
   }
-});
-
-test("opens Markdown with both saved defaults and allows mode switching", async ({
-  testPage,
-  apiClient,
-  seedData,
-  backend,
-}) => {
-  test.setTimeout(120000);
-  await checkMarkdownOpening({ testPage, apiClient, seedData, backend, mobile: false });
 });

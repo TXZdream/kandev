@@ -81,7 +81,7 @@ test("task detail boots its selected task and one sidebar page within the route 
     }
   });
   await testPage.goto(`/t/${task.id}`);
-  await expect(testPage.getByTestId("dockview-task-layout")).toBeVisible();
+  await expect(testPage.getByTestId("task-thread")).toBeVisible();
   const boot = await readBootCapture(testPage);
   const detail = boot.routeData?.taskDetail;
   expect(boot.version).toBe(2);

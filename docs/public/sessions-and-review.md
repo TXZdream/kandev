@@ -621,30 +621,11 @@ In the main **Plan** panel, select **Download** to save the current draft as
 `plan.md`, including edits that have not yet been saved. Download is disabled
 when the draft is empty.
 
-In **Files**, right-click a file or folder and select **Copy path**. On a phone, use the row's visible actions menu. Filename search results offer the same action. The copied path is the node's workspace-relative path, including its repository prefix in a multi-repository task. Copy path is unavailable for a multiple selection.
+In **Files**, right-click a file or folder and select **Copy path**. On a phone, use the row's visible actions menu. The copied path is the node's workspace-relative path, including its repository prefix in a multi-repository task. Copy path is unavailable for a multiple selection.
 
 In multi-select view filters, selected options appear first when search is empty. Workflow-step options keep their workflow headings. Typing a search filters and ranks the matching options as usual.
 
 The phone menu groups plugin controls in one **Plugins** section. When both workspace and task controls are available, **Workspace** and **Task** labels distinguish them. Optional **System metrics** appear after navigation, before Utilities, when the app status bar is disabled.
-
-Press **Cmd+Shift+F** on macOS or **Ctrl+Shift+F** elsewhere to search the
-contents of every file in the active task workspace. Results are grouped by
-repository and show the repository-relative path, line number, and matching
-line; selecting one opens that repository's file at the match. Content search
-includes tracked files and untracked files that are not ignored. Use
-**Cmd/Ctrl+Shift+K** when you want to search only file names and paths across
-all repositories in the active task. The palette keeps **Commands**, **Files**,
-and **Contents** visible as compact tabs beside the search field while an active
-task workbench is open; elsewhere the palette remains command-only and leaves
-the workspace-search shortcuts untouched. Click a mode or press **Tab** /
-**Shift+Tab** to switch without clearing your query or moving focus from the
-search field. File matches are grouped by repository. Hover a mode to see its
-direct shortcut.
-
-Content search retries briefly while repositories become available. If polling
-finishes successfully with no collected matches, it shows **No content matches found.**
-If the final attempt fails and no matches were collected, it shows a retryable
-failure instead. Matches already found remain available during retries.
 
 Open **Settings > Preferences > Keyboard Shortcuts** to customize these bindings.
 In **Chat Input**, enable **Escape pauses the agent** to pause a running agent
@@ -667,9 +648,8 @@ command panel.
 Canvases use your saved Kandev shortcuts for actions available in the current
 view. The default **Cmd+K** or **Ctrl+K** opens the Command Panel while you
 type in a canvas. Printable and editing keys require Ctrl, Cmd, or Alt to
-trigger a shortcut while a canvas field has focus. You can also use
-workbench shortcuts such as file search from a canvas in a task panel. Editor
-and terminal shortcuts apply when those controls have focus. A phone with a
+trigger a shortcut while a canvas field has focus. Terminal shortcuts apply
+when the terminal has focus. A phone with a
 hardware keyboard supports the shortcuts available in the phone UI.
 
 ![Settings > Preferences > Keyboard Shortcuts showing chat input and command panel bindings.](../screenshots/settings-keyboard-shortcuts.png)

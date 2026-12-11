@@ -1,5 +1,5 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-07-27
 updated: 2026-10-21
@@ -7,6 +7,11 @@ owners:
   - kandev
 ---
 # Task Workspace Content Search Requirements
+
+> Deprecated on 2026-12-11 by AC-TASKS-COMMAND-CENTER-004.10 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes workspace file and content search from the command palette.
+> This document records the removed behavior.
 
 ## Overview
 

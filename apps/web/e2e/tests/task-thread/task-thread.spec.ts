@@ -18,7 +18,6 @@ test.describe("Task Thread", () => {
     await expect(testPage.getByTestId("task-thread-title")).toHaveText("Task thread check");
     await expect(testPage.getByTestId("task-thread-outcome")).toBeVisible();
     await expect(testPage.getByTestId("task-thread-stage")).toBeVisible();
-    await expect(testPage.locator(".dv-dockview")).toHaveCount(0);
     await expect(testPage.locator(".monaco-editor")).toHaveCount(0);
 
     await testPage.getByTestId("task-thread-panels").click();

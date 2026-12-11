@@ -1,24 +1,6 @@
 import { expect, type Locator } from "@playwright/test";
 import type { ApiClient } from "../../helpers/api-client";
 
-/** Resize the tile through its host while retaining the desktop viewport and real flex layout. */
-export async function setDesktopTileWidth(
-  board: Locator,
-  tile: Locator,
-  width: number,
-  columns: number,
-) {
-  // Constrain the host, leaving real tile and composer allocation intact.
-  await board.evaluate(
-    (element, hostWidth) => {
-      element.style.maxWidth = `${hostWidth}px`;
-    },
-    width * columns + 24 + (columns - 1) * 12,
-  );
-  await expect.poll(async () => (await tile.boundingBox())!.width).toBeCloseTo(width, 0);
-  expect(tile.page().viewportSize()!.width).toBeGreaterThan(768);
-}
-
 /** Attach one merged or closed PR to a task through the mock GitHub provider. */
 export async function associateTerminalPR(
   apiClient: ApiClient,

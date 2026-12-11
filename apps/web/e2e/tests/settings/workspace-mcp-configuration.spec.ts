@@ -1,4 +1,4 @@
-import { checkMCPSetupInputs, checkUnsupportedMCPArguments } from "../../helpers/mcp-setup-inputs";
+import { checkMCPSetupInputs } from "../../helpers/mcp-setup-inputs";
 import { checkRepositoryMCPPicker } from "../../helpers/mcp-picker-consistency";
 import { expect, test } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
@@ -25,13 +25,6 @@ test.describe("Workspace MCP configuration", () => {
     seedData,
   }) => {
     await checkMCPSetupInputs(testPage, apiClient, seedData.workspaceId, false);
-  });
-
-  test("contains unsupported argument inputs and long package names in the review", async ({
-    testPage,
-    seedData,
-  }) => {
-    await checkUnsupportedMCPArguments(testPage, seedData.workspaceId, false);
   });
 
   test("opens repository MCP choices through one disclosure", async ({

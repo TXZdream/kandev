@@ -15,8 +15,6 @@ import {
 } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
-import { Label } from "@kandev/ui/label";
-import { Switch } from "@kandev/ui/switch";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
 import { TaskProperties } from "./task-properties";
 import { ChatActivityTabs } from "./chat-activity-tabs";
@@ -73,7 +71,6 @@ type OfficeSimplePaneProps = {
   timeline?: TimelineEvent[];
   activity: TaskActivityEntry[];
   sessions: TaskSession[];
-  onToggleAdvanced?: () => void;
   onCommentsChanged?: () => void;
 };
 
@@ -120,7 +117,7 @@ function taskCrumbParents(task: Task, tasksLabel: string): ParentCrumb[] {
   return parents;
 }
 
-function useSimplePaneTopbar(task: Task, onToggleAdvanced?: () => void) {
+function useSimplePaneTopbar(task: Task) {
   const { t } = useTranslation();
   const isRunning = useAppStore((state) => selectOfficeTaskIsRunning(state, task));
   useOfficeTopbar({
@@ -130,21 +127,6 @@ function useSimplePaneTopbar(task: Task, onToggleAdvanced?: () => void) {
     actions: (
       <>
         <ExecutionIndicator status={task.status} isRunning={isRunning} />
-        {onToggleAdvanced && (
-          <div className="flex items-center gap-2">
-            <Label
-              htmlFor="advanced-toggle"
-              className="text-xs text-muted-foreground cursor-pointer"
-            >
-              {t("task:advanced")}
-            </Label>
-            <Switch
-              id="advanced-toggle"
-              checked={false}
-              onCheckedChange={() => onToggleAdvanced()}
-            />
-          </div>
-        )}
         <TaskLink
           taskId={task.id}
           className="text-xs text-muted-foreground underline-offset-2 hover:underline cursor-pointer whitespace-nowrap"
@@ -492,7 +474,6 @@ export function OfficeSimplePane({
   timeline,
   activity,
   sessions,
-  onToggleAdvanced,
   onCommentsChanged,
 }: OfficeSimplePaneProps) {
   const [subIssueOpen, setSubIssueOpen] = useState(false);
@@ -500,7 +481,7 @@ export function OfficeSimplePane({
   const { treePreview, activeHold, refreshTreePreview } = useTaskTreePreview(task.id);
   const chatTask = useChatTaskWithLiveStatusSummary(task);
 
-  useSimplePaneTopbar(task, onToggleAdvanced);
+  useSimplePaneTopbar(task);
 
   return (
     <ActiveSessionRefProvider>

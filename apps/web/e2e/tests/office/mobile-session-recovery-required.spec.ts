@@ -44,10 +44,7 @@ test.describe("mobile: Office session recovery required", () => {
     const link = testPage.getByTestId("run-session-recovery-link");
     await expect(notice).toBeVisible();
     await expect(link).toBeInViewport();
-    await expect(link).toHaveAttribute(
-      "href",
-      `/office/tasks/${task.id}?advanced&session_id=${session.session_id}`,
-    );
+    await expect(link).toHaveAttribute("href", `/t/${task.id}?sessionId=${session.session_id}`);
     const box = await link.boundingBox();
     expect(box).not.toBeNull();
     expect(box!.height).toBeGreaterThanOrEqual(36);

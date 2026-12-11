@@ -18,7 +18,6 @@ test("a live background job survives an older empty snapshot on a phone", async 
 const RUNNING_ID = "bg-running";
 const WAITING_ID = "bg-waiting";
 const UNKNOWN_ID = "bg-unknown";
-const COMPLETED_ID = "bg-completed";
 const LONG_COMMAND =
   "npm run build --watch --filter=@kandev/a-very-long-unbroken-package-name-with-no-separators";
 
@@ -49,113 +48,7 @@ async function seedWorkloads(
   }
 }
 
-async function openBackgroundWorkFromPanels(page: import("@playwright/test").Page) {
-  await page.getByTestId("mobile-session-nav-panels").click();
-  await page.getByTestId("mobile-background-work-open").click();
-  await expect(page.getByTestId("background-work-mobile-panel")).toBeVisible();
-}
-
 test.describe("Background work viewer on a phone", () => {
-  test("independent Panels entry reaches history with contained commands", async ({
-    apiClient,
-    seedData,
-    testPage,
-    prCapture,
-  }) => {
-    test.setTimeout(120_000);
-    const task = await apiClient.createTaskWithAgent(
-      seedData.workspaceId,
-      "Phone background history viewer",
-      seedData.agentProfileId,
-      {
-        description: "phone background history",
-        repository_ids: [seedData.repositoryId],
-        workflow_id: seedData.workflowId,
-        workflow_step_id: seedData.startStepId,
-      },
-    );
-    const ws = watchWs(testPage);
-    await testPage.goto(`/t/${task.id}`);
-    const session = new SessionPage(testPage);
-    await session.waitForLoad();
-    const sessionId = await firstSessionId(apiClient, task.id);
-
-    await seedWorkloads(
-      apiClient,
-      sessionId,
-      [
-        { work_id: UNKNOWN_ID, title: LONG_COMMAND, state: "unknown" },
-        { work_id: COMPLETED_ID, title: "Finished job", state: "completed", exit_code: 0 },
-      ],
-      ws,
-    );
-    const editor = await session.fillMessage("keep this draft while inspecting history");
-    await openBackgroundWorkFromPanels(testPage);
-
-    const overview = testPage.getByTestId("background-work-mobile-overview");
-    await expect(overview).toBeVisible();
-    await expect(overview.getByText("Background Work", { exact: true })).toBeVisible();
-    await expect(testPage.getByTestId("background-work-tab-history")).toHaveAttribute(
-      "data-state",
-      "active",
-    );
-    await expect(testPage.getByTestId(`background-workload-card-${UNKNOWN_ID}`)).toBeVisible();
-    await expect(testPage.getByTestId(`background-workload-card-${COMPLETED_ID}`)).toBeVisible();
-    await expect(testPage.getByTestId("background-work-chip")).toHaveCount(0);
-    await prCapture.screenshot("mobile-background-work-history", {
-      caption: "Phone Background Work separates Active and History after Panels opens it",
-    });
-
-    // The complete command remains available in the focused detail, with one
-    // vertical scroller and no horizontal overflow.
-    const row = overview.getByTestId(`background-workload-card-${UNKNOWN_ID}`);
-    await row.getByTestId(`background-workload-title-${UNKNOWN_ID}`).tap();
-    const detail = testPage.getByTestId("background-work-drawer-detail");
-    await expect(detail).toBeVisible();
-    await expect(testPage.getByTestId("background-work-detail-command")).toContainText(
-      LONG_COMMAND,
-    );
-    const viewport = testPage.viewportSize();
-    const detailBox = await detail.boundingBox();
-    expect(detailBox).not.toBeNull();
-    // The independent Panels entry fills the mobile content area between the
-    // fixed top bar and bottom navigation.
-    expect(detailBox!.height).toBeGreaterThanOrEqual((viewport?.height ?? 0) * 0.8);
-
-    const overflow = await testPage.evaluate(() => {
-      const documentOverflow =
-        document.documentElement.scrollWidth - document.documentElement.clientWidth;
-      const surface = document.querySelector<HTMLElement>(
-        '[data-testid="background-work-mobile-surface"]',
-      );
-      const surfaceOverflow = surface ? surface.scrollWidth - surface.clientWidth : 0;
-      return Math.max(documentOverflow, surfaceOverflow);
-    });
-    expect(overflow).toBeLessThanOrEqual(0);
-
-    const back = testPage.getByTestId("background-work-drawer-back");
-    const backBox = await back.boundingBox();
-    expect(backBox!.height).toBeGreaterThanOrEqual(44);
-    expect(backBox!.width).toBeGreaterThanOrEqual(44);
-    await back.click();
-    await expect(overview).toBeVisible();
-    await expect(row.getByRole("button")).toBeFocused();
-    await expect(testPage.getByTestId("background-work-tab-history")).toHaveAttribute(
-      "data-state",
-      "active",
-    );
-
-    await testPage.getByTestId("background-work-search").fill("missing");
-    await expect(testPage.getByTestId("background-work-empty")).toHaveText(
-      "No matching background work.",
-    );
-    await testPage.getByTestId("background-work-search").fill("");
-
-    await testPage.getByTestId("background-work-overview-close").click();
-    await expect(testPage.getByTestId("background-work-mobile-panel")).toHaveCount(0);
-    await expect(editor).toHaveText("keep this draft while inspecting history");
-  });
-
   test("running chip opens a summary and full-height overview, then dismisses with the last running job", async ({
     apiClient,
     seedData,

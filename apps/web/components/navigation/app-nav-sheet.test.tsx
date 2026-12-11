@@ -23,6 +23,7 @@ const automationApi = vi.hoisted(() => ({
 }));
 vi.mock("@/lib/api/domains/automation-api", () => automationApi);
 
+const SYSTEM_SETUP = "System Setup";
 let pathname = "/settings";
 let inOffice = false;
 
@@ -229,7 +230,7 @@ function verifyMenuOrder() {
   ).toBe(true);
   expect(
     precedes(
-      screen.getByRole("link", { name: "Settings" }),
+      screen.getByRole("link", { name: SYSTEM_SETUP }),
       screen.getByRole("link", { name: "Stats" }),
     ),
   ).toBe(true);
@@ -245,7 +246,7 @@ function resetAppNavMocks() {
 
 describe("AppNavSheet", () => {
   // @covers AC-UI-MOBILE-MENU-007.1 AC-UI-MOBILE-MENU-007.2
-  it("puts quick actions before local navigation and Settings before Stats", () => {
+  it("puts quick actions before local navigation and System Setup before Stats", () => {
     verifyMenuOrder();
   });
 
@@ -267,7 +268,7 @@ describe("AppNavSheet", () => {
     const sheet = screen.getByTestId("app-nav-sheet");
     expect(sheet).not.toBeNull();
     expect(screen.getByTestId("page-nav")).not.toBeNull();
-    for (const label of ["Home", "Stats", "Settings"]) {
+    for (const label of ["Home", "Stats", SYSTEM_SETUP]) {
       expect(screen.getByRole("link", { name: label })).not.toBeNull();
     }
     // Global layout destinations have a stable position before local navigation.
@@ -289,9 +290,10 @@ describe("AppNavSheet", () => {
 
   // @covers AC-UI-MOBILE-MENU-001.2
   it("identifies the active destination", () => {
+    pathname = "/system-setup";
     render(<AppNavSheet />);
     fireEvent.click(screen.getByTestId(NAV_TRIGGER));
-    expect(screen.getByRole("link", { name: "Settings" }).getAttribute("aria-current")).toBe(
+    expect(screen.getByRole("link", { name: SYSTEM_SETUP }).getAttribute("aria-current")).toBe(
       "page",
     );
     expect(screen.queryByRole("link", { name: "Tasks" })).toBeNull();
@@ -503,7 +505,7 @@ describe("AppNavSections", () => {
 
     const links = screen.getAllByRole("link").map((link) => link.textContent);
     const stats = links.indexOf("Stats");
-    const settings = links.indexOf("Settings");
+    const settings = links.indexOf(SYSTEM_SETUP);
     const plugin = links.indexOf("Acme Board");
 
     expect(plugin).toBeGreaterThanOrEqual(0);

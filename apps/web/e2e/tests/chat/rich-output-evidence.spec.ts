@@ -124,9 +124,7 @@ test("Callout mixed report retains chart filters and disclosure through transcri
   await expect(session.activeChat()).toContainText("Unrelated transcript update");
   for (const width of [390, 1280]) {
     await testPage.setViewportSize({ width, height: 900 });
-    await expect(
-      testPage.getByTestId(width < 768 ? "mobile-task-layout" : "dockview-task-layout"),
-    ).toBeVisible();
+    await expect(testPage.getByTestId("task-thread")).toBeVisible();
     await expect(report).toContainText("RICH_OUTPUT_FILE_PREVIEW");
     const chatBounds = await session.activeChat().boundingBox();
     expect(chatBounds).not.toBeNull();

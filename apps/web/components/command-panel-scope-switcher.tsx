@@ -8,7 +8,7 @@ import { formatShortcut } from "@/lib/keyboard/utils";
 import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
-export type CommandPanelScopeMode = "commands" | "search-tasks" | "search-files" | "search-content";
+export type CommandPanelScopeMode = "commands" | "search-tasks";
 
 type ScopeOption = {
   mode: CommandPanelScopeMode;
@@ -20,48 +20,27 @@ type ScopeOption = {
   labelKey: string;
   /** Omitted for scopes that are reachable by click and Tab but unbound. */
   shortcutId?: ConfigurableShortcutId;
-  /** Scopes that read a checked-out worktree, so they need an open session. */
-  requiresWorkspace?: boolean;
 };
 
 const SCOPE_OPTIONS: ScopeOption[] = [
   { mode: "commands", labelKey: "common:scopeCommands", shortcutId: "SEARCH" },
   { mode: "search-tasks", labelKey: "common:scopeTasks" },
-  {
-    mode: "search-files",
-    labelKey: "common:scopeFiles",
-    shortcutId: "FILE_SEARCH",
-    requiresWorkspace: true,
-  },
-  {
-    mode: "search-content",
-    labelKey: "common:scopeContents",
-    shortcutId: "CONTENT_SEARCH",
-    requiresWorkspace: true,
-  },
 ];
 
 export function isCommandPanelScopeMode(mode: CommandPanelMode): mode is CommandPanelScopeMode {
   return SCOPE_OPTIONS.some((scope) => scope.mode === mode);
 }
 
-function availableScopes(workspaceSearchAvailable: boolean): ScopeOption[] {
-  return SCOPE_OPTIONS.filter((scope) => workspaceSearchAvailable || !scope.requiresWorkspace);
-}
-
 /** Commands and Tasks are always reachable, so the switcher always has tabs. */
-export function getAvailableCommandPanelScopes(
-  workspaceSearchAvailable: boolean,
-): CommandPanelScopeMode[] {
-  return availableScopes(workspaceSearchAvailable).map((scope) => scope.mode);
+export function getAvailableCommandPanelScopes(): CommandPanelScopeMode[] {
+  return SCOPE_OPTIONS.map((scope) => scope.mode);
 }
 
 export function getAdjacentCommandPanelScope(
   mode: CommandPanelScopeMode,
   reverse = false,
-  workspaceSearchAvailable = true,
 ): CommandPanelScopeMode {
-  const scopes = availableScopes(workspaceSearchAvailable);
+  const scopes = SCOPE_OPTIONS;
   const currentIndex = scopes.findIndex((scope) => scope.mode === mode);
   const offset = reverse ? -1 : 1;
   const nextIndex = (currentIndex + offset + scopes.length) % scopes.length;
@@ -71,11 +50,9 @@ export function getAdjacentCommandPanelScope(
 export function CommandPanelScopeSwitcher({
   mode,
   onScopeChange,
-  workspaceSearchAvailable,
 }: {
   mode: CommandPanelScopeMode;
   onScopeChange: (mode: CommandPanelScopeMode) => void;
-  workspaceSearchAvailable: boolean;
 }) {
   const { t } = useTranslation();
   const keyboardShortcuts = useAppStore((state) => state.userSettings.keyboardShortcuts);
@@ -86,7 +63,7 @@ export function CommandPanelScopeSwitcher({
       aria-label={t("common:commandPaletteMode")}
       className="mr-1 flex h-10 max-w-full shrink-0 items-stretch gap-0.5 overflow-x-auto"
     >
-      {availableScopes(workspaceSearchAvailable).map((scope) => {
+      {SCOPE_OPTIONS.map((scope) => {
         const active = mode === scope.mode;
         const shortcut = scope.shortcutId
           ? formatShortcut(getShortcut(scope.shortcutId, keyboardShortcuts))

@@ -13,8 +13,6 @@ describe("CONFIGURABLE_SHORTCUTS", () => {
   it("contains all expected shortcut IDs", () => {
     const ids = Object.keys(CONFIGURABLE_SHORTCUTS);
     expect(ids).toContain("SEARCH");
-    expect(ids).toContain("FILE_SEARCH");
-    expect(ids).toContain("CONTENT_SEARCH");
     expect(ids).toContain("QUICK_CHAT");
     expect(ids).toContain("BOTTOM_TERMINAL");
     expect(ids).toContain("TOGGLE_SIDEBAR");
@@ -28,14 +26,13 @@ describe("CONFIGURABLE_SHORTCUTS", () => {
     expect(ids).toContain("REVERSE_SEARCH");
     expect(ids).toContain("OPEN_TASK_PR");
     expect(ids).toContain("WORKSPACE_PICKER");
-    expect(ids).toHaveLength(16);
+    expect(ids).toHaveLength(14);
   });
 
   it("each entry has a catalog key and default matching SHORTCUTS", () => {
     for (const entry of Object.values(CONFIGURABLE_SHORTCUTS)) {
       expect(entry.labelKey).toMatch(/^settings:shortcut/);
     }
-    expect(CONFIGURABLE_SHORTCUTS.CONTENT_SEARCH.default).toBe(SHORTCUTS.CONTENT_SEARCH);
     expect(CONFIGURABLE_SHORTCUTS.BOTTOM_TERMINAL.default).toBe(SHORTCUTS.BOTTOM_TERMINAL);
     expect(CONFIGURABLE_SHORTCUTS.TOGGLE_SIDEBAR.default).toBe(UNBOUND_SHORTCUT);
     expect(CONFIGURABLE_SHORTCUTS.COMMAND_PANEL.default).toBe(SHORTCUTS.COMMAND_PANEL);

@@ -11,7 +11,6 @@ type CommandPanelShortcutOptions = {
   open: boolean;
   setOpen: (open: boolean) => void;
   mode: CommandPanelMode;
-  workspaceSearchAvailable: boolean;
   setMode: (mode: CommandPanelMode) => void;
   setSearch: (search: string) => void;
 };
@@ -20,7 +19,6 @@ export function useCommandPanelShortcuts({
   open,
   setOpen,
   mode,
-  workspaceSearchAvailable,
   setMode,
   setSearch,
 }: CommandPanelShortcutOptions) {
@@ -39,21 +37,8 @@ export function useCommandPanelShortcuts({
     setOpen(true);
   }, [mode, setMode, setOpen, setSearch]);
 
-  const openFileSearch = useCallback(() => {
-    if (openRef.current && mode === "search-files") {
-      setOpen(false);
-      return;
-    }
-    setMode("search-files");
-    setSearch("");
-    setOpen(true);
-  }, [mode, setMode, setOpen, setSearch]);
-
   const keyboardShortcuts = useAppStore((state) => state.userSettings.keyboardShortcuts);
   useKeyboardShortcut(getShortcut("SEARCH", keyboardShortcuts), openCommands);
   useKeyboardShortcut(getShortcut("COMMAND_PANEL", keyboardShortcuts), openCommands);
   useKeyboardShortcut(SHORTCUTS.COMMAND_PANEL_SHIFT, openCommands);
-  useKeyboardShortcut(getShortcut("FILE_SEARCH", keyboardShortcuts), openFileSearch, {
-    enabled: workspaceSearchAvailable,
-  });
 }

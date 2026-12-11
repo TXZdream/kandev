@@ -3,7 +3,6 @@ import { SessionPage } from "../../pages/session-page";
 import { waitForFiniteAnimations } from "../../helpers/animations";
 import { assertNoDocumentHorizontalOverflow } from "../../helpers/layout-assertions";
 import { MobileKanbanPage } from "../../pages/mobile-kanban-page";
-import { expectContentSizedBottomConfirmation } from "../../helpers/mobile-confirmations";
 
 const presentations = [
   {
@@ -196,79 +195,3 @@ for (const presentation of presentations) {
     expect((await response.json()).archived_at).toBeFalsy();
   });
 }
-
-test("archive is a step in the Tasks drawer and Cancel restores the scrolled list", async ({
-  testPage,
-  apiClient,
-  seedData,
-  prCapture,
-}, testInfo) => {
-  const options = {
-    workflow_id: seedData.workflowId,
-    workflow_step_id: seedData.startStepId,
-    repository_ids: [seedData.repositoryId],
-  };
-  const active = await apiClient.createTaskWithAgent(
-    seedData.workspaceId,
-    "Active mobile context",
-    seedData.agentProfileId,
-    { ...options, description: 'e2e:message("Ready")' },
-  );
-  const target = await apiClient.createTask(
-    seedData.workspaceId,
-    "Archive target with a long title that wraps on a phone",
-    options,
-  );
-  for (let index = 0; index < 18; index++) {
-    await apiClient.createTask(seedData.workspaceId, `Mobile neighboring task ${index}`, options);
-  }
-  await testPage.goto(`/t/${active.id}`);
-  await new SessionPage(testPage).waitForLoad();
-  await testPage.getByTestId("mobile-task-picker-trigger").tap();
-  const sheet = testPage
-    .locator('[data-slot="drawer-content"]')
-    .filter({ has: testPage.getByRole("heading", { name: "Tasks", exact: true }) });
-  await expect(sheet).toBeVisible();
-  const sheetId = await sheet.getAttribute("id");
-  const row = sheet.getByTestId("sidebar-task-item").filter({ hasText: target.title });
-  await row.scrollIntoViewIfNeeded();
-  const list = sheet.getByTestId("mobile-task-switcher-list");
-  const scrollTop = await list.evaluate((element) => element.scrollTop);
-  const originalHeight = (await sheet.boundingBox())!.height;
-  await row.getByRole("button", { name: "Task actions" }).tap();
-  await testPage
-    .getByTestId("sidebar-task-action-sheet")
-    .getByRole("button", { name: "Archive", exact: true })
-    .tap();
-  const confirmation = testPage.getByRole("dialog", { name: "Archive task?", exact: true });
-  await expect(confirmation).toBeVisible();
-  await expect(confirmation).toHaveAttribute("id", sheetId!);
-  await expect(testPage.locator('[data-slot="drawer-content"]')).toHaveCount(1);
-  await expect(confirmation).toContainText(target.title);
-  await expect(list).toBeHidden();
-  await expect(testPage.getByTestId("task-archive-inline-confirmation")).toHaveCount(0);
-  const compactBox = await expectContentSizedBottomConfirmation(
-    confirmation,
-    confirmation.getByTestId("mobile-action-confirmation"),
-  );
-  expect(compactBox.height).toBeLessThan(originalHeight);
-  await testInfo.attach("confirmation-geometry", {
-    body: JSON.stringify({ originalHeight, compactBox }),
-    contentType: "application/json",
-  });
-  await assertNoDocumentHorizontalOverflow(testPage);
-  const cancel = confirmation.getByRole("button", { name: "Cancel", exact: true });
-  await expect(cancel).toBeFocused();
-  await prCapture.screenshot("hosted-archive", {
-    caption: "Archive becomes a focused step in the same Tasks sheet.",
-  });
-  await testPage.screenshot({ path: testInfo.outputPath("compact-archive.png") });
-  await cancel.tap();
-  await expect(testPage.getByRole("dialog", { name: "Tasks", exact: true })).toBeVisible();
-  await expect(list).toBeVisible();
-  await waitForFiniteAnimations(sheet);
-  expect((await sheet.boundingBox())!.height).toBeCloseTo(originalHeight, 0);
-  expect(await list.evaluate((element) => element.scrollTop)).toBe(scrollTop);
-  await expect(row).toBeVisible();
-  await expect(testPage).toHaveURL(new RegExp(`/t/${active.id}`));
-});

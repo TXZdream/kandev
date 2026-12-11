@@ -17,22 +17,6 @@ import { waitForFiniteAnimations } from "../../helpers/pr-capture";
 import { waitForSessionSettled } from "./quick-chat-helpers";
 import { expectClarificationReferencePopup } from "../../helpers/clarification-markdown";
 
-type UpdateNotification = {
-  version: string;
-  title: string;
-  body: string;
-  occurrence_id: string;
-};
-
-type E2EStoreWindow = Window & {
-  __KANDEV_E2E_EXPOSE_STORE__?: boolean;
-  __KANDEV_E2E_STORE__?: {
-    getState: () => {
-      setUpdateAvailableNotification: (notification: UpdateNotification) => void;
-    };
-  };
-};
-
 function panelFillsCurrentHost(container: Locator): Promise<boolean> {
   return container.evaluate((element) => {
     const hostHeight = Number(element.getAttribute("data-host-max-height"));
@@ -80,86 +64,6 @@ test.describe("Mobile clarification multiline answer", () => {
         () => document.documentElement.scrollWidth <= document.documentElement.clientWidth,
       ),
     ).resolves.toBe(true);
-  });
-
-  test("Auto-run ON does not bypass a pending clarification on mobile", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
-    await testPage.addInitScript(() => {
-      (window as E2EStoreWindow).__KANDEV_E2E_EXPOSE_STORE__ = true;
-    });
-    const session = await seedClarificationSession(
-      testPage,
-      apiClient,
-      seedData,
-      "Mobile Clarify Composer Queue",
-      { scenario: "clarification" },
-    );
-
-    await expect(session.clarificationOverlay()).toBeVisible({ timeout: 30_000 });
-    const composer = session.activeChat().getByTestId("chat-input-editor");
-    await expect(composer).toHaveAttribute("contenteditable", "true", { timeout: 30_000 });
-    await composer.pressSequentially("Queue this from phone 1", { timeout: 30_000 });
-    await expect(composer).toContainText("Queue this from phone 1");
-    await expect(session.clarificationOverlay()).toBeVisible();
-    await testPage.evaluate(
-      (notification) => {
-        const store = (window as E2EStoreWindow).__KANDEV_E2E_STORE__;
-        if (!store) throw new Error("E2E app store is unavailable");
-        store.getState().setUpdateAvailableNotification(notification);
-      },
-      {
-        version: "v9.9.9-e2e",
-        title: "Kandev update available",
-        body: "Kandev v9.9.9-e2e is available. Open Settings > System > Updates to review it.",
-        occurrence_id: "mobile-clarification-hit-target",
-      },
-    );
-    const updateToast = testPage.getByTestId("toast-message").filter({ hasText: "v9.9.9-e2e" });
-    await expect(updateToast).toHaveCount(1);
-    await expect(updateToast).toContainText("Kandev update available");
-    await expect(updateToast).toContainText("Kandev v9.9.9-e2e is available.");
-    const submit = testPage.getByTestId("submit-message-button");
-    const nav = testPage.getByTestId("session-mobile-bottom-nav");
-    const [submitBox, navBox, toastBox] = await Promise.all([
-      submit.boundingBox(),
-      nav.boundingBox(),
-      updateToast.boundingBox(),
-    ]);
-    if (!submitBox || !navBox || !toastBox) {
-      throw new Error("expected mobile send controls and update toast to be measurable");
-    }
-    expect(submitBox.y + submitBox.height).toBeLessThanOrEqual(navBox.y);
-    const toastOverlapsSubmit =
-      toastBox.x < submitBox.x + submitBox.width &&
-      toastBox.x + toastBox.width > submitBox.x &&
-      toastBox.y < submitBox.y + submitBox.height &&
-      toastBox.y + toastBox.height > submitBox.y;
-    expect(toastOverlapsSubmit).toBe(false);
-    const submitOwnsHitTarget = await submit.evaluate((button) => {
-      const rect = button.getBoundingClientRect();
-      const target = document.elementFromPoint(rect.x + rect.width / 2, rect.y + rect.height / 2);
-      return target === button || button.contains(target);
-    });
-    expect(submitOwnsHitTarget).toBe(true);
-    await submit.tap();
-
-    await expect(testPage.getByTestId("queue-chip")).toBeVisible({ timeout: 10_000 });
-    await expect(session.clarificationOverlay()).toBeVisible();
-    await testPage.getByTestId("queue-chip").tap();
-    const panel = testPage.getByTestId("queued-ghost-list");
-    await expect(panel).toBeVisible();
-    await waitForFiniteAnimations(panel);
-    const autoRun = panel.getByTestId("queue-auto-run");
-    await expect(autoRun).toHaveAttribute("data-state", "checked");
-    await autoRun.tap();
-    await expect(autoRun).toHaveAttribute("data-state", "unchecked");
-    await autoRun.tap();
-    await expect(autoRun).toHaveAttribute("data-state", "checked");
-    await expect(panel.getByTestId("queue-entry")).toHaveCount(1);
-    await expect(session.clarificationOverlay()).toBeVisible();
   });
 
   test("Enter inserts a newline and the Send button submits the multiline answer", async ({

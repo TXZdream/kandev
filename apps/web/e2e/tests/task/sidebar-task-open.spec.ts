@@ -9,13 +9,13 @@ import {
 
 // Regression: the AppSidebar is mounted globally, so clicking a task in its
 // Tasks list from a non-task page (the board) must NAVIGATE to the task route
-// and mount the dockview. A prior refactor left this doing an in-place layout
+// and mount the Task Thread. A prior refactor left this doing an in-place layout
 // switch that only rewrote the URL (history.replaceState) without ever
-// mounting the dockview, so the click appeared to do nothing.
+// mounting the Task Thread, so the click appeared to do nothing.
 useRegularMode();
 
 test.describe("Sidebar task open", () => {
-  test("clicking a sidebar task from the board opens the dockview", async ({
+  test("clicking a sidebar task from the board opens the Task Thread", async ({
     testPage,
     apiClient,
     seedData,
@@ -44,9 +44,9 @@ test.describe("Sidebar task open", () => {
     await expect(item).toBeVisible({ timeout: 10_000 });
     await item.click();
 
-    // Must reach the task route and mount the dockview — not just rewrite the URL.
+    // Must reach the task route and mount the Task Thread — not just rewrite the URL.
     await expect(testPage).toHaveURL(new RegExp(`/t/${task.id}`), { timeout: 15_000 });
-    await expect(testPage.getByTestId("dockview-task-layout")).toBeVisible({ timeout: 15_000 });
+    await expect(testPage.getByTestId("task-thread")).toBeVisible({ timeout: 15_000 });
     // @covers AC-UI-SIDEBAR-TASK-FOCUS-001.1/001.2
     await expectActiveTaskRow(item);
     await expect(item.locator("div.absolute.left-0.top-0.bottom-0")).toHaveClass(/bg-red-500/);
@@ -71,7 +71,7 @@ test.describe("Sidebar task open", () => {
 
     const session = new SessionPage(testPage);
     await testPage.goto(`/t/${task.id}`);
-    await expect(testPage.getByTestId("dockview-task-layout")).toBeVisible({ timeout: 15_000 });
+    await expect(testPage.getByTestId("task-thread")).toBeVisible({ timeout: 15_000 });
 
     const item = session.sidebarTaskItem("Home Deselect Target").first();
     await expect(item).toHaveAttribute("data-active", "true", { timeout: 10_000 });

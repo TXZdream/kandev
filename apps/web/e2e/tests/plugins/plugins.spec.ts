@@ -46,7 +46,6 @@ import os from "node:os";
 import path from "node:path";
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../fixtures/test-base";
-import { SessionPage } from "../../pages/session-page";
 import type { ApiClient } from "../../helpers/api-client";
 import { holdPluginInstallResponse } from "../../helpers/plugin-install";
 import { PluginMarketplaceReleaseFixture } from "../../helpers/plugin-marketplace-release";
@@ -61,7 +60,6 @@ import {
 } from "./plugin-test-helpers";
 
 const NAV_ITEM_ID = "e2e-hello";
-const PLUGIN_ROUTE = "/plugins/e2e-hello";
 
 // @covers AC-UI-CONTROL-SIZING-001.1, AC-UI-CONTROL-SIZING-001.3, AC-UI-CONTROL-SIZING-001.8
 test("plugin settings toolbar stays compact on desktop", async ({ testPage }) => {
@@ -80,20 +78,6 @@ test("plugin settings toolbar stays compact on desktop", async ({ testPage }) =>
   await testPage.keyboard.press("Enter");
   await expect(testPage.getByTestId("install-plugin-dialog")).toBeVisible();
 });
-
-/** Every deliveries.jsonl `event_type` recorded so far, read straight off
- * disk from the plugin's real KANDEV_PLUGIN_DATA_DIR (no in-process mock —
- * this is the fixture Go binary's own gRPC OnEvent handler writing to its
- * data dir, per apps/backend/cmd/plugin-fixture/plugin.go). */
-function deliveredEventTypes(pluginsDir: string): string[] {
-  const deliveriesPath = path.join(pluginsDir, PLUGIN_ID, "data", "deliveries.jsonl");
-  if (!fs.existsSync(deliveriesPath)) return [];
-  return fs
-    .readFileSync(deliveriesPath, "utf8")
-    .split("\n")
-    .filter((line) => line.trim().length > 0)
-    .map((line) => (JSON.parse(line) as { event_type: string }).event_type);
-}
 
 async function waitForPluginBundleReady(page: Page): Promise<void> {
   const navItem = page.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`);
@@ -181,165 +165,6 @@ test.describe("Plugins — gRPC plugin install/load/live-update/uninstall", () =
     await expect(installButton).toBeEnabled();
     await expect(installButton).toHaveText("Install");
     await expect(testPage.getByTestId("install-plugin-error")).toContainText("install failed");
-  });
-
-  test("installs via upload, loads the UI, live-updates via WS+gRPC, and uninstalls", async ({
-    testPage,
-    apiClient,
-    seedData,
-    backend,
-  }) => {
-    test.setTimeout(90_000);
-    await apiClient.rawRequest("PATCH", "/api/v1/user/settings", {
-      app_status_bar_enabled: true,
-    });
-
-    const pluginsDir = path.join(backend.tmpDir, ".kandev", "plugins");
-
-    // --- 1. Install via the real upload UI ---
-    await openInstallDialog(testPage);
-    await uploadPackage(testPage, PACKAGE_PATH);
-
-    const pluginRow = testPage.getByTestId(`plugin-row-${PLUGIN_ID}`);
-    await expect(pluginRow).toBeVisible({ timeout: 15_000 });
-    await expect(pluginRow.getByText("Active", { exact: true })).toBeVisible();
-    await expect(pluginRow.getByTestId("plugin-unsigned-badge")).toBeVisible();
-    // Successful install closes the dialog (use-plugin-actions.ts afterInstall).
-    await expect(testPage.getByTestId("install-plugin-dialog")).toBeHidden();
-
-    // --- 2. Navigate off the Settings takeover (its sidebar mode hides the
-    // main nav — see app-sidebar.tsx's `settingsMode` branch) and reload:
-    // boot payload now carries the active plugin. ---
-    await testPage.goto("/board");
-    await testPage.reload();
-    const navItem = testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`);
-    await expect(navItem).toBeVisible({ timeout: 15_000 });
-    await expect(navItem).toHaveText("Hello E2E");
-    await expect(testPage.locator("#hello-status-left")).toHaveText("Hello status bar no-task");
-    await expect(testPage.locator("#hello-status-right")).toHaveText("Hello status bar no-task");
-
-    // --- 2b. main-top-bar slot renders on the default app top bar (Home) ---
-    await expect(testPage.locator("#hello-main-top-bar")).toBeVisible();
-    await expect(testPage.locator("#hello-main-top-bar")).toHaveText("Hello kanban");
-
-    const movedOrderingId = `plugin:${PLUGIN_ID}:app-status-bar-left:0`;
-    const movedContribution = testPage.locator(`[data-status-item-id="${movedOrderingId}"]`);
-    const [movedBox, statusBarBox] = await Promise.all([
-      movedContribution.boundingBox(),
-      testPage.getByTestId("app-status-bar").boundingBox(),
-    ]);
-    if (!movedBox || !statusBarBox) throw new Error("plugin status drag geometry unavailable");
-    const orderSaved = testPage.waitForResponse(
-      (response) =>
-        response.request().method() === "PATCH" && response.url().endsWith("/api/v1/user/settings"),
-    );
-    await testPage.keyboard.down("Meta");
-    await testPage.mouse.move(movedBox.x + movedBox.width / 2, movedBox.y + movedBox.height / 2);
-    await testPage.mouse.down();
-    await testPage.mouse.move(
-      statusBarBox.x + statusBarBox.width - 8,
-      statusBarBox.y + statusBarBox.height / 2,
-      { steps: 8 },
-    );
-    await testPage.mouse.up();
-    await testPage.keyboard.up("Meta");
-    expect((await orderSaved).ok()).toBe(true);
-    expect(await testPage.evaluate(() => window.getSelection()?.toString() ?? "")).toBe("");
-    await expect(movedContribution).toHaveAttribute("data-status-side", "right");
-
-    await backend.restart();
-    await testPage.reload();
-    await expect(testPage.locator(`[data-status-item-id="${movedOrderingId}"]`)).toHaveAttribute(
-      "data-status-side",
-      "right",
-      { timeout: 15_000 },
-    );
-
-    await navItem.click();
-    await expect(testPage).toHaveURL(new RegExp(`${PLUGIN_ROUTE}$`));
-    const pluginPage = testPage.locator("#hello-plugin-page");
-    await expect(pluginPage).toBeVisible();
-    await expect(pluginPage).toHaveText("Hello E2E");
-
-    // --- 3. task-sidebar slot renders on a real task detail page ---
-    const seedTask = await apiClient.createTask(seedData.workspaceId, "Plugin sidebar seed task", {
-      workflow_id: seedData.workflowId,
-      workflow_step_id: seedData.startStepId,
-    });
-    await testPage.goto(`/t/${seedTask.id}`);
-    const session = new SessionPage(testPage);
-    await session.waitForLoad();
-    await expect(session.sidebar).toBeVisible({ timeout: 10_000 });
-    await expect(testPage.locator("#hello-sidebar")).toBeVisible();
-    await expect(testPage.locator("#hello-status-left")).toContainText(seedTask.id);
-
-    // --- 4. Back on the plugin's own page (mounted, no navigation from here
-    // on): create a task and prove BOTH the live WS path (counter) and the
-    // real gRPC delivery path (deliveries.jsonl) together. Count deliveries
-    // rather than asserting absence — the seed task in step 3 already
-    // triggered one (the plugin was active for it too). ---
-    await testPage.goto(PLUGIN_ROUTE);
-    const counter = testPage.locator("#hello-task-counter");
-    await expect(counter).toBeVisible();
-    const counterBefore = Number((await counter.textContent()) ?? "0");
-    const deliveriesBefore = deliveredEventTypes(pluginsDir).filter(
-      (t) => t === "task.created",
-    ).length;
-
-    await apiClient.createTask(seedData.workspaceId, "Plugin live task", {
-      workflow_id: seedData.workflowId,
-      workflow_step_id: seedData.startStepId,
-    });
-
-    await expect
-      .poll(() => deliveredEventTypes(pluginsDir).filter((t) => t === "task.created").length, {
-        timeout: 15_000,
-        intervals: [250, 500, 1000],
-      })
-      .toBe(deliveriesBefore + 1);
-    await expect(counter).toHaveText(String(counterBefore + 1), { timeout: 15_000 });
-
-    // --- 5. Disable from Settings > Plugins: registry unregisters live, so
-    // the nav item is gone as soon as we're back on a page that renders the
-    // main sidebar (Settings itself replaces that sidebar with its own
-    // takeover — see the `settingsMode` branch in app-sidebar.tsx). ---
-    await testPage.goto("/settings/plugins");
-    await expect(pluginRow.getByText("Active", { exact: true })).toBeVisible();
-    await pluginRow.getByRole("button", { name: "Disable" }).click();
-    await expect(pluginRow.getByText("Disabled", { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(testPage.locator("#hello-status-left")).toHaveCount(0);
-    await expect(testPage.locator("#hello-status-right")).toHaveCount(0);
-    await testPage.goto("/board");
-    await expect(testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`)).toHaveCount(0);
-    await expect(testPage.locator("#hello-status-left")).toHaveCount(0);
-    await expect(testPage.locator("#hello-status-right")).toHaveCount(0);
-
-    // --- 6. Re-enable: nav item reappears live (no reload needed) ---
-    await testPage.goto("/settings/plugins");
-    await pluginRow.getByRole("button", { name: "Enable" }).click();
-    await expect(pluginRow.getByText("Active", { exact: true })).toBeVisible({ timeout: 10_000 });
-    await expect(testPage.locator(`[data-status-item-id="${movedOrderingId}"]`)).toHaveAttribute(
-      "data-status-side",
-      "right",
-      { timeout: 15_000 },
-    );
-    await testPage.goto("/board");
-    await expect(testPage.getByTestId(`plugin-nav-item-${NAV_ITEM_ID}`)).toBeVisible();
-    await expect(testPage.locator("#hello-status-left")).toHaveText("Hello status bar no-task");
-    await expect(testPage.locator("#hello-status-right")).toHaveText("Hello status bar no-task");
-
-    await testPage.goto("/settings/plugins");
-
-    // --- 7. Uninstall via UI (with confirmation): row disappears, package
-    // directory tree is removed from disk. ---
-    await pluginRow.getByRole("button", { name: "Uninstall" }).click();
-    await expect(testPage.getByTestId("plugin-uninstall-confirm-popover")).toContainText("E2E");
-    await expect(testPage.locator('[data-slot="dialog-overlay"]')).toHaveCount(0);
-    await testPage.getByTestId("plugin-uninstall-confirm").click();
-    await expect(pluginRow).toHaveCount(0, { timeout: 10_000 });
-
-    const pluginDir = path.join(pluginsDir, PLUGIN_ID);
-    await expect.poll(() => fs.existsSync(pluginDir), { timeout: 10_000 }).toBe(false);
   });
 
   test("auto-update: global default persists and a per-plugin override toggles and resets", async ({

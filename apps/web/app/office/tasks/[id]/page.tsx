@@ -11,7 +11,7 @@ import {
   type Dispatch,
   type SetStateAction,
 } from "react";
-import { useRouter, useSearchParams } from "@/lib/routing/client-router";
+import { useRouter } from "@/lib/routing/client-router";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { useOfficeRefetch } from "@/hooks/use-office-refetch";
 import { useLatestOnly } from "@/hooks/use-latest-only";
@@ -38,9 +38,7 @@ import {
   mergeLiveSessionMetadata,
 } from "@/components/task/simple/chat-entries";
 import { OfficeSimplePane } from "@/components/task/simple/OfficeSimplePane";
-import { TaskAdvancedMode } from "./task-advanced-mode";
 import { IssueDetailSkeleton } from "./task-detail-skeleton";
-import { TaskBody, resolveTaskBodyMode, type TaskBodyMode } from "@/components/task/TaskBody";
 import type { Task, TaskComment, TaskActivityEntry, TaskSession, TimelineEvent } from "./types";
 import type { ActivityEntry } from "@/lib/state/slices/office/types";
 import type { TaskSession as ApiTaskSession } from "@/lib/types/http";
@@ -683,19 +681,6 @@ function IssueDetailContent({ params }: IssueDetailPageProps) {
 function IssueDetailBody({ id }: { id: string }) {
   const { t } = useTranslation();
   const router = useRouter();
-  const searchParams = useSearchParams();
-  const preferredSessionId = searchParams.get("session_id") ?? undefined;
-  // Office shell defaults to simple. Both `?advanced` (Phase 7) and the
-  // legacy `?mode=advanced` flip to advanced.
-  const mode: TaskBodyMode = resolveTaskBodyMode(
-    {
-      simple: searchParams.has("simple") ? "" : undefined,
-      advanced: searchParams.has("advanced") ? "" : undefined,
-      mode: searchParams.get("mode") ?? undefined,
-    },
-    "simple",
-  );
-
   const {
     task,
     comments,
@@ -708,14 +693,6 @@ function IssueDetailBody({ id }: { id: string }) {
     applyTaskPatch,
     restoreTask,
   } = useIssueData(id);
-
-  const hasSession = Boolean(task?.assigneeAgentProfileId) || sessions.length > 0;
-
-  const setMode = (newMode: string) => {
-    const url =
-      newMode === "advanced" ? `/office/tasks/${id}?mode=advanced` : `/office/tasks/${id}`;
-    router.push(url);
-  };
 
   if (loading && !task) {
     return <IssueDetailSkeleton />;
@@ -745,38 +722,16 @@ function IssueDetailBody({ id }: { id: string }) {
     restore: restoreTask,
   };
 
-  const advancedSlot = hasSession ? (
-    <TaskAdvancedMode
-      task={task}
-      onToggleSimple={() => setMode("simple")}
-      preferredSessionId={preferredSessionId}
-    />
-  ) : (
-    <OfficeSimplePane
-      task={task}
-      comments={comments}
-      timeline={timeline}
-      activity={activity}
-      sessions={sessions}
-      onCommentsChanged={fetchComments}
-    />
-  );
-
-  const simpleSlot = (
-    <OfficeSimplePane
-      task={task}
-      comments={comments}
-      timeline={timeline}
-      activity={activity}
-      sessions={sessions}
-      onToggleAdvanced={hasSession ? () => setMode("advanced") : undefined}
-      onCommentsChanged={fetchComments}
-    />
-  );
-
   return (
     <TaskOptimisticContextProvider value={optimisticContext}>
-      <TaskBody mode={mode} simpleSlot={simpleSlot} advancedSlot={advancedSlot} />
+      <OfficeSimplePane
+        task={task}
+        comments={comments}
+        timeline={timeline}
+        activity={activity}
+        sessions={sessions}
+        onCommentsChanged={fetchComments}
+      />
     </TaskOptimisticContextProvider>
   );
 }

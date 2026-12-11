@@ -2,9 +2,7 @@ import crypto from "node:crypto";
 import fs from "node:fs";
 import path from "node:path";
 import { execFileSync } from "node:child_process";
-import { expect, type Locator } from "@playwright/test";
 import type { ApiClient } from "../../helpers/api-client";
-import { waitForFiniteAnimations } from "../../helpers/animations";
 import { dwell } from "../../helpers/causal-waits";
 import type { SeedData } from "../../fixtures/test-base";
 import { makeGitEnv } from "../../helpers/git-helper";
@@ -13,66 +11,6 @@ import { retryGitIndexLock } from "./git-retry";
 const GIT_PROTOCOL_ARGS = ["-c", "protocol.file.allow=always"];
 
 export { retryGitIndexLock };
-
-export async function expectStickyReviewHeaderClearance(
-  review: Locator,
-  pointer: "mouse" | "touch",
-): Promise<void> {
-  const rootGroup = review.locator('[data-testid="changes-repo-group"][data-repository-name=""]');
-  const repositoryHeader = rootGroup.getByTestId("changes-repo-header");
-  const fileHeader = rootGroup.locator(
-    '[data-testid="review-file-header"][data-file-path="README.md"]',
-  );
-  const fileSection = fileHeader.locator("..");
-  const disclosure = fileHeader.getByRole("button", {
-    name: /^(Collapse|Expand) README\.md$/,
-  });
-
-  await expect(repositoryHeader).toContainText("Other changes");
-  await expect(fileHeader).toHaveCount(1);
-  await expect(disclosure).toHaveCount(1);
-  await waitForFiniteAnimations(review);
-  await fileSection.evaluate((element) =>
-    element.scrollIntoView({ behavior: "auto", block: "start" }),
-  );
-
-  await expect
-    .poll(
-      async () => {
-        const [repositoryBox, fileBox] = await Promise.all([
-          repositoryHeader.boundingBox(),
-          fileHeader.boundingBox(),
-        ]);
-        const disclosureHit = await disclosure.evaluate((control) => {
-          const box = control.getBoundingClientRect();
-          const hit = document.elementFromPoint(box.left + box.width / 2, box.top + box.height / 2);
-          return hit === control || (hit !== null && control.contains(hit));
-        });
-        const clearance =
-          repositoryBox && fileBox
-            ? Math.round((fileBox.y - (repositoryBox.y + repositoryBox.height)) * 100) / 100
-            : null;
-        return {
-          clearance,
-          headersSeparated: clearance !== null && clearance >= 0,
-          disclosureHit,
-        };
-      },
-      { message: "repository header must not cover the current file header or disclosure" },
-    )
-    .toEqual({
-      clearance: expect.any(Number),
-      headersSeparated: true,
-      disclosureHit: true,
-    });
-
-  if (pointer === "touch") {
-    await disclosure.tap();
-  } else {
-    await disclosure.click();
-  }
-  await expect(disclosure).toHaveAttribute("aria-expanded", "false");
-}
 
 export type SubmoduleReviewFixture = {
   taskId: string;

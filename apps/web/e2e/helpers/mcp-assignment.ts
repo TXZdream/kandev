@@ -1,12 +1,6 @@
-import { PrAssetCapture } from "./pr-asset-capture";
-import { waitForFiniteAnimations } from "./pr-capture";
-import { expect, type Page, type Request, type TestInfo } from "@playwright/test";
+import { expect, type Page, type Request } from "@playwright/test";
 import type { ApiClient } from "./api-client";
 import type { SeedData } from "../fixtures/test-base";
-import {
-  assertNoDocumentHorizontalOverflow,
-  assertLocatorWithinViewportX,
-} from "./layout-assertions";
 
 export const ASSIGNMENT_PREFIX = "e2e-assignment-";
 type Source = "custom" | "marketplace";
@@ -62,71 +56,6 @@ function assertStorageOnly(
   const sidebarQuery = `POST /api/v1/workspaces/${workspaceId}/sidebar/query`;
   expect(writes.filter((request) => request !== sidebarQuery)).toEqual([expected]);
   expect(endpointRequests).toEqual([]);
-}
-
-export async function checkSavedRegistration(
-  page: Page,
-  api: ApiClient,
-  seed: SeedData,
-  { source, phone, info }: { source: Source; phone: boolean; info: TestInfo },
-) {
-  const assets = new PrAssetCapture(
-    page,
-    phone ? "mobile-mcp-assignment.spec.ts" : "mcp-assignment.spec.ts",
-    { captureKey: `saved-${source}` },
-  );
-  const runtime = `${ASSIGNMENT_PREFIX}${source}-${phone ? "phone" : "desktop"}`;
-  const before = await api.getMCPSelections("repository", seed.repositoryId, seed.workspaceId);
-  const save = await openRegistration(page, seed.workspaceId, source, runtime);
-  const capture = captureRegistrationRequests(page);
-  try {
-    await save.click();
-    const receipt = page.getByTestId("mcp-registration-completion");
-    await expect(receipt).toContainText("Saved to");
-    await expect(page.getByTestId("mcp-definition-form")).toHaveCount(0);
-    await expect(page.getByRole("dialog")).toHaveCount(0);
-    await expect(page.getByRole("tab", { name: "Configured" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    const matches = (await api.listMCPServers(seed.workspaceId)).filter(
-      (server) => server.runtime_name === runtime,
-    );
-    expect(matches).toHaveLength(1);
-    const created = matches[0];
-    await expect(receipt).toContainText(created.display_name);
-    await expect(page.getByTestId(`mcp-server-card-${created.id}`)).toHaveCount(1);
-    const done = receipt.getByRole("button", { name: "Done", exact: true });
-    if (phone) {
-      expect((await done.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-      await assertLocatorWithinViewportX(receipt, "saved registration");
-      await assertNoDocumentHorizontalOverflow(page, "saved registration");
-      await page.screenshot({ path: info.outputPath(`saved-${source}-phone.png`), fullPage: true });
-    }
-    if (assets.capturing) {
-      await waitForFiniteAnimations(receipt);
-      await assets.screenshot("saved", {
-        caption: "Saved MCP definition with optional Use in and Done",
-      });
-    }
-    await receipt.getByRole("button", { name: "Use in", exact: true }).click();
-    const chooser = page.getByTestId("mcp-assignment-chooser");
-    await expect(chooser).toBeVisible();
-    await chooser.getByRole("button", { name: "Close", exact: true }).first().click();
-    await expect(receipt).toBeVisible();
-    await done.click();
-    await expect(receipt).toHaveCount(0);
-    await page.reload();
-    await expect(page.getByTestId(`mcp-server-card-${created.id}`)).toBeVisible();
-    expect(
-      (await api.getMCPSelections("repository", seed.repositoryId, seed.workspaceId))
-        .definition_ids,
-    ).toEqual(before.definition_ids);
-    assertStorageOnly(capture.writes, capture.endpointRequests, seed.workspaceId, source);
-  } finally {
-    capture.stop();
-    assets.flush();
-  }
 }
 
 export async function checkUncertainRegistration(

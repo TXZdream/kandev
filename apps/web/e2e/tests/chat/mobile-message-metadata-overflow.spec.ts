@@ -2,7 +2,8 @@
 // is a centered modal on every viewport; on a phone the same large
 // `turn_metadata` must stay reachable through the dialog's internal entries
 // scroll, with the document itself never overflowing horizontally.
-import { test, expect, type Locator, type Page } from "../../fixtures/test-base";
+import type { Locator } from "@playwright/test";
+import { test, expect, type Page } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
 import type { SeedData } from "../../fixtures/test-base";
 import { SEEDED_MESSAGE, largeTurnMetadata } from "../../helpers/message-metadata-fixtures";

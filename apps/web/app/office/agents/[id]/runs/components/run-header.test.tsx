@@ -178,7 +178,7 @@ describe("RunHeader routing strip", () => {
     render(<RunHeader run={parked} />);
     expect(screen.getByTestId("run-session-recovery-required")).toBeTruthy();
     const link = screen.getByTestId("run-session-recovery-link");
-    expect(link.getAttribute("href")).toBe("/office/tasks/task-1?advanced&session_id=sess-1");
+    expect(link.getAttribute("href")).toBe("/t/task-1?sessionId=sess-1");
     expect(link.textContent).toContain("Open session recovery");
   });
 });

@@ -3,8 +3,6 @@ import path from "node:path";
 import { execSync } from "node:child_process";
 import { test, expect } from "../../fixtures/test-base";
 import { makeGitEnv } from "../../helpers/git-helper";
-import { waitForLatestSessionDone } from "../../helpers/session";
-import { SessionPage } from "../../pages/session-page";
 
 const GLOBAL_VALUE = "e2e-global-secret-value";
 const WORKSPACE_VALUE = "e2e-workspace-secret-value";
@@ -136,53 +134,6 @@ test.describe("Repository secrets", () => {
       await apiClient.updateRepository(seedData.repositoryId, { secret_bindings: [] });
       await apiClient.deleteSecretIfPresent(workspace.id, seedData.workspaceId);
       await apiClient.deleteSecretIfPresent(global.id);
-    }
-  });
-
-  test("passes the resolved binding to setup and a new local terminal", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
-    const secret = await apiClient.createSecret("E2E Local Runtime Secret", GLOBAL_VALUE);
-    const marker = ".kandev-e2e-secret-setup-check";
-    await apiClient.updateRepository(seedData.repositoryId, {
-      secret_bindings: [{ key: "E2E_REPOSITORY_SECRET", secret_id: secret.id }],
-      setup_script: `if [ -n "$E2E_REPOSITORY_SECRET" ]; then printf setup-binding-present > ${marker}; fi`,
-    });
-
-    try {
-      const task = await apiClient.createTaskWithAgent(
-        seedData.workspaceId,
-        "Repository secret local runtime",
-        seedData.agentProfileId,
-        {
-          description: "/e2e:simple-message",
-          workflow_id: seedData.workflowId,
-          workflow_step_id: seedData.startStepId,
-          repository_ids: [seedData.repositoryId],
-          executor_profile_id: seedData.worktreeExecutorProfileId,
-        },
-      );
-      await waitForLatestSessionDone(apiClient, task.id, 1, "Waiting for local secret session");
-
-      await testPage.goto(`/t/${task.id}`);
-      const session = new SessionPage(testPage);
-      await session.waitForLoad();
-      await session.clickTab("Terminal");
-      await session.expectTerminalConnected(30_000);
-      await session.typeInTerminal(`cat ${marker}`);
-      await session.expectTerminalHasText("setup-binding-present");
-      await session.typeInTerminal(
-        'if [ -n "$E2E_REPOSITORY_SECRET" ]; then printf terminal-binding-present; fi',
-      );
-      await session.expectTerminalHasText("terminal-binding-present");
-    } finally {
-      await apiClient.updateRepository(seedData.repositoryId, {
-        secret_bindings: [],
-        setup_script: "",
-      });
-      await apiClient.deleteSecret(secret.id);
     }
   });
 

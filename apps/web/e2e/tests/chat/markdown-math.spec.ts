@@ -1,5 +1,3 @@
-import fs from "node:fs";
-import path from "node:path";
 import { test, expect, type SeedData } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
 import { waitForAgentMessage } from "../../helpers/session";
@@ -37,24 +35,6 @@ async function openScriptedTask(
   const session = new SessionPage(testPage);
   await session.waitForLoad();
   return session;
-}
-
-async function openMarkdownPreview(
-  testPage: Page,
-  session: SessionPage,
-  fileName: string,
-): Promise<void> {
-  await session.clickTab("Files");
-  await expect(session.files).toBeVisible({ timeout: 5_000 });
-  await expect(session.files.getByText(fileName)).toBeVisible({ timeout: 10_000 });
-  await session.files.getByText(fileName).click();
-
-  await expect(testPage.locator(`.dv-default-tab:has-text('${fileName}')`)).toBeVisible({
-    timeout: 10_000,
-  });
-  const previewToggle = testPage.getByTestId("markdown-preview-toggle").first();
-  await expect(previewToggle).toBeVisible({ timeout: 10_000 });
-  await expect(testPage.getByTestId("markdown-preview")).toBeVisible({ timeout: 10_000 });
 }
 
 test.describe("Markdown math", () => {
@@ -129,46 +109,4 @@ test.describe("Markdown math", () => {
       expect(katexFontLoaded).toBe(true);
     });
   }
-
-  test("renders formulas in a sanitized Markdown file preview", async ({
-    testPage,
-    apiClient,
-    seedData,
-    backend,
-  }) => {
-    const fileName = "math-preview.md";
-    const repoDir = path.join(backend.tmpDir, "repos", "e2e-repo");
-    fs.writeFileSync(
-      path.join(repoDir, fileName),
-      [
-        "# Formula preview",
-        "",
-        "Energy: $E = mc^2$",
-        "",
-        "$$",
-        "\\frac{a}{b}",
-        "$$",
-        "",
-        '[unsafe](javascript:alert("xss"))',
-        "",
-        "<script>window.markdownMathXss = true</script>",
-      ].join("\n"),
-    );
-
-    const session = await openScriptedTask(
-      testPage,
-      apiClient,
-      seedData,
-      "Markdown Math Preview",
-      "Preview formula file",
-    );
-    await openMarkdownPreview(testPage, session, fileName);
-
-    const preview = testPage.getByTestId("markdown-preview");
-    await expect(preview.locator(".katex").first()).toBeVisible();
-    await expect(preview.locator(".katex-display")).toBeVisible();
-    await expect(preview.locator('a[href^="javascript:"]')).toHaveCount(0);
-    await expect(preview.locator("script")).toHaveCount(0);
-    expect(await testPage.evaluate(() => "markdownMathXss" in window)).toBe(false);
-  });
 });

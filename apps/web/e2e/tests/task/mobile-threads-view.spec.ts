@@ -7,9 +7,7 @@ import { openTaskSession } from "../../helpers/git-helper";
 import { assertNoHorizontalOverflow } from "../../helpers/session-stream-overload";
 import { waitForLatestSessionDone } from "../../helpers/session";
 import { attachGatewayTrafficCapture, type GatewayTrafficFrame } from "../../helpers/ws-traffic";
-import { requireBox } from "../../helpers/layout-assertions";
 import { expectTouchControl } from "../../helpers/control-sizing";
-import { expectContentSizedBottomConfirmation } from "../../helpers/mobile-confirmations";
 import { closeQuickTerminalTab } from "../terminal/terminal-test-helpers";
 import { swipeDeckLeft, swipeDeckRight } from "./mobile-threads-swipe-helpers";
 import {
@@ -659,113 +657,5 @@ test.describe("Mobile Threads view", () => {
     const rowBox = await pickerRow(titles[0]).boundingBox();
     expect(rowBox?.height ?? 0).toBeGreaterThanOrEqual(44);
     await assertNoHorizontalOverflow(testPage, "mobile Threads selection order picker");
-  });
-
-  test("confirms deletion of a saved view inside the native drawer", async ({
-    testPage,
-    apiClient,
-  }, testInfo) => {
-    await testPage.setViewportSize({ width: 393, height: 640 });
-    const { settings } = await apiClient.getUserSettings();
-    previousViewSettings = {
-      thread_views: settings.thread_views ?? [],
-      thread_active_view_id: settings.thread_active_view_id ?? "view-all-threads",
-      thread_view_draft: settings.thread_view_draft ?? null,
-    };
-    const baseView = {
-      task_scope: { mode: "all", task_ids: [] },
-      filters: [],
-      sort: { key: "attention", direction: "asc" },
-      max_columns: null,
-    };
-    const seedResponse = await apiClient.rawRequest("PATCH", "/api/v1/user/settings", {
-      thread_views: [
-        { ...baseView, id: "view-all-threads", name: "All threads" },
-        { ...baseView, id: "view-release", name: "Release threads" },
-      ],
-      thread_active_view_id: "view-release",
-      thread_view_draft: null,
-    });
-    expect(seedResponse.ok).toBe(true);
-    await testPage.goto("/threads");
-
-    const trigger = testPage.getByTestId("mobile-topbar-page-context");
-    await expect(trigger).toContainText("Threads");
-    await trigger.tap();
-    const drawer = testPage.locator('[data-slot="drawer-content"]');
-    await expect(drawer.getByTestId("threads-mobile-view-drawer")).toContainText("Release threads");
-    await drawer.getByTestId("threads-mobile-view-settings").tap();
-    const editor = drawer.getByTestId("threads-view-editor");
-    // Invalid input stays local; a valid persisted draft intentionally hides Delete.
-    await editor.getByTestId("threads-max-columns").fill("0");
-    await expect(editor.getByTestId("threads-max-columns")).toHaveAttribute("aria-invalid", "true");
-    await editor.getByTestId("threads-view-delete").scrollIntoViewIfNeeded();
-    const scrollRegion = drawer.getByTestId("mobile-home-menu-scroll");
-    const scrollTop = await scrollRegion.evaluate((element) => element.scrollTop);
-    expect(scrollTop).toBeGreaterThan(0);
-    await waitForFiniteAnimations(drawer);
-    const originalBox = await requireBox(drawer, "view editor");
-    const drawerId = await drawer.getAttribute("id");
-    await editor.getByTestId("threads-view-delete").tap();
-    const confirmation = drawer.getByTestId("saved-task-view-delete-confirmation");
-    await expect(confirmation).toHaveAccessibleName("Delete Release threads?");
-    await expect(testPage.locator('[role="dialog"]:visible')).toHaveCount(1);
-    // @covers AC-UI-MOBILE-CONFIRMATION-002.4
-    const compactBox = await expectContentSizedBottomConfirmation(drawer, confirmation);
-    const viewportHeight = testPage.viewportSize()!.height;
-    expect(compactBox.height).toBeLessThan(viewportHeight * 0.6);
-    await expect(drawer).toHaveAttribute("id", drawerId!);
-    await expect(testPage.getByText("Kandev update available", { exact: true })).toBeHidden();
-    await testPage.screenshot({ path: testInfo.outputPath("compact-view-confirmation.png") });
-    await testInfo.attach("confirmation bounds", {
-      body: JSON.stringify({
-        editor: originalBox,
-        confirmation: compactBox,
-        viewportHeight,
-        drawerScroll: await drawer.evaluate((element) => ({
-          top: element.scrollTop,
-          height: element.scrollHeight,
-          clientHeight: element.clientHeight,
-        })),
-      }),
-      contentType: "application/json",
-    });
-    await expectContentSizedBottomConfirmation(drawer, confirmation);
-    for (const action of await confirmation.getByRole("button").all()) {
-      const box = await action.boundingBox();
-      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
-    }
-    await confirmation.getByRole("button", { name: "Cancel" }).tap();
-    await expect(drawer).toBeVisible();
-    await waitForFiniteAnimations(drawer);
-    expect((await requireBox(drawer, "restored view editor")).height).toBeCloseTo(
-      originalBox.height,
-      0,
-    );
-    await expect(editor.getByTestId("threads-view-delete")).toBeFocused();
-    expect(await scrollRegion.evaluate((element) => element.scrollTop)).toBe(scrollTop);
-    await expect(editor.getByTestId("threads-max-columns")).toHaveValue("0");
-    await expect(editor.getByTestId("threads-max-columns")).toHaveAttribute("aria-invalid", "true");
-
-    await editor.getByTestId("threads-view-delete").tap();
-    const deletedViewResponse = testPage.waitForResponse(
-      (response) =>
-        response.ok() &&
-        response.request().method() === "PATCH" &&
-        response.url().includes("/api/v1/user/settings"),
-    );
-    await drawer
-      .getByTestId("saved-task-view-delete-confirmation")
-      .getByRole("button", { name: "Delete Release threads" })
-      .tap();
-    await deletedViewResponse;
-    await expect(drawer).toBeHidden();
-    await expect
-      .poll(async () => (await apiClient.getUserSettings()).settings.thread_active_view_id)
-      .toBe("view-all-threads");
-    await expect(trigger).toBeFocused();
-    await trigger.tap();
-    await expect(drawer.getByTestId("threads-mobile-view-list")).toBeVisible();
-    await expect(drawer.getByTestId("threads-view-editor")).toHaveCount(0);
   });
 });

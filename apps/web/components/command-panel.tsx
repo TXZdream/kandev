@@ -4,11 +4,9 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { usePathname } from "@/lib/routing/client-router";
 import { useCommands, useCommandPanelOpen } from "@/lib/commands/command-registry";
 import type { CommandPanelMode, CommandItem as CommandItemType } from "@/lib/commands/types";
-import { selectCommandSearchResult, selectContentSearchResult } from "@/lib/commands/search";
+import { selectCommandSearchResult } from "@/lib/commands/search";
 import { useCommandChildren } from "@/hooks/use-command-children";
 import { useCommandPanelShortcuts } from "@/hooks/use-command-panel-shortcuts";
-import { useContentSearchResultOpener } from "@/hooks/use-content-search-result-opener";
-import { useWorkspaceContentSearch } from "@/hooks/domains/session/use-workspace-content-search";
 import { useAppStore } from "@/components/state-provider";
 import {
   isCommandPanelScopeMode,
@@ -19,24 +17,13 @@ import type {
   ConversationSearchState,
   ConversationTask as Task,
 } from "@/lib/types/conversation-search";
-import type { FileSearchResult } from "@/lib/types/backend";
-import { getWebSocketClient } from "@/lib/ws/connection";
-import { searchWorkspaceFiles } from "@/lib/ws/workspace-files";
-import { useDockviewStore } from "@/lib/state/dockview-store";
-import { getContentSearchResultValue } from "@/components/workspace-content-search";
-import { workspaceInventoryRevision } from "@/components/task/file-browser-repository-labels";
-import { getFileName } from "@/lib/utils/file-path";
-import { isTaskWorkspaceSearchAvailable } from "@/lib/commands/task-workspace-search";
 import { useCommandPanelTaskNavigation } from "@/hooks/use-command-panel-task-navigation";
 import { useInlineTaskSearchEffect } from "@/hooks/use-command-panel-task-results";
 import {
   CommandPanelView,
   MODE_COMMANDS,
   MODE_COMMAND_CHILDREN,
-  MODE_SEARCH_CONTENT,
-  MODE_SEARCH_FILES,
   MODE_SEARCH_TASKS,
-  getFileResultValue,
   getTaskResultValue,
 } from "@/components/command-panel-footer";
 
@@ -71,8 +58,6 @@ function useCommandPanelState(mode: CommandPanelMode, setMode: (mode: CommandPan
   const [taskResults, setTaskResults] = useState<Task[]>([]);
   const [conversationState, setConversationState] = useState<ConversationSearchState>("ready");
   const [isSearching, setIsSearching] = useState(false);
-  const [fileResults, setFileResults] = useState<FileSearchResult[]>([]);
-  const [isSearchingFiles, setIsSearchingFiles] = useState(false);
   const [selectedValue, setSelectedValue] = useState("");
   return {
     mode,
@@ -87,84 +72,9 @@ function useCommandPanelState(mode: CommandPanelMode, setMode: (mode: CommandPan
     setConversationState,
     isSearching,
     setIsSearching,
-    fileResults,
-    setFileResults,
-    isSearchingFiles,
-    setIsSearchingFiles,
     selectedValue,
     setSelectedValue,
   };
-}
-
-type FileSearchEffectOptions = {
-  mode: CommandPanelMode;
-  search: string;
-  workspaceSearchAvailable: boolean;
-  activeSessionId: string | null;
-  inventoryRevision: string;
-  setFileResults: (files: FileSearchResult[]) => void;
-  setIsSearchingFiles: (searching: boolean) => void;
-  fileDebounceRef: React.RefObject<ReturnType<typeof setTimeout> | null>;
-};
-
-function useFileSearchEffect(opts: FileSearchEffectOptions) {
-  const {
-    mode,
-    search,
-    workspaceSearchAvailable,
-    activeSessionId,
-    inventoryRevision,
-    setFileResults,
-    setIsSearchingFiles,
-    fileDebounceRef,
-  } = opts;
-  useEffect(() => {
-    if (
-      !workspaceSearchAvailable ||
-      mode !== MODE_SEARCH_FILES ||
-      !search.trim() ||
-      !activeSessionId
-    ) {
-      setFileResults([]);
-      setIsSearchingFiles(false);
-      return;
-    }
-    setFileResults([]);
-    setIsSearchingFiles(true);
-    if (fileDebounceRef.current) clearTimeout(fileDebounceRef.current);
-    let cancelled = false;
-    fileDebounceRef.current = setTimeout(async () => {
-      const client = getWebSocketClient();
-      if (!client || cancelled) {
-        if (!cancelled) setIsSearchingFiles(false);
-        return;
-      }
-      try {
-        const res = await searchWorkspaceFiles(client, activeSessionId, search.trim(), 10);
-        if (!cancelled) {
-          const results = res.results ?? (res.files ?? []).map((path) => ({ path }));
-          setFileResults(results);
-        }
-      } catch {
-        if (!cancelled) setFileResults([]);
-      } finally {
-        if (!cancelled) setIsSearchingFiles(false);
-      }
-    }, 250);
-    return () => {
-      cancelled = true;
-      if (fileDebounceRef.current) clearTimeout(fileDebounceRef.current);
-    };
-  }, [
-    activeSessionId,
-    inventoryRevision,
-    fileDebounceRef,
-    mode,
-    search,
-    setFileResults,
-    setIsSearchingFiles,
-    workspaceSearchAvailable,
-  ]);
 }
 
 type CommandPanelEffectsOptions = {
@@ -172,25 +82,12 @@ type CommandPanelEffectsOptions = {
   state: ReturnType<typeof useCommandPanelState>;
   workspaceId: string | null;
   workflowId: string | null;
-  activeSessionId: string | null;
-  inventoryRevision: string;
-  workspaceSearchAvailable: boolean;
   steps: { id: string; position: number; show_in_command_panel?: boolean }[];
   modeRequestVersion: number;
 };
 
 function useCommandPanelEffects(options: CommandPanelEffectsOptions) {
-  const {
-    open,
-    state,
-    workspaceId,
-    workflowId,
-    activeSessionId,
-    inventoryRevision,
-    workspaceSearchAvailable,
-    steps,
-    modeRequestVersion,
-  } = options;
+  const { open, state, workspaceId, workflowId, steps, modeRequestVersion } = options;
   const {
     mode,
     search,
@@ -199,11 +96,8 @@ function useCommandPanelEffects(options: CommandPanelEffectsOptions) {
     setInputCommand,
     setTaskResults,
     setIsSearching,
-    setFileResults,
-    setIsSearchingFiles,
     setSelectedValue,
   } = state;
-  const fileDebounceRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const previousRequestVersion = useRef(modeRequestVersion);
   useEffect(() => {
     if (previousRequestVersion.current === modeRequestVersion) return;
@@ -211,16 +105,8 @@ function useCommandPanelEffects(options: CommandPanelEffectsOptions) {
     setSearch("");
     setInputCommand(null);
     setTaskResults([]);
-    setFileResults([]);
     setSelectedValue("");
-  }, [
-    modeRequestVersion,
-    setFileResults,
-    setInputCommand,
-    setSearch,
-    setSelectedValue,
-    setTaskResults,
-  ]);
+  }, [modeRequestVersion, setInputCommand, setSearch, setSelectedValue, setTaskResults]);
   useEffect(() => {
     if (!open) {
       const t = setTimeout(() => {
@@ -228,12 +114,11 @@ function useCommandPanelEffects(options: CommandPanelEffectsOptions) {
         setSearch("");
         setInputCommand(null);
         setTaskResults([]);
-        setFileResults([]);
         setSelectedValue("");
       }, 200);
       return () => clearTimeout(t);
     }
-  }, [open, setMode, setSearch, setInputCommand, setTaskResults, setFileResults, setSelectedValue]);
+  }, [open, setMode, setSearch, setInputCommand, setTaskResults, setSelectedValue]);
 
   useInlineTaskSearchEffect({
     setConversationState: state.setConversationState,
@@ -246,26 +131,14 @@ function useCommandPanelEffects(options: CommandPanelEffectsOptions) {
     setTaskResults,
     setIsSearching,
   });
-
-  useFileSearchEffect({
-    mode,
-    search,
-    workspaceSearchAvailable,
-    activeSessionId,
-    inventoryRevision,
-    setFileResults,
-    setIsSearchingFiles,
-    fileDebounceRef,
-  });
 }
 
 function useFirstResultSelection(
   open: boolean,
   state: ReturnType<typeof useCommandPanelState>,
   commands: CommandItemType[],
-  contentResults: ReturnType<typeof useWorkspaceContentSearch>["results"],
 ) {
-  const { mode, search, taskResults, fileResults, setSelectedValue } = state;
+  const { mode, search, taskResults, setSelectedValue } = state;
 
   // Every branch is a functional update, so a re-registration of the command
   // list or a late batch of results never discards a selection the user moved.
@@ -302,20 +175,8 @@ function useFirstResultSelection(
       return;
     }
 
-    if (mode === MODE_SEARCH_FILES) {
-      const firstFile = fileResults[0];
-      setSelectedValue(firstFile ? getFileResultValue(firstFile.path) : "");
-      return;
-    }
-
-    if (mode === MODE_SEARCH_CONTENT) {
-      const values = contentResults.map(getContentSearchResultValue);
-      setSelectedValue((current) => selectContentSearchResult(values, current));
-      return;
-    }
-
     setSelectedValue("");
-  }, [commands, contentResults, fileResults, mode, open, search, setSelectedValue, taskResults]);
+  }, [commands, mode, open, search, setSelectedValue, taskResults]);
 }
 
 type CommandPanelHandlerOptions = {
@@ -387,14 +248,6 @@ function useCommandPanelHandlers({
     [onTaskSelect, setOpen],
   );
 
-  const handleFileSelect = useCallback(
-    (filePath: string) => {
-      setOpen(false);
-      useDockviewStore.getState().addFileEditorPanel(filePath, getFileName(filePath));
-    },
-    [setOpen],
-  );
-
   const handleKeyDown = useCallback(
     (e: React.KeyboardEvent) => {
       if (mode === "input" && e.key === "Enter" && search.trim() && inputCommand?.onInputSubmit) {
@@ -430,7 +283,6 @@ function useCommandPanelHandlers({
     repoMap,
     handleSelect,
     handleTaskSelect,
-    handleFileSelect,
     handleKeyDown,
     onScopeChange,
     goBack,
@@ -487,17 +339,6 @@ export function CommandPanel() {
   } = useCommandPanelLiveTasks();
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
   const activeTaskId = useAppStore((state) => state.tasks.activeTaskId);
-  const activeSessionId = useAppStore((s) => s.tasks.activeSessionId);
-  const activeSessionWorktrees = useAppStore((state) =>
-    activeSessionId ? state.taskSessions.items[activeSessionId]?.worktrees : undefined,
-  );
-  const inventoryRevision = workspaceInventoryRevision(activeSessionWorktrees);
-  const workspaceSearchAvailable = useAppStore((state) =>
-    isTaskWorkspaceSearchAvailable(state, pathname),
-  );
-  const worktreePath = useAppStore((s) =>
-    activeSessionId ? (s.taskSessions.items[activeSessionId]?.worktree_path ?? null) : null,
-  );
   const repositories = useCommandPanelRepositories(workspaceId);
   const handleTaskNavigation = useCommandPanelTaskNavigation(pathname, activeTaskId);
   const state = useCommandPanelState(panelMode, setMode);
@@ -507,8 +348,6 @@ export function CommandPanel() {
     inputCommand,
     taskResults,
     isSearching,
-    fileResults,
-    isSearchingFiles,
     selectedValue,
     setSelectedValue,
     setSearch,
@@ -530,28 +369,14 @@ export function CommandPanel() {
     state,
     workspaceId,
     workflowId: kanbanWorkflowId,
-    activeSessionId,
-    inventoryRevision,
-    workspaceSearchAvailable,
     steps: kanbanSteps,
     modeRequestVersion,
   });
-  const {
-    results: contentResults,
-    isSearching: isSearchingContent,
-    error: contentSearchError,
-  } = useWorkspaceContentSearch({
-    enabled: open && workspaceSearchAvailable && mode === MODE_SEARCH_CONTENT,
-    query: search,
-    sessionId: activeSessionId,
-    inventoryRevision,
-  });
-  useFirstResultSelection(open, state, commands, contentResults);
+  useFirstResultSelection(open, state, commands);
   useCommandPanelShortcuts({
     open,
     setOpen,
     mode,
-    workspaceSearchAvailable,
     setMode,
     setSearch,
   });
@@ -563,7 +388,6 @@ export function CommandPanel() {
     repositories,
     onTaskSelect: handleTaskNavigation,
   });
-  const handleContentSelect = useContentSearchResultOpener(setOpen, worktreePath, activeSessionId);
 
   return (
     <CommandPanelView
@@ -598,15 +422,6 @@ export function CommandPanel() {
       }
       onScopeChange={handlers.onScopeChange}
       goBack={mode === MODE_COMMAND_CHILDREN ? children.back : handlers.goBack}
-      fileResults={fileResults}
-      isSearchingFiles={isSearchingFiles}
-      handleFileSelect={handlers.handleFileSelect}
-      contentResults={contentResults}
-      isSearchingContent={isSearchingContent}
-      contentSearchError={contentSearchError}
-      activeSessionId={activeSessionId}
-      workspaceSearchAvailable={workspaceSearchAvailable}
-      handleContentSelect={handleContentSelect}
       commands={commands}
       grouped={handlers.grouped}
       handleSelect={(command) => {

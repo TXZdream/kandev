@@ -1,5 +1,6 @@
 "use client";
 
+import { linkToTask } from "@/lib/links";
 import {
   IconAlertTriangle,
   IconClock,
@@ -152,10 +153,7 @@ function RoutingBlockBadge({
 }) {
   const { t } = useTranslation();
   if (status === "session_recovery_required") {
-    const recoveryHref =
-      taskId && sessionId
-        ? `/office/tasks/${taskId}?advanced&session_id=${encodeURIComponent(sessionId)}`
-        : undefined;
+    const recoveryHref = taskId && sessionId ? linkToTask(taskId, { sessionId }) : undefined;
     return (
       <div
         className="flex flex-col items-start gap-2 rounded-md border border-red-200 bg-red-50 p-3 dark:border-red-900 dark:bg-red-950/30 sm:flex-row sm:items-center sm:justify-between"

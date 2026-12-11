@@ -1,5 +1,5 @@
 import { randomUUID } from "node:crypto";
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import {
   createEmptyRemoteRepository,
   removeTestRepository,
@@ -7,31 +7,9 @@ import {
 import { GitHelper } from "../../helpers/git-helper";
 import { configureGitHubOrigin } from "../../helpers/github-origin";
 import type { ApiClient } from "../../helpers/api-client";
-import type { SessionPage } from "../../pages/session-page";
 
 const PR_NUMBER = 3879;
 const HEAD_BRANCH = "feature/fork-pr-launch";
-
-export async function expectTerminalCommit(page: Page, commitOID: string): Promise<void> {
-  const readUnwrappedTerminal = async () =>
-    page
-      .locator('[data-testid="terminal-panel"]:visible')
-      .first()
-      .locator(".xterm")
-      .evaluate((xtermElement) => {
-        const container = xtermElement.parentElement as HTMLElement & {
-          __xtermReadBuffer?: () => string;
-        };
-        return (container.__xtermReadBuffer?.() ?? "").replace(/\s+/gu, "");
-      });
-
-  await expect
-    .poll(readUnwrappedTerminal, {
-      timeout: 10_000,
-      message: `Expected terminal to contain commit ${commitOID} without line wrapping`,
-    })
-    .toContain(commitOID);
-}
 
 export type PRLinkForkLaunchFixture = {
   repositoryId: string;
@@ -47,26 +25,6 @@ export type PRLinkForkLaunchFixture = {
   forkCleanup: () => void;
   upstreamCleanup: () => void;
 };
-
-export async function expectForkPRLaunchState(
-  page: Page,
-  session: SessionPage,
-  apiClient: ApiClient,
-  fixture: PRLinkForkLaunchFixture,
-  taskId: string,
-): Promise<void> {
-  await expect(session.terminal).toBeVisible();
-  await session.typeInTerminal("git branch --show-current");
-  await session.expectTerminalHasText(fixture.headBranch);
-  await session.typeInTerminal("git rev-parse HEAD");
-  await expectTerminalCommit(page, fixture.headOID);
-  await session.typeInTerminal("git rev-parse refs/remotes/origin/main");
-  await expectTerminalCommit(page, fixture.targetOID);
-
-  await page.reload();
-  await session.waitForLoad();
-  await expectForkPRLaunchMetadata(apiClient, fixture, taskId);
-}
 
 export async function expectForkPRLaunchMetadata(
   apiClient: ApiClient,

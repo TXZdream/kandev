@@ -1,8 +1,6 @@
 import { expect, test } from "../../fixtures/test-base";
 import { SessionPage } from "../../pages/session-page";
 import { waitForSessionState } from "../../helpers/session";
-import { seedPluginExecutorStatusTask } from "../../helpers/plugin-executor-status";
-import { uninstallFixturePlugin } from "../../helpers/plugin-fixture";
 import {
   createLongRunningSession,
   holdNextRunningTaskSessionRead,
@@ -140,81 +138,6 @@ test.describe("session refresh efficiency", () => {
       await apiClient
         .stopSession({ session_id: sessionId, reason: "session refresh E2E cleanup", force: true })
         .catch(() => undefined);
-    }
-  });
-
-  test("shares environment reads and refreshes after manual refresh and reset", async ({
-    testPage,
-    apiClient,
-    seedData,
-    backend,
-  }) => {
-    test.setTimeout(120_000);
-    let taskId = "";
-    let environmentReadCount = 0;
-    let releaseEnvironmentReads!: () => void;
-    let notifyFirstEnvironmentRead!: () => void;
-    const environmentReadsReleased = new Promise<void>((resolve) => {
-      releaseEnvironmentReads = resolve;
-    });
-    const firstEnvironmentRead = new Promise<void>((resolve) => {
-      notifyFirstEnvironmentRead = resolve;
-    });
-    let resetRequested = false;
-
-    try {
-      const seeded = await seedPluginExecutorStatusTask(testPage, {
-        backend,
-        apiClient,
-        seedData,
-        state: "cleanup_pending",
-        touch: false,
-        onEnvironmentLiveRequest: () => {
-          environmentReadCount += 1;
-          notifyFirstEnvironmentRead();
-          return environmentReadsReleased;
-        },
-      });
-      taskId = seeded.taskId;
-      await testPage.route(`**/api/v1/tasks/${taskId}/environment/reset`, async (route) => {
-        resetRequested = true;
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: '{"success":true}',
-        });
-      });
-
-      await testPage.goto(`/t/${taskId}`);
-      const session = new SessionPage(testPage);
-      await session.waitForLoad();
-      await expect(testPage.getByTestId("chat-input-area")).toBeVisible();
-      await firstEnvironmentRead;
-      expect(environmentReadCount).toBe(1);
-      releaseEnvironmentReads();
-
-      await testPage.getByTestId("executor-settings-button").click();
-      const disclosure = testPage.getByTestId("executor-settings-popover");
-      await expect(disclosure).toBeVisible();
-      await expect(disclosure.getByTestId("plugin-executor-status-message")).toBeVisible();
-
-      const beforeRefresh = environmentReadCount;
-      await disclosure.getByTestId("executor-settings-refresh").click();
-      await expect.poll(() => environmentReadCount).toBeGreaterThan(beforeRefresh);
-
-      const beforeReset = environmentReadCount;
-      await disclosure.getByTestId("executor-settings-reset").click();
-      const confirm = testPage.getByTestId("reset-env-confirm");
-      await expect(confirm).toBeDisabled();
-      await testPage.getByText("I understand any uncommitted changes will be lost.").click();
-      await expect(confirm).toBeEnabled();
-      await confirm.click();
-      await expect.poll(() => resetRequested).toBe(true);
-      await expect.poll(() => environmentReadCount).toBeGreaterThan(beforeReset);
-    } finally {
-      releaseEnvironmentReads();
-      if (taskId) await apiClient.deleteTask(taskId).catch(() => undefined);
-      await uninstallFixturePlugin(apiClient);
     }
   });
 });

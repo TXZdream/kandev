@@ -1,7 +1,6 @@
 import { test, expect } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
 import type { SeedData } from "../../fixtures/test-base";
-import { SessionPage } from "../../pages/session-page";
 
 const DONE_STATES = ["COMPLETED", "WAITING_FOR_INPUT"];
 
@@ -133,52 +132,6 @@ test.describe("Terminals — first-class persistent entities", () => {
     expect(t1.seq).toBe(1);
     expect(t2.seq).toBe(2);
     expect(t3.seq).toBe(3);
-  });
-
-  test("rename + park survive a page refresh", async ({ testPage, apiClient, seedData }) => {
-    test.setTimeout(90_000);
-    const task = await createTaskAndWaitForDone(apiClient, seedData, "Rename Park Persist");
-    const envID = await getEnvID(apiClient, task.id);
-    await testPage.goto(`/t/${task.id}`);
-    const session = new SessionPage(testPage);
-    await session.waitForLoad();
-    await session.clickTab("Terminal");
-    await session.expectTerminalConnected();
-
-    // Visiting the session page migrates the legacy `shell-default` panel
-    // into a DB-backed ordinary terminal (seq=1) — every subsequent
-    // create starts from seq=2. Look up the migrated row instead of
-    // assuming seq numbering.
-    const a = await createOrdinaryTerminal(apiClient, task.id, envID);
-    const b = await createOrdinaryTerminal(apiClient, task.id, envID);
-    await createOrdinaryTerminal(apiClient, task.id, envID);
-
-    const liveTerminal = (await listTerminals(apiClient, task.id, envID, false)).find(
-      (terminal) => terminal.kind === "ordinary" && terminal.pty_status === "running",
-    );
-    if (!liveTerminal) throw new Error("expected a running ordinary terminal");
-    await renameTerminal(apiClient, task.id, b.terminal_id, "build watcher");
-    await parkTerminal(apiClient, task.id, liveTerminal.id);
-
-    // Reload — DB-backed metadata must survive.
-    await testPage.reload();
-    await session.waitForLoad();
-
-    const all = await listTerminals(apiClient, task.id, envID, true);
-    const ordinary = all.filter((it) => it.kind === "ordinary");
-    // 3 API-created + 1 migrated-default
-    expect(ordinary).toHaveLength(4);
-    const byID = Object.fromEntries(ordinary.map((it) => [it.id, it]));
-    expect(byID[a.terminal_id]?.state).toBe("open");
-    expect(byID[b.terminal_id]?.custom_name).toBe("build watcher");
-    expect(byID[b.terminal_id]?.display_name).toBe("build watcher");
-    expect(byID[liveTerminal.id]?.state).toBe("parked");
-    expect(byID[liveTerminal.id]?.pty_status).toBe("running");
-
-    // The open list should hide the parked terminal.
-    const openList = await listTerminals(apiClient, task.id, envID, false);
-    const openOrdinary = openList.filter((it) => it.kind === "ordinary");
-    expect(openOrdinary.find((it) => it.id === liveTerminal.id)).toBeUndefined();
   });
 
   test("destroy + recreate leaves a stable gap in the seq sequence", async ({

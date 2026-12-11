@@ -1,5 +1,5 @@
 ---
-status: current
+status: superseded
 system: ui
 created: 2026-10-05
 requirements:
@@ -9,6 +9,10 @@ owners:
 ---
 
 # Task Workspace Content Search System Design
+
+> Superseded on 2026-12-11 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> Workspace content search no longer exists. This document records the removed design.
 
 ## Purpose and boundaries
 

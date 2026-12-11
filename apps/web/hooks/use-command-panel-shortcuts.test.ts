@@ -37,15 +37,14 @@ beforeEach(() => registrations.splice(0));
 afterEach(() => cleanup());
 
 describe("useCommandPanelShortcuts", () => {
-  it("switches an open file palette to commands instead of closing it", () => {
+  it("switches an open task palette to commands instead of closing it", () => {
     const setMode = vi.fn();
     const setOpen = vi.fn();
     const setSearch = vi.fn();
     renderHook(() =>
       useCommandPanelShortcuts({
         open: true,
-        mode: "search-files",
-        workspaceSearchAvailable: true,
+        mode: "search-tasks",
         setMode,
         setOpen,
         setSearch,
@@ -57,21 +56,5 @@ describe("useCommandPanelShortcuts", () => {
     expect(setMode).toHaveBeenCalledWith("commands");
     expect(setSearch).toHaveBeenCalledWith("");
     expect(setOpen).toHaveBeenCalledWith(true);
-  });
-
-  it("does not register file search outside an active task workbench", () => {
-    const options = {
-      open: false,
-      mode: "commands" as const,
-      workspaceSearchAvailable: false,
-      setMode: vi.fn(),
-      setOpen: vi.fn(),
-      setSearch: vi.fn(),
-    };
-
-    renderHook(() => useCommandPanelShortcuts(options));
-
-    expect(findShortcut("k", true)?.enabled).toBe(false);
-    expect(findShortcut("k")?.enabled).toBe(true);
   });
 });

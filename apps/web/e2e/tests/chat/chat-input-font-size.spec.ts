@@ -32,7 +32,7 @@ test.describe("Chat input font size", () => {
     const sizes: number[] = [];
     for (const width of WIDTHS) {
       await testPage.setViewportSize({ width, height: 900 });
-      // Narrow widths swap the dockview layout, which remounts the composer.
+      // Narrow widths swap the task layout, which remounts the composer.
       // Re-await visibility so the measurement never lands on a detached node
       // mid-remount (getComputedStyle on a detached element yields "" → NaN).
       await expect(editor).toBeVisible();

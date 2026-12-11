@@ -4,18 +4,18 @@ import { useRegularMode } from "../../helpers/regular-mode";
 useRegularMode();
 
 // @covers AC-TASKS-KEYBOARD-ACTIONS-002.6
-test("opens independent task creation from Dockview with the sidebar collapsed", async ({
+test("opens independent task creation from the Task Thread with the sidebar collapsed", async ({
   testPage,
   apiClient,
   seedData,
 }) => {
-  const task = await apiClient.createTask(seedData.workspaceId, "Dockview palette source", {
+  const task = await apiClient.createTask(seedData.workspaceId, "Task Thread palette source", {
     workflow_id: seedData.workflowId,
     workflow_step_id: seedData.startStepId,
     repository_ids: [seedData.repositoryId],
   });
   await testPage.goto(`/t/${task.id}`);
-  await expect(testPage.getByTestId("dockview-task-layout")).toBeVisible();
+  await expect(testPage.getByTestId("task-thread")).toBeVisible();
   const sidebar = testPage.getByTestId("app-sidebar");
   if ((await sidebar.getAttribute("data-collapsed")) !== "true") {
     await sidebar.locator("[data-sidebar-toggle]").click();

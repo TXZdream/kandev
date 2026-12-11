@@ -205,61 +205,6 @@ test("shows typed continuation guidance after Restart closes its menu", async ({
   ).toEqual([]);
 });
 
-for (const restartSelected of [false, true]) {
-  test(`restarts ${restartSelected ? "the selected" : "a non-active"} tab with a live sibling and preserves the draft`, async ({
-    testPage,
-    apiClient,
-    seedData,
-    prCapture,
-  }) => {
-    test.setTimeout(120_000);
-    const fixture = await createRestartScenario(testPage, apiClient, seedData);
-    await fixture.session.openNewSessionDialog();
-    await fixture.session.newSessionPromptInput().fill("/e2e:simple-message");
-    await fixture.session.newSessionStartButton().click();
-    await expect
-      .poll(
-        async () =>
-          (await apiClient.listTaskSessions(fixture.task.id)).sessions.filter(
-            (s) => s.state === "WAITING_FOR_INPUT",
-          ).length,
-        { message: "Waiting for both sessions to become idle", timeout: 30_000 },
-      )
-      .toBe(2);
-    await expect(fixture.session.newSessionDialog()).not.toBeVisible();
-    const sessions = (await apiClient.listTaskSessions(fixture.task.id)).sessions;
-    const sibling = sessions.find((s) => s.id !== fixture.sessionId)!;
-    await fixture.session.sessionTabBySessionId(sibling.id).click();
-    const editor = await fixture.session.fillMessage("Keep this unsent draft");
-    const targetId = restartSelected ? sibling.id : fixture.sessionId;
-    const before = await captureRestartBaseline(apiClient, fixture.task.id, targetId);
-    await fixture.session.sessionTabBySessionId(targetId).click({ button: "right" });
-    const action = testPage.getByRole("menuitem", { name: "Restart session", exact: true });
-    await expect(action).toBeVisible();
-    if (restartSelected) {
-      await waitForFiniteAnimations(testPage.getByRole("menu"));
-      await prCapture.screenshot("desktop-session-restart-menu", {
-        caption: "Restart the selected session while a live sibling remains available.",
-      });
-    }
-    const stop = fixture.wire.waitForResponse("session.stop", {
-      requestWhere: (payload) => payload.session_id === targetId,
-    });
-    const launch = fixture.wire.waitForResponse("session.launch", {
-      timeout: 30_000,
-      timeoutAfter: stop,
-      requestWhere: (payload) => payload.session_id === targetId && payload.intent === "resume",
-    });
-    await action.click();
-    await Promise.all([stop, launch]);
-    await assertRestartRetained(apiClient, fixture.task.id, targetId, before);
-    await expect(editor).toContainText("Keep this unsent draft");
-    await expect
-      .poll(() => testPage.evaluate("window.__KANDEV_E2E_STORE__.getState().tasks.activeSessionId"))
-      .toBe(sibling.id);
-  });
-}
-
 test("offers keyboard restart from the preview tab and preserves phone boundary sizing", async ({
   testPage,
   apiClient,

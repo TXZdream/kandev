@@ -5,16 +5,13 @@ import { useEffect } from "react";
 import { useAppStoreApi } from "@/components/state-provider";
 import { isEditableKeydownTarget, matchesShortcut } from "@/lib/keyboard/utils";
 import { getShortcut } from "@/lib/keyboard/shortcut-overrides";
-import { useCommandPanelOpen } from "@/lib/commands/command-registry";
-import { isTaskWorkspaceSearchAvailable } from "@/lib/commands/task-workspace-search";
-import { usePathname } from "@/lib/routing/client-router";
 import { isAppSidebarViewport } from "@/hooks/use-responsive-breakpoint";
 
 /**
  * App-root keyboard shortcuts that must fire on every route — not just inside
  * the dockview session editor.
  *
- * Currently handles `CONTENT_SEARCH`, `TOGGLE_SIDEBAR` (collapse/expand the
+ * Currently handles `TOGGLE_SIDEBAR` (collapse/expand the
  * global AppSidebar), and `WORKSPACE_PICKER` (open the sidebar-header workspace
  * switcher with focus inside the menu).
  * Previously this lived in {@link useEditorKeybinds}, which is mounted only by
@@ -41,21 +38,12 @@ import { isAppSidebarViewport } from "@/hooks/use-responsive-breakpoint";
 export function useAppShortcuts() {
   const shortcutTargets = useShortcutTargets();
   const appStore = useAppStoreApi();
-  const { openMode } = useCommandPanelOpen();
-  const pathname = usePathname();
 
   useEffect(() => {
     const handler = (e: KeyboardEvent) => {
       if (e.defaultPrevented) return;
 
       const overrides = appStore.getState().userSettings.keyboardShortcuts;
-      if (matchesShortcut(e, getShortcut("CONTENT_SEARCH", overrides))) {
-        if (!isTaskWorkspaceSearchAvailable(appStore.getState(), pathname)) return;
-        e.preventDefault();
-        e.stopPropagation();
-        openMode("search-content");
-        return;
-      }
       if (isEditableKeydownTarget(e)) return;
 
       if (matchesShortcut(e, getShortcut("TOGGLE_SIDEBAR", overrides))) {
@@ -82,5 +70,5 @@ export function useAppShortcuts() {
     // Capture phase so we win the event before focus-trapped surfaces (e.g.
     // xterm.js) can swallow it — mirrors useEditorKeybinds.
     return shortcutTargets.listen("keydown", handler, true);
-  }, [appStore, openMode, pathname, shortcutTargets]);
+  }, [appStore, shortcutTargets]);
 }

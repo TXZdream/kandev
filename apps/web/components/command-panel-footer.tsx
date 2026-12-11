@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, type Dispatch, type SetStateAction } from "react";
+import type { Dispatch, SetStateAction } from "react";
 import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import { Command, CommandEmpty, CommandInput, CommandList } from "@kandev/ui/command";
@@ -13,16 +13,12 @@ import type {
   ConversationTask as Task,
 } from "@/lib/types/conversation-search";
 import type { CommandPanelLiveTask } from "@/lib/commands/task-result-activity";
-import type { FileSearchResult } from "@/lib/types/backend";
-import { WorkspaceContentSearch } from "@/components/workspace-content-search";
 import {
   CommandPanelScopeSwitcher,
   getAdjacentCommandPanelScope,
   isCommandPanelScopeMode,
   type CommandPanelScopeMode,
 } from "@/components/command-panel-scope-switcher";
-import type { WorkspaceContentSearchError } from "@/hooks/domains/session/use-workspace-content-search";
-import type { WorkspaceContentSearchResult } from "@/lib/types/backend";
 import {
   CommandPanelConfirmation,
   dismissCommandConfirmation,
@@ -30,11 +26,8 @@ import {
 } from "@/components/command-panel-confirmation";
 import {
   CommandsListContent,
-  FileSearchContent,
   MODE_COMMANDS,
   MODE_COMMAND_CHILDREN,
-  MODE_SEARCH_CONTENT,
-  MODE_SEARCH_FILES,
   MODE_SEARCH_TASKS,
   TaskSearchContent,
   type StepMap,
@@ -43,10 +36,7 @@ import {
 export {
   MODE_COMMANDS,
   MODE_COMMAND_CHILDREN,
-  MODE_SEARCH_CONTENT,
-  MODE_SEARCH_FILES,
   MODE_SEARCH_TASKS,
-  getFileResultValue,
   getTaskResultValue,
 } from "@/components/command-panel-results";
 
@@ -59,24 +49,18 @@ function getInputPlaceholder(
 ) {
   if (mode === "input") return inputCommand?.inputPlaceholder ?? t("common:enterValue");
   if (mode === MODE_SEARCH_TASKS) return t("common:searchForTasks");
-  if (mode === MODE_SEARCH_FILES) return t("common:searchForFiles");
-  if (mode === MODE_SEARCH_CONTENT) return t("common:searchTaskContents");
   return t("common:typeACommand");
 }
 
 function getEnterLabel(t: TFunction, mode: CommandPanelMode) {
   if (mode === "input") return t("common:confirm");
-  if (mode === MODE_SEARCH_TASKS || mode === MODE_SEARCH_FILES || mode === MODE_SEARCH_CONTENT) {
-    return t("common:open");
-  }
+  if (mode === MODE_SEARCH_TASKS) return t("common:open");
   return t("common:select");
 }
 
 function getModeLabel(t: TFunction, mode: CommandPanelMode, inputCommand: CommandItemType | null) {
   if (mode === "input" || mode === MODE_COMMAND_CHILDREN) return inputCommand?.label;
   if (mode === MODE_SEARCH_TASKS) return t("common:tasks");
-  if (mode === MODE_SEARCH_FILES) return t("common:files");
-  if (mode === MODE_SEARCH_CONTENT) return t("common:contents");
   return null;
 }
 
@@ -130,15 +114,6 @@ export type CommandPanelViewProps = {
   handleKeyDown: (e: React.KeyboardEvent) => void;
   onScopeChange: (mode: CommandPanelScopeMode) => void;
   goBack: () => void;
-  fileResults: FileSearchResult[];
-  isSearchingFiles: boolean;
-  handleFileSelect: (filePath: string) => void;
-  contentResults: WorkspaceContentSearchResult[];
-  isSearchingContent: boolean;
-  contentSearchError: WorkspaceContentSearchError | null;
-  activeSessionId: string | null;
-  workspaceSearchAvailable: boolean;
-  handleContentSelect: (result: WorkspaceContentSearchResult) => void;
   commands: CommandItemType[];
   grouped: Array<[string, CommandItemType[]]>;
   handleSelect: (cmd: CommandItemType) => void;
@@ -160,7 +135,6 @@ function CommandPanelInputHeader({
   handleKeyDown,
   onScopeChange,
   goBack,
-  workspaceSearchAvailable,
 }: CommandPanelViewProps) {
   const { t } = useTranslation();
   const isTopLevelMode = isCommandPanelScopeMode(mode);
@@ -174,13 +148,13 @@ function CommandPanelInputHeader({
       !event.metaKey
     ) {
       event.preventDefault();
-      onScopeChange(getAdjacentCommandPanelScope(mode, event.shiftKey, workspaceSearchAvailable));
+      onScopeChange(getAdjacentCommandPanelScope(mode, event.shiftKey));
       return;
     }
     handleKeyDown(event);
   };
   return (
-    // Four scope tabs do not fit beside the input on a phone, and the tablist
+    // The scope tabs do not fit beside the input on a phone, and the tablist
     // does not shrink, so the input would collapse to a few characters. The
     // min-width forces the tablist onto its own row instead of squeezing the
     // query out of view.
@@ -203,13 +177,7 @@ function CommandPanelInputHeader({
         onValueChange={setSearch}
         onKeyDown={onInputKeyDown}
       />
-      {isTopLevelMode && (
-        <CommandPanelScopeSwitcher
-          mode={mode}
-          onScopeChange={onScopeChange}
-          workspaceSearchAvailable={workspaceSearchAvailable}
-        />
-      )}
+      {isTopLevelMode && <CommandPanelScopeSwitcher mode={mode} onScopeChange={onScopeChange} />}
     </div>
   );
 }
@@ -220,14 +188,6 @@ function CommandPanelResultList(props: CommandPanelViewProps) {
     mode,
     inputCommand,
     search,
-    fileResults,
-    isSearchingFiles,
-    handleFileSelect,
-    contentResults,
-    isSearchingContent,
-    contentSearchError,
-    activeSessionId,
-    handleContentSelect,
     commands,
     grouped,
     handleSelect,
@@ -273,25 +233,6 @@ function CommandPanelResultList(props: CommandPanelViewProps) {
           onSelect={handleTaskSelect}
         />
       )}
-      {mode === MODE_SEARCH_FILES && (
-        <FileSearchContent
-          files={fileResults}
-          isSearching={isSearchingFiles}
-          search={search}
-          sessionId={activeSessionId}
-          onSelect={handleFileSelect}
-        />
-      )}
-      {mode === MODE_SEARCH_CONTENT && (
-        <WorkspaceContentSearch
-          results={contentResults}
-          isSearching={isSearchingContent}
-          error={contentSearchError}
-          search={search}
-          sessionId={activeSessionId}
-          onSelect={handleContentSelect}
-        />
-      )}
       {mode === "input" &&
         (!search.trim() ? (
           <CommandEmpty>{inputCommand?.inputPlaceholder ?? t("common:enterAValue")}</CommandEmpty>
@@ -303,22 +244,7 @@ function CommandPanelResultList(props: CommandPanelViewProps) {
 }
 
 export function CommandPanelView(props: CommandPanelViewProps) {
-  const {
-    open,
-    setOpen,
-    mode,
-    selectedValue,
-    setSelectedValue,
-    workspaceSearchAvailable,
-    onScopeChange,
-  } = props;
-  const workspaceModeUnavailable =
-    !workspaceSearchAvailable && (mode === MODE_SEARCH_FILES || mode === MODE_SEARCH_CONTENT);
-  const renderedProps = workspaceModeUnavailable ? { ...props, mode: MODE_COMMANDS } : props;
-
-  useEffect(() => {
-    if (workspaceModeUnavailable) onScopeChange("commands");
-  }, [onScopeChange, workspaceModeUnavailable]);
+  const { open, setOpen, mode, selectedValue, setSelectedValue } = props;
 
   const handleOpenChange = (nextOpen: boolean) => {
     if (!nextOpen) dismissCommandConfirmation(props.commands);
@@ -352,17 +278,17 @@ export function CommandPanelView(props: CommandPanelViewProps) {
         value={selectedValue}
         onValueChange={setSelectedValue}
       >
-        <CommandPanelInputHeader {...renderedProps} />
+        <CommandPanelInputHeader {...props} />
         {mode === MODE_COMMAND_CHILDREN && props.inputCommand?.context && (
           <div className="truncate border-b px-3 py-1 text-xs text-muted-foreground">
             {props.inputCommand.context}
           </div>
         )}
-        <CommandPanelResultList {...renderedProps} />
+        <CommandPanelResultList {...props} />
         {(mode === MODE_COMMANDS || mode === MODE_SEARCH_TASKS) && (
           <ConversationSearchStatus state={props.conversationState} />
         )}
-        <CommandPanelFooter mode={renderedProps.mode} />
+        <CommandPanelFooter mode={mode} />
       </Command>
     </CommandPanelDialog>
   );

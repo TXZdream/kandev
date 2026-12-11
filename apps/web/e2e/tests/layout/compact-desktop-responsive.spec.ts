@@ -1,7 +1,6 @@
 import { test, expect } from "../../fixtures/test-base";
 import { useRegularMode } from "../../helpers/regular-mode";
 import { KanbanPage } from "../../pages/kanban-page";
-import { SessionPage } from "../../pages/session-page";
 
 const COMPACT_DESKTOP_VIEWPORT = { width: 900, height: 800 };
 
@@ -13,59 +12,6 @@ test.describe("compact desktop responsive layout", () => {
     await apiClient.rawRequest("PATCH", "/api/v1/user/settings", {
       app_status_bar_enabled: false,
     });
-  });
-
-  test("task page hands off from compact desktop to mobile below the sidebar boundary", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
-    await testPage.setViewportSize(COMPACT_DESKTOP_VIEWPORT);
-    await apiClient.rawRequest("PATCH", "/api/v1/user/settings", {
-      app_status_bar_enabled: true,
-    });
-
-    const task = await apiClient.createTaskWithAgent(
-      seedData.workspaceId,
-      "Compact Desktop Task",
-      seedData.agentProfileId,
-      {
-        description: "/e2e:simple-message",
-        workflow_id: seedData.workflowId,
-        workflow_step_id: seedData.startStepId,
-        repository_ids: [seedData.repositoryId],
-      },
-    );
-
-    await testPage.goto(`/t/${task.id}`);
-
-    const session = new SessionPage(testPage);
-    await session.showSessionContext();
-    await expect(testPage.getByTestId("dockview-task-layout")).toBeVisible();
-    await expect(testPage.getByTestId("tablet-task-layout")).toHaveCount(0);
-    await expect(session.sidebar).toBeVisible();
-    await expect(session.activeChat()).toBeVisible();
-    await expect(testPage.getByTestId("dockview-add-panel-btn")).toBeVisible();
-
-    const tabs = testPage.locator(".dv-tab");
-    await expect(
-      tabs.filter({ has: testPage.locator('[data-testid^="session-tab-"]') }),
-    ).toBeVisible();
-    await expect(tabs.filter({ hasText: "Files" })).toBeVisible();
-    await expect(tabs.filter({ hasText: "Changes" })).toBeVisible();
-    await expect(tabs.filter({ hasText: "Terminal" })).toBeVisible();
-
-    await testPage.setViewportSize({ width: 700, height: 800 });
-
-    await expect(testPage.getByTestId("mobile-task-layout")).toBeVisible();
-    await expect(testPage.getByTestId("dockview-task-layout")).toHaveCount(0);
-    await expect(testPage.getByTestId("tablet-task-layout")).toHaveCount(0);
-    await expect(testPage.getByTestId("app-sidebar")).toBeHidden();
-    await expect(testPage.getByTestId("mobile-task-picker-trigger")).toBeVisible();
-    await expect(session.activeChat()).toBeVisible();
-
-    await testPage.getByRole("button", { name: "Status", exact: true }).click();
-    await expect(testPage.getByTestId("app-status-drawer")).toBeVisible();
   });
 
   test("kanban windows readable desktop lanes without leaking subtask hierarchy", async ({

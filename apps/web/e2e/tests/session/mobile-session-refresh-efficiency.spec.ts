@@ -1,8 +1,6 @@
 import { expect, test } from "../../fixtures/test-base";
 import { SessionPage } from "../../pages/session-page";
 import { waitForSessionState } from "../../helpers/session";
-import { seedPluginExecutorStatusTask } from "../../helpers/plugin-executor-status";
-import { uninstallFixturePlugin } from "../../helpers/plugin-fixture";
 import {
   createLongRunningSession,
   holdNextRunningTaskSessionRead,
@@ -149,94 +147,4 @@ test.describe("mobile session refresh efficiency", () => {
         .catch(() => undefined);
     }
   });
-
-  test("shares environment reads and refreshes after manual refresh and reset", async ({
-    testPage,
-    apiClient,
-    seedData,
-    backend,
-  }) => {
-    test.setTimeout(120_000);
-    let taskId = "";
-    let environmentReadCount = 0;
-    let releaseEnvironmentReads!: () => void;
-    let notifyFirstEnvironmentRead!: () => void;
-    const environmentReadsReleased = new Promise<void>((resolve) => {
-      releaseEnvironmentReads = resolve;
-    });
-    const firstEnvironmentRead = new Promise<void>((resolve) => {
-      notifyFirstEnvironmentRead = resolve;
-    });
-    let resetRequested = false;
-
-    try {
-      const seeded = await seedPluginExecutorStatusTask(testPage, {
-        backend,
-        apiClient,
-        seedData,
-        state: "cleanup_pending",
-        touch: true,
-        onEnvironmentLiveRequest: () => {
-          environmentReadCount += 1;
-          notifyFirstEnvironmentRead();
-          return environmentReadsReleased;
-        },
-      });
-      taskId = seeded.taskId;
-      await testPage.route(`**/api/v1/tasks/${taskId}/environment/reset`, async (route) => {
-        resetRequested = true;
-        await route.fulfill({
-          status: 200,
-          contentType: "application/json",
-          body: '{"success":true}',
-        });
-      });
-
-      await testPage.goto(`/t/${taskId}`);
-      const session = new SessionPage(testPage);
-      await session.waitForLoad();
-      await expect(testPage.getByTestId("chat-input-area")).toBeVisible();
-      await firstEnvironmentRead;
-      expect(environmentReadCount).toBe(1);
-      releaseEnvironmentReads();
-
-      const trigger = testPage.getByTestId("executor-settings-button");
-      await expectTouchTarget(trigger, "Environment drawer trigger");
-      await trigger.tap();
-      const drawer = testPage.getByTestId("executor-settings-drawer");
-      await expect(drawer).toBeVisible();
-      await expect(drawer.getByTestId("plugin-executor-status-message")).toBeVisible();
-
-      const beforeRefresh = environmentReadCount;
-      const refresh = drawer.getByTestId("executor-settings-refresh");
-      await expectTouchTarget(refresh, "Environment refresh action");
-      await refresh.tap();
-      await expect.poll(() => environmentReadCount).toBeGreaterThan(beforeRefresh);
-
-      const beforeReset = environmentReadCount;
-      const reset = drawer.getByTestId("executor-settings-reset");
-      await expectTouchTarget(reset, "Environment reset action");
-      await reset.tap();
-      const confirm = testPage.getByTestId("reset-env-confirm");
-      await expect(confirm).toBeDisabled();
-      await testPage.getByText("I understand any uncommitted changes will be lost.").tap();
-      await expect(confirm).toBeEnabled();
-      await confirm.tap();
-      await expect.poll(() => resetRequested).toBe(true);
-      await expect.poll(() => environmentReadCount).toBeGreaterThan(beforeReset);
-    } finally {
-      releaseEnvironmentReads();
-      if (taskId) await apiClient.deleteTask(taskId).catch(() => undefined);
-      await uninstallFixturePlugin(apiClient);
-    }
-  });
 });
-
-async function expectTouchTarget(locator: import("@playwright/test").Locator, label: string) {
-  const box = await locator.boundingBox();
-  expect(box, `${label} must have geometry`).not.toBeNull();
-  const height = Math.round(box!.height * 100) / 100;
-  const width = Math.round(box!.width * 100) / 100;
-  expect(height, `${label} must be at least 44px tall`).toBeGreaterThanOrEqual(44);
-  expect(width, `${label} must be at least 44px wide`).toBeGreaterThanOrEqual(44);
-}

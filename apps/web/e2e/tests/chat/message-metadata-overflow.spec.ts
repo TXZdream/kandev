@@ -3,7 +3,8 @@
 // the tail. The reported bug: `turn_metadata` (the last of ten debug fields,
 // carrying a large `runtime_config_snapshot`) rendered below the dialog's
 // visible area with no scrollbar anywhere (see message-actions.tsx).
-import { test, expect, type Locator, type Page } from "../../fixtures/test-base";
+import type { Locator } from "@playwright/test";
+import { test, expect, type Page } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
 import type { SeedData } from "../../fixtures/test-base";
 import { SEEDED_MESSAGE, largeTurnMetadata } from "../../helpers/message-metadata-fixtures";

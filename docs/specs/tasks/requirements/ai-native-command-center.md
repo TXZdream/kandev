@@ -253,6 +253,13 @@ settings tree.
   that cannot be read shall show the task unavailable state. This supersedes
   REQ-UI-MOBILE-TASK-CHROME-001, REQ-TASKS-OPEN-FOLDER-001, and
   REQ-UI-REMOTE-REPO-TOPBAR-001.
+- **AC-TASKS-COMMAND-CENTER-004.10:** The command palette shall offer only
+  the Commands and Tasks scopes; workspace file search, workspace content
+  search, and their shortcuts shall not exist, because no in-app editor opens
+  their results. The Office task page shall show only its simple pane, with no
+  advanced workbench mode. This supersedes
+  REQ-UI-TASK-WORKSPACE-CONTENT-SEARCH-001 and the advanced task header of
+  AC-OFFICE-TASKS-001.10.
 
 ### REQ-TASKS-COMMAND-CENTER-005: Replacement visual system and phone parity
 

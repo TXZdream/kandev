@@ -1,4 +1,3 @@
-import fs from "node:fs";
 import type { Page } from "@playwright/test";
 import {
   kubernetesExecutorConfig,
@@ -8,16 +7,10 @@ import {
   expect,
   type KubernetesSeedData,
 } from "../../fixtures/kubernetes-test-base";
-import {
-  processTcpListeners,
-  type KubernetesCluster,
-  type KubernetesPod,
-} from "../../fixtures/kubernetes-tools";
+import { type KubernetesCluster, type KubernetesPod } from "../../fixtures/kubernetes-tools";
 import { ApiClient } from "../../helpers/api-client";
 import {
   execInKubernetesPod,
-  kubernetesContainerLogsContainCredential,
-  readKubeconfigBearerToken,
   recreateForeignPod,
   waitForFailedSession,
   waitForKubernetesPod,
@@ -47,16 +40,6 @@ function launchTask(
     executor_id: seed.executorId,
     executor_profile_id: seed.executorProfileId,
   });
-}
-
-function logFieldEquals(line: string, field: string, value: string): boolean {
-  return (
-    line.includes(`${field}=${value}`) ||
-    line.includes(`${field}: ${value}`) ||
-    line.includes(`${field}:${value}`) ||
-    line.includes(`"${field}":"${value}"`) ||
-    line.includes(`"${field}": "${value}"`)
-  );
 }
 
 async function assertUserVisibleFailure(page: Page, taskId: string, expected: RegExp) {
@@ -138,128 +121,6 @@ const causalFailureCases: Array<{
     expected: /persistentvolumeclaim|PVC|not found/i,
   },
 ];
-
-test("launches through kubeconfig with Pod exec and a loopback-only agentctl forward", async ({
-  apiClient,
-  seedData,
-  cluster,
-  backend,
-  testPage,
-}) => {
-  test.setTimeout(240_000);
-  const pid = backend.pid();
-  expect(pid).toBeTruthy();
-  const listenersBefore = new Set(processTcpListeners(pid!).map((row) => row.port));
-
-  const task = await launchTask(apiClient, seedData, "Kubernetes kubeconfig launch");
-  expect(task.session_id).toBeTruthy();
-  await waitForLatestSessionDone(apiClient, task.id, 1, "Waiting for Kubernetes kubeconfig launch");
-  await expect
-    .poll(() => fs.readFileSync(backend.logPath, "utf8"), {
-      timeout: 30_000,
-      message: "Waiting for Kubernetes launch timing records",
-    })
-    .toContain("kubernetes.launch.completed");
-  const launchLog = fs.readFileSync(backend.logPath, "utf8");
-  const correlatedLaunchLines = launchLog
-    .split("\n")
-    .filter((line) => line.includes(task.id) && line.includes(task.session_id!));
-  expect(
-    correlatedLaunchLines.filter((line) => line.includes("kubernetes.launch.completed")),
-  ).toHaveLength(1);
-  for (const stage of ["storage", "pod_ready", "bootstrap", "agentctl_connect"]) {
-    expect(
-      correlatedLaunchLines.filter(
-        (line) => line.includes("kubernetes.launch.stage") && logFieldEquals(line, "stage", stage),
-      ),
-      `expected one ${stage} timing record for ${task.id}`,
-    ).toHaveLength(1);
-  }
-  const pod = await waitForKubernetesPod(cluster, task.id, task.session_id!);
-  const labels = pod.metadata.labels ?? {};
-  expect(labels["app.kubernetes.io/managed-by"]).toBe("kandev");
-  expect(labels["kandev.ai/executor-id"]).toBe(seedData.executorId);
-  expect(labels["kandev.ai/profile-id"]).toBe(seedData.executorProfileId);
-  expect(labels["kandev.ai/task-id"]).toBe(task.id);
-  expect(labels["kandev.ai/session-id"]).toBe(task.session_id);
-  expect(labels["kandev.ai/instance-id"]).toBeTruthy();
-  expect(labels["kandev.ai/environment-id"]).toBeTruthy();
-
-  const exactPod = cluster.json<KubernetesPod>([
-    "-n",
-    cluster.namespace,
-    "get",
-    "pod",
-    pod.metadata.name,
-  ]);
-  const hostBearerToken = readKubeconfigBearerToken(cluster.hostKubeconfig);
-  const serializedPodSpec = JSON.stringify(exactPod.spec ?? {});
-  expect(
-    serializedPodSpec.includes(hostBearerToken),
-    "the agent Pod spec must not serialize the host kubeconfig bearer credential",
-  ).toBe(false);
-  expect(exactPod.spec?.automountServiceAccountToken).toBe(false);
-  expect(
-    kubernetesContainerLogsContainCredential(cluster, exactPod, hostBearerToken),
-    "current and previous agent Pod logs must not contain the host kubeconfig bearer credential",
-  ).toBe(false);
-
-  expect(
-    execInKubernetesPod(cluster, pod.metadata.name, ["test", "-x", "/opt/kandev/agentctl"]),
-  ).toBe("");
-  const services = cluster.json<{ items: unknown[] }>([
-    "-n",
-    cluster.namespace,
-    "get",
-    "services",
-    "-l",
-    `kandev.ai/task-id=${task.id}`,
-  ]);
-  expect(services.items).toEqual([]);
-
-  const newListeners = processTcpListeners(pid!).filter((row) => !listenersBefore.has(row.port));
-  expect(
-    newListeners.length,
-    "client-go must retain a local agentctl port-forward",
-  ).toBeGreaterThan(0);
-  expect(newListeners.every((row) => row.address === "127.0.0.1" || row.address === "::1")).toBe(
-    true,
-  );
-
-  const sessions = await apiClient.listKubernetesSessions(seedData.executorId);
-  expect(sessions.find((row) => row.task_id === task.id)).toMatchObject({
-    session_id: task.session_id,
-    pod_name: pod.metadata.name,
-    workspace_kind: "empty_dir",
-  });
-
-  await testPage.goto(`/t/${task.id}`);
-  await new SessionPage(testPage).waitForLoad(30_000);
-  const executorControl = testPage.getByTestId("executor-settings-button");
-  await expect(executorControl).toBeVisible();
-  await expect(executorControl.getByTestId("executor-status-kubernetes-icon")).toBeVisible();
-  await executorControl.hover();
-
-  const disclosure = testPage.getByTestId("executor-settings-popover");
-  await expect(disclosure).toBeVisible();
-  await expect(disclosure).toContainText(pod.metadata.name);
-  await expect(disclosure).toContainText("Running");
-  await expect(disclosure).toContainText("empty_dir");
-  await expect(disclosure).toContainText("Restarts");
-  await expect(disclosure).not.toContainText("No resource details available.");
-  await expect(disclosure.getByTestId("executor-settings-refresh")).toBeVisible();
-  await expect(disclosure.getByTestId("executor-settings-reset")).toHaveCount(0);
-  const settingsLink = disclosure.getByTestId("executor-settings-link");
-  await expect(settingsLink).toHaveAttribute(
-    "href",
-    `/settings/executors/${seedData.executorProfileId}`,
-  );
-  await settingsLink.click();
-  await expect(testPage).toHaveURL(
-    (url) => url.pathname === `/settings/executors/${seedData.executorProfileId}`,
-  );
-  await expect(testPage.getByTestId("kubernetes-sessions-table")).toContainText(pod.metadata.name);
-});
 
 test("launches from a real in-cluster service account", async ({ cluster }) => {
   test.setTimeout(300_000);

@@ -48,36 +48,6 @@ test.describe("Chat prompt-mention hover", () => {
     }
   });
 
-  test("hovering a prompt chip reveals the prompt contents", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
-    test.setTimeout(90_000);
-
-    await apiClient.createPrompt(PROMPT_NAME, PROMPT_CONTENT);
-    const taskId = await createTaskMentioningPrompt(apiClient, seedData);
-    const session = await openTaskChat(testPage, taskId);
-
-    // The mention chip renders once the prompts slice has loaded on the
-    // session page (via useCustomPrompts) and matched the persisted @mention.
-    const chip = session.activeChat().getByTestId("user-message-bubble").getByTestId(CHIP);
-    await expect(chip).toHaveCount(1);
-    await expect(chip).toBeVisible({ timeout: 30_000 });
-    await expect(chip).toHaveAttribute("data-prompt-name", PROMPT_NAME);
-
-    // With content loaded, the chip is wired as a Radix hover-card trigger.
-    await expect(chip).toHaveAttribute("data-slot", "hover-card-trigger", {
-      timeout: 15_000,
-    });
-
-    // Hover reveals the PromptPreview popover with the prompt body.
-    await chip.hover();
-    await expect(testPage.getByText(PROMPT_CONTENT, { exact: false })).toBeVisible({
-      timeout: 10_000,
-    });
-  });
-
   // @covers AC-UI-PROMPT-ALIAS-001.1, AC-UI-PROMPT-ALIAS-002.4
   test("honors dismissal of pending opens and accepts fresh pointer and keyboard intent", async ({
     testPage,

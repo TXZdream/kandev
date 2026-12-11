@@ -134,14 +134,6 @@ export const SHORTCUTS = {
     key: KEYS.P,
     modifiers: { ctrlOrCmd: true, shift: true },
   },
-  FILE_SEARCH: {
-    key: KEYS.K,
-    modifiers: { ctrlOrCmd: true, shift: true },
-  },
-  CONTENT_SEARCH: {
-    key: KEYS.F,
-    modifiers: { ctrlOrCmd: true, shift: true },
-  },
   TOGGLE_PLAN_MODE: {
     key: KEYS.TAB,
     modifiers: { shift: true },

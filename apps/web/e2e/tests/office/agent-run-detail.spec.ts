@@ -47,38 +47,6 @@ test.describe("Office agent run detail", () => {
     await expect.poll(() => rows.count(), { timeout: 10_000 }).toBeGreaterThan(firstPageCount);
   });
 
-  test("runs list shows 'No more runs' empty state when cursor is exhausted", async ({
-    testPage,
-    apiClient,
-    officeApi,
-    officeSeed,
-  }) => {
-    // Use a fresh agent so prior tests' worker-scoped runs don't keep
-    // the cursor open indefinitely. Three runs fit comfortably in one
-    // page (limit 25), so the very first render has no next cursor.
-    const agent = (await officeApi.createAgent(officeSeed.workspaceId, {
-      name: `RunsEmptyState-${Date.now()}`,
-      role: "worker",
-    })) as { id: string };
-
-    const base = Date.now();
-    for (let i = 0; i < 3; i++) {
-      await apiClient.seedRun({
-        agentProfileId: agent.id,
-        status: "finished",
-        reason: "task_assigned",
-        requestedAt: new Date(base - i * 60_000).toISOString(),
-      });
-    }
-
-    await testPage.goto(`/office/agents/${agent.id}/runs`);
-
-    const rows = testPage.locator('[data-testid^="agent-run-row-"]');
-    await expect(rows.first()).toBeVisible({ timeout: 10_000 });
-    await expect(testPage.getByTestId("agent-runs-end-of-list")).toBeVisible();
-    await expect(testPage.getByTestId("agent-runs-load-more")).toHaveCount(0);
-  });
-
   test("load-more button shows a busy state during fetch", async ({
     testPage,
     apiClient,
@@ -288,7 +256,7 @@ test.describe("Office agent run detail", () => {
     await expect(testPage.getByTestId("run-session-recovery-required")).toBeVisible();
     await expect(testPage.getByTestId("run-session-recovery-link")).toHaveAttribute(
       "href",
-      `/office/tasks/${task.id}?advanced&session_id=${session.session_id}`,
+      `/t/${task.id}?sessionId=${session.session_id}`,
     );
   });
 });

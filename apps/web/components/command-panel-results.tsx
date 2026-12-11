@@ -16,10 +16,6 @@ import {
 } from "@/lib/commands/search";
 import { formatShortcut } from "@/lib/keyboard/utils";
 import type { ConversationTask as Task } from "@/lib/types/conversation-search";
-import type { FileSearchResult } from "@/lib/types/backend";
-import { FileIcon } from "@/components/ui/file-icon";
-import { useRepoDisplayName } from "@/hooks/domains/session/use-repo-display-name";
-import { groupByRepositoryName, isSingleRepoGroup } from "@/lib/group-by-repo";
 import { getTaskStateIconLabelKey, TaskStateIcon } from "@/components/task/task-state-icon";
 import {
   resolveTaskResultActivity,
@@ -29,8 +25,6 @@ import {
 export const MODE_COMMAND_CHILDREN: CommandPanelMode = "command-children";
 export const MODE_COMMANDS: CommandPanelMode = "commands";
 export const MODE_SEARCH_TASKS: CommandPanelMode = "search-tasks";
-export const MODE_SEARCH_FILES: CommandPanelMode = "search-files";
-export const MODE_SEARCH_CONTENT: CommandPanelMode = "search-content";
 
 const STEP_COLOR_MAP: Record<string, string> = {
   "bg-slate-500": "#64748b",
@@ -44,16 +38,8 @@ const STEP_COLOR_MAP: Record<string, string> = {
   "bg-purple-500": "#a855f7",
 };
 
-function getFileName(filePath: string) {
-  return filePath.split("/").pop() ?? filePath;
-}
-
 export function getTaskResultValue(task: Task) {
   return `__task:${task.id} ${task.title}`;
-}
-
-export function getFileResultValue(filePath: string) {
-  return `__file:${filePath}`;
 }
 
 export type StepMap = Map<string, { name: string; color: string }>;
@@ -116,6 +102,10 @@ type TaskResultItemProps = {
   onSelect: (task: Task) => void;
 };
 
+function lastPathSegment(path: string): string {
+  return path.split("/").pop() || path;
+}
+
 function TaskResultItem({
   task,
   stepMap,
@@ -138,7 +128,7 @@ function TaskResultItem({
   const rawPath =
     task.primary_working_directory ??
     (task.repositories?.[0] ? repoMap.get(task.repositories[0].repository_id) : undefined);
-  const workDir = rawPath ? getFileName(rawPath) : undefined;
+  const workDir = rawPath ? lastPathSegment(rawPath) : undefined;
   const details: string[] = [];
   if (workDir) details.push(workDir);
   if (task.primary_agent_name) details.push(task.primary_agent_name);
@@ -428,73 +418,4 @@ export function TaskSearchContent({
       testId="command-panel-task-results"
     />
   );
-}
-
-type FileSearchContentProps = {
-  files: FileSearchResult[];
-  isSearching: boolean;
-  search: string;
-  sessionId: string | null;
-  onSelect: (path: string) => void;
-};
-
-export function FileSearchContent({
-  files,
-  isSearching,
-  search,
-  sessionId,
-  onSelect,
-}: FileSearchContentProps) {
-  const { t } = useTranslation();
-  const getRepoDisplayName = useRepoDisplayName(sessionId);
-  if (isSearching && files.length === 0) {
-    return (
-      <div className="flex items-center justify-center py-6">
-        <IconLoader2 className="size-4 animate-spin text-muted-foreground" />
-      </div>
-    );
-  }
-  if (search.trim() && files.length === 0)
-    return <CommandEmpty>{t("common:noFilesFound")}</CommandEmpty>;
-  if (!search.trim()) return <CommandEmpty>{t("common:typeToSearchFiles")}</CommandEmpty>;
-
-  const groups = groupByRepositoryName(files, (file) => file.repository_name);
-  const singleRepo = isSingleRepoGroup(groups);
-  return groups.map((group) => (
-    <CommandGroup
-      key={group.repositoryName || "workspace"}
-      heading={
-        singleRepo
-          ? t("common:files")
-          : (getRepoDisplayName(group.repositoryName) ??
-            group.repositoryName ??
-            t("common:workspace"))
-      }
-      forceMount
-      data-testid="file-search-repo-group"
-      data-repository={group.repositoryName}
-    >
-      {group.items.map((file) => {
-        const repositoryPrefix = file.repository_name ? `${file.repository_name}/` : "";
-        const displayPath = file.path.startsWith(repositoryPrefix)
-          ? file.path.slice(repositoryPrefix.length)
-          : file.path;
-        const fileName = getFileName(displayPath);
-        const lastSlash = displayPath.lastIndexOf("/");
-        const dir = lastSlash > 0 ? displayPath.slice(0, lastSlash) : "";
-        return (
-          <CommandItem
-            key={file.path}
-            value={getFileResultValue(file.path)}
-            onSelect={() => onSelect(file.path)}
-            forceMount
-          >
-            <FileIcon fileName={fileName} className="shrink-0" />
-            <span className="truncate font-medium">{fileName}</span>
-            {dir && <span className="ml-1 truncate text-xs text-muted-foreground">{dir}</span>}
-          </CommandItem>
-        );
-      })}
-    </CommandGroup>
-  ));
 }

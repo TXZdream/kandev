@@ -175,27 +175,3 @@ export async function reconnectJourneyGateway(page: Page, frames: GatewayTraffic
   );
   await expect.poll(subscriptions, { timeout: 30_000 }).toBeGreaterThan(before);
 }
-
-/** Moves an existing sibling chat between a visible split and the retained tab group. */
-export async function setJourneyChatSplit(
-  page: Page,
-  firstId: string,
-  siblingId: string,
-  split: boolean,
-) {
-  await page.evaluate(
-    ({ firstId, siblingId, split }) => {
-      const api = (
-        window as Window & {
-          __dockviewApi__?: import("dockview-react").DockviewApi;
-        }
-      ).__dockviewApi__;
-      const first = api?.getPanel(`session:${firstId}`);
-      const sibling = api?.getPanel(`session:${siblingId}`);
-      if (!first || !sibling) throw new Error("Journey chat panels are missing");
-      sibling.api.moveTo({ group: first.group, position: split ? "right" : "center" });
-      first.api.setActive();
-    },
-    { firstId, siblingId, split },
-  );
-}

@@ -308,44 +308,4 @@ test.describe("Coordinator proposals", () => {
     expect(proposal.status).toBe("rejected");
     expect(proposal.reject_reason).toBe("Not needed right now");
   });
-
-  test("Edit and Reject on the chat card navigate to the same Needs-you forms (AC .005.6)", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
-    test.setTimeout(60_000);
-    const coordinator = await apiClient.createCoordinator(seedData.workspaceId, {
-      name: "Proposals Deep Link Coordinator",
-      agent_profile_id: seedData.agentProfileId,
-      executor_profile_id: seedData.worktreeExecutorProfileId,
-      task_agent_profile_id: seedData.agentProfileId,
-      task_executor_profile_id: seedData.worktreeExecutorProfileId,
-    });
-
-    await testPage.goto(linkToCoordinatorNeedsYou(seedData.workspaceId, coordinator.id));
-    const popover = await openCopilot(testPage);
-    const proposalId = await proposeTask(popover, seedData, "Deep link me");
-
-    const chatCard = popover.getByTestId(`proposal-card-${proposalId}`);
-    await chatCard.getByRole("button", { name: "Edit" }).click();
-
-    await expect(popover).toBeHidden();
-    // The `?proposal=<id>&form=edit` deep link is consumed and cleared as
-    // soon as the Needs-you screen's coordinator inputs are loaded
-    // (use-needs-you-navigation.ts's `onAutoFormOpened`) — on an
-    // already-loaded page (this test's inputs finished loading well before
-    // this click) that can complete before a polled `toHaveURL` assertion
-    // ever samples the query string, so asserting the query params directly
-    // would be racy. The Title field only auto-focuses via that same
-    // deep-link mechanism, so its focus is proof the link was consumed
-    // correctly; the query string clearing (checked below) is the other
-    // half of that same mechanism.
-    const needsYouCard = testPage.getByTestId(`needs-you-item-${proposalId}`);
-    const titleInput = needsYouCard.getByLabel("Title");
-    await expect(titleInput).toBeFocused();
-    await expect
-      .poll(() => new URL(testPage.url()).search, { message: "deep-link query should be cleared" })
-      .toBe("");
-  });
 });

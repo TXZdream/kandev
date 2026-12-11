@@ -2,7 +2,6 @@ import { test, expect } from "../fixtures/test-base";
 import { KanbanPage } from "../pages/kanban-page";
 import { SessionPage } from "../pages/session-page";
 import { waitForSessionDone } from "../helpers/session";
-import { createSubmoduleReviewFixture } from "./review/submodule-review-helpers";
 
 type CommandAliasExpectation = {
   query: string;
@@ -47,14 +46,6 @@ async function openCommandPanel(page: import("@playwright/test").Page) {
   await page.keyboard.press(`${modifier}+k`);
 }
 
-/**
- * Helper: open the file search panel via Cmd/Ctrl+Shift+K.
- */
-async function openFileSearch(page: import("@playwright/test").Page) {
-  const modifier = process.platform === "darwin" ? "Meta" : "Control";
-  await page.keyboard.press(`${modifier}+Shift+k`);
-}
-
 /** The command dialog (Radix Dialog with role="dialog"). */
 function commandDialog(page: import("@playwright/test").Page) {
   return page.getByRole("dialog");
@@ -95,11 +86,6 @@ test.describe("Command Panel", () => {
     await dialog.locator("input").fill("Settings");
     // Should find settings commands
     await expect(dialog.getByText("Go to Settings")).toBeVisible({ timeout: 5_000 });
-
-    // Should NOT show a "Files" group — file search is now separate
-    await expect(
-      dialog.locator("[cmdk-group-heading]").getByText("Files", { exact: true }),
-    ).toHaveCount(0);
   });
 
   test("common aliases find home commands", async ({ testPage }) => {
@@ -200,97 +186,6 @@ test.describe("Command Panel", () => {
     await expect(commandOption(testPage, "Create PR")).toHaveAttribute("data-selected", "true");
     await input.press("Enter");
     await expect(testPage.getByRole("heading", { name: /Create Pull Request/ })).toBeVisible();
-  });
-
-  test("Cmd+Shift+K opens file search inside a task workbench", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
-    const task = await apiClient.createTaskWithAgent(
-      seedData.workspaceId,
-      "File Search Shortcut E2E",
-      seedData.agentProfileId,
-      {
-        workflow_id: seedData.workflowId,
-        workflow_step_id: seedData.startStepId,
-        repository_ids: [seedData.repositoryId],
-        executor_profile_id: seedData.worktreeExecutorProfileId,
-      },
-    );
-    await testPage.goto(`/t/${task.id}`);
-    await new SessionPage(testPage).waitForLoad();
-
-    await openFileSearch(testPage);
-    const dialog = commandDialog(testPage);
-    await expect(dialog).toBeVisible({ timeout: 5_000 });
-
-    await expect(dialog.getByRole("tab", { name: "Files" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-
-    // Should show empty state for file search
-    await expect(dialog.getByText("Type to search files...")).toBeVisible();
-  });
-
-  test("Cmd+Shift+K finds root and submodule files", async ({
-    testPage,
-    apiClient,
-    seedData,
-    backend,
-  }) => {
-    test.setTimeout(180_000);
-    const fixture = await createSubmoduleReviewFixture(
-      apiClient,
-      seedData,
-      backend.tmpDir,
-      "Submodule file search E2E",
-    );
-
-    try {
-      await testPage.goto(`/t/${fixture.taskId}`);
-      const session = new SessionPage(testPage);
-      await session.waitForLoad();
-      await session.waitForChatIdle({ timeout: 45_000 });
-      await fixture.waitForWorktree(apiClient);
-      await expect
-        .poll(
-          async () => {
-            const response = await apiClient.wsRequest<{
-              results: Array<{ repository_name?: string }>;
-            }>("workspace.files.search", {
-              session_id: fixture.sessionId,
-              query: "README.md",
-              limit: 10,
-            });
-            return response.results.map((file) => file.repository_name ?? "").sort();
-          },
-          { timeout: 45_000, message: "root and nested submodule file inventories are ready" },
-        )
-        .toEqual(["", "vendor/outer", "vendor/outer/vendor/inner"]);
-
-      await openFileSearch(testPage);
-      const dialog = commandDialog(testPage);
-      await expect(dialog).toBeVisible({ timeout: 5_000 });
-      await dialog.getByRole("combobox").fill("README.md");
-
-      const groups = dialog.getByTestId("file-search-repo-group");
-      await expect(groups).toHaveCount(3);
-      await expect(
-        dialog.locator('[data-testid="file-search-repo-group"][data-repository=""]'),
-      ).toBeVisible();
-      await expect(
-        dialog.locator('[data-testid="file-search-repo-group"][data-repository="vendor/outer"]'),
-      ).toBeVisible();
-      await expect(
-        dialog.locator(
-          '[data-testid="file-search-repo-group"][data-repository="vendor/outer/vendor/inner"]',
-        ),
-      ).toBeVisible();
-    } finally {
-      fixture.cleanup();
-    }
   });
 
   test("Cmd+K inline task search shows matching tasks", async ({
@@ -506,45 +401,6 @@ test.describe("Command Panel", () => {
 
     await testPage.keyboard.press("Escape");
     await expect(dialog).not.toBeVisible({ timeout: 3_000 });
-  });
-
-  test("Backspace keeps the empty file-search scope active", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
-    const task = await apiClient.createTaskWithAgent(
-      seedData.workspaceId,
-      "File Search Backspace E2E",
-      seedData.agentProfileId,
-      {
-        workflow_id: seedData.workflowId,
-        workflow_step_id: seedData.startStepId,
-        repository_ids: [seedData.repositoryId],
-        executor_profile_id: seedData.worktreeExecutorProfileId,
-      },
-    );
-    await testPage.goto(`/t/${task.id}`);
-    await new SessionPage(testPage).waitForLoad();
-
-    // Open file search mode
-    await openFileSearch(testPage);
-    const dialog = commandDialog(testPage);
-    await expect(dialog).toBeVisible({ timeout: 5_000 });
-    await expect(dialog.getByText("Type to search files...")).toBeVisible();
-
-    // Files is a peer scope, not a nested command mode, so an empty Backspace
-    // should remain in place instead of acting as hidden "back" navigation.
-    const input = dialog.getByRole("combobox");
-    await input.focus();
-    await input.press("Backspace");
-
-    await expect(dialog.getByRole("tab", { name: "Files" })).toHaveAttribute(
-      "aria-selected",
-      "true",
-    );
-    await expect(dialog.getByText("Type to search files...")).toBeVisible();
-    await expect(dialog.getByText("Navigation")).toHaveCount(0);
   });
 
   test("Cmd+K toggles the panel open and closed", async ({ testPage }) => {

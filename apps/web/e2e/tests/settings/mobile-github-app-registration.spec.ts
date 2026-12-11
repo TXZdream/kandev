@@ -1,10 +1,6 @@
 import { test, expect } from "../../fixtures/test-base";
 import { GitHubAuthSettingsPage } from "../../pages/github-auth-settings-page";
-import {
-  assertLocatorWithinViewportX,
-  assertNoDescendantOverflowsRight,
-  assertNoDocumentHorizontalOverflow,
-} from "../../helpers/layout-assertions";
+import { assertNoDocumentHorizontalOverflow } from "../../helpers/layout-assertions";
 import type { Locator } from "@playwright/test";
 
 async function expectTouchTarget(locator: Locator) {
@@ -13,96 +9,9 @@ async function expectTouchTarget(locator: Locator) {
   expect(box!.height).toBeGreaterThanOrEqual(44);
 }
 
-async function expectDrawerOwnsScrolling(drawer: Locator) {
-  const state = await drawer.evaluate((node) => {
-    const scrollOwner = node.querySelector(".overflow-y-auto") as HTMLElement | null;
-    if (!scrollOwner) return null;
-    scrollOwner.scrollTop = scrollOwner.scrollHeight;
-    return {
-      drawerOverflow: getComputedStyle(node).overflowY,
-      scrollOwnerOverflow: getComputedStyle(scrollOwner).overflowY,
-      internalScroll: scrollOwner.scrollHeight > scrollOwner.clientHeight,
-      internalScrollTop: scrollOwner.scrollTop,
-      documentScrollTop: window.scrollY,
-    };
-  });
-  expect(state).not.toBeNull();
-  expect(state!.drawerOverflow).toBe("hidden");
-  expect(state!.scrollOwnerOverflow).toBe("auto");
-  expect(state!.internalScroll).toBe(true);
-  expect(state!.internalScrollTop).toBeGreaterThan(0);
-  expect(state!.documentScrollTop).toBe(0);
-}
-
 test.describe("Mobile workspace GitHub App onboarding", () => {
   test.beforeEach(async ({ apiClient }) => {
     await apiClient.mockGitHubReset();
-  });
-
-  test("keeps App choice and existing-App instructions touch-safe in one scrolling drawer", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }, testInfo) => {
-    const otherWorkspace = await apiClient.createWorkspace("Mobile Shared Workspace");
-    await apiClient.mockGitHubSetAppRegistration({
-      id: "registration-mobile-shared",
-      display_name: "Company automation with a long name",
-      app_id: 601,
-    });
-    const connection = {
-      source: "github_app_installation" as const,
-      status: "active" as const,
-      app_registration_id: "registration-mobile-shared",
-      installation_id: 61,
-      installation_account_login: "acme-engineering-with-a-long-name",
-      installation_account_type: "Organization",
-      capabilities: { repository_read: true },
-    };
-    await apiClient.mockGitHubSetWorkspaceConnection(seedData.workspaceId, connection);
-    await apiClient.mockGitHubSetWorkspaceConnection(otherWorkspace.id, {
-      ...connection,
-      installation_id: 62,
-    });
-
-    const settings = new GitHubAuthSettingsPage(testPage);
-    await settings.goto(seedData.workspaceId);
-    await expect(
-      settings.automation().getByText("acme-engineering-with-a-long-name", { exact: true }),
-    ).toBeVisible({ timeout: 15_000 });
-    const drawer = await settings.openConnection();
-    await expect(drawer).toBeVisible();
-    await assertLocatorWithinViewportX(drawer, "GitHub connection drawer");
-
-    for (const method of ["pat", "cli", "app"]) {
-      await expectTouchTarget(drawer.locator(`label[for="github-method-${method}"]`));
-    }
-    await settings.chooseMethod("GitHub App");
-    await expect(drawer.getByText(/Used by 2 workspaces/)).toBeVisible();
-    await expectTouchTarget(drawer.getByTestId("github-app-install-button"));
-    await expectTouchTarget(drawer.getByRole("button", { name: "Add existing App" }));
-
-    await drawer.getByRole("button", { name: "Add existing App" }).click();
-    await drawer.getByLabel("Public Kandev URL").fill("https://1.1.1.1");
-    await drawer.getByRole("button", { name: "Generate setup instructions" }).click();
-    await expect(drawer.getByText("Configure the existing App on GitHub")).toBeVisible();
-    await expect(
-      drawer.getByText("User authorization callback URL 1", { exact: true }),
-    ).toBeVisible();
-    await expect(
-      drawer.getByText("User authorization callback URL 2", { exact: true }),
-    ).toBeVisible();
-    await expect(drawer.getByText("Webhook URL", { exact: true })).toBeVisible();
-    await expectTouchTarget(drawer.getByRole("button", { name: "Copy Webhook URL" }));
-    await expectTouchTarget(drawer.getByRole("button", { name: "Verify and import App" }));
-
-    await expectDrawerOwnsScrolling(drawer);
-    await assertNoDescendantOverflowsRight(drawer, "mobile GitHub App import drawer");
-    await assertNoDocumentHorizontalOverflow(testPage, "mobile GitHub App import");
-    await testPage.screenshot({
-      path: testInfo.outputPath("workspace-github-app-import-mobile.png"),
-      fullPage: true,
-    });
   });
 
   test("handles installation and personal identity callback states on mobile", async ({

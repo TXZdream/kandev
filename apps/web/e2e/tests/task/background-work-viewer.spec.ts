@@ -19,15 +19,6 @@ const UNKNOWN_ID = "bg-unknown";
 const COMPLETED_ID = "bg-completed";
 const LONG_COMMAND =
   "npm run build --watch --filter=@kandev/a-very-long-unbroken-package-name-with-no-separators";
-const LONG_DETAIL_COMMAND =
-  Array.from({ length: 40 }, (_, index) => `echo line-${index}-${"x".repeat(80)}`).join("\n") +
-  "\nCOMMAND-END-MARKER";
-
-async function openBackgroundWorkFromPanelMenu(page: import("@playwright/test").Page) {
-  await page.getByTestId("dockview-add-panel-btn").first().click();
-  await page.getByTestId("add-panel-background-work").click();
-  await expect(page.getByTestId("background-work-overview")).toBeVisible();
-}
 
 async function seedWorkloads(
   apiClient: import("../../helpers/api-client").ApiClient,
@@ -176,76 +167,6 @@ test.describe("Background work viewer", () => {
     await expect(chip).toHaveCount(0);
   });
 
-  test("independent entry reaches history without a chip and contains long commands", async ({
-    apiClient,
-    seedData,
-    testPage,
-  }) => {
-    test.setTimeout(120_000);
-    const task = await apiClient.createTaskWithAgent(
-      seedData.workspaceId,
-      "Background work history entry",
-      seedData.agentProfileId,
-      {
-        description: "background work history",
-        repository_ids: [seedData.repositoryId],
-        workflow_id: seedData.workflowId,
-        workflow_step_id: seedData.startStepId,
-      },
-    );
-    const ws = watchWs(testPage);
-    await testPage.goto(`/t/${task.id}`);
-    const session = new SessionPage(testPage);
-    await session.waitForLoad();
-    const sessionId = await firstSessionId(apiClient, task.id);
-
-    await seedWorkloads(
-      apiClient,
-      sessionId,
-      [
-        { work_id: UNKNOWN_ID, title: LONG_COMMAND, state: "unknown" },
-        { work_id: COMPLETED_ID, title: "Finished job", state: "completed", exit_code: 0 },
-      ],
-      ws,
-    );
-
-    await testPage.getByTestId("dockview-add-panel-btn").first().press("Enter");
-    const menuItem = testPage.getByTestId("add-panel-background-work");
-    await expect(menuItem).toBeVisible();
-    await testPage.keyboard.type("background");
-    await expect(menuItem).toBeFocused();
-    await testPage.keyboard.press("Enter");
-    await expect(testPage.getByTestId("background-work-tab-history")).toHaveAttribute(
-      "data-state",
-      "active",
-    );
-    await expect(testPage.getByTestId(`background-workload-card-${UNKNOWN_ID}`)).toBeVisible();
-    await expect(testPage.getByTestId(`background-workload-card-${COMPLETED_ID}`)).toBeVisible();
-    await expect(testPage.getByTestId("background-work-chip")).toHaveCount(0);
-
-    const row = testPage.getByTestId(`background-workload-card-${UNKNOWN_ID}`).getByRole("button");
-    for (let tabsRemaining = 25; tabsRemaining > 0; tabsRemaining--) {
-      if (await row.evaluate((element) => element.matches(":focus"))) break;
-      await testPage.keyboard.press("Tab");
-    }
-    await expect(row).toBeFocused();
-    await testPage.keyboard.press("Enter");
-    const detail = testPage.getByTestId(`background-work-detail-${UNKNOWN_ID}`);
-    await expect(detail).toBeVisible();
-    await expect(testPage.getByTestId("background-work-detail-command")).toContainText(
-      LONG_COMMAND,
-    );
-
-    const overflow = await testPage.evaluate(() => {
-      const documentOverflow =
-        document.documentElement.scrollWidth - document.documentElement.clientWidth;
-      const panel = document.querySelector<HTMLElement>('[data-testid^="background-work-detail-"]');
-      const panelOverflow = panel ? panel.scrollWidth - panel.clientWidth : 0;
-      return Math.max(documentOverflow, panelOverflow);
-    });
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-
   test("narrow fine-pointer viewport keeps touch-sized running inspection", async ({
     apiClient,
     seedData,
@@ -292,77 +213,6 @@ test.describe("Background work viewer", () => {
     expect(openBox).not.toBeNull();
     expect(openBox!.height).toBeGreaterThanOrEqual(44);
     expect(openBox!.width).toBeGreaterThanOrEqual(44);
-
-    const overflow = await testPage.evaluate(
-      () => document.documentElement.scrollWidth - document.documentElement.clientWidth,
-    );
-    expect(overflow).toBeLessThanOrEqual(0);
-  });
-
-  test("keeps a command taller than the detail viewport reachable while scrolling", async ({
-    apiClient,
-    seedData,
-    testPage,
-  }) => {
-    test.setTimeout(120_000);
-    const task = await apiClient.createTaskWithAgent(
-      seedData.workspaceId,
-      "Tall background command",
-      seedData.agentProfileId,
-      {
-        description: "tall background command",
-        repository_ids: [seedData.repositoryId],
-        workflow_id: seedData.workflowId,
-        workflow_step_id: seedData.startStepId,
-      },
-    );
-    await testPage.goto(`/t/${task.id}`);
-    const session = new SessionPage(testPage);
-    await session.waitForLoad();
-    const sessionId = await firstSessionId(apiClient, task.id);
-
-    await apiClient.recordBackgroundWorkload(sessionId, {
-      work_id: UNKNOWN_ID,
-      run_id: UNKNOWN_ID,
-      kind: "shell",
-      title: LONG_DETAIL_COMMAND,
-      state: "unknown",
-      output: "OUTPUT-END-MARKER",
-      revision: 10,
-    });
-
-    await openBackgroundWorkFromPanelMenu(testPage);
-    await testPage.getByTestId(`background-workload-title-${UNKNOWN_ID}`).click();
-    const detail = testPage.getByTestId(`background-work-detail-${UNKNOWN_ID}`);
-    await expect(detail).toBeVisible();
-    const scroll = testPage.getByTestId("background-work-detail-scroll");
-    const metrics = await scroll.evaluate((element) => ({
-      scrollHeight: element.scrollHeight,
-      clientHeight: element.clientHeight,
-    }));
-    expect(metrics.scrollHeight).toBeGreaterThan(metrics.clientHeight);
-
-    const command = testPage.getByTestId("background-work-detail-command");
-    await expect(command).toContainText("COMMAND-END-MARKER");
-    await command.evaluate((element) => element.scrollIntoView({ block: "end" }));
-    const [commandBox, scrollBox] = await Promise.all([
-      command.boundingBox(),
-      scroll.boundingBox(),
-    ]);
-    expect(commandBox).not.toBeNull();
-    expect(scrollBox).not.toBeNull();
-    expect(commandBox!.y + commandBox!.height).toBeLessThanOrEqual(
-      scrollBox!.y + scrollBox!.height + 1,
-    );
-    expect(commandBox!.y + commandBox!.height).toBeGreaterThanOrEqual(scrollBox!.y);
-
-    await expect(detail.getByTestId(`background-work-state-${UNKNOWN_ID}`)).toBeVisible();
-    await expect(detail.getByTestId("background-work-actions-unavailable")).toBeVisible();
-
-    await scroll.evaluate((element) => {
-      element.scrollTop = element.scrollHeight;
-    });
-    await expect(scroll.getByText(/OUTPUT-END-MARKER/)).toBeVisible();
 
     const overflow = await testPage.evaluate(
       () => document.documentElement.scrollWidth - document.documentElement.clientWidth,

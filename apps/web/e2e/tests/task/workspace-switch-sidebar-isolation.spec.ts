@@ -107,7 +107,7 @@ test.describe("Sidebar — cross-workspace isolation", () => {
       (url) => url.pathname === "/" && url.searchParams.get("workspaceId") === workspaceB.id,
     );
     await expect(kanban.board).toBeVisible();
-    await expect(testPage.getByTestId("dockview-task-layout")).toHaveCount(0);
+    await expect(testPage.getByTestId("task-thread")).toHaveCount(0);
     await expect(kanban.taskCard(taskB.id)).toBeVisible({ timeout: 10_000 });
     await expect(kanban.taskCard(taskA.id)).not.toBeVisible();
     await expect
@@ -222,7 +222,7 @@ test.describe("Sidebar — cross-workspace isolation", () => {
       (url) => url.pathname === "/" && url.searchParams.get("workspaceId") === seedData.workspaceId,
     );
     await expect(kanban.board).toBeVisible();
-    await expect(testPage.getByTestId("dockview-task-layout")).toHaveCount(0);
+    await expect(testPage.getByTestId("task-thread")).toHaveCount(0);
     await expect(kanban.taskCard(taskA.id)).not.toBeVisible();
 
     const createdTitle = "Workspace B UI Task";

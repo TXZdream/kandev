@@ -36,7 +36,6 @@ export async function seedTaskWithScenario(
 
   const session = new SessionPage(testPage);
   await session.waitForLoad();
-  await closePreviewPanels(testPage);
 
   await expect(session.chat.getByText(options.completionText, { exact: false })).toBeVisible({
     timeout: 45_000,
@@ -44,38 +43,6 @@ export async function seedTaskWithScenario(
   await session.waitForChatIdle();
 
   return { session, sessionId: task.session_id, taskId: task.id };
-}
-
-export async function closePreviewPanels(testPage: Page) {
-  await expect
-    .poll(
-      () =>
-        testPage.evaluate(() => {
-          type TestWindow = Window & {
-            __dockviewApi__?: {
-              getPanel: (id: string) => unknown;
-              removePanel: (panel: unknown) => void;
-            };
-          };
-          const dockview = (window as TestWindow).__dockviewApi__;
-          if (!dockview) return window.matchMedia("(max-width: 767px)").matches;
-          for (const id of ["preview:file-diff", "preview:file-editor"]) {
-            const panel = dockview.getPanel(id);
-            if (panel) dockview.removePanel(panel);
-          }
-          return true;
-        }),
-      { timeout: 10_000 },
-    )
-    .toBe(true);
-}
-
-export function seedUntrackedFileTask(testPage: Page, apiClient: ApiClient, seedData: SeedData) {
-  return seedTaskWithScenario(testPage, apiClient, seedData, {
-    title: "Untracked File E2E",
-    scenarioCommand: "/e2e:untracked-file-setup",
-    completionText: "untracked-file-setup complete",
-  });
 }
 
 export function seedDiffUpdateTask(testPage: Page, apiClient: ApiClient, seedData: SeedData) {
@@ -94,22 +61,10 @@ export function seedMultiFileTask(testPage: Page, apiClient: ApiClient, seedData
   });
 }
 
-export async function openChangesTab(testPage: Page) {
-  const changesTab = testPage.locator(".dv-default-tab", { hasText: "Changes" });
-  await expect(changesTab).toBeVisible({ timeout: 10_000 });
-  await changesTab.click();
-}
-
 export async function openFileDiff(testPage: Page, fileName: string) {
   const fileRow = testPage.getByTestId(`file-row-${fileName.replace(/[/\\]/g, "-")}`);
   await expect(fileRow).toBeVisible({ timeout: 10_000 });
   await fileRow.click();
-}
-
-export function fileDiffTab(testPage: Page, fileName: string) {
-  return testPage.locator(".dv-default-tab[type='file-diff']", {
-    hasText: `Diff [${fileName}]`,
-  });
 }
 
 export function getDiffsContainer(testPage: Page) {

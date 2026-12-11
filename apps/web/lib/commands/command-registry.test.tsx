@@ -13,18 +13,18 @@ describe("command panel mode requests", () => {
   it("opens the panel in a requested mode", () => {
     const { result } = renderHook(() => useCommandPanelOpen(), { wrapper });
 
-    act(() => result.current.openMode("search-content"));
+    act(() => result.current.openMode("search-tasks"));
 
     expect(result.current.open).toBe(true);
-    expect(result.current.mode).toBe("search-content");
+    expect(result.current.mode).toBe("search-tasks");
   });
 
   it("keeps direct mode changes available to the mounted panel", () => {
     const { result } = renderHook(() => useCommandPanelOpen(), { wrapper });
 
-    act(() => result.current.setMode("search-files"));
+    act(() => result.current.setMode("input"));
 
-    expect(result.current.mode).toBe("search-files");
+    expect(result.current.mode).toBe("input");
     expect(result.current.open).toBe(false);
   });
 });

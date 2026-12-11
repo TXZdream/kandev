@@ -4,18 +4,12 @@ import { NewSessionDialogPage } from "./new-session-dialog-page";
 import { ChangeWorkflowPage } from "./change-workflow-page";
 import { dwell } from "../helpers/causal-waits";
 
-function escapeRegExp(value: string): string {
-  return value.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
-}
-
 /** Maps state-section labels to the per-task state icon data-testid. */
 function sectionLabelToStateTestId(label: string): string {
   if (label === "Running") return "task-state-running";
   if (label === "Turn Finished") return "task-state-turn-finished";
   return "task-state-backlog";
 }
-
-const TERMINAL_READY_TIMEOUT = 30_000;
 
 export class SessionPage {
   readonly chat: Locator;
@@ -46,35 +40,11 @@ export class SessionPage {
   get portForwardButton() {
     return this.page.getByTestId("port-forward-button");
   }
-  get portForwardingMenuItem() {
-    return this.page.getByTestId("port-forwarding-menu-item");
-  }
   get mobileSessionMenu() {
     return this.page.getByTestId("mobile-task-picker-trigger");
   }
-  get mobilePanels() {
-    return this.page.getByTestId("mobile-session-nav-panels");
-  }
-  get mobilePortForwardingOpen() {
-    return this.page.getByTestId("mobile-port-forwarding-open");
-  }
-  get portForwardHeaderShortcut() {
-    return this.page.getByTestId("port-forward-header-shortcut");
-  }
   get mobilePortForwardingToggle() {
     return this.page.getByTestId("mobile-port-forwarding-toggle");
-  }
-  get portForwardDialog() {
-    return this.page.getByTestId("port-forward-dialog");
-  }
-  get portForwardRefresh() {
-    return this.page.getByTestId("port-forward-refresh");
-  }
-  get portForwardInput() {
-    return this.page.getByTestId("port-forward-port-input");
-  }
-  get portForwardAddButton() {
-    return this.page.getByTestId("port-forward-add-button");
   }
   portForwardRow(port: number) {
     return this.page.getByTestId(`port-forward-row-${port}`);
@@ -87,41 +57,6 @@ export class SessionPage {
   }
   portForwardOpenBrowser(port: number) {
     return this.portForwardRow(port).getByTestId(`port-forward-open-browser-${port}`);
-  }
-  get browserPanel() {
-    return this.page.locator('[data-testid="browser-panel"]:visible').first();
-  }
-  get browserAddressInput() {
-    return this.browserPanel.locator("input").first();
-  }
-
-  async togglePortForwardingPreference(): Promise<void> {
-    await this.addPanelButton().click();
-    await expect(this.portForwardingMenuItem).toBeVisible();
-    // The menu item is rendered before the session's agentctl launcher is
-    // ready, but it is disabled until port forwarding can actually work.
-    // Waiting for enabled avoids force-clicking a no-op during that startup
-    // window, which otherwise leaves the top-bar control absent.
-    await expect(this.portForwardingMenuItem).toBeEnabled({ timeout: 30_000 });
-    const enabling = (await this.portForwardingMenuItem.getAttribute("aria-checked")) !== "true";
-    await this.portForwardingMenuItem.click({ force: true });
-    if (enabling) {
-      await this.portForwardDialog
-        .waitFor({ state: "visible", timeout: 5_000 })
-        .catch(() => undefined);
-    }
-    if (await this.portForwardDialog.isVisible()) {
-      await this.portForwardDialog.getByRole("button", { name: "Close" }).click();
-    }
-    await this.page.keyboard.press("Escape");
-    await expect(this.portForwardingMenuItem).toBeHidden();
-    await expect(this.portForwardDialog).toBeHidden();
-  }
-
-  async enablePortForwarding(): Promise<void> {
-    if (await this.portForwardButton.isVisible()) return;
-    await this.togglePortForwardingPreference();
-    await expect(this.portForwardButton).toBeVisible();
   }
 
   // Chat status bar locators
@@ -870,12 +805,6 @@ export class SessionPage {
     return this.page.getByTestId("pr-detail-panel");
   }
 
-  /** "Approve PR" button inside the PR detail panel header. Hidden when the
-   * current GitHub user authored the PR (self-approval is rejected upstream). */
-  prApproveButton(): Locator {
-    return this.page.getByTestId("pr-approve-button");
-  }
-
   /** Submitted review row scoped by its normalized GitHub author login. */
   prSubmittedReview(author: string): Locator {
     return this.page.getByTestId(`change-request-submitted-review-${author.trim().toLowerCase()}`);
@@ -1118,36 +1047,6 @@ export class SessionPage {
     }).toPass({ timeout: 10_000 });
   }
 
-  /** Dockview tab for canonical or keyed PR detail content. */
-  prDetailTab(): Locator {
-    return this.page
-      .locator(".dv-default-tab")
-      .filter({ hasText: /^(PR Details|Pull Request|PR #\d+)$/ });
-  }
-
-  /** Click a dockview tab by its visible label (e.g. "Changes", "Files", "Terminal"). */
-  async clickTab(label: string, options: { force?: boolean } = {}): Promise<void> {
-    const dockviewLayout = this.page.locator('[data-testid="dockview-task-layout"]:visible');
-    const layoutCount = await dockviewLayout.count();
-    if (layoutCount > 0) {
-      await expect(dockviewLayout).toHaveCount(1);
-      await expect(dockviewLayout).toHaveAttribute("aria-busy", "false", { timeout: 15_000 });
-    }
-
-    const tab = this.page
-      .locator(".dv-default-tab:visible")
-      .filter({ hasText: new RegExp(`^${escapeRegExp(label)}(?: \\(\\d+\\))?$`) })
-      .first();
-    await expect(tab).toBeVisible();
-    const tabWrapper = tab.locator(
-      "xpath=ancestor::*[contains(concat(' ', normalize-space(@class), ' '), ' dv-tab ')][1]",
-    );
-    await expect(async () => {
-      await tab.click(options);
-      await expect(tabWrapper).toHaveClass(/dv-active-tab/, { timeout: 1_000 });
-    }).toPass({ timeout: 10_000 });
-  }
-
   /** Open the Changes Diff action in its direct or width-aware overflow presentation. */
   async openChangesDiff(): Promise<void> {
     const direct = this.changes.getByRole("button", { name: "Diff", exact: true });
@@ -1175,16 +1074,6 @@ export class SessionPage {
     await this.page.locator('[data-testid^="session-tab-"]:visible').first().click();
   }
 
-  /** Main Changes-panel button that asks the agent to create a walkthrough. */
-  changesRequestWalkthroughButton(): Locator {
-    return this.changes.getByTestId("changes-request-walkthrough");
-  }
-
-  /** Compact request button in the expanded Review Changes toolbar. */
-  reviewRequestWalkthroughButton(): Locator {
-    return this.page.getByTestId("review-request-walkthrough");
-  }
-
   /** Expanded Review dialog shared by the desktop and mobile task layouts. */
   reviewDialog(): Locator {
     return this.page.getByRole("dialog", { name: "Review Changes" });
@@ -1203,13 +1092,6 @@ export class SessionPage {
   /** One PR choice in the expanded Review selector. */
   reviewPRSelectorItem(owner: string, repo: string, prNumber: number): Locator {
     return this.page.getByTestId(`review-pr-selector-item-${owner}-${repo}-${prNumber}`);
-  }
-
-  /** Sticky diff header for one file in the expanded Review dialog. */
-  reviewFileHeader(path: string): Locator {
-    return this.reviewDialog().locator(
-      `[data-testid="review-file-header"][data-file-path=${JSON.stringify(path)}]`,
-    );
   }
 
   /**
@@ -1238,42 +1120,8 @@ export class SessionPage {
     });
   }
 
-  walkthroughLauncher(): Locator {
-    return this.page.getByTestId("walkthrough-launcher");
-  }
-
-  walkthroughDiscardButton(): Locator {
-    return this.page.getByTestId("walkthrough-discard");
-  }
-
-  walkthroughDiscardConfirmation(): Locator {
-    return this.page.locator('[data-testid="walkthrough-discard-confirmation"]:visible');
-  }
-
-  walkthroughFloating(): Locator {
-    return this.page.getByTestId("walkthrough-floating");
-  }
-
-  walkthroughStepHeader(): Locator {
-    return this.walkthroughFloating().getByTestId("walkthrough-step-header");
-  }
-
-  walkthroughStepBody(): Locator {
-    return this.walkthroughFloating().getByTestId("walkthrough-step-body");
-  }
-
   walkthroughEditorRange(): Locator {
     return this.page.getByTestId("walkthrough-editor-range");
-  }
-
-  /** PR files section within the changes panel. */
-  prFilesSection(): Locator {
-    return this.changes.getByTestId("pr-files-section");
-  }
-
-  /** Commits section within the changes panel (unified list of pushed + unpushed commits). */
-  commitsSection(): Locator {
-    return this.changes.getByTestId("commits-section");
   }
 
   /** Expand a collapsible section in the changes panel if currently collapsed. */
@@ -1296,16 +1144,6 @@ export class SessionPage {
         { timeout: 15_000 },
       )
       .toBe(true);
-  }
-
-  /** Expand the commits section (collapsed by default in the changes panel). */
-  async expandCommitsSection(): Promise<void> {
-    await this.expandChangesSection("commits-section");
-  }
-
-  /** Expand the PR Changes section (collapsed by default in the changes panel). */
-  async expandPRChangesSection(): Promise<void> {
-    await this.expandChangesSection("pr-changes-section");
   }
 
   /**
@@ -1442,80 +1280,6 @@ export class SessionPage {
   }
 
   /**
-   * Wait until the shell terminal panel's "Connecting terminal..." overlay
-   * disappears — i.e. the WebSocket actually opened for that env terminal.
-   * Use this to detect the "terminal hangs forever on Connecting" bug.
-   */
-  async expectTerminalConnected(timeout = TERMINAL_READY_TIMEOUT): Promise<void> {
-    await this.activePanel("terminal-panel")
-      .getByTestId("passthrough-loading")
-      .waitFor({ state: "hidden", timeout });
-  }
-
-  /** Buffer text of the active shell terminal panel. */
-  async readTerminalBuffer(): Promise<string> {
-    return this.readXtermBuffer("terminal-panel");
-  }
-
-  /** Wait for the active shell to emit its initial prompt before sending input. */
-  async expectTerminalShellReady(timeout = 20_000): Promise<void> {
-    await expect
-      .poll(async () => (await this.readXtermBuffer("terminal-panel")).trim().length > 0, {
-        timeout,
-        message: "Waiting for terminal shell output",
-      })
-      .toBe(true);
-  }
-
-  /** Wait for the terminal WebSocket to connect, then type a command and press Enter. */
-  async typeInTerminal(command: string): Promise<void> {
-    await this.expectTerminalConnected();
-
-    const xterm = this.activePanel("terminal-panel").locator(".xterm");
-    await expect(xterm).toBeVisible();
-    // The terminal WebSocket can open before the shell starts and emits its prompt.
-    await expect
-      .poll(async () => (await this.readXtermBuffer("terminal-panel")).length > 0, {
-        timeout: TERMINAL_READY_TIMEOUT,
-        message: "Waiting for the terminal shell prompt before typing",
-      })
-      .toBe(true);
-    await xterm.click();
-    const input = xterm.locator(".xterm-helper-textarea");
-    await input.focus();
-    await expect(input).toBeFocused();
-    // xterm forwards each key through a PTY. A zero-delay burst can overrun
-    // that bridge under hosted CI load, which drops characters before the
-    // shell has consumed them. A small delay keeps the command intact while
-    // remaining much faster than a fixed sleep.
-    await this.page.keyboard.type(command, { delay: 5 });
-    await this.page.keyboard.press("Enter");
-  }
-
-  /**
-   * Assert the terminal buffer contains the given text.
-   */
-  async expectTerminalHasText(text: string): Promise<void> {
-    await expect
-      .poll(async () => (await this.readXtermBuffer("terminal-panel")).includes(text), {
-        timeout: 10_000,
-        message: `Expected terminal to contain "${text}"`,
-      })
-      .toBe(true);
-  }
-
-  /**
-   * Click the maximize button on the dockview group that contains a tab
-   * with the given name. Defaults to "Terminal".
-   */
-  async clickMaximize(tabName = "Terminal"): Promise<void> {
-    const header = this.page.locator(
-      `.dv-tabs-and-actions-container:has(.dv-default-tab:has-text('${tabName}'))`,
-    );
-    await header.getByTestId("dockview-maximize-btn").click();
-  }
-
-  /**
    * Assert the layout is in maximized state: terminal visible,
    * sidebar visible (UI: |sidebar|maximized-group|), chat and files hidden.
    */
@@ -1573,108 +1337,6 @@ export class SessionPage {
     });
   }
 
-  /**
-   * Assert the layout is in the default (non-maximized) state:
-   * chat, terminal, files, and sidebar are all visible, and layout fills the viewport.
-   */
-  async expectDefaultLayout(): Promise<void> {
-    await expect(this.chat).toBeVisible({ timeout: 10_000 });
-    await expect(this.terminal).toBeVisible({ timeout: 10_000 });
-    await expect(this.files).toBeVisible({ timeout: 10_000 });
-    await expect(this.sidebar).toBeVisible();
-    await this.expectNoLayoutGap();
-  }
-
-  /**
-   * Wait until the dockview api is exposed on `window` and reports at least
-   * one group with a positive width. Use this as a layout-ready gate for tests
-   * that assert on layout state but don't need the agent to be idle (the
-   * agent may keep cycling Starting → idle → Starting under workflow
-   * auto-start, never settling within a single polling window).
-   */
-  async waitForDockviewReady(timeout = 15_000): Promise<void> {
-    await expect
-      .poll(
-        async () => {
-          return this.page.evaluate(() => {
-            type Group = { id: string; width: number };
-            type Api = { groups: Group[] };
-            const api = (window as unknown as { __dockviewApi__?: Api }).__dockviewApi__;
-            if (!api) return false;
-            return api.groups.some((g) => g.width > 1);
-          });
-        },
-        { timeout, message: "Waiting for dockview api with positive-width groups" },
-      )
-      .toBe(true);
-  }
-
-  /**
-   * Assert the live dockview groups all have positive widths and that the sum
-   * of the root-level column widths is approximately equal to the api width.
-   * Catches "central group has zero/wrong width" corruption that persists
-   * across task switches when a corrupted layout is saved to per-session storage.
-   */
-  async expectLayoutHealthy(): Promise<void> {
-    const result = await this.page.evaluate(() => {
-      type Group = { id: string; width: number; height: number };
-      type Api = { width: number; height: number; groups: Group[] };
-      const api = (window as unknown as { __dockviewApi__?: Api }).__dockviewApi__;
-      if (!api) return { error: "dockview api not exposed" };
-      const bad = api.groups.filter((g) => !(g.width > 1));
-      const totalWidth = api.groups.reduce((s, g) => s + (g.width > 0 ? g.width : 0), 0);
-      return {
-        apiWidth: api.width,
-        groups: api.groups.map((g) => ({ id: g.id, width: g.width })),
-        badCount: bad.length,
-        totalWidth,
-      };
-    });
-    expect(result.error, result.error).toBeUndefined();
-    expect(
-      result.badCount,
-      `Found ${result.badCount} dockview groups with width <= 1: ${JSON.stringify(result.groups)}`,
-    ).toBe(0);
-    // Sum of group widths should match api width within a small rounding tolerance.
-    // Note: groups can be stacked vertically so totalWidth may exceed apiWidth (one column,
-    // multiple groups) — only flag if totalWidth is much smaller than apiWidth (squished).
-    expect(
-      result.totalWidth! >= (result.apiWidth ?? 0) - 4,
-      `Total group widths (${result.totalWidth}) much smaller than api width (${result.apiWidth}): ${JSON.stringify(result.groups)}`,
-    ).toBe(true);
-  }
-
-  /**
-   * Assert the dockview layout columns fill the container with no large empty gap.
-   * Catches bugs where columns don't expand after api.fromJSON() + setConstraints
-   * (e.g. missing api.layout() call).
-   */
-  async expectNoLayoutGap(maxGapPx = 20): Promise<void> {
-    await expect
-      .poll(
-        async () => {
-          return this.page.evaluate((maxGap: number) => {
-            const dv = document.querySelector(".dv-dockview");
-            if (!dv) return false;
-            const dvRect = dv.getBoundingClientRect();
-            // Find the rightmost edge among all top-level column views
-            const views = dv.querySelectorAll(
-              ".dv-split-view-container.dv-horizontal > .dv-view-container > .dv-view",
-            );
-            if (views.length === 0) return false;
-            let maxRight = 0;
-            for (const v of views) {
-              const r = v.getBoundingClientRect();
-              if (r.width > 0) maxRight = Math.max(maxRight, r.right);
-            }
-            return dvRect.right - maxRight <= maxGap;
-          }, maxGapPx);
-        },
-        { timeout: 5_000, message: "Layout has an empty gap on the right side (squished layout)" },
-      )
-      .toBe(true);
-  }
-
   /** Git operation error message in chat (shown when a git operation fails). */
   gitOperationErrorMessage(): Locator {
     return this.chat.locator("div:has([data-testid='git-fix-button'])").first();
@@ -1685,11 +1347,6 @@ export class SessionPage {
     return this.chat.getByTestId("git-fix-button");
   }
 
-  /** Locator for the VS Code dockview tab. */
-  vscodeTab(): Locator {
-    return this.page.locator(".dv-default-tab:has-text('VS Code')");
-  }
-
   /** Locator for the VS Code code-server iframe. */
   vscodeIframe(): Locator {
     return this.page.locator('iframe[title="VS Code"]');
@@ -1697,36 +1354,9 @@ export class SessionPage {
 
   // --- New Session Dialog ---
 
-  /** "+" button in the dockview header to open the add-panel dropdown. */
-  addPanelButton(): Locator {
-    return this.page.getByTestId("dockview-add-panel-btn").first();
-  }
-
-  /** Open a blank built-in Browser panel from the dockview + menu. */
-  async addBrowserPanel(): Promise<void> {
-    await this.addPanelButton().click();
-    const item = this.page.getByRole("menuitem", { name: "Browser", exact: true });
-    await item.click();
-    // Wait for the menu's close autofocus before editing the new panel's URL.
-    // Otherwise that late focus return can send Enter back to the + trigger.
-    await expect(item).toHaveCount(0);
-    await expect(this.addPanelButton()).toBeFocused();
-  }
-
-  /** "New Session" menu item in the dockview + dropdown. */
-  newSessionMenuButton(): Locator {
-    return this.page.getByTestId("new-session-button");
-  }
-
   /** Row in the dockview "+" add-panel menu for a registered plugin task panel. */
   addPanelPluginItem(pluginId: string, panelId: string): Locator {
     return this.page.getByTestId(`add-panel-plugin-item-${pluginId}-${panelId}`);
-  }
-
-  /** Open the new session dialog via the + menu. */
-  async openNewSessionDialog(): Promise<void> {
-    await this.addPanelButton().click();
-    await this.newSessionMenuButton().click();
   }
 
   /** New session or handoff dialog container. */
@@ -1794,26 +1424,9 @@ export class SessionPage {
     await expect(this.page.getByTestId("task-description-input")).toBeVisible();
   }
 
-  /** Session tab in dockview by session label (e.g., "Session 1", "Session 2"). */
-  sessionTab(label: string): Locator {
-    return this.page.locator(`.dv-default-tab:has-text('${label}')`);
-  }
-
   /** Session item in the + dropdown's reopen list by session ID. */
   sessionReopenItem(sessionId: string): Locator {
     return this.page.getByTestId(`reopen-session-${sessionId}`);
-  }
-
-  /** All session reopen items in the + dropdown. */
-  sessionReopenItems(): Locator {
-    return this.page.locator("[role='menuitem'][data-testid^='reopen-session-']");
-  }
-
-  /** All session tabs in dockview (panels using the sessionTab tab component). */
-  sessionTabs(): Locator {
-    return this.page.locator(".dv-default-tab").filter({
-      has: this.page.locator("[data-testid^='reopen-session-'], .tabler-icon-star").first(),
-    });
   }
 
   /** Dockview session tab matched by partial text (e.g., "Mock Agent" or index "1"). */
@@ -1960,35 +1573,9 @@ export class SessionPage {
     return this.changes.locator("[data-active='true']");
   }
 
-  /**
-   * Close every file-diff panel in dockview: the `preview:file-diff` slot AND
-   * any pinned `diff:file:<path>` panels created by promoting the preview.
-   * After this resolves, no diff tab is active so the changes-panel rows
-   * settle to `data-active="false"`.
-   */
-  async closeFileDiffPreview(): Promise<void> {
-    await this.page.evaluate(() => {
-      type PanelApi = { close: () => void };
-      type Panel = { id: string; api: PanelApi };
-      type Api = { panels: Panel[]; getPanel: (i: string) => Panel | undefined };
-      const api = (window as unknown as { __dockviewApi__?: Api }).__dockviewApi__;
-      if (!api) return;
-      api.getPanel("preview:file-diff")?.api.close();
-      // Snapshot before iterating: panel.api.close() mutates api.panels in
-      // place, so iterating the live array would skip every other panel.
-      const pinned = [...api.panels].filter((p) => p.id.startsWith("diff:file:"));
-      for (const panel of pinned) panel.api.close();
-    });
-  }
-
   /** Bulk action bar for a variant (unstaged/staged). */
   changesBulkActionBar(variant: "unstaged" | "staged"): Locator {
     return this.changes.getByTestId(`bulk-actions-${variant}`);
-  }
-
-  /** Bulk stage button (unstaged section). */
-  changesBulkStageButton(): Locator {
-    return this.changes.getByTestId("bulk-stage");
   }
 
   /** Bulk unstage button (staged section). */

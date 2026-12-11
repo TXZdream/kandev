@@ -3,16 +3,8 @@ import { randomUUID } from "node:crypto";
 import { execFileSync } from "node:child_process";
 import { mkdirSync, mkdtempSync, rmSync } from "node:fs";
 import path from "node:path";
-import {
-  assertProgressiveNavigation,
-  seedNavigationBranch,
-  seedNavigationTasks,
-  showNavigationFiles,
-} from "./task-navigation-helpers";
+import { seedNavigationBranch, seedNavigationTasks } from "./task-navigation-helpers";
 import { GitHelper, makeGitEnv } from "../../helpers/git-helper";
-import { routeNavigationResponses } from "../../helpers/navigation-response-hold";
-import { dwell } from "../../helpers/causal-waits";
-import { SessionPage } from "../../pages/session-page";
 import { KanbanPage } from "../../pages/kanban-page";
 import { expandDisplaySettingsGroup } from "../../helpers/display-settings";
 
@@ -94,16 +86,6 @@ test("navigation branch setup leaves a dirty shared checkout untouched", async (
   }
 });
 
-test("Files stays usable during restoration, retry, and return navigation", async ({
-  testPage,
-  apiClient,
-  seedData,
-  backend,
-}) => {
-  test.setTimeout(90_000);
-  await assertProgressiveNavigation(testPage, apiClient, seedData, backend, false);
-});
-
 test("navigation task setup restores a dirty fixture checkout before launch", async ({
   apiClient,
   seedData,
@@ -119,58 +101,6 @@ test("navigation task setup restores a dirty fixture checkout before launch", as
   } finally {
     git.exec("git restore -- walkthrough_base.txt");
   }
-});
-
-// @covers AC-UI-TASK-NAVIGATION-RESPONSIVENESS-001.2
-test("mounted task panels share pending shell, commit, and diff requests", async ({
-  testPage,
-  apiClient,
-  seedData,
-  backend,
-}) => {
-  const [a] = await seedNavigationTasks(apiClient, seedData, backend);
-  const gate = await routeNavigationResponses(testPage);
-  const actions = ["user_shell.list", "session.git.commits", "session.cumulative_diff"];
-  gate.hold((r) => actions.includes(r.action));
-  await testPage.goto(`/t/${a.id}`);
-  const session = new SessionPage(testPage);
-  await session.waitForLoad();
-  await session.waitForChatIdle();
-  await showNavigationFiles(testPage, false, a.session_id!);
-  await session.clickTab("Changes");
-  await expect
-    .poll(
-      () =>
-        new Set(gate.requests.filter((r) => actions.includes(r.action)).map((r) => r.action)).size,
-    )
-    .toBe(3);
-  await dwell(
-    testPage,
-    400,
-    "negative-assertion",
-    "observe duplicate initial reads while all matching replies remain held and panels finish mounting",
-  );
-  const counts = new Map<string, number>();
-  for (const request of gate.requests.filter((r) => actions.includes(r.action))) {
-    const key = JSON.stringify([request.action, request.payload]);
-    counts.set(key, (counts.get(key) ?? 0) + 1);
-  }
-  const expectedDiffKey = JSON.stringify(["session.cumulative_diff", { session_id: a.session_id }]);
-  // A restoration/environment rebind retires an obsolete in-flight diff read.
-  // That startup transition may issue one replacement; panels must still share
-  // the current read, and shell/commit requests must never be duplicated.
-  const diffReads = [...counts.entries()].filter(([key]) => {
-    const [action] = JSON.parse(key) as [string, Record<string, unknown>];
-    return action === "session.cumulative_diff";
-  });
-  const diffReadCount = counts.get(expectedDiffKey) ?? 0;
-  expect(diffReads.map(([key]) => key)).toEqual([expectedDiffKey]);
-  expect(diffReadCount).toBeGreaterThanOrEqual(1);
-  expect(diffReadCount).toBeLessThanOrEqual(2);
-  expect(
-    [...counts.entries()].filter(([key, count]) => key !== expectedDiffKey && count !== 1),
-  ).toEqual([]);
-  gate.release();
 });
 
 // The real-store hook test supplies RED for the missing projection; boot hydration
