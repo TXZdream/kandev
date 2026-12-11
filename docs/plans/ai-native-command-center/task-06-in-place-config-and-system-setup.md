@@ -1,7 +1,7 @@
 ---
 id: task-06-in-place-config-and-system-setup
 title: In-place configuration overlays and System Setup
-status: in_progress
+status: done
 wave: 3
 depends_on:
   - task-01-assistant-parity-and-change-journal
@@ -146,4 +146,12 @@ The Today composer keeps its unsent goal per workspace in `sessionStorage`
 so closing System Setup returns to Today with the text (AC-004.6). Checked
 live at both widths.
 
-Remaining: the agent login terminal.
+The agent login terminal already opens from each agent's card on the Agents
+page (`AgentLoginDialog`), which System Setup lists under Agents and
+credentials, so it needed no move. The host shell dialog that shares its
+terminal component is deleted with the workbench (WO05).
+
+Verification gap: the E2E specs for this work order (`system-setup`,
+`mobile-system-setup`, `in-place-config`, `mobile-in-place-config`,
+`workspace-defaults`) have not run locally because the local git lacks
+`init -b`; CI runs them first.
