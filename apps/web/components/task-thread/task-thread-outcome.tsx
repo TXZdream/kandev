@@ -1,0 +1,57 @@
+"use client";
+
+import { useTranslation } from "react-i18next";
+import { cn } from "@/lib/utils";
+import { useAppStore } from "@/components/state-provider";
+import { getPrimaryTaskPR, useTaskPR } from "@/hooks/domains/github/use-task-pr";
+import { taskOutcomeState, type TaskOutcomeState } from "@/lib/task-thread/outcome-state";
+import type { Task } from "@/lib/types/http";
+
+const OUTCOME_KEYS: Record<TaskOutcomeState, string> = {
+  working: "taskThreadOutcomeWorking",
+  needs_you: "taskThreadOutcomeNeedsYou",
+  ready_for_review: "taskThreadOutcomeReady",
+  done: "taskThreadOutcomeDone",
+  failed: "taskThreadOutcomeFailed",
+  idle: "taskThreadOutcomeIdle",
+};
+
+const OUTCOME_TONES: Record<TaskOutcomeState, string> = {
+  working: "text-primary",
+  needs_you: "text-amber-600 dark:text-amber-400",
+  ready_for_review: "text-emerald-600 dark:text-emerald-400",
+  done: "text-muted-foreground",
+  failed: "text-destructive",
+  idle: "text-muted-foreground",
+};
+
+export function useTaskOutcomeState(task: Task, openHolds: number): TaskOutcomeState {
+  const sessionState = useAppStore((state) =>
+    task.primary_session_id
+      ? (state.taskSessions.items[task.primary_session_id]?.state ?? task.primary_session_state)
+      : task.primary_session_state,
+  );
+  const { prs } = useTaskPR(task.id);
+  const pr = getPrimaryTaskPR(Array.isArray(prs) ? prs : undefined);
+  return taskOutcomeState({
+    taskState: task.state,
+    sessionState,
+    pendingAction: task.primary_session_pending_action ?? task.task_pending_action,
+    openHolds,
+    pr,
+  });
+}
+
+/** The header's one-word outcome, the first thing a returning user reads. */
+export function TaskThreadOutcome({ state }: { state: TaskOutcomeState }) {
+  const { t } = useTranslation("task");
+  return (
+    <span
+      className={cn("text-[11px] font-semibold uppercase tracking-wide", OUTCOME_TONES[state])}
+      data-testid="task-thread-outcome"
+      data-state={state}
+    >
+      {t(OUTCOME_KEYS[state])}
+    </span>
+  );
+}

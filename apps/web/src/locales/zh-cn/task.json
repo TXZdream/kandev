@@ -3495,5 +3495,11 @@
   "goalTaskWorkspaceDefaultAgent": "工作区默认",
   "goalTaskAmbiguous": "已询问使用哪个仓库：{{names}}",
   "goalTaskNoRepository": "尚未连接仓库",
-  "goalTaskNoWorkflow": "尚未设置工作流"
+  "goalTaskNoWorkflow": "尚未设置工作流",
+  "taskThreadOutcomeWorking": "进行中",
+  "taskThreadOutcomeNeedsYou": "需要你处理",
+  "taskThreadOutcomeReady": "待审查",
+  "taskThreadOutcomeDone": "已完成",
+  "taskThreadOutcomeFailed": "失败",
+  "taskThreadOutcomeIdle": "空闲"
 }

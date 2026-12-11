@@ -3495,5 +3495,11 @@
   "goalTaskWorkspaceDefaultAgent": "ワークスペースの既定",
   "goalTaskAmbiguous": "使用するリポジトリを確認中: {{names}}",
   "goalTaskNoRepository": "リポジトリがまだ接続されていません",
-  "goalTaskNoWorkflow": "ワークフローがまだ設定されていません"
+  "goalTaskNoWorkflow": "ワークフローがまだ設定されていません",
+  "taskThreadOutcomeWorking": "作業中",
+  "taskThreadOutcomeNeedsYou": "対応が必要",
+  "taskThreadOutcomeReady": "レビュー待ち",
+  "taskThreadOutcomeDone": "完了",
+  "taskThreadOutcomeFailed": "失敗",
+  "taskThreadOutcomeIdle": "待機中"
 }

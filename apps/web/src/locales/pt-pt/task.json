@@ -3495,5 +3495,11 @@
   "goalTaskWorkspaceDefaultAgent": "Predefinição do espaço de trabalho",
   "goalTaskAmbiguous": "Perguntou qual repositório: {{names}}",
   "goalTaskNoRepository": "Ainda não há repositório ligado",
-  "goalTaskNoWorkflow": "Ainda não há fluxo de trabalho configurado"
+  "goalTaskNoWorkflow": "Ainda não há fluxo de trabalho configurado",
+  "taskThreadOutcomeWorking": "Em curso",
+  "taskThreadOutcomeNeedsYou": "Precisa de si",
+  "taskThreadOutcomeReady": "Pronta para revisão",
+  "taskThreadOutcomeDone": "Concluída",
+  "taskThreadOutcomeFailed": "Falhou",
+  "taskThreadOutcomeIdle": "Inativa"
 }

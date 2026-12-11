@@ -13,17 +13,12 @@ import { StateHydrator } from "@/components/state-hydrator";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { useTaskSessionActivation } from "@/lib/routing/client-router";
 import { TaskRouteSessionHydrationProvider } from "@/components/task/task-route-session-hydration";
-import { KanbanTaskShell } from "@/app/tasks/[id]/kanban-task-shell";
 import {
   buildTaskNavigationShellData,
-  extractInitialRepositories,
-  extractInitialScripts,
   fetchTaskNavigationEnrichment,
   type FetchedSessionData,
 } from "@/lib/ssr/session-page-state";
 import { useTranslation } from "react-i18next";
-import { isDetachedManagedConversation } from "@/lib/plugins/retained-managed-conversation";
-import { RetainedManagedConversationTranscript } from "@/components/plugins/retained-managed-conversation-transcript";
 import { captureActiveTurnWindowObservations } from "@/lib/state/slices/session/turn-actions";
 import { captureTaskSessionHydrationEpochs } from "@/lib/state/slices/session/hydration-epochs";
 import type { TaskSessionHydrationEpoch } from "@/lib/state/slices/session/types";
@@ -40,6 +35,7 @@ import { TaskLoadErrorState } from "@/components/task/task-page-content";
 import { TaskLoadProgressState } from "@/components/task/task-load-progress-state";
 import { getOwnedTaskSessionId, useTaskRouteProjection } from "./task-route-projection";
 import { useTaskDetailRouteRecovery } from "./task-detail-route-recovery";
+import { TaskRouteContent } from "./task-route-content";
 import { deriveTaskDetailRouteView } from "./task-detail-route-view";
 import {
   assertRequestedSession,
@@ -152,7 +148,7 @@ export function TaskDetailRoute({
   );
 }
 
-type TaskDetailRouteView = ReturnType<typeof deriveTaskDetailRouteView> & {
+export type TaskDetailRouteView = ReturnType<typeof deriveTaskDetailRouteView> & {
   readState: ReturnType<typeof useTaskNavigationReadState>;
 };
 
@@ -205,25 +201,13 @@ function TaskDetailRouteBody({
       {route.showShell ? (
         <TaskRouteSessionHydrationProvider isReady={routeDataReady}>
           <div className="h-full min-h-0 w-full" inert={route.isLoadingOverPreviousRoute}>
-            {route.task && isDetachedManagedConversation(route.task) ? (
-              <RetainedManagedConversationTranscript
-                task={route.task}
-                sessionId={activeSessionId}
-              />
-            ) : (
-              <KanbanTaskShell
-                task={route.task}
-                taskId={route.shellTaskId}
-                sessionId={activeSessionId}
-                initialRepositories={extractInitialRepositories(route.initialState, route.task)}
-                initialScripts={extractInitialScripts(route.initialState, route.task)}
-                initialTerminals={route.data?.initialTerminals ?? []}
-                defaultLayouts={{}}
-                initialLayout={layout}
-                urlSimple={simple}
-                urlMode={mode}
-              />
-            )}
+            <TaskRouteContent
+              route={route}
+              activeSessionId={activeSessionId}
+              layout={layout}
+              simple={simple}
+              mode={mode}
+            />
           </div>
         </TaskRouteSessionHydrationProvider>
       ) : (

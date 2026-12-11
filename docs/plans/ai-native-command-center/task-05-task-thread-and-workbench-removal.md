@@ -1,7 +1,7 @@
 ---
 id: task-05-task-thread-and-workbench-removal
 title: Task Thread and removal of embedded IDE surfaces
-status: pending
+status: in_progress
 wave: 2
 depends_on:
   - task-03-visual-world-and-shell
@@ -82,4 +82,25 @@ cd apps && pnpm --filter @kandev/web e2e -- task-thread.spec.ts mobile-task-thre
 
 ## Results
 
-Not started.
+Decisions (user, 2026-12-11): CLI-mode sessions keep their agent terminal as
+the thread body; the agent sign-in terminal stays and moves into System Setup
+while the host shell dialog goes; plugin task panels keep `registerTaskPanel`
+and open in a side sheet; code review happens on the pull request. Workbench
+code is deleted in the change that turns `features.todayInbox` on by default.
+
+Slice 1: with `features.todayInbox` on, `/t/:id` renders `TaskThread`
+(`components/task-thread/`): header with back to Today, outcome state
+(`lib/task-thread/outcome-state.ts`), title, PR chip, session picker (once a
+session exists), `Panels` menu, task actions, and the workflow stepper; open
+holds for the task pinned above the conversation; the existing
+`TaskChatPanel` (turn-folded transcript and composer) or, for a CLI-mode
+session, `PassthroughToolbar`. `Panels` opens the plan, background work, and
+visible plugin task panels in a right sheet (bottom sheet on a phone). Legacy
+`layout`, `simple`, and `mode` parameters are ignored. Checked in the dev
+server on 1440 and 390 widths, light and dark: no Dockview element, no
+horizontal overflow, no page errors, `?layout=plan&mode=agent&simple=1` opens
+the thread.
+
+Remaining: evidence cards (checks, preview URLs, files-changed summary linking
+to the PR), header summary sentence and code-host-unavailable note, E2E specs,
+and the workbench deletion.

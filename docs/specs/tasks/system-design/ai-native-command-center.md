@@ -234,14 +234,29 @@ workspace_changes:
   completed → `Done`; failed session or failed checks → `Failed`.
 - Legacy query parameters are read and discarded by the route loader
   (AC-003.7).
+- A CLI-mode session (`is_passthrough`) renders its agent terminal as the
+  thread body in place of the transcript; header, pinned decisions, and stage
+  chip stay. This is the only task-route terminal.
+- Plugin task panels (`registerTaskPanel`) keep their SDK contract. The header
+  lists them in a `Panels` menu; each opens in a side sheet (full-screen sheet
+  on a phone) with the same `PluginTaskPanelProps`.
+- Changed files render as a summary card (file count, additions, deletions)
+  linking to the pull request; review comments live on the code host.
 
 ## Workbench removal
 
 - Delete frontend mounting and registrations for Dockview layouts, Monaco
   editors, file tree, LSP status and controls, embedded VS Code launchers,
-  xterm terminal panels, diff viewers and `DiffWorkerPoolProvider`, and their
-  preference pages. Remove the `dockview-react` and Monaco dependencies once
-  unreferenced.
+  shell and Quick Terminal xterm panels, the host shell dialog, diff viewers,
+  in-app diff comments, and `DiffWorkerPoolProvider`, and their preference
+  pages. Remove the `dockview-react`, Monaco, and diff dependencies once
+  unreferenced. `@xterm/*` stays for the two exempt terminals: the CLI-mode
+  session terminal and the agent sign-in terminal, which moves into System
+  Setup (user decisions, 2026-12-11).
+- Removal follows the Task Thread: `TaskThread` ships behind
+  `features.todayInbox` first, and the workbench code is deleted in the same
+  change that turns the flag on by default, so no release loses the task view
+  before its replacement is complete.
 - Backend packages `lsp`, `editors`, `terminal`, and `quickterminal` stay
   until a separate cleanup confirms no runtime path depends on them; their
   HTTP routes stop being called by the web app. Worktree, commit, push, and PR

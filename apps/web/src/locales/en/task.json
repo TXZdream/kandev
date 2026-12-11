@@ -3495,5 +3495,11 @@
   "goalTaskWorkspaceDefaultAgent": "Workspace default",
   "goalTaskAmbiguous": "Asked which repository: {{names}}",
   "goalTaskNoRepository": "No repository connected yet",
-  "goalTaskNoWorkflow": "No workflow set up yet"
+  "goalTaskNoWorkflow": "No workflow set up yet",
+  "taskThreadOutcomeWorking": "Working",
+  "taskThreadOutcomeNeedsYou": "Needs you",
+  "taskThreadOutcomeReady": "Ready for review",
+  "taskThreadOutcomeDone": "Done",
+  "taskThreadOutcomeFailed": "Failed",
+  "taskThreadOutcomeIdle": "Idle"
 }

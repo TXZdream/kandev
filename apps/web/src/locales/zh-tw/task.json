@@ -3495,5 +3495,11 @@
   "goalTaskWorkspaceDefaultAgent": "工作區預設",
   "goalTaskAmbiguous": "已詢問使用哪個儲存庫：{{names}}",
   "goalTaskNoRepository": "尚未連接儲存庫",
-  "goalTaskNoWorkflow": "尚未設定工作流程"
+  "goalTaskNoWorkflow": "尚未設定工作流程",
+  "taskThreadOutcomeWorking": "進行中",
+  "taskThreadOutcomeNeedsYou": "需要你處理",
+  "taskThreadOutcomeReady": "待審查",
+  "taskThreadOutcomeDone": "已完成",
+  "taskThreadOutcomeFailed": "失敗",
+  "taskThreadOutcomeIdle": "閒置"
 }

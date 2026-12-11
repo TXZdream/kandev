@@ -176,7 +176,10 @@ that I never face editors, file trees, or terminals.
 - **AC-TASKS-COMMAND-CENTER-003.5:** The web application shall not render
   embedded code editors, file trees, language-server controls, embedded VS
   Code launchers, integrated terminals, diff viewers, or multi-pane workbench
-  layouts on any route.
+  layouts on any route. Two terminals are exempt (user decision, 2026-12-11): a CLI-mode
+  session's own agent terminal, which is that session's thread body, and the
+  agent sign-in terminal in System Setup. Code review happens on the pull
+  request; the thread links to it.
 - **AC-TASKS-COMMAND-CENTER-003.6:** Removing those surfaces shall not change
   worktree isolation, agent execution, commits, pushes, or pull request
   creation.

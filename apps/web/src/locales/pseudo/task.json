@@ -3495,5 +3495,11 @@
   "goalTaskWorkspaceDefaultAgent": "Ŵōŕķśƥàćē ďēƒàũĺţ",
   "goalTaskAmbiguous": "Àśķēď ŵĥĩćĥ ŕēƥōśĩţōŕŷ: {{names}}",
   "goalTaskNoRepository": "Ńō ŕēƥōśĩţōŕŷ ćōńńēćţēď ŷēţ",
-  "goalTaskNoWorkflow": "Ńō ŵōŕķƒĺōŵ śēţ ũƥ ŷēţ"
+  "goalTaskNoWorkflow": "Ńō ŵōŕķƒĺōŵ śēţ ũƥ ŷēţ",
+  "taskThreadOutcomeWorking": "Ŵōŕķĩńĝ",
+  "taskThreadOutcomeNeedsYou": "Ńēēďś ŷōũ",
+  "taskThreadOutcomeReady": "Ŕēàďŷ ƒōŕ ŕēvĩēŵ",
+  "taskThreadOutcomeDone": "Ďōńē",
+  "taskThreadOutcomeFailed": "Ƒàĩĺēď",
+  "taskThreadOutcomeIdle": "Ĩďĺē"
 }
