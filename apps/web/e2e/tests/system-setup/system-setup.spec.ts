@@ -44,4 +44,27 @@ test.describe("System Setup", () => {
       await release();
     }
   });
+
+  test("searches settings and returns to Today with the unsent goal", async ({
+    testPage,
+    backend,
+  }) => {
+    const release = await backend.useEnv({ KANDEV_FEATURES_TODAY_INBOX: "true" });
+    try {
+      await testPage.goto("/");
+      const composer = testPage.getByTestId("today-inbox").locator("form textarea");
+      await composer.fill("Unsent goal");
+
+      await testPage.getByTestId("sidebar-system-setup").click();
+      await testPage.getByRole("searchbox").fill("Appearance");
+      await expect(testPage.getByTestId("settings-search-results")).toBeVisible();
+      await expect(testPage.getByTestId("system-setup-agents")).toHaveCount(0);
+
+      await testPage.getByTestId("settings-close-button").click();
+      await expect(testPage).toHaveURL(/\/$/);
+      await expect(composer).toHaveValue("Unsent goal");
+    } finally {
+      await release();
+    }
+  });
 });

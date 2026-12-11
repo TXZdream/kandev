@@ -26,8 +26,9 @@ type SettingsSearchProps = {
    * - `floating` — pinned near the bottom of the viewport for the `/settings`
    *   index on a phone, inside thumb reach. Results still render in the page
    *   flow above it, so the list reads top-down while the field stays put.
+   * - `page` — sticky at the top of a page column such as System Setup.
    */
-  layout?: "inline" | "floating";
+  layout?: "inline" | "floating" | "page";
 };
 
 /**
@@ -37,6 +38,12 @@ type SettingsSearchProps = {
  */
 const FLOATING_POSITION =
   "bottom-[calc(1.5rem+var(--app-status-bar-height))] left-4 right-4 mx-auto h-12 max-w-[26rem]";
+
+const FIELD_WRAPPER_CLASS: Record<NonNullable<SettingsSearchProps["layout"]>, string> = {
+  floating: `fixed z-30 rounded-xl border border-border bg-background shadow-lg shadow-black/20 ${FLOATING_POSITION}`,
+  inline: "sticky top-0 z-10 bg-background pb-2 md:bg-sidebar md:pb-1.5",
+  page: "sticky top-0 z-10 bg-background pb-2",
+};
 
 type ResultGroup = {
   id: string;
@@ -65,14 +72,7 @@ export function SettingsSearch({
 
   return (
     <>
-      <div
-        className={
-          floating
-            ? `fixed z-30 rounded-xl border border-border bg-background shadow-lg shadow-black/20 ${FLOATING_POSITION}`
-            : "sticky top-0 z-10 bg-background pb-2 md:bg-sidebar md:pb-1.5"
-        }
-        data-testid="settings-search"
-      >
+      <div className={FIELD_WRAPPER_CLASS[layout]} data-testid="settings-search">
         <div className={floating ? "relative h-full" : "relative"}>
           <IconSearch
             aria-hidden="true"

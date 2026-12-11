@@ -139,6 +139,11 @@ The workspace has no approval-preference setting, so none is offered. The
 task card entry point is the assistant task card workflow chip from WO04;
 a kanban card menu item would duplicate the column header beside it.
 
-Remaining: settings search on System Setup, composer draft preservation
-across a System Setup visit (AC-004.6 second half), and the agent login
-terminal.
+Slice 6: System Setup has the settings search at the top (the existing
+search with a `page` layout); a query replaces the section list with results.
+The Today composer keeps its unsent goal per workspace in `sessionStorage`
+(`useTodayDraft`), matching how task chat drafts already survive navigation,
+so closing System Setup returns to Today with the text (AC-004.6). Checked
+live at both widths.
+
+Remaining: the agent login terminal.

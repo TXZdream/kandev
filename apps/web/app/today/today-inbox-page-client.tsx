@@ -10,6 +10,7 @@ import { PageShell } from "@/components/page-shell";
 import { WorkspaceDefaultsButton } from "@/components/in-place-config/workspace-defaults-overlay";
 import { useAppStore } from "@/components/state-provider";
 import { TodayComposer } from "@/components/today-inbox/today-composer";
+import { useTodayDraft } from "@/hooks/domains/today-inbox/use-today-draft";
 import { TodayEmptyLine, TodayGroup, TodayRowList } from "@/components/today-inbox/today-group";
 import { TodayNeedsYou } from "@/components/today-inbox/today-needs-you";
 import { TodayStarters } from "@/components/today-inbox/today-starters";
@@ -104,8 +105,8 @@ export function TodayInboxPageClient() {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
   const composerRef = useRef<HTMLTextAreaElement>(null);
-  const [goal, setGoal] = useState("");
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
+  const [goal, setGoal] = useTodayDraft(workspaceId);
   const attentionCount = useAppStore(selectAttentionCount);
   useLoadOpenAssistantHolds(workspaceId);
   const openHolds = useOpenAssistantHolds(workspaceId).length;

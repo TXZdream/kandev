@@ -1,11 +1,14 @@
 "use client";
 
+import { useState } from "react";
 import { IconChevronRight } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import Link from "@/components/routing/app-link";
 import { PageShell } from "@/components/page-shell";
 import { PluginSlot } from "@/components/plugins/plugin-slot";
 import { SettingsCloseButton } from "@/components/settings/settings-close-button";
+import { SettingsSearch } from "@/components/app-sidebar/sections/settings/settings-search";
+import { useSettingsDiscovery } from "@/hooks/domains/settings/use-settings-discovery";
 import { useSettingsItemVisible } from "@/components/app-sidebar/sections/settings/use-settings-item-visible";
 import type { SettingsMenuItem } from "@/components/app-sidebar/sections/settings/settings-menu-sections";
 import { SYSTEM_SETUP_SECTIONS, type SystemSetupSection } from "./system-setup-sections";
@@ -14,6 +17,8 @@ import { SYSTEM_SETUP_SECTIONS, type SystemSetupSection } from "./system-setup-s
 export function SystemSetupPage() {
   const { t } = useTranslation();
   const itemVisible = useSettingsItemVisible();
+  const discoveryItems = useSettingsDiscovery();
+  const [query, setQuery] = useState("");
 
   return (
     <PageShell
@@ -26,11 +31,21 @@ export function SystemSetupPage() {
       contentClassName="p-4 pb-[calc(2rem_+_env(safe-area-inset-bottom))]"
     >
       <div className="mx-auto flex w-full max-w-2xl flex-col gap-6">
-        {SYSTEM_SETUP_SECTIONS.map((section) => {
-          const items = section.items.filter(itemVisible);
-          if (items.length === 0) return null;
-          return <SystemSetupGroup key={section.id} section={section} items={items} />;
-        })}
+        <div>
+          <SettingsSearch
+            items={discoveryItems}
+            query={query}
+            onQueryChange={setQuery}
+            onSelect={() => setQuery("")}
+            layout="page"
+          />
+        </div>
+        {!query.trim() &&
+          SYSTEM_SETUP_SECTIONS.map((section) => {
+            const items = section.items.filter(itemVisible);
+            if (items.length === 0) return null;
+            return <SystemSetupGroup key={section.id} section={section} items={items} />;
+          })}
       </div>
     </PageShell>
   );
