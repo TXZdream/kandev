@@ -33,4 +33,38 @@ test.describe("In-place configuration", () => {
       await release();
     }
   });
+
+  test("renames a stage and rewrites its instructions, then undoes the edit", async ({
+    testPage,
+    backend,
+  }) => {
+    test.setTimeout(90_000);
+    const release = await backend.useEnv({ KANDEV_FEATURES_TODAY_INBOX: "true" });
+    try {
+      await testPage.goto("/board");
+      await testPage.getByTestId("column-edit-stages").first().click();
+      const overlay = testPage.getByTestId("workflow-stages-overlay");
+      await overlay.getByTestId("workflow-stages-name").fill("Draft stage");
+      await overlay.getByTestId("workflow-stages-apply").click();
+      const row = overlay.getByTestId("workflow-stage-row").filter({ hasText: "Draft stage" });
+      await row.click();
+
+      const editor = overlay.getByTestId("stage-editor");
+      await expect(editor.getByTestId("stage-editor-prompt")).toBeEnabled();
+      await editor.getByTestId("stage-editor-name").fill("QA review");
+      await editor.getByTestId("stage-editor-prompt").fill("Check the tests.");
+      await editor.getByTestId("stage-editor-apply").click();
+      await expect(
+        overlay.getByTestId("workflow-stage-row").filter({ hasText: "QA review" }),
+      ).toBeVisible();
+
+      const receipts = overlay.getByTestId("change-receipt");
+      await expect(receipts).toHaveCount(2);
+      await receipts.nth(1).getByRole("button").click();
+      await expect(receipts.nth(1)).toHaveAttribute("data-status", "undone");
+      await expect(row).toBeVisible();
+    } finally {
+      await release();
+    }
+  });
 });

@@ -142,5 +142,9 @@
   "inPlaceScopeWorkspace": "範囲: このワークスペース",
   "inPlaceApply": "適用",
   "inPlaceAddStageFailed": "ステージを追加できませんでした。もう一度お試しください。",
-  "inPlaceChanges": "ここで行った変更"
+  "inPlaceChanges": "ここで行った変更",
+  "inPlaceEditStage": "ステージ {{name}} を編集",
+  "inPlaceStageInstructions": "指示",
+  "inPlaceStageInstructionsPlaceholder": "このステージでエージェントが行うこと",
+  "inPlaceUpdateStageFailed": "ステージを保存できませんでした。もう一度お試しください。"
 }

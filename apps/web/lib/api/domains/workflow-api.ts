@@ -176,6 +176,21 @@ export async function createWorkflowStep(
 }
 
 // Session Step History operations
+/** Renames a step or rewrites its instructions; the response carries the journaled change. */
+export async function updateWorkflowStepText(
+  stepId: string,
+  payload: { name?: string; prompt?: string },
+  options?: ApiRequestOptions,
+) {
+  return fetchJson<WorkflowStep & { change?: WorkspaceChange }>(
+    `/api/v1/workflow/steps/${stepId}`,
+    {
+      ...options,
+      init: { method: "PUT", body: JSON.stringify(payload), ...(options?.init ?? {}) },
+    },
+  );
+}
+
 export async function listSessionStepHistory(sessionId: string, options?: ApiRequestOptions) {
   return fetchJson<ListSessionStepHistoryResponse>(
     `/api/v1/sessions/${encodeURIComponent(sessionId)}/workflow/history`,

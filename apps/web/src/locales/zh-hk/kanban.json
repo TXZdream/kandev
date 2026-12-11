@@ -142,5 +142,9 @@
   "inPlaceScopeWorkspace": "範圍：此工作區",
   "inPlaceApply": "套用",
   "inPlaceAddStageFailed": "無法新增階段，請再試一次。",
-  "inPlaceChanges": "在此處所做的變更"
+  "inPlaceChanges": "在此處所做的變更",
+  "inPlaceEditStage": "編輯階段 {{name}}",
+  "inPlaceStageInstructions": "指示",
+  "inPlaceStageInstructionsPlaceholder": "代理程式在此階段應做甚麼",
+  "inPlaceUpdateStageFailed": "無法儲存階段，請再試一次。"
 }

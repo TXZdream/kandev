@@ -196,12 +196,13 @@ func (h *Handlers) httpCreateStep(c *gin.Context) {
 	}
 	h.publishWorkflowStepEvents(ctx, events.WorkflowStepUpdated, resp.DemotedStartSteps)
 	h.publishWorkflowStepEvent(ctx, events.WorkflowStepCreated, resp.Step)
-	c.JSON(http.StatusCreated, createStepResponse{WorkflowStep: resp.Step, Change: resp.Change})
+	c.JSON(http.StatusCreated, stepMutationResponse{WorkflowStep: resp.Step, Change: resp.Change})
 }
 
-// createStepResponse is the created step with the journaled change, so an
-// in-place editor can offer the same receipt and undo as the assistant.
-type createStepResponse struct {
+// stepMutationResponse is the created or updated step with the journaled
+// change, so an in-place editor can offer the same receipt and undo as the
+// assistant.
+type stepMutationResponse struct {
 	*models.WorkflowStep
 	Change *models.WorkspaceChange `json:"change,omitempty"`
 }
@@ -222,7 +223,7 @@ func (h *Handlers) httpUpdateStep(c *gin.Context) {
 	}
 	h.publishWorkflowStepEvents(ctx, events.WorkflowStepUpdated, resp.DemotedStartSteps)
 	h.publishWorkflowStepEvent(ctx, events.WorkflowStepUpdated, resp.Step)
-	c.JSON(http.StatusOK, resp.Step)
+	c.JSON(http.StatusOK, stepMutationResponse{WorkflowStep: resp.Step, Change: resp.Change})
 }
 
 // writeNotVisible answers 404 for a workflow, workspace or step the caller may

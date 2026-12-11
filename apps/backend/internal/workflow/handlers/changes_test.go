@@ -103,6 +103,38 @@ func TestHTTPChangeHistoryAndUndo(t *testing.T) {
 	}
 }
 
+type stepWithChange struct {
+	ID     string                  `json:"id"`
+	Name   string                  `json:"name"`
+	Prompt string                  `json:"prompt"`
+	Change *models.WorkspaceChange `json:"change"`
+}
+
+func decodeStepWithChange(t *testing.T, body []byte) stepWithChange {
+	t.Helper()
+	var step stepWithChange
+	if err := json.Unmarshal(body, &step); err != nil {
+		t.Fatalf("decode step: %v", err)
+	}
+	return step
+}
+
+// @covers AC-TASKS-COMMAND-CENTER-004.2
+func TestHTTPUpdateStepReturnsItsChange(t *testing.T) {
+	h, _ := setupChangeRouter(t)
+	step := createStepViaHTTP(t, h.router, map[string]interface{}{"workflow_id": "workflow-1", "name": "Review", "position": 0})
+	rec := doJSON(t, h.router, http.MethodPut, "/api/v1/workflow/steps/"+step.ID,
+		map[string]interface{}{"name": "QA review", "prompt": "Check the tests."})
+	if rec.Code != http.StatusOK {
+		t.Fatalf("update status = %d, body = %s", rec.Code, rec.Body.String())
+	}
+	body := decodeStepWithChange(t, rec.Body.Bytes())
+	if body.Name != "QA review" || body.Prompt != "Check the tests." || body.Change == nil ||
+		body.Change.Kind != models.ChangeKindStepUpdate || body.Change.ResourceID != step.ID {
+		t.Fatalf("body = %+v, want the updated step with its update change", body)
+	}
+}
+
 // @covers AC-TASKS-COMMAND-CENTER-004.2
 func TestHTTPCreateStepReturnsItsChange(t *testing.T) {
 	h, _ := setupChangeRouter(t)
@@ -111,14 +143,7 @@ func TestHTTPCreateStepReturnsItsChange(t *testing.T) {
 	if rec.Code != http.StatusCreated {
 		t.Fatalf("create status = %d, body = %s", rec.Code, rec.Body.String())
 	}
-	var body struct {
-		ID     string                  `json:"id"`
-		Name   string                  `json:"name"`
-		Change *models.WorkspaceChange `json:"change"`
-	}
-	if err := json.Unmarshal(rec.Body.Bytes(), &body); err != nil {
-		t.Fatalf("decode step: %v", err)
-	}
+	body := decodeStepWithChange(t, rec.Body.Bytes())
 	if body.Name != "QA review" || body.Change == nil || body.Change.Kind != models.ChangeKindStepCreate ||
 		body.Change.ResourceID != body.ID || body.Change.WorkspaceID != "ws-1" {
 		t.Fatalf("body = %+v, want the step with its create change", body)

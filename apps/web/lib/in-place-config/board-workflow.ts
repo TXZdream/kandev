@@ -3,7 +3,7 @@ import type { AppState } from "@/lib/state/app-state-types";
 export type BoardWorkflow = {
   workflowId: string;
   name: string;
-  steps: Array<{ id: string; title: string; position: number }>;
+  steps: Array<{ id: string; title: string; position: number; prompt?: string }>;
 };
 
 function byPosition<T extends { position: number }>(steps: T[]): T[] {

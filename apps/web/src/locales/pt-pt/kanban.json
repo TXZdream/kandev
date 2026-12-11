@@ -142,5 +142,9 @@
   "inPlaceScopeWorkspace": "Âmbito: este espaço de trabalho",
   "inPlaceApply": "Aplicar",
   "inPlaceAddStageFailed": "Não foi possível adicionar a etapa. Tente novamente.",
-  "inPlaceChanges": "Alterações feitas aqui"
+  "inPlaceChanges": "Alterações feitas aqui",
+  "inPlaceEditStage": "Editar etapa {{name}}",
+  "inPlaceStageInstructions": "Instruções",
+  "inPlaceStageInstructionsPlaceholder": "O que o agente deve fazer nesta etapa",
+  "inPlaceUpdateStageFailed": "Não foi possível guardar a etapa. Tente novamente."
 }

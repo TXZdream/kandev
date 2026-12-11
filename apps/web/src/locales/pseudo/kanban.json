@@ -142,5 +142,9 @@
   "inPlaceScopeWorkspace": "Śćōƥē: Ţĥĩś ŵōŕķśƥàćē",
   "inPlaceApply": "Àƥƥĺŷ",
   "inPlaceAddStageFailed": "Ćōũĺď ńōţ àďď ţĥē śţàĝē. Ţŕŷ àĝàĩń.",
-  "inPlaceChanges": "Ćĥàńĝēś ḿàďē ĥēŕē"
+  "inPlaceChanges": "Ćĥàńĝēś ḿàďē ĥēŕē",
+  "inPlaceEditStage": "Ēďĩţ śţàĝē {{name}}",
+  "inPlaceStageInstructions": "Ĩńśţŕũćţĩōńś",
+  "inPlaceStageInstructionsPlaceholder": "Ŵĥàţ ţĥē àĝēńţ śĥōũĺď ďō ĩń ţĥĩś śţàĝē",
+  "inPlaceUpdateStageFailed": "Ćōũĺď ńōţ śàvē ţĥē śţàĝē. Ţŕŷ àĝàĩń."
 }

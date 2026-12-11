@@ -2,14 +2,14 @@
 
 import { useMemo, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@kandev/ui/button";
 import { Input } from "@kandev/ui/input";
 import { useAppStore } from "@/components/state-provider";
 import { ChangeReceipt } from "@/components/quick-chat/change-receipts";
 import { createWorkflowStep } from "@/lib/api/domains/workflow-api";
-import { boardWorkflowForStep } from "@/lib/in-place-config/board-workflow";
+import { boardWorkflowForStep, type BoardWorkflow } from "@/lib/in-place-config/board-workflow";
 import type { WorkspaceChange } from "@/lib/types/workspace-change";
 import { InPlaceSheet } from "./in-place-sheet";
+import { ApplyRow, StageEditor } from "./stage-editor";
 
 /** Edits a board workflow's stages over the board, with a receipt and undo per change. */
 export function WorkflowStagesOverlay({
@@ -42,16 +42,10 @@ export function WorkflowStagesOverlay({
     >
       {workflow && (
         <div className="flex flex-col gap-4 p-2">
-          <ol className="flex flex-col gap-1 text-sm" data-testid="workflow-stages-list">
-            {workflow.steps.map((step, index) => (
-              <li key={step.id} className="flex items-center gap-2">
-                <span className="w-5 text-right text-xs tabular-nums text-muted-foreground">
-                  {index + 1}
-                </span>
-                <span className="min-w-0 truncate">{step.title}</span>
-              </li>
-            ))}
-          </ol>
+          <StageList
+            steps={workflow.steps}
+            onApplied={(change) => change && setChanges((list) => [...list, change])}
+          />
           <AddStageForm
             workflowId={workflow.workflowId}
             position={workflow.steps.length}
@@ -67,6 +61,47 @@ export function WorkflowStagesOverlay({
         </div>
       )}
     </InPlaceSheet>
+  );
+}
+
+function StageList({
+  steps,
+  onApplied,
+}: {
+  steps: BoardWorkflow["steps"];
+  onApplied: (change: WorkspaceChange | undefined) => void;
+}) {
+  const { t } = useTranslation("kanban");
+  const [editingId, setEditingId] = useState<string | null>(null);
+  return (
+    <ol className="flex flex-col gap-1 text-sm" data-testid="workflow-stages-list">
+      {steps.map((step, index) => (
+        <li key={step.id} className="flex flex-col gap-1">
+          <button
+            type="button"
+            className="flex min-h-8 cursor-pointer items-center gap-2 rounded px-1 text-left hover:bg-muted/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11"
+            aria-expanded={editingId === step.id}
+            aria-label={t("inPlaceEditStage", { name: step.title })}
+            onClick={() => setEditingId(editingId === step.id ? null : step.id)}
+            data-testid="workflow-stage-row"
+          >
+            <span className="w-5 text-right text-xs tabular-nums text-muted-foreground">
+              {index + 1}
+            </span>
+            <span className="min-w-0 flex-1 truncate">{step.title}</span>
+          </button>
+          {editingId === step.id && (
+            <StageEditor
+              stage={step}
+              onApplied={(change) => {
+                setEditingId(null);
+                onApplied(change);
+              }}
+            />
+          )}
+        </li>
+      ))}
+    </ol>
   );
 }
 
@@ -114,20 +149,7 @@ function AddStageForm({
         className="max-md:h-11"
         data-testid="workflow-stages-name"
       />
-      <div className="flex items-center justify-end gap-3">
-        <span className="text-xs text-muted-foreground" data-testid="in-place-scope">
-          {t("inPlaceScopeWorkspace")}
-        </span>
-        <Button
-          type="submit"
-          size="sm"
-          className="cursor-pointer max-md:h-11"
-          disabled={!name.trim() || pending}
-          data-testid="workflow-stages-apply"
-        >
-          {t("inPlaceApply")}
-        </Button>
-      </div>
+      <ApplyRow disabled={!name.trim() || pending} testId="workflow-stages-apply" />
       {failed && (
         <p role="alert" className="text-xs text-destructive">
           {t("inPlaceAddStageFailed")}

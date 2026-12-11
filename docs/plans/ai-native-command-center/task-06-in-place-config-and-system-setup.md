@@ -115,7 +115,13 @@ Slice 2 (stage overlay from the board, behind `features.todayInbox`):
 - `in-place-config.spec.ts` and `mobile-in-place-config.spec.ts` are written
   but not run locally.
 
-Remaining: renaming stages and editing step instructions in the overlay, the
-task header stage chip and task card chip entry points, workspace default
+Slice 3: selecting a stage in the overlay opens an editor for its name and
+instructions. `PUT /api/v1/workflow/steps/:id` now returns its journaled
+change too. The editor reads the stage's stored instructions before enabling
+Apply and sends only changed fields, so an edit never rewrites instructions
+the board's copy of the step did not carry. Checked live at both widths:
+rename with instructions, receipt, undo of the edit and of the create.
+
+Remaining: the task header stage chip and task card chip entry points, workspace default
 agent and approval preferences, settings search on System Setup, composer
 draft preservation (AC-004.6 second half), and the agent login terminal.

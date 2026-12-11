@@ -142,5 +142,9 @@
   "inPlaceScopeWorkspace": "Scope: This workspace",
   "inPlaceApply": "Apply",
   "inPlaceAddStageFailed": "Could not add the stage. Try again.",
-  "inPlaceChanges": "Changes made here"
+  "inPlaceChanges": "Changes made here",
+  "inPlaceEditStage": "Edit stage {{name}}",
+  "inPlaceStageInstructions": "Instructions",
+  "inPlaceStageInstructionsPlaceholder": "What the agent should do in this stage",
+  "inPlaceUpdateStageFailed": "Could not save the stage. Try again."
 }

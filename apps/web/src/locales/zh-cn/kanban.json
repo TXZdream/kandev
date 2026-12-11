@@ -142,5 +142,9 @@
   "inPlaceScopeWorkspace": "范围：此工作区",
   "inPlaceApply": "应用",
   "inPlaceAddStageFailed": "无法添加阶段，请重试。",
-  "inPlaceChanges": "在此处所做的更改"
+  "inPlaceChanges": "在此处所做的更改",
+  "inPlaceEditStage": "编辑阶段 {{name}}",
+  "inPlaceStageInstructions": "指令",
+  "inPlaceStageInstructionsPlaceholder": "智能体在此阶段应做什么",
+  "inPlaceUpdateStageFailed": "无法保存阶段，请重试。"
 }
