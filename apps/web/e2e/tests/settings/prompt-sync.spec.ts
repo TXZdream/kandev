@@ -21,10 +21,8 @@ function repositorySwitch(row: Locator, name: string) {
 // editorColors reads the painted background and text color of a prompt editor.
 async function editorColors(editor: Locator) {
   return editor.evaluate((element) => {
-    const surface =
-      element.querySelector(".monaco-editor-background") ?? element.querySelector(".monaco-editor");
-    const text =
-      element.querySelector(".view-line span span") ?? element.querySelector(".view-line");
+    const surface = element.querySelector(".cm-editor");
+    const text = element.querySelector(".cm-line span") ?? element.querySelector(".cm-line");
     return {
       background: surface ? getComputedStyle(surface).backgroundColor : "",
       text: text ? getComputedStyle(text).color : "",

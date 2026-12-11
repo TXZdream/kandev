@@ -31,9 +31,9 @@ test.describe("GitHub quick action prompt autocomplete", () => {
       await waitForPromptInStore(testPage, prompt.name);
 
       const editor = quickActions.locator('[data-testid^="github-action-prompt-editor-"]').first();
-      const monaco = editor.locator(".monaco-editor");
-      await expect(monaco).toBeVisible();
-      const promptLine = monaco.locator(".view-lines .view-line span").first();
+      const surface = editor.locator(".cm-editor");
+      await expect(surface).toBeVisible();
+      const promptLine = surface.locator(".cm-content");
       await expect(promptLine).toBeVisible();
       await promptLine.click();
       await testPage.keyboard.press("Control+A");

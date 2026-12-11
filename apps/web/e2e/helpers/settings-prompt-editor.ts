@@ -9,23 +9,23 @@ type CompletionOptions = {
   touch?: boolean;
 };
 
-/** Return the Monaco host inside a SettingsPromptEditor wrapper. */
-export function monacoPromptEditor(editor: Locator): Locator {
-  return editor.locator(".monaco-editor");
+/** Return the CodeMirror host inside a SettingsPromptEditor wrapper. */
+export function promptEditorSurface(editor: Locator): Locator {
+  return editor.locator(".cm-editor");
 }
 
-/** Focus Monaco's EditContext target, which is the input surface in this build. */
+/** Focus the editor's contenteditable surface. */
 export async function focusPromptEditor(
   editor: Locator,
   { touch = false }: PromptEditorOptions = {},
 ): Promise<Locator> {
-  const monaco = monacoPromptEditor(editor);
-  await expect(monaco).toBeVisible({ timeout: 10_000 });
-  if (touch) await monaco.tap();
-  else await monaco.click();
-  const editContext = monaco.locator(".native-edit-context");
-  await expect(editContext).toBeFocused({ timeout: 5_000 });
-  return monaco;
+  const surface = promptEditorSurface(editor);
+  const content = surface.locator(".cm-content");
+  await expect(content).toBeVisible({ timeout: 10_000 });
+  if (touch) await content.tap();
+  else await content.click();
+  await expect(content).toBeFocused({ timeout: 5_000 });
+  return surface;
 }
 
 export async function replacePromptEditor(
@@ -34,11 +34,11 @@ export async function replacePromptEditor(
   value: string,
   options?: PromptEditorOptions,
 ): Promise<Locator> {
-  const monaco = await focusPromptEditor(editor, options);
+  const surface = await focusPromptEditor(editor, options);
   await page.keyboard.press("Control+A");
   await page.keyboard.press("Backspace");
   await page.keyboard.type(value);
-  return monaco;
+  return surface;
 }
 
 export async function waitForPromptInStore(page: Page, promptName: string): Promise<void> {
@@ -72,9 +72,10 @@ export async function acceptPromptCompletion(
   label: string,
   { keyboard = false, touch = false }: CompletionOptions = {},
 ): Promise<void> {
-  const suggestWidget = page.locator(".suggest-widget:visible").last();
-  await expect(suggestWidget).toBeVisible({ timeout: 5_000 });
-  const suggestion = suggestWidget.locator(".monaco-list-row").filter({ hasText: label }).first();
+  const list = page.locator(".cm-tooltip-autocomplete:visible").last();
+  await expect(list).toBeVisible({ timeout: 5_000 });
+  const options = list.getByRole("option");
+  const suggestion = options.filter({ hasText: label }).first();
   await expect(suggestion).toBeVisible({ timeout: 5_000 });
   if (!keyboard) {
     if (touch) await suggestion.tap();
@@ -82,8 +83,11 @@ export async function acceptPromptCompletion(
     return;
   }
 
-  const index = Number((await suggestion.getAttribute("data-index")) ?? "0");
-  await page.keyboard.press("Home");
+  const labels = await options.allTextContents();
+  const index = Math.max(
+    labels.findIndex((text) => text.includes(label)),
+    0,
+  );
   for (let step = 0; step < index; step += 1) {
     await page.keyboard.press("ArrowDown");
   }
@@ -91,5 +95,5 @@ export async function acceptPromptCompletion(
 }
 
 export function promptEditorText(editor: Locator): Locator {
-  return monacoPromptEditor(editor).locator(".view-lines");
+  return promptEditorSurface(editor).locator(".cm-content");
 }

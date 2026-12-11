@@ -16,29 +16,23 @@ test.describe("Workflow step prompt autocomplete", () => {
     const stepNodes = card.locator(".group.relative");
     await stepNodes.first().click();
 
-    // Wait for the ScriptEditor (Monaco) to mount inside the step config panel
-    const monacoEditor = card.locator(".monaco-editor");
-    await expect(monacoEditor).toBeVisible({ timeout: 10_000 });
+    // Wait for the ScriptEditor to mount inside the step config panel
+    const editor = card.locator(".cm-editor");
+    await expect(editor).toBeVisible({ timeout: 10_000 });
 
     // Click into the editor to focus it
-    await monacoEditor.click();
-    // Typing before Monaco owns focus silently goes nowhere, so wait for the
-    // focus rather than budget for it. The selector is load-bearing and was
-    // established by probing the live DOM: this Monaco build uses the
-    // EditContext API, so the focus target is `div.native-edit-context`. There
-    // is no `textarea.inputarea`, and the only textarea present is a readonly
-    // `ime-text-area` that never receives focus.
-    await expect(monacoEditor.locator(".native-edit-context")).toBeFocused({ timeout: 5_000 });
+    await editor.locator(".cm-content").click();
+    await expect(editor.locator(".cm-content")).toBeFocused({ timeout: 5_000 });
 
     // Type {{ to trigger autocomplete
     await testPage.keyboard.type("{{");
 
-    // The Monaco suggest widget should appear with {{task_prompt}}
-    const suggestWidget = testPage.locator(".monaco-editor .suggest-widget");
-    await expect(suggestWidget).toBeVisible({ timeout: 5_000 });
+    // The completion list should appear with {{task_prompt}}
+    const completionList = testPage.locator(".cm-tooltip-autocomplete");
+    await expect(completionList).toBeVisible({ timeout: 5_000 });
 
     // Should contain task_prompt suggestion
-    const suggestion = suggestWidget.locator(".monaco-list-row").first();
+    const suggestion = completionList.getByRole("option").first();
     await expect(suggestion).toBeVisible();
     await expect(suggestion).toContainText("task_prompt");
   });
@@ -56,24 +50,24 @@ test.describe("Workflow step prompt autocomplete", () => {
     const stepNodes = card.locator(".group.relative");
     await stepNodes.first().click();
 
-    const monacoEditor = card.locator(".monaco-editor");
-    await expect(monacoEditor).toBeVisible({ timeout: 10_000 });
-    await monacoEditor.click();
-    await expect(monacoEditor.locator(".native-edit-context")).toBeFocused({ timeout: 5_000 });
+    const editor = card.locator(".cm-editor");
+    await expect(editor).toBeVisible({ timeout: 10_000 });
+    await editor.locator(".cm-content").click();
+    await expect(editor.locator(".cm-content")).toBeFocused({ timeout: 5_000 });
 
     await testPage.keyboard.insertText("{{}}");
     await testPage.keyboard.press("ArrowLeft");
     await testPage.keyboard.press("ArrowLeft");
     await testPage.keyboard.press("Control+Space");
 
-    const suggestWidget = testPage.locator(".monaco-editor .suggest-widget");
-    await expect(suggestWidget).toBeVisible({ timeout: 5_000 });
-    const suggestion = suggestWidget.locator(".monaco-list-row").filter({ hasText: "task_prompt" });
+    const completionList = testPage.locator(".cm-tooltip-autocomplete");
+    await expect(completionList).toBeVisible({ timeout: 5_000 });
+    const suggestion = completionList.getByRole("option").filter({ hasText: "task_prompt" });
     await expect(suggestion.first()).toBeVisible();
     await suggestion.first().click();
 
-    await expect(monacoEditor).toContainText("{{task_prompt}}");
-    await expect(monacoEditor).not.toContainText("{{task_prompt}}}}");
+    await expect(editor).toContainText("{{task_prompt}}");
+    await expect(editor).not.toContainText("{{task_prompt}}}}");
   });
 
   test("shows and inserts a saved prompt mention when typing @ in step prompt editor", async ({
@@ -95,24 +89,22 @@ test.describe("Workflow step prompt autocomplete", () => {
       const stepNodes = card.locator(".group.relative");
       await stepNodes.first().click();
 
-      // Wait for the ScriptEditor (Monaco) to mount inside the step config panel
-      const monacoEditor = card.locator(".monaco-editor");
-      await expect(monacoEditor).toBeVisible({ timeout: 10_000 });
+      // Wait for the ScriptEditor to mount inside the step config panel
+      const editor = card.locator(".cm-editor");
+      await expect(editor).toBeVisible({ timeout: 10_000 });
 
       // Click into the editor to focus it
-      await monacoEditor.click();
-      // Focus target is `div.native-edit-context` (EditContext API), not a
-      // textarea. See the note in the first test.
-      await expect(monacoEditor.locator(".native-edit-context")).toBeFocused({ timeout: 5_000 });
+      await editor.locator(".cm-content").click();
+      await expect(editor.locator(".cm-content")).toBeFocused({ timeout: 5_000 });
 
       // Type a multi-word name prefix to trigger and filter the prompt-mention autocomplete
       await testPage.keyboard.type("@Daily ");
 
-      // The Monaco suggest widget should appear with the seeded prompt
-      const suggestWidget = testPage.locator(".monaco-editor .suggest-widget");
-      await expect(suggestWidget).toBeVisible({ timeout: 5_000 });
+      // The completion list should appear with the seeded prompt
+      const completionList = testPage.locator(".cm-tooltip-autocomplete");
+      await expect(completionList).toBeVisible({ timeout: 5_000 });
 
-      const suggestion = suggestWidget.locator(".monaco-list-row").filter({
+      const suggestion = completionList.getByRole("option").filter({
         hasText: promptName,
       });
       await expect(suggestion.first()).toBeVisible();
@@ -120,7 +112,7 @@ test.describe("Workflow step prompt autocomplete", () => {
       // Accept the suggestion and verify the editor content now contains the mention.
       await suggestion.first().click();
 
-      await expect(monacoEditor).toContainText(`@${promptName}`);
+      await expect(editor).toContainText(`@${promptName}`);
     } finally {
       const { prompts } = await apiClient.listPrompts();
       const created = prompts.find((p) => p.name === promptName);

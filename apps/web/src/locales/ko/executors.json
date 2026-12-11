@@ -296,7 +296,6 @@
   "kubernetesWorkspaceValue": "워크스페이스: {{value}}",
   "kubernetesWrongExecutorType": "이 실행기는 Kubernetes 실행기가 아닙니다.",
   "loading": "불러오는 중...",
-  "loadingEditor": "편집기 불러오는 중...",
   "loadingExecutor": "실행기 불러오는 중...",
   "localDocker": "로컬 Docker",
   "localDockerExecutor": "로컬 Docker 실행기",

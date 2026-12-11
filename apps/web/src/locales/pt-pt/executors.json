@@ -330,7 +330,6 @@
   "kubernetesWorkspaceValue": "Espaço de trabalho: {{value}}",
   "kubernetesWrongExecutorType": "Este executor não é um executor Kubernetes.",
   "loading": "A carregar...",
-  "loadingEditor": "A carregar o editor...",
   "loadingExecutor": "A carregar o executor...",
   "localDocker": "Docker local",
   "localDockerExecutor": "Executor Docker local",

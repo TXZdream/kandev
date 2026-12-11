@@ -6,7 +6,7 @@ import { Button } from "@kandev/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle, DialogFooter } from "@kandev/ui/dialog";
 import { ScriptEditor } from "@/components/settings/profile-edit/script-editor";
 import type { InstructionFile } from "./agent-instructions-tab";
-import { createInstructionFileCompletionProvider } from "./instruction-file-completions";
+import { instructionFileCompletionSource } from "./instruction-file-completions";
 import { useTranslation } from "react-i18next";
 
 type InstructionEditorProps = {
@@ -51,14 +51,13 @@ export function InstructionEditor({
 
   // Exclude the active filename from autocomplete so users don't accidentally
   // self-reference. Recomputed only when the underlying list or active file
-  // changes — Monaco re-registers the provider when the factory identity flips.
+  // changes, so the editor keeps its completion source between renders.
   const completionFiles = useMemo(
     () => siblingFilenames.filter((name) => name !== file?.filename),
     [siblingFilenames, file?.filename],
   );
-  const completionProvider = useCallback(
-    (monaco: typeof import("monaco-editor")) =>
-      createInstructionFileCompletionProvider(monaco, completionFiles),
+  const completionSource = useMemo(
+    () => instructionFileCompletionSource(completionFiles),
     [completionFiles],
   );
 
@@ -103,7 +102,7 @@ export function InstructionEditor({
           onChange={setContent}
           language="markdown"
           height="100%"
-          completionProvider={completionProvider}
+          completionSource={completionSource}
         />
       </div>
       <DeleteConfirmDialog

@@ -330,7 +330,6 @@
   "kubernetesWorkspaceValue": "工作区：{{value}}",
   "kubernetesWrongExecutorType": "此执行器不是 Kubernetes 执行器。",
   "loading": "加载中…",
-  "loadingEditor": "正在加载编辑器…",
   "loadingExecutor": "正在加载执行器…",
   "localDocker": "本地 Docker",
   "localDockerExecutor": "本地 Docker 执行器",
