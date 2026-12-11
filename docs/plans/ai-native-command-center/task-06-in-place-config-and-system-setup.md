@@ -129,6 +129,16 @@ refreshes on stage events. Checked live from the task page and the board at
 both widths. An E2E case covers unsent composer text surviving the overlay
 (AC-004.3).
 
-Remaining: the task card chip entry point, workspace default
-agent and approval preferences, settings search on System Setup, composer
-draft preservation (AC-004.6 second half), and the agent login terminal.
+Slice 5: workspace defaults. New journal kind `workspace.defaults` (default
+agent) with an inverse that conflicts when the default changed since; `PATCH
+/api/v1/workspaces/:id` returns the change. A `Workspace defaults` action in
+the Today header opens an overlay with the default agent and the scope note.
+Receipts now wrap to two lines so the changed value stays visible on a phone.
+Checked live at both widths: set, receipt, undo restores the previous value.
+The workspace has no approval-preference setting, so none is offered. The
+task card entry point is the assistant task card workflow chip from WO04;
+a kanban card menu item would duplicate the column header beside it.
+
+Remaining: settings search on System Setup, composer draft preservation
+across a System Setup visit (AC-004.6 second half), and the agent login
+terminal.

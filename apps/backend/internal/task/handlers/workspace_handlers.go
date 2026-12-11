@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"errors"
+	wfmodels "github.com/kandev/kandev/internal/workflow/models"
 	"net/http"
 
 	"github.com/gin-gonic/gin"
@@ -165,7 +166,7 @@ func (h *WorkspaceHandlers) httpUpdateWorkspace(c *gin.Context) {
 		c.JSON(http.StatusBadRequest, gin.H{"error": "invalid payload"})
 		return
 	}
-	workspace, err := h.service.UpdateWorkspace(c.Request.Context(), c.Param("id"), &service.UpdateWorkspaceRequest{
+	workspace, change, err := h.service.UpdateWorkspaceWithChange(c.Request.Context(), c.Param("id"), &service.UpdateWorkspaceRequest{
 		Name:                        body.Name,
 		Description:                 body.Description,
 		DefaultExecutorID:           body.DefaultExecutorID,
@@ -180,7 +181,14 @@ func (h *WorkspaceHandlers) httpUpdateWorkspace(c *gin.Context) {
 		handleNotFound(c, h.logger, err, "workspace not updated")
 		return
 	}
-	c.JSON(http.StatusOK, dto.FromWorkspace(workspace))
+	c.JSON(http.StatusOK, workspaceUpdateResponse{WorkspaceDTO: dto.FromWorkspace(workspace), Change: change})
+}
+
+// workspaceUpdateResponse is the updated workspace with the journaled change,
+// so an in-place editor can offer the same receipt and undo as the assistant.
+type workspaceUpdateResponse struct {
+	dto.WorkspaceDTO
+	Change *wfmodels.WorkspaceChange `json:"change,omitempty"`
 }
 
 type httpDeleteWorkspaceRequest struct {

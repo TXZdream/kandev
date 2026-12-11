@@ -245,5 +245,7 @@
   "holdActionDeleteWorkflowStep": "워크플로 단계 삭제",
   "holdActionDeleteAgentProfile": "에이전트 프로필 삭제",
   "holdActionDeleteExecutorProfile": "실행기 프로필 삭제",
-  "holdActionDeleteTaskPlan": "작업 계획 삭제"
+  "holdActionDeleteTaskPlan": "작업 계획 삭제",
+  "changeReceiptDefaultAgent": "{{workspace}}의 기본 에이전트를 {{agent}}(으)로 설정함",
+  "changeReceiptDefaultAgentCleared": "{{workspace}}의 기본 에이전트를 해제함"
 }

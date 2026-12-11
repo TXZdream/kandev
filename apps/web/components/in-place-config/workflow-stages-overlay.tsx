@@ -10,7 +10,8 @@ import { useWorkflowStepsById } from "@/hooks/domains/kanban/use-workflow-steps-
 import type { WorkflowStepperStep } from "@/components/task/workflow-step-disclosure";
 import type { WorkspaceChange } from "@/lib/types/workspace-change";
 import { InPlaceSheet } from "./in-place-sheet";
-import { ApplyRow, StageEditor } from "./stage-editor";
+import { ApplyRow } from "./apply-row";
+import { StageEditor } from "./stage-editor";
 
 /** Edits a workflow's stages over the current page, with a receipt and undo per change. */
 export function WorkflowStagesOverlay({

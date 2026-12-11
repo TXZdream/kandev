@@ -27,5 +27,9 @@
   "openConversation": "Abrir conversa",
   "changeByYou": "Alterado por si",
   "changeByAssistant": "Alterado pelo assistente",
-  "changeConfirmedIrreversible": "Confirmado por si, não pode ser anulado"
+  "changeConfirmedIrreversible": "Confirmado por si, não pode ser anulado",
+  "workspaceDefaults": "Predefinições do espaço de trabalho",
+  "workspaceDefaultAgent": "Agente predefinido",
+  "workspaceNoDefaultAgent": "Sem predefinição",
+  "workspaceDefaultsFailed": "Não foi possível guardar a predefinição. Tente novamente."
 }

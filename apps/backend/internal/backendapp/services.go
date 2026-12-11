@@ -118,6 +118,7 @@ func provideServices(ctx context.Context, cfg *config.Config, log *logger.Logger
 	workflowSvc.SetChangeEventBus(eventBus)
 	taskSvc.SetWorkflowChangeJournal(workflowSvc)
 	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindTaskWorkflow, taskSvc.UndoWorkflowChange)
+	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindWorkspaceDefaults, taskSvc.UndoWorkspaceDefaults)
 
 	providers, err := initThirdPartyProviders(ctx, cfg, dbPool, eventBus, repos, storeTracker, taskSvc, promptSvc, workflowSvc, log)
 	if err != nil {

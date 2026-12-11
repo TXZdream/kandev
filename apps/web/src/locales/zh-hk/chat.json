@@ -245,5 +245,7 @@
   "holdActionDeleteWorkflowStep": "刪除工作流程步驟",
   "holdActionDeleteAgentProfile": "刪除代理設定檔",
   "holdActionDeleteExecutorProfile": "刪除執行器設定檔",
-  "holdActionDeleteTaskPlan": "刪除任務計劃"
+  "holdActionDeleteTaskPlan": "刪除任務計劃",
+  "changeReceiptDefaultAgent": "已將 {{workspace}} 的預設代理程式設為 {{agent}}",
+  "changeReceiptDefaultAgentCleared": "已清除 {{workspace}} 的預設代理程式"
 }

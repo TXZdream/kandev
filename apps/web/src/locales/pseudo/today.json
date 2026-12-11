@@ -27,5 +27,9 @@
   "openConversation": "Ōƥēń ćōńvēŕśàţĩōń",
   "changeByYou": "Ćĥàńĝēď ƀŷ ŷōũ",
   "changeByAssistant": "Ćĥàńĝēď ƀŷ ţĥē àśśĩśţàńţ",
-  "changeConfirmedIrreversible": "Ćōńƒĩŕḿēď ƀŷ ŷōũ, ćàń'ţ ƀē ũńďōńē"
+  "changeConfirmedIrreversible": "Ćōńƒĩŕḿēď ƀŷ ŷōũ, ćàń'ţ ƀē ũńďōńē",
+  "workspaceDefaults": "Ŵōŕķśƥàćē ďēƒàũĺţś",
+  "workspaceDefaultAgent": "Ďēƒàũĺţ àĝēńţ",
+  "workspaceNoDefaultAgent": "Ńō ďēƒàũĺţ",
+  "workspaceDefaultsFailed": "Ćōũĺď ńōţ śàvē ţĥē ďēƒàũĺţ. Ţŕŷ àĝàĩń."
 }

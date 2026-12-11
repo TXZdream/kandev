@@ -27,5 +27,9 @@
   "openConversation": "会話を開く",
   "changeByYou": "あなたが変更",
   "changeByAssistant": "アシスタントが変更",
-  "changeConfirmedIrreversible": "確認済み、元に戻せません"
+  "changeConfirmedIrreversible": "確認済み、元に戻せません",
+  "workspaceDefaults": "ワークスペースの既定値",
+  "workspaceDefaultAgent": "既定のエージェント",
+  "workspaceNoDefaultAgent": "既定なし",
+  "workspaceDefaultsFailed": "既定値を保存できませんでした。もう一度お試しください。"
 }

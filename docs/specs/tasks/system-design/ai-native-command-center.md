@@ -136,8 +136,13 @@ workspace_changes:
   the destination workflow. A move from a card the assistant rendered carries
   `workflow_change.origin_session_id`, which routes the receipt to that
   conversation when the session belongs to the workspace.
-- Workspace defaults, other task fields, and task stage join the journal as
-  further kinds, each with its own inverse.
+- `workspace.defaults` journals a change of the workspace's default agent
+  from `PATCH /api/v1/workspaces/:id`, which returns the change. Snapshots
+  hold the workspace name, the profile ID, and the profile name. The task
+  service registers the inverse: it restores the previous default and
+  conflicts when the default has changed since.
+- Other task fields and task stage join the journal as further kinds, each
+  with its own inverse.
 
 ## Irreversible action hold
 
@@ -270,8 +275,12 @@ workspace_changes:
   stays mounted (AC-004.3).
 - Overlays call the same journaled service endpoints as assistant tools and
   render the returned receipt with `Undo` (AC-004.2).
-- Entry points: board column headers, task header stage chip, task card chips,
-  and the inbox overflow menu.
+- Entry points: board column headers and the phone column switcher, the Task
+  Thread stage bar, the assistant task card workflow chip, and a `Workspace
+  defaults` action in the Today header. Workflow and step create and update
+  endpoints return their journaled change alongside the resource.
+- The workspace has no approval-preference setting; the defaults overlay
+  edits the default agent.
 
 ## System Setup
 

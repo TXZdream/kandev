@@ -40,3 +40,17 @@ export async function undoWorkspaceChange(
     throw error;
   }
 }
+
+/** Sets the workspace's default agent; the response carries the journaled change. */
+export async function updateWorkspaceDefaultAgent(
+  workspaceId: string,
+  agentProfileId: string,
+): Promise<WorkspaceChange | undefined> {
+  const response = await fetchJson<{ change?: WorkspaceChange }>(
+    `/api/v1/workspaces/${encodeURIComponent(workspaceId)}`,
+    {
+      init: { method: "PATCH", body: JSON.stringify({ default_agent_profile_id: agentProfileId }) },
+    },
+  );
+  return response.change;
+}

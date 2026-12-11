@@ -245,5 +245,7 @@
   "holdActionDeleteWorkflowStep": "Eliminar passo do fluxo de trabalho",
   "holdActionDeleteAgentProfile": "Eliminar perfil de agente",
   "holdActionDeleteExecutorProfile": "Eliminar perfil de executor",
-  "holdActionDeleteTaskPlan": "Eliminar plano da tarefa"
+  "holdActionDeleteTaskPlan": "Eliminar plano da tarefa",
+  "changeReceiptDefaultAgent": "Agente predefinido de {{workspace}} definido como {{agent}}",
+  "changeReceiptDefaultAgentCleared": "Agente predefinido de {{workspace}} removido"
 }

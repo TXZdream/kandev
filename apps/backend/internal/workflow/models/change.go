@@ -18,6 +18,9 @@ const (
 	// ChangeKindTaskWorkflow moves a task to another workflow. The task
 	// service applies its inverse.
 	ChangeKindTaskWorkflow ChangeKind = "task.workflow"
+	// ChangeKindWorkspaceDefaults changes a workspace's default agent. The
+	// workspace service registers the inverse.
+	ChangeKindWorkspaceDefaults ChangeKind = "workspace.defaults"
 )
 
 // ChangeStatus is the lifecycle of a journaled change.

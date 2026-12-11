@@ -27,5 +27,9 @@
   "openConversation": "대화 열기",
   "changeByYou": "내가 변경함",
   "changeByAssistant": "어시스턴트가 변경함",
-  "changeConfirmedIrreversible": "확인함, 되돌릴 수 없음"
+  "changeConfirmedIrreversible": "확인함, 되돌릴 수 없음",
+  "workspaceDefaults": "워크스페이스 기본값",
+  "workspaceDefaultAgent": "기본 에이전트",
+  "workspaceNoDefaultAgent": "기본값 없음",
+  "workspaceDefaultsFailed": "기본값을 저장하지 못했습니다. 다시 시도하세요."
 }

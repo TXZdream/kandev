@@ -2,11 +2,11 @@
 
 import { useEffect, useState, type FormEvent } from "react";
 import { useTranslation } from "react-i18next";
-import { Button } from "@kandev/ui/button";
 import { Input } from "@kandev/ui/input";
 import { Textarea } from "@kandev/ui/textarea";
 import { getWorkflowStep, updateWorkflowStepText } from "@/lib/api/domains/workflow-api";
 import type { WorkspaceChange } from "@/lib/types/workspace-change";
+import { ApplyRow } from "./apply-row";
 import { changedStageFields } from "@/lib/in-place-config/stage-fields";
 
 type Stage = { id: string; title: string };
@@ -25,27 +25,6 @@ function useStoredPrompt(stepId: string) {
     };
   }, [stepId]);
   return { prompt, failed };
-}
-
-/** The scope note and Apply button every in-place form ends with. */
-export function ApplyRow({ disabled, testId }: { disabled: boolean; testId: string }) {
-  const { t } = useTranslation("kanban");
-  return (
-    <div className="flex items-center justify-end gap-3">
-      <span className="text-xs text-muted-foreground" data-testid="in-place-scope">
-        {t("inPlaceScopeWorkspace")}
-      </span>
-      <Button
-        type="submit"
-        size="sm"
-        className="cursor-pointer max-md:h-11"
-        disabled={disabled}
-        data-testid={testId}
-      >
-        {t("inPlaceApply")}
-      </Button>
-    </div>
-  );
 }
 
 /** Renames a stage and rewrites its instructions in one journaled change. */

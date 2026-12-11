@@ -36,6 +36,13 @@ export function useReceiptSummary(change: WorkspaceChange): string {
       workflow: snapshotText(change.after, "workflow_name"),
     });
   }
+  if (change.kind === "workspace.defaults") {
+    const agent = snapshotText(change.after, "default_agent_profile_name");
+    const workspace = snapshotText(change.after, "workspace_name");
+    return agent
+      ? t("changeReceiptDefaultAgent", { workspace, agent })
+      : t("changeReceiptDefaultAgentCleared", { workspace });
+  }
   if (change.kind === "workflow_step.update") {
     return t("changeReceiptStepUpdated", { name: stepName(change) });
   }
@@ -66,13 +73,13 @@ export function ChangeReceipt({
       data-testid="change-receipt"
       data-status={change.status}
     >
-      <div className="flex items-center gap-2 text-sm">
-        <IconCheck aria-hidden className="size-4 shrink-0 text-muted-foreground" />
+      <div className="flex items-start gap-2 text-sm">
+        <IconCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
         <span
           className={
             undone
-              ? "min-w-0 flex-1 truncate text-muted-foreground line-through"
-              : "min-w-0 flex-1 truncate"
+              ? "line-clamp-2 min-w-0 flex-1 break-words text-muted-foreground line-through"
+              : "line-clamp-2 min-w-0 flex-1 break-words"
           }
         >
           {summary}

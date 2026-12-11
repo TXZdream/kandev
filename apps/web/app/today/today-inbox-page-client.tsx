@@ -7,6 +7,7 @@ import { Button } from "@kandev/ui/button";
 import Link from "@/components/routing/app-link";
 import { CHANGE_HISTORY_HREF } from "@/lib/links";
 import { PageShell } from "@/components/page-shell";
+import { WorkspaceDefaultsButton } from "@/components/in-place-config/workspace-defaults-overlay";
 import { useAppStore } from "@/components/state-provider";
 import { TodayComposer } from "@/components/today-inbox/today-composer";
 import { TodayEmptyLine, TodayGroup, TodayRowList } from "@/components/today-inbox/today-group";
@@ -120,7 +121,16 @@ export function TodayInboxPageClient() {
   };
 
   return (
-    <PageShell title={t("today:title")} scroll="none" actions={<ChangeHistoryLink />}>
+    <PageShell
+      title={t("today:title")}
+      scroll="none"
+      actions={
+        <>
+          <WorkspaceDefaultsButton />
+          <ChangeHistoryLink />
+        </>
+      }
+    >
       <div className="flex min-h-0 flex-1 flex-col" data-testid="today-inbox">
         <div ref={scrollRef} className="min-h-0 flex-1 overflow-y-auto overscroll-contain">
           <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 px-4 py-6 md:px-6">

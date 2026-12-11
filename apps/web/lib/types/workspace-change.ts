@@ -2,7 +2,8 @@ export type WorkspaceChangeKind =
   | "workflow_step.create"
   | "workflow_step.update"
   | "workflow_step.reorder"
-  | "task.workflow";
+  | "task.workflow"
+  | "workspace.defaults";
 
 export type WorkspaceChangeStatus = "applied" | "undone";
 

@@ -245,5 +245,7 @@
   "holdActionDeleteWorkflowStep": "删除工作流步骤",
   "holdActionDeleteAgentProfile": "删除智能体配置",
   "holdActionDeleteExecutorProfile": "删除执行器配置",
-  "holdActionDeleteTaskPlan": "删除任务计划"
+  "holdActionDeleteTaskPlan": "删除任务计划",
+  "changeReceiptDefaultAgent": "已将 {{workspace}} 的默认智能体设为 {{agent}}",
+  "changeReceiptDefaultAgentCleared": "已清除 {{workspace}} 的默认智能体"
 }

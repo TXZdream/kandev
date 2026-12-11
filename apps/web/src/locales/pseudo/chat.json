@@ -245,5 +245,7 @@
   "holdActionDeleteWorkflowStep": "Ďēĺēţē ŵōŕķƒĺōŵ śţēƥ",
   "holdActionDeleteAgentProfile": "Ďēĺēţē àĝēńţ ƥŕōƒĩĺē",
   "holdActionDeleteExecutorProfile": "Ďēĺēţē ēxēćũţōŕ ƥŕōƒĩĺē",
-  "holdActionDeleteTaskPlan": "Ďēĺēţē ţàśķ ƥĺàń"
+  "holdActionDeleteTaskPlan": "Ďēĺēţē ţàśķ ƥĺàń",
+  "changeReceiptDefaultAgent": "Ďēƒàũĺţ àĝēńţ ƒōŕ {{workspace}} śēţ ţō {{agent}}",
+  "changeReceiptDefaultAgentCleared": "Ďēƒàũĺţ àĝēńţ ƒōŕ {{workspace}} ćĺēàŕēď"
 }

@@ -27,5 +27,9 @@
   "openConversation": "Open conversation",
   "changeByYou": "Changed by you",
   "changeByAssistant": "Changed by the assistant",
-  "changeConfirmedIrreversible": "Confirmed by you, can't be undone"
+  "changeConfirmedIrreversible": "Confirmed by you, can't be undone",
+  "workspaceDefaults": "Workspace defaults",
+  "workspaceDefaultAgent": "Default agent",
+  "workspaceNoDefaultAgent": "No default",
+  "workspaceDefaultsFailed": "Could not save the default. Try again."
 }

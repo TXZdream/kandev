@@ -245,5 +245,7 @@
   "holdActionDeleteWorkflowStep": "Delete workflow step",
   "holdActionDeleteAgentProfile": "Delete agent profile",
   "holdActionDeleteExecutorProfile": "Delete executor profile",
-  "holdActionDeleteTaskPlan": "Delete task plan"
+  "holdActionDeleteTaskPlan": "Delete task plan",
+  "changeReceiptDefaultAgent": "Default agent for {{workspace}} set to {{agent}}",
+  "changeReceiptDefaultAgentCleared": "Default agent for {{workspace}} cleared"
 }
