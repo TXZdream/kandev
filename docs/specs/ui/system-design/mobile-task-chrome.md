@@ -1,5 +1,5 @@
 ---
-status: current
+status: superseded
 system: ui
 requirements:
   - REQ-UI-MOBILE-TASK-CHROME-001
@@ -10,6 +10,10 @@ owners:
 ---
 
 # Mobile Task Chrome System Design
+
+> Superseded on 2026-12-11 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The phone task workbench and its top bar no longer exist. This document records the removed design.
 
 ## Purpose and boundaries
 

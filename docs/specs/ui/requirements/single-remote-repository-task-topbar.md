@@ -1,5 +1,5 @@
 ---
-status: draft
+status: deprecated
 system: ui
 created: 2026-09-24
 owners:
@@ -7,6 +7,11 @@ owners:
 ---
 
 # Single remote repository task topbar requirements
+
+> Deprecated on 2026-12-11 by AC-TASKS-COMMAND-CENTER-004.9 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the workbench task top bar.
+> This document records the removed behavior.
 
 ## Overview
 

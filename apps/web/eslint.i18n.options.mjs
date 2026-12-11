@@ -118,7 +118,7 @@ export const noLiteralStringOptions = {
       // you"). Separators are what make a token a class name or a path rather
       // than a word; English copy that needs one is rare, English copy that
       // needs none is most of it.
-      "(?:-?[a-z0-9]+(?:[:/-][a-z0-9.]+)*\\s+)*-?[a-z0-9]+(?:[:/-][a-z0-9.]+)+(?:\\s+-?[a-z0-9]+(?:[:/-][a-z0-9.]+)*)*",
+      "(?:-?[a-z0-9]+(?:[:/-][a-z0-9.]+)*\\s+)*-?[a-z0-9]+(?:[:/-][a-z0-9.]+)+(?:\\s+-?[a-z0-9]+(?:[:/-][a-z0-9.]+)*)*"
     ],
   },
   "jsx-attributes": {
@@ -165,7 +165,7 @@ export const noLiteralStringOptions = {
       ".*[Ss]aveId$",
       "aria-labelledby",
       "aria-controls",
-      "aria-describedby",
+      "aria-describedby"
     ],
   },
   callees: {
@@ -182,7 +182,7 @@ export const noLiteralStringOptions = {
       "i18n(ext)?.*",
       "require",
       "console\\.\\w+",
-      ".*\\.(getAttribute|setAttribute|matches|closest|querySelector)",
+      ".*\\.(getAttribute|setAttribute|matches|closest|querySelector)"
     ],
   },
 };
@@ -1388,7 +1388,6 @@ export const i18nGuardFiles = [
   "components/github/pr-reviews-section.tsx",
   "components/github/pr-shared.tsx",
   "components/github/pr-status-chip.tsx",
-  "components/github/pr-topbar-button.tsx",
   "components/gitlab/mr-auto-fix-prompt-dialog.tsx",
   "components/gitlab/mr-automation-controls.tsx",
   "components/gitlab/mr-automation-rows.tsx",
@@ -1461,7 +1460,6 @@ export const i18nGuardFiles = [
   "app/linear/linear-page-client.tsx",
   "components/integrations/auth-error-message.tsx",
   "components/jira/jira-import-bar.tsx",
-  "components/jira/jira-ticket-button.tsx",
   "components/jira/jira-ticket-common.tsx",
   "components/jira/jira-ticket-dialog.tsx",
   "components/jira/my-jira/filter-pills.tsx",
@@ -1470,7 +1468,6 @@ export const i18nGuardFiles = [
   "components/jira/my-jira/results-pagination.tsx",
   "components/jira/my-jira/ticket-row.tsx",
   "components/linear/linear-import-bar.tsx",
-  "components/linear/linear-issue-button.tsx",
   "components/linear/linear-issue-common.tsx",
   "components/linear/linear-issue-dialog.tsx",
   "components/sentry/sentry-issue-button.tsx",
@@ -1880,7 +1877,6 @@ export const i18nGuardFiles = [
   "app/demo/messages/page.tsx",
   "components/gitlab/my-gitlab/quick-task-launcher.tsx",
   "components/shared/mermaid-error-toast.tsx",
-  "components/task/task-pr-shortcut.tsx",
   "components/task-create-dialog-effects.ts",
   "components/task-create-dialog-fresh-branch-consent.ts",
   "components/task-create-dialog-submit.tsx",
@@ -1913,7 +1909,6 @@ export const i18nGuardFiles = [
   "app/stats/stats-utils.ts",
   "app/tasks/rich-task-row-details.ts",
   "components/combobox.tsx",
-  "components/debug-overlay.tsx",
   "components/github/my-github/use-github-search.ts",
   "components/gitlab/my-gitlab/presets.ts",
   "components/gitlab/my-gitlab/use-gitlab-search.ts",
@@ -2031,5 +2026,5 @@ export const i18nGuardFiles = [
   "lib/ws/handlers/empty-turn-notice.ts",
   "lib/ws/handlers/notifications.ts",
   "lib/ws/handlers/quick-chat.ts",
-  "lib/ws/use-websocket.tsx",
+  "lib/ws/use-websocket.tsx"
 ];

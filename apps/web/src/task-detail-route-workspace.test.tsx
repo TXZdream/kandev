@@ -15,7 +15,7 @@ const FIRST_TASK = "previous-task";
 const NEXT_TASK = "destination-task";
 const FIRST_WORKSPACE = "previous-workspace";
 const NEXT_WORKSPACE = "destination-workspace";
-const SHELL_TEST_ID = "task-shell";
+const SHELL_TEST_ID = "kanban-task-shell";
 
 vi.mock("@/lib/state/task-navigation-reads", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/state/task-navigation-reads")>()),
@@ -26,12 +26,6 @@ vi.mock("@/lib/ssr/session-page-state", async (importOriginal) => ({
   fetchTaskNavigationEnrichment: mocks.enrich,
 }));
 vi.mock("@/components/task-thread/task-thread", () => import("./task-thread-route-test-stub"));
-
-vi.mock("@/app/tasks/[id]/kanban-task-shell", () => ({
-  KanbanTaskShell: ({ taskId }: { taskId: string }) => (
-    <div data-testid={SHELL_TEST_ID}>{taskId}</div>
-  ),
-}));
 
 function identity(id: string, owner: string): TaskNavigationIdentity {
   return {
@@ -99,7 +93,9 @@ it("does not reload the old route when workspace selection changes before naviga
 
   mocks.readIdentity.mockResolvedValueOnce(identity(NEXT_TASK, NEXT_WORKSPACE));
   rerender(<TaskDetailRoute taskId={NEXT_TASK} />);
-  await waitFor(() => expect(screen.getByTestId(SHELL_TEST_ID).textContent).toBe(NEXT_TASK));
+  await waitFor(() =>
+    expect(screen.getByTestId(SHELL_TEST_ID).getAttribute("data-task-id")).toBe(NEXT_TASK),
+  );
   expect(mocks.readIdentity).toHaveBeenCalledTimes(2);
   expect(store.getState().workspaces.activeId).toBe(NEXT_WORKSPACE);
 });

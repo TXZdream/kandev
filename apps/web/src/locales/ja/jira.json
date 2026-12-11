@@ -122,7 +122,6 @@
   "noTicketsFound": "チケットなし。",
   "noView": "ビューなし",
   "openInAtlassian": "Atlassianで開く",
-  "openJiraTicket": "Jiraチケットを開く",
   "openTicketDetails": "チケット詳細を開く",
   "optionalFallsBackToStepDefault": "任意。ステップのデフォルトにフォールバック。",
   "pageNumber": "ページ {{page}}",

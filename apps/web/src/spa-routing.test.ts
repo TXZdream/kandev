@@ -39,9 +39,6 @@ describe("resolveSpaRoute", () => {
       kind: "taskDetail",
       taskId: "task-1",
       sessionId: undefined,
-      layout: null,
-      simple: undefined,
-      mode: undefined,
     });
     expect(
       resolveSpaRoute(
@@ -52,9 +49,6 @@ describe("resolveSpaRoute", () => {
       kind: "taskDetail",
       taskId: "task-2",
       sessionId: "sess-1",
-      layout: "wide",
-      simple: "false",
-      mode: "advanced",
     });
   });
 

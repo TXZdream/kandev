@@ -1,47 +1,39 @@
 "use client";
 
-import { KanbanTaskShell } from "@/app/tasks/[id]/kanban-task-shell";
 import { RetainedManagedConversationTranscript } from "@/components/plugins/retained-managed-conversation-transcript";
+import { TaskLoadErrorState } from "@/components/task/task-load-error-state";
+import { TaskRemovalBoundary } from "@/components/task/task-removal-boundary";
 import { TaskThread } from "@/components/task-thread/task-thread";
 import { isDetachedManagedConversation } from "@/lib/plugins/retained-managed-conversation";
-import { extractInitialRepositories, extractInitialScripts } from "@/lib/ssr/session-page-state";
 import type { TaskDetailRouteView } from "./task-detail-route";
+import { useTaskDetailRouteRefresh } from "./task-detail-route-refresh";
 
-/**
- * The task view for the loaded route. With the command center on, a task opens
- * as the Task Thread and legacy workbench query parameters are ignored.
- */
+/** The task view for the loaded route: the Task Thread, or why it cannot open. */
 export function TaskRouteContent({
   route,
   activeSessionId,
-  layout,
-  simple,
-  mode,
 }: {
   route: TaskDetailRouteView;
   activeSessionId: string | null;
-  layout?: string | null;
-  simple?: string;
-  mode?: string;
 }) {
+  const retryTaskRead = useTaskDetailRouteRefresh(route.shellTaskId);
   if (route.task && isDetachedManagedConversation(route.task)) {
     return <RetainedManagedConversationTranscript task={route.task} sessionId={activeSessionId} />;
   }
   if (route.task) {
-    return <TaskThread task={route.task} sessionId={activeSessionId} />;
+    return (
+      <TaskRemovalBoundary taskId={route.task.id}>
+        <TaskThread task={route.task} sessionId={activeSessionId} />
+      </TaskRemovalBoundary>
+    );
   }
+  const { readState } = route;
+  const retrying = readState.phase === "loading" || readState.phase === "retrying";
   return (
-    <KanbanTaskShell
-      task={route.task}
-      taskId={route.shellTaskId}
-      sessionId={activeSessionId}
-      initialRepositories={extractInitialRepositories(route.initialState, route.task)}
-      initialScripts={extractInitialScripts(route.initialState, route.task)}
-      initialTerminals={route.data?.initialTerminals ?? []}
-      defaultLayouts={{}}
-      initialLayout={layout}
-      urlSimple={simple}
-      urlMode={mode}
+    <TaskLoadErrorState
+      temporaryError={readState.temporary}
+      retrying={retrying}
+      onRetry={readState.temporary ? retryTaskRead : undefined}
     />
   );
 }

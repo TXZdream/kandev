@@ -2,7 +2,6 @@ import { act, renderHook, waitFor } from "@testing-library/react";
 import { createElement, type ReactNode } from "react";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { StateProvider, useAppStoreApi } from "@/components/state-provider";
-import { useSessionAgent } from "@/hooks/domains/session/use-session-agent";
 import { createAppStore } from "@/lib/state/store";
 import { sessionId, taskId } from "@/lib/types/ids";
 import type { Task, TaskSession } from "@/lib/types/http";
@@ -98,13 +97,7 @@ describe("sessionless navigation enrichment", () => {
       task: makeTask(),
       allSessionsResponse: { sessions: [], total: 0 },
     };
-    const { result } = renderHook(
-      () => ({
-        store: useAppStoreApi(),
-        agent: useSessionAgent(identity.task),
-      }),
-      { wrapper },
-    );
+    const { result } = renderHook(() => ({ store: useAppStoreApi() }), { wrapper });
     const store = result.current.store;
     act(() => store.getState().hydrate(buildTaskNavigationShellData(identity).initialState));
     const enrichment = fetchTaskNavigationEnrichment(identity, undefined, { store });
@@ -125,7 +118,6 @@ describe("sessionless navigation enrichment", () => {
     expect(store.getState().tasks.activeSessionId).toBe(selected ? SESSION_ID : null);
     expect(store.getState().taskSessionsByTask.itemsByTaskId[TASK_ID]).toHaveLength(1);
     expect(store.getState().taskSessionsByTask.itemsByTaskId[TASK_ID]).toMatchObject([prepared]);
-    expect(result.current.agent.taskSessionId).toBe(SESSION_ID);
   });
 
   it("applies recovered authoritative empty membership after an unavailable identity read", async () => {

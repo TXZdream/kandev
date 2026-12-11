@@ -99,7 +99,6 @@
   "noWorkflowStatesAvailable": "利用可能なワークフロー状態なし。",
   "openInLinear": "Linear で開く",
   "openIssueDetails": "課題詳細を開く",
-  "openLinearIssue": "Linear の課題を開く",
   "page": "ページ",
   "pasteALinearIssueUrlOr": "Linear の課題 URL か識別子を貼り付け (ENG-123)",
   "pasteAnApiKeyToTest": "接続テスト用 API キーを貼り付け",

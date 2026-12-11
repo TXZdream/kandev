@@ -59,7 +59,6 @@ export async function assertImmediateTaskReturn(
       chat.getByText(`Cached conversation for ${a.title}`, { exact: true }),
     ).toBeVisible();
     await expect(page.getByRole("status").filter({ hasText: "Loading task" })).toHaveCount(0);
-    await expect(page.getByTestId("task-loading-state")).toHaveCount(0);
     await expect(chat.locator("xpath=ancestor::*[@inert]")).toHaveCount(0);
     if (mobile) {
       expect(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth)).toBe(
@@ -69,7 +68,7 @@ export async function assertImmediateTaskReturn(
       await expect(page.getByRole("dialog", { name: "Tasks", exact: true })).toBeVisible();
       await page.keyboard.press("Escape");
     } else {
-      await expect(page.getByTestId("task-topbar-title")).toHaveText(a.title);
+      await expect(page.getByTestId("task-thread-title")).toHaveText(a.title);
     }
     expect(errors).toEqual([]);
   } finally {

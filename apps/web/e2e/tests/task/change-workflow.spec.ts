@@ -126,7 +126,7 @@ test.describe("Change workflow", () => {
 
     const ws = watchWs(testPage);
     await testPage.goto(`/t/${task.id}`);
-    await expect(testPage.getByTestId("task-topbar")).toBeVisible();
+    await expect(testPage.getByTestId("task-thread-header")).toBeVisible();
     const taskUrl = testPage.url();
 
     const moved = ws.waitForEvent("task.updated", {
@@ -198,7 +198,7 @@ test.describe("Change workflow", () => {
     );
     const before = await apiClient.getTask(task.id);
     await testPage.goto(`/t/${task.id}`);
-    await expect(testPage.getByTestId("task-topbar")).toBeVisible();
+    await expect(testPage.getByTestId("task-thread-header")).toBeVisible();
     const taskUrl = testPage.url();
     await testPage.getByTestId("task-topbar-actions-menu").click();
     // The menu label follows the current product wording, while this stable

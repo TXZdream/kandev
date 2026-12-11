@@ -120,7 +120,7 @@ test.describe("GitLab workspace parity", () => {
     await panel.getByRole("button", { name: "Unlink merge request" }).click();
     await expect(testPage.getByTestId("mr-topbar-button")).toHaveCount(0);
 
-    const topbar = testPage.getByTestId("task-topbar");
+    const topbar = testPage.getByTestId("task-thread-header");
     await expect(
       topbar.getByRole("button", { name: /Link (?:MR|GitLab merge request)/i }),
     ).toHaveCount(0);

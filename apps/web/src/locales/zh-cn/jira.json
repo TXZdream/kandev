@@ -107,7 +107,6 @@
   "noTicketsFound": "未找到工单。",
   "noView": "无视图",
   "openInAtlassian": "在 Atlassian 中打开",
-  "openJiraTicket": "打开 Jira 工单",
   "openTicketDetails": "打开工单详情",
   "optionalFallsBackToStepDefault": "可选--留空时使用步骤默认值。",
   "pageNumber": "第 {{page}} 页",

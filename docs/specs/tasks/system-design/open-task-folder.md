@@ -1,11 +1,15 @@
 ---
-status: current
+status: superseded
 system: tasks
 requirements:
   - REQ-TASKS-OPEN-FOLDER-001
 ---
 
 # Open task folder system design
+
+> Superseded on 2026-12-11 by
+> [AI-Native Command Center System Design](ai-native-command-center.md).
+> The task Open in editor menu no longer exists. This document records the removed design.
 
 ## Purpose and boundaries
 

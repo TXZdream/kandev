@@ -52,30 +52,7 @@ const mocks = vi.hoisted(() => ({
   } as TaskNavigationReadSnapshot,
 }));
 
-vi.mock("@/components/task/task-page-inner", () => ({
-  TaskPageInner: () => <div data-testid="real-task-page-inner" />,
-}));
-
 vi.mock("@/components/task-thread/task-thread", () => import("./task-thread-route-test-stub"));
-
-vi.mock("@/app/tasks/[id]/kanban-task-shell", async () => {
-  const { TaskPageContent } = await import("@/components/task/task-page-content");
-  return {
-    KanbanTaskShell: ({
-      task,
-      taskId: fallbackTaskId,
-      sessionId: selectedSessionId,
-    }: {
-      task: Task | null;
-      taskId: string;
-      sessionId: string | null;
-    }) => (
-      <div data-testid="kanban-task-shell" data-task-id={task?.id ?? ""}>
-        <TaskPageContent task={task} taskId={fallbackTaskId} sessionId={selectedSessionId} />
-      </div>
-    ),
-  };
-});
 
 vi.mock("@/lib/ssr/session-page-state", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/ssr/session-page-state")>();
@@ -542,7 +519,7 @@ describe("task-detail route permanent recovery", () => {
       await vi.advanceTimersByTimeAsync(0);
     });
     expect(attempts).toBe(6);
-    expect(screen.getByTestId(SHELL_TEST_ID).getAttribute(SHELL_TASK_ID_ATTRIBUTE)).toBe("");
+    expect(screen.queryByTestId(SHELL_TEST_ID)).toBeNull();
     expect(screen.getByTestId(LOAD_ERROR_TEST_ID)).toBeTruthy();
     expect(screen.queryByText("Task temporarily unavailable")).toBeNull();
     expect(screen.getByText("Task unavailable")).toBeTruthy();
@@ -552,7 +529,7 @@ describe("task-detail route permanent recovery", () => {
       await vi.advanceTimersByTimeAsync(0);
     });
     expect(attempts).toBe(7);
-    expect(screen.getByTestId(SHELL_TEST_ID).getAttribute(SHELL_TASK_ID_ATTRIBUTE)).toBe("");
+    expect(screen.queryByTestId(SHELL_TEST_ID)).toBeNull();
     expect(screen.getByTestId(LOAD_ERROR_TEST_ID)).toBeTruthy();
     reads.dispose();
   });
@@ -584,9 +561,7 @@ describe("task-detail route permanent shared failure", () => {
     });
 
     expect(attempts).toBe(2);
-    await waitFor(() =>
-      expect(screen.getByTestId(SHELL_TEST_ID).getAttribute(SHELL_TASK_ID_ATTRIBUTE)).toBe(""),
-    );
+    await waitFor(() => expect(screen.queryByTestId(SHELL_TEST_ID)).toBeNull());
     expect(screen.getByTestId(LOAD_ERROR_TEST_ID)).toBeTruthy();
     expect(screen.queryByText("Task temporarily unavailable")).toBeNull();
     reads.dispose();

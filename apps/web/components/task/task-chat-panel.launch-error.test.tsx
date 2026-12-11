@@ -187,17 +187,6 @@ vi.mock("@/components/task/chat/message-list", () => ({
   },
 }));
 
-vi.mock("./simple/components/task-chat-launch-error", () => ({
-  TaskChatLaunchError: ({
-    statusSummary,
-  }: {
-    statusSummary?: { active_error?: typeof launchError };
-  }) =>
-    statusSummary?.active_error ? (
-      <div data-testid="task-launch-error-entry">{statusSummary.active_error.preview}</div>
-    ) : null,
-}));
-
 vi.mock("@/components/shared/task-markdown-file-link-provider", () => ({
   TaskMarkdownFileLinkProvider: ({ children }: { children: ReactNode }) => <>{children}</>,
 }));

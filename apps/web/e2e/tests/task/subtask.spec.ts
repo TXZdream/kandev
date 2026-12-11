@@ -220,7 +220,7 @@ test.describe("Subtask basics", () => {
     // cannot reload the document or recover a broken handoff.
     const childUrl = new RegExp(`/t/${created.id}\\?sessionId=${childSessionId}$`);
     await expect(testPage).toHaveURL(childUrl, { timeout: 15_000 });
-    await expect(testPage.getByTestId("task-topbar-title")).toHaveText(created.title);
+    await expect(testPage.getByTestId("task-thread-title")).toHaveText(created.title);
     const childChat = testPage.locator('[data-testid="session-chat"]:visible');
     await expect(childChat).toHaveCount(1);
     await expect(childChat).toHaveAttribute("data-session-id", childSessionId);
@@ -259,7 +259,7 @@ test.describe("Subtask basics", () => {
     await expect(reloadedChildChat.getByText(childPrompt)).toBeVisible();
     await expect(reloadedChildChat.getByText(parentPrompt)).toHaveCount(0);
     await expect(testPage).toHaveURL(childUrl);
-    await expect(testPage.getByTestId("task-topbar-title")).toHaveText(created.title);
+    await expect(testPage.getByTestId("task-thread-title")).toHaveText(created.title);
     await expect
       .poll(() => countSessionStatusRequests(statusRequests.frames, created.id, childSessionId))
       .toBeGreaterThan(childStatusRequestsBeforeReload);

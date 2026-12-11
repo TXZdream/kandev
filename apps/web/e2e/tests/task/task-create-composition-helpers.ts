@@ -129,7 +129,7 @@ export async function verifyTaskCreateComposition({
     ]);
     await page.goto(`/t/${taskId}`);
     await expect(
-      page.getByTestId(mobile ? "mobile-task-picker-trigger" : "task-topbar-title"),
+      page.getByTestId(mobile ? "mobile-task-picker-trigger" : "task-thread-title"),
     ).toContainText(title);
   } finally {
     page.removeListener("request", observeCreate);

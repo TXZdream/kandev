@@ -1,5 +1,5 @@
 ---
-status: active
+status: deprecated
 system: tasks
 created: 2026-09-14
 owners:
@@ -7,6 +7,11 @@ owners:
 ---
 
 # Open task folder requirements
+
+> Deprecated on 2026-12-11 by AC-TASKS-COMMAND-CENTER-004.9 in
+> [AI-Native Command Center Requirements](ai-native-command-center.md),
+> which removes the task Open in editor menu that held this shortcut.
+> This document records the removed behavior.
 
 ## Overview
 

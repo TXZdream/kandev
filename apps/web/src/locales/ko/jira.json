@@ -122,7 +122,6 @@
   "noTicketsFound": "티켓을 찾을 수 없습니다.",
   "noView": "뷰 없음",
   "openInAtlassian": "Atlassian에서 열기",
-  "openJiraTicket": "Jira 티켓 열기",
   "openTicketDetails": "티켓 세부 정보 열기",
   "optionalFallsBackToStepDefault": "선택 사항, 단계 기본값으로 대체됩니다.",
   "pageNumber": "{{page}}페이지",

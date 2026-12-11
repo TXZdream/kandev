@@ -196,7 +196,7 @@ test.describe("Improve Kandev dialog", () => {
       .toContainEqual(expect.objectContaining({ title }));
 
     await testPage.reload();
-    await expect(testPage.getByTestId("task-topbar-title")).toHaveText(title);
+    await expect(testPage.getByTestId("task-thread-title")).toHaveText(title);
   });
 
   test("dismissed intro is persisted and later opens the create dialog directly", async ({

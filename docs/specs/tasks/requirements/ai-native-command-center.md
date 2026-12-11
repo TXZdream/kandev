@@ -245,6 +245,14 @@ settings tree.
   AC-INTEGRATIONS-ENABLE-DISABLE-TOGGLE-001.9, AC-UI-SETTINGS-DISCOVERY-001.1
   through AC-UI-SETTINGS-DISCOVERY-001.3, and the sidebar close action and
   phone index of AC-UI-SETTINGS-RETURN-001.6.
+- **AC-TASKS-COMMAND-CENTER-004.9:** A task shall open only as the Task
+  Thread. The workbench task top bar and its phone counterpart, layout presets
+  and saved layouts, the right-panels toggle, the Open in editor menu, the top
+  bar assignee control, and the PR top bar popover shall not exist; task
+  actions stay in the Thread header menu and PR status in its PR chip. A task
+  that cannot be read shall show the task unavailable state. This supersedes
+  REQ-UI-MOBILE-TASK-CHROME-001, REQ-TASKS-OPEN-FOLDER-001, and
+  REQ-UI-REMOTE-REPO-TOPBAR-001.
 
 ### REQ-TASKS-COMMAND-CENTER-005: Replacement visual system and phone parity
 

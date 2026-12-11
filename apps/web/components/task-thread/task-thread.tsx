@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskCommands } from "@/components/task-commands";
 import { useMemo } from "react";
 import { useAppStore } from "@/components/state-provider";
 import { TaskChatPanel } from "@/components/task/task-chat-panel";
@@ -41,6 +42,7 @@ export function TaskThread({ task, sessionId }: { task: Task; sessionId: string 
   );
   return (
     <div className="flex h-full min-h-0 w-full flex-col bg-background" data-testid="task-thread">
+      <TaskCommands task={task} />
       <TaskThreadHeader
         task={task}
         sessionId={sessionId}

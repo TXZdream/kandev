@@ -1,5 +1,5 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-08-24
 updated: 2026-09-22
@@ -8,6 +8,11 @@ owners:
 ---
 
 # Mobile Task Chrome Requirements
+
+> Deprecated on 2026-12-11 by AC-TASKS-COMMAND-CENTER-004.9 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which opens every task as the Task Thread and removes the phone task workbench and its top bar.
+> This document records the removed behavior.
 
 ## Overview
 

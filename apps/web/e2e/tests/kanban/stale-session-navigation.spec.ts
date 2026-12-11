@@ -91,7 +91,7 @@ test.describe("Stale session navigation", () => {
     // task card still visible in the sidebar list, triggering a strict-mode
     // failure ("resolved to 2 elements") under flaky conditions where both
     // surfaces happen to render the title.
-    await expect(testPage.getByTestId("task-topbar-title")).toHaveText("Sessionless Task", {
+    await expect(testPage.getByTestId("task-thread-title")).toHaveText("Sessionless Task", {
       timeout: 10_000,
     });
 

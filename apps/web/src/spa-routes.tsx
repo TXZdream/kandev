@@ -114,9 +114,6 @@ export type SpaRoute =
       kind: "taskDetail";
       taskId: string;
       sessionId?: string;
-      layout?: string | null;
-      simple?: string;
-      mode?: string;
     }
   | { kind: "tasks" }
   | { kind: "threads" }
@@ -334,9 +331,6 @@ function resolveTaskDetailRoute(
     kind: "taskDetail",
     taskId,
     sessionId: searchParams.get("sessionId") ?? undefined,
-    layout: searchParams.get("layout"),
-    simple: searchParams.get("simple") ?? undefined,
-    mode: searchParams.get("mode") ?? undefined,
   };
 }
 
@@ -470,9 +464,6 @@ function StandardSpaRoutes({
       <TaskDetailRoute
         taskId={route.taskId}
         sessionId={route.sessionId}
-        layout={route.layout}
-        simple={route.simple}
-        mode={route.mode}
         initialData={routeData?.taskDetail}
       />
     );

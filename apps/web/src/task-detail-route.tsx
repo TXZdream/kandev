@@ -31,7 +31,7 @@ import {
   useTaskNavigationReadState,
 } from "@/lib/state/task-navigation-reads";
 import type { TaskNavigationContext } from "@/lib/state/task-navigation-reads";
-import { TaskLoadErrorState } from "@/components/task/task-page-content";
+import { TaskLoadErrorState } from "@/components/task/task-load-error-state";
 import { TaskLoadProgressState } from "@/components/task/task-load-progress-state";
 import { getOwnedTaskSessionId, useTaskRouteProjection } from "./task-route-projection";
 import { useTaskDetailRouteRecovery } from "./task-detail-route-recovery";
@@ -47,9 +47,6 @@ import type { TaskDetailRouteState } from "./task-detail-route-state";
 type TaskDetailRouteProps = {
   taskId: string;
   sessionId?: string;
-  layout?: string | null;
-  simple?: string;
-  mode?: string;
   initialData?: FetchedSessionData;
 };
 
@@ -91,14 +88,7 @@ function initialRouteState(
   return { routeKey, status: "loading", data: null };
 }
 
-export function TaskDetailRoute({
-  taskId,
-  sessionId,
-  layout,
-  simple,
-  mode,
-  initialData,
-}: TaskDetailRouteProps) {
+export function TaskDetailRoute({ taskId, sessionId, initialData }: TaskDetailRouteProps) {
   const [hydratedState, setHydratedState] = useState<FetchedSessionData["initialState"] | null>(
     null,
   );
@@ -139,9 +129,6 @@ export function TaskDetailRoute({
     <TaskDetailRouteBody
       route={route}
       requestedSessionId={sessionId}
-      layout={layout}
-      simple={simple}
-      mode={mode}
       routeDataReady={routeDataReady}
       onRouteHydrated={onRouteHydrated}
     />
@@ -150,21 +137,16 @@ export function TaskDetailRoute({
 
 export type TaskDetailRouteView = ReturnType<typeof deriveTaskDetailRouteView> & {
   readState: ReturnType<typeof useTaskNavigationReadState>;
+  retrySessionRead: () => void;
 };
 
 function TaskDetailRouteBody({
   route,
-  layout,
-  simple,
-  mode,
   routeDataReady,
   onRouteHydrated,
   requestedSessionId,
 }: {
   route: TaskDetailRouteView;
-  layout?: string | null;
-  simple?: string;
-  mode?: string;
   routeDataReady: boolean;
   onRouteHydrated?: () => void;
   requestedSessionId?: string;
@@ -201,13 +183,7 @@ function TaskDetailRouteBody({
       {route.showShell ? (
         <TaskRouteSessionHydrationProvider isReady={routeDataReady}>
           <div className="h-full min-h-0 w-full" inert={route.isLoadingOverPreviousRoute}>
-            <TaskRouteContent
-              route={route}
-              activeSessionId={activeSessionId}
-              layout={layout}
-              simple={simple}
-              mode={mode}
-            />
+            <TaskRouteContent route={route} activeSessionId={activeSessionId} />
           </div>
         </TaskRouteSessionHydrationProvider>
       ) : (
@@ -510,7 +486,7 @@ function useTaskDetailRouteFetch(args: TaskDetailRouteFetchArgs) {
     );
     readTaskNavigationIdentity(store, taskId, {
       context: navigationContext,
-      ...(revision ? { refresh: true } : {}),
+      ...(revision ? { refresh: true, manualRetry: true } : {}),
     })
       .then((identity) => {
         if (cancelled || !isTaskNavigationCurrent(store, navigationContext)) return;

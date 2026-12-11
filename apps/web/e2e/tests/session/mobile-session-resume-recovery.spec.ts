@@ -2,7 +2,6 @@
 import { test, expect } from "../../fixtures/test-base";
 import fs from "node:fs";
 import path from "node:path";
-import type { SeedData } from "../../fixtures/test-base";
 import { assertNoDocumentHorizontalOverflow } from "../../helpers/layout-assertions";
 import { waitForFiniteAnimations } from "../../helpers/pr-capture";
 import { GitHelper, makeGitEnv } from "../../helpers/git-helper";
@@ -11,7 +10,6 @@ import { SessionPage } from "../../pages/session-page";
 import {
   cleanupDelayedResumeFixture,
   countResumeBootMessages,
-  createFailOnResumeProfile,
   readSessionMessageIdsContaining,
   readSessionRuntimeIdentity,
   seedDelayedResumeFixture,
@@ -36,33 +34,6 @@ test.afterEach(async ({ backend }, testInfo) => {
     contentType: "text/plain",
   });
 });
-
-async function seedSessionWithProfile(
-  testPage: Parameters<typeof seedDelayedResumeFixture>[0],
-  apiClient: Parameters<typeof seedDelayedResumeFixture>[1],
-  seedData: SeedData,
-  title: string,
-  agentProfileId: string,
-): Promise<{
-  task: Awaited<ReturnType<typeof apiClient.createTaskWithAgent>>;
-  session: SessionPage;
-}> {
-  const task = await apiClient.createTaskWithAgent(seedData.workspaceId, title, agentProfileId, {
-    description: "/e2e:simple-message",
-    workflow_id: seedData.workflowId,
-    workflow_step_id: seedData.startStepId,
-    repository_ids: [seedData.repositoryId],
-  });
-  if (!task.session_id) throw new Error("createTaskWithAgent did not return a session_id");
-
-  await testPage.goto(`/t/${task.id}`);
-  const session = new SessionPage(testPage);
-  await session.waitForLoad();
-  await session.waitForChatIdle({ timeout: 30_000 });
-  return { task, session };
-}
-
-const CRASH_RECOVERY_TIMEOUT = 170_000;
 
 test.describe("mobile: delayed resume cancellation", () => {
   test.describe.configure({ retries: 0 });
@@ -259,48 +230,6 @@ test.describe("mobile: delayed resume cancellation", () => {
 
 test.describe("mobile: failed resume recovery", () => {
   test.describe.configure({ retries: 1 });
-
-  test("failed saved-session load retains a usable recovery entry", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
-    test.setTimeout(220_000);
-    const profile = await createFailOnResumeProfile(
-      apiClient,
-      `Mobile ACP Fail On Resume ${Date.now()}`,
-    );
-
-    try {
-      const fixture = await seedSessionWithProfile(
-        testPage,
-        apiClient,
-        seedData,
-        "Mobile failed saved-session load recovery",
-        profile.id,
-      );
-      await fixture.session.sendMessageViaButton("/crash");
-      await expect(fixture.session.recoveryResumeButton()).toBeVisible({
-        timeout: CRASH_RECOVERY_TIMEOUT,
-      });
-
-      await fixture.session.recoveryResumeButton().tap();
-      await expect(fixture.session.recoveryResumeButton()).toBeVisible();
-      // The resume endpoint waits through provider startup before it returns;
-      // keep the persisted recovery entry usable throughout that failed-load
-      // path and ensure the old permanently pending label never replaces it.
-      await expect(testPage.getByText(/Resume session requested/i)).toHaveCount(0, {
-        timeout: 15_000,
-      });
-      await expect(fixture.session.recoveryResumeButton()).toBeVisible({ timeout: 90_000 });
-      await expect(
-        fixture.session.activeChat().getByTestId("session-bootstrap-recovery-card"),
-      ).toHaveCount(0);
-      await assertNoDocumentHorizontalOverflow(testPage, "mobile failed resume recovery");
-    } finally {
-      await apiClient.deleteAgentProfile(profile.id, true).catch(() => undefined);
-    }
-  });
 });
 
 test.describe("mobile: worktree branch resume recovery", () => {

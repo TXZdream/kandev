@@ -28,7 +28,7 @@ test.describe("Task detail top bar actions menu", () => {
     const session = new SessionPage(testPage);
     await session.waitForLoad();
 
-    const topBar = testPage.getByTestId("task-topbar");
+    const topBar = testPage.getByTestId("task-thread-header");
     const trigger = topBar.getByTestId("task-topbar-actions-menu");
     await expect(trigger).toHaveAttribute("aria-label", "More options");
     await trigger.click();

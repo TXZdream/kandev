@@ -5,7 +5,7 @@ import { TaskDetailRoute } from "./task-detail-route";
 import { StateProvider } from "@/components/state-provider";
 import type { FetchedSessionData } from "@/lib/ssr/session-page-state";
 import { taskId, workspaceId, workflowId } from "@/lib/types/ids";
-import type { Task, TaskSession } from "@/lib/types/http";
+import type { TaskSession } from "@/lib/types/http";
 import type { AppState } from "@/lib/state/store";
 import type { TaskNavigationIdentity } from "@/lib/state/task-navigation-reads";
 
@@ -58,38 +58,6 @@ vi.mock("@/components/state-hydrator", async (original) => {
 });
 
 vi.mock("@/components/task-thread/task-thread", () => import("./task-thread-route-test-stub"));
-
-vi.mock("@/app/tasks/[id]/kanban-task-shell", async () => {
-  const { useAppStore } = await import("@/components/state-provider");
-  const { useTaskRouteSessionHydrated } =
-    await import("@/components/task/task-route-session-hydration");
-  return {
-    KanbanTaskShell: ({
-      task,
-      taskId,
-      sessionId,
-    }: {
-      task: Task | null;
-      taskId: string;
-      sessionId: string | null;
-    }) => {
-      const readCursor = useAppStore((state) =>
-        sessionId ? (state.taskSessions.items[sessionId]?.last_read_message_id ?? "") : "",
-      );
-      const routeReady = useTaskRouteSessionHydrated();
-      return (
-        <div
-          data-testid={KANBAN_TASK_SHELL_TEST_ID}
-          data-route-task-id={taskId}
-          data-route-ready={routeReady}
-          data-task-id={task?.id ?? ""}
-          data-session-id={sessionId ?? ""}
-          data-read-cursor={readCursor}
-        />
-      );
-    },
-  };
-});
 
 vi.mock("@/lib/ssr/session-page-state", async (importOriginal) => {
   const actual = await importOriginal<typeof import("@/lib/ssr/session-page-state")>();
@@ -544,17 +512,13 @@ describe("TaskDetailRoute fallback", () => {
     });
   });
 
-  it("reaches the unavailable task shell when route data fails", async () => {
+  it("shows the task unavailable state when route data fails", async () => {
     mocks.readTaskNavigationIdentity.mockRejectedValueOnce(new Error("task not found"));
 
     renderTaskRoute(<TaskDetailRoute taskId="missing-task" />);
 
-    await waitFor(() => {
-      expect(screen.getByTestId(KANBAN_TASK_SHELL_TEST_ID)).toBeTruthy();
-    });
-    expect(screen.getByTestId(KANBAN_TASK_SHELL_TEST_ID).getAttribute(TASK_DATA_ATTRIBUTE)).toBe(
-      "",
-    );
+    await screen.findByTestId("task-load-error-state");
+    expect(screen.queryByTestId(KANBAN_TASK_SHELL_TEST_ID)).toBeNull();
     expect(screen.queryByTestId(STATE_HYDRATOR_TEST_ID)).toBeNull();
   });
 });

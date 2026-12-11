@@ -46,22 +46,19 @@ vi.mock("@/lib/ssr/session-page-state", async (original) => ({
     }),
   ),
 }));
-vi.mock("@/components/task-thread/task-thread", () => import("./task-thread-route-test-stub"));
-
-vi.mock("@/app/tasks/[id]/kanban-task-shell", async () => {
-  // The hoisted shell mock must load its real consumer after dependency mocks register.
-  const { TaskPageContent } = await import("@/components/task/task-page-content");
+vi.mock("@/components/task-thread/task-thread", async () => {
+  // The hoisted mock loads the shared stand-in after dependency mocks register.
+  const stub = await import("./task-thread-route-test-stub");
   return {
-    KanbanTaskShell: (props: { task: Task; taskId: string; sessionId: string | null }) => {
+    TaskThread: (props: { task: Task; sessionId: string | null }) => {
       if (props.sessionId === TARGET && mocks.shellGate) {
         mocks.shellBuilt();
         throw mocks.shellGate;
       }
-      return <TaskPageContent {...props} />;
+      return <stub.TaskThread {...props} />;
     },
   };
 });
-vi.mock("@/components/task/task-page-inner", () => ({ TaskPageInner: () => null }));
 
 const TASK = "explicit-route-task";
 const OLD = "removed";

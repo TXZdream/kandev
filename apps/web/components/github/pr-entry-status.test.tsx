@@ -13,7 +13,6 @@ import {
   taskPREntryStatus,
   useTaskPREntryStatus,
 } from "./pr-entry-status";
-import { PRTopbarButton } from "./pr-topbar-button";
 import { PRStatusChip } from "./pr-status-chip";
 import { PRClosedBanner, PRMergedBanner } from "@/components/task/chat/pr-archive-banners";
 import { makeTestPR } from "./pr-status-chip.test-fixtures";
@@ -21,7 +20,6 @@ import { makeTestPR } from "./pr-status-chip.test-fixtures";
 // @covers AC-INTEGRATIONS-GITHUB-TASK-PR-ENTRY-001.1 through 001.4
 const TASK_ID = "task-entry";
 const CHIP_TESTID = "pr-status-chip";
-const TOPBAR_TESTID = "pr-topbar-button";
 const ATTR_PR_NUMBER = "data-pr-number";
 const ATTR_PR_COUNT = "data-pr-count";
 const ATTR_ENTRY = "data-pr-entry-status";
@@ -276,81 +274,6 @@ describe("selectTaskPREntrySummary", () => {
     const state = makeState({ deleted: { "association-1": true } }) as AppState;
     const newerContext = { ...state, workspaceContextGeneration: 1 };
     expect(selectEntryStatus(newerContext)).toMatchObject({ count: 1 });
-  });
-});
-
-describe("PRTopbarButton entry status", () => {
-  it("shows the known PR before the detail sync completes", () => {
-    renderWithStore(makeState(), <PRTopbarButton taskId={TASK_ID} />);
-    const button = screen.getByTestId(TOPBAR_TESTID);
-    expect(button.getAttribute(ATTR_ENTRY)).toBe("true");
-    expect(button.getAttribute(ATTR_PR_NUMBER)).toBe("42");
-    expect(button.textContent).toContain("#42");
-    expect(button.getAttribute("aria-label")).toContain("Pull request #42 status");
-    expect(button.getAttribute("data-pr-ready-to-merge")).toBeNull();
-    expect(screen.getByTestId("pr-ci-bubble-in-progress")).not.toBeNull();
-  });
-
-  it("shows the count for multiple linked PRs", () => {
-    const summary = makeSummary({
-      number: 42,
-      state: "open",
-      count: 2,
-      open_count: 1,
-      aggregate_state: "failure",
-    });
-    renderWithStore(makeState({ summary }), <PRTopbarButton taskId={TASK_ID} />);
-    const button = screen.getByTestId(TOPBAR_TESTID);
-    expect(button.getAttribute(ATTR_PR_COUNT)).toBe("2");
-    expect(button.textContent).toContain("2 PRs");
-  });
-
-  it("hands off to the full record as soon as it arrives", () => {
-    renderWithStore(
-      makeState({ prs: [makeTestPR({ task_id: TASK_ID })] }),
-      <PRTopbarButton taskId={TASK_ID} />,
-    );
-    const button = screen.getByTestId(TOPBAR_TESTID);
-    expect(button.getAttribute(ATTR_ENTRY)).toBeNull();
-    expect(button.getAttribute(ATTR_PR_NUMBER)).toBe("42");
-    expect(button.getAttribute("data-pr-ready-to-merge")).toBe("true");
-  });
-});
-
-describe("pending CI evidence", () => {
-  it("keeps the legacy workflow approval badge when ci_state is missing", () => {
-    const summary = makeSummary({
-      number: 42,
-      state: "open",
-      open_count: 1,
-      workflow_approval_required: true,
-    });
-    renderWithStore(
-      makeState({ summary }),
-      <>
-        <PRTopbarButton taskId={TASK_ID} />
-        <PRStatusChip taskId={TASK_ID} />
-      </>,
-    );
-    expect(screen.getAllByTestId("pr-ci-bubble-approval-required")).toHaveLength(2);
-  });
-
-  it("honors an explicit ci_state none over the workflow approval flag", () => {
-    const summary = makeSummary({
-      number: 42,
-      state: "open",
-      open_count: 1,
-      workflow_approval_required: true,
-      ci_state: "none",
-    });
-    renderWithStore(
-      makeState({ summary }),
-      <>
-        <PRTopbarButton taskId={TASK_ID} />
-        <PRStatusChip taskId={TASK_ID} />
-      </>,
-    );
-    expect(screen.queryAllByTestId("pr-ci-bubble-approval-required")).toHaveLength(0);
   });
 });
 

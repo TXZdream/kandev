@@ -107,7 +107,6 @@
   "noTicketsFound": "Nenhum ticket encontrado.",
   "noView": "Sem vista",
   "openInAtlassian": "Abrir na Atlassian",
-  "openJiraTicket": "Abrir o ticket do Jira",
   "openTicketDetails": "Abrir os detalhes do ticket",
   "optionalFallsBackToStepDefault": "Opcional; recorre à pré-definição do passo.",
   "pageNumber": "Página {{page}}",

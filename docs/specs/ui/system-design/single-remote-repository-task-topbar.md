@@ -1,11 +1,15 @@
 ---
-status: draft
+status: superseded
 system: ui
 requirements:
   - REQ-UI-REMOTE-REPO-TOPBAR-001
 ---
 
 # Single remote repository task topbar system design
+
+> Superseded on 2026-12-11 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The workbench task top bar no longer exists. This document records the removed design.
 
 ## Purpose and boundaries
 

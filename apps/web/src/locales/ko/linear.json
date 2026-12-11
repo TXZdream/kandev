@@ -99,7 +99,6 @@
   "noWorkflowStatesAvailable": "사용 가능한 워크플로 상태가 없습니다.",
   "openInLinear": "Linear에서 열기",
   "openIssueDetails": "이슈 세부 정보 열기",
-  "openLinearIssue": "Linear 이슈 열기",
   "page": "페이지",
   "pasteALinearIssueUrlOr": "Linear 이슈 URL 또는 식별자(ENG-123)를 붙여넣으세요",
   "pasteAnApiKeyToTest": "연결을 테스트하려면 API 키를 붙여넣으세요",

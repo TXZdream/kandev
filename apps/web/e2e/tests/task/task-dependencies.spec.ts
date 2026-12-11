@@ -289,7 +289,7 @@ test.describe("Task dependencies", () => {
     });
 
     await testPage.goto(`/t/${target.id}`);
-    const title = testPage.locator('[data-testid="task-topbar-title"]:visible');
+    const title = testPage.locator('[data-testid="task-thread-title"]:visible');
     await expect(title).toHaveText(target.title);
 
     const documentRequests: string[] = [];
