@@ -16,10 +16,10 @@ export class LayoutSettingsPage {
     await expect(this.root).toBeVisible();
   }
 
-  /** Reach Layouts the way a phone user does: from the /settings index page. */
+  /** Reach Layouts the way a phone user does: from System Setup. */
   async openFromSettingsIndex(): Promise<void> {
-    await this.page.goto("/settings");
-    const index = this.page.getByTestId("settings-index");
+    await this.page.goto("/system-setup");
+    const index = this.page.getByTestId("system-setup");
     await expect(index).toBeVisible();
     await index.getByRole("link", { name: /^Layouts\b/ }).click();
     await expect(this.page).toHaveURL(/\/settings\/preferences\/layouts$/);

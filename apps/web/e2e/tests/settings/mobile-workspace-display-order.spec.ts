@@ -1,8 +1,8 @@
 import { test, expect } from "../../fixtures/test-base";
-import { setSettingsMenuMode } from "../../helpers/settings-menu";
+import { openSettingsPageFromSystemSetup } from "../../helpers/settings-menu";
 
 test.describe("Mobile workspace display order", () => {
-  test("places the active workspace first in the phone Settings tree", async ({
+  test("places the active workspace first on the phone Workspaces page", async ({
     testPage,
     apiClient,
     seedData,
@@ -11,8 +11,7 @@ test.describe("Mobile workspace display order", () => {
 
     try {
       await testPage.setViewportSize({ width: 390, height: 844 });
-      await setSettingsMenuMode(testPage, "accordion");
-      await testPage.goto("/settings");
+      await openSettingsPageFromSystemSetup(testPage, "/settings/workspaces");
 
       const { workspaces } = await apiClient.listWorkspaces();
       const expectedWorkspaceIds = [
@@ -21,21 +20,17 @@ test.describe("Mobile workspace display order", () => {
           .filter((workspace) => workspace.id !== seedData.workspaceId)
           .map((workspace) => workspace.id),
       ];
-      const index = testPage.getByTestId("settings-index");
-      await expect(index).toBeVisible();
-      await index.getByRole("button", { name: /Expand Workspaces/ }).tap();
-
-      const workspaceRows = index.locator('[data-record="true"]');
-      await expect(workspaceRows).toHaveCount(expectedWorkspaceIds.length);
-      const sidebarHrefs = await workspaceRows
-        .locator("a")
+      const cards = testPage.getByTestId("workspace-list-item");
+      await expect(cards).toHaveCount(expectedWorkspaceIds.length);
+      const cardHrefs = await cards
+        .locator('[data-testid="workspace-overview-link"]')
         .evaluateAll((links) =>
           links.map(
             (link) => new URL(link.getAttribute("href") ?? "", "http://kandev.test").pathname,
           ),
         );
-      expect(sidebarHrefs).toEqual(expectedWorkspaceIds.map((id) => `/settings/workspaces/${id}`));
-      await expect(workspaceRows.first()).toContainText("Active");
+      expect(cardHrefs).toEqual(expectedWorkspaceIds.map((id) => `/settings/workspaces/${id}`));
+      await expect(cards.first()).toContainText("Active");
 
       const documentWidth = await testPage.evaluate(() => ({
         clientWidth: document.documentElement.clientWidth,

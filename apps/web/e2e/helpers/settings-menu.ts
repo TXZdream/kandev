@@ -1,30 +1,28 @@
-import { expect, type Page } from "@playwright/test";
+import { expect, type Locator, type Page } from "@playwright/test";
 
 export const SETTINGS_APPEARANCE_PATH = "/settings/preferences/appearance";
-/** The settings takeover's left panel — the menu every mode renders into. */
-export const SETTINGS_TAKEOVER_TESTID = "app-sidebar-settings-mode";
+/** System Setup: the page that indexes every settings page and hosts settings search. */
+export const SYSTEM_SETUP_PATH = "/system-setup";
+export const SYSTEM_SETUP_TESTID = "system-setup";
 
-/**
- * Choose a settings menu mode through the real control, so a spec exercises
- * the same preview → save path a user does rather than seeding localStorage
- * behind it.
- *
- * The default is `accordion`, but specs choose a mode explicitly so branch
- * assertions do not depend on a device's remembered preference.
- */
-export async function setSettingsMenuMode(
-  testPage: Page,
-  mode: "flat" | "accordion" | "persistent",
-): Promise<void> {
-  await testPage.goto(SETTINGS_APPEARANCE_PATH);
-  const option = testPage.getByTestId(`settings-menu-mode-${mode}`);
-  const radio = option.getByRole("radio");
-  if ((await radio.getAttribute("aria-checked")) === "true") {
-    return;
-  }
+/** The System Setup row that links to `href`. */
+export function systemSetupRow(page: Page, href: string): Locator {
+  return page.locator(`[data-testid="system-setup-row"][data-href="${href}"]`);
+}
 
-  await option.click();
-  const floatingSave = testPage.getByTestId("settings-floating-save");
-  await floatingSave.getByRole("button", { name: "Save changes" }).click();
-  await expect(floatingSave).not.toBeVisible({ timeout: 15_000 });
+/** Open System Setup and return its settings search box. */
+export async function openSettingsSearch(page: Page): Promise<Locator> {
+  await page.goto(SYSTEM_SETUP_PATH);
+  const search = page
+    .getByTestId(SYSTEM_SETUP_TESTID)
+    .getByRole("searchbox", { name: "Search settings" });
+  await expect(search).toBeVisible();
+  return search;
+}
+
+/** Reach a settings page the way a user does: through its System Setup row. */
+export async function openSettingsPageFromSystemSetup(page: Page, href: string): Promise<void> {
+  await page.goto(SYSTEM_SETUP_PATH);
+  await systemSetupRow(page, href).click();
+  await expect(page).toHaveURL(new RegExp(`${href.replace(/[.*+?^${}()|[\]\\]/g, "\\$&")}$`));
 }

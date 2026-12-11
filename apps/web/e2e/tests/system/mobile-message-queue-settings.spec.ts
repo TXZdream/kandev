@@ -28,9 +28,9 @@ test("mobile navigation reaches the Message Queue section with touch-safe shared
   await mobile.goto();
   await mobile.mobileMenuButton.click();
   const homeMenu = testPage.getByTestId("app-nav-sheet");
-  await homeMenu.getByRole("link", { name: "Settings", exact: true }).click();
-  // Settings lands on the /settings index; the queue lives on Task behavior.
-  const index = testPage.getByTestId("settings-index");
+  await homeMenu.getByRole("link", { name: "System Setup", exact: true }).click();
+  // System Setup indexes settings; the queue lives on Task behavior.
+  const index = testPage.getByTestId("system-setup");
   await index.getByRole("link", { name: /^Task Behavior/ }).click();
 
   await expect(testPage).toHaveURL(
@@ -121,10 +121,10 @@ test("mobile configuration lock keeps the source and accessible controls consist
   await mobile.mobileMenuButton.click();
   await testPage
     .getByTestId("app-nav-sheet")
-    .getByRole("link", { name: "Settings", exact: true })
+    .getByRole("link", { name: "System Setup", exact: true })
     .click();
   await testPage
-    .getByTestId("settings-index")
+    .getByTestId("system-setup")
     .getByRole("link", { name: /^Task Behavior/ })
     .click();
   await openTaskBehaviorRuntime(testPage);

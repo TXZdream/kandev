@@ -35,7 +35,7 @@ test("shared navigation embeds the complete collapsible task sidebar", async ({
   await toggle.tap();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
   await expect(menu.getByText("Embedded navigation task", { exact: true })).toBeHidden();
-  await expect(menu.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "System Setup", exact: true })).toBeVisible();
   await testPage.keyboard.press("Escape");
   await testPage.getByTestId("app-nav-trigger").tap();
   await expect(toggle).toHaveAttribute("aria-expanded", "false");
@@ -97,7 +97,7 @@ for (const status of [503, 403]) {
     await testPage.getByTestId("app-nav-trigger").tap();
     const menu = testPage.getByTestId("app-nav-sheet");
     await expect(menu.getByTestId("sidebar-task-load-error")).toBeVisible();
-    await expect(menu.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "System Setup", exact: true })).toBeVisible();
     if (status === 403)
       await expect(menu.getByText("Workspace-scoped task", { exact: true })).toHaveCount(0);
     const retry = menu.getByRole("button", { name: "Retry", exact: true });

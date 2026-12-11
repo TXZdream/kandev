@@ -22,9 +22,6 @@ const themeMocks = vi.hoisted(() => ({
 const storeMocks = vi.hoisted(() => ({
   state: {} as Record<string, unknown>,
   setUserSettings: vi.fn(),
-  previewSettingsMenuMode: vi.fn(),
-  commitSettingsMenuMode: vi.fn(),
-  restoreSettingsMenuMode: vi.fn(),
   previewRichOutputAnimations: vi.fn(),
   previewChatAnimations: vi.fn(),
   commitRichOutputAnimations: vi.fn(),
@@ -252,9 +249,6 @@ beforeEach(() => {
   themeMocks.previewTheme.mockReset();
   themeMocks.commitTheme.mockReset();
   themeMocks.restoreTheme.mockReset();
-  storeMocks.previewSettingsMenuMode.mockReset();
-  storeMocks.commitSettingsMenuMode.mockReset();
-  storeMocks.restoreSettingsMenuMode.mockReset();
   storeMocks.previewRichOutputAnimations.mockReset();
   storeMocks.previewChatAnimations.mockReset();
   storeMocks.commitRichOutputAnimations.mockReset();
@@ -266,13 +260,9 @@ beforeEach(() => {
       ...defaultSettingsState.userSettings,
       appStatusBarEnabled: true,
     },
-    settingsMenu: { savedMode: "flat" },
     richOutputMotion: { enabled: true, savedEnabled: true },
     chatMotion: { enabled: true, savedEnabled: true },
     setUserSettings: storeMocks.setUserSettings,
-    previewSettingsMenuMode: storeMocks.previewSettingsMenuMode,
-    commitSettingsMenuMode: storeMocks.commitSettingsMenuMode,
-    restoreSettingsMenuMode: storeMocks.restoreSettingsMenuMode,
     previewRichOutputAnimations: storeMocks.previewRichOutputAnimations,
     previewChatAnimations: storeMocks.previewChatAnimations,
     commitRichOutputAnimations: storeMocks.commitRichOutputAnimations,
@@ -348,12 +338,10 @@ describe("AppearanceSettings status bar preference", () => {
   it("saves local-only Appearance changes without a user-settings request", async () => {
     renderAppearance();
 
-    fireEvent.click(screen.getByTestId("settings-menu-mode-accordion"));
+    fireEvent.click(screen.getByRole("switch", { name: "Chat animations" }));
     fireEvent.click(await screen.findByRole("button", { name: SAVE_CHANGES_LABEL }));
 
-    await waitFor(() =>
-      expect(storeMocks.commitSettingsMenuMode).toHaveBeenCalledWith("accordion"),
-    );
+    await waitFor(() => expect(storeMocks.commitChatAnimations).toHaveBeenCalledWith(false));
     expect(apiMocks.updateUserSettings).not.toHaveBeenCalled();
     expect(storeMocks.setUserSettings).not.toHaveBeenCalled();
     await waitFor(() =>

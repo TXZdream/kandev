@@ -489,58 +489,6 @@ describe("appSidebar actions", () => {
     const persisted = JSON.parse(window.localStorage.getItem(SECTION_KEY) ?? "{}");
     expect(persisted["future-section"]).toBe(false);
   });
-
-  it("settingsMode defaults off and is never read from storage", () => {
-    window.localStorage.setItem("kandev.appSidebar.settingsMode", JSON.stringify(true));
-    const store = makeStore();
-    expect(store.getState().appSidebar.settingsMode).toBe(false);
-  });
-
-  it("toggleAppSidebarSettingsMode flips the flag without persisting it", () => {
-    const store = makeStore();
-    store.getState().toggleAppSidebarSettingsMode();
-    expect(store.getState().appSidebar.settingsMode).toBe(true);
-    expect(window.localStorage.getItem("kandev.appSidebar.settingsMode")).toBeNull();
-
-    store.getState().toggleAppSidebarSettingsMode();
-    expect(store.getState().appSidebar.settingsMode).toBe(false);
-  });
-
-  it("setAppSidebarSettingsMode applies the requested state idempotently", () => {
-    window.localStorage.setItem(COLLAPSED_KEY, JSON.stringify(true));
-    const store = makeStore();
-
-    store.getState().setAppSidebarSettingsMode(true);
-    store.getState().setAppSidebarSettingsMode(true);
-    expect(store.getState().appSidebar.settingsMode).toBe(true);
-    expect(store.getState().appSidebar.collapsed).toBe(false);
-    expect(JSON.parse(window.localStorage.getItem(COLLAPSED_KEY) ?? "null")).toBe(false);
-
-    store.getState().setAppSidebarSettingsMode(false);
-    store.getState().setAppSidebarSettingsMode(false);
-    expect(store.getState().appSidebar.settingsMode).toBe(false);
-    expect(store.getState().appSidebar.collapsed).toBe(false);
-    expect(window.localStorage.getItem("kandev.appSidebar.settingsMode")).toBeNull();
-  });
-
-  it("entering settings mode while collapsed force-expands the rail", () => {
-    window.localStorage.setItem(COLLAPSED_KEY, JSON.stringify(true));
-    const store = makeStore();
-    expect(store.getState().appSidebar.collapsed).toBe(true);
-
-    store.getState().toggleAppSidebarSettingsMode();
-    expect(store.getState().appSidebar.settingsMode).toBe(true);
-    expect(store.getState().appSidebar.collapsed).toBe(false);
-    expect(JSON.parse(window.localStorage.getItem(COLLAPSED_KEY) ?? "null")).toBe(false);
-  });
-
-  it("leaving settings mode leaves the collapsed flag untouched", () => {
-    const store = makeStore();
-    store.getState().toggleAppSidebarSettingsMode(); // on (expands)
-    store.getState().toggleAppSidebarSettingsMode(); // off
-    expect(store.getState().appSidebar.settingsMode).toBe(false);
-    expect(store.getState().appSidebar.collapsed).toBe(false);
-  });
 });
 
 describe("appSidebar improve dialog flag", () => {

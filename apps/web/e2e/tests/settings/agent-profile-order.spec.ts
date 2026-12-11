@@ -13,7 +13,7 @@ import { settledBoundingBox } from "../../helpers/settled-box";
 const MOVED_OVER = "moved to position";
 
 test.describe("Agent profile ordering", () => {
-  test("pointer reorder persists across clients and Settings navigation while membership changes stay first", async ({
+  test("pointer reorder persists across clients and reloads while membership changes stay first", async ({
     testPage,
     apiClient,
     backend,
@@ -22,9 +22,6 @@ test.describe("Agent profile ordering", () => {
     const { original, current, createdIds } = await seedProfileOrder(apiClient, "Pointer");
     const other = await testPage.context().newPage();
     try {
-      await testPage.addInitScript(() =>
-        window.localStorage.setItem("kandev.settings.menuMode", JSON.stringify("accordion")),
-      );
       await testPage.goto("/settings/agents");
       await other.goto("/settings/agents");
       const group = testPage.getByTestId(`agent-profiles-${original.name}`);
@@ -52,13 +49,6 @@ test.describe("Agent profile ordering", () => {
         .toEqual(expected.map((profile) => profile.name));
       await expect
         .poll(() => visibleProfileNames(otherGroup))
-        .toEqual(expected.map((profile) => profile.name));
-      const tree = testPage.getByTestId("app-sidebar-settings-mode");
-      await tree.getByRole("button", { name: "Expand Mock", exact: true }).click();
-      await expect
-        .poll(() =>
-          tree.locator(`a[href^="/settings/agents/${original.name}/profiles/"]`).allTextContents(),
-        )
         .toEqual(expected.map((profile) => profile.name));
       await testPage.reload();
       await expect

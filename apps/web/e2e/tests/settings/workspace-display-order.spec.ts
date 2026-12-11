@@ -1,8 +1,7 @@
 import { test, expect } from "../../fixtures/test-base";
-import { setSettingsMenuMode } from "../../helpers/settings-menu";
 
 test.describe("Workspace display order", () => {
-  test("places the active workspace first on the page and sidebar", async ({
+  test("places the active workspace first on the Workspaces page", async ({
     testPage,
     apiClient,
     seedData,
@@ -30,23 +29,6 @@ test.describe("Workspace display order", () => {
         );
       expect(cardHrefs).toEqual(expectedWorkspaceIds.map((id) => `/settings/workspaces/${id}`));
       await expect(cards.first()).toContainText("Active");
-
-      await setSettingsMenuMode(testPage, "accordion");
-      const takeover = testPage.getByTestId("app-sidebar-settings-mode");
-      await expect(takeover.getByRole("button", { name: /Expand Workspaces/ })).toBeVisible();
-      await takeover.getByRole("button", { name: /Expand Workspaces/ }).click();
-
-      const workspaceRows = takeover.locator('[data-record="true"]');
-      await expect(workspaceRows).toHaveCount(expectedWorkspaceIds.length);
-      const sidebarHrefs = await workspaceRows
-        .locator("a")
-        .evaluateAll((links) =>
-          links.map(
-            (link) => new URL(link.getAttribute("href") ?? "", "http://kandev.test").pathname,
-          ),
-        );
-      expect(sidebarHrefs).toEqual(expectedWorkspaceIds.map((id) => `/settings/workspaces/${id}`));
-      await expect(workspaceRows.first()).toContainText("Active");
     } finally {
       await apiClient.deleteWorkspace(other.id, other.name);
     }

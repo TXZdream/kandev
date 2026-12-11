@@ -1,7 +1,6 @@
 import type { Page } from "@playwright/test";
 import { expect, test } from "../../fixtures/test-base";
 import { waitForHttp } from "../../helpers/causal-waits";
-import { setSettingsMenuMode } from "../../helpers/settings-menu";
 
 test.use({ trace: "retain-on-failure" });
 
@@ -82,27 +81,6 @@ test.describe("executor profile routing", () => {
       await testPage.reload();
       await expect(testPage.locator("#image-tag")).toHaveValue(EDITED_IMAGE_TAG);
 
-      await setSettingsMenuMode(testPage, "accordion");
-      const settingsTree = testPage.getByTestId("app-sidebar-settings-mode");
-      const executorsToggle = settingsTree.getByRole("button", {
-        name: /^(Expand|Collapse) Executors$/,
-      });
-      await expect(executorsToggle).toBeVisible();
-      if ((await executorsToggle.getAttribute("aria-expanded")) === "false") {
-        await executorsToggle.click();
-      }
-      const executorToggle = settingsTree.getByRole("button", {
-        name: new RegExp(`^(Expand|Collapse) ${executor.name}$`),
-      });
-      await expect(executorToggle).toBeVisible();
-      if ((await executorToggle.getAttribute("aria-expanded")) === "false") {
-        await executorToggle.click();
-      }
-      const profileLink = settingsTree.locator(`a[href="${canonicalProfilePath(profile.id)}"]`);
-      await expect(profileLink).toBeVisible({ timeout: 10_000 });
-      await profileLink.click();
-      await expectDockerProfileEditor(testPage, profile.id);
-
       await testPage.goto(`/settings/executor/${encodeURIComponent(executor.id)}`);
       await profileCard.click();
       await expectDockerProfileEditor(testPage, profile.id);
@@ -116,7 +94,9 @@ test.describe("executor profile routing", () => {
       await expect(testPage.getByRole("button", { name: "Build Image" })).toBeVisible();
 
       await testPage.locator("#image-tag").fill(DRAFT_IMAGE_TAG);
-      const executorsLink = settingsTree.locator('a[href="/settings/executors"]');
+      const executorsLink = testPage
+        .getByRole("navigation", { name: "Breadcrumb" })
+        .locator('a[href="/settings/executors"]:visible');
       await executorsLink.click();
       const leaveDialog = testPage.getByRole("alertdialog");
       await expect(leaveDialog).toBeVisible();

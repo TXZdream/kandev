@@ -94,9 +94,9 @@ test("primary action, disclosure, destination and footer have distinct behavior"
   await github.click();
   await expect(testPage).toHaveURL(/\/github/);
   await expect(github).toHaveAttribute("aria-current", "page");
-  await expect(sidebar.getByTestId("sidebar-settings-gear")).toHaveText("Settings");
+  await expect(sidebar.getByTestId("sidebar-system-setup")).toHaveText("System Setup");
   const footer = sidebar.getByTestId("sidebar-footer");
-  const settings = footer.getByTestId("sidebar-settings-gear");
+  const settings = footer.getByTestId("sidebar-system-setup");
   const stats = footer.getByTestId("sidebar-stats-button");
   const more = footer.getByTestId("sidebar-footer-more-button");
   const themeToggle = footer.getByRole("button", { name: /Switch to .* mode/i });
@@ -261,7 +261,7 @@ test("tablet coarse-pointer navigation has touch targets", async ({
       await expect(sidebar).toBeVisible();
       await expectTouchControl(sidebar.getByTestId("create-task-button"));
       await expectTouchControl(sidebar.getByRole("button", { name: "Integrations", exact: true }));
-      await expectTouchControl(sidebar.getByTestId("sidebar-settings-gear"));
+      await expectTouchControl(sidebar.getByTestId("sidebar-system-setup"));
       await expectTouchSquareControl(sidebar.getByTestId("sidebar-quick-chat-shortcut"));
       await expectTouchSquareControl(sidebar.getByTestId("sidebar-quick-terminal-shortcut"));
       const sidebarBox = (await sidebar.boundingBox())!;
@@ -281,7 +281,7 @@ test("tablet coarse-pointer navigation has touch targets", async ({
       }
       await expectTouchSquareControl(sidebar.getByRole("button", { name: /Switch to .* mode/i }));
       const more = sidebar.getByTestId("sidebar-footer-more-button");
-      const settings = sidebar.getByTestId("sidebar-settings-gear");
+      const settings = sidebar.getByTestId("sidebar-system-setup");
       const stats = sidebar.getByTestId("sidebar-stats-button");
       const theme = sidebar.getByRole("button", { name: /Switch to .* mode/i });
       await expectTouchSquareControl(more);

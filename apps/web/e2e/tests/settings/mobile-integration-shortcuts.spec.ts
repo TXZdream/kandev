@@ -17,10 +17,8 @@ test("configures integration hotkeys through phone settings and keeps controls c
     {};
   try {
     await apiClient.saveUserSettings({ keyboard_shortcuts: {} });
-    await testPage.goto("/settings");
-    const index = testPage.getByTestId("settings-index");
-    const preferences = index.getByRole("button", { name: "Expand Preferences" });
-    if (await preferences.isVisible()) await preferences.tap();
+    await testPage.goto("/system-setup");
+    const index = testPage.getByTestId("system-setup");
     await index.locator(`a[href='${INTEGRATION_SHORTCUTS_SETTINGS_PATH}']`).tap();
     const recorder = await recordIntegrationShortcut(testPage, "github", true);
     const originalViewport = testPage.viewportSize()!;

@@ -1,5 +1,5 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-09-04
 owners:
@@ -7,6 +7,11 @@ owners:
 ---
 
 # Settings Menu Default Requirements
+
+> Deprecated on 2026-12-11 by AC-TASKS-COMMAND-CENTER-004.8 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which makes System Setup the only settings navigation and removes the Settings sidebar tree and its Settings Menu Shape preference.
+> This document records the removed behavior.
 
 ## Overview
 

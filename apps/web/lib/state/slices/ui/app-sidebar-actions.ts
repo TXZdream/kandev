@@ -29,8 +29,6 @@ export function loadAppSidebarState(): AppSidebarState {
     collapsed: getStoredAppSidebarCollapsed(false),
     sectionExpanded: getStoredAppSidebarSectionExpanded(DEFAULT_SECTION_EXPANDED),
     width: getStoredAppSidebarWidth(APP_SIDEBAR_EXPANDED_WIDTH),
-    // Transient — always starts off, never read from / written to storage.
-    settingsMode: false,
     improveDialogOpen: false,
     workspacePickerOpen: false,
   };
@@ -74,11 +72,6 @@ export function buildAppSidebarActions(set: ImmerSet) {
         draft.appSidebar.width = width;
         setStoredAppSidebarWidth(width);
       }),
-    setAppSidebarSettingsMode: (settingsMode: boolean) =>
-      set((draft) => {
-        draft.appSidebar.settingsMode = settingsMode;
-        if (settingsMode) expandAppSidebar(draft);
-      }),
     setImproveDialogOpen: (open: boolean) =>
       set((draft) => {
         draft.appSidebar.improveDialogOpen = open;
@@ -89,14 +82,6 @@ export function buildAppSidebarActions(set: ImmerSet) {
         // The picker trigger renders only in the expanded header, so a
         // collapsed rail has nothing to anchor the menu to — expand first.
         if (open) expandAppSidebar(draft);
-      }),
-    toggleAppSidebarSettingsMode: () =>
-      set((draft) => {
-        const next = !draft.appSidebar.settingsMode;
-        draft.appSidebar.settingsMode = next;
-        // Entering settings mode while collapsed would render an empty rail —
-        // the tree needs the expanded width — so force-expand on the way in.
-        if (next) expandAppSidebar(draft);
       }),
   };
 }

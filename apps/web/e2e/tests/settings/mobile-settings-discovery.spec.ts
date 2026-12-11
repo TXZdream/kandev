@@ -6,13 +6,11 @@ function settingsResult(scope: Locator, label: string) {
 }
 
 test.describe("Mobile settings discovery", () => {
-  test("searches from the settings index and reveals the exact control", async ({ testPage }) => {
+  test("searches from System Setup and reveals the exact control", async ({ testPage }) => {
     await testPage.setViewportSize({ width: 390, height: 844 });
-    // The index is the settings navigation on a phone; the search field floats
-    // over it in thumb reach rather than living in a drawer.
-    await testPage.goto("/settings");
+    await testPage.goto("/system-setup");
 
-    const index = testPage.getByTestId("settings-index");
+    const index = testPage.getByTestId("system-setup");
     const scope = index.getByTestId("settings-search");
     await expect(scope).toBeVisible();
     const searchBoxBounds = await scope.boundingBox();
@@ -21,7 +19,7 @@ test.describe("Mobile settings discovery", () => {
     expect(searchBoxBounds!.x + searchBoxBounds!.width).toBeLessThanOrEqual(390);
 
     const search = scope.getByRole("searchbox", { name: "Search settings" });
-    await search.fill("terminal font size");
+    await search.fill("resource metrics");
     const searchBox = await search.boundingBox();
     expect(searchBox).not.toBeNull();
     expect(searchBox!.height).toBeGreaterThanOrEqual(44);
@@ -32,10 +30,7 @@ test.describe("Mobile settings discovery", () => {
     expect(clearBox!.width).toBeGreaterThanOrEqual(44);
     expect(clearBox!.height).toBeGreaterThanOrEqual(44);
 
-    const result = settingsResult(
-      index.getByTestId("settings-search-results"),
-      "Terminal Font Size",
-    );
+    const result = settingsResult(index.getByTestId("settings-search-results"), "Resource Metrics");
     await expect(result).toBeVisible();
     const resultBox = await result.boundingBox();
     expect(resultBox).not.toBeNull();
@@ -43,11 +38,11 @@ test.describe("Mobile settings discovery", () => {
     await result.click();
 
     await expect(testPage).toHaveURL(
-      /\/settings\/preferences\/terminal-editors#setting-terminal-font-size$/,
+      /\/settings\/preferences\/appearance#setting-resource-metrics$/,
     );
-    const target = testPage.locator('[data-settings-target="setting-terminal-font-size"]');
+    const target = testPage.locator('[data-settings-target="setting-resource-metrics"]');
     await expect(target).toHaveAttribute("data-settings-target-highlight", "true");
-    await expect(testPage.getByTestId("terminal-font-size-input")).toBeFocused();
+    expect(await target.evaluate((element) => element.contains(document.activeElement))).toBe(true);
     expect(await testPage.evaluate(() => document.documentElement.scrollWidth)).toBe(
       await testPage.evaluate(() => document.documentElement.clientWidth),
     );

@@ -1,5 +1,10 @@
 import { expect, test, type Page } from "@playwright/test";
 import { assertNoDocumentHorizontalOverflow, requireBox } from "./layout-assertions";
+import {
+  openSettingsPageFromSystemSetup,
+  openSettingsSearch,
+  SYSTEM_SETUP_TESTID,
+} from "./settings-menu";
 import { dwell } from "./causal-waits";
 
 const manager = "/settings/executors/ssh-connections";
@@ -62,11 +67,9 @@ export async function exerciseSSHBookmark(page: Page) {
   await expect(page).toHaveURL("/settings/executors");
 }
 
-export async function exerciseSSHSearch(page: Page, mobile: boolean) {
-  await page.goto(mobile ? "/settings" : "/settings/executors");
-  const scope = page.getByTestId(mobile ? "settings-index" : "app-sidebar-settings-mode");
-  await scope.getByRole("searchbox", { name: "Search settings" }).fill("SSH connections");
-  const result = scope.locator(`a[href="${manager}"]`);
+export async function exerciseSSHSearch(page: Page) {
+  await (await openSettingsSearch(page)).fill("SSH connections");
+  const result = page.getByTestId(SYSTEM_SETUP_TESTID).locator(`a[href="${manager}"]`);
   await expect(result).toHaveCount(1);
   await expect(result).toContainText("Executors");
   await result.click();
@@ -88,20 +91,14 @@ export async function exerciseSSHPseudo(page: Page) {
   await assertNoDocumentHorizontalOverflow(page);
 }
 
-export async function exerciseSSHSidebar(page: Page, mobile: boolean) {
-  await page.goto(mobile ? "/settings" : "/settings/executors/ssh-connections");
-  const scope = page.getByTestId(mobile ? "settings-index" : "app-sidebar-settings-mode");
-  const entry = scope.locator(`a[href="${manager}"]`);
-  if (mobile) await scope.getByRole("button", { name: "Expand Executors", exact: true }).click();
+/** SSH connections sit one level under Executors: System Setup, then the Executors page. */
+export async function exerciseSSHFromSystemSetup(page: Page, mobile: boolean) {
+  await openSettingsPageFromSystemSetup(page, "/settings/executors");
+  const entry = page.locator(`main a[href="${manager}"]`);
   await expect(entry).toHaveCount(1);
   await expect(entry).toBeVisible();
-  await expect(entry.locator("button")).toHaveCount(0);
-  if (mobile) expect((await entry.boundingBox())!.height).toBeGreaterThanOrEqual(44);
-  const links = scope.locator('a[href^="/settings/executors"]');
-  expect(await links.nth(1).getAttribute("href")).toBe(manager);
   if (mobile && (await page.evaluate(() => navigator.maxTouchPoints > 0))) await entry.tap();
   else await entry.press("Enter");
   await expect(page).toHaveURL(manager);
-  if (!mobile) await expect(entry).toHaveAttribute("data-active", "true");
   await assertNoDocumentHorizontalOverflow(page);
 }

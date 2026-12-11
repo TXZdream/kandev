@@ -32,11 +32,7 @@ import {
   KeyboardShortcutsSettings,
 } from "@/components/settings/general-settings";
 import { LegacyExecutorSettingsRoute } from "@/components/settings/legacy-executor-settings-route";
-import {
-  SettingsRedirect,
-  SettingsRouteFallback,
-  useRememberSettingsPath,
-} from "./settings-route-helpers";
+import { SettingsRedirect, SettingsRouteFallback } from "./settings-route-helpers";
 import { renderWorkspaceCoordinatorRoute } from "./settings-routes.coordinators";
 import { NotificationsSettings } from "@/components/settings/notifications-settings";
 import { LayoutSettings } from "@/components/settings/layouts/layout-settings";
@@ -111,8 +107,6 @@ type RouteRenderer = () => ReactNode;
 const licenseEntries = licenses as LicenseEntry[];
 
 const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
-  // The index resolves per surface: the tree as a page on a phone, a handoff to
-  // the last visited settings page on desktop. See `SettingsIndex`.
   // Bare `/settings` opens System Setup, the index of every settings page.
   "/settings": () => <SettingsRedirect to={SYSTEM_SETUP_PATH} />,
   // Preferences pages (the former General group).
@@ -252,8 +246,6 @@ export function SettingsRoutes({ pathname }: { pathname: string }) {
   // Subscribe so a plugin settings route registered after first paint
   // (async bundle load) re-resolves without requiring a navigation.
   usePluginRegistry();
-
-  useRememberSettingsPath(normalizedPathname, SETTINGS_ROUTE_PATHS);
 
   return (
     <>

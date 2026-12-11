@@ -4,7 +4,7 @@ import { activateLocale, t } from "@/lib/i18n";
 import type { HealthCheckSummary, HealthIssue } from "@/lib/types/health";
 import { HealthIssuesCard } from "./health-issues-card";
 import { JobProgressIndicator } from "./job-progress-indicator";
-import { SETTINGS_MENU_SECTIONS } from "@/components/app-sidebar/sections/settings/settings-tree";
+import { SETTINGS_MENU_SECTIONS } from "@/components/app-sidebar/sections/settings/settings-menu-sections";
 
 const SYSTEM_MENU_ITEMS =
   SETTINGS_MENU_SECTIONS.find((section) => section.id === "system")?.items ?? [];

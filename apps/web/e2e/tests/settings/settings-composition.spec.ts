@@ -1,4 +1,5 @@
 import { expect, test } from "../../fixtures/test-base";
+import { openSettingsSearch } from "../../helpers/settings-menu";
 
 test.describe("Settings composition", () => {
   test("uses one group padding layer", async ({ testPage }) => {
@@ -49,15 +50,9 @@ test.describe("Settings composition", () => {
     await expect(testPage.getByTestId("task-behavior-settings").locator("details")).toHaveCount(0);
   });
 
-  test("search focuses a previously visited runtime tab", async ({ testPage }) => {
-    await testPage.goto("/settings/preferences/task-behavior#setting-message-queue");
+  test("search opens and focuses a setting on the runtime tab", async ({ testPage }) => {
     const input = testPage.getByTestId("message-queue-max-per-session");
-    await expect(input).toBeVisible();
-    await testPage.getByRole("tab", { name: "Tasks", exact: true }).click();
-    const search = testPage
-      .getByTestId("app-sidebar-settings-mode")
-      .getByTestId("settings-search")
-      .getByRole("searchbox");
+    const search = await openSettingsSearch(testPage);
     await search.fill("queue");
     await testPage
       .getByTestId("settings-search-results")

@@ -23,8 +23,8 @@ test.describe("Mobile App status bar preference", () => {
     apiClient,
     prCapture,
   }) => {
-    await testPage.goto("/settings");
-    await testPage.getByTestId("settings-index").getByRole("link", { name: "Appearance" }).tap();
+    await testPage.goto("/system-setup");
+    await testPage.getByTestId("system-setup").getByRole("link", { name: "Appearance" }).tap();
 
     const toggle = testPage.getByRole("switch", { name: "Show status bar" });
     const toggleRow = testPage.getByTestId("app-status-bar-toggle-row");

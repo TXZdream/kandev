@@ -10,7 +10,7 @@ import {
 // Existing contributor contract, extended to the new enum value without new save logic.
 // @covers AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-003.2
 describe("Threads appearance draft", () => {
-  const saved = createAppearanceSavedState("dark", "flat", true, defaultState.userSettings);
+  const saved = createAppearanceSavedState("dark", true, defaultState.userSettings);
   it("only patches the explicit choice when selected", () => {
     const draft = { ...saved, startupPage: "threads" as const };
     expect(buildAppearanceUserSettingsPatch(draft, saved)).toEqual({ startup_page: "threads" });
@@ -39,7 +39,7 @@ describe("Threads appearance draft", () => {
 
 // @covers AC-UI-SIDEBAR-HOVER-002.1, AC-UI-SIDEBAR-HOVER-002.2, AC-UI-SIDEBAR-HOVER-002.3
 it("saves hover false and zero independently and rebases clean fields", () => {
-  const saved = createAppearanceSavedState("dark", "flat", true, defaultState.userSettings);
+  const saved = createAppearanceSavedState("dark", true, defaultState.userSettings);
   expect(saved).toMatchObject({ sidebarHoverEnabled: true, sidebarHoverDelayMs: "500" });
   const draft = { ...saved, sidebarHoverEnabled: false, sidebarHoverDelayMs: "0" };
   expect(buildAppearanceUserSettingsPatch(draft, saved)).toEqual({
@@ -56,7 +56,7 @@ it("saves hover false and zero independently and rebases clean fields", () => {
 });
 
 it.each(["", "-1", "5001", "0.5", "abc"])("rejects invalid delay draft %s", (value) => {
-  const saved = createAppearanceSavedState("dark", "flat", true, defaultState.userSettings);
+  const saved = createAppearanceSavedState("dark", true, defaultState.userSettings);
   expect(() =>
     buildAppearanceUserSettingsPatch({ ...saved, sidebarHoverDelayMs: value }, saved),
   ).toThrow();
@@ -65,7 +65,7 @@ it.each(["", "-1", "5001", "0.5", "abc"])("rejects invalid delay draft %s", (val
 // @covers AC-UI-CHAT-MOTION-002.2
 it("tracks local chat motion edits through revision and save rebasing", () => {
   const saved = {
-    ...createAppearanceSavedState("dark", "flat", true, defaultState.userSettings),
+    ...createAppearanceSavedState("dark", true, defaultState.userSettings),
     chatAnimationsEnabled: true,
   };
   const draft = { ...saved, chatAnimationsEnabled: false };

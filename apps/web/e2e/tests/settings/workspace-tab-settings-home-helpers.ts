@@ -67,12 +67,12 @@ async function openSettings(page: Page, mobile: boolean): Promise<void> {
     await page.getByTestId("app-nav-trigger").click();
     await page
       .getByRole("dialog", { name: "Menu" })
-      .getByRole("link", { name: "Settings", exact: true })
+      .getByRole("link", { name: "System Setup", exact: true })
       .click();
   } else {
-    await page.getByTestId("sidebar-settings-gear").click();
+    await page.getByTestId("sidebar-system-setup").click();
   }
-  await expect(page).toHaveURL((url) => url.pathname.startsWith("/settings"));
+  await expect(page).toHaveURL((url) => url.pathname === "/system-setup");
 }
 
 async function returnHome(page: Page, workspaceId: string, mobile: boolean): Promise<void> {

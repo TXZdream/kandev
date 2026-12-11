@@ -12,9 +12,9 @@ test.describe("Settings typography contract on mobile", () => {
     testPage,
     prCapture,
   }) => {
-    await testPage.goto("/settings");
+    await testPage.goto("/system-setup");
 
-    const index = testPage.getByTestId("settings-index");
+    const index = testPage.getByTestId("system-setup");
     const appearanceLink = index.getByRole("link", { name: "Appearance", exact: true });
     await expect(appearanceLink).toBeVisible();
     const linkBox = await appearanceLink.boundingBox();

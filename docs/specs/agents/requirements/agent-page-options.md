@@ -1,5 +1,5 @@
 ---
-status: active
+status: deprecated
 system: agents
 created: 2026-10-05
 owners:
@@ -7,6 +7,11 @@ owners:
 ---
 
 # Agent page options requirements
+
+> Deprecated on 2026-12-11 by AC-TASKS-COMMAND-CENTER-004.8 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which makes System Setup the only settings navigation and removes the Agent options surface along with the one preference it held.
+> This document records the removed behavior.
 
 ## Overview
 

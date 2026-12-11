@@ -31,9 +31,9 @@ test("returns to the originating task from the phone settings header", async ({
   await testPage.evaluate(() => Reflect.set(window, "settingsReturnDocument", "phone-document"));
   await testPage.getByTestId("app-nav-trigger").tap();
   const menu = testPage.getByTestId("app-nav-sheet");
-  await menu.getByRole("link", { name: "Settings", exact: true }).tap();
-  await expect(testPage).toHaveURL(/\/settings$/);
-  const index = testPage.getByTestId("settings-index");
+  await menu.getByRole("link", { name: "System Setup", exact: true }).tap();
+  await expect(testPage).toHaveURL(/\/system-setup$/);
+  const index = testPage.getByTestId("system-setup");
   await index.locator('a[href="/settings/preferences/appearance"]').first().tap();
   await expect(testPage).toHaveURL(/\/settings\/preferences\/appearance$/);
 
@@ -48,11 +48,7 @@ test("returns to the originating task from the phone settings header", async ({
 
   await testPage.screenshot({ path: test.info().outputPath("settings-close-phone.png") });
 
-  const saved = await apiClient.getUserSettings();
-  const nextLayout = saved.settings.changes_panel_layout === "flat" ? "Tree" : "Flat list";
-  const layout = testPage.getByTestId("changes-panel-layout-select");
-  await layout.tap();
-  await testPage.getByRole("option", { name: nextLayout, exact: true }).tap();
+  await testPage.getByRole("switch", { name: "Show status bar" }).tap();
   await close.tap();
   const dialog = testPage.getByRole("alertdialog", { name: "Save changes before leaving?" });
   await expect(dialog).toBeVisible();

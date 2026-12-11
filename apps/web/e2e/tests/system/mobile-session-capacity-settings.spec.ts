@@ -80,9 +80,12 @@ test("reaches Task Behavior and keeps the form touch-safe", async ({ testPage })
   const mobile = new MobileKanbanPage(testPage);
   await mobile.goto();
   await mobile.mobileMenuButton.click();
-  await testPage.getByTestId("app-nav-sheet").getByRole("link", { name: "Settings" }).click();
   await testPage
-    .getByTestId("settings-index")
+    .getByTestId("app-nav-sheet")
+    .getByRole("link", { name: "System Setup", exact: true })
+    .click();
+  await testPage
+    .getByTestId("system-setup")
     .getByRole("link", { name: /^Task Behavior/ })
     .click();
   await openTaskBehaviorRuntime(testPage);
@@ -185,9 +188,9 @@ test("saves the agent-tab close preference with a touch-safe selector", async ({
       .getByTestId("app-nav-sheet")
       .or(testPage.getByTestId("mobile-home-menu-card"));
     await expect(menuSurface).toBeVisible();
-    await menuSurface.getByRole("link", { name: "Settings" }).click();
+    await menuSurface.getByRole("link", { name: "System Setup", exact: true }).click();
     await testPage
-      .getByTestId("settings-index")
+      .getByTestId("system-setup")
       .getByRole("link", { name: /^Task Behavior/ })
       .click();
 

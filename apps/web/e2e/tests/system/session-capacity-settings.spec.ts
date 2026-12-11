@@ -9,6 +9,7 @@ import {
   SESSION_CAPACITY_SETTINGS_PATH,
 } from "../../helpers/session-capacity-settings";
 import { openTaskBehaviorRuntime } from "../../helpers/settings-composition";
+import { openSettingsSearch, SYSTEM_SETUP_TESTID } from "../../helpers/settings-menu";
 
 test.describe.serial("Session capacity task behavior settings", () => {
   let baseline: SessionCapacitySettingsValue | undefined;
@@ -30,10 +31,9 @@ test.describe.serial("Session capacity task behavior settings", () => {
   }) => {
     if (!baseline) throw new Error("session capacity settings baseline was not captured");
 
-    await testPage.goto("/settings/preferences/appearance");
-    const settingsNav = testPage.getByTestId("app-sidebar-settings-mode");
-    await settingsNav.getByRole("searchbox", { name: "Search settings" }).fill("session capacity");
-    await settingsNav
+    await (await openSettingsSearch(testPage)).fill("session capacity");
+    await testPage
+      .getByTestId(SYSTEM_SETUP_TESTID)
       .getByRole("link")
       .filter({ hasText: /^Session capacity/ })
       .click();

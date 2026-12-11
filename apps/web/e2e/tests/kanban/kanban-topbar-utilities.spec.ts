@@ -1,34 +1,25 @@
 import { test, expect } from "../../fixtures/test-base";
 import { KanbanPage } from "../../pages/kanban-page";
 import { missingGitHealth } from "./health-fixtures";
+import { systemSetupRow } from "../../helpers/settings-menu";
 
 test.describe("Kanban topbar utilities", () => {
-  // Post-overhaul: Settings is no longer a topbar link/dropdown. It lives behind
-  // the AppSidebar footer gear, which toggles a full-height settings takeover
-  // (the settings tree). From there each leaf navigates to a /settings/... page.
-  test("settings is reachable from the AppSidebar footer gear", async ({ testPage }) => {
-    // Lock to desktop width — the AppSidebar is hidden below the `md` breakpoint.
+  test("settings is reachable from the AppSidebar System Setup link", async ({ testPage }) => {
+    // Lock to desktop width: the AppSidebar is hidden below the `md` breakpoint.
     await testPage.setViewportSize({ width: 1280, height: 800 });
     const kanban = new KanbanPage(testPage);
     await kanban.goto();
 
     const sidebar = testPage.getByTestId("app-sidebar");
-    await expect(sidebar).toBeVisible();
+    await sidebar.getByTestId("sidebar-system-setup").click();
+    await expect(testPage).toHaveURL(/\/system-setup$/);
 
-    // The footer gear toggles the settings takeover (the settings tree).
-    await sidebar.getByTestId("sidebar-settings-gear").click();
-    const settingsMode = testPage.getByTestId("app-sidebar-settings-mode");
-    await expect(settingsMode).toBeVisible();
-
-    // Clicking a settings leaf navigates to its /settings/... page. Pick a
-    // top-level row from the Settings tree; this route does not depend on a
-    // nested branch.
-    await settingsMode.getByRole("link", { name: "Task Behavior" }).click();
+    await systemSetupRow(testPage, "/settings/preferences/task-behavior").click();
     await expect(testPage).toHaveURL(/\/settings\/preferences\/task-behavior$/);
-
-    // While the sidebar shows the settings tree its Home row is gone, so the
-    // topbar home crumb stays visible even at desktop width.
-    await expect(testPage.getByTestId("topbar-phone-home")).toBeVisible();
+    await expect(sidebar.getByTestId("sidebar-system-setup")).toHaveAttribute(
+      "aria-current",
+      "page",
+    );
   });
 
   test("system health button is hidden when there are no issues", async ({ testPage, backend }) => {

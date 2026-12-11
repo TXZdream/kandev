@@ -60,19 +60,19 @@ test.describe("Sidebar office gating", () => {
       { timeout: 10_000 },
     );
 
-    // Into Settings through the gear. Settings resolves an active workspace of
-    // its own on entry, and it used to filter office workspaces out of that
-    // resolution — so the exit below landed on some kanban board instead of the
-    // workspace the user had active.
-    await testPage.getByTestId("sidebar-settings-gear").click();
-    await expect(testPage).toHaveURL(/\/settings/, { timeout: 10_000 });
-    await expect(testPage.getByTestId("sidebar-settings-gear")).toHaveAttribute(
-      "aria-pressed",
-      "true",
+    // Into System Setup. Settings resolves an active workspace of its own on
+    // entry, and it used to filter office workspaces out of that resolution, so
+    // the exit below landed on some kanban board instead of the workspace the
+    // user had active.
+    await testPage.getByTestId("sidebar-system-setup").click();
+    await expect(testPage).toHaveURL(/\/system-setup$/, { timeout: 10_000 });
+    await expect(testPage.getByTestId("sidebar-system-setup")).toHaveAttribute(
+      "aria-current",
+      "page",
     );
 
-    // Back out through the gear: home is the active workspace's home.
-    await testPage.getByTestId("sidebar-settings-gear").click();
+    // Closing returns to the office workspace the user came from.
+    await testPage.getByTestId("settings-close-button").click();
     await expect(testPage).toHaveURL(
       (url) =>
         url.pathname === "/office" &&

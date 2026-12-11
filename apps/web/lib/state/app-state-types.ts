@@ -286,7 +286,6 @@ export type AppState = KanbanSlice & {
   kanbanPreviewedTaskId: (typeof defaultUIState)["kanbanPreviewedTaskId"];
   sidebarTaskPrefs: (typeof defaultUIState)["sidebarTaskPrefs"];
   appSidebar: (typeof defaultUIState)["appSidebar"];
-  settingsMenu: (typeof defaultUIState)["settingsMenu"];
   imagePreviewsExpandedByDefault: (typeof defaultUIState)["imagePreviewsExpandedByDefault"];
   richOutputMotion: (typeof defaultUIState)["richOutputMotion"];
   chatMotion: (typeof defaultUIState)["chatMotion"];
@@ -763,14 +762,8 @@ export type AppState = KanbanSlice & {
   setAppSidebarCollapsed: UIA["setAppSidebarCollapsed"];
   toggleAppSidebarSection: UIA["toggleAppSidebarSection"];
   setAppSidebarWidth: UIA["setAppSidebarWidth"];
-  setAppSidebarSettingsMode: UIA["setAppSidebarSettingsMode"];
-  toggleAppSidebarSettingsMode: UIA["toggleAppSidebarSettingsMode"];
   setImproveDialogOpen: UIA["setImproveDialogOpen"];
   setWorkspacePickerOpen: UIA["setWorkspacePickerOpen"];
-  previewSettingsMenuMode: UIA["previewSettingsMenuMode"];
-  commitSettingsMenuMode: UIA["commitSettingsMenuMode"];
-  restoreSettingsMenuMode: UIA["restoreSettingsMenuMode"];
-  setSettingsMenuExpandedKeys: UIA["setSettingsMenuExpandedKeys"];
   commitImagePreviewsExpandedByDefault: UIA["commitImagePreviewsExpandedByDefault"];
   previewRichOutputAnimations: UIA["previewRichOutputAnimations"];
   commitRichOutputAnimations: UIA["commitRichOutputAnimations"];

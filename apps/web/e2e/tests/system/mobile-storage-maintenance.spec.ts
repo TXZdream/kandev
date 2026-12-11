@@ -194,8 +194,8 @@ test.describe("Mobile storage maintenance", () => {
     const mobile = new MobileKanbanPage(testPage);
     await mobile.goto();
     await mobile.mobileMenuButton.click();
-    await testPage.getByRole("link", { name: "Settings", exact: true }).click();
-    const index = testPage.getByTestId("settings-index");
+    await testPage.getByRole("link", { name: "System Setup", exact: true }).click();
+    const index = testPage.getByTestId("system-setup");
     await index.locator('a[href="/settings/system/storage"]').click();
 
     await expect(testPage.getByTestId("storage-settings-page")).toBeVisible();

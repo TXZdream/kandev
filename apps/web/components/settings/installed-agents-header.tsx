@@ -4,7 +4,6 @@ import { useTranslation } from "react-i18next";
 import { IconLoader2, IconPlus, IconRefresh, IconTerminal2 } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { settingsActionClassName } from "./settings-control";
-import { AgentOptionsDialog } from "@/app/settings/agents/agent-options-dialog";
 
 const actionClassName = settingsActionClassName("cursor-pointer");
 
@@ -22,7 +21,6 @@ export function InstalledAgentsHeader({
   const { t } = useTranslation();
   return (
     <div className="flex w-full flex-wrap gap-2 md:w-auto" data-testid="installed-agents-actions">
-      <AgentOptionsDialog />
       <Button
         variant="outline"
         onClick={onOpenShell}

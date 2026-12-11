@@ -4,7 +4,6 @@ import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/components/theme/app-theme";
 import {
-  IconBinaryTree,
   IconCommand,
   IconPalette,
   IconKeyboard,
@@ -40,11 +39,9 @@ import { usePlugins } from "@/hooks/domains/plugins/use-plugins";
 import { StartupPageSettingsCard } from "@/components/settings/startup-page-settings-card";
 import { GENERAL_SETTINGS_TARGETS } from "@/lib/settings-discovery/catalog/preferences";
 import { SleepInhibitionSettings } from "@/components/settings/sleep-inhibition-settings";
-import { SettingsMenuModeCard } from "@/components/settings/settings-menu-mode-card";
 import { ChatMotionSettingsCard } from "./chat-motion-settings-card";
 import { RichOutputMotionSettingsCard } from "@/components/settings/rich-output-motion-settings-card";
 import { AppearanceAccountSections } from "@/components/settings/appearance-account-sections";
-import type { SettingsMenuMode } from "@/lib/settings/settings-menu-mode";
 import { mapUserSettingsResponse } from "@/lib/ssr/user-settings";
 import { compareUserSettingsRevisions } from "@/lib/settings/user-settings-revision";
 import { useShortcutDraft } from "./use-shortcut-draft";
@@ -165,31 +162,6 @@ function StartupPageSettingsSection({
   );
 }
 
-function SettingsMenuModeSection({
-  value,
-  isDirty,
-  onChange,
-}: {
-  value: SettingsMenuMode;
-  isDirty: boolean;
-  onChange: (mode: SettingsMenuMode) => void;
-}) {
-  const { t } = useTranslation();
-  return (
-    <>
-      <Separator />
-
-      <SettingsSection
-        icon={<IconBinaryTree className="h-5 w-5" />}
-        title={t("settings:settingsMenu")}
-        description={t("settings:chooseHowDeepTheSettingsMenuGoes")}
-      >
-        <SettingsMenuModeCard value={value} isDirty={isDirty} onChange={onChange} />
-      </SettingsSection>
-    </>
-  );
-}
-
 function AppearanceThemeSection({
   theme,
   isThemeDirty,
@@ -305,9 +277,6 @@ function useAppearanceSaveContributor({
   const setUserSettings = useAppStore((state) => state.setUserSettings);
   const storeApi = useAppStoreApi();
   const { previewTheme, commitTheme, restoreTheme } = useTheme();
-  const previewMenuMode = useAppStore((state) => state.previewSettingsMenuMode);
-  const commitMenuMode = useAppStore((state) => state.commitSettingsMenuMode);
-  const restoreMenuMode = useAppStore((state) => state.restoreSettingsMenuMode);
   const previewRichOutputAnimations = useAppStore((state) => state.previewRichOutputAnimations);
   const previewChatAnimations = useAppStore((state) => state.previewChatAnimations);
   const commitRichOutputAnimations = useAppStore((state) => state.commitRichOutputAnimations);
@@ -334,15 +303,11 @@ function useAppearanceSaveContributor({
       try {
         const response = Object.keys(patch).length > 0 ? await updateUserSettings(patch) : null;
         commitTheme(submitted.theme);
-        commitMenuMode(submitted.settingsMenuMode);
         commitRichOutputAnimations(submitted.richOutputAnimationsEnabled);
         commitChatAnimations(submitted.chatAnimationsEnabled);
         // Keep edits made during the save visible over the submitted baseline.
         if (draftRef.current.theme !== submitted.theme) {
           previewTheme(draftRef.current.theme);
-        }
-        if (draftRef.current.settingsMenuMode !== submitted.settingsMenuMode) {
-          previewMenuMode(draftRef.current.settingsMenuMode);
         }
         if (
           draftRef.current.richOutputAnimationsEnabled !== submitted.richOutputAnimationsEnabled
@@ -364,7 +329,6 @@ function useAppearanceSaveContributor({
             : latestUserSettings;
         const confirmed = createAppearanceSavedState(
           submitted.theme,
-          submitted.settingsMenuMode,
           submitted.richOutputAnimationsEnabled,
           nextUserSettings,
           submitted.chatAnimationsEnabled,
@@ -381,7 +345,6 @@ function useAppearanceSaveContributor({
     discard: () => {
       setDraft(saved);
       restoreTheme();
-      restoreMenuMode();
       restoreRichOutputAnimations();
       restoreChatAnimations();
     },
@@ -412,7 +375,6 @@ function AppearanceSettingsSections({
   saved,
   updateDraft,
   previewTheme,
-  previewMenuMode,
   previewRichOutputAnimations,
   previewChatAnimations,
 }: {
@@ -420,7 +382,6 @@ function AppearanceSettingsSections({
   saved: AppearanceState;
   updateDraft: (patch: Partial<AppearanceState>) => void;
   previewTheme: (theme: Theme) => void;
-  previewMenuMode: (mode: SettingsMenuMode) => void;
   previewRichOutputAnimations: (enabled: boolean) => void;
   previewChatAnimations: (enabled: boolean) => void;
 }) {
@@ -449,17 +410,6 @@ function AppearanceSettingsSections({
         }}
       />
 
-      <SettingsMenuModeSection
-        value={draft.settingsMenuMode}
-        isDirty={draft.settingsMenuMode !== saved.settingsMenuMode}
-        onChange={(settingsMenuMode) => {
-          updateDraft({ settingsMenuMode });
-          // The settings menu is on screen beside this page, so previewing is
-          // the whole point: you see the shape you are choosing.
-          previewMenuMode(settingsMenuMode);
-        }}
-      />
-
       <StartupPageSettingsSection
         value={draft.startupPage}
         isDirty={draft.startupPage !== saved.startupPage}
@@ -476,16 +426,13 @@ export function AppearanceSettings() {
   const { t } = useTranslation();
   const userSettings = useAppStore((state) => state.userSettings);
   const { savedTheme, previewTheme } = useTheme();
-  const savedMenuMode = useAppStore((state) => state.settingsMenu.savedMode);
   const savedRichOutputAnimations = useAppStore((state) => state.richOutputMotion.savedEnabled);
   const savedChatAnimations = useAppStore((state) => state.chatMotion.savedEnabled);
-  const previewMenuMode = useAppStore((state) => state.previewSettingsMenuMode);
   const previewRichOutputAnimations = useAppStore((state) => state.previewRichOutputAnimations);
   const previewChatAnimations = useAppStore((state) => state.previewChatAnimations);
   const [saved, setSaved] = useState(() =>
     createAppearanceSavedState(
       savedTheme,
-      savedMenuMode,
       savedRichOutputAnimations,
       userSettings,
       savedChatAnimations,
@@ -502,7 +449,6 @@ export function AppearanceSettings() {
     const previousSaved = savedRef.current;
     const nextSaved = createAppearanceSavedState(
       previousSaved.theme,
-      previousSaved.settingsMenuMode,
       previousSaved.richOutputAnimationsEnabled,
       userSettings,
       previousSaved.chatAnimationsEnabled,
@@ -541,7 +487,6 @@ export function AppearanceSettings() {
         saved={saved}
         updateDraft={updateDraft}
         previewTheme={previewTheme}
-        previewMenuMode={previewMenuMode}
         previewRichOutputAnimations={previewRichOutputAnimations}
         previewChatAnimations={previewChatAnimations}
       />

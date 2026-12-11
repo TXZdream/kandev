@@ -19,12 +19,10 @@ import {
   buildAppSidebarActions,
   loadAppSidebarState,
 } from "./app-sidebar-actions";
-import { buildSettingsMenuActions, loadSettingsMenuState } from "./settings-menu-actions";
 import {
   buildRichOutputMotionActions,
   loadRichOutputMotionState,
 } from "./rich-output-motion-actions";
-import { DEFAULT_SETTINGS_MENU_MODE } from "@/lib/settings/settings-menu-mode";
 import { APP_SIDEBAR_EXPANDED_WIDTH } from "@/lib/layout/app-sidebar-geometry";
 import { buildSidebarTaskPrefsActions } from "./sidebar-task-prefs-actions";
 import { buildSidebarViewActions } from "./sidebar-view-actions";
@@ -193,14 +191,8 @@ export const defaultUIState: UISliceState = {
     collapsed: false,
     sectionExpanded: { ...DEFAULT_SECTION_EXPANDED },
     width: APP_SIDEBAR_EXPANDED_WIDTH,
-    settingsMode: false,
     improveDialogOpen: false,
     workspacePickerOpen: false,
-  },
-  settingsMenu: {
-    mode: DEFAULT_SETTINGS_MENU_MODE,
-    savedMode: DEFAULT_SETTINGS_MENU_MODE,
-    expandedKeys: [],
   },
   chatMotion: { enabled: true, savedEnabled: true },
   imagePreviewsExpandedByDefault: true,
@@ -430,7 +422,6 @@ export const createUISlice: SliceCreator<UISlice> = (set, get) => ({
   collapsedSubtaskParents: getStoredCollapsedSubtaskParents(),
   sidebarTaskPrefs: { pinnedTaskIds: [], orderedTaskIds: [], subtaskOrderByParentId: {} },
   appSidebar: loadAppSidebarState(),
-  settingsMenu: loadSettingsMenuState(),
   imagePreviewsExpandedByDefault: readImagePreviewsExpandedByDefault(),
   commitImagePreviewsExpandedByDefault: (enabled) => {
     writeImagePreviewsExpandedByDefault(enabled);
@@ -441,7 +432,6 @@ export const createUISlice: SliceCreator<UISlice> = (set, get) => ({
   richOutputMotion: loadRichOutputMotionState(),
   chatMotion: loadChatMotionState(),
   ...buildAppSidebarActions(set),
-  ...buildSettingsMenuActions(set),
   ...buildRichOutputMotionActions(set),
   ...buildChatMotionActions(set),
   ...buildPreviewActions(set),

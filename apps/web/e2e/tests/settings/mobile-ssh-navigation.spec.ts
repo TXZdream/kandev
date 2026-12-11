@@ -1,7 +1,7 @@
 import { test } from "../../fixtures/test-base";
 import {
   exerciseSSHNavigation,
-  exerciseSSHSidebar,
+  exerciseSSHFromSystemSetup,
   exerciseSSHBookmark,
   exerciseSSHSearch,
 } from "../../helpers/ssh-navigation";
@@ -13,9 +13,9 @@ for (const width of [390, 820]) {
     try {
       await testPage.setViewportSize({ width, height: 900 });
       await exerciseSSHNavigation(testPage, true);
-      await exerciseSSHSidebar(testPage, width < 768);
+      await exerciseSSHFromSystemSetup(testPage, width < 768);
       await exerciseSSHBookmark(testPage);
-      await exerciseSSHSearch(testPage, width < 768);
+      await exerciseSSHSearch(testPage);
     } finally {
       await testPage.close();
       await release();

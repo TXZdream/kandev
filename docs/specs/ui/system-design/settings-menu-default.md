@@ -1,11 +1,16 @@
 ---
-status: current
+status: superseded
 system: ui
 requirements:
   - REQ-UI-SETTINGS-MENU-DEFAULT-001
 ---
 
 # Settings Menu Default System Design
+
+> Superseded on 2026-12-11 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md),
+> which removes the Settings sidebar tree and its menu-shape preference. This document preserves the technical source detail of
+> the removed implementation.
 
 ## Purpose and boundaries
 

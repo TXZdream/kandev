@@ -141,7 +141,7 @@ for (const surface of ["home", "workbench"]) {
       }
     }
     await tasks.tap();
-    const settings = menu.getByRole("link", { name: "Settings", exact: true });
+    const settings = menu.getByRole("link", { name: "System Setup", exact: true });
     const stats = menu.getByRole("link", { name: "Stats", exact: true });
     expect((await settings.boundingBox())!.y).toBeLessThan((await stats.boundingBox())!.y);
     await chat.tap();

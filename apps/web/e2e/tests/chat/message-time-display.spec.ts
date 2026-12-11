@@ -1,5 +1,6 @@
 import { expect, test } from "../../fixtures/test-base";
 import { SessionPage } from "../../pages/session-page";
+import { openSettingsSearch } from "../../helpers/settings-menu";
 
 const SETTINGS_PATH = "/settings/preferences/task-behavior";
 const CREATED_AT = "2026-06-20T10:15:00Z";
@@ -42,11 +43,7 @@ test("message time preference saves, persists, and appears in the transcript", a
   await testPage.goto(`${SETTINGS_PATH}#setting-message-time-display`);
   const setting = testPage.getByRole("combobox", { name: "Message time" });
   await expect(setting).toBeVisible();
-  await testPage.getByRole("tab", { name: "Tasks", exact: true }).click();
-  const search = testPage
-    .getByTestId("app-sidebar-settings-mode")
-    .getByTestId("settings-search")
-    .getByRole("searchbox");
+  const search = await openSettingsSearch(testPage);
   await search.fill("message time");
   await testPage
     .getByTestId("settings-search-results")

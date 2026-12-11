@@ -9,6 +9,9 @@ import {
   restoreMessageQueueSettings,
 } from "../../helpers/message-queue-settings";
 import { openTaskBehaviorRuntime } from "../../helpers/settings-composition";
+import { openSettingsPageFromSystemSetup, systemSetupRow } from "../../helpers/settings-menu";
+
+const TASK_BEHAVIOR_PATH = "/settings/preferences/task-behavior";
 
 test.describe.serial("Message Queue task behavior settings", () => {
   let baseline: MessageQueueSettingsValue | undefined;
@@ -28,9 +31,7 @@ test.describe.serial("Message Queue task behavior settings", () => {
   }) => {
     if (!baseline) throw new Error("message queue settings baseline was not captured");
     const updated = baseline.max_per_session === 17 ? 18 : 17;
-    await testPage.goto("/settings/preferences/appearance");
-    const settingsNav = testPage.getByTestId("app-sidebar-settings-mode");
-    await settingsNav.getByRole("link", { name: /^Task Behavior/ }).click();
+    await openSettingsPageFromSystemSetup(testPage, TASK_BEHAVIOR_PATH);
 
     await expect(testPage).toHaveURL(
       (url) => new URL(url).pathname === "/settings/preferences/task-behavior",
@@ -219,7 +220,7 @@ test.describe.serial("Message Queue task behavior settings", () => {
   });
 
   test("member can navigate to the setting but cannot edit it", async ({ testPage }) => {
-    await testPage.goto("/settings/preferences/appearance");
+    await testPage.goto("/system-setup");
     await testPage.waitForFunction(() => Boolean(window.__KANDEV_E2E_STORE__));
     await testPage.evaluate(() => {
       const store = window.__KANDEV_E2E_STORE__;
@@ -237,8 +238,7 @@ test.describe.serial("Message Queue task behavior settings", () => {
         ssoProviders: [],
       });
     });
-    const settingsNav = testPage.getByTestId("app-sidebar-settings-mode");
-    await settingsNav.getByRole("link", { name: /^Task Behavior/ }).click();
+    await systemSetupRow(testPage, TASK_BEHAVIOR_PATH).click();
     await openTaskBehaviorRuntime(testPage);
 
     await expect(testPage.getByTestId("message-queue-max-per-session")).toBeDisabled();

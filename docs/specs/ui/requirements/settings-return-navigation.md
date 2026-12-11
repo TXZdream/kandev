@@ -28,7 +28,7 @@ A visit can include multiple Settings pages.
 - **AC-UI-SETTINGS-RETURN-001.3:** Close settings shall respect unsaved-change protection. Continue editing shall preserve the Settings page, draft, return destination, and navigation mode. A permitted departure shall return to the origin.
 - **AC-UI-SETTINGS-RETURN-001.4:** Without an eligible origin, Close settings shall use the active workspace's existing Home destination. Eligible origins are non-Settings application locations visited in the current document. Direct loads, refreshes, and new tabs shall not inherit another document's origin.
 - **AC-UI-SETTINGS-RETURN-001.5:** Each new visit shall use its own origin. Explicit Home navigation shall continue to open Home. A missing or inaccessible destination shall use existing destination error handling without starting or replacing a task session.
-- **AC-UI-SETTINGS-RETURN-001.6:** Desktop shall retain its sidebar close action. Phones shall expose an accessible Close settings action on Settings pages, including the index. Its touch target shall measure at least 44px in both dimensions, including narrow fine-pointer windows.
+- **AC-UI-SETTINGS-RETURN-001.6:** Desktop shall retain its sidebar close action. Phones shall expose an accessible Close settings action on Settings pages, including the index. Its touch target shall measure at least 44px in both dimensions, including narrow fine-pointer windows. (Sidebar close action and phone index superseded by AC-TASKS-COMMAND-CENTER-004.8.)
 
 ## Out of scope
 

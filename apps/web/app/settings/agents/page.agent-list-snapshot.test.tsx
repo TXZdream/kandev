@@ -43,9 +43,6 @@ vi.mock("@/components/settings/agent-runtime-policies", () => ({
   RuntimePolicyControllers: ({ children }: { children?: ReactNode }) => <>{children}</>,
   useRuntimePolicyControllers: () => [],
 }));
-vi.mock("@/app/settings/agents/hide-disabled-agent-profiles-setting", () => ({
-  HideDisabledAgentProfilesSetting: () => null,
-}));
 vi.mock("@/components/settings/add-tui-agent-dialog", () => ({
   AddTUIAgentDialog: ({ onSubmit }: { onSubmit: (data: unknown) => Promise<void> }) => (
     <button onClick={() => void onSubmit({ display_name: "Custom", command: "custom" })}>

@@ -146,7 +146,7 @@ test.describe("Threads Home default", () => {
     await testPage.goto(APPEARANCE_PATH);
     await testPage.getByRole("radio", { name: "Threads", exact: true }).click();
     await saveStartupChoice(testPage);
-    await testPage.getByTestId("sidebar-settings-gear").click();
+    await testPage.getByTestId("app-sidebar-header").getByRole("link").first().click();
     await expectThreadsHome(testPage, seedData.workspaceId);
     await testPage.getByTestId("view-toggle-list").click();
     const rows = testPage.getByTestId("tasks-list-row");

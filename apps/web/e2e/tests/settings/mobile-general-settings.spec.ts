@@ -266,12 +266,12 @@ test.describe("Mobile general settings", () => {
     await testPage.goto("/settings/preferences/terminal-editors");
 
     await expect(testPage.getByTestId("terminal-font-select")).toBeVisible();
-    // Settings has no hamburger: the page is the navigation, reached through the
-    // breadcrumb's Settings crumb.
+    // Settings has no hamburger: System Setup is the navigation, reached through
+    // the page's back link.
     await expect(testPage.getByTestId("app-nav-trigger")).toHaveCount(0);
 
-    await testPage.getByRole("link", { name: "Settings", exact: true }).click();
-    const index = testPage.getByTestId("settings-index");
+    await testPage.getByRole("link", { name: "System Setup", exact: true }).click();
+    const index = testPage.getByTestId("system-setup");
     await expect(index).toBeVisible();
 
     await index.getByRole("link", { name: "Appearance" }).click();

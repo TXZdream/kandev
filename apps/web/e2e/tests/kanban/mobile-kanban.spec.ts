@@ -520,9 +520,9 @@ test.describe("Mobile kanban view", () => {
     await mobile.goto();
 
     await mobile.mobileMenuButton.click();
-    await testPage.getByRole("link", { name: "Settings", exact: true }).click();
+    await testPage.getByRole("link", { name: "System Setup", exact: true }).click();
 
-    await expect(testPage).toHaveURL(/\/settings(?:\/general)?$/);
+    await expect(testPage).toHaveURL(/\/system-setup$/);
     await expect(testPage.getByRole("link", { name: /Appearance/ })).toBeVisible();
   });
 

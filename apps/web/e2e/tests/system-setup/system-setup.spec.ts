@@ -18,7 +18,6 @@ test.describe("System Setup", () => {
     await expect(testPage).toHaveURL(/\/system-setup$/);
     await expect(testPage.getByTestId("system-setup-agents")).toBeVisible();
     await expect(testPage.getByTestId("system-setup-connections")).toBeVisible();
-    await expect(testPage.getByTestId("settings-section-preferences")).toHaveCount(0);
 
     await testPage
       .locator('[data-testid="system-setup-row"][data-href="/settings/executors"]')

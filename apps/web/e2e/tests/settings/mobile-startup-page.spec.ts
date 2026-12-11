@@ -34,7 +34,7 @@ test.describe("Mobile Threads Home default", () => {
     await mobile.mobileMenuButton.tap();
     await testPage
       .getByRole("dialog", { name: "Menu" })
-      .getByRole("link", { name: "Settings", exact: true })
+      .getByRole("link", { name: "System Setup", exact: true })
       .tap();
     await testPage.getByRole("link", { name: "Appearance", exact: true }).tap();
     const row = testPage.locator('label[for="startup-page-threads"]');

@@ -4,7 +4,6 @@ import { useHomeAffordance } from "./use-home-affordance";
 
 const state = {
   workspaces: { activeId: "ws-1" as string | null },
-  appSidebar: { settingsMode: false, collapsed: false },
   userSettings: { startupPage: "task_overview" },
 };
 
@@ -26,8 +25,6 @@ vi.mock("@/hooks/use-in-office", () => ({
 describe("useHomeAffordance", () => {
   beforeEach(() => {
     state.workspaces.activeId = "ws-1";
-    state.appSidebar.settingsMode = false;
-    state.appSidebar.collapsed = false;
     inOffice = false;
     modeUnknown = false;
     state.userSettings.startupPage = "task_overview";
@@ -40,13 +37,10 @@ describe("useHomeAffordance", () => {
     expect(result.current.href).toBe("/?home=overview&workspaceId=ws-1");
   });
 
-  it("uses saved Threads for both phone and settings Home", () => {
+  it("follows the saved Threads startup page", () => {
     state.userSettings.startupPage = "threads";
-    const { result, rerender } = renderHook(() => useHomeAffordance());
+    const { result } = renderHook(() => useHomeAffordance());
     expect(result.current).toMatchObject({ mode: "phone", href: "/threads?workspace=ws-1" });
-    state.appSidebar.settingsMode = true;
-    rerender();
-    expect(result.current).toMatchObject({ mode: "always", href: "/threads?workspace=ws-1" });
   });
 
   it("drops the workspace param when no workspace is active", () => {
@@ -55,24 +49,6 @@ describe("useHomeAffordance", () => {
     const { result } = renderHook(() => useHomeAffordance());
 
     expect(result.current.href).toBe("/?home=overview");
-  });
-
-  it("returns always while the expanded sidebar shows the settings tree", () => {
-    state.appSidebar.settingsMode = true;
-
-    const { result } = renderHook(() => useHomeAffordance());
-
-    expect(result.current.mode).toBe("always");
-  });
-
-  it("stays phone-only when settings mode is on but the sidebar is collapsed", () => {
-    // The takeover only renders expanded; the collapsed rail keeps its icons.
-    state.appSidebar.settingsMode = true;
-    state.appSidebar.collapsed = true;
-
-    const { result } = renderHook(() => useHomeAffordance());
-
-    expect(result.current.mode).toBe("phone");
   });
 
   it("lands on the office dashboard for an office workspace", () => {

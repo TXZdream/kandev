@@ -35,9 +35,9 @@ async function openSettingsFromTaskPicker(page: Page, workspaceId: string, mobil
   if (mobile) {
     await page.getByTestId("app-nav-trigger").tap();
     const menu = page.getByTestId("app-nav-sheet");
-    await menu.getByRole("link", { name: "Settings", exact: true }).tap();
+    await menu.getByRole("link", { name: "System Setup", exact: true }).tap();
   } else {
-    await page.getByRole("button", { name: "Settings", exact: true }).click();
+    await page.getByTestId("sidebar-system-setup").click();
   }
   await activate(page.locator('a[href="/settings/workspaces"]:visible').first(), mobile);
   const repositories = page

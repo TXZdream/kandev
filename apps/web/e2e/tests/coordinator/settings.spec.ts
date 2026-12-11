@@ -1,10 +1,7 @@
 import { expect, test } from "../../fixtures/test-base";
 import { waitForHttp } from "../../helpers/causal-waits";
 import { enableCoordinatorFeature } from "./coordinator-fixture";
-
-function settingsSidebar(page: import("@playwright/test").Page) {
-  return page.getByTestId("app-sidebar-settings-mode");
-}
+import { openSettingsSearch, SYSTEM_SETUP_TESTID } from "../../helpers/settings-menu";
 
 async function createDedicatedAgentProfile(
   apiClient: import("../../helpers/api-client").ApiClient,
@@ -48,10 +45,9 @@ test.describe("Coordinators settings tab", () => {
       );
       await expect(testPage.getByTestId("coordinators-list-page")).toBeVisible();
 
-      await testPage.goto("/settings/preferences/appearance");
-      const sidebar = settingsSidebar(testPage);
-      const search = sidebar.getByRole("searchbox", { name: "Search settings" });
+      const search = await openSettingsSearch(testPage);
       await search.fill("Coordinators");
+      const sidebar = testPage.getByTestId(SYSTEM_SETUP_TESTID);
       const result = sidebar
         .getByRole("link")
         .filter({ hasText: /^Coordinators/ })

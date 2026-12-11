@@ -4,6 +4,7 @@ import { promptEditorText } from "../../helpers/settings-prompt-editor";
 import { KanbanPage } from "../../pages/kanban-page";
 import { WorkflowSettingsPage, seedWorkflowListView } from "../../pages/workflow-settings-page";
 import { dwell } from "../../helpers/causal-waits";
+import { SYSTEM_SETUP_TESTID } from "../../helpers/settings-menu";
 
 async function maxRingSpread(locator: Locator): Promise<number> {
   const boxShadow = await locator.evaluate((element) => getComputedStyle(element).boxShadow);
@@ -651,11 +652,10 @@ test.describe("Workflow settings", () => {
     await seedWorkflowListView(testPage, "detailed");
     const kanban = new KanbanPage(testPage);
     await kanban.goto(workflow.id);
-    const sidebar = testPage.getByTestId("app-sidebar");
-    await sidebar.getByTestId("sidebar-settings-gear").click();
-    const settingsMode = testPage.getByTestId("app-sidebar-settings-mode");
-    await settingsMode.getByRole("searchbox", { name: "Search settings" }).fill("Workflows");
-    await settingsMode
+    await testPage.getByTestId("app-sidebar").getByTestId("sidebar-system-setup").click();
+    const systemSetup = testPage.getByTestId(SYSTEM_SETUP_TESTID);
+    await systemSetup.getByRole("searchbox", { name: "Search settings" }).fill("Workflows");
+    await systemSetup
       .getByTestId(`settings-search-result-workspace:${seedData.workspaceId}:workflows`)
       .click();
     await expect(testPage).toHaveURL(

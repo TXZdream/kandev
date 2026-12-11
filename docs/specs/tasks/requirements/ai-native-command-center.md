@@ -235,6 +235,16 @@ settings tree.
 - **AC-TASKS-COMMAND-CENTER-004.7:** Configuration that moves out of `/settings`
   shall keep working links: an old `/settings/*` URL for moved configuration
   shall open the matching in-place overlay or System Setup section.
+- **AC-TASKS-COMMAND-CENTER-004.8:** System Setup shall be the only settings
+  navigation. The sidebar Settings takeover and its footer gear, the Settings
+  Menu Shape preference, the phone `/settings` index, and the agent-profile
+  "Hide disabled profiles from navigation" option shall not exist; bare
+  `/settings` shall open System Setup, and settings search shall live on the
+  System Setup page. This supersedes REQ-UI-SETTINGS-MENU-DEFAULT-001,
+  REQ-AGENTS-HIDE-DISABLED-PROFILES-NAV-001, REQ-AGENTS-PAGE-OPTIONS-001,
+  AC-INTEGRATIONS-ENABLE-DISABLE-TOGGLE-001.9, AC-UI-SETTINGS-DISCOVERY-001.1
+  through AC-UI-SETTINGS-DISCOVERY-001.3, and the sidebar close action and
+  phone index of AC-UI-SETTINGS-RETURN-001.6.
 
 ### REQ-TASKS-COMMAND-CENTER-005: Replacement visual system and phone parity
 

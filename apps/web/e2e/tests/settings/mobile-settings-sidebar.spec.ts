@@ -1,19 +1,13 @@
 import { test, expect } from "../../fixtures/test-base";
 
 test.describe("Mobile settings navigation", () => {
-  test("keeps the desktop settings sidebar hidden without leaking the old active text", async ({
-    testPage,
-  }) => {
+  test("opens System Setup from /settings without the desktop sidebar", async ({ testPage }) => {
     await testPage.goto("/settings");
 
+    await expect(testPage).toHaveURL(/\/system-setup$/);
     await expect(testPage.getByRole("link", { name: /Appearance/ })).toBeVisible();
-    await expect(testPage.getByRole("link", { name: /Terminal/ })).toBeVisible();
     await expect(testPage.getByText("[active]")).toHaveCount(0);
     await expect(testPage.getByTestId("app-sidebar")).toBeHidden();
-
-    const takeover = testPage.getByTestId("app-sidebar-settings-mode");
-
-    await expect(takeover).toBeHidden();
     await expect(testPage.getByTestId("settings-mobile-menu-button")).toHaveCount(0);
     await expect(testPage.getByTestId("settings-mobile-menu")).toHaveCount(0);
   });
@@ -29,9 +23,8 @@ test.describe("Mobile settings navigation", () => {
       "E2E Workspace",
     );
 
-    // The tab strip is the only workspace-level navigation: the settings menu
-    // holds no workspace rows, and Settings renders no nav sheet at all — on a
-    // phone `/settings` is the menu, as its own route.
+    // The tab strip is the only workspace-level navigation: Settings renders
+    // no nav sheet, and System Setup lists only the Workspaces page.
     const hrefs = await testPage
       .getByTestId("workspace-settings-tabs")
       .locator("a")

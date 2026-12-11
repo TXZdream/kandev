@@ -3,6 +3,7 @@ import path from "node:path";
 import { backendFixture as test } from "../../fixtures/backend";
 import { expect } from "@playwright/test";
 import { acceptInvite, createInviteToken, login, setupAdmin } from "../../helpers/auth";
+import { openSettingsSearch, SYSTEM_SETUP_TESTID } from "../../helpers/settings-menu";
 
 // @covers AC-EXECUTORS-SSH-CONNECTIONS-001.5
 test("only administrators can read or manage SSH identities and connections", async ({
@@ -83,10 +84,11 @@ test("only administrators can read or manage SSH identities and connections", as
         page.getByText("SSH connection management is not available.", { exact: true }),
       ).toBeVisible();
     }
+    await (await openSettingsSearch(page)).fill("SSH connections");
     await expect(
       page
-        .getByTestId("app-sidebar-settings-mode")
-        .getByRole("link", { name: "SSH connections", exact: true }),
+        .getByTestId(SYSTEM_SETUP_TESTID)
+        .locator('a[href="/settings/executors/ssh-connections"]'),
     ).toHaveCount(0);
     await expect(page.getByRole("button", { name: "New identity", exact: true })).toHaveCount(0);
     await expect(page.getByText("Administrator SSH key", { exact: true })).toHaveCount(0);

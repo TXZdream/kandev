@@ -19,9 +19,9 @@ Kandev has enough settings that users cannot reliably infer which page owns a co
 
 #### Acceptance criteria
 
-- **AC-UI-SETTINGS-DISCOVERY-001.1:** The Settings tree shows a search field above its existing navigation on desktop and phone.
-- **AC-UI-SETTINGS-DISCOVERY-001.2:** On desktop, the search field follows the compact density of the surrounding navigation instead of using phone-sized vertical chrome.
-- **AC-UI-SETTINGS-DISCOVERY-001.3:** An empty query preserves the existing tree, ordering, active route, accordion state, badges, and plugin navigation.
+- **AC-UI-SETTINGS-DISCOVERY-001.1:** The Settings tree shows a search field above its existing navigation on desktop and phone. Superseded by AC-TASKS-COMMAND-CENTER-004.8.
+- **AC-UI-SETTINGS-DISCOVERY-001.2:** On desktop, the search field follows the compact density of the surrounding navigation instead of using phone-sized vertical chrome. Superseded by AC-TASKS-COMMAND-CENTER-004.8.
+- **AC-UI-SETTINGS-DISCOVERY-001.3:** An empty query preserves the existing tree, ordering, active route, accordion state, badges, and plugin navigation. Superseded by AC-TASKS-COMMAND-CENTER-004.8.
 - **AC-UI-SETTINGS-DISCOVERY-001.4:** A non-empty query shows only matching first-party pages, sections, and controls, grouped by their settings area. Each result shows its own label and an owning-page breadcrumb.
 - **AC-UI-SETTINGS-DISCOVERY-001.5:** As the query changes, matching rows use a brief layout transition instead of snapping between positions. Newly matching rows enter softly, while reduced-motion users get immediate updates.
 - **AC-UI-SETTINGS-DISCOVERY-001.6:** Search matches translated labels and curated translated aliases. It never indexes saved values, secrets, paths, URLs, prompts, or other user-entered configuration.

@@ -1,11 +1,16 @@
 ---
-status: active
+status: deprecated
 system: agents
 created: 2026-08-11
 owners:
   - platform
 ---
 # Hide Disabled Agent Profiles from Left Panel Navigation Requirements
+
+> Deprecated on 2026-12-11 by AC-TASKS-COMMAND-CENTER-004.8 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which makes System Setup the only settings navigation and removes the Settings sidebar tree this option filtered.
+> This document records the removed behavior.
 
 ## Overview
 

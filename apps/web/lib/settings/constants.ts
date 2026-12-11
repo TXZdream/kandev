@@ -1,12 +1,6 @@
 export const STORAGE_KEYS = {
   BACKEND_URL: "kandev.settings.backendUrl",
   ONBOARDING_COMPLETED: "kandev.onboarding.completed",
-  /** Last settings page opened on this device; where bare `/settings` resolves. */
-  LAST_SETTINGS_PATH: "kandev.settings.lastPath",
-  /** How the settings menu renders on this device: flat, accordion, persistent. */
-  SETTINGS_MENU_MODE: "kandev.settings.menuMode",
-  /** Branch keys left open in the persistent tree on this device. */
-  SETTINGS_MENU_EXPANDED: "kandev.settings.menuExpanded",
   /** Whether chat text, new items, and scrolling animate on this device. */
   CHAT_ANIMATIONS: "kandev.settings.chatAnimations",
   /** Whether image file previews start expanded on this device. */

@@ -1,11 +1,16 @@
 ---
-status: current
+status: superseded
 system: agents
 requirements:
   - REQ-AGENTS-PAGE-OPTIONS-001
 ---
 
 # Agent page options system design
+
+> Superseded on 2026-12-11 by
+> [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md),
+> which removes the Agent options surface and the profile-navigation preference. This document preserves the technical source detail of
+> the removed implementation.
 
 ## Purpose and boundaries
 

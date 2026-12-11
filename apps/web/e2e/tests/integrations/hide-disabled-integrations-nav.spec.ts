@@ -1,6 +1,5 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test-base";
-import { SETTINGS_TAKEOVER_TESTID, setSettingsMenuMode } from "../../helpers/settings-menu";
 
 function sidebarGitHubRow(testPage: Page) {
   return testPage
@@ -31,7 +30,6 @@ test.describe("hide disabled integrations from left panel navigation", () => {
   test("off by default keeps a disabled integration visible; on hides it; re-enabling reveals it", async ({
     testPage,
     apiClient,
-    seedData,
   }) => {
     // Make GitHub configured/healthy so it is eligible to appear in the nav
     // regardless of its enabled state.
@@ -69,26 +67,6 @@ test.describe("hide disabled integrations from left panel navigation", () => {
     const githubNavLink = sidebarGitHubRow(testPage);
     await expect(githubNavLink).toBeVisible({ timeout: 10_000 });
 
-    // The Settings left panel's per-workspace Integrations tree is also part
-    // of left-panel navigation: with "hide disabled" off (default) the
-    // disabled-but-configured GitHub entry must stay listed there too.
-    // Choose a tree mode explicitly before asserting on its rows so this test
-    // does not depend on the device's remembered menu preference.
-    await setSettingsMenuMode(testPage, "accordion");
-    // The setting above is scoped to the worker's seeded workspace. Do not
-    // use the first workspace returned by the API: another test can create a
-    // workspace earlier in the worker, and its GitHub state is independent.
-    const workspaceId = seedData.workspaceId;
-    const integrationsPath = `/settings/workspaces/${workspaceId}/integrations`;
-    await testPage.goto(integrationsPath);
-    const settingsTree = testPage.getByTestId(SETTINGS_TAKEOVER_TESTID);
-    // By href, not by name: a workspace another spec created can itself be
-    // called "GitHub", and the row's own name gains a badge once the
-    // integration reports connected — neither of which changes its route.
-    const githubTreeRow = settingsTree.locator(`a[href="${integrationsPath}/github"]`);
-    const gitlabTreeRow = settingsTree.locator(`a[href="${integrationsPath}/gitlab"]`);
-    await expect(githubTreeRow).toBeVisible({ timeout: 10_000 });
-
     // Turn "hide disabled" on.
     await testPage.goto("/settings/integrations");
     await expect(testPage.locator("#github-enabled")).toHaveAttribute("aria-checked", "false");
@@ -105,11 +83,6 @@ test.describe("hide disabled integrations from left panel navigation", () => {
 
     await testPage.goto("/tasks");
     await expect(sidebarGitHubRow(testPage)).toHaveCount(0);
-
-    // The Settings left-panel Integrations tree hides it as well.
-    await testPage.goto(integrationsPath);
-    await expect(gitlabTreeRow).toBeVisible({ timeout: 10_000 });
-    await expect(githubTreeRow).toHaveCount(0);
 
     // Re-enabling GitHub reveals it again even with "hide disabled" still on.
     await testPage.goto("/settings/integrations");

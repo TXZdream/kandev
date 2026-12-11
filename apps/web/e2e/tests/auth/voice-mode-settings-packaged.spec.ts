@@ -2,6 +2,7 @@ import { expect } from "@playwright/test";
 import path from "node:path";
 import { backendFixture as test } from "../../fixtures/backend";
 import { login, setupAdmin } from "../../helpers/auth";
+import { openSettingsSearch } from "../../helpers/settings-menu";
 
 const PLUGIN_ID = "kandev-plugin-voice";
 const BINDING_ID = "toggle-dictation";
@@ -113,10 +114,9 @@ test.describe.serial("packaged Voice Mode settings", () => {
       await shortcutLink.click();
       await expect(shortcutTarget).toHaveAttribute("data-settings-target-highlight", "true");
 
-      const sidebar = page.getByTestId("app-sidebar-settings-mode");
-      const search = sidebar.getByRole("searchbox", { name: "Search settings" });
+      const search = await openSettingsSearch(page);
       await search.fill("dictation");
-      const shortcutResult = sidebar
+      const shortcutResult = page
         .getByTestId("settings-search-results")
         .getByRole("link")
         .filter({ hasText: "Start or stop dictation in the focused composer" });

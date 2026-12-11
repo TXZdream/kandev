@@ -8,7 +8,7 @@ import { SidebarHoverSettingsCard } from "./sidebar-hover-settings-card";
 afterEach(cleanup);
 
 function Editor() {
-  const saved = createAppearanceSavedState("dark", "flat", true, defaultState.userSettings);
+  const saved = createAppearanceSavedState("dark", true, defaultState.userSettings);
   const [draft, setDraft] = useState(saved);
   return (
     <SidebarHoverSettingsCard

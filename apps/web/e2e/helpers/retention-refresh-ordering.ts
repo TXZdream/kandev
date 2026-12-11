@@ -28,12 +28,8 @@ async function save(page: Page, batch: string, phone: boolean) {
 async function reenter(page: Page, phone: boolean) {
   const origin = await page.evaluate(() => performance.timeOrigin);
   if (phone) {
-    await activate(page.getByRole("link", { name: "Settings", exact: true }), true);
-    await expect(page.getByTestId("settings-index")).toBeVisible();
-    const system = page
-      .getByTestId("settings-index")
-      .getByRole("button", { name: "Expand System", exact: true });
-    if (await system.isVisible()) await system.tap();
+    await activate(page.getByRole("link", { name: "System Setup", exact: true }), true);
+    await expect(page.getByTestId("system-setup")).toBeVisible();
   } else {
     await activate(page.locator('a[href="/settings/system/status"]:visible'), false);
     await expect(page.getByTestId("retention-settings")).toHaveCount(0);

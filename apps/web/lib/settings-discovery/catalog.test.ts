@@ -377,7 +377,6 @@ it("orders appearance motion and image defaults to match the settings page", () 
     "appearance-rich-output-motion",
     "appearance-chat-motion",
     "appearance-image-preview-defaults",
-    "appearance-settings-menu",
   ];
   const controls = SETTINGS_DISCOVERY_DEFINITIONS.filter((entry) => ids.includes(entry.id)).sort(
     (a, b) => a.order - b.order,

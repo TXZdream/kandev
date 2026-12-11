@@ -1,6 +1,5 @@
 import type { ConnectionIssueSeverity, ConnectionStatus } from "@/lib/types/connection";
 import type { HealthCheckSummary, HealthIssue, SystemHealthResponse } from "@/lib/types/health";
-import type { SettingsMenuMode } from "@/lib/settings/settings-menu-mode";
 import type { MessageAttachment } from "@/lib/services/session-launch-service";
 import type {
   FilterClause,
@@ -281,21 +280,6 @@ export type SidebarTaskPrefsState = {
 };
 
 /** Settings menu shape + open branches, per device (localStorage). */
-export type SettingsMenuState = {
-  /**
-   * What the menu renders right now: the saved mode, or the unsaved one the
-   * Appearance page is previewing. Read this everywhere the menu is drawn.
-   */
-  mode: SettingsMenuMode;
-  /** The persisted value. `restoreSettingsMenuMode` reverts `mode` to this. */
-  savedMode: SettingsMenuMode;
-  /**
-   * Branch keys open in `persistent` mode. Accordion mode derives its single
-   * open path from the route instead, so it never reads or writes this.
-   */
-  expandedKeys: string[];
-};
-
 /** Agent rich-output chart motion preference, per device (localStorage). */
 export type RichOutputMotionState = {
   /** The value rendered now, including an unsaved Appearance preview. */
@@ -314,12 +298,6 @@ export type AppSidebarState = {
   sectionExpanded: Record<string, boolean>;
   /** User-resized expanded width in pixels. */
   width: number;
-  /**
-   * When true the whole sidebar is taken over by the settings tree (toggled by
-   * the footer gear). Transient view mode — intentionally NOT persisted so a
-   * reload never traps the user in settings.
-   */
-  settingsMode: boolean;
   /**
    * Shared Improve Kandev dialog open flag. Owned by the store so the footer
    * button and the New Task entry (inside the Improve Kandev workspace) open
@@ -379,7 +357,6 @@ export type UISliceState = {
   /** Unified AppSidebar collapse + section expand state (localStorage). */
   appSidebar: AppSidebarState;
   /** Settings menu shape + open branches (localStorage). */
-  settingsMenu: SettingsMenuState;
   /** Initial image-preview disclosure preference (localStorage). */
   imagePreviewsExpandedByDefault: boolean;
   /** Agent rich-output chart animation preference (localStorage). */
@@ -579,8 +556,6 @@ export type UISliceActions = {
   setAppSidebarCollapsed: (collapsed: boolean) => void;
   toggleAppSidebarSection: (sectionId: string, defaultExpanded?: boolean) => void;
   setAppSidebarWidth: (width: number) => void;
-  setAppSidebarSettingsMode: (settingsMode: boolean) => void;
-  toggleAppSidebarSettingsMode: () => void;
   /** Open/close the shared Improve Kandev dialog (footer + New Task routing). */
   setImproveDialogOpen: (open: boolean) => void;
   /**
@@ -588,13 +563,6 @@ export type UISliceActions = {
    * sidebar, since the trigger renders only in the expanded header.
    */
   setWorkspacePickerOpen: (open: boolean) => void;
-  /** Render `mode` without persisting it — the Appearance page's live preview. */
-  previewSettingsMenuMode: (mode: SettingsMenuMode) => void;
-  /** Persist `mode` for this device. Called by the settings save coordinator. */
-  commitSettingsMenuMode: (mode: SettingsMenuMode) => void;
-  /** Drop an unsaved preview and render the persisted mode again. */
-  restoreSettingsMenuMode: () => void;
-  setSettingsMenuExpandedKeys: (keys: string[]) => void;
   /** Preview rich-output chart motion without persisting it. */
   previewRichOutputAnimations: (enabled: boolean) => void;
   /** Persist rich-output chart motion for this device. */

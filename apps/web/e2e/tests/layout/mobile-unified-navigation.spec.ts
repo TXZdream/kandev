@@ -28,7 +28,7 @@ test("separate listing controls preserve search behavior", async ({ testPage }) 
   const options = testPage.getByTestId("mobile-topbar-page-context");
   await options.tap();
   const sheet = testPage.getByRole("dialog", { name: "View options", exact: true });
-  await expect(sheet.getByRole("link", { name: "Settings", exact: true })).toHaveCount(0);
+  await expect(sheet.getByRole("link", { name: "System Setup", exact: true })).toHaveCount(0);
   await expect(sheet.getByTestId("mobile-search-toggle")).toHaveCount(0);
   await sheet.getByRole("radio", { name: "Kanban", exact: true }).tap();
   await expect(sheet).toBeHidden();

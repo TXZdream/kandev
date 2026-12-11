@@ -23,7 +23,6 @@ import { WorkspaceSettingsShell } from "@/components/settings/workspaces/workspa
 import { SETTINGS_DISCOVERY_ROUTE_EXCLUSIONS } from "@/lib/settings-discovery/catalog";
 import { workspaceId, workflowId } from "@/lib/types/ids";
 import type { ListWorkspacesResponse, UserSettingsResponse } from "@/lib/types/http";
-import { DEFAULT_SETTINGS_PATH } from "@/lib/settings/last-settings-page";
 import { scopedCookieName } from "@/lib/routing/route-bootstrap";
 import { buildSettingsInitialStateForRoute } from "./settings-routes.initial-state";
 import { renderSettingsRoute, SETTINGS_ROUTE_PATHS } from "./settings-routes";
@@ -513,23 +512,6 @@ function isThenable(value: unknown): value is PromiseLike<unknown> {
     typeof value.then === "function"
   );
 }
-
-describe("restorable settings paths", () => {
-  it("covers the default /settings target and excludes what cannot be restored", () => {
-    // `/settings` restores only into this set. It has to contain the fallback
-    // target, and must not contain the shapes that resolve against deletable
-    // records — those are matched dynamically, so membership is the guard.
-    expect(SETTINGS_ROUTE_PATHS.has(DEFAULT_SETTINGS_PATH)).toBe(true);
-    expect(DEFAULT_SETTINGS_PATH).toBe("/settings/preferences/appearance");
-
-    for (const path of SETTINGS_ROUTE_PATHS) {
-      expect(path.startsWith("/settings"), `${path} is not a settings path`).toBe(true);
-      expect(path, `${path} looks like a dynamic route`).not.toMatch(/[[\]:*]/);
-    }
-    expect(SETTINGS_ROUTE_PATHS.has("/settings/plugins/kandev-plugin-e2e")).toBe(false);
-    expect(SETTINGS_ROUTE_PATHS.has("/settings/does-not-exist")).toBe(false);
-  });
-});
 
 describe("settings breadcrumb coverage", () => {
   // The dynamic route shapes, one per crumb row. Ids are deliberately absent

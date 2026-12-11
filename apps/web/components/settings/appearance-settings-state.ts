@@ -1,11 +1,9 @@
-import type { SettingsMenuMode } from "@/lib/settings/settings-menu-mode";
 import type { Theme } from "@/lib/settings/types";
 import type { UserSettingsState } from "@/lib/state/slices/settings/types";
 import type { UserSettingsUpdatePayload } from "@/lib/types/http";
 
 export type AppearanceState = {
   theme: Theme;
-  settingsMenuMode: SettingsMenuMode;
   richOutputAnimationsEnabled: boolean;
   chatAnimationsEnabled: boolean;
   startupPage: UserSettingsState["startupPage"];
@@ -19,7 +17,6 @@ export type AppearanceState = {
 
 export function createAppearanceSavedState(
   theme: Theme,
-  settingsMenuMode: SettingsMenuMode,
   richOutputAnimationsEnabled: boolean,
   userSettings: Pick<
     UserSettingsState,
@@ -37,8 +34,6 @@ export function createAppearanceSavedState(
     sidebarHoverEnabled: userSettings.sidebarHoverEnabled,
     sidebarHoverDelayMs: String(userSettings.sidebarHoverDelayMs),
     appStatusBarEnabled: userSettings.appStatusBarEnabled,
-    // Per-device, but drafted and saved with account settings under one control.
-    settingsMenuMode,
     richOutputAnimationsEnabled,
     chatAnimationsEnabled,
     changesPanelLayout: userSettings.changesPanelLayout,
@@ -98,7 +93,6 @@ export function rebaseAppearanceDraft(
     theme: rebase("theme"),
     sidebarHoverEnabled: rebase("sidebarHoverEnabled"),
     sidebarHoverDelayMs: rebase("sidebarHoverDelayMs"),
-    settingsMenuMode: rebase("settingsMenuMode"),
     richOutputAnimationsEnabled: rebase("richOutputAnimationsEnabled"),
     chatAnimationsEnabled: rebase("chatAnimationsEnabled"),
     startupPage: rebase("startupPage"),
@@ -114,7 +108,6 @@ export function appearanceRevision(state: AppearanceState): string {
     state.theme,
     state.sidebarHoverEnabled,
     state.sidebarHoverDelayMs,
-    state.settingsMenuMode,
     state.richOutputAnimationsEnabled,
     state.chatAnimationsEnabled,
     state.startupPage,

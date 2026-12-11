@@ -1,5 +1,6 @@
 import { expect, type Page } from "@playwright/test";
 import type { BootPayload } from "@/src/boot-payload";
+import { openSettingsSearch, SYSTEM_SETUP_TESTID } from "./settings-menu";
 import { dwell } from "./causal-waits";
 
 export async function setOfficeAvailability(page: Page, enabled: boolean) {
@@ -68,9 +69,8 @@ export async function checkOfficeAvailability(page: Page, enabled: boolean, phon
 
 async function checkRetentionSearch(page: Page, enabled: boolean, phone: boolean) {
   const storage = "/settings/system/storage";
-  await page.goto(phone ? "/settings" : storage);
-  const navigation = page.getByTestId(phone ? "settings-index" : "app-sidebar-settings-mode");
-  await navigation.getByRole("searchbox", { name: "Search settings" }).fill("Office retention");
+  await (await openSettingsSearch(page)).fill("Office retention");
+  const navigation = page.getByTestId(SYSTEM_SETUP_TESTID);
   const result = navigation.locator(
     'a[href="/settings/system/storage?tab=office-retention#setting-system-retention"]',
   );

@@ -41,7 +41,7 @@ test.describe("Office mobile navigation", () => {
     await expect(sheet.getByRole("link", { name: /Skills/ })).toBeVisible();
     // Global destinations come from the navigation manifest.
     await expect(sheet.getByRole("link", { name: "Stats" })).toBeVisible();
-    await expect(sheet.getByRole("link", { name: "Settings", exact: true })).toBeVisible();
+    await expect(sheet.getByRole("link", { name: "System Setup", exact: true })).toBeVisible();
 
     // Home from inside Office lands on the office dashboard, not kanban.
     await sheet.getByRole("link", { name: "Home", exact: true }).tap();
