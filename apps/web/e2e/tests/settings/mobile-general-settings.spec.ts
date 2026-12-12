@@ -179,16 +179,14 @@ test.describe("Mobile general settings", () => {
   }) => {
     await testPage.setViewportSize({ width: 390, height: 844 });
     const initial = await apiClient.getUserSettings();
-    const initialLayout = initial.settings.changes_panel_layout === "tree" ? "tree" : "flat";
-    const nextLayout = initialLayout === "tree" ? "flat" : "tree";
+    const initialStartupPage =
+      initial.settings.startup_page === "last_task" ? "last_task" : "task_overview";
+    const nextStartupPage = initialStartupPage === "last_task" ? "task_overview" : "last_task";
 
     try {
       await testPage.goto("/settings/preferences/appearance");
-      const layout = testPage.getByTestId("changes-panel-layout-select");
-      await layout.click();
-      await testPage
-        .getByRole("option", { name: nextLayout === "tree" ? "Tree" : "Flat list" })
-        .click();
+      const startupPageCard = testPage.getByTestId("startup-page-settings-card");
+      await testPage.locator(`#startup-page-${nextStartupPage}`).click();
 
       const floating = testPage.getByTestId("settings-floating-save");
       const saveButton = floating.getByRole("button", { name: "Save changes" });
@@ -197,11 +195,7 @@ test.describe("Mobile general settings", () => {
       const contentArea = testPage.getByTestId("settings-scroll-container");
       await expect(saveButton).toBeVisible();
       await expect(resetButton).toBeVisible();
-      await expect(layout).toHaveAttribute("data-settings-dirty", "true");
-      await expect(testPage.getByTestId("changes-panel-layout-card")).toHaveAttribute(
-        "data-settings-dirty",
-        "true",
-      );
+      await expect(startupPageCard).toHaveAttribute("data-settings-dirty", "true");
       const saveBox = await saveButton.boundingBox();
       const surfaceBox = await surface.boundingBox();
       expect(saveBox).not.toBeNull();
@@ -235,14 +229,10 @@ test.describe("Mobile general settings", () => {
 
       await saveButton.tap();
       await expect(floating).not.toBeVisible({ timeout: 15_000 });
-      await expect(layout).toHaveAttribute("data-settings-dirty", "false");
-      await expect(testPage.getByTestId("changes-panel-layout-card")).toHaveAttribute(
-        "data-settings-dirty",
-        "false",
-      );
+      await expect(startupPageCard).toHaveAttribute("data-settings-dirty", "false");
     } finally {
       await apiClient.rawRequest("PATCH", "/api/v1/user/settings", {
-        changes_panel_layout: initialLayout,
+        startup_page: initialStartupPage,
       });
     }
   });

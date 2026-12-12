@@ -463,7 +463,6 @@ export type UserSettingsState = {
   keyboardShortcuts: Record<string, { key: string; modifiers?: Record<string, boolean> }>;
   terminalFontFamily: string | null;
   terminalFontSize: number | null;
-  changesPanelLayout: "flat" | "tree";
   lastSeenDisplay: LastSeenDisplay;
   messageTimeDisplay: MessageTimeDisplay;
   systemMetricsDisplay: { showInTopbar: boolean; simplified: boolean };

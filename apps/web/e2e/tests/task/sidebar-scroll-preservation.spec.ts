@@ -421,9 +421,9 @@ test.describe("sidebar scrolling", () => {
     test.setTimeout(60_000);
 
     const initialSettings = await apiClient.getUserSettings();
-    const initialLayout =
-      initialSettings.settings.changes_panel_layout === "tree" ? "tree" : "flat";
-    const nextLayout = initialLayout === "tree" ? "Flat list" : "Tree";
+    const initialStartupPage =
+      initialSettings.settings.startup_page === "last_task" ? "last_task" : "task_overview";
+    const nextStartupPage = initialStartupPage === "last_task" ? "task_overview" : "last_task";
     const taskCount = 25;
     const created: { id: string; title: string }[] = [];
 
@@ -444,8 +444,7 @@ test.describe("sidebar scrolling", () => {
         testPage.getByRole("heading", { level: 2, name: "Appearance", exact: true }),
       ).toBeVisible();
 
-      await testPage.getByTestId("changes-panel-layout-select").click();
-      await testPage.getByRole("option", { name: nextLayout }).click();
+      await testPage.locator(`#startup-page-${nextStartupPage}`).click();
       await expect(testPage.getByTestId("settings-floating-save")).toBeVisible();
 
       const modifier = process.platform === "darwin" ? "Meta" : "Control";
@@ -506,7 +505,7 @@ test.describe("sidebar scrolling", () => {
         .toMatchObject({ inside: true });
     } finally {
       await apiClient.rawRequest("PATCH", "/api/v1/user/settings", {
-        changes_panel_layout: initialLayout,
+        startup_page: initialStartupPage,
       });
     }
   });

@@ -102,7 +102,6 @@ function makeUnloadedSettings(): UserSettingsState {
     keyboardShortcuts: {},
     terminalFontFamily: null,
     terminalFontSize: null,
-    changesPanelLayout: "tree",
     lastSeenDisplay: "absolute",
     messageTimeDisplay: "relative",
     systemMetricsDisplay: { showInTopbar: false, simplified: false },

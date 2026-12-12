@@ -7,7 +7,6 @@ export type AppearanceState = {
   richOutputAnimationsEnabled: boolean;
   chatAnimationsEnabled: boolean;
   startupPage: UserSettingsState["startupPage"];
-  changesPanelLayout: UserSettingsState["changesPanelLayout"];
   appStatusBarEnabled: boolean;
   sidebarHoverEnabled: boolean;
   sidebarHoverDelayMs: string;
@@ -21,7 +20,6 @@ export function createAppearanceSavedState(
   userSettings: Pick<
     UserSettingsState,
     | "appStatusBarEnabled"
-    | "changesPanelLayout"
     | "startupPage"
     | "systemMetricsDisplay"
     | "sidebarHoverEnabled"
@@ -36,7 +34,6 @@ export function createAppearanceSavedState(
     appStatusBarEnabled: userSettings.appStatusBarEnabled,
     richOutputAnimationsEnabled,
     chatAnimationsEnabled,
-    changesPanelLayout: userSettings.changesPanelLayout,
     startupPage: userSettings.startupPage,
     showMetrics: userSettings.systemMetricsDisplay.showInTopbar,
     simplifiedMetrics: userSettings.systemMetricsDisplay.simplified,
@@ -59,9 +56,6 @@ export function buildAppearanceUserSettingsPatch(
   }
   if (submitted.startupPage !== saved.startupPage) {
     patch.startup_page = submitted.startupPage;
-  }
-  if (submitted.changesPanelLayout !== saved.changesPanelLayout) {
-    patch.changes_panel_layout = submitted.changesPanelLayout;
   }
   if (submitted.appStatusBarEnabled !== saved.appStatusBarEnabled) {
     patch.app_status_bar_enabled = submitted.appStatusBarEnabled;
@@ -96,7 +90,6 @@ export function rebaseAppearanceDraft(
     richOutputAnimationsEnabled: rebase("richOutputAnimationsEnabled"),
     chatAnimationsEnabled: rebase("chatAnimationsEnabled"),
     startupPage: rebase("startupPage"),
-    changesPanelLayout: rebase("changesPanelLayout"),
     appStatusBarEnabled: rebase("appStatusBarEnabled"),
     showMetrics: rebase("showMetrics"),
     simplifiedMetrics: rebase("simplifiedMetrics"),
@@ -111,7 +104,6 @@ export function appearanceRevision(state: AppearanceState): string {
     state.richOutputAnimationsEnabled,
     state.chatAnimationsEnabled,
     state.startupPage,
-    state.changesPanelLayout,
     state.appStatusBarEnabled,
     state.showMetrics,
     state.simplifiedMetrics,

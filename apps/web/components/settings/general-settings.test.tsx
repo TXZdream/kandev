@@ -76,7 +76,6 @@ function appearanceSettingsResponse(overrides: Record<string, unknown> = {}): {
   return {
     settings: {
       startup_page: "task_overview",
-      changes_panel_layout: "tree",
       app_status_bar_enabled: true,
       system_metrics_display: { show_in_topbar: false, simplified: false },
       ...overrides,
@@ -88,7 +87,7 @@ async function verifyUntouchedExternalAppearanceValueIsNotOverwritten() {
   apiMocks.updateUserSettings.mockResolvedValue(
     appearanceSettingsResponse({
       app_status_bar_enabled: false,
-      changes_panel_layout: "flat",
+      startup_page: "threads",
     }),
   );
   const view = renderAppearance();
@@ -98,7 +97,7 @@ async function verifyUntouchedExternalAppearanceValueIsNotOverwritten() {
     ...storeMocks.state,
     userSettings: {
       ...(storeMocks.state.userSettings as typeof defaultSettingsState.userSettings),
-      changesPanelLayout: "flat",
+      startupPage: "threads",
     },
   };
   view.rerender(
@@ -113,7 +112,7 @@ async function verifyUntouchedExternalAppearanceValueIsNotOverwritten() {
   const payload = apiMocks.updateUserSettings.mock.calls[0]?.[0];
   expect(payload).toMatchObject({ app_status_bar_enabled: false });
 
-  expect(payload).not.toHaveProperty("changes_panel_layout");
+  expect(payload).not.toHaveProperty("startup_page");
 }
 
 async function verifyNewerLiveUpdateWinsOverOlderSaveResponse() {

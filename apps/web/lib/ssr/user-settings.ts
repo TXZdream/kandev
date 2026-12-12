@@ -89,7 +89,6 @@ export function createDefaultUserSettings(): UserSettingsState {
     keyboardShortcuts: {},
     terminalFontFamily: null,
     terminalFontSize: null,
-    changesPanelLayout: "tree",
     lastSeenDisplay: "absolute",
     messageTimeDisplay: "relative",
     systemMetricsDisplay: { showInTopbar: false, simplified: false },
@@ -107,11 +106,6 @@ export function createDefaultUserSettings(): UserSettingsState {
     kanbanPriorityFilterTokens: [],
     loaded: false,
   };
-}
-
-/** Parses the changes panel layout, defaulting to "tree". */
-export function parseChangesPanelLayout(value: string | undefined): "flat" | "tree" {
-  return value === "flat" ? "flat" : "tree";
 }
 
 /** Parses the last-seen display format, defaulting to "absolute". */
@@ -161,10 +155,6 @@ function buildTerminalFields(s: UserSettingsData, current: UserSettingsState) {
         : s.terminal_font_family || null,
     terminalFontSize:
       s.terminal_font_size === undefined ? current.terminalFontSize : s.terminal_font_size || null,
-    changesPanelLayout:
-      s.changes_panel_layout === undefined
-        ? current.changesPanelLayout
-        : parseChangesPanelLayout(s.changes_panel_layout),
   };
 }
 

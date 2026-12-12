@@ -80,12 +80,6 @@ test.describe("Settings composition", () => {
       themeRow.locator('xpath=ancestor::*[@data-settings-group-card="true"]'),
     ).toHaveCount(1);
 
-    const changesRow = testPage.getByTestId("changes-panel-layout-card");
-    const changesTrigger = changesRow.getByTestId("changes-panel-layout-select");
-    const changesDescriptionId = await changesTrigger.getAttribute("aria-describedby");
-    expect(changesDescriptionId).toBeTruthy();
-    await expect(changesRow.locator(`[id="${changesDescriptionId}"]`)).toBeVisible();
-
     await testPage.goto("/settings/preferences/notifications");
     const notificationsContent = testPage.locator('[data-settings-page-content="true"]');
     await expect(notificationsContent).toBeVisible();

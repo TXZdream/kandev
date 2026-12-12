@@ -8,7 +8,6 @@ import {
   createDefaultUserSettings,
   mapUserSettingsData,
   mapUserSettingsResponse,
-  parseChangesPanelLayout,
   parseLastSeenDisplay,
   parseMessageTimeDisplay,
   parseStartupPage,
@@ -547,11 +546,6 @@ describe("mapUserSettingsResponse", () => {
     expect(result.terminalFontFamily).toBeNull();
   });
 
-  it("defaults changesPanelLayout to tree when response is null", () => {
-    const result = mapUserSettingsResponse(null);
-    expect(result.changesPanelLayout).toBe("tree");
-  });
-
   it("maps sidebar active view and draft state", () => {
     const result = mapUserSettingsResponse({
       settings: {
@@ -678,22 +672,6 @@ describe("todo list panel setting", () => {
 
     expect(fallback.showTodoListPanelOnlyWhenNotEmpty).toBe(false);
     expect(enabled.showTodoListPanelOnlyWhenNotEmpty).toBe(true);
-  });
-});
-
-describe("parseChangesPanelLayout", () => {
-  it('returns "tree" for "tree"', () => {
-    expect(parseChangesPanelLayout("tree")).toBe("tree");
-  });
-
-  it('returns "flat" only for "flat"', () => {
-    expect(parseChangesPanelLayout("flat")).toBe("flat");
-  });
-
-  it('returns "tree" for undefined or unknown values', () => {
-    expect(parseChangesPanelLayout(undefined)).toBe("tree");
-    expect(parseChangesPanelLayout("grid")).toBe("tree");
-    expect(parseChangesPanelLayout("")).toBe("tree");
   });
 });
 

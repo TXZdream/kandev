@@ -2,17 +2,8 @@ import type { WorkspaceId } from "./ids";
 
 export type MCPTaskAgentProfileDefault = "current_task" | "workspace_default";
 export type StartupPage = "task_overview" | "last_task" | "threads";
-export type LspStatusLocation = "toolbar" | "status_bar";
 export type LastSeenDisplay = "absolute" | "relative";
 export type MessageTimeDisplay = "relative" | "absolute_short" | "absolute_long";
-
-export type SavedLayout = {
-  id: string;
-  name: string;
-  is_default: boolean;
-  layout: Record<string, unknown>;
-  created_at: string;
-};
 
 export type SidebarViewApi = {
   id: string;
@@ -250,7 +241,6 @@ export type UserSettings = {
   tasks_list_show_details?: boolean;
   initial_setup_complete?: boolean;
   preferred_shell?: string;
-  default_editor_id?: string;
   enable_preview_on_click?: boolean;
   escape_cancels_agent?: boolean;
   chat_submit_key?: "enter" | "cmd_enter";
@@ -261,7 +251,6 @@ export type UserSettings = {
   show_todo_list_panel?: boolean;
   show_todo_list_panel_only_when_not_empty?: boolean;
   show_turn_changed_files?: boolean;
-  review_auto_mark_on_scroll?: boolean;
   confirm_task_archive?: boolean;
   prevent_auto_start_agent_on_open?: boolean;
   unread_divider?: boolean;
@@ -270,16 +259,9 @@ export type UserSettings = {
   agent_generated_task_titles?: boolean;
   prompt_suggestions?: boolean;
   auto_focus_new_tasks?: boolean;
-  agent_tab_close_behavior?: "delete_session" | "hide_panel";
   mcp_task_agent_profile_default?: MCPTaskAgentProfileDefault;
   show_release_notification?: boolean;
   release_notes_last_seen_version?: string;
-  lsp_auto_start_languages?: string[];
-  lsp_auto_install_languages?: string[];
-  lsp_server_configs?: Record<string, Record<string, unknown>>;
-  markdown_preview_by_default?: boolean;
-  lsp_status_location?: LspStatusLocation;
-  saved_layouts?: SavedLayout[];
   sidebar_views_by_workspace?: Record<string, SidebarWorkspaceStateApi>;
   sidebar_layouts_by_workspace?: Record<string, SidebarLayoutApi>;
   office_task_filters_by_workspace?: Record<string, OfficeTaskFiltersApi>;
@@ -303,10 +285,8 @@ export type UserSettings = {
   default_utility_model?: string;
   default_utility_agent_profile_id?: string;
   keyboard_shortcuts?: Record<string, { key: string; modifiers?: Record<string, boolean> }>;
-  terminal_link_behavior?: string;
   terminal_font_family?: string;
   terminal_font_size?: number;
-  changes_panel_layout?: "flat" | "tree";
   last_seen_display?: LastSeenDisplay;
   message_time_display?: MessageTimeDisplay;
   system_metrics_display?: { show_in_topbar?: boolean; simplified?: boolean };
@@ -342,7 +322,6 @@ export type UserSettingsUpdatePayload = {
   tasks_list_group?: string;
   tasks_list_show_details?: boolean;
   preferred_shell?: string;
-  default_editor_id?: string;
   enable_preview_on_click?: boolean;
   escape_cancels_agent?: boolean;
   chat_submit_key?: "enter" | "cmd_enter";
@@ -353,7 +332,6 @@ export type UserSettingsUpdatePayload = {
   show_todo_list_panel?: boolean;
   show_todo_list_panel_only_when_not_empty?: boolean;
   show_turn_changed_files?: boolean;
-  review_auto_mark_on_scroll?: boolean;
   confirm_task_archive?: boolean;
   prevent_auto_start_agent_on_open?: boolean;
   unread_divider?: boolean;
@@ -362,16 +340,9 @@ export type UserSettingsUpdatePayload = {
   agent_generated_task_titles?: boolean;
   prompt_suggestions?: boolean;
   auto_focus_new_tasks?: boolean;
-  agent_tab_close_behavior?: "delete_session" | "hide_panel";
   mcp_task_agent_profile_default?: MCPTaskAgentProfileDefault;
   show_release_notification?: boolean;
   release_notes_last_seen_version?: string;
-  lsp_auto_start_languages?: string[];
-  lsp_auto_install_languages?: string[];
-  lsp_server_configs?: Record<string, Record<string, unknown>>;
-  markdown_preview_by_default?: boolean;
-  lsp_status_location?: LspStatusLocation;
-  saved_layouts?: SavedLayout[];
   sidebar_layout_state?: {
     workspace_id: string;
     expected_revision: number;
@@ -412,10 +383,8 @@ export type UserSettingsUpdatePayload = {
   default_utility_model?: string;
   default_utility_agent_profile_id?: string;
   keyboard_shortcuts?: Record<string, { key: string; modifiers?: Record<string, boolean> }>;
-  terminal_link_behavior?: "new_tab" | "browser_panel";
   terminal_font_family?: string;
   terminal_font_size?: number;
-  changes_panel_layout?: "flat" | "tree";
   last_seen_display?: LastSeenDisplay;
   message_time_display?: MessageTimeDisplay;
   system_metrics_display?: { show_in_topbar?: boolean; simplified?: boolean };

@@ -28,7 +28,6 @@ export type * from "./http-mcp";
 export type { ExecutorProvider, ExecutorProviderCapabilities, ExecutorType } from "./executor";
 export type { ActiveSubagentCountFields, ForegroundActivity } from "./activity";
 export type {
-  SavedLayout,
   SidebarViewApi,
   SidebarViewDraftApi,
   SidebarTaskPrefsApi,
@@ -48,7 +47,6 @@ export type {
   ThreadViewSortApi,
   ThreadViewApi,
   ThreadViewDraftApi,
-  LspStatusLocation,
   LastSeenDisplay,
   MessageTimeDisplay,
   MCPTaskAgentProfileDefault,

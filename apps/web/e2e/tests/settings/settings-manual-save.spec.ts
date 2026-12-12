@@ -113,9 +113,10 @@ test.describe("Settings manual save", () => {
     apiClient,
   }) => {
     const initial = await apiClient.getUserSettings();
-    const initialLayout = initial.settings.changes_panel_layout === "tree" ? "tree" : "flat";
+    const initialStartupPage =
+      initial.settings.startup_page === "last_task" ? "last_task" : "task_overview";
     const initialStatusBarEnabled = initial.settings.app_status_bar_enabled === true;
-    const nextLayout = initialLayout === "tree" ? "flat" : "tree";
+    const nextStartupPage = initialStartupPage === "last_task" ? "task_overview" : "last_task";
 
     try {
       await apiClient.saveUserSettings({ app_status_bar_enabled: true });
@@ -124,20 +125,16 @@ test.describe("Settings manual save", () => {
         testPage.getByRole("heading", { level: 2, name: "Appearance", exact: true }),
       ).toBeVisible();
 
-      const layout = testPage.getByTestId("changes-panel-layout-select");
-      await layout.click();
-      await testPage
-        .getByRole("option", { name: nextLayout === "tree" ? "Tree" : "Flat list" })
-        .click();
+      await testPage.locator(`#startup-page-${nextStartupPage}`).click();
 
       const floatingSave = testPage.getByTestId("settings-floating-save");
       await expect(floatingSave).toBeVisible();
-      await expect(testPage.getByTestId("changes-panel-layout-card")).toHaveAttribute(
+      await expect(testPage.getByTestId("startup-page-settings-card")).toHaveAttribute(
         "data-settings-dirty",
         "true",
       );
-      expect((await apiClient.getUserSettings()).settings.changes_panel_layout).toBe(
-        initial.settings.changes_panel_layout,
+      expect((await apiClient.getUserSettings()).settings.startup_page).toBe(
+        initial.settings.startup_page,
       );
 
       const surface = floatingSave.getByTestId("settings-floating-save-surface");
@@ -159,18 +156,15 @@ test.describe("Settings manual save", () => {
 
       await floatingSave.getByRole("button", { name: "Reset" }).click();
       await expect(floatingSave).not.toBeVisible();
-      await expect(testPage.getByTestId("changes-panel-layout-card")).toHaveAttribute(
+      await expect(testPage.getByTestId("startup-page-settings-card")).toHaveAttribute(
         "data-settings-dirty",
         "false",
       );
-      expect((await apiClient.getUserSettings()).settings.changes_panel_layout).toBe(
-        initial.settings.changes_panel_layout,
+      expect((await apiClient.getUserSettings()).settings.startup_page).toBe(
+        initial.settings.startup_page,
       );
 
-      await layout.click();
-      await testPage
-        .getByRole("option", { name: nextLayout === "tree" ? "Tree" : "Flat list" })
-        .click();
+      await testPage.locator(`#startup-page-${nextStartupPage}`).click();
 
       await testPage.getByRole("link", { name: TERMINAL_ROW, exact: true }).first().click();
       const navigationDialog = testPage.getByRole("alertdialog", {
@@ -184,11 +178,11 @@ test.describe("Settings manual save", () => {
       await expect(navigationDialog).toBeVisible();
       await navigationDialog.getByRole("button", { name: "Save and leave" }).click();
       await expect(testPage).toHaveURL(new RegExp(`${TERMINAL_PATH}$`));
-      expect((await apiClient.getUserSettings()).settings.changes_panel_layout).toBe(nextLayout);
+      expect((await apiClient.getUserSettings()).settings.startup_page).toBe(nextStartupPage);
     } finally {
       await apiClient.rawRequest("PATCH", "/api/v1/user/settings", {
         app_status_bar_enabled: initialStatusBarEnabled,
-        changes_panel_layout: initialLayout,
+        startup_page: initialStartupPage,
       });
     }
   });
