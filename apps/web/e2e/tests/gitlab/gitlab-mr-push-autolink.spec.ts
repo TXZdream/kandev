@@ -90,14 +90,13 @@ test.describe("GitLab MR push-detection auto-link", () => {
     // Push detection has to observe the push (agentctl git-status polling),
     // then search for and link the MR — give it the full retry window
     // (up to ~90s) plus polling latency.
-    const mrButton = testPage.getByTestId("mr-topbar-button");
-    await expect(mrButton).toHaveAttribute("data-mr-iid", String(mrIID), { timeout: 150_000 });
+    await expect(session.mrStatusChip()).toHaveAttribute("data-mr-iid", String(mrIID), {
+      timeout: 150_000,
+    });
 
     await testPage.reload();
-    await expect(testPage.getByTestId("mr-topbar-button")).toHaveAttribute(
-      "data-mr-iid",
-      String(mrIID),
-      { timeout: 30_000 },
-    );
+    await expect(session.mrStatusChip()).toHaveAttribute("data-mr-iid", String(mrIID), {
+      timeout: 30_000,
+    });
   });
 });

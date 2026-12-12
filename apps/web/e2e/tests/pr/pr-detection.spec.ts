@@ -131,8 +131,8 @@ test.describe("PR auto-detection", () => {
 
     const session = new SessionPage(testPage);
     await session.waitForLoad();
-    await expect(session.prTopbarButton()).toBeVisible({ timeout: 15_000 });
-    await expect(session.prTopbarButton()).toContainText("#99");
+    await expect(session.threadPRChip()).toBeVisible({ timeout: 15_000 });
+    await expect(session.threadPRChip()).toHaveAttribute("data-pr-number", "99");
   });
 
   test("does not show PR for tasks without a matching PR", async ({
@@ -203,7 +203,7 @@ test.describe("PR auto-detection", () => {
     await session.waitForLoad();
 
     // Verify no PR button
-    await expect(session.prTopbarButton()).not.toBeVisible({ timeout: 10_000 });
+    await expect(session.threadPRChip()).not.toBeVisible({ timeout: 10_000 });
   });
 
   /**
@@ -302,8 +302,8 @@ test.describe("PR auto-detection", () => {
     const session = new SessionPage(testPage);
     await session.waitForLoad();
 
-    await expect(session.prTopbarButton()).toBeVisible({ timeout: 15_000 });
-    await expect(session.prTopbarButton()).toContainText("#101");
+    await expect(session.threadPRChip()).toBeVisible({ timeout: 15_000 });
+    await expect(session.threadPRChip()).toHaveAttribute("data-pr-number", "101");
 
     // --- Update mock PR to MERGED state ---
     await apiClient.mockGitHubAddPRs([
@@ -322,10 +322,10 @@ test.describe("PR auto-detection", () => {
       },
     ]);
 
-    // --- Verify PR topbar button updates to merged state ---
+    // --- Verify the Task Thread PR chip updates to merged state ---
     // The backend poller (every 30s) syncs the merged state and broadcasts
     // via WS. Assert the semantic state rather than an icon styling class.
-    await expect(session.prTopbarButton()).toHaveAttribute("data-pr-state", "merged", {
+    await expect(session.threadPRChip()).toHaveAttribute("data-pr-state", "merged", {
       timeout: 90_000,
     });
   });

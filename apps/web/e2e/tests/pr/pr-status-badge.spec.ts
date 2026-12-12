@@ -82,7 +82,7 @@ async function expectTopbarReadyState(
   session: SessionPage,
   expected: "true" | "false",
 ) {
-  const button = session.prTopbarButton();
+  const button = session.threadPRChip();
   await button.waitFor({ state: "visible", timeout: 15_000 });
 
   await button
@@ -91,14 +91,14 @@ async function expectTopbarReadyState(
       expect(button).toHaveAttribute("data-pr-ready-to-merge", expected, { timeout: 5_000 }),
     )
     .catch(async () => {
-      // The topbar PR button hydrates from task-pr state that can arrive via a
+      // The Task Thread PR chip hydrates from task-pr state that can arrive via a
       // github.task_pr.updated WS event. If the event was missed during task
       // navigation, a reload rehydrates from the backend state asserted above.
       await page.reload();
       await session.waitForLoad();
     });
 
-  await expect(session.prTopbarButton()).toHaveAttribute("data-pr-ready-to-merge", expected, {
+  await expect(session.threadPRChip()).toHaveAttribute("data-pr-ready-to-merge", expected, {
     timeout: 15_000,
   });
 }
@@ -615,10 +615,10 @@ test.describe("PR status badge", () => {
     await testPage.goto(`/t/${task.id}`);
     const refreshSession = new SessionPage(testPage);
     await refreshSession.waitForLoad();
-    await refreshSession.hoverPRTopbar();
-    await expect(
-      refreshSession.prTopbarPopover().getByTestId("pr-workflow-attention"),
-    ).toContainText("Awaiting maintainer approval");
+    await refreshSession.hoverPRChip();
+    await expect(refreshSession.prChipPopover().getByTestId("pr-workflow-attention")).toContainText(
+      "Awaiting maintainer approval",
+    );
     await expect
       .poll(async () => (await apiClient.listTaskPRs(task.id))[0]?.workflow_attention?.state, {
         timeout: 15_000,
@@ -710,8 +710,8 @@ test.describe("PR status badge", () => {
     await testPage.goto(`/t/${task.id}`);
     let session = new SessionPage(testPage);
     await session.waitForLoad();
-    await session.hoverPRTopbar();
-    const notice = session.prTopbarPopover().getByTestId("pr-workflow-attention");
+    await session.hoverPRChip();
+    const notice = session.prChipPopover().getByTestId("pr-workflow-attention");
     await expect(notice).toContainText("Awaiting maintainer approval");
     await expect(notice).toContainText("Run tests");
     await expect(notice.getByTestId("pr-workflow-attention-link")).toHaveAttribute(
@@ -728,8 +728,8 @@ test.describe("PR status badge", () => {
     await testPage.reload();
     session = new SessionPage(testPage);
     await session.waitForLoad();
-    await session.hoverPRTopbar();
-    await expect(session.prTopbarPopover().getByTestId("pr-workflow-attention")).toContainText(
+    await session.hoverPRChip();
+    await expect(session.prChipPopover().getByTestId("pr-workflow-attention")).toContainText(
       "Awaiting maintainer approval",
     );
 
@@ -742,11 +742,11 @@ test.describe("PR status badge", () => {
     await testPage.reload();
     session = new SessionPage(testPage);
     await session.waitForLoad();
-    await session.hoverPRTopbar();
+    await session.hoverPRChip();
     await expect
       .poll(async () => (await apiClient.listTaskPRs(task.id))[0]?.workflow_attention?.state)
       .toBe("none");
-    await expect(session.prTopbarPopover().getByTestId("pr-workflow-attention")).toHaveCount(0);
+    await expect(session.prChipPopover().getByTestId("pr-workflow-attention")).toHaveCount(0);
 
     await expect
       .poll(async () => {

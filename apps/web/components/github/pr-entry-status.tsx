@@ -117,16 +117,10 @@ export function preEntryStatusColor(status: PREntryStatus): string {
 }
 
 /** Shares the sidebar's compact glyph, color mapping, and status labels. */
-export function PREntryStatusGlyph({
-  status,
-  size = "task",
-}: {
-  status: PREntryStatus;
-  size?: "task" | "topbar";
-}) {
+export function PREntryStatusGlyph({ status }: { status: PREntryStatus }) {
   return (
     <PRStatusGlyph
-      size={size}
+      size="task"
       colorClassName={preEntryStatusColor(status)}
       hasMergeConflicts={status.info.hasMergeConflicts === true}
       ciState={getTaskPRIconCIState(NO_FULL_PRS, status.info, false)}
@@ -136,13 +130,8 @@ export function PREntryStatusGlyph({
   );
 }
 
-export function preEntryStatusAccessibleLabel(
-  status: PREntryStatus,
-  t: TFunction,
-  variant: "topbar" | "chip",
-): string {
-  const base =
-    variant === "chip" ? chipAccessibleLabel(status, t) : topbarAccessibleLabel(status, t);
+export function preEntryStatusAccessibleLabel(status: PREntryStatus, t: TFunction): string {
+  const base = chipAccessibleLabel(status, t);
   const labels = getCompactPRStatusAccessibleLabels(status.info, t);
   if (status.info.hasMergeConflicts) labels.push(t("github:conflicts"));
   return [base, ...labels].join(", ");
@@ -159,41 +148,6 @@ function chipAccessibleLabel(status: PREntryStatus, t: TFunction): string {
     count: status.count,
     automation: "",
   });
-}
-
-function topbarAccessibleLabel(status: PREntryStatus, t: TFunction): string {
-  if (status.count === 1) {
-    return t("github:pullRequestStatus", { number: status.info.number });
-  }
-  return `${status.count} ${t("github:prs")}`;
-}
-
-function entryStatusLabel(status: PREntryStatus, t: TFunction): string {
-  if (status.count > 1) return `${status.count} ${t("github:prs")}`;
-  return `#${status.info.number}`;
-}
-
-/**
- * Read-only top-bar position for the known summary. The full button replaces
- * it as soon as the shared detail store supplies records.
- */
-export function PRTopbarEntryStatus({ status }: { status: PREntryStatus }) {
-  const { t } = useTranslation();
-  return (
-    <span
-      data-testid="pr-topbar-button"
-      data-pr-entry-status="true"
-      data-pr-number={status.info.number}
-      data-pr-count={status.count > 1 ? status.count : undefined}
-      data-pr-state={status.info.state}
-      role="img"
-      aria-label={preEntryStatusAccessibleLabel(status, t, "topbar")}
-      className="inline-flex h-7 shrink-0 cursor-default items-center justify-center gap-1.5 whitespace-nowrap rounded-md border border-border bg-background px-2 text-xs/relaxed font-medium dark:bg-input/30"
-    >
-      <PREntryStatusGlyph status={status} size="topbar" />
-      <span className="text-xs font-medium">{entryStatusLabel(status, t)}</span>
-    </span>
-  );
 }
 
 /**
@@ -213,7 +167,7 @@ export function PRComposerEntryChip({ status }: { status: PREntryStatus }) {
       data-pr-state={status.info.state}
       data-pr-ready-to-merge="false"
       role="img"
-      aria-label={preEntryStatusAccessibleLabel(status, t, "chip")}
+      aria-label={preEntryStatusAccessibleLabel(status, t)}
       className={cn(CHANGE_REQUEST_STATUS_CHIP_CLASS, "cursor-default")}
     >
       <PREntryStatusGlyph status={status} />

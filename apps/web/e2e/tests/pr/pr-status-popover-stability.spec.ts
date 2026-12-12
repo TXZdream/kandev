@@ -93,9 +93,7 @@ async function associateStablePR(
 // @covers AC-INTEGRATIONS-GITHUB-PR-DISCLOSURE-001.1/.2/.3/.4/.5
 const cases = [
   { entry: "chip", multiple: false, width: 1280, height: 720 },
-  { entry: "topbar", multiple: false, width: 1280, height: 720 },
   { entry: "chip", multiple: true, width: 1000, height: 500 },
-  { entry: "topbar", multiple: true, width: 1280, height: 720 },
   { entry: "chip", multiple: false, width: 767, height: 600 },
 ] as const;
 for (const { entry, multiple, width, height } of cases) {
@@ -176,7 +174,7 @@ for (const { entry, multiple, width, height } of cases) {
       await testPage.goto(`/t/${task.id}`);
       const session = new SessionPage(testPage);
       await session.waitForLoad();
-      const trigger = entry === "chip" ? session.prStatusChip() : session.prTopbarButton();
+      const trigger = session.prStatusChip();
       await trigger.hover();
       const frame = testPage.locator('[data-slot="popover-content"]').filter({
         has: testPage.getByTestId("pr-popover-pr-link"),
@@ -631,7 +629,7 @@ test("selecting a cold tab keeps the footer inside a sparse pinned card", async 
     await session.waitForLoad();
 
     // Warm the selected PR's feedback cache, then reopen at its sparse size.
-    await session.hoverPRTopbar();
+    await session.hoverPRChip();
     const frame = popoverFrame(testPage);
     const link = frame.getByTestId("pr-popover-pr-link");
     await expect(link).toBeVisible();
@@ -640,7 +638,7 @@ test("selecting a cold tab keeps the footer inside a sparse pinned card", async 
     await testPage.keyboard.press("Escape");
     await expect(frame).toBeHidden();
 
-    await session.hoverPRTopbar();
+    await session.hoverPRChip();
     await expect(link).toBeVisible();
     await expect(frame.getByTestId("pr-popover-updated-at")).toBeVisible();
     await waitForFiniteAnimations(frame);

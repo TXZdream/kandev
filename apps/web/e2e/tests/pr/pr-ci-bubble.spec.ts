@@ -271,7 +271,7 @@ test.describe("PR CI bubble", () => {
     await testPage.goto(`/t/${task.id}`);
     const session = new SessionPage(testPage);
     await session.waitForLoad();
-    await session.hoverPRTopbar();
+    await session.hoverPRChip();
     await expect
       .poll(async () => (await apiClient.listTaskPRs(task.id))[0]?.check_summary?.skipped ?? 0, {
         timeout: 30_000,
@@ -431,41 +431,6 @@ test.describe("PR CI bubble", () => {
       "In progress",
       { timeout: 15_000 },
     );
-  });
-
-  test("uses the conflict corner badge in the task topbar and retains failed CI", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
-    test.setTimeout(120_000);
-    const title = "Topbar draft CI bubble";
-    const { task } = await seedCITest(
-      apiClient,
-      seedData.workspaceId,
-      seedData.agentProfileId,
-      seedData.repositoryId,
-      title,
-    );
-    await apiClient.mockGitHubAssociateTaskPR({
-      ...basePR(task.id, seedData.workspaceId, seedData.repositoryId, 604),
-      checks_state: "failure",
-      mergeable_state: "dirty",
-      has_merge_conflicts: true,
-    });
-    await seedCheck(apiClient, 604, "failure");
-    await waitForCIState(apiClient, seedData.workspaceId, task.id, "failed");
-
-    await testPage.goto(`/t/${task.id}`);
-    const session = new SessionPage(testPage);
-    await session.waitForLoad();
-    const button = session.prTopbarButton();
-    await expect(button).toBeVisible({ timeout: 15_000 });
-    await expect(button.getByTestId("pr-ci-bubble-failed")).toHaveCount(0);
-    await expect(button.getByTestId("pr-merge-conflict-warning")).toBeVisible();
-    await expect(button).toHaveAttribute("aria-label", /Checks failed/);
-    await expect(button).toHaveAttribute("aria-label", /Conflicts/);
-    await expectConflictCornerGeometry(button, 16);
   });
 });
 

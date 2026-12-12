@@ -104,13 +104,13 @@ test.describe("GitHub PR push-detection auto-link", () => {
     // Push detection has to observe the push (agentctl git-status polling),
     // then search for and link the PR — give it the full retry window
     // (up to ~90s) plus polling latency.
-    const prButton = session.prTopbarButton();
+    const prButton = session.threadPRChip();
     await expect(prButton).toHaveAttribute("data-pr-number", String(prNumber), {
       timeout: 150_000,
     });
 
     await testPage.reload();
-    await expect(session.prTopbarButton()).toHaveAttribute("data-pr-number", String(prNumber), {
+    await expect(session.threadPRChip()).toHaveAttribute("data-pr-number", String(prNumber), {
       timeout: 30_000,
     });
   });

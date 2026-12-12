@@ -154,7 +154,6 @@ test.describe("mobile PR CI automation options", () => {
     await testPage.goto(`/t/${taskId}`);
     const session = new SessionPage(testPage);
     await session.waitForLoad();
-    await expect(session.prTopbarButton()).toHaveCount(0);
     await expect(session.prStatusChip()).toBeVisible({ timeout: 15_000 });
     await session.tapPRStatusChip();
 

@@ -57,10 +57,8 @@ const MR_CHIP_STATUS_COLOR: Record<MRChipStatus, string> = {
 
 /**
  * The single source of MR status colour for the GitLab directory (C10, Q5).
- * Consumed by both the Kanban card badge (MRTaskIcon, below) and the MR
- * topbar button (mr-topbar-button.tsx) — previously two private,
- * disagreeing copies (statusTextColor / MRStatusIcon). See plan AC35 for
- * the table this mirrors row-for-row.
+ * Consumed by the Kanban card badge (MRTaskIcon, below) and the MR status
+ * chip.
  */
 export function getMRStatusColor(mr: TaskMR): string {
   return MR_CHIP_STATUS_COLOR[mrChipStatus(mr)];

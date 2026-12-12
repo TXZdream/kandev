@@ -795,14 +795,9 @@ export class SessionPage {
     return this.page.locator(`[data-testid="workflow-step-${name}"][aria-current="step"]`);
   }
 
-  /** PR button in the topbar (visible only when a PR is associated). */
-  prTopbarButton(): Locator {
-    return this.page.getByTestId("pr-topbar-button");
-  }
-
-  /** PR detail panel content when a linked GitHub pull request is selected. */
-  prDetailPanel(): Locator {
-    return this.page.getByTestId("pr-detail-panel");
+  /** PR chip in the Task Thread header (present only when a PR is associated). */
+  threadPRChip(): Locator {
+    return this.page.getByTestId("task-thread-header").getByTestId("pr-status-chip");
   }
 
   /** Submitted review row scoped by its normalized GitHub author login. */
@@ -823,11 +818,6 @@ export class SessionPage {
   }
 
   // --- PR CI accessors: desktop hover popover + chip + mobile chip drawer ---
-
-  /** The single-PR hover popover content (visible after hovering the topbar button). */
-  prTopbarPopover(): Locator {
-    return this.page.getByTestId("pr-topbar-popover");
-  }
 
   /** Compact PR/CI status chip rendered in the chat status bar. */
   prStatusChip(): Locator {
@@ -902,7 +892,7 @@ export class SessionPage {
   }
 
   /** Multi-PR aggregate popover content (segmented tabs + selected PR's CI). */
-  prTopbarPopoverAggregate(): Locator {
+  prMultiPopover(): Locator {
     return this.page.getByTestId("pr-multi-popover");
   }
 
@@ -925,7 +915,7 @@ export class SessionPage {
    * check groups after hovering the status chip need a chip-scoped variant.
    */
   prCheckGroup(kind: "passed" | "in_progress" | "failed"): Locator {
-    return this.prTopbarPopover().locator(`[data-testid='pr-check-group'][data-kind='${kind}']`);
+    return this.prChipPopover().locator(`[data-testid='pr-check-group'][data-kind='${kind}']`);
   }
 
   /** Count number rendered inside a bucket group's header. */
@@ -935,7 +925,7 @@ export class SessionPage {
 
   /** A workflow row by its workflow name (the part before " / " in CheckRun.name). */
   prWorkflowRow(workflow: string): Locator {
-    return this.prTopbarPopover().locator(
+    return this.prChipPopover().locator(
       `[data-testid='pr-workflow-row'][data-workflow='${workflow}']`,
     );
   }
@@ -952,76 +942,50 @@ export class SessionPage {
 
   /** Review state line ("Approved 1 / 2 required" etc.). */
   prReviewRow(): Locator {
-    return this.prTopbarPopover().getByTestId("pr-review-row");
+    return this.prChipPopover().getByTestId("pr-review-row");
   }
 
   /** Unresolved-comments row inside the popover. */
   prCommentsRow(): Locator {
-    return this.prTopbarPopover().getByTestId("pr-comments-row");
+    return this.prChipPopover().getByTestId("pr-comments-row");
   }
 
   /** Header PR-link icon (top-right corner of the popover). */
   prPopoverPRLink(): Locator {
-    return this.prTopbarPopover().getByTestId("pr-popover-pr-link");
+    return this.prChipPopover().getByTestId("pr-popover-pr-link");
   }
 
   /** Header external-link icon (top-right corner of the popover). */
   prPopoverExternalLink(): Locator {
-    return this.prTopbarPopover().getByTestId("pr-popover-external-link");
+    return this.prChipPopover().getByTestId("pr-popover-external-link");
   }
 
   /** Footer "updated Ns ago" timestamp text. */
   prPopoverUpdatedAt(): Locator {
-    return this.prTopbarPopover().getByTestId("pr-popover-updated-at");
+    return this.prChipPopover().getByTestId("pr-popover-updated-at");
   }
 
   /** Footer spinner + "Updating…", shown while a refresh is in flight. */
   prPopoverUpdating(): Locator {
-    return this.prTopbarPopover().getByTestId("pr-popover-updating");
+    return this.prChipPopover().getByTestId("pr-popover-updating");
   }
 
   /** Empty-state row when the PR has no checks yet. */
   prChecksEmpty(): Locator {
-    return this.prTopbarPopover().getByTestId("pr-checks-empty");
+    return this.prChipPopover().getByTestId("pr-checks-empty");
   }
 
   /** "Reconnect GitHub" link rendered when auth health is unhealthy. */
   prPopoverReconnectLink(): Locator {
-    return this.prTopbarPopover().getByTestId("pr-popover-reconnect-link");
+    return this.prChipPopover().getByTestId("pr-popover-reconnect-link");
   }
 
   /**
-   * Open the popover by hovering the topbar button. Waits for the open delay
-   * (~150ms in PRTopbarButton) plus a small buffer.
-   *
-   * To keep the popover open while interacting with rows, the test should
-   * hover the popover content directly afterwards (Playwright hover() over a
-   * row inside the popover keeps the cursor in the open region).
-   */
-  async hoverPRTopbar(): Promise<void> {
-    await expect(async () => {
-      const button = this.prTopbarButton();
-      await button.scrollIntoViewIfNeeded();
-      const box = await button.boundingBox();
-      expect(box).not.toBeNull();
-      await button.focus();
-      await this.page.mouse.move(0, 0);
-      await this.page.mouse.move(box!.x + box!.width / 2, box!.y + box!.height / 2);
-      await button.dispatchEvent("mouseover", { bubbles: true });
-      await button.dispatchEvent("mouseenter", { bubbles: false });
-      await button.dispatchEvent("mousemove", { bubbles: true });
-      await expect(this.prTopbarPopover()).toBeVisible({ timeout: 1_500 });
-    }).toPass({ timeout: 10_000 });
-  }
-
-  /**
-   * Desktop chip hover popover content. The chip's Popover renders PRCIPopover
-   * (test id `pr-topbar-popover-inner`) directly, without the topbar's
-   * `pr-topbar-popover` wrapper, so this is the chip-scoped accessor for the
-   * open hover card.
+   * Desktop chip hover popover content: PRCIPopover, whose test id
+   * `pr-topbar-popover-inner` predates the chip.
    */
   prChipPopover(): Locator {
-    // Scope to the visible instance: dock/mobile layouts can leave stale or
+    // Scope to the visible instance: the header and status-bar chips can leave stale or
     // hidden popover mounts in the DOM, and an unscoped getByTestId would bind
     // to one of those and make hover assertions flaky.
     return this.page.locator("[data-testid='pr-topbar-popover-inner']:visible").first();
@@ -1029,8 +993,8 @@ export class SessionPage {
 
   /**
    * Open the chip's hover popover by hovering the chat-status-bar CI chip.
-   * Mirrors {@link hoverPRTopbar}: moves the real cursor onto the chip and
-   * also dispatches the hover events so the open is reliable across browsers.
+   * Moves the real cursor onto the chip and also dispatches the hover events
+   * so the open is reliable across browsers.
    */
   async hoverPRChip(): Promise<void> {
     await expect(async () => {
@@ -1072,30 +1036,6 @@ export class SessionPage {
    */
   async clickSessionChatTab(): Promise<void> {
     await this.page.locator('[data-testid^="session-tab-"]:visible').first().click();
-  }
-
-  /** Expanded Review dialog shared by the desktop and mobile task layouts. */
-  reviewDialog(): Locator {
-    return this.page.getByRole("dialog", { name: "Review Changes" });
-  }
-
-  /** Current-PR trigger rendered in Review when the task has multiple PRs. */
-  reviewPRSelectorTrigger(): Locator {
-    return this.page.getByTestId("review-pr-selector-trigger");
-  }
-
-  /** Portaled PR selector menu; intentionally page-scoped rather than dialog-scoped. */
-  reviewPRSelectorMenu(): Locator {
-    return this.page.getByTestId("review-pr-selector-menu");
-  }
-
-  /** One PR choice in the expanded Review selector. */
-  reviewPRSelectorItem(owner: string, repo: string, prNumber: number): Locator {
-    return this.page.getByTestId(`review-pr-selector-item-${owner}-${repo}-${prNumber}`);
-  }
-
-  walkthroughEditorRange(): Locator {
-    return this.page.getByTestId("walkthrough-editor-range");
   }
 
   /** Expand a collapsible section in the changes panel if currently collapsed. */

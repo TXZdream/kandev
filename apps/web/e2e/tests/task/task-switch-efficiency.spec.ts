@@ -117,8 +117,8 @@ test.describe("progressive task navigation", () => {
       expect(heldFeedback.requestCount()).toBe(1);
 
       heldFeedback.release();
-      await expect(session.prTopbarButton()).toBeVisible({ timeout: 15_000 });
-      await session.hoverPRTopbar();
+      await expect(session.prStatusChip()).toBeVisible({ timeout: 15_000 });
+      await session.hoverPRChip();
       await expect(session.prCheckGroupCount("failed")).toHaveText("1");
 
       await apiClient.mockGitHubSeedPRFeedback({
