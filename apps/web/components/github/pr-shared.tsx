@@ -49,39 +49,6 @@ export function formatElapsed(startedAt: string): string {
   return formatMs(Date.now() - new Date(startedAt).getTime());
 }
 
-export function AuthorAvatar({ src, author }: { src: string; author: string }) {
-  const inner = src ? (
-    <img src={src} alt={author} className="h-5 w-5 rounded-full shrink-0" />
-  ) : (
-    <div className="h-5 w-5 rounded-full bg-muted flex items-center justify-center shrink-0 text-[10px] font-medium text-muted-foreground">
-      {author[0]?.toUpperCase() ?? "?"}
-    </div>
-  );
-  return (
-    <a
-      href={`https://github.com/${author}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="shrink-0 cursor-pointer"
-    >
-      {inner}
-    </a>
-  );
-}
-
-export function AuthorLink({ author }: { author: string }) {
-  return (
-    <a
-      href={`https://github.com/${author}`}
-      target="_blank"
-      rel="noopener noreferrer"
-      className="inline-block min-w-0 max-w-full truncate text-xs font-medium hover:underline cursor-pointer sm:max-w-none"
-    >
-      {author}
-    </a>
-  );
-}
-
 export function CollapsibleSection({
   title,
   count,

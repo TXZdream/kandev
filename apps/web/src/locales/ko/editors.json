@@ -49,6 +49,5 @@
   "strikethroughCmdShiftX": "취소선 (Cmd+Shift+X)",
   "toggleCode": "코드 전환",
   "underlineCmdU": "밑줄 (Cmd+U)",
-  "downloadFile": "파일 다운로드",
-  "symlink": "심볼릭 링크"
+  "downloadFile": "파일 다운로드"
 }

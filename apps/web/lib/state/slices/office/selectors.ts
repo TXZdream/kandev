@@ -59,15 +59,6 @@ export function selectOfficeAgentProfile(
   return selectOfficeAgentProfiles(state).find((agent) => agent.id === agentProfileId);
 }
 
-/** The active project by id, scoped to the active workspace. */
-export function selectOfficeProject(
-  state: AppState,
-  projectId: string | null | undefined,
-): Project | undefined {
-  if (!projectId) return undefined;
-  return selectOfficeProjects(state).find((project) => project.id === projectId);
-}
-
 export function selectOfficeTaskIsRunning(
   state: AppState,
   task: Pick<OfficeTask, "id" | "workspaceId" | "statusSummary">,

@@ -34,10 +34,6 @@ export function markTerminalOutput(terminalId: string, terminal: Terminal): void
   }
 }
 
-export function isTerminalBusy(terminalId: string): boolean {
-  return busyByTerminalId.get(terminalId) ?? false;
-}
-
 export function clearTerminalBusy(terminalId: string): void {
   busyByTerminalId.delete(terminalId);
 }

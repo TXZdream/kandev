@@ -49,6 +49,5 @@
   "strikethroughCmdShiftX": "取り消し線 (Cmd+Shift+X)",
   "toggleCode": "コードの切り替え",
   "underlineCmdU": "下線 (Cmd+U)",
-  "downloadFile": "ファイルをダウンロード",
-  "symlink": "シンボリックリンク"
+  "downloadFile": "ファイルをダウンロード"
 }

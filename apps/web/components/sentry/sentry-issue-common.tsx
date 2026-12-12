@@ -54,11 +54,3 @@ export function statusBadgeClass(status: SentryStatus | undefined): string {
 // Callers inside React should pass `useDateLocale()` so the value re-renders
 // when a lazily loaded locale lands; the default keeps other callers correct.
 export const formatRelative = formatTimeDistance;
-
-// Backend wraps Sentry errors as `sentry api: status N: …`. 401/403 mean the
-// token is invalid; everything else is propagated verbatim.
-const AUTH_STATUS_RE = /\bstatus (?:401|403)\b/i;
-
-export function isSentryAuthError(error: string): boolean {
-  return AUTH_STATUS_RE.test(error);
-}

@@ -12,7 +12,3 @@ export function markSessionTabUserActivationIntent(sessionId: string | null | un
     expiresAt: Date.now() + SESSION_TAB_USER_ACTIVATION_TTL_MS,
   });
 }
-
-export function clearSessionTabUserActivationIntentsForTest(): void {
-  sessionTabActivationIntents.clear();
-}

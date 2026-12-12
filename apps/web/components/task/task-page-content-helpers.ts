@@ -24,9 +24,6 @@ export type TaskTopbarRepository = {
   browserUrl: string | null;
 };
 
-export const CREATION_PENDING_SEARCH_PARAM = "creation";
-export const CREATION_PENDING_SEARCH_VALUE = "pending";
-
 export function shouldReservePageLevelMobileFeedbackOffset(params: {
   isMobile: boolean;
   hasTaskMoveError: boolean;
@@ -201,22 +198,6 @@ export function buildTaskFromKanban(kanbanTask: KanbanState["tasks"][number]): T
     created_at: kanbanTask.createdAt ?? "",
     updated_at: kanbanTask.updatedAt ?? "",
     metadata: kanbanTask.metadata,
-  };
-}
-
-export function resolveTaskIds(task: Task | null) {
-  const taskValues = task ?? ({} as Task);
-  const primaryRepository = taskValues.repositories?.[0];
-  return {
-    taskId: taskValues.id ?? null,
-    workflowId: taskValues.workflow_id ?? null,
-    workspaceId: taskValues.workspace_id ?? null,
-    projectId: taskValues.project_id ?? null,
-    workflowStepId: taskValues.workflow_step_id ?? null,
-    primaryExecutorType: taskValues.primary_executor_type ?? null,
-    baseBranch: primaryRepository?.base_branch,
-    pullRequestTarget: primaryRepository?.branch_policy_pull_request_target || undefined,
-    isArchived: !!taskValues.archived_at,
   };
 }
 

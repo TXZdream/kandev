@@ -13,13 +13,7 @@ export type ImageAttachment = {
   size: number; // File size in bytes
   width: number; // Image width in pixels
   height: number; // Image height in pixels
-};
-
-// Supported image types
-export const SUPPORTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "image/webp"];
-
-// Size limits
-export const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB per image
+}; // 10MB per image
 export const MAX_TOTAL_SIZE = 20 * 1024 * 1024;
 
 type ImageAttachmentPreviewProps = {

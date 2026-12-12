@@ -49,6 +49,5 @@
   "strikethroughCmdShiftX": "Strikethrough (Cmd+Shift+X)",
   "toggleCode": "Toggle code",
   "underlineCmdU": "Underline (Cmd+U)",
-  "downloadFile": "Download file",
-  "symlink": "Symlink"
+  "downloadFile": "Download file"
 }

@@ -9,13 +9,6 @@ import { cn } from "@/lib/utils";
 const BADGE_BASE = "shrink-0 border px-1 py-0.5 text-[10px] font-medium leading-none";
 const BADGE_INFO = "rounded border-primary/35 bg-primary/10 text-primary";
 const BADGE_WARN = "rounded border-amber-500/30 bg-amber-500/10 text-amber-600 dark:text-amber-400";
-/**
- * Exported because the integrations index sizes its own copy for a card while
- * the menu sizes one for a row. Only the colour is shared — that is the part
- * that must not drift, since the two badges claim the same thing.
- */
-export const BADGE_OK_COLORS =
-  "border-emerald-500/30 bg-emerald-500/10 text-emerald-600 dark:text-emerald-400";
 
 /**
  * The badges that qualify a record wherever it is listed.

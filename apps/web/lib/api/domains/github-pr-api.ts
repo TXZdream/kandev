@@ -29,19 +29,6 @@ export async function getPRFeedback(
   );
 }
 
-export async function getPRStatus(
-  workspaceId: string,
-  owner: string,
-  repo: string,
-  number: number,
-  options?: ApiRequestOptions & { expectedHost?: string },
-) {
-  return fetchJson<GitHubPRStatus>(
-    `/api/v1/github/prs/${owner}/${repo}/${number}/status?${workspaceQuery(workspaceId, options?.expectedHost)}`,
-    options,
-  );
-}
-
 export async function getPRStatusesBatch(
   workspaceId: string,
   refs: PRStatusRef[],
@@ -55,23 +42,6 @@ export async function getPRStatusesBatch(
       ...(options?.init ?? {}),
     },
   });
-}
-
-export async function submitPRReview(
-  workspaceId: string,
-  ref: PRStatusRef,
-  event: PRReviewEvent,
-  body?: string,
-) {
-  return fetchJson<{ submitted: boolean }>(
-    `/api/v1/github/prs/${ref.owner}/${ref.repo}/${ref.number}/reviews?${workspaceQuery(workspaceId, ref.expected_host)}`,
-    {
-      init: {
-        method: "POST",
-        body: JSON.stringify({ event, body: body ?? "" }),
-      },
-    },
-  );
 }
 
 export async function mergePR(

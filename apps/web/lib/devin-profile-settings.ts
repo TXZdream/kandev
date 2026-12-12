@@ -11,7 +11,6 @@ export const DEVIN_AGENT_ID = "devin-acp";
 export const DEVIN_SANDBOX_ENV_KEY = "DEVIN_SANDBOX";
 export const DEVIN_SMART_MODE = "smart";
 export const DEVIN_AUTONOMOUS_MODE = "autonomous";
-export const DEVIN_BYPASS_MODE = "bypass";
 
 export type DevinSandboxPreference = "inherit" | "disabled" | "enabled";
 

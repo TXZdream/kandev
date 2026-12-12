@@ -40,8 +40,6 @@ export type SidebarLayout = {
   unsupportedVersion?: boolean;
 };
 
-export const DEFAULT_SIDEBAR_NODE_IDS = BUILTIN_LAYOUT_NODES.map((node) => node.id);
-
 export type SidebarBuiltinNodeId = BuiltinLayoutNodeId;
 
 export function defaultSidebarLayout(): SidebarLayout {

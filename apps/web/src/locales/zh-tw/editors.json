@@ -49,6 +49,5 @@
   "strikethroughCmdShiftX": "刪除線（Cmd+Shift+X）",
   "toggleCode": "切換程式碼",
   "underlineCmdU": "下劃線（Cmd+U）",
-  "downloadFile": "下載檔案",
-  "symlink": "符號連結"
+  "downloadFile": "下載檔案"
 }

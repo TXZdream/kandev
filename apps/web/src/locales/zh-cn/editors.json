@@ -49,6 +49,5 @@
   "strikethroughCmdShiftX": "删除线（Cmd+Shift+X）",
   "toggleCode": "切换代码",
   "underlineCmdU": "下划线（Cmd+U）",
-  "downloadFile": "下载文件",
-  "symlink": "符号链接"
+  "downloadFile": "下载文件"
 }
