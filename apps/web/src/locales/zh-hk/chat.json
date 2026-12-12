@@ -215,6 +215,8 @@
   "changeReceiptUndo": "撤銷",
   "changeReceiptUndoing": "正在撤銷…",
   "changeReceiptUndone": "已撤銷",
+  "changeReceiptApplying": "正在套用到運行中的工作階段",
+  "changeReceiptAppliesNextReply": "已套用。運行中的工作階段會在目前回覆結束後生效。",
   "changeReceiptConflict": "無法撤銷：之後又有新的修改。請先撤銷較新的那次更改。",
   "changeReceiptConflictExternal": "無法撤銷：之後又有新的修改。",
   "changeReceiptFailed": "撤銷失敗，請重試。",

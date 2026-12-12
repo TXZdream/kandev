@@ -215,6 +215,8 @@
   "changeReceiptUndo": "元に戻す",
   "changeReceiptUndoing": "元に戻しています…",
   "changeReceiptUndone": "元に戻しました",
+  "changeReceiptApplying": "実行中のセッションに適用しています",
+  "changeReceiptAppliesNextReply": "適用しました。実行中のセッションでは現在の応答の後に反映されます。",
   "changeReceiptConflict": "元に戻せません。その後に再度変更されています。先に新しい変更を元に戻してください。",
   "changeReceiptConflictExternal": "元に戻せません。その後に再度変更されています。",
   "changeReceiptFailed": "元に戻せませんでした。もう一度お試しください。",

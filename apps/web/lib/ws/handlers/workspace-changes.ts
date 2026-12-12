@@ -10,6 +10,9 @@ export function registerWorkspaceChangesHandlers(store: StoreApi<AppState>): WsH
     "workspace.change.undone": (message) => {
       store.getState().upsertWorkspaceChange(message.payload.change);
     },
+    "workspace.change.effective": (message) => {
+      store.getState().markWorkspaceChangeEffective(message.payload.change_id);
+    },
     "assistant.hold.created": (message) => {
       store.getState().upsertAssistantHold(message.payload.hold);
     },

@@ -890,6 +890,7 @@ func (s *Service) handleAgentReady(ctx context.Context, data watcher.AgentEventD
 		return
 	}
 	s.repairDeferredBackgroundWork(ctx, data.SessionID, data.AgentExecutionID)
+	s.applyWaitingLiveChanges(ctx, data.TaskID, data.SessionID)
 	// A passthrough queue entry requiring the executor path (a lifecycle
 	// reservation or an attachment-bearing ordinary entry) cannot be executed
 	// while this ready handler holds the per-session guard: executeQueuedMessage

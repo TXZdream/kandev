@@ -215,6 +215,8 @@
   "changeReceiptUndo": "復原",
   "changeReceiptUndoing": "正在復原…",
   "changeReceiptUndone": "已復原",
+  "changeReceiptApplying": "正在套用至執行中的工作階段",
+  "changeReceiptAppliesNextReply": "已套用。執行中的工作階段會在目前回覆結束後生效。",
   "changeReceiptConflict": "無法復原：之後又有新的修改。請先復原較新的那次變更。",
   "changeReceiptConflictExternal": "無法復原：之後又有新的修改。",
   "changeReceiptFailed": "復原失敗，請重試。",

@@ -16,7 +16,7 @@ type Props = {
 
 /**
  * The configuration conversation's own controls inside the assistant panel:
- * restarting its session so it picks up changed configuration. An unfinished
+ * restarting a stuck conversation as a blank replacement. An unfinished
  * restart is reported by the conversation view itself; this bar reports only
  * an error that left the conversation in place.
  */

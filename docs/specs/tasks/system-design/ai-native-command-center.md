@@ -25,9 +25,8 @@ transports keep their contracts. Three boundaries change:
   entry point".
 - **Change safety.** Configuration tool handlers
   (`apps/backend/internal/mcp/handlers/config_*_handlers.go`) write directly.
-  There is no record of the prior state and no undo. Some changes reach running
-  sessions only after the restart flow in
-  `apps/web/components/config-chat/config-chat-restart-confirmation.tsx`.
+  There is no record of the prior state and no undo. A step's session
+  settings reach a session only when its task enters the step.
 - **Web shell.** `apps/web/src/app-shell.tsx` mounts three separate assistant
   hosts (`ConfigChatProvider`, `QuickChatProvider`, `WorkspaceCopilotHost`).
   Task detail renders `DockviewDesktopLayout`
@@ -180,14 +179,32 @@ workspace_changes:
 
 ## Live application of changes
 
-- Changes that alter a session's tool manifest or agent binding publish
-  `workspace.change.applied` with the affected kinds. The lifecycle manager
-  refreshes idle sessions immediately and running sessions at their next turn
-  boundary, using the existing MCP profile recovery path
-  (`apps/backend/internal/agent/runtime/lifecycle/mcp_profile_recovery.go`).
-- The receipt shows `Applying` until the refresh acknowledgement for the
-  originating session arrives, then `Applied` (AC-001.7). The manual restart
-  confirmation UI is removed.
+- Assistant tools read current workspace state on every call, so a change is
+  in effect for the conversation that made it as soon as it commits. Of the
+  journaled kinds, only a `workflow_step.update` that changes the step's
+  `configure_session` on-enter action alters a session that is already
+  running: the original session of each task in that step.
+- When it records such a change, the workflow service marks the
+  `workspace.change.applied` payload `applying: true`. The flag is not stored;
+  a change read back later is already in effect.
+- The orchestrator subscribes to `workspace.change.applied` and
+  `workspace.change.undone`. For a step update whose session settings changed,
+  it applies the step's current settings through the existing
+  `configure_session` path (`applyWorkflowSessionConfig`): an idle session
+  changes at once, a stopped session stores them for its next start, and a
+  session mid-turn takes them at its next `agent.ready` turn boundary, before
+  any queued prompt.
+- Once no affected session is still mid-turn, the orchestrator publishes
+  `workspace.change.effective` with `workspace_id` and `change_id`. Sessions
+  that wait are tracked in process; after a backend restart, launch applies
+  the stored settings.
+- The receipt shows `Applying` until `workspace.change.effective` arrives,
+  then the ordinary applied state (AC-001.7). An effective event that arrives
+  before the applied event is remembered, so the receipt never sticks.
+- The configuration conversation keeps its Restart session control as the
+  recovery tool for a stuck conversation
+  ([configuration chat restart](../requirements/configuration-chat-restart.md));
+  it is not needed to apply changes.
 
 ## Today Inbox
 
@@ -356,8 +373,7 @@ workspace_changes:
   owner rather than the panel frame.
 - Settings no longer carries a floating configuration popover. Its header
   button opens the assistant on the workspace's configuration conversation;
-  restart lives in a bar above that conversation until live application
-  replaces it.
+  a bar above that conversation offers Restart session for recovery.
 
 ## Phone composition
 
@@ -378,8 +394,8 @@ workspace_changes:
   the result is posted to the thread as a system message.
 - Assistant unavailable: inbox, board, overlays, and Task Thread headers keep
   working from stores; the composer shows a retry state.
-- Refresh never acknowledged within 30 seconds: receipt shows `Applied, takes
-  effect on next message` with the session named.
+- No `workspace.change.effective` within 30 seconds: the receipt says running
+  sessions pick the change up after their current reply.
 
 ## Security
 

@@ -1002,6 +1002,10 @@ type Service struct {
 	// Workflow step getter for prompt building
 	workflowStepGetter WorkflowStepGetter
 
+	// liveChanges holds sessions that take edited step settings at their
+	// next turn boundary.
+	liveChanges liveChangeTracker
+
 	// officeLaunchProfilePreview returns the execution profile Office would
 	// launch an agent with, without recording any routing decision.
 	officeLaunchProfilePreview OfficeLaunchProfilePreviewFunc
@@ -3656,6 +3660,9 @@ func (s *Service) subscribeStartupEvents() {
 
 	// Reconcile queued tasks when WIP limits or feeder settings change.
 	s.subscribeWorkflowQueueEvents()
+
+	// Apply edited step session settings to sessions already in the step.
+	s.subscribeLiveChangeEvents()
 
 	// Invalidate the compiled-step cache when workflow steps change.
 	s.subscribeWorkflowStepCacheEvents()

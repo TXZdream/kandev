@@ -44,4 +44,18 @@ describe("workspace changes slice", () => {
       ["c2", "applied"],
     ]);
   });
+
+  it("ends the applying state when the change takes effect, even before it arrives", () => {
+    const store = makeStore();
+    store.getState().upsertWorkspaceChange(change({ applying: true }));
+    store.getState().markWorkspaceChangeEffective("c1");
+    store.getState().markWorkspaceChangeEffective("c2");
+    store.getState().upsertWorkspaceChange(change({ id: "c2", applying: true }));
+
+    const list = store.getState().workspaceChanges.bySession.s1 ?? [];
+    expect(list.map((item) => [item.id, item.applying])).toEqual([
+      ["c1", false],
+      ["c2", false],
+    ]);
+  });
 });

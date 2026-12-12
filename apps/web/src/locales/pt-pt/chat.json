@@ -215,6 +215,8 @@
   "changeReceiptUndo": "Anular",
   "changeReceiptUndoing": "A anular…",
   "changeReceiptUndone": "Anulado",
+  "changeReceiptApplying": "A aplicar às sessões em execução",
+  "changeReceiptAppliesNextReply": "Aplicado. As sessões em execução recebem-no após a resposta atual.",
   "changeReceiptConflict": "Não é possível anular: foi alterado novamente depois. Anule primeiro a alteração mais recente.",
   "changeReceiptConflictExternal": "Não é possível anular: foi alterado novamente depois.",
   "changeReceiptFailed": "Não foi possível anular. Tente novamente.",

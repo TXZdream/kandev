@@ -82,8 +82,11 @@ const (
 const (
 	WorkspaceChangeApplied = "workspace.change.applied"
 	WorkspaceChangeUndone  = "workspace.change.undone"
-	AssistantHoldCreated   = "assistant.hold.created"
-	AssistantHoldUpdated   = "assistant.hold.updated"
+	// WorkspaceChangeEffective follows an applying change once every session
+	// it affects runs with it.
+	WorkspaceChangeEffective = "workspace.change.effective"
+	AssistantHoldCreated     = "assistant.hold.created"
+	AssistantHoldUpdated     = "assistant.hold.updated"
 )
 
 // Event types for workflow steps

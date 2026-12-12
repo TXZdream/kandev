@@ -47,6 +47,8 @@ func (s *Service) RecordChange(ctx context.Context, change *models.WorkspaceChan
 			zap.String("kind", string(change.Kind)), zap.String("resource_id", change.ResourceID), zap.Error(err))
 		return false
 	}
+	change.Applying = change.Kind == models.ChangeKindStepUpdate &&
+		models.StepSessionSettingsChanged(change.Before, change.After)
 	s.publishChange(ctx, events.WorkspaceChangeApplied, change)
 	return true
 }

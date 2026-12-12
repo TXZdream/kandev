@@ -5,6 +5,8 @@ export type WorkspaceChangesSliceState = {
   workspaceChanges: {
     /** Changes an assistant conversation made, oldest first. */
     bySession: Record<string, WorkspaceChange[] | undefined>;
+    /** Changes whose sessions all run with them, kept for late applied events. */
+    effectiveIds: Record<string, true | undefined>;
     /** Irreversible assistant actions, open or resolved, by hold ID. */
     holdsById: Record<string, AssistantHold | undefined>;
   };
@@ -12,6 +14,8 @@ export type WorkspaceChangesSliceState = {
 
 export type WorkspaceChangesSliceActions = {
   upsertWorkspaceChange: (change: WorkspaceChange) => void;
+  /** Ends a change's applying state once every affected session has it. */
+  markWorkspaceChangeEffective: (changeId: string) => void;
   upsertAssistantHold: (hold: AssistantHold) => void;
   /** Replaces the workspace's open holds with a fresh server list. */
   setOpenAssistantHolds: (workspaceId: string, holds: AssistantHold[]) => void;

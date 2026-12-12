@@ -215,6 +215,8 @@
   "changeReceiptUndo": "실행 취소",
   "changeReceiptUndoing": "실행 취소 중…",
   "changeReceiptUndone": "실행 취소됨",
+  "changeReceiptApplying": "실행 중인 세션에 적용하는 중",
+  "changeReceiptAppliesNextReply": "적용했습니다. 실행 중인 세션에는 현재 응답이 끝난 뒤 반영됩니다.",
   "changeReceiptConflict": "실행 취소할 수 없습니다. 이후에 다시 변경되었습니다. 최신 변경을 먼저 실행 취소하세요.",
   "changeReceiptConflictExternal": "실행 취소할 수 없습니다. 이후에 다시 변경되었습니다.",
   "changeReceiptFailed": "실행 취소에 실패했습니다. 다시 시도하세요.",

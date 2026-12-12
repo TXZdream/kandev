@@ -3,7 +3,7 @@ import type { AppState } from "../../app-state-types";
 import type { WorkspaceChangesSlice, WorkspaceChangesSliceState } from "./types";
 
 export const defaultWorkspaceChangesState: WorkspaceChangesSliceState = {
-  workspaceChanges: { bySession: {}, holdsById: {} },
+  workspaceChanges: { bySession: {}, effectiveIds: {}, holdsById: {} },
 };
 
 type ImmerSet = Parameters<
@@ -21,9 +21,21 @@ export const createWorkspaceChangesSlice = (set: ImmerSet): WorkspaceChangesSlic
       const index = list.findIndex((item) => item.id === change.id);
       // An undone change never returns to applied.
       if (index >= 0 && list[index].status === "undone") return;
-      if (index >= 0) list[index] = change;
-      else list.push(change);
+      const next = draft.workspaceChanges.effectiveIds[change.id]
+        ? { ...change, applying: false }
+        : change;
+      if (index >= 0) list[index] = next;
+      else list.push(next);
       draft.workspaceChanges.bySession[sessionId] = list;
+    }),
+
+  markWorkspaceChangeEffective: (changeId) =>
+    set((draft) => {
+      draft.workspaceChanges.effectiveIds[changeId] = true;
+      for (const list of Object.values(draft.workspaceChanges.bySession)) {
+        const change = list?.find((item) => item.id === changeId);
+        if (change) change.applying = false;
+      }
     }),
 
   upsertAssistantHold: (hold) =>

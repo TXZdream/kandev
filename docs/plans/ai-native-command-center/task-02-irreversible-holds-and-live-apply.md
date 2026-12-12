@@ -32,10 +32,12 @@ user confirms them. Changes reach running sessions without a manual restart.
   `POST .../holds/:id/confirm` and `.../cancel` (idempotent, authz re-checked,
   stored arguments executed exactly); result delivery to the waiting turn.
   Reuse the shape of `coordinator_propose.go` where it fits.
-- Session refresh on `workspace.change.applied` via the MCP profile recovery
-  path; refresh acknowledgement event; receipt `Applying` to `Applied`.
-- Remove `config-chat-restart-confirmation.tsx`, `config-chat-restart-status.tsx`,
-  `use-config-chat-restart.ts` and their call sites.
+- Apply edited step session settings (`configure_session`) to sessions
+  already in the step on `workspace.change.applied`;
+  `workspace.change.effective` acknowledgement; receipt `Applying` to
+  `Applied`.
+- Keep the configuration conversation's Restart session control as a recovery
+  tool; it is no longer presented as the way to apply changes.
 - `ConfirmationCard` web component in the existing transcript.
 
 ## ASCII UI preview
@@ -59,9 +61,9 @@ See [plan.md UI-04](plan.md#ui-04-receipt-and-hold-states-inline-in-any-conversa
 
 1. A merge or delete requested by the assistant does nothing until confirmed;
    double confirm executes once; cancel delivers a cancellation to the agent.
-2. A model default change made in one session takes effect in an idle second
-   session without a restart, and the receipt reads `Applied` only after the
-   acknowledgement.
+2. A step's model setting changed from one conversation takes effect in an
+   idle session already in that step without a restart, and the receipt reads
+   `Applied` only after the acknowledgement.
 
 ## Verification commands
 
@@ -76,8 +78,8 @@ cd apps && pnpm --filter @kandev/web e2e -- irreversible-hold.spec.ts
 
 - `apps/backend/internal/mcp/server/builtin_registration.go`
 - `apps/backend/internal/mcp/handlers/coordinator_propose.go` (reference)
-- `apps/backend/internal/agent/runtime/lifecycle/mcp_profile_recovery.go`
-- `apps/web/components/config-chat/` (restart flow removal)
+- `apps/backend/internal/orchestrator/workflow_session_config.go`
+- `apps/web/components/quick-chat/change-receipts.tsx`
 
 ## Results
 
@@ -97,5 +99,19 @@ holds load from `GET /workspaces/:id/holds?status=held` and stay live through
 reopens from a late event. Cards appear under the receipts in the assistant
 conversation that held them and in the Today Inbox `Needs you` list.
 
-Remaining: live application of changes to running sessions, removal of the
-restart confirmation UI, and the `irreversible-hold.spec.ts` E2E.
+Slice 3 (live apply): scoped to what can change a running session. Assistant
+tools read live state, so only a `workflow_step.update` that changes the
+step's `configure_session` action needs applying. Such a change is published
+with `applying: true`; the orchestrator applies the step's settings to each
+task's original session in the step (idle at once, stopped on next start,
+mid-turn at the next `agent.ready`), then publishes
+`workspace.change.effective`. The receipt shows `Applying` until then, and
+after 30 seconds says running sessions pick it up after their current reply.
+The configuration conversation's Restart session control stays as the
+recovery tool of `configuration-chat-restart.md`; only the "restart to apply
+changes" framing was removed. Verified with
+`go test -trimpath ./internal/orchestrator/ ./internal/workflow/...
+./internal/gateway/websocket/ ./internal/mcp/...` and the workspace-changes
+slice and receipt vitest suites.
+
+Remaining: the `irreversible-hold.spec.ts` E2E.

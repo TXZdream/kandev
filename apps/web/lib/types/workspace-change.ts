@@ -23,9 +23,17 @@ export type WorkspaceChange = {
   status: WorkspaceChangeStatus;
   created_at: string;
   undone_at?: string;
+  /** Set on a live change that running sessions have yet to pick up. */
+  applying?: boolean;
 };
 
 export type WorkspaceChangeEventPayload = {
   workspace_id: string;
   change: WorkspaceChange;
+};
+
+/** Every session an applying change affects now runs with it. */
+export type WorkspaceChangeEffectivePayload = {
+  workspace_id: string;
+  change_id: string;
 };

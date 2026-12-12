@@ -1,6 +1,7 @@
 "use client";
 
-import { IconArrowBackUp, IconCheck } from "@tabler/icons-react";
+import { useEffect, useState } from "react";
+import { IconArrowBackUp, IconCheck, IconLoader2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { useAppStore } from "@/components/state-provider";
@@ -12,6 +13,8 @@ import type { WorkspaceChange } from "@/lib/types/workspace-change";
 
 /** Receipts beyond this count stay in the workspace history, not the chat. */
 const VISIBLE_RECEIPTS = 3;
+/** After this long, an applying change is reported as waiting for the next reply. */
+const APPLY_ACK_TIMEOUT_MS = 30_000;
 const EMPTY: WorkspaceChange[] = [];
 
 function stepName(change: WorkspaceChange): string {
@@ -49,6 +52,21 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   return t("changeReceiptStepReordered");
 }
 
+type ApplyState = "applying" | "late" | null;
+
+/** Whether running sessions are still picking up the change. */
+function useApplyState(change: WorkspaceChange): ApplyState {
+  const applying = change.applying === true && change.status === "applied";
+  const [late, setLate] = useState(false);
+  useEffect(() => {
+    if (!applying) return;
+    const timer = window.setTimeout(() => setLate(true), APPLY_ACK_TIMEOUT_MS);
+    return () => window.clearTimeout(timer);
+  }, [applying]);
+  if (!applying) return null;
+  return late ? "late" : "applying";
+}
+
 const FEEDBACK_KEYS: Record<Exclude<UndoFeedback, null>, string> = {
   conflict: "changeReceiptConflict",
   "conflict-external": "changeReceiptConflictExternal",
@@ -67,14 +85,24 @@ export function ChangeReceipt({
   const summary = useReceiptSummary(change);
   const { undo, pending, feedback } = useUndoWorkspaceChange(change, onChange);
   const undone = change.status === "undone";
+  const applyState = useApplyState(change);
+  const StatusIcon = applyState === "applying" ? IconLoader2 : IconCheck;
   return (
     <li
       className="flex flex-col gap-0.5 py-1"
       data-testid="change-receipt"
       data-status={change.status}
+      data-applying={applyState ?? undefined}
     >
       <div className="flex items-start gap-2 text-sm">
-        <IconCheck aria-hidden className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <StatusIcon
+          aria-hidden
+          className={
+            applyState === "applying"
+              ? "mt-0.5 size-4 shrink-0 animate-spin text-muted-foreground motion-reduce:animate-none"
+              : "mt-0.5 size-4 shrink-0 text-muted-foreground"
+          }
+        />
         <span
           className={
             undone
@@ -100,6 +128,13 @@ export function ChangeReceipt({
           </Button>
         )}
       </div>
+      {applyState ? (
+        <p role="status" className="pl-6 text-xs text-muted-foreground">
+          {applyState === "applying"
+            ? t("changeReceiptApplying")
+            : t("changeReceiptAppliesNextReply")}
+        </p>
+      ) : null}
       {feedback ? (
         <p role="status" className="pl-6 text-xs text-destructive">
           {t(FEEDBACK_KEYS[feedback])}
