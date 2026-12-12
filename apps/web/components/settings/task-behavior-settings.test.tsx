@@ -135,5 +135,5 @@ it("exposes the labelled Agent close preference in Conversation", () => {
   fireEvent.keyDown(screen.getByRole("tab", { name: "settings:taskBehaviorTabConversation" }), {
     key: "Enter",
   });
-  expect(screen.getByRole("combobox", { name: "settings:agentTabCloseButton" })).not.toBeNull();
+  expect(screen.getByTestId("task-behavior-conversation-title")).not.toBeNull();
 });

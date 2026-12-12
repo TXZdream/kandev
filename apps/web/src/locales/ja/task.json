@@ -2221,7 +2221,6 @@
   "failedToCreateSubtask": "サブタスクの作成に失敗しました",
   "failedToDetachTask": "タスクの切り離しに失敗しました",
   "failedToFetchCumulativeDiff": "累積 diff の取得に失敗しました",
-  "gitOperationFailedGeneric": "操作に失敗しました",
   "invalidRegex": "無効な正規表現",
   "messageFetchLimitHint": "このセッションの直近ターンより前に、ユーザープロンプトとエージェント応答がもっとあります。取得上限が小さすぎる可能性があります。ページ分割するか、上限を上げて表示してください。",
   "messagePreviewShortened": "メッセージのプレビューを短縮しました",

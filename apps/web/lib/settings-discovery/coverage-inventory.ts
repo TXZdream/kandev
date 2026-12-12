@@ -227,7 +227,13 @@ const UI_SETTINGS_COVERAGE_INVENTORY: SettingsCoverageEvidence[] = [
   userSettingField("keyboard-shortcuts", "keyboard_shortcuts", "keyboard-shortcuts-card.tsx"),
   userSettingField("escape-cancels-agent", "escape_cancels_agent", "general-settings.tsx"),
   userSettingField("terminal", "terminal_font_size", "terminal-settings.tsx"),
-  userSettingField("saved-layouts", "saved_layouts", "layouts/layout-settings.tsx"),
+  supported(
+    "user-settings-saved-layouts",
+    "user_settings",
+    "saved_layouts",
+    source(USER_DTO_SOURCE),
+    USER_TASK,
+  ),
   userSettingField("utility-defaults", "default_utility_model", "utility-agents-settings.tsx"),
   supported(
     "workflow-name",

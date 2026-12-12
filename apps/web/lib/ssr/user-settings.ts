@@ -55,7 +55,6 @@ export function createDefaultUserSettings(): UserSettingsState {
     agentGeneratedTaskTitles: true,
     promptSuggestions: false,
     autoFocusNewTasks: true,
-    agentTabCloseBehavior: "delete_session",
     mcpTaskAgentProfileDefault: "current_task",
     showAnchoredPromptBar: false,
     showScrollToLastPrompt: true,
@@ -66,7 +65,6 @@ export function createDefaultUserSettings(): UserSettingsState {
     showTurnChangedFiles: true,
     showReleaseNotification: true,
     releaseNotesLastSeenVersion: null,
-    savedLayouts: [],
     sidebarViews: [],
     sidebarViewsByWorkspace: {},
     sidebarLayoutsByWorkspace: {},
@@ -136,12 +134,6 @@ export function parseLastSeenDisplay(value: string | undefined): LastSeenDisplay
 /** Parses the transcript message-time display, defaulting to relative. */
 export function parseMessageTimeDisplay(value: string | undefined): MessageTimeDisplay {
   return value === "absolute_short" || value === "absolute_long" ? value : "relative";
-}
-
-export function parseAgentTabCloseBehavior(
-  value: string | undefined,
-): "delete_session" | "hide_panel" {
-  return value === "hide_panel" ? "hide_panel" : "delete_session";
 }
 
 /** Parses the MCP task agent profile default, defaulting to "current_task". */
@@ -294,11 +286,6 @@ function buildBehaviorFields(s: UserSettingsData, current: UserSettingsState) {
     agentGeneratedTaskTitles: s.agent_generated_task_titles ?? current.agentGeneratedTaskTitles,
     promptSuggestions: s.prompt_suggestions ?? current.promptSuggestions,
     autoFocusNewTasks: s.auto_focus_new_tasks ?? current.autoFocusNewTasks,
-    agentTabCloseBehavior: mapDefined(
-      s.agent_tab_close_behavior,
-      current.agentTabCloseBehavior,
-      parseAgentTabCloseBehavior,
-    ),
     mcpTaskAgentProfileDefault: mapDefined(
       s.mcp_task_agent_profile_default,
       current.mcpTaskAgentProfileDefault,
@@ -345,7 +332,6 @@ export function buildCoreFields(
     ...buildIdentityFields(s, current),
     ...buildBehaviorFields(s, current),
     ...buildAppearanceFields(s, current),
-    savedLayouts: s.saved_layouts ?? current.savedLayouts,
     sidebarViewsByWorkspace: s.sidebar_views_by_workspace ?? current.sidebarViewsByWorkspace,
     sidebarLayoutsByWorkspace: s.sidebar_layouts_by_workspace ?? current.sidebarLayoutsByWorkspace,
     sidebarViews: mapDefined(s.sidebar_views, current.sidebarViews, (views) =>

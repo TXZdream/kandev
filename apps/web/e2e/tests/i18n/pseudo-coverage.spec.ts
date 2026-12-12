@@ -184,36 +184,6 @@ const SCREENS: Screen[] = [
   // pointing this entry at `/settings/executors` would just re-import that
   // screen's blocker under a name that hides it.
   {
-    name: "settings — layouts",
-    url: "/settings/preferences/layouts",
-    anchor: "[data-testid=layout-settings]",
-    // NOTE: everything here must be a PERSISTED name. This list is load-bearing
-    // in the wrong direction — a broad token also hides genuinely un-migrated
-    // copy that happens to match it. "Default" already masked the
-    // default-action button once, which rendered a raw English "Default" until
-    // `getDefaultActionState` was fixed to resolve it through the catalog.
-    //
-    // It fails in the OTHER direction too, and has: these entries duplicate
-    // strings that live in `lib/layout/layout-profiles.ts`, with nothing keeping
-    // the two in sync. #2198 changed the Default profile's description and this
-    // list kept the old wording, so it manufactured a phantom finding for every
-    // run between `cc6eb4dd5` and this commit. Re-check these against
-    // `BUILT_IN_LAYOUT_PROFILES` whenever a built-in name or description moves.
-    //
-    // Both groups WERE display strings that are also persisted, and both have
-    // had the key/persisted-value split this note used to ask for:
-    //   - Built-in profile names/descriptions (lib/layout/layout-profiles.ts)
-    //     carry `nameKey`/`descriptionKey`; `name` stays canonical English
-    //     because `upsertBuiltInLayoutOverride` copies it into the saved record.
-    //   - Dockview panel titles (lib/state/layout-manager/constants.ts) carry
-    //     `titleKey`; `toSerializedDockview` writes the canonical English
-    //     `title` into the stored layout JSON, and `normalizePanel` re-resolves
-    //     the display title on restore. `panel-titles.test.ts` covers both
-    //     directions.
-    // Only the two product names are still expected to render as English.
-    allow: ["VS Code", "Agent and VS Code side by side"],
-  },
-  {
     name: "settings — keyboard shortcuts",
     url: "/settings/preferences/keyboard-shortcuts",
     anchor: "[data-testid=chat-submit-key-card]",

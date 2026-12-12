@@ -20,9 +20,8 @@ import { sidebarViewName } from "@/lib/state/slices/ui/sidebar-view-builtins";
 import { SidebarPluginGroupingPicker } from "./sidebar-plugin-grouping-picker";
 import { useSidebarViewTransition } from "@/hooks/domains/sidebar/use-sidebar-view-transition";
 
-// `group` is the command-palette bucket shared with `components/session-commands.tsx`;
-// it is grouping taxonomy rather than this surface's copy, so it migrates with
-// that file. `keywords` are search tokens, not displayed copy.
+// `group` is the shared command-palette bucket; it is grouping taxonomy rather
+// than this surface's copy. `keywords` are search tokens, not displayed copy.
 function useSidebarCommands(
   views: SidebarView[],
   onOpenChange: (open: boolean) => void,

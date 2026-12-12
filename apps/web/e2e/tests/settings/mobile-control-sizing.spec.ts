@@ -1,8 +1,7 @@
 import { expect, test } from "../../fixtures/test-base";
 import { expectTouchControl, expectTouchSquareControl } from "../../helpers/control-sizing";
-import { LayoutSettingsPage } from "../../pages/layout-settings-page";
 
-test("keeps layout actions and repository secret fields touch-sized on mobile", async ({
+test("keeps repository secret fields touch-sized on mobile", async ({
   testPage,
   apiClient,
   seedData,
@@ -16,11 +15,6 @@ test("keeps layout actions and repository secret fields touch-sized on mobile", 
   });
 
   try {
-    const layouts = new LayoutSettingsPage(testPage);
-    await layouts.openFromSettingsIndex();
-    await expectTouchControl(testPage.getByTestId("layout-profile-create"));
-    await expectTouchControl(testPage.getByTestId("layout-profile-duplicate"));
-
     await testPage.goto(`/settings/workspace/${seedData.workspaceId}/repositories`);
     await testPage.getByRole("heading", { name: "E2E Repo", exact: true }).click();
     const editor = testPage.getByTestId("repository-secret-bindings");
@@ -31,7 +25,6 @@ test("keeps layout actions and repository secret fields touch-sized on mobile", 
     await apiClient.deleteSecretIfPresent(secret.id);
   }
 });
-
 test("keeps the executor profile delete action touch-square on a phone", async ({
   testPage,
   apiClient,

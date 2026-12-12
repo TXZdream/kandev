@@ -395,7 +395,7 @@
         "sessions-and-review"
       ],
       "sources": [
-        "apps/web/components/session-commands.tsx",
+        "apps/web/components/quick-chat/quick-chat-cancel-commands.tsx",
         "apps/web/components/task/chat/messages/shell-output-disclosure.tsx",
         "apps/web/components/task/chat/token-usage-display.tsx",
         "apps/backend/internal/agentctl/server/process/workspace_git_status.go",

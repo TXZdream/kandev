@@ -24,8 +24,6 @@ const mocks = vi.hoisted(() => {
 
   return {
     state,
-    toast: vi.fn(),
-    underlyingCancel: vi.fn(async () => {}),
     setCancelTurnPending: (sessionId: string, pending: boolean) => {
       if (pending) state.chatInput.cancellingBySessionId[sessionId] = true;
       else delete state.chatInput.cancellingBySessionId[sessionId];
@@ -33,63 +31,8 @@ const mocks = vi.hoisted(() => {
   };
 });
 
-vi.mock("@/components/toast-provider", () => ({
-  useToast: () => ({ toast: mocks.toast }),
-}));
-
 vi.mock("react-i18next", () => ({
   useTranslation: () => ({ t: (key: string) => key }),
-}));
-
-vi.mock("@/hooks/use-git-operations", () => ({
-  useGitOperations: () => ({}),
-}));
-
-vi.mock("@/hooks/use-git-with-feedback", () => ({
-  gitOperationLabel: (t: (key: string) => string, key: string) => t(key),
-  useGitWithFeedback: () => vi.fn(),
-}));
-
-vi.mock("@/hooks/use-panel-actions", () => ({
-  usePanelActions: () => ({
-    addBrowser: vi.fn(),
-    addTerminal: vi.fn(),
-    addPlan: vi.fn(),
-    addChanges: vi.fn(),
-  }),
-}));
-
-vi.mock("@/components/vcs/vcs-dialogs", () => ({
-  useVcsDialogs: () => ({
-    openCommitDialog: vi.fn(),
-    openPRDialog: vi.fn(),
-  }),
-}));
-
-vi.mock("@/hooks/use-task-archive-confirm", () => ({
-  useTaskArchiveConfirm: () => ({
-    target: null,
-    requestArchive: vi.fn(),
-    closeConfirm: vi.fn(),
-    confirmArchive: vi.fn(),
-    isPending: false,
-  }),
-}));
-
-vi.mock("@/components/task/new-session-dialog", () => ({
-  NewSessionDialog: () => null,
-}));
-
-vi.mock("@/components/task/new-subtask-dialog", () => ({
-  NewSubtaskDialog: () => null,
-}));
-
-vi.mock("@/components/task/task-archive-confirmation", () => ({
-  TaskArchiveConfirmation: () => null,
-}));
-
-vi.mock("@/lib/ws/connection", () => ({
-  getWebSocketClient: () => ({ request: mocks.underlyingCancel }),
 }));
 
 vi.mock("@/components/state-provider", () => ({
@@ -99,7 +42,6 @@ vi.mock("@/components/state-provider", () => ({
   }),
 }));
 
-import { SessionCommands } from "@/components/session-commands";
 import { QuickChatCancelCommands } from "./quick-chat-cancel-commands";
 
 function CommandsProbe({ onCommands }: { onCommands: (commands: CommandItem[]) => void }) {
@@ -134,7 +76,6 @@ describe("QuickChatCancelCommands", () => {
     mocks.state.taskSessions.items["quick-session-b"].cancellation_pending = false;
     mocks.state.taskSessions.items["task-session"].cancellation_pending = false;
     mocks.state.chatInput.cancellingBySessionId = {};
-    mocks.underlyingCancel.mockClear();
   });
 
   afterEach(() => cleanup());
@@ -191,90 +132,6 @@ describe("QuickChatCancelCommands", () => {
     resolveCancel?.();
     await firstRequest;
   });
-
-  it("targets only the active Quick Chat session over a running task while switching and closing", async () => {
-    const quickA = vi.fn(async () => {});
-    const quickB = vi.fn(async () => {});
-    const onCommands = vi.fn();
-    const { rerender } = render(
-      <CommandRegistryProvider>
-        <SessionCommands sessionId="task-session" isAgentRunning />
-        <QuickChatCancelCommands sessionId="quick-session" isWorking onCancel={quickA} />
-        <CommandsProbe onCommands={onCommands} />
-      </CommandRegistryProvider>,
-    );
-
-    let commands = await expectCancellationCount(onCommands, 1);
-    await commands[0].action?.();
-    expect(quickA).toHaveBeenCalledOnce();
-    expect(mocks.underlyingCancel).not.toHaveBeenCalled();
-
-    mocks.state.quickChat.activeSessionId = "quick-session-b";
-    rerender(
-      <CommandRegistryProvider>
-        <SessionCommands sessionId="task-session" isAgentRunning />
-        <QuickChatCancelCommands sessionId="quick-session-b" isWorking onCancel={quickB} />
-        <CommandsProbe onCommands={onCommands} />
-      </CommandRegistryProvider>,
-    );
-    commands = await expectCancellationCount(onCommands, 1);
-    await commands[0].action?.();
-    expect(quickB).toHaveBeenCalledOnce();
-    expect(quickA).toHaveBeenCalledOnce();
-    expect(mocks.underlyingCancel).not.toHaveBeenCalled();
-
-    mocks.state.quickChat.isOpen = false;
-    rerender(
-      <CommandRegistryProvider>
-        <SessionCommands sessionId="task-session" isAgentRunning />
-        <CommandsProbe onCommands={onCommands} />
-      </CommandRegistryProvider>,
-    );
-    commands = await expectCancellationCount(onCommands, 1);
-    await commands[0].action?.();
-    expect(mocks.underlyingCancel).toHaveBeenCalledWith(
-      "agent.cancel",
-      { session_id: "task-session" },
-      15000,
-    );
-
-    mocks.state.quickChat.isOpen = true;
-    rerender(
-      <CommandRegistryProvider>
-        <SessionCommands sessionId="task-session" isAgentRunning />
-        <QuickChatCancelCommands sessionId="quick-session-b" isWorking onCancel={quickB} />
-        <CommandsProbe onCommands={onCommands} />
-      </CommandRegistryProvider>,
-    );
-    commands = await expectCancellationCount(onCommands, 1);
-    await commands[0].action?.();
-    expect(quickB).toHaveBeenCalledTimes(2);
-    expect(mocks.underlyingCancel).toHaveBeenCalledOnce();
-  });
-
-  it.each([
-    ["idle", false, null],
-    ["disconnected clarification", true, { metadata: { agent_disconnected: true } }],
-  ] as const)(
-    "registers no cancellation command for %s Quick Chat state",
-    async (_name, isWorking, pendingClarification) => {
-      const onCommands = vi.fn();
-      render(
-        <CommandRegistryProvider>
-          <SessionCommands sessionId="task-session" isAgentRunning />
-          <QuickChatCancelCommands
-            sessionId="quick-session"
-            isWorking={isWorking}
-            pendingClarification={pendingClarification as never}
-            onCancel={vi.fn(async () => {})}
-          />
-          <CommandsProbe onCommands={onCommands} />
-        </CommandRegistryProvider>,
-      );
-
-      await expectCancellationCount(onCommands, 0);
-    },
-  );
 
   it("skips backend-pending cancellation and clears its failed request guard after failure", async () => {
     const onCancel = vi

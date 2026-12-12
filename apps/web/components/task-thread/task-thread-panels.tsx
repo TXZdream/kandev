@@ -14,7 +14,7 @@ import { InPlaceSheet } from "@/components/in-place-config/in-place-sheet";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import { useFeature } from "@/hooks/domains/features/use-feature";
 import { pluginRegistry, usePluginRegistry } from "@/lib/plugins/registry";
-import { pluginPanelId, resolveTaskPanelTitle } from "@/lib/state/layout-manager/plugin-panels";
+import { pluginPanelId, resolveTaskPanelTitle } from "@/lib/plugins/task-panel-identity";
 import { PluginTaskPanel, registrationIsVisible } from "@/components/task/plugin-task-panel";
 import { useTaskPanelContext } from "@/components/task/task-panel-context";
 import { TaskPlanPanel } from "@/components/task/task-plan-panel";

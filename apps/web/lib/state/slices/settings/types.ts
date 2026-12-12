@@ -8,7 +8,6 @@ import type {
   CustomPrompt,
   Executor,
   NotificationProvider,
-  SavedLayout,
   SidebarTaskColorAutomation,
   ToolStatus,
   LastSeenDisplay,
@@ -437,7 +436,6 @@ export type UserSettingsState = {
   /** Show next-prompt suggestions in the chat composer. */
   promptSuggestions: boolean;
   autoFocusNewTasks: boolean;
-  agentTabCloseBehavior: "delete_session" | "hide_panel";
   mcpTaskAgentProfileDefault: MCPTaskAgentProfileDefault;
   showAnchoredPromptBar: boolean;
   showScrollToLastPrompt: boolean;
@@ -448,7 +446,6 @@ export type UserSettingsState = {
   showTurnChangedFiles: boolean;
   showReleaseNotification: boolean;
   releaseNotesLastSeenVersion: string | null;
-  savedLayouts: SavedLayout[];
   sidebarViews: SidebarView[];
   sidebarViewsByWorkspace: Record<string, SidebarWorkspaceStateApi>;
   sidebarLayoutsByWorkspace: Record<string, SidebarLayoutApi>;

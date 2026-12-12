@@ -2123,7 +2123,6 @@
   "sessionRecoveryGuardPluginUnavailable": "復原期間執行器外掛程式無法使用。Kandev 將重試。",
   "sessionRecoveryGuardRecoveryFailed": "上次復原嘗試失敗。Kandev 將重試。",
   "sessionRecoveryGuardUnstoppable": "後端重啟後無法停止此工作階段之前的代理處理程序。請重啟後端以解除此狀態，然後重試。",
-  "gitOperationFailedGeneric": "操作失敗",
   "invalidGitHubUrl": "GitHub 連結無效 - 應為 github.com/owner/repo 或 .../pull/123",
   "invalidRegex": "正規表示式無效",
   "messageFetchLimitHint": "對於該工作階段的最後一輪，擷取上限可能太小 - 使用者提示詞和代理程式回覆位於更靠前的位置。請翻頁或提高上限以檢視它們。",

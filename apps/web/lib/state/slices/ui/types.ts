@@ -73,7 +73,7 @@ export type MobileSessionCorePanel =
   | "background-work";
 
 /** A plugin task panel id on mobile, `plugin:<pluginId>:<panelKey>` — see
- *  lib/state/layout-manager/plugin-panels.ts's pluginPanelId. */
+ *  lib/plugins/task-panel-identity.ts's pluginPanelId. */
 export type MobileSessionPluginPanel = `plugin:${string}:${string}`;
 
 export type MobileSessionPanel = MobileSessionCorePanel | MobileSessionPluginPanel;

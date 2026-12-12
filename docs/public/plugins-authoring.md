@@ -3687,8 +3687,10 @@ save coordination; the plugin supplies provider fields and persistence.
 native integration health controls. Use it when a plugin must match that
 refresh cadence.
 
-A repository provider may implement `createChangeRequest`. Kandev keeps the native
-Create PR dialog and Git eligibility rules, pushes the selected checkout through the
+A repository provider may implement `createChangeRequest`. The web app currently has no
+Create PR dialog, so the host does not call it; agents open change requests with the
+provider's CLI or API and link them to the task. The contract below describes the
+host behavior when it calls the hook. Kandev applies Git eligibility rules, pushes the selected checkout through the
 executor, and only then invokes the provider with the host-verified task and persisted
 repository plus the session whose checkout was pushed. The provider should forward
 that `sessionId` as an authenticated task-action selector; Kandev derives the exact

@@ -287,14 +287,11 @@ const canUseHooks = (name) => /^[A-Z]/.test(name) || /^use[A-Z]/.test(name);
  * display-shaped property:
  *  - `lib/api` / `lib/types` are the backend's JSON shape. A translated field
  *    name or default value changes what we send and what gets persisted.
- *  - `lib/state/layout-manager` serializes panel titles into saved layouts, so
- *    a locale change would rewrite stored state.
  *  - test helpers and fixtures are not shipped UI.
  */
 const EXCLUDED = [
   /^lib\/api\//,
   /^lib\/types\//,
-  /^lib\/state\/layout-manager\//,
   /\.(test-helpers|fixtures|mocks)\.tsx?$/,
 ];
 const isExcluded = (abs) => {

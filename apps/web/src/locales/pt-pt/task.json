@@ -2123,7 +2123,6 @@
   "sessionRecoveryGuardPluginUnavailable": "O plugin do executor não estava disponível durante a recuperação. O Kandev vai tentar novamente.",
   "sessionRecoveryGuardRecoveryFailed": "A última tentativa de recuperação falhou. O Kandev vai tentar novamente.",
   "sessionRecoveryGuardUnstoppable": "Não foi possível parar o processo do agente anterior desta sessão após o reinício do backend. Reinicie o backend para resolver isto e tente novamente.",
-  "gitOperationFailedGeneric": "A operação falhou",
   "invalidGitHubUrl": "URL do GitHub inválido - esperava-se github.com/owner/repo ou .../pull/123",
   "invalidRegex": "Expressão regular inválida",
   "messageFetchLimitHint": "O limite de obtenção pode ser pequeno demais para o último turno desta sessão - o prompt do utilizador e as respostas do agente ficam mais atrás. Pagine ou aumente o limite para os ver.",

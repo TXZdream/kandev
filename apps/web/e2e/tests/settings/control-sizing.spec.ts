@@ -1,17 +1,7 @@
 import { expect, test } from "../../fixtures/test-base";
 import { expectControlHeight, expectControlWidth } from "../../helpers/control-sizing";
-import { LayoutSettingsPage } from "../../pages/layout-settings-page";
 
 test.describe("Settings control sizing", () => {
-  test("uses the standard desktop height for layout actions", async ({ testPage }) => {
-    await testPage.setViewportSize({ width: 1280, height: 900 });
-    const layouts = new LayoutSettingsPage(testPage);
-    await layouts.open();
-
-    await expectControlHeight(testPage.getByTestId("layout-profile-create"), 28);
-    await expectControlHeight(testPage.getByTestId("layout-profile-duplicate"), 28);
-  });
-
   test("keeps repository secret fields at the standard desktop height", async ({
     testPage,
     apiClient,

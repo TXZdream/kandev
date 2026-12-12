@@ -2204,7 +2204,6 @@
   "failedToCreateSubtask": "Failed to create subtask",
   "failedToDetachTask": "Failed to detach task",
   "failedToFetchCumulativeDiff": "Failed to fetch cumulative diff",
-  "gitOperationFailedGeneric": "Operation failed",
   "invalidRegex": "Invalid regex",
   "messageFetchLimitHint": "The fetch limit may be too small for this session's last turn - user prompt and agent replies live further back. Paginate or raise the limit to see them.",
   "messagePreviewShortened": "Message preview shortened",

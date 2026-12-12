@@ -2,11 +2,13 @@
 
 import { useCallback, useMemo } from "react";
 import { useTranslation } from "react-i18next";
+import { IconPlayerStop } from "@tabler/icons-react";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { useRegisterCommands } from "@/hooks/use-register-commands";
 import { type Message } from "@/lib/types/http";
-import { buildSessionCommands } from "@/components/session-commands";
 import { shouldShowCancelAgent } from "@/components/task/chat/types";
+import { searchKeywords } from "@/lib/commands/search-keywords";
+import type { CommandItem } from "@/lib/commands/types";
 
 type QuickChatCancelCommandsProps = {
   sessionId: string;
@@ -48,8 +50,20 @@ export function QuickChatCancelCommands({
     }
   }, [onCancel, sessionId, storeApi]);
 
-  const commands = useMemo(
-    () => buildSessionCommands(canCancel, cancelTurn, t),
+  const commands = useMemo<CommandItem[]>(
+    () =>
+      canCancel
+        ? [
+            {
+              id: "session-cancel",
+              label: t("common:commandCancelTurn"),
+              group: t("common:commandGroupAgent"),
+              icon: <IconPlayerStop className="size-3.5" />,
+              keywords: searchKeywords(t, "common:commandCancelTurnKeywords"),
+              action: cancelTurn,
+            },
+          ]
+        : [],
     [canCancel, cancelTurn, t],
   );
   useRegisterCommands(commands);

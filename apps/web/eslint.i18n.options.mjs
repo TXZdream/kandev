@@ -1567,7 +1567,7 @@ export const i18nGuardFiles = [
   // key sequences and key-cap glyphs in `mobile-terminal-keybar-helpers.tsx`
   // (only their spoken aria-labels are translated); and the `group:` bucket on
   // the command-palette entry in `sidebar-filter-bar.tsx`, which is shared
-  // taxonomy owned by `components/session-commands.tsx` and migrates with it.
+  // palette grouping taxonomy.
   "components/task/simple/**/*.{ts,tsx}",
   "components/task/mobile/**/*.{ts,tsx}",
   "components/task/add-workspace-sources/**/*.{ts,tsx}",
@@ -1731,22 +1731,11 @@ export const i18nGuardFiles = [
   // object properties rather than JSX, which is why the guard reported them
   // clean the whole time — see the note on `mode: "jsx-only"` above.
   "components/homepage-commands.tsx",
-  "components/session-commands.tsx",
-  // `use-git-with-feedback.ts` composed its own English around the operation
-  // name ("Push failed"), which is why `vcs-split-button.tsx`, `vcs-dialogs.tsx`
-  // and the palette all passed it a deliberately English label. It interpolates
-  // catalog messages now, so those three no longer have to.
-  "hooks/use-git-with-feedback.ts",
   // Toast and feedback copy. None of it is JSX — it is `title:`/`description:`
   // object properties and `toast.error("…")` arguments — so `mode: "jsx-only"`
   // never inspected any of these files and they read as clean for the whole
   // migration. Listing them records that they are done; only the pseudo-locale
   // can prove they stay that way.
-  //
-  // `changes-panel-hooks.ts` carried the multi-repo half of the same
-  // concatenated-English problem as `use-git-with-feedback.ts`
-  // (`${operationName} partially succeeded`), including two per-repo counts that
-  // now use `count` with `_one`/`_other` instead of a bare "repos".
   //
   // `unarchive-feedback.ts` inflected its own sentence
   // (`${plural ? "Branches" : "Branch"} … no longer ${plural ? "exist" : "exists"}`),
@@ -1756,18 +1745,6 @@ export const i18nGuardFiles = [
   "app/tasks/tasks-page-client.tsx",
   "hooks/use-utility-agent-generator.ts",
   "lib/tasks/unarchive-feedback.ts",
-  // Dockview panel titles. These are display copy that is ALSO persisted —
-  // `toSerializedDockview` writes the title into the stored layout JSON — so
-  // they now carry a `titleKey` beside a canonical English `title`, the split
-  // the note on the layouts screen in `e2e/tests/i18n/pseudo-coverage.spec.ts`
-  // said they needed. `constants.ts` deliberately still holds English `title:`
-  // values; they are storage, not copy, and `panel-titles.test.ts` asserts the
-  // two stay apart.
-  "lib/state/layout-manager/constants.ts",
-  // Built-in layout profile names and descriptions, the other half of the same
-  // problem: `upsertBuiltInLayoutOverride` copies `name` into a saved override,
-  // so `name`/`description` stay canonical English and the settings list renders
-  // `nameKey`/`descriptionKey`.
   // English `??` / `||` fallbacks — "Agent", "Terminal", "Repository",
   // "Untitled task", "An error occurred". They render whenever the real value
   // is absent, which is a normal path rather than an edge case, and none of
@@ -1887,7 +1864,6 @@ export const i18nGuardFiles = [
   "hooks/use-detach-task.ts",
   "hooks/use-drag-and-drop.ts",
   "hooks/use-entity-reference-search.ts",
-  "hooks/use-git-operations.ts",
   "hooks/use-inline-mention.ts",
   "hooks/use-message-handler.ts",
   "hooks/use-nav-availability.ts",
@@ -1906,7 +1882,6 @@ export const i18nGuardFiles = [
   "lib/keyboard/constants.ts",
   "lib/logger/intercept.ts",
   "lib/notifications/sound.ts",
-  "lib/plugins/change-request-creation.ts",
   "lib/routing/client-route-helpers.ts",
   "lib/settings-discovery/catalog/index.ts",
   "lib/settings/external-mcp-snippets.ts",
