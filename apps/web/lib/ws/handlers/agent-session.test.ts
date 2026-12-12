@@ -61,7 +61,6 @@ function makeStore(overrides: Record<string, unknown> = {}) {
     invalidateGitStatusInventory: vi.fn(),
     bumpSessionGitCheckoutGeneration: vi.fn(),
     bumpSessionCommitsRefetch: vi.fn(),
-    bumpWorkspaceFilesRefresh: vi.fn(),
     reconcileWorkspaceSourcesAdopted: vi.fn(),
     ...overrides,
   };
@@ -719,16 +718,14 @@ describe("session.cancellation_changed handler", () => {
 });
 
 describe("session.workspace_sources.updated handler", () => {
-  it("adopts the workspace root and bumps the Files refresh key", () => {
+  it("adopts the workspace root", () => {
     const setTaskSession = vi.fn();
-    const bumpWorkspaceFilesRefresh = vi.fn();
     const bumpSessionGitCheckoutGeneration = vi.fn();
     const store = makeStore({
       taskSessions: {
         items: { "s-1": { id: "s-1", task_id: "t-1", state: "IDLE", worktree_path: "/old" } },
       },
       setTaskSession,
-      bumpWorkspaceFilesRefresh,
       bumpSessionGitCheckoutGeneration,
     });
 
@@ -744,7 +741,6 @@ describe("session.workspace_sources.updated handler", () => {
     expect(setTaskSession).toHaveBeenCalledWith(
       expect.objectContaining({ id: "s-1", worktree_path: "/old", workspace_path: "/new" }),
     );
-    expect(bumpWorkspaceFilesRefresh).toHaveBeenCalledWith("s-1");
     expect(bumpSessionGitCheckoutGeneration).toHaveBeenCalledWith("s-1");
     // The server-issued envelope timestamp is forwarded as the adoption
     // boundary so the client clock can never retire legitimate turns.
@@ -1666,12 +1662,10 @@ describe("session.state_changed → agentctl ready fallback", () => {
       status: "pending",
     };
     const completeWorkspaceRestoration = vi.fn(() => true);
-    const bumpWorkspaceFilesRefresh = vi.fn();
     const store = makeStore({
       environmentIdBySessionId: { "s-1": "env-1" },
       workspaceRestoration: { byEnvironmentId: { "env-1": attempt } },
       completeWorkspaceRestoration,
-      bumpWorkspaceFilesRefresh,
     });
     const handler = registerTaskSessionHandlers(store)[AGENTCTL_READY_ACTION]!;
 
@@ -1684,7 +1678,6 @@ describe("session.state_changed → agentctl ready fallback", () => {
     });
 
     expect(completeWorkspaceRestoration).toHaveBeenCalledWith(attempt);
-    expect(bumpWorkspaceFilesRefresh).toHaveBeenCalledWith("s-1");
   });
 
   it("clears a failed workspace restore when the matching agentctl becomes ready", () => {
@@ -1697,12 +1690,10 @@ describe("session.state_changed → agentctl ready fallback", () => {
       details: "The workspace restore was interrupted.",
     };
     const completeWorkspaceRestoration = vi.fn(() => true);
-    const bumpWorkspaceFilesRefresh = vi.fn();
     const store = makeStore({
       environmentIdBySessionId: { "s-1": "env-1" },
       workspaceRestoration: { byEnvironmentId: { "env-1": attempt } },
       completeWorkspaceRestoration,
-      bumpWorkspaceFilesRefresh,
     });
     const handler = registerTaskSessionHandlers(store)[AGENTCTL_READY_ACTION]!;
 
@@ -1715,7 +1706,6 @@ describe("session.state_changed → agentctl ready fallback", () => {
     });
 
     expect(completeWorkspaceRestoration).toHaveBeenCalledWith(attempt);
-    expect(bumpWorkspaceFilesRefresh).toHaveBeenCalledWith("s-1");
   });
 
   it("settles the matching workspace restore with sanitized agentctl error details", () => {

@@ -874,7 +874,6 @@ function hydrateSessionRuntime(
       forceMergeSessionId,
     );
   }
-  if (state.processes) deepMerge(draft.processes, state.processes);
   if (state.gitStatus) {
     mergeSessionMap(
       draft.gitStatus.byEnvironmentId,

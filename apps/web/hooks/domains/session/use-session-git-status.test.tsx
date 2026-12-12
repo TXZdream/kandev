@@ -79,13 +79,8 @@ describe("useSessionGitStatus subscription readiness", () => {
 describe("useSessionGitPendingScope", () => {
   afterEach(cleanup);
 
-  it("changes across session and environment scopes but ignores commit refetches", () => {
+  it("changes across session and environment scopes", () => {
     mocks.state.environmentIdBySessionId = { [FIRST_SESSION_ID]: FIRST_ENVIRONMENT_ID };
-    mocks.state.sessionCommits = {
-      byEnvironmentId: {},
-      loading: {},
-      refetchTrigger: { [FIRST_ENVIRONMENT_ID]: 0 },
-    };
 
     const hook = renderHook(({ sessionId }) => useSessionGitPendingScope(sessionId), {
       initialProps: { sessionId: FIRST_SESSION_ID as string | null },
@@ -100,7 +95,6 @@ describe("useSessionGitPendingScope", () => {
     const environmentScoped = hook.result.current;
     expect(environmentScoped).not.toBe(initial);
 
-    mocks.state.sessionCommits.refetchTrigger["environment-2"] = 1;
     hook.rerender({ sessionId: "session-2" });
     expect(hook.result.current).toBe(environmentScoped);
   });

@@ -4,8 +4,6 @@ import type { SessionRuntimeSlice, SessionSliceActions } from "./slices";
 
 export type WorkspaceSourceStoreState = Pick<
   SessionRuntimeSlice,
-  | "workspaceFilesRefresh"
-  | "bumpWorkspaceFilesRefresh"
   | "workspaceRestoration"
   | "beginWorkspaceRestoration"
   | "completeWorkspaceRestoration"
@@ -51,8 +49,6 @@ export type {
   ActiveModelState,
   TerminalState,
   ShellState,
-  ProcessStatusEntry,
-  ProcessState,
   FileInfo,
   GitStatusEntry,
   GitStatusState,

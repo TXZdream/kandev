@@ -18,7 +18,6 @@ import { buildSessionGitCheckoutActions } from "./session-runtime-git-checkout-a
 import { buildBackgroundWorkActions } from "./session-runtime-background-work";
 import { buildSessionConfigurationFeedbackActions } from "./session-configuration-feedback";
 
-const maxProcessOutputBytes = 2 * 1024 * 1024;
 // Shell + terminal streams are unbounded over a session's lifetime; cap them at
 // the same 2MB tail the process buffer uses so a chatty shell can't grow the
 // store without limit (the xterm view only renders the tail anyway).
@@ -49,34 +48,19 @@ function purgePerSessionRuntime(state: SessionRuntimeSliceState, sessionId: stri
   delete state.contextWindow.bySessionId[sessionId];
   delete state.availableCommands.bySessionId[sessionId];
   delete state.sessionMode.bySessionId[sessionId];
-  delete state.agentCapabilities.bySessionId[sessionId];
   delete state.sessionModels.bySessionId[sessionId];
   delete state.configurationFeedback.bySessionId[sessionId];
   delete state.sessionMcpStatus.bySessionId[sessionId];
-  delete state.promptUsage.bySessionId[sessionId];
   delete state.usageInvalidation.bySessionId[sessionId];
   delete state.sessionTodos.bySessionId[sessionId];
   delete state.prepareProgress.bySessionId[sessionId];
   delete state.launchWarning.bySessionId[sessionId];
   delete state.sessionPollMode.bySessionId[sessionId];
-  delete state.embeddedVscodeSupport.bySessionId[sessionId];
   delete state.backgroundWork.workloadsBySessionId[sessionId];
   delete state.backgroundWork.outputWindowsBySessionId[sessionId];
   delete state.backgroundWork.activeWorkIdBySessionId[sessionId];
   delete state.backgroundWork.loadingBySessionId[sessionId];
   delete state.backgroundWork.readGenerationBySessionId[sessionId];
-}
-
-/** Process status + output for every process owned by the session. */
-function purgeSessionProcesses(state: SessionRuntimeSliceState, sessionId: string) {
-  const processIds = state.processes.processIdsBySessionId[sessionId] ?? [];
-  for (const processId of processIds) {
-    delete state.processes.outputsByProcessId[processId];
-    delete state.processes.processesById[processId];
-  }
-  delete state.processes.processIdsBySessionId[sessionId];
-  delete state.processes.activeProcessBySessionId[sessionId];
-  delete state.processes.devProcessBySessionId[sessionId];
 }
 
 /** Environment-scoped maps are shared by every session in the same environment,
@@ -92,20 +76,15 @@ function purgeEnvScopedRuntime(state: SessionRuntimeSliceState, envKey: string) 
   delete state.gitStatus.refreshByEnvironmentId?.[envKey];
   delete state.gitStatus.refreshByEnvironmentRepo?.[envKey];
   delete state.gitStatus.inventoryByEnvironment?.[envKey];
-  delete state.workspaceRootFiles.byEnvironmentId[envKey];
-  delete state.sessionCommits.byEnvironmentId[envKey];
-  delete state.sessionCommits.loading[envKey];
-  delete state.sessionCommits.refetchTrigger[envKey];
   delete state.gitCheckoutGeneration.byEnvironmentId[envKey];
   delete state.workspaceRestoration.byEnvironmentId[envKey];
 }
 
 /** Drop all runtime state tied to a removed session so closed/replaced sessions
- *  don't leave orphaned buffers, process output, and per-session maps behind. */
+ *  don't leave orphaned buffers and per-session maps behind. */
 export function purgeSessionRuntimeState(state: SessionRuntimeSliceState, sessionId: string) {
   const envKey = state.environmentIdBySessionId[sessionId] ?? sessionId;
   purgePerSessionRuntime(state, sessionId);
-  purgeSessionProcesses(state, sessionId);
   delete state.environmentIdBySessionId[sessionId];
   purgeEnvScopedRuntime(state, envKey);
 }
@@ -113,13 +92,6 @@ export function purgeSessionRuntimeState(state: SessionRuntimeSliceState, sessio
 export const defaultSessionRuntimeState: SessionRuntimeSliceState = {
   terminal: { terminals: [] },
   shell: { outputs: {}, statuses: {} },
-  processes: {
-    outputsByProcessId: {},
-    processesById: {},
-    processIdsBySessionId: {},
-    activeProcessBySessionId: {},
-    devProcessBySessionId: {},
-  },
   gitStatus: {
     byEnvironmentId: {},
     byEnvironmentRepo: {},
@@ -129,25 +101,19 @@ export const defaultSessionRuntimeState: SessionRuntimeSliceState = {
   },
   gitStatusDisplay: { byEnvironmentRepo: {} },
   environmentIdBySessionId: {},
-  sessionCommits: { byEnvironmentId: {}, loading: {}, refetchTrigger: {} },
   gitCheckoutGeneration: { byEnvironmentId: {} },
   contextWindow: { bySessionId: {} },
   agents: { agents: [] },
   availableCommands: { bySessionId: {} },
   sessionMode: { bySessionId: {} },
-  agentCapabilities: { bySessionId: {} },
   sessionModels: { bySessionId: {} },
   configurationFeedback: { bySessionId: {} },
   sessionMcpStatus: { bySessionId: {} },
-  promptUsage: { bySessionId: {} },
   usageInvalidation: { bySessionId: {} },
   sessionTodos: { bySessionId: {} },
   prepareProgress: { bySessionId: {} },
   launchWarning: { bySessionId: {} },
   sessionPollMode: { bySessionId: {} },
-  embeddedVscodeSupport: { bySessionId: {} },
-  workspaceFilesRefresh: { bySessionId: {} },
-  workspaceRootFiles: { byEnvironmentId: {} },
   workspaceRestoration: { byEnvironmentId: {} },
   backgroundWork: {
     workloadsBySessionId: {},
@@ -162,7 +128,7 @@ export const defaultSessionRuntimeState: SessionRuntimeSliceState = {
 
 export type ImmerSet = Parameters<typeof createSessionRuntimeSlice>[0];
 
-function buildTerminalShellProcessActions(set: ImmerSet) {
+function buildTerminalShellActions(set: ImmerSet) {
   return {
     setTerminalOutput: (terminalId: string, data: string) =>
       set((draft) => {
@@ -198,106 +164,6 @@ function buildTerminalShellProcessActions(set: ImmerSet) {
         const envKey = draft.environmentIdBySessionId[sessionId] ?? sessionId;
         draft.shell.outputs[envKey] = "";
       }),
-    appendProcessOutput: (processId: string, data: string) =>
-      set((draft) => {
-        const next = (draft.processes.outputsByProcessId[processId] || "") + data;
-        draft.processes.outputsByProcessId[processId] = trimTailBytes(next, maxProcessOutputBytes);
-      }),
-    upsertProcessStatus: (status: Parameters<SessionRuntimeSlice["upsertProcessStatus"]>[0]) =>
-      set((draft) => {
-        draft.processes.processesById[status.processId] = status;
-        const list = draft.processes.processIdsBySessionId[status.sessionId] || [];
-        if (!list.includes(status.processId)) {
-          draft.processes.processIdsBySessionId[status.sessionId] = [...list, status.processId];
-        }
-        if (status.kind === "dev") {
-          draft.processes.devProcessBySessionId[status.sessionId] = status.processId;
-        }
-      }),
-    clearProcessOutput: (processId: string) =>
-      set((draft) => {
-        draft.processes.outputsByProcessId[processId] = "";
-      }),
-    setActiveProcess: (sessionId: string, processId: string) =>
-      set((draft) => {
-        draft.processes.activeProcessBySessionId[sessionId] = processId;
-      }),
-  };
-}
-
-function buildSessionCommitActions(set: ImmerSet) {
-  return {
-    setSessionCommits: (
-      sessionId: string,
-      commits: Parameters<SessionRuntimeSlice["setSessionCommits"]>[1],
-      opts?: { allowEmpty?: boolean },
-    ) =>
-      set((draft) => {
-        const envKey = draft.environmentIdBySessionId[sessionId] ?? sessionId;
-        const existing = draft.sessionCommits.byEnvironmentId[envKey];
-        // Default guard: prevent a stale empty-array response from overwriting
-        // commits that arrived via incremental notifications while the request
-        // was in flight (race between fetch start and commit_created events).
-        //
-        // Under stale-while-revalidate, a `commits_reset` or `branch_switched`
-        // refetch can *legitimately* return [] — the backend actually has no
-        // commits. The caller must opt in to that path with `allowEmpty: true`
-        // so the panel stops showing the pre-reset list.
-        if (!opts?.allowEmpty && commits.length === 0 && existing && existing.length > 0) {
-          return;
-        }
-        draft.sessionCommits.byEnvironmentId[envKey] = commits;
-      }),
-    setSessionCommitsLoading: (sessionId: string, loading: boolean) =>
-      set((draft) => {
-        const envKey = draft.environmentIdBySessionId[sessionId] ?? sessionId;
-        draft.sessionCommits.loading[envKey] = loading;
-      }),
-    addSessionCommit: (
-      sessionId: string,
-      commit: Parameters<SessionRuntimeSlice["addSessionCommit"]>[1],
-    ) =>
-      set((draft) => {
-        const envKey = draft.environmentIdBySessionId[sessionId] ?? sessionId;
-        const existing = draft.sessionCommits.byEnvironmentId[envKey] || [];
-        const duplicateIndex = existing.findIndex(
-          (current) =>
-            current.commit_sha === commit.commit_sha &&
-            (current.repository_name ?? "") === (commit.repository_name ?? ""),
-        );
-        // A commit_created notification can arrive again while a refetch is
-        // replacing the list. Update the fetched row in place so the same
-        // commit is never rendered twice.
-        if (duplicateIndex >= 0) {
-          existing[duplicateIndex] = { ...existing[duplicateIndex], ...commit };
-          draft.sessionCommits.byEnvironmentId[envKey] = existing;
-          return;
-        }
-        // An amend replaces only the leading commit within its repository scope.
-        const repositoryHeadIndex = existing.findIndex(
-          (current) => (current.repository_name ?? "") === (commit.repository_name ?? ""),
-        );
-        if (
-          repositoryHeadIndex >= 0 &&
-          existing[repositoryHeadIndex].parent_sha === commit.parent_sha
-        ) {
-          existing[repositoryHeadIndex] = commit;
-          draft.sessionCommits.byEnvironmentId[envKey] = existing;
-        } else {
-          draft.sessionCommits.byEnvironmentId[envKey] = [commit, ...existing];
-        }
-      }),
-    clearSessionCommits: (sessionId: string) =>
-      set((draft) => {
-        const envKey = draft.environmentIdBySessionId[sessionId] ?? sessionId;
-        delete draft.sessionCommits.byEnvironmentId[envKey];
-      }),
-    bumpSessionCommitsRefetch: (sessionId: string) =>
-      set((draft) => {
-        const envKey = draft.environmentIdBySessionId[sessionId] ?? sessionId;
-        const prev = draft.sessionCommits.refetchTrigger[envKey] ?? 0;
-        draft.sessionCommits.refetchTrigger[envKey] = prev + 1;
-      }),
   };
 }
 
@@ -320,14 +186,11 @@ export function migrateEnvKeyedData(
       delete store[sessionId];
     }
   };
-  migrate(draft.sessionCommits.byEnvironmentId);
   migrate(draft.gitStatus.byEnvironmentRepo);
   migrate(draft.gitStatusDisplay.byEnvironmentRepo);
   if (draft.gitStatus.refreshByEnvironmentId) migrate(draft.gitStatus.refreshByEnvironmentId);
   if (draft.gitStatus.refreshByEnvironmentRepo) migrate(draft.gitStatus.refreshByEnvironmentRepo);
   if (draft.gitStatus.inventoryByEnvironment) migrate(draft.gitStatus.inventoryByEnvironment);
-  migrate(draft.sessionCommits.loading);
-  migrate(draft.sessionCommits.refetchTrigger);
   migrate(draft.gitCheckoutGeneration.byEnvironmentId);
   migrate(draft.gitStatus.byEnvironmentId);
   migrate(draft.shell.outputs);
@@ -457,7 +320,7 @@ function buildGitStatusCleanupActions(set: SliceSet<SessionRuntimeSlice>) {
 
 export const createSessionRuntimeSlice: SliceCreator<SessionRuntimeSlice> = (set) => ({
   ...defaultSessionRuntimeState,
-  ...buildTerminalShellProcessActions(set),
+  ...buildTerminalShellActions(set),
   ...buildSessionConfigurationFeedbackActions(set),
   // Returns whether the git state meaningfully changed so callers (the WS
   // handler) can decide to invalidate derived caches without re-running the
@@ -492,16 +355,6 @@ export const createSessionRuntimeSlice: SliceCreator<SessionRuntimeSlice> = (set
       }
     }),
   ...buildGitStatusCleanupActions(set),
-  bumpWorkspaceFilesRefresh: (sessionId) =>
-    set((draft) => {
-      draft.workspaceFilesRefresh.bySessionId[sessionId] =
-        (draft.workspaceFilesRefresh.bySessionId[sessionId] ?? 0) + 1;
-    }),
-  setWorkspaceRootFiles: (environmentId, files) =>
-    set((draft) => {
-      if (!environmentId) return;
-      draft.workspaceRootFiles.byEnvironmentId[environmentId] = files;
-    }),
   clearLegacyGitStatusEntry: (sessionId) =>
     set((draft) => {
       // Drops the single-repo (empty-repo-name) entries so a session that just
@@ -538,7 +391,6 @@ export const createSessionRuntimeSlice: SliceCreator<SessionRuntimeSlice> = (set
     }),
   ...buildWorkspaceRestorationActions(set),
   ...buildContextWindowActions(set),
-  ...buildSessionCommitActions(set),
   ...buildSessionGitCheckoutActions(set),
   setAvailableCommands: (sessionId, commands) =>
     set((draft) => {

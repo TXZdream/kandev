@@ -32,17 +32,13 @@ function settleWorkspaceRestoreResponse({
   agentctlStatus,
   attempt,
   callbacks,
-  sessionId,
   t,
-  bumpWorkspaceFilesRefresh,
 }: {
   response: WorkspaceRestoreResponse;
   agentctlStatus: SessionAgentctlStatus | undefined;
   attempt: WorkspaceRestorationAttempt;
   callbacks: WorkspaceRestorationCallbacks;
-  sessionId: string;
   t: (key: string) => string;
-  bumpWorkspaceFilesRefresh?: (sessionId: string) => void;
 }): "pending" | "ready" | "failed" {
   const responseExecutionId = response.agent_execution_id?.trim();
   if (!responseExecutionId || agentctlStatus?.agentExecutionId !== responseExecutionId) {
@@ -54,7 +50,6 @@ function settleWorkspaceRestoreResponse({
   }
   if (agentctlStatus.status !== "ready") return "pending";
   if (!callbacks.complete(attempt)) return "failed";
-  bumpWorkspaceFilesRefresh?.(sessionId);
   return "ready";
 }
 
@@ -91,7 +86,6 @@ export function useWorkspaceRestoration(
   const completeAction = useAppStore((state) => state.completeWorkspaceRestoration);
   const failAction = useAppStore((state) => state.failWorkspaceRestoration);
   const clearAction = useAppStore((state) => state.clearWorkspaceRestoration);
-  const bumpWorkspaceFilesRefresh = useAppStore((state) => state.bumpWorkspaceFilesRefresh);
 
   const callbacks = useMemo<WorkspaceRestorationCallbacks | null>(
     () =>
@@ -127,9 +121,7 @@ export function useWorkspaceRestoration(
           agentctlStatus,
           attempt: nextAttempt,
           callbacks,
-          sessionId,
           t,
-          bumpWorkspaceFilesRefresh,
         }) === "failed"
       ) {
         return false;
@@ -142,7 +134,7 @@ export function useWorkspaceRestoration(
       callbacks.fail(nextAttempt, error);
       return false;
     }
-  }, [bumpWorkspaceFilesRefresh, callbacks, environmentKey, sessionId, storeApi, t, taskId]);
+  }, [callbacks, environmentKey, sessionId, storeApi, t, taskId]);
 
   return {
     status: attempt?.status ?? null,

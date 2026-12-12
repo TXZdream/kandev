@@ -227,8 +227,8 @@ export function useSessionGitPendingScope(sessionId: string | null): string {
 }
 
 /**
- * Checkout/reset generations are repository-scoped. Commit refetches and
- * comparison-base refreshes intentionally do not participate here because
+ * Checkout/reset generations are repository-scoped. Comparison-base refreshes
+ * intentionally do not participate here because
  * they do not replace the checked-out worktree.
  */
 export function useSessionGitPendingCheckoutGenerations(

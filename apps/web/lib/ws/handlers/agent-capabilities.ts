@@ -11,24 +11,6 @@ export function registerAgentCapabilitiesHandlers(store: StoreApi<AppState>): Ws
         return;
       }
       syncPromptSuggestionSource(store, payload);
-      store.getState().setAgentCapabilities(payload.session_id, {
-        supportsImage: payload.supports_image,
-        supportsAudio: payload.supports_audio,
-        supportsEmbeddedContext: payload.supports_embedded_context,
-        authMethods: (payload.auth_methods ?? []).map((m) => ({
-          id: m.id,
-          name: m.name,
-          description: m.description,
-          terminalAuth: m.terminal_auth
-            ? {
-                command: m.terminal_auth.command,
-                args: m.terminal_auth.args,
-                label: m.terminal_auth.label,
-              }
-            : undefined,
-          meta: m.meta,
-        })),
-      });
     },
   };
 }

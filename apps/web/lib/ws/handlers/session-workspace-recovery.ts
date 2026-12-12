@@ -65,7 +65,6 @@ export function registerSessionWorkspaceRecoveryHandlers(store: StoreApi<AppStat
       state.setWorkspaceRecoveryProjection(sessionIds, payload.workspace_recovery);
       if (payload.workspace_recovery.state !== "running") {
         for (const sessionId of new Set(sessionIds)) {
-          state.bumpWorkspaceFilesRefresh(sessionId);
           refreshSessionInventory(store, sessionId, payload);
         }
       }

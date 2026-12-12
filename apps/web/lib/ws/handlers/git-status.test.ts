@@ -72,7 +72,6 @@ function gitStatusHandler(store: StoreApi<AppState>) {
 function freshStore() {
   invalidateCumulativeDiffCacheMock.mockClear();
   const store = makeStore();
-  seedSessionCommits(store);
   return store;
 }
 
@@ -161,25 +160,6 @@ function unavailableRepoEvent(timestamp: string, repositoryName: string): GitSta
   return event;
 }
 
-function seedSessionCommits(store: StoreApi<AppState>) {
-  store.getState().setSessionCommits(SESSION, [
-    {
-      id: "id",
-      session_id: SESSION,
-      commit_sha: "old",
-      parent_sha: "parent",
-      commit_message: "msg",
-      author_name: "a",
-      author_email: "a@a",
-      files_changed: 0,
-      insertions: 0,
-      deletions: 0,
-      committed_at: "2026-05-28T00:00:00Z",
-      created_at: "2026-05-28T00:00:00Z",
-    },
-  ]);
-}
-
 describe("git-status WS handler — inventory scope guard", () => {
   it("rejects a late unnamed failure after a validated named inventory", () => {
     const store = freshStore();
@@ -220,62 +200,6 @@ describe("git-status WS handler — inventory scope guard", () => {
     ).toMatchObject({
       state: "unavailable",
     });
-  });
-});
-
-describe("git-status WS handler — commit events", () => {
-  it("commits_reset bumps refetchTrigger and keeps existing commits visible", () => {
-    const store = freshStore();
-    const handler = gitStatusHandler(store);
-
-    handler(
-      gitEvent({
-        type: "commits_reset",
-        session_id: SESSION,
-        timestamp: "2026-05-28T00:00:01Z",
-        reset: {
-          previous_head: "old-head",
-          current_head: "new-head",
-          deleted_count: 1,
-          repository_name: "repo-a",
-        },
-      }),
-    );
-
-    const state = store.getState();
-    // Trigger bumped — useSessionCommits will refetch.
-    expect(state.sessionCommits.refetchTrigger[SESSION]).toBe(1);
-    expect(state.gitCheckoutGeneration.byEnvironmentId[SESSION]?.["repo-a"]).toBe(1);
-    // Existing commits remain — this is the whole point. Clearing would make
-    // the Changes panel briefly render its empty state until the refetch
-    // resolved.
-    expect(state.sessionCommits.byEnvironmentId[SESSION]).toHaveLength(1);
-    expect(state.sessionCommits.byEnvironmentId[SESSION][0].commit_sha).toBe("old");
-  });
-
-  it("branch_switched bumps refetchTrigger and keeps existing commits visible", () => {
-    const store = freshStore();
-    const handler = gitStatusHandler(store);
-
-    handler(
-      gitEvent({
-        type: "branch_switched",
-        session_id: SESSION,
-        timestamp: "2026-05-28T00:00:02Z",
-        branch_switch: {
-          previous_branch: "old",
-          current_branch: "new",
-          current_head: "head",
-          base_commit: "base",
-          repository_name: "repo-b",
-        },
-      }),
-    );
-
-    const state = store.getState();
-    expect(state.sessionCommits.refetchTrigger[SESSION]).toBe(1);
-    expect(state.gitCheckoutGeneration.byEnvironmentId[SESSION]?.["repo-b"]).toBe(1);
-    expect(state.sessionCommits.byEnvironmentId[SESSION]).toHaveLength(1);
   });
 });
 

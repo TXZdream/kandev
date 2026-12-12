@@ -67,10 +67,8 @@ import type {
   UserSettingsState,
   AgentProfileRecentUseState,
   AgentProfileRecentUseRecord,
-  ProcessStatusEntry,
   Worktree,
   GitStatusEntry,
-  SessionCommit,
   ContextWindowEntry,
   SessionAgentctlStatus,
   ConnectionState,
@@ -88,10 +86,8 @@ import type {
 import type {
   AvailableCommand,
   SessionModeEntry,
-  AgentCapabilitiesEntry,
   SessionModelEntry,
   ConfigOptionEntry,
-  PromptUsageEntry,
   SessionPollMode,
   TodoEntry,
 } from "./slices/session-runtime/types";
@@ -152,11 +148,9 @@ export type AppState = KanbanSlice & {
   // Session Runtime slice
   terminal: (typeof defaultSessionRuntimeState)["terminal"];
   shell: (typeof defaultSessionRuntimeState)["shell"];
-  processes: (typeof defaultSessionRuntimeState)["processes"];
   gitStatus: (typeof defaultSessionRuntimeState)["gitStatus"];
   gitStatusDisplay: (typeof defaultSessionRuntimeState)["gitStatusDisplay"];
   environmentIdBySessionId: (typeof defaultSessionRuntimeState)["environmentIdBySessionId"];
-  sessionCommits: (typeof defaultSessionRuntimeState)["sessionCommits"];
   gitCheckoutGeneration: (typeof defaultSessionRuntimeState)["gitCheckoutGeneration"];
   contextWindow: (typeof defaultSessionRuntimeState)["contextWindow"];
   agents: (typeof defaultSessionRuntimeState)["agents"];
@@ -165,14 +159,10 @@ export type AppState = KanbanSlice & {
   prepareProgress: (typeof defaultSessionRuntimeState)["prepareProgress"];
   launchWarning: (typeof defaultSessionRuntimeState)["launchWarning"];
   sessionTodos: (typeof defaultSessionRuntimeState)["sessionTodos"];
-  agentCapabilities: (typeof defaultSessionRuntimeState)["agentCapabilities"];
   sessionModels: (typeof defaultSessionRuntimeState)["sessionModels"];
   sessionMcpStatus: (typeof defaultSessionRuntimeState)["sessionMcpStatus"];
-  promptUsage: (typeof defaultSessionRuntimeState)["promptUsage"];
   usageInvalidation: (typeof defaultSessionRuntimeState)["usageInvalidation"];
   sessionPollMode: (typeof defaultSessionRuntimeState)["sessionPollMode"];
-  embeddedVscodeSupport: (typeof defaultSessionRuntimeState)["embeddedVscodeSupport"];
-  workspaceRootFiles: (typeof defaultSessionRuntimeState)["workspaceRootFiles"];
   backgroundWork: (typeof defaultSessionRuntimeState)["backgroundWork"];
 
   // GitHub slice
@@ -369,11 +359,6 @@ export type AppState = KanbanSlice & {
     status: { available: boolean; running?: boolean; shell?: string; cwd?: string },
   ) => void;
   clearShellOutput: (sessionId: string) => void;
-  appendProcessOutput: (processId: string, data: string) => void;
-  setWorkspaceRootFiles: import("./slices/session-runtime/types").SessionRuntimeSliceActions["setWorkspaceRootFiles"];
-  upsertProcessStatus: (status: ProcessStatusEntry) => void;
-  clearProcessOutput: (processId: string) => void;
-  setActiveProcess: (sessionId: string, processId: string) => void;
   setSessionMCPStatus: (
     sessionId: string,
     history: import("./slices/session-runtime/types").MCPAttachmentHistory,
@@ -549,15 +534,6 @@ export type AppState = KanbanSlice & {
     scopes: readonly string[],
   ) => boolean;
   registerSessionEnvironment: (sessionId: string, environmentId: string) => void;
-  setSessionCommits: (
-    sessionId: string,
-    commits: SessionCommit[],
-    opts?: { allowEmpty?: boolean },
-  ) => void;
-  setSessionCommitsLoading: (sessionId: string, loading: boolean) => void;
-  addSessionCommit: (sessionId: string, commit: SessionCommit) => void;
-  clearSessionCommits: (sessionId: string) => void;
-  bumpSessionCommitsRefetch: (sessionId: string) => void;
   bumpSessionGitCheckoutGeneration: (sessionId: string, repositoryName?: string) => void;
   setContextWindow: (sessionId: string, contextWindow: ContextWindowEntry) => void;
   clearContextWindow: (sessionId: string) => void;
@@ -620,8 +596,6 @@ export type AppState = KanbanSlice & {
     settingsPolicy?: "provider_restored" | "strict",
   ) => void;
   clearSessionMode: (sessionId: string) => void;
-  // Agent capabilities actions
-  setAgentCapabilities: (sessionId: string, caps: AgentCapabilitiesEntry) => void;
   // Session models actions
   setSessionModels: (
     sessionId: string,
@@ -644,13 +618,10 @@ export type AppState = KanbanSlice & {
     },
   ) => void;
   invalidateConfirmedConfigOptions: (sessionId: string, executionId?: string) => void;
-  // Prompt usage actions
-  setPromptUsage: (sessionId: string, usage: PromptUsageEntry) => void;
   bumpSessionUsageInvalidation: (sessionId: string) => void;
   // Session todos actions
   setSessionTodos: (sessionId: string, entries: TodoEntry[]) => void;
   setSessionPollMode: (sessionId: string, mode: SessionPollMode) => void;
-  setEmbeddedVscodeSupport: (sessionId: string, supported: boolean) => void;
   setLaunchWarning: (
     sessionId: string,
     entry: import("./slices/session-runtime/types").LaunchWarningEntry,

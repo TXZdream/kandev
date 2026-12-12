@@ -521,7 +521,6 @@ function handleAgentctlReady(
     }
     store.getState().invalidateGitStatusInventory(payload.session_id);
     store.getState().bumpSessionGitCheckoutGeneration(payload.session_id);
-    store.getState().bumpSessionCommitsRefetch(payload.session_id);
   }
 }
 
@@ -575,9 +574,7 @@ function settleWorkspaceRestorationFromAgentctl(
   const state = store.getState();
 
   if (status === "ready") {
-    if (state.completeWorkspaceRestoration?.(target.attempt)) {
-      state.bumpWorkspaceFilesRefresh?.(target.sessionId);
-    }
+    state.completeWorkspaceRestoration?.(target.attempt);
     return;
   }
 
@@ -666,13 +663,11 @@ function handleWorkspaceSourcesUpdated(
   store
     .getState()
     .reconcileWorkspaceSourcesAdopted(adoptedSessionIds ?? [sessionId], boundaryTimestamp);
-  store.getState().bumpWorkspaceFilesRefresh(sessionId);
   if (rootPromoted) {
     store.getState().clearLegacyGitStatusEntry(sessionId);
   }
   store.getState().invalidateGitStatusInventory(sessionId);
   store.getState().bumpSessionGitCheckoutGeneration(sessionId);
-  store.getState().bumpSessionCommitsRefetch(sessionId);
 }
 
 function handleForegroundActivityMessage(

@@ -22,7 +22,6 @@ const agentExecutionId = "execution-1";
 
 let workspaceRestoration: WorkspaceRestorationState;
 let state: Record<string, unknown>;
-const bumpWorkspaceFilesRefresh = vi.fn();
 
 function resetStore() {
   workspaceRestoration = { byEnvironmentId: {} };
@@ -49,7 +48,6 @@ function resetStore() {
       failAttempt(workspaceRestoration, attempt, details),
     clearWorkspaceRestoration: (attempt: Parameters<typeof clearAttempt>[1]) =>
       clearAttempt(workspaceRestoration, attempt),
-    bumpWorkspaceFilesRefresh,
   };
 }
 
@@ -83,10 +81,9 @@ describe("useWorkspaceRestoration attempt lifecycle", () => {
 
     expect(result.current.status).toBe("error");
     expect(result.current.attempt?.details).toBe("backendfailure");
-    expect(bumpWorkspaceFilesRefresh).not.toHaveBeenCalled();
   });
 
-  it("retries a failed restore, clears the error, and refreshes workspace consumers", async () => {
+  it("retries a failed restore and clears the error", async () => {
     mockRestoreSessionWorkspace
       .mockRejectedValueOnce(new Error("first failure"))
       .mockResolvedValueOnce({ success: true, agent_execution_id: agentExecutionId } as never);
@@ -112,7 +109,6 @@ describe("useWorkspaceRestoration attempt lifecycle", () => {
     expect(result.current.status).toBe("ready");
     expect(result.current.attempt?.details).toBeUndefined();
     expect(mockRestoreSessionWorkspace).toHaveBeenCalledTimes(2);
-    expect(bumpWorkspaceFilesRefresh).toHaveBeenCalledWith(sessionId);
   });
 });
 

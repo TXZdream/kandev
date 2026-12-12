@@ -3,7 +3,7 @@ import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { createSessionRuntimeSlice } from "./session-runtime-slice";
 import { createSessionSlice } from "../session/session-slice";
-import type { SessionCommit, SessionRuntimeSlice } from "./types";
+import type { SessionRuntimeSlice } from "./types";
 import type { SessionSlice } from "../session/types";
 import { sessionId as toSessionId, taskId as toTaskId } from "@/lib/types/ids";
 
@@ -24,30 +24,12 @@ function makeCombinedStore() {
   );
 }
 
-function commit(sha: string): SessionCommit {
-  return {
-    id: `commit-${sha}`,
-    session_id: "sess-1",
-    commit_sha: sha,
-    parent_sha: `parent-${sha}`,
-    author_name: "Test User",
-    author_email: "test@example.com",
-    commit_message: `Commit ${sha}`,
-    committed_at: "2026-05-09T00:00:00Z",
-    files_changed: 1,
-    insertions: 1,
-    deletions: 0,
-    created_at: "2026-05-09T00:00:00Z",
-  };
-}
-
 // eslint-disable-next-line max-lines-per-function -- migration cases share one state fixture.
 describe("registerSessionEnvironment — migrateEnvKeyedData", () => {
   it("migrates data from sessionId key to environmentId key", () => {
     const store = makeStore();
 
     // Simulate data arriving under the fallback sessionId key
-    store.getState().setSessionCommits("sess-1", [{ commit_sha: "abc" } as never]);
     store.getState().setGitStatus("sess-1", { branch: "main" } as never);
     store.getState().appendShellOutput("sess-1", "hello");
 
@@ -56,11 +38,9 @@ describe("registerSessionEnvironment — migrateEnvKeyedData", () => {
 
     const state = store.getState();
     // Data should now live under the environmentId key
-    expect(state.sessionCommits.byEnvironmentId["env-1"]).toEqual([{ commit_sha: "abc" }]);
     expect(state.gitStatus.byEnvironmentId["env-1"]).toEqual({ branch: "main", files: {} });
     expect(state.shell.outputs["env-1"]).toBe("hello");
     // sessionId key should be cleaned up
-    expect(state.sessionCommits.byEnvironmentId["sess-1"]).toBeUndefined();
     expect(state.gitStatus.byEnvironmentId["sess-1"]).toBeUndefined();
     expect(state.shell.outputs["sess-1"]).toBeUndefined();
   });
@@ -70,23 +50,23 @@ describe("registerSessionEnvironment — migrateEnvKeyedData", () => {
 
     // Data already stored under the environmentId key
     store.getState().registerSessionEnvironment("other-sess", "env-1");
-    store.getState().setSessionCommits("other-sess", [{ commit_sha: "existing" } as never]);
+    store.getState().appendShellOutput("other-sess", "existing");
 
     // Stale data under sessionId from before mapping was known
     store.getState().setGitStatus("sess-2", { branch: "stale" } as never);
 
-    // A different session wrote commits under its own fallback key
+    // A different session wrote output under its own fallback key
     store.setState((draft) => {
-      draft.sessionCommits.byEnvironmentId["sess-2"] = [{ commit_sha: "orphan" } as never];
+      draft.shell.outputs["sess-2"] = "orphan";
     });
 
-    // Register: sess-2 maps to env-1 (which already has commit data)
+    // Register: sess-2 maps to env-1 (which already has output)
     store.getState().registerSessionEnvironment("sess-2", "env-1");
 
     const state = store.getState();
-    // Commits: pre-existing env-1 data preserved, orphaned sess-2 key deleted
-    expect(state.sessionCommits.byEnvironmentId["env-1"]).toEqual([{ commit_sha: "existing" }]);
-    expect(state.sessionCommits.byEnvironmentId["sess-2"]).toBeUndefined();
+    // Output: pre-existing env-1 data preserved, orphaned sess-2 key deleted
+    expect(state.shell.outputs["env-1"]).toBe("existing");
+    expect(state.shell.outputs["sess-2"]).toBeUndefined();
     // Git status: no env-1 data existed, so sess-2 data migrated
     expect(state.gitStatus.byEnvironmentId["env-1"]).toEqual({ branch: "stale", files: {} });
     expect(state.gitStatus.byEnvironmentId["sess-2"]).toBeUndefined();
@@ -95,13 +75,13 @@ describe("registerSessionEnvironment — migrateEnvKeyedData", () => {
   it("no-ops when sessionId equals environmentId", () => {
     const store = makeStore();
 
-    store.getState().setSessionCommits("local-1", [{ commit_sha: "abc" } as never]);
+    store.getState().appendShellOutput("local-1", "abc");
 
     store.getState().registerSessionEnvironment("local-1", "local-1");
 
     const state = store.getState();
     // Data stays under the same key
-    expect(state.sessionCommits.byEnvironmentId["local-1"]).toEqual([{ commit_sha: "abc" }]);
+    expect(state.shell.outputs["local-1"]).toBe("abc");
   });
 
   it("migrates only sub-keys that have data", () => {
@@ -116,8 +96,8 @@ describe("registerSessionEnvironment — migrateEnvKeyedData", () => {
     expect(state.shell.outputs["env-3"]).toBe("output");
     expect(state.shell.outputs["sess-3"]).toBeUndefined();
     // Other stores should have no data for either key
-    expect(state.sessionCommits.byEnvironmentId["env-3"]).toBeUndefined();
-    expect(state.sessionCommits.byEnvironmentId["sess-3"]).toBeUndefined();
+    expect(state.gitStatus.byEnvironmentId["env-3"]).toBeUndefined();
+    expect(state.gitStatus.byEnvironmentId["sess-3"]).toBeUndefined();
   });
 
   it("migrates workspace restoration feedback with the environment mapping", () => {
@@ -212,7 +192,7 @@ describe("setTaskSession — cross-slice migration", () => {
 
     // Data arrives under fallback sessionId key before the mapping is known
     store.getState().setGitStatus("sess-1", { branch: "main" } as never);
-    store.getState().setSessionCommits("sess-1", [{ commit_sha: "abc" } as never]);
+    store.getState().appendShellOutput("sess-1", "abc");
 
     // Session update arrives with task_environment_id
     store.getState().setTaskSession({
@@ -228,8 +208,8 @@ describe("setTaskSession — cross-slice migration", () => {
     expect(state.environmentIdBySessionId["sess-1"]).toBe("env-1");
     expect(state.gitStatus.byEnvironmentId["env-1"]).toEqual({ branch: "main", files: {} });
     expect(state.gitStatus.byEnvironmentId["sess-1"]).toBeUndefined();
-    expect(state.sessionCommits.byEnvironmentId["env-1"]).toEqual([{ commit_sha: "abc" }]);
-    expect(state.sessionCommits.byEnvironmentId["sess-1"]).toBeUndefined();
+    expect(state.shell.outputs["env-1"]).toBe("abc");
+    expect(state.shell.outputs["sess-1"]).toBeUndefined();
   });
 
   it("does not migrate when task_environment_id is absent", () => {
@@ -287,47 +267,5 @@ describe("setTaskSessionsForTask — bulk cross-slice migration", () => {
     expect(state.gitStatus.byEnvironmentId["sess-a"]).toBeUndefined();
     expect(state.shell.outputs["env-y"]).toBe("hello");
     expect(state.shell.outputs["sess-b"]).toBeUndefined();
-  });
-});
-
-describe("setSessionCommits — stale response protection", () => {
-  it("does not overwrite existing commits with an empty array", () => {
-    const store = makeStore();
-
-    store.getState().setSessionCommits("sess-1", [commit("abc")]);
-    store.getState().setSessionCommits("sess-1", []);
-
-    const state = store.getState();
-    expect(state.sessionCommits.byEnvironmentId["sess-1"]).toEqual([commit("abc")]);
-  });
-
-  it("sets an empty array when no existing commits are present", () => {
-    const store = makeStore();
-
-    store.getState().setSessionCommits("sess-1", []);
-
-    const state = store.getState();
-    expect(state.sessionCommits.byEnvironmentId["sess-1"]).toEqual([]);
-  });
-
-  it("overwrites existing commits with a non-empty array", () => {
-    const store = makeStore();
-
-    store.getState().setSessionCommits("sess-1", [commit("abc")]);
-    store.getState().setSessionCommits("sess-1", [commit("def")]);
-
-    const state = store.getState();
-    expect(state.sessionCommits.byEnvironmentId["sess-1"]).toEqual([commit("def")]);
-  });
-
-  it("allows an empty response after commits are explicitly cleared", () => {
-    const store = makeStore();
-
-    store.getState().setSessionCommits("sess-1", [commit("abc")]);
-    store.getState().clearSessionCommits("sess-1");
-    store.getState().setSessionCommits("sess-1", []);
-
-    const state = store.getState();
-    expect(state.sessionCommits.byEnvironmentId["sess-1"]).toEqual([]);
   });
 });

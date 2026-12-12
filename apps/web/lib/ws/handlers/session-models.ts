@@ -143,7 +143,7 @@ function shouldUsePersistedRuntimeConfig(hydrated: boolean, unsettledStartup: bo
 // setSessionModels is a blind replace, that empty event would wipe the populated
 // entry and unmount the model selector until a good event arrives. Skip the
 // overwrite when the incoming payload is fully empty but a populated entry
-// already exists — the same stale-empty guard used by setSessionCommits.
+// already exists.
 function isEmptyModelsUpdate(
   currentModelId: string,
   acpModels: SessionModelsPayload["models"],

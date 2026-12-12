@@ -16,15 +16,11 @@ const TASK_ID = "task-1";
 const ENVIRONMENT_ID = "environment-1";
 const SESSION_IDS = ["session-1", "session-2"];
 
-function makeStore(
-  setWorkspaceRecoveryProjection = vi.fn(),
-  bumpWorkspaceFilesRefresh = vi.fn(),
-): StoreApi<AppState> {
+function makeStore(setWorkspaceRecoveryProjection = vi.fn()): StoreApi<AppState> {
   return {
     getState: () =>
       ({
         setWorkspaceRecoveryProjection,
-        bumpWorkspaceFilesRefresh,
         taskSessions: { items: {} },
       }) as unknown as AppState,
     setState: vi.fn(),
@@ -99,17 +95,6 @@ describe("session.workspace_recovery.changed handler", () => {
     expect(setProjection).toHaveBeenCalledWith([SESSION_IDS[0]], expect.any(Object));
   });
 
-  it("refreshes every recipient's Files tree when the shared recovery settles", () => {
-    const bumpWorkspaceFilesRefresh = vi.fn();
-    const handler = registerSessionWorkspaceRecoveryHandlers(
-      makeStore(vi.fn(), bumpWorkspaceFilesRefresh),
-    )["session.workspace_recovery.changed"]!;
-
-    handler(recoveryMessage("completed"));
-
-    expect(bumpWorkspaceFilesRefresh.mock.calls).toEqual(SESSION_IDS.map((id) => [id]));
-  });
-
   it("refreshes recipient session inventory after the recovery settles", async () => {
     const currentSession = {
       id: SESSION_IDS[0],
@@ -125,7 +110,6 @@ describe("session.workspace_recovery.changed handler", () => {
     } as TaskSession;
     const setTaskSession = vi.fn();
     const setWorkspaceRecoveryProjection = vi.fn();
-    const bumpWorkspaceFilesRefresh = vi.fn();
     const state = {
       taskSessions: {
         items: { [SESSION_IDS[0]]: currentSession },
@@ -133,7 +117,6 @@ describe("session.workspace_recovery.changed handler", () => {
       },
       setTaskSession,
       setWorkspaceRecoveryProjection,
-      bumpWorkspaceFilesRefresh,
     } as unknown as AppState;
     vi.mocked(fetchTaskSession).mockResolvedValue({ session: latestSession });
     const handler = registerSessionWorkspaceRecoveryHandlers({
@@ -153,16 +136,5 @@ describe("session.workspace_recovery.changed handler", () => {
       );
     });
     expect(fetchTaskSession).toHaveBeenCalledWith(SESSION_IDS[0]);
-  });
-
-  it("keeps the Files tree stable while workspace recovery is still running", () => {
-    const bumpWorkspaceFilesRefresh = vi.fn();
-    const handler = registerSessionWorkspaceRecoveryHandlers(
-      makeStore(vi.fn(), bumpWorkspaceFilesRefresh),
-    )["session.workspace_recovery.changed"]!;
-
-    handler(recoveryMessage());
-
-    expect(bumpWorkspaceFilesRefresh).not.toHaveBeenCalled();
   });
 });

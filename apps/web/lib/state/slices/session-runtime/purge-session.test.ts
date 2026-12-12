@@ -32,7 +32,7 @@ describe("purgeSessionRuntimeState", () => {
     expect(store.getState().launchWarning.bySessionId[SESSION_ID]).toBeUndefined();
   });
 
-  it("drops per-session maps, process output, and env-scoped buffers", () => {
+  it("drops per-session maps and env-scoped buffers", () => {
     const s = store.getState();
     s.registerSessionEnvironment(SESSION_ID, "env-1");
     s.appendShellOutput(SESSION_ID, "shell noise");
@@ -46,13 +46,6 @@ describe("purgeSessionRuntimeState", () => {
     });
     s.setSessionTodos(SESSION_ID, [{ description: "do", status: "pending" }]);
     s.beginWorkspaceRestoration("task-1", SESSION_ID, "env-1");
-    s.upsertProcessStatus({
-      processId: "proc-1",
-      sessionId: SESSION_ID,
-      kind: "dev",
-      status: "running",
-    });
-    s.appendProcessOutput("proc-1", "process noise");
     s.setLaunchWarning("session-1", {
       executorId: "executor-1",
       host: "10.0.0.5",
@@ -86,10 +79,6 @@ describe("purgeSessionRuntimeState", () => {
     expect(after.contextWindow.bySessionId[SESSION_ID]).toBeUndefined();
     expect(after.sessionTodos.bySessionId[SESSION_ID]).toBeUndefined();
     expect(after.backgroundWork.workloadsBySessionId[SESSION_ID]).toBeUndefined();
-    expect(after.processes.processIdsBySessionId[SESSION_ID]).toBeUndefined();
-    expect(after.processes.devProcessBySessionId[SESSION_ID]).toBeUndefined();
-    expect(after.processes.processesById["proc-1"]).toBeUndefined();
-    expect(after.processes.outputsByProcessId["proc-1"]).toBeUndefined();
     expect(after.launchWarning.bySessionId["session-1"]).toBeUndefined();
     // env-scoped buffers gone because no other session references env-1.
     expect(after.shell.outputs["env-1"]).toBeUndefined();

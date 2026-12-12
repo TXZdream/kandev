@@ -256,22 +256,6 @@ const gitEventHandlers: GitEventHandlers = {
         filesChanged: event.commit.files_changed,
       });
     }
-    store.getState().addSessionCommit(event.session_id, {
-      id: event.commit.id,
-      session_id: event.session_id,
-      commit_sha: event.commit.commit_sha,
-      parent_sha: event.commit.parent_sha,
-      commit_message: event.commit.commit_message,
-      author_name: event.commit.author_name,
-      author_email: event.commit.author_email,
-      files_changed: event.commit.files_changed,
-      insertions: event.commit.insertions,
-      deletions: event.commit.deletions,
-      committed_at: event.commit.committed_at,
-      created_at: event.commit.created_at ?? event.timestamp,
-      // Multi-repo: tag the commit so the Commits panel can group per repo.
-      repository_name: event.commit.repository_name,
-    });
     // Invalidate cumulative diff cache when new commit is created
     invalidateCumulativeDiffCache(store, resolveEnvKey(store, event.session_id));
   },
@@ -282,12 +266,6 @@ const gitEventHandlers: GitEventHandlers = {
         sessionId: event.session_id,
         repositoryName: event.reset.repository_name ?? null,
       });
-    // Trigger a refetch without clearing the visible commits — the Changes
-    // panel would otherwise flicker through its empty state ("Your changed
-    // files will appear here") while the refetch is in flight, because
-    // useSessionCommits returns `commits ?? []` and the panel's hasAnything
-    // gate flips to false the moment commits goes undefined.
-    store.getState().bumpSessionCommitsRefetch(event.session_id);
     store
       .getState()
       .bumpSessionGitCheckoutGeneration(event.session_id, event.reset.repository_name);
@@ -301,9 +279,6 @@ const gitEventHandlers: GitEventHandlers = {
         sessionId: event.session_id,
         repositoryName: event.branch_switch.repository_name ?? null,
       });
-    // Stale-while-revalidate (see commits_reset above): refetch with the new
-    // base commit but keep the old list visible until the new one arrives.
-    store.getState().bumpSessionCommitsRefetch(event.session_id);
     store
       .getState()
       .bumpSessionGitCheckoutGeneration(event.session_id, event.branch_switch.repository_name);

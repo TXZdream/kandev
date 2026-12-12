@@ -44,7 +44,6 @@ function getMockState() {
           completeWorkspaceRestoration: workspaceState.completeWorkspaceRestoration,
           failWorkspaceRestoration: workspaceState.failWorkspaceRestoration,
           clearWorkspaceRestoration: workspaceState.clearWorkspaceRestoration,
-          bumpWorkspaceFilesRefresh: workspaceState.bumpWorkspaceFilesRefresh,
         }
       : {}),
   };

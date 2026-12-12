@@ -10,7 +10,6 @@ import type {
 } from "./workspace-restoration";
 import type { NativeMCPDiagnostic } from "@/lib/prepare/native-mcp-diagnostic";
 import type { ModelCatalog } from "@kandev/types/model-catalog";
-import type { WorkspaceRootFilesResponse } from "@/lib/types/workspace-files";
 import type * as ConfigurationFeedback from "./session-configuration-feedback";
 
 export type TerminalState = {
@@ -32,27 +31,6 @@ export type ShellState = {
       cwd?: string;
     }
   >;
-};
-
-export type ProcessStatusEntry = {
-  processId: string;
-  sessionId: string;
-  kind: string;
-  scriptName?: string;
-  status: string;
-  command?: string;
-  workingDir?: string;
-  exitCode?: number | null;
-  startedAt?: string;
-  updatedAt?: string;
-};
-
-export type ProcessState = {
-  outputsByProcessId: Record<string, string>;
-  processesById: Record<string, ProcessStatusEntry>;
-  processIdsBySessionId: Record<string, string[]>;
-  activeProcessBySessionId: Record<string, string>;
-  devProcessBySessionId: Record<string, string>;
 };
 
 export type GitChangeLayer = "staged" | "unstaged";
@@ -206,10 +184,6 @@ export type GitStatusRefreshState = {
   timestamp?: string;
 };
 
-export type WorkspaceRootFilesState = {
-  byEnvironmentId: Record<string, WorkspaceRootFilesResponse>;
-};
-
 // Git Snapshot types for historical tracking
 export type SessionCommit = {
   id: string;
@@ -253,17 +227,6 @@ export type CumulativeDiff = {
    * Surfaced to the user as a "N more files hidden" banner.
    */
   truncated_files_count?: number;
-};
-
-export type SessionCommitsState = {
-  byEnvironmentId: Record<string, SessionCommit[]>;
-  loading: Record<string, boolean>;
-  // Stale-while-revalidate signal: bumped by WS handlers (commits_reset /
-  // branch_switched) that previously cleared `byEnvironmentId` outright.
-  // useSessionCommits watches this counter and refetches without nulling the
-  // visible list, so the Changes panel doesn't flicker through its empty
-  // state while the refetch is in flight.
-  refetchTrigger: Record<string, number>;
 };
 
 /** Checkout generations keyed by environment and repository scope. */
@@ -365,25 +328,6 @@ export type ConfigOptionEntry = {
   catalog?: ModelCatalog;
 };
 
-export type AgentCapabilitiesEntry = {
-  supportsImage: boolean;
-  supportsAudio: boolean;
-  supportsEmbeddedContext: boolean;
-  authMethods: AuthMethodEntry[];
-};
-
-export type PromptUsageEntry = {
-  inputTokens: number;
-  outputTokens: number;
-  cachedReadTokens?: number;
-  cachedWriteTokens?: number;
-  totalTokens: number;
-};
-
-export type AgentCapabilitiesState = {
-  bySessionId: Record<string, AgentCapabilitiesEntry>;
-};
-
 export type SessionModelsState = {
   bySessionId: Record<
     string,
@@ -463,10 +407,6 @@ export type MCPAttachmentHistory = {
 
 export type SessionMCPStatusState = { bySessionId: Record<string, MCPAttachmentHistory> };
 
-export type PromptUsageState = {
-  bySessionId: Record<string, PromptUsageEntry>;
-};
-
 export type PrepareStepInfo = {
   name: string;
   kind?: string;
@@ -516,16 +456,6 @@ export type SessionPollModeState = {
 };
 
 /**
- * Whether each session's executor can run the embedded code-server. Resolved
- * from the session status by the task page and published here so panels that
- * offer editors — the Files tree context menu — can honour the same capability
- * as the task top bar.
- */
-export type EmbeddedVscodeSupportState = {
-  bySessionId: Record<string, boolean>;
-};
-
-/**
  * Applied verbatim from a session.launch.warning event — no field is ever
  * re-derived from the reachability settings store. See launch-warning.tsx.
  */
@@ -560,30 +490,23 @@ export type BackgroundOutputWindow = {
 export type SessionRuntimeSliceState = ConfigurationFeedback.ConfigurationFeedbackState & {
   terminal: TerminalState;
   shell: ShellState;
-  processes: ProcessState;
   gitStatus: GitStatusState;
   /** One runtime-only ready display companion per live environment/repository. */
   gitStatusDisplay: GitStatusDisplayState;
   /** Maps sessionId → environmentId for workspace state sharing. */
   environmentIdBySessionId: Record<string, string>;
-  sessionCommits: SessionCommitsState;
   gitCheckoutGeneration: GitCheckoutGenerationState;
   contextWindow: ContextWindowState;
   agents: AgentState;
   availableCommands: AvailableCommandsState;
   sessionMode: SessionModeState;
-  agentCapabilities: AgentCapabilitiesState;
   sessionModels: SessionModelsState;
   sessionMcpStatus: SessionMCPStatusState;
-  promptUsage: PromptUsageState;
   usageInvalidation: { bySessionId: Record<string, number> };
   sessionTodos: SessionTodosState;
   prepareProgress: PrepareProgressState;
   launchWarning: LaunchWarningState;
   sessionPollMode: SessionPollModeState;
-  embeddedVscodeSupport: EmbeddedVscodeSupportState;
-  workspaceFilesRefresh: { bySessionId: Record<string, number> };
-  workspaceRootFiles: WorkspaceRootFilesState;
   workspaceRestoration: WorkspaceRestorationState;
   backgroundWork: BackgroundWorkState;
 };
@@ -596,10 +519,6 @@ export type SessionRuntimeSliceActions = ConfigurationFeedback.ConfigurationFeed
     status: { available: boolean; running?: boolean; shell?: string; cwd?: string },
   ) => void;
   clearShellOutput: (sessionId: string) => void;
-  appendProcessOutput: (processId: string, data: string) => void;
-  upsertProcessStatus: (status: ProcessStatusEntry) => void;
-  clearProcessOutput: (processId: string) => void;
-  setActiveProcess: (sessionId: string, processId: string) => void;
   /** Returns true when the update meaningfully changed git state (so callers
    *  can invalidate derived caches without repeating the deep comparison). */
   setGitStatus: (taskEnvironmentId: string, gitStatus: GitStatusEntry) => boolean;
@@ -615,8 +534,6 @@ export type SessionRuntimeSliceActions = ConfigurationFeedback.ConfigurationFeed
     environmentId: string,
     repositoryName: string,
   ) => void;
-  bumpWorkspaceFilesRefresh: (sessionId: string) => void;
-  setWorkspaceRootFiles: (environmentId: string, files: WorkspaceRootFilesResponse) => void;
   /** Drops the pre-multi-repo (empty-repo-name) git-status entries so a
    *  freshly-multi-branch session doesn't surface a stale snapshot from the
    *  workspace tracker that was replaced on the backend during rescan. */
@@ -632,18 +549,6 @@ export type SessionRuntimeSliceActions = ConfigurationFeedback.ConfigurationFeed
   registerSessionEnvironment: (sessionId: string, environmentId: string) => void;
   setContextWindow: (sessionId: string, contextWindow: ContextWindowEntry) => void;
   clearContextWindow: (sessionId: string) => void;
-  // Session commit actions
-  setSessionCommits: (
-    sessionId: string,
-    commits: SessionCommit[],
-    opts?: { allowEmpty?: boolean },
-  ) => void;
-  setSessionCommitsLoading: (sessionId: string, loading: boolean) => void;
-  addSessionCommit: (sessionId: string, commit: SessionCommit) => void;
-  clearSessionCommits: (sessionId: string) => void;
-  // Signal a refetch without clearing the visible list — see
-  // SessionCommitsState.refetchTrigger.
-  bumpSessionCommitsRefetch: (sessionId: string) => void;
   /** Bump only the affected repository's checkout generation. */
   bumpSessionGitCheckoutGeneration: (sessionId: string, repositoryName?: string) => void;
   // Available commands actions
@@ -658,8 +563,6 @@ export type SessionRuntimeSliceActions = ConfigurationFeedback.ConfigurationFeed
     settingsPolicy?: "provider_restored" | "strict",
   ) => void;
   clearSessionMode: (sessionId: string) => void;
-  // Agent capabilities actions
-  setAgentCapabilities: (sessionId: string, caps: AgentCapabilitiesEntry) => void;
   // Session models actions
   setSessionModels: (
     sessionId: string,
@@ -686,13 +589,10 @@ export type SessionRuntimeSliceActions = ConfigurationFeedback.ConfigurationFeed
   /** Hide a previous execution's provider configuration while startup identity settles. */
   invalidateConfirmedConfigOptions: (sessionId: string, executionId?: string) => void;
   setSessionMCPStatus: (sessionId: string, history: MCPAttachmentHistory) => void;
-  // Prompt usage actions
-  setPromptUsage: (sessionId: string, usage: PromptUsageEntry) => void;
   bumpSessionUsageInvalidation: (sessionId: string) => void;
   // Session todos actions
   setSessionTodos: (sessionId: string, entries: TodoEntry[]) => void;
   setSessionPollMode: (sessionId: string, mode: SessionPollMode) => void;
-  setEmbeddedVscodeSupport: (sessionId: string, supported: boolean) => void;
   beginWorkspaceRestoration: (
     taskId: string,
     sessionId: string,

@@ -3,12 +3,9 @@ import type { SessionRuntimeSlice } from "./types";
 
 type SessionViewActions = Pick<
   SessionRuntimeSlice,
-  | "setAgentCapabilities"
   | "setSessionModels"
   | "invalidateConfirmedConfigOptions"
-  | "setEmbeddedVscodeSupport"
   | "setSessionMCPStatus"
-  | "setPromptUsage"
   | "bumpSessionUsageInvalidation"
   | "setSessionTodos"
   | "setLaunchWarning"
@@ -17,10 +14,6 @@ type SessionViewActions = Pick<
 
 export function buildSessionViewActions(set: ImmerSet): SessionViewActions {
   return {
-    setAgentCapabilities: (sessionId, caps) =>
-      set((draft) => {
-        draft.agentCapabilities.bySessionId[sessionId] = caps;
-      }),
     setSessionModels: (sessionId, data) =>
       set((draft) => {
         draft.sessionModels.bySessionId[sessionId] = data;
@@ -60,17 +53,9 @@ export function buildSessionViewActions(set: ImmerSet): SessionViewActions {
         delete models.confirmedConfigOptions;
         delete models.confirmedConfigOptionsExecutionId;
       }),
-    setEmbeddedVscodeSupport: (sessionId, supported) =>
-      set((draft) => {
-        draft.embeddedVscodeSupport.bySessionId[sessionId] = supported;
-      }),
     setSessionMCPStatus: (sessionId, history) =>
       set((draft) => {
         draft.sessionMcpStatus.bySessionId[sessionId] = history;
-      }),
-    setPromptUsage: (sessionId, usage) =>
-      set((draft) => {
-        draft.promptUsage.bySessionId[sessionId] = usage;
       }),
     bumpSessionUsageInvalidation: (sessionId) =>
       set((draft) => {
