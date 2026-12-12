@@ -219,7 +219,7 @@ test.describe("Chat model selector — RPC failure", () => {
  * session snapshot and SSR re-served the pre-change model on reload.
  */
 test.describe("Chat model selector — persistence", () => {
-  test("agent tab keeps the selected model title after reload", async ({
+  test("the model selector keeps the selected model after reload", async ({
     testPage,
     apiClient,
     seedData,
@@ -250,10 +250,8 @@ test.describe("Chat model selector — persistence", () => {
     await testPage.getByRole("option", { name: /Mock Smart/ }).click();
     await expect(trigger).toContainText("Mock Smart", { timeout: 5_000 });
 
-    const agentTab = session.sessionTabBySessionId(task.session_id);
-    await expect(agentTab).toHaveText("Mock Smart", { timeout: 5_000 });
-    await prCapture.screenshot("desktop-agent-tab-model-only", {
-      caption: "Desktop agent tab shows only the selected model",
+    await prCapture.screenshot("desktop-model-selector-selected", {
+      caption: "The model selector shows the selected model",
     });
     await expect
       .poll(async () => {
@@ -276,7 +274,6 @@ test.describe("Chat model selector — persistence", () => {
     await session.waitForLoad();
     await session.waitForChatIdle({ timeout: 30_000 });
     await expect(trigger).toContainText("Mock Smart", { timeout: 15_000 });
-    await expect(agentTab).toHaveText("Mock Smart", { timeout: 15_000 });
   });
 
   test("completed turn metadata keeps changed options after a page reload", async ({

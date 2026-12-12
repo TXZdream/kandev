@@ -262,10 +262,9 @@ test.describe("Terminal agent (TUI passthrough)", () => {
       timeout: 60_000,
     });
 
-    await expect(session.sessionTabBySessionId(destinationSessionId)).toBeVisible({
-      timeout: 60_000,
-    });
-    await expect(session.primaryStarInSessionTab(destinationSessionId)).toBeVisible({
+    await session.openSessionPicker();
+    await expect(session.sessionRow(destinationSessionId)).toBeVisible({ timeout: 60_000 });
+    await expect(session.primaryStarInSessionRow(destinationSessionId)).toBeVisible({
       timeout: 60_000,
     });
   });

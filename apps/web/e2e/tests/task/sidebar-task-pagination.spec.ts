@@ -107,7 +107,6 @@ test("desktop sidebar pages 101 matching tasks without changing the open convers
   await expect(
     session.activeChat().getByText("sidebar page conversation remains").last(),
   ).toBeVisible();
-  await expect(session.sessionTabBySessionId(sessionId)).toBeVisible();
   expect(documentRequests).toHaveLength(documentRequestCount);
 
   await controls.getByRole("button").first().click();
@@ -253,7 +252,6 @@ test("desktop keeps multi-selection across pages and bulk archives rows from bot
   await expect(controls).toBeHidden({ timeout: 20_000 });
   await expect(sidebar.rows()).toHaveCount(99);
   await expect(testPage).toHaveURL(new RegExp(`/t/${current.id}$`));
-  await expect(session.sessionTabBySessionId(sessionId)).toBeVisible();
   await expect(
     session.activeChat().getByText("selection paging keeps the open conversation").last(),
   ).toBeVisible();

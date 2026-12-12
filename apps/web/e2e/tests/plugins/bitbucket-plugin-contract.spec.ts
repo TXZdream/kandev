@@ -168,7 +168,6 @@ test.describe("Bitbucket plugin contract", () => {
     // error must not disclose the fixture's credential value. Exercise this
     // first because entity-source menus dispose their selected source after a
     // successful submission.
-    await session.clickSessionChatTab();
     await session.waitForChatIdle({ timeout: 30_000 });
     const editor = visibleEditor(session.activeChat());
     await clearEditor(editor);

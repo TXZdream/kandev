@@ -377,29 +377,26 @@ test.describe("Transcript auto-scroll toggle", () => {
       apiClient,
       seedData,
     );
-    await expect(session.sessionTabBySessionId(firstSessionId)).toBeVisible({ timeout: 15_000 });
-    await expect(session.sessionTabBySessionId(secondSessionId)).toBeVisible({ timeout: 15_000 });
+    await session.openSessionPicker();
+    await expect(session.sessionRow(firstSessionId)).toBeVisible({ timeout: 15_000 });
+    await expect(session.sessionRow(secondSessionId)).toBeVisible({ timeout: 15_000 });
 
-    // Leave the first transcript inactive before a refresh. This reproduces
-    // Dockview's persistent portal with populated content and zero geometry.
-    await session.sessionTabBySessionId(secondSessionId).click();
+    // Leave the first transcript inactive before a refresh.
+    await session.selectSession(secondSessionId);
     await waitForStableActiveSession(testPage, secondSessionId);
     await testPage.reload({ waitUntil: "domcontentloaded" });
 
     const refreshedSession = new SessionPage(testPage);
     await refreshedSession.waitForLoad();
-    await expect(refreshedSession.sessionTabBySessionId(firstSessionId)).toBeVisible({
-      timeout: 15_000,
-    });
-    await expect(refreshedSession.sessionTabBySessionId(secondSessionId)).toBeVisible({
-      timeout: 15_000,
-    });
-    await refreshedSession.sessionTabBySessionId(secondSessionId).click();
+    await refreshedSession.openSessionPicker();
+    await expect(refreshedSession.sessionRow(firstSessionId)).toBeVisible({ timeout: 15_000 });
+    await expect(refreshedSession.sessionRow(secondSessionId)).toBeVisible({ timeout: 15_000 });
+    await refreshedSession.selectSession(secondSessionId);
     await waitForStableActiveSession(testPage, secondSessionId);
 
     // Activating the previously inactive, enabled transcript must place it at
     // the newest message after SessionPanelContent restores its old offset.
-    await refreshedSession.sessionTabBySessionId(firstSessionId).click();
+    await refreshedSession.selectSession(firstSessionId);
     await waitForStableActiveSession(testPage, firstSessionId);
     const firstChat = testPage.locator(
       `[data-testid='session-chat'][data-session-id=${JSON.stringify(firstSessionId)}]`,
@@ -424,7 +421,7 @@ test.describe("Transcript auto-scroll toggle", () => {
     // Deliver new content while that bottom-following transcript is hidden.
     // Hidden transcripts release rich demand. Activation must hydrate the
     // persisted message and reconcile auto-follow without a hidden stream.
-    await refreshedSession.sessionTabBySessionId(secondSessionId).click();
+    await refreshedSession.selectSession(secondSessionId);
     await waitForStableActiveSession(testPage, secondSessionId);
     await apiClient.seedSessionMessage(firstSessionId, {
       type: "message",
@@ -448,7 +445,7 @@ test.describe("Transcript auto-scroll toggle", () => {
       ),
     ).toBe(false);
 
-    await refreshedSession.sessionTabBySessionId(firstSessionId).click();
+    await refreshedSession.selectSession(firstSessionId);
     await waitForStableActiveSession(testPage, firstSessionId);
     await expect(
       refreshedSession.activeChat().getByText(INACTIVE_SESSION_MARKER, { exact: true }),
@@ -506,9 +503,9 @@ test.describe("Transcript auto-scroll toggle", () => {
       )
       .toBe(true);
 
-    await refreshedSession.sessionTabBySessionId(secondSessionId).click();
+    await refreshedSession.selectSession(secondSessionId);
     await waitForStableActiveSession(testPage, secondSessionId);
-    await refreshedSession.sessionTabBySessionId(firstSessionId).click();
+    await refreshedSession.selectSession(firstSessionId);
     await waitForStableActiveSession(testPage, firstSessionId);
     await expect(firstChat).toBeVisible({ timeout: 15_000 });
     await expect(firstList).toBeVisible({ timeout: 15_000 });

@@ -68,11 +68,11 @@ test("follows a stopped primary deleted from another client without reloading", 
   expect(before.find((row) => row.id === old.session_id)?.state).toBe("FAILED");
   const documentStart = await testPage.evaluate(() => performance.timeOrigin);
 
-  await deletingClient.sessionTabBySessionId(old.session_id).click({ button: "right" });
+  await deletingClient.openSessionActions(old.session_id);
   await deletingClient.contextMenuItem("Delete").click();
-  const confirmation = desktopTestPage.getByTestId("session-delete-confirm-popover");
+  const confirmation = desktopTestPage.getByTestId("mobile-session-delete-confirmation");
   await expect(confirmation).toBeVisible();
-  await confirmation.getByTestId("session-delete-confirm").click();
+  await confirmation.getByTestId("mobile-session-delete-confirm").click();
 
   await expect
     .poll(async () => {
@@ -83,7 +83,7 @@ test("follows a stopped primary deleted from another client without reloading", 
   await expect(observer.activeChat()).toHaveAttribute("data-session-id", next.session_id, {
     timeout: 15_000,
   });
-  await expect(observer.sessionTabBySessionId(old.session_id)).toHaveCount(0);
+  await expect(observer.sessionRow(old.session_id)).toHaveCount(0);
   expect(await testPage.evaluate(() => performance.timeOrigin)).toBe(documentStart);
 });
 
@@ -121,11 +121,11 @@ test("follows removal of the primary after a failed resume", async ({
     const removed = watcher.waitForEvent("session.removed", {
       where: (payload) => payload.session_id === seeded.failingSessionId,
     });
-    await deletingClient.sessionTabBySessionId(seeded.failingSessionId).click({ button: "right" });
+    await deletingClient.openSessionActions(seeded.failingSessionId);
     await deletingClient.contextMenuItem("Delete").click();
-    const confirmation = desktopTestPage.getByTestId("session-delete-confirm-popover");
+    const confirmation = desktopTestPage.getByTestId("mobile-session-delete-confirmation");
     await expect(confirmation).toBeVisible();
-    await confirmation.getByTestId("session-delete-confirm").click();
+    await confirmation.getByTestId("mobile-session-delete-confirm").click();
     await removed;
     await expect
       .poll(async () => {
@@ -134,7 +134,7 @@ test("follows removal of the primary after a failed resume", async ({
       })
       .toEqual([{ id: seeded.siblingSessionId, primary: true }]);
     await expect(observer.activeChat()).toHaveAttribute("data-session-id", seeded.siblingSessionId);
-    await expect(observer.sessionTabBySessionId(seeded.failingSessionId)).toHaveCount(0);
+    await expect(observer.sessionRow(seeded.failingSessionId)).toHaveCount(0);
     expect(await testPage.evaluate(() => performance.timeOrigin)).toBe(documentStart);
   } finally {
     await cleanupFailingResumeTask(apiClient, seeded);
@@ -237,9 +237,9 @@ test.describe("owned removal transcript visibility", () => {
             payload.task_id === task.task_id && payload.primary_session_id === primary.session_id,
         });
         if (local) {
-          await observer.sessionTabBySessionId(old.session_id).click({ button: "right" });
+          await observer.openSessionActions(old.session_id);
           await testPage.getByRole("menuitem", { name: "Delete", exact: true }).click();
-          await testPage.getByTestId("session-delete-confirm").click();
+          await testPage.getByTestId("mobile-session-delete-confirm").click();
         } else {
           await apiClient.saveUserSettings({ enable_preview_on_click: true });
           await desktopTestPage.goto(
@@ -266,7 +266,7 @@ test.describe("owned removal transcript visibility", () => {
         );
         if (local) {
           await expect(observer.activeChat()).toHaveCount(0);
-          await expect(observer.sessionTabBySessionId(old.session_id)).toHaveCount(0);
+          await expect(observer.sessionRow(old.session_id)).toHaveCount(0);
           await desktopTestPage.bringToFront();
         } else {
           await waitForActiveTaskSession(testPage, task.task_id, old.session_id);
@@ -284,7 +284,7 @@ test.describe("owned removal transcript visibility", () => {
           messageId: tail,
         });
         expect(positiveReads).toBeGreaterThan(0);
-        await expect(observer.sessionTabBySessionId(old.session_id)).toHaveCount(0);
+        await expect(observer.sessionRow(old.session_id)).toHaveCount(0);
         expect((await sessionReadState(apiClient, other.session_id)).cursor).toBeNull();
         expect(traffic.agentStarts()).toEqual([]);
         await testPage.screenshot({
@@ -444,7 +444,8 @@ test.describe("owned removal transcript visibility", () => {
     try {
       await testPage.goto(`/t/${task.task_id}`);
       await expect(session.activeChat()).toHaveAttribute("data-session-id", old.session_id);
-      await expect(session.sessionTabBySessionId(fallback.id)).toBeVisible();
+      await session.openSessionPicker();
+      await expect(session.sessionRow(fallback.id)).toBeVisible();
       expect((await sessionReadState(apiClient, fallback.id)).cursor).toBeNull();
       const promoted = watcher.waitForEvent("task.updated", {
         where: (payload) =>
@@ -453,10 +454,10 @@ test.describe("owned removal transcript visibility", () => {
       await apiClient.setPrimarySession(primary.session_id);
       await promoted;
       proof.arm();
-      await session.sessionTabBySessionId(old.session_id).click({ button: "right" });
+      await session.openSessionActions(old.session_id);
       await session.contextMenuItem("Delete").click();
       const acknowledged = watcher.waitForResponse("session.delete");
-      await testPage.getByTestId("session-delete-confirm").click();
+      await testPage.getByTestId("mobile-session-delete-confirm").click();
       await acknowledged;
       await proof.queued;
       await waitForActiveTaskSession(testPage, task.task_id, null);
@@ -478,7 +479,7 @@ test.describe("owned removal transcript visibility", () => {
       ).toEqual([]);
       proof.release();
       await waitForActiveTaskSession(testPage, task.task_id, primary.session_id);
-      await session.sessionTabBySessionId(fallback.id).click();
+      await session.selectSession(fallback.id);
       await expect(session.activeChat()).toHaveAttribute("data-session-id", fallback.id);
       await expect
         .poll(async () => (await sessionReadState(apiClient, fallback.id)).cursor)
@@ -507,7 +508,7 @@ test.describe("owned removal transcript visibility", () => {
       expect((await sessionReadState(apiClient, fallback.id)).cursor).toBe(tail.messageId);
       await testPage.goto(`/t/${task.task_id}`);
       await expect(session.activeChat()).toHaveAttribute("data-session-id", primary.session_id);
-      await session.sessionTabBySessionId(fallback.id).click();
+      await session.selectSession(fallback.id);
       await expect
         .poll(async () => (await sessionReadState(apiClient, fallback.id)).cursor)
         .toBe(previewTail.messageId);

@@ -233,17 +233,17 @@ export async function expectLastStoppedSessionRemoval(
   const removed = watcher.waitForEvent("session.removed", {
     where: (payload) => payload.session_id === old.session_id,
   });
-  await deletingClient.sessionTabBySessionId(old.session_id).click({ button: "right" });
+  await deletingClient.openSessionActions(old.session_id);
   await deletingClient.contextMenuItem("Delete").click();
-  const confirmation = deletingPage.getByTestId("session-delete-confirm-popover");
+  const confirmation = deletingPage.getByTestId("mobile-session-delete-confirmation");
   await expect(confirmation).toBeVisible();
-  await confirmation.getByTestId("session-delete-confirm").click();
+  await confirmation.getByTestId("mobile-session-delete-confirm").click();
   await removed;
   await expect.poll(async () => (await api.listTaskSessions(task.task_id)).sessions).toEqual([]);
   await expect(
     observerPage.locator(`[data-testid="session-chat"][data-session-id="${old.session_id}"]`),
   ).toHaveCount(0);
-  await expect(observer.sessionTabBySessionId(old.session_id)).toHaveCount(0);
+  await expect(observer.sessionRow(old.session_id)).toHaveCount(0);
   await expect(observerPage.getByText("Last stored conversation", { exact: true })).toHaveCount(0);
   expect(await observerPage.evaluate(() => performance.timeOrigin)).toBe(documentStart);
 }
@@ -337,11 +337,11 @@ export async function expectLatePromotionAfterRemoval(
     await deletingPage.goto(`/t/${task.task_id}`);
     await expect(deletingClient.activeChat()).toHaveAttribute("data-session-id", old.session_id);
     const documentStart = await observerPage.evaluate(() => performance.timeOrigin);
-    await deletingClient.sessionTabBySessionId(old.session_id).click({ button: "right" });
+    await deletingClient.openSessionActions(old.session_id);
     await deletingClient.contextMenuItem("Delete").click();
-    const confirmation = deletingPage.getByTestId("session-delete-confirm-popover");
+    const confirmation = deletingPage.getByTestId("mobile-session-delete-confirmation");
     await expect(confirmation).toBeVisible();
-    await confirmation.getByTestId("session-delete-confirm").click();
+    await confirmation.getByTestId("mobile-session-delete-confirm").click();
     await expect.poll(gate.reads).toBeGreaterThan(0);
     await expect(
       observerPage.locator(`[data-testid="session-chat"][data-session-id="${old.session_id}"]`),
@@ -361,7 +361,7 @@ export async function expectLatePromotionAfterRemoval(
     gate.release();
     await expect(observer.activeChat()).toHaveAttribute("data-session-id", next.session_id);
     await expect(observer.activeChat().getByText(text, { exact: true })).toBeVisible();
-    await expect(observer.sessionTabBySessionId(old.session_id)).toHaveCount(0);
+    await expect(observer.sessionRow(old.session_id)).toHaveCount(0);
     expect(await observerPage.evaluate(() => performance.timeOrigin)).toBe(documentStart);
   } finally {
     gate.release();

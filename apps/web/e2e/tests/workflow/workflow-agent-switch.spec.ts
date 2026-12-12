@@ -197,15 +197,16 @@ async function assertDesktopWorkflowSessionTabs({
   await details.waitForLoad();
 
   const assertTabs = async () => {
+    await details.openSessionPicker();
     for (const taskSession of sessions) {
-      const tab = details.sessionTabBySessionId(taskSession.id);
+      const tab = details.sessionRow(taskSession.id);
       expect([profileAId, profileBId]).toContain(taskSession.agent_profile_id);
       await expect(tab).toBeVisible({ timeout: 30_000 });
       await expect(tab).toContainText(
         taskSession.agent_profile_id === profileAId ? "Mock Fast" : "Mock Slow",
       );
     }
-    await expect(details.primaryStarInSessionTab(primarySessionId)).toBeVisible();
+    await expect(details.primaryStarInSessionRow(primarySessionId)).toBeVisible();
     expect(sessions.some((taskSession) => taskSession.agent_profile_id === profileBId)).toBe(true);
   };
 
@@ -638,7 +639,8 @@ test.describe("Workflow agent profile switching", () => {
       const initialSessions = await pollSessions(apiClient, task.id, 1, 60_000);
       const profileASession = initialSessions.find((item) => item.agent_profile_id === profileA.id);
       expect(profileASession).toBeDefined();
-      await expect(session.sessionTabBySessionId(profileASession!.id)).toBeVisible({
+      await session.openSessionPicker();
+      await expect(session.sessionRow(profileASession!.id)).toBeVisible({
         timeout: 60_000,
       });
     });
@@ -666,13 +668,14 @@ test.describe("Workflow agent profile switching", () => {
         const finalSessions = await pollSessions(apiClient, task.id, 2, 60_000);
         const replacement = finalSessions.find((item) => item.agent_profile_id === profileB.id);
         expect(replacement).toBeDefined();
-        await expect(session.sessionTabBySessionId(replacement!.id)).toBeVisible({
+        await session.openSessionPicker();
+        await expect(session.sessionRow(replacement!.id)).toBeVisible({
           timeout: 60_000,
         });
         return replacement!;
       });
     await test.step("primary star icon appears on new session tab after step move", async () => {
-      await expect(session.primaryStarInSessionTab(profileBSession.id)).toBeVisible({
+      await expect(session.primaryStarInSessionRow(profileBSession.id)).toBeVisible({
         timeout: 60_000,
       });
     });
@@ -754,9 +757,10 @@ test.describe("Workflow agent profile switching", () => {
     });
     const profileBSession = finalSessions.find((item) => item.agent_profile_id === profileB.id);
     expect(profileBSession).toBeDefined();
-    const profileBTab = session.sessionTabBySessionId(profileBSession!.id);
+    await session.openSessionPicker();
+    const profileBTab = session.sessionRow(profileBSession!.id);
     await expect(profileBTab).toBeVisible({ timeout: 90_000 });
-    await expect(session.primaryStarInSessionTab(profileBSession!.id)).toBeVisible({
+    await expect(session.primaryStarInSessionRow(profileBSession!.id)).toBeVisible({
       timeout: 90_000,
     });
   });
@@ -811,7 +815,8 @@ test.describe("Workflow agent profile switching", () => {
     const initialSessions = await pollSessions(apiClient, task.id, 1, 60_000);
     const profileBSession = initialSessions.find((item) => item.agent_profile_id === profileB.id);
     expect(profileBSession).toBeDefined();
-    const profileBTab = session.sessionTabBySessionId(profileBSession!.id);
+    await session.openSessionPicker();
+    const profileBTab = session.sessionRow(profileBSession!.id);
     await expect(profileBTab).toBeVisible({ timeout: 60_000 });
     await expect
       .poll(

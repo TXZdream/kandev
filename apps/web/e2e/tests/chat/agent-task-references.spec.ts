@@ -91,7 +91,7 @@ test("agent references preserve identity and navigate without reloading", async 
   expect(metadataReads).toEqual([]);
   testPage.off("request", observeMetadata);
   await testPage.mouse.move(0, 0);
-  await testPage.locator('[data-testid^="session-tab-"]:visible').first().click();
+  await testPage.getByTestId("task-thread-title").click();
   for (let step = 0; step < 100; step++) {
     await testPage.keyboard.press("Tab");
     if (await link.evaluate((el) => el === document.activeElement)) break;

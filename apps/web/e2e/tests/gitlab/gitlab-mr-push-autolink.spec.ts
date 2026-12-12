@@ -81,7 +81,6 @@ test.describe("GitLab MR push-detection auto-link", () => {
     // Second turn: a raw `git push`, with no Kandev "Create MR" dialog or
     // button ever used. This is the exact trigger push-detection auto-link
     // depends on.
-    await session.clickSessionChatTab();
     await session.sendMessage("/e2e:push-current-branch");
     await expect(
       session.chat.getByText("push-current-branch complete", { exact: false }),

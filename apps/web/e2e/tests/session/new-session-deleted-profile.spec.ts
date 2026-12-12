@@ -14,9 +14,9 @@ async function stopRunningSession(session: SessionPage) {
   // Wait for the agent to be actively running (cancel button becomes visible)
   await expect(session.cancelAgentButton()).toBeVisible({ timeout: 30_000 });
 
-  // Right-click the session tab to open context menu, then click "Stop"
+  // Stop the session from its actions menu in the session picker.
   // This sends session.stop → CANCELLED state
-  await session.rightClickFirstSessionTab();
+  await session.openFirstSessionActions();
   await session.contextMenuItem("Stop").click();
 
   // Wait for the recoverable banner's resume button to appear (isFailed = FAILED | CANCELLED)
@@ -132,7 +132,10 @@ test.describe("New session with deleted agent profile", () => {
     // 10. Dialog should close after submit
     await expect(session.newSessionDialog()).not.toBeVisible({ timeout: 10_000 });
 
-    // 11. Verify the new session tab is visible
-    await expect(session.sessionTabByText("2")).toBeVisible({ timeout: 15_000 });
+    // 11. Verify the picker lists the new session
+    await session.openSessionPicker();
+    await expect(testPage.locator("[data-testid^='mobile-session-row-']")).toHaveCount(2, {
+      timeout: 15_000,
+    });
   });
 });

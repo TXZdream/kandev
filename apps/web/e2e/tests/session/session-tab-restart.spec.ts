@@ -41,13 +41,13 @@ test("blocks sending throughout restart while keeping the draft editable", async
       { message: "Waiting for the sibling session to become ready", timeout: 30_000 },
     )
     .toBe(2);
-  await fixture.session.sessionTabBySessionId(fixture.sessionId).click();
+  await fixture.session.selectSession(fixture.sessionId);
   const before = await captureRestartBaseline(apiClient, fixture.task.id, fixture.sessionId);
   const draftText = "Keep this draft while the session restarts";
   await fixture.session.fillMessage(draftText);
   gate.hold((request) => request.action === "session.stop");
   try {
-    await fixture.session.sessionTabBySessionId(fixture.sessionId).click({ button: "right" });
+    await fixture.session.openSessionActions(fixture.sessionId);
     await testPage.getByRole("menuitem", { name: "Restart session", exact: true }).click();
     await expect.poll(() => gate.heldCount()).toBe(1);
     await expect
@@ -108,7 +108,7 @@ test("keeps history and recovery available after restarting an interrupted turn"
     })
     .catch((error: unknown) => error);
   const wireStart = fixture.traffic.frames.length;
-  await fixture.session.sessionTabBySessionId(fixture.sessionId).click({ button: "right" });
+  await fixture.session.openSessionActions(fixture.sessionId);
   await testPage.getByRole("menuitem", { name: "Restart session", exact: true }).click();
   await stop;
   const launchOutcome = await launch;
@@ -169,7 +169,7 @@ test("shows typed continuation guidance after Restart closes its menu", async ({
       timeoutAfter: stop,
     })
     .catch((error: unknown) => error);
-  await fixture.session.sessionTabBySessionId(fixture.sessionId).click({ button: "right" });
+  await fixture.session.openSessionActions(fixture.sessionId);
   const menu = testPage.getByRole("menu");
   await testPage.getByRole("menuitem", { name: "Restart session", exact: true }).click();
   await stop;
@@ -248,7 +248,7 @@ test("offers keyboard restart from the preview tab and preserves phone boundary 
           testPage.getByRole("dialog", { name: "Sessions", exact: true }),
         ).not.toBeVisible();
       } else {
-        await expect(fixture.session.sessionTabBySessionId(fixture.sessionId)).toBeVisible();
+        await expect(fixture.session.sessionPickerPill()).toBeVisible();
       }
       await assertNoDocumentHorizontalOverflow(testPage, `restart at ${width}px`);
     }

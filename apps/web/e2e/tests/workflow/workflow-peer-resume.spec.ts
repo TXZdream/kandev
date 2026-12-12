@@ -38,7 +38,7 @@ test.describe("Workflow peer resume", () => {
       const sessionPage = new SessionPage(testPage);
       await testPage.goto(`/t/${scenario.taskId}`);
       await sessionPage.waitForLoad();
-      await sessionPage.sessionTabBySessionId(scenario.implementationSessionId).click();
+      await sessionPage.selectSession(scenario.implementationSessionId);
       await sessionPage.expectChatResponseVisible(scenario.outputMarker);
       await expect(testPage.locator('[data-testid="task-parked-session-note"]')).toHaveCount(0);
       await expect(
@@ -61,7 +61,7 @@ test.describe("Workflow peer resume", () => {
 
       await testPage.reload();
       await sessionPage.waitForLoad();
-      await sessionPage.sessionTabBySessionId(scenario.implementationSessionId).click();
+      await sessionPage.selectSession(scenario.implementationSessionId);
       await sessionPage.expectChatResponseVisible(scenario.outputMarker);
       await expect(testPage.locator('[data-testid="task-parked-session-note"]')).toHaveCount(0);
 
@@ -130,7 +130,7 @@ test.describe("Workflow peer resume", () => {
       const sessionPage = new SessionPage(testPage);
       await testPage.goto(`/t/${scenario.taskId}`);
       await sessionPage.waitForLoad();
-      await sessionPage.sessionTabBySessionId(scenario.implementationSessionId).click();
+      await sessionPage.selectSession(scenario.implementationSessionId);
       await expect
         .poll(() =>
           capture.requests.some(

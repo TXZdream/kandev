@@ -45,12 +45,9 @@ test.describe("Multi-session UX", () => {
 
     await expect(testPage).toHaveURL(new RegExp(`/t/${task.id}$`));
     const session = new SessionPage(testPage);
-    await expect(session.sessionTabBySessionId(primary.session_id)).toBeVisible({
-      timeout: 10_000,
-    });
-    await expect(session.sessionTabBySessionId(secondary.session_id)).toBeVisible({
-      timeout: 10_000,
-    });
+    await session.openSessionPicker();
+    await expect(session.sessionRow(primary.session_id)).toBeVisible({ timeout: 10_000 });
+    await expect(session.sessionRow(secondary.session_id)).toBeVisible({ timeout: 10_000 });
   });
 
   test("switching between tasks preserves correct session context", async ({

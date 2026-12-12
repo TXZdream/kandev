@@ -150,25 +150,8 @@ export class SessionPage {
     await chat.waitFor({ state: "visible", timeout: attemptTimeout });
   }
 
-  /**
-   * Foreground the session chat and wait for it to be visible.
-   *
-   * After the unified AppSidebar overhaul, switching tasks via the sidebar
-   * restores each task's saved dockview env layout. That restored layout can
-   * land the chat panel as a *non-active* background tab in the right-column
-   * group (e.g. behind Files/Changes), so the chat is mounted but not visible
-   * and a plain `waitForLoad()` (which gates on `session-chat:visible`) times
-   * out. Clicking the session tab brings the chat to the foreground — exactly
-   * what a user does to read the conversation after switching tasks — and then
-   * we wait for the now-visible chat. No-op (still waits) when the chat is
-   * already foregrounded.
-   */
+  /** Waits until the Task Thread conversation of the selected session is visible. */
   async showSessionContext(timeout = 15_000): Promise<void> {
-    const tab = this.page.locator("[data-testid^='session-tab-']:visible").first();
-    await tab.waitFor({ state: "visible", timeout });
-    // Clicking a tab that's already active is harmless; clicking a background
-    // one promotes its panel to the foreground.
-    await tab.click();
     await this.activeChat().waitFor({ state: "visible", timeout });
   }
 
@@ -1029,15 +1012,6 @@ export class SessionPage {
     await this.page.getByRole("menuitem", { name: "Diff", exact: true }).click();
   }
 
-  /**
-   * Click the session/chat tab regardless of its current title.
-   * Session tabs are renamed from "Agent" to "#N AgentName" by useChatSessionTitle,
-   * so this uses the stable data-testid on the ContextMenuTrigger instead.
-   */
-  async clickSessionChatTab(): Promise<void> {
-    await this.page.locator('[data-testid^="session-tab-"]:visible').first().click();
-  }
-
   /** Expand a collapsible section in the changes panel if currently collapsed. */
   async expandChangesSection(testId: string): Promise<void> {
     const toggle = this.changes.getByTestId(`${testId}-collapse-toggle`);
@@ -1313,9 +1287,9 @@ export class SessionPage {
     return this.page.getByTestId(`handoff-profile-${profileId}`);
   }
 
-  /** Open handoff dialog via session tab right-click context menu. */
+  /** Open handoff dialog from a session row's actions menu in the session picker. */
   async openHandoffDialog(sessionId: string, profileId: string): Promise<void> {
-    await this.sessionTabBySessionId(sessionId).click({ button: "right" });
+    await this.openSessionActions(sessionId);
     await this.handoffSubmenu().hover();
     await this.handoffProfileItem(profileId).click();
   }
@@ -1343,26 +1317,63 @@ export class SessionPage {
     return this.page.getByTestId(`reopen-session-${sessionId}`);
   }
 
-  /** Dockview session tab matched by partial text (e.g., "Mock Agent" or index "1"). */
-  sessionTabByText(text: string): Locator {
-    return this.page.locator(`[data-testid^='session-tab-']:has-text('${text}')`);
+  /** Session picker pill in the Task Thread header. */
+  sessionPickerPill(): Locator {
+    return this.page.getByTestId("task-thread-header").getByTestId("mobile-sessions-pill");
   }
 
-  /** Session tab container identified by session ID (data-testid="session-tab-{id}"). */
-  sessionTabBySessionId(sessionId: string): Locator {
-    return this.page.getByTestId(`session-tab-${sessionId}`);
+  /** Opens the Task Thread session picker unless it is already open. */
+  async openSessionPicker(): Promise<void> {
+    if (await this.page.getByTestId("mobile-launch-session").isVisible()) return;
+    await this.sessionPickerPill().click();
+    await expect(this.page.getByTestId("mobile-launch-session")).toBeVisible();
   }
 
-  /** Context menu on a dockview tab — right-click the tab to trigger it. */
-  async rightClickTab(text: string): Promise<void> {
-    const tab = this.page.locator(`[data-testid^='session-tab-']:has-text('${text}')`);
-    await tab.click({ button: "right" });
+  /** Closes the session picker if it is open. */
+  async closeSessionPicker(): Promise<void> {
+    if (!(await this.page.getByTestId("mobile-launch-session").isVisible())) return;
+    await this.page.keyboard.press("Escape");
+    await expect(this.page.getByTestId("mobile-launch-session")).toBeHidden();
   }
 
-  /** Right-click the first session tab (useful when there is only one session). */
-  async rightClickFirstSessionTab(): Promise<void> {
-    const tab = this.page.locator("[data-testid^='session-tab-']").first();
-    await tab.click({ button: "right" });
+  /** Session row in the open session picker. */
+  sessionRow(sessionId: string): Locator {
+    return this.page.getByTestId(`mobile-session-row-${sessionId}`);
+  }
+
+  /** Session row in the open session picker matched by visible text. */
+  sessionRowByText(text: string): Locator {
+    return this.page.locator(`[data-testid^='mobile-session-row-']:has-text('${text}')`);
+  }
+
+  /** Makes a session the selected one through the session picker. */
+  async selectSession(sessionId: string): Promise<void> {
+    await this.openSessionPicker();
+    await this.sessionRow(sessionId).click();
+    await expect(this.page.getByTestId("mobile-launch-session")).toBeHidden();
+  }
+
+  /** Opens the new session dialog from the session picker. */
+  async openNewSessionDialog(): Promise<void> {
+    await this.openSessionPicker();
+    await this.page.getByTestId("mobile-launch-session").click();
+    await expect(this.newSessionDialog()).toBeVisible();
+  }
+
+  /** Opens the actions menu of a session row in the session picker. */
+  async openSessionActions(sessionId: string): Promise<void> {
+    await this.openSessionPicker();
+    await this.sessionRow(sessionId).getByRole("button", { name: "Session actions" }).click();
+  }
+
+  /** Opens the actions menu of the first session row (useful with one session). */
+  async openFirstSessionActions(): Promise<void> {
+    await this.openSessionPicker();
+    await this.page
+      .locator("[data-testid^='mobile-session-row-']")
+      .first()
+      .getByRole("button", { name: "Session actions" })
+      .click();
   }
 
   /** Context menu item by visible label. */
@@ -1375,16 +1386,9 @@ export class SessionPage {
     return this.page.getByRole("alertdialog");
   }
 
-  /** Primary star icon inside a dockview session tab. The star is rendered as a
-   *  sibling of `.dv-default-tab` inside the `data-testid="session-tab-<id>"`
-   *  wrapper, so we anchor on that wrapper rather than `.dv-default-tab` itself. */
-  primaryStarInTab(text: string): Locator {
-    return this.sessionTabByText(text).locator(".tabler-icon-star").first();
-  }
-
-  /** Primary star icon inside a session tab identified by its session ID. */
-  primaryStarInSessionTab(sessionId: string): Locator {
-    return this.sessionTabBySessionId(sessionId).locator(".tabler-icon-star").first();
+  /** Primary star icon in a session picker row. */
+  primaryStarInSessionRow(sessionId: string): Locator {
+    return this.sessionRow(sessionId).locator(".tabler-icon-star").first();
   }
 
   /** "Move to next step" button in the chat status bar. */

@@ -52,7 +52,7 @@ test.describe("Queued session ownership", () => {
         });
       }
 
-      await sessionPage.sessionTabBySessionId(scenario.sourceSessionId).click();
+      await sessionPage.selectSession(scenario.sourceSessionId);
       await expect(queueStatus).toBeVisible();
       await expect(testPage.locator('[data-testid="task-parked-session-note"]')).toHaveCount(0);
       await expect(

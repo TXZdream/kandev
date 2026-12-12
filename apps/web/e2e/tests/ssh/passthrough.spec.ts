@@ -151,7 +151,7 @@ test("sibling passthrough sessions keep separate remote input", async ({
   expect(sibling.session_id).not.toBe(state.task.session_id);
   await testPage.goto(`/t/${state.task.id}?sessionId=${sibling.session_id}`);
   const session = new SessionPage(testPage);
-  await session.sessionTabBySessionId(sibling.session_id).click();
+  await session.selectSession(sibling.session_id);
   await session.waitForPassthroughLoad();
   await session.waitForPassthroughLoaded();
   await session.expectPassthroughHasText("Mock Agent");
@@ -163,7 +163,7 @@ test("sibling passthrough sessions keep separate remote input", async ({
   expect(accepted[0].pid).not.toBe(state.pid);
   execInContainer(seedData.sshTarget, ["kill", "-0", String(state.pid)]);
   await testPage.goto(`/t/${state.task.id}?sessionId=${state.task.session_id}`);
-  await session.sessionTabBySessionId(state.task.session_id!).click();
+  await session.selectSession(state.task.session_id!);
   await session.waitForPassthroughLoad();
   await session.waitForPassthroughLoaded();
   await typePassthrough(session.passthroughTerminal, "original-only input");

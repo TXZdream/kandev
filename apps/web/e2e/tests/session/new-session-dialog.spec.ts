@@ -76,6 +76,9 @@ test.describe("New session dialog", () => {
         timeout: 30_000,
       })
       .toBe(2);
-    await expect(session.sessionTabByText("2")).toBeVisible({ timeout: 15_000 });
+    await session.openSessionPicker();
+    await expect(testPage.locator("[data-testid^='mobile-session-row-']")).toHaveCount(2, {
+      timeout: 15_000,
+    });
   });
 });

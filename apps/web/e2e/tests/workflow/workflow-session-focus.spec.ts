@@ -20,7 +20,7 @@ test.describe("Workflow session focus", () => {
     const session = new SessionPage(testPage);
     await session.waitForLoad();
 
-    await session.sessionTabBySessionId(scenario.secondarySessionId).click();
+    await session.selectSession(scenario.secondarySessionId);
     await expect(session.activeChat()).toHaveAttribute(
       "data-session-id",
       scenario.secondarySessionId,
@@ -40,11 +40,11 @@ test.describe("Workflow session focus", () => {
       scenario.sourceSessionId,
       scenario.secondarySessionId,
     ]);
-    await expect(session.sessionTabBySessionId(destinationSessionId)).toBeVisible({
+    await expect(session.activeChat()).toHaveAttribute("data-session-id", destinationSessionId, {
       timeout: 15_000,
     });
-    await expect(session.activeChat()).toHaveAttribute("data-session-id", destinationSessionId);
-    await expect(session.sessionTabBySessionId(destinationSessionId)).toBeVisible();
+    await session.openSessionPicker();
+    await expect(session.sessionRow(destinationSessionId)).toHaveAttribute("aria-current", "true");
   });
 
   test("focuses a reused recipient in the desktop task preview", async ({
@@ -147,7 +147,7 @@ test.describe("Workflow session focus", () => {
 
       // The destination may be arriving over WS while the HTTP response is
       // still held. This click is the user's later, explicit choice.
-      await session.sessionTabBySessionId(scenario.secondarySessionId).click();
+      await session.selectSession(scenario.secondarySessionId);
       releaseResponse();
       const response = await moveResponse;
       expect(response.ok()).toBe(true);
@@ -156,9 +156,11 @@ test.describe("Workflow session focus", () => {
         scenario.sourceSessionId,
         scenario.secondarySessionId,
       ]);
-      await expect(session.sessionTabBySessionId(destinationSessionId)).toBeVisible({
+      await session.openSessionPicker();
+      await expect(session.sessionRow(destinationSessionId)).toBeVisible({
         timeout: 15_000,
       });
+      await session.closeSessionPicker();
       await expect(session.activeChat()).toHaveAttribute(
         "data-session-id",
         scenario.secondarySessionId,
@@ -180,7 +182,7 @@ test.describe("Workflow session focus", () => {
     const session = new SessionPage(testPage);
     await session.waitForLoad();
 
-    await session.sessionTabBySessionId(scenario.secondarySessionId).click();
+    await session.selectSession(scenario.secondarySessionId);
     await expect(session.activeChat()).toHaveAttribute(
       "data-session-id",
       scenario.secondarySessionId,

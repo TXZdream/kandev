@@ -682,7 +682,7 @@ test.describe("Agent survival across backend restart", () => {
       ).toBeVisible({ timeout: 30_000 });
       await session.waitForChatIdle({ timeout: 30_000 });
 
-      await session.sessionTabBySessionId(sessionId).click({ button: "right" });
+      await session.openSessionActions(sessionId);
       await testPage.getByRole("menuitem", { name: "Restart session", exact: true }).click();
       await expect
         .poll(

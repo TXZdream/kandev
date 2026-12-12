@@ -106,7 +106,7 @@ test.describe("Session handoff filters unhealthy profiles", () => {
         profileA.agentId,
       );
 
-      await session.sessionTabBySessionId(session1Id).click({ button: "right" });
+      await session.openSessionActions(session1Id);
       await session.handoffSubmenu().hover();
       await expect(session.handoffProfileItem(profileA.id)).not.toBeVisible();
       await expect(session.handoffProfileItem(profileB.id)).not.toBeVisible();
