@@ -230,13 +230,6 @@ export function countInstallerCalls(text: string, packageSpec: string): number {
   return text.split(/\r?\n/).filter((line) => line.includes(`--package=${packageSpec}`)).length;
 }
 
-export function findOwnedProviderPID(containerId: string, matchArg: string): string {
-  const script = `last=""; for p in /proc/[0-9]*; do pid="\${p#/proc/}"; [ "$pid" = "1" ] && continue; grep -qa "mock-agent" "$p/cmdline" 2>/dev/null || continue; grep -qa -- "${matchArg}" "$p/cmdline" 2>/dev/null || continue; last="$pid"; done; printf '%s\n' "$last"`;
-  return execFileSync("docker", ["exec", containerId, "sh", "-c", script], {
-    encoding: "utf8",
-  }).trim();
-}
-
 export function killOwnedProviderPID(containerId: string, pid: string): void {
   const script = `get_ppid() { awk '/^PPid:/{print $2}' "/proc/$1/status" 2>/dev/null; }; kill_tree() { for child in /proc/[0-9]*; do cpid="\${child#/proc/}"; [ "$cpid" = "1" ] && continue; cppid=$(get_ppid "$cpid"); [ "$cppid" = "$1" ] && kill_tree "$cpid"; done; kill -9 "$1" 2>/dev/null || true; }; current="$1"; while [ "$current" -gt 1 ]; do ppid=$(get_ppid "$current"); [ -z "$ppid" ] && break; [ "$ppid" = "1" ] && break; if grep -qa "agentctl" "/proc/$ppid/cmdline" 2>/dev/null; then break; fi; current="$ppid"; done; kill_tree "$current"`;
   execFileSync("docker", ["exec", containerId, "sh", "-c", script, "sh", pid]);

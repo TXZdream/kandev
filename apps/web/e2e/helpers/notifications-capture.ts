@@ -1,5 +1,3 @@
-import type { Page } from "@playwright/test";
-
 /**
  * Captured payload of one `new Notification(title, opts)` call that the app
  * attempted while the page was alive.
@@ -25,14 +23,4 @@ declare global {
   interface Window {
     __kandevTestNotifications?: CapturedNotification[];
   }
-}
-
-export async function getCapturedNotifications(page: Page): Promise<CapturedNotification[]> {
-  return page.evaluate(() => window.__kandevTestNotifications ?? []);
-}
-
-export async function clearCapturedNotifications(page: Page): Promise<void> {
-  await page.evaluate(() => {
-    if (window.__kandevTestNotifications) window.__kandevTestNotifications.length = 0;
-  });
 }

@@ -158,10 +158,6 @@ function mockPrompts(tracePath: string): string[] {
   });
 }
 
-export function mockPromptCount(tracePath: string): number {
-  return mockPrompts(tracePath).length;
-}
-
 const RESTORED_NOTICE =
   "The session was interrupted. Your conversation is restored. You can continue.";
 

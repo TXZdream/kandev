@@ -1,5 +1,3 @@
-import { expect, type Locator } from "@playwright/test";
-
 export type TerminalThemeSnapshot = {
   background?: string;
   foreground?: string;
@@ -65,36 +63,4 @@ const terminalThemeContracts: Record<TerminalThemeMode, TerminalThemeSnapshot> =
 
 export function terminalThemeContract(mode: TerminalThemeMode): TerminalThemeSnapshot {
   return terminalThemeContracts[mode];
-}
-
-export function expectTerminalTheme(
-  theme: TerminalThemeSnapshot | null,
-  mode: TerminalThemeMode,
-  message: string,
-) {
-  expect(theme, `${message} should expose its complete theme snapshot`).not.toBeNull();
-  expect(theme).toMatchObject(terminalThemeContract(mode));
-}
-
-export async function readTerminalHostBuffer(host: Locator): Promise<string> {
-  return host.evaluate((element) => {
-    type XtermHost = HTMLElement & { __xtermReadBuffer?: () => string };
-    return (element as XtermHost).__xtermReadBuffer?.() ?? "";
-  });
-}
-
-export async function readTerminalViewportY(host: Locator): Promise<number> {
-  return host.evaluate((element) => {
-    type XtermHost = HTMLElement & { __xtermReadViewportY?: () => number };
-    return (element as XtermHost).__xtermReadViewportY?.() ?? -1;
-  });
-}
-
-export async function readTerminalHostTheme(host: Locator): Promise<TerminalThemeSnapshot | null> {
-  return host.evaluate((element) => {
-    type XtermHost = HTMLElement & {
-      __xtermReadTheme?: () => TerminalThemeSnapshot;
-    };
-    return (element as XtermHost).__xtermReadTheme?.() ?? null;
-  });
 }

@@ -26,46 +26,6 @@ export async function assertVerticalCentersAligned(
   ).toBeLessThanOrEqual(1);
 }
 
-/**
- * Returns descendant text in the order Chromium paints its glyphs from left to
- * right. DOM text remains in logical order when bidi layout moves punctuation,
- * so each character needs its own rendered range for visual-order assertions.
- */
-export async function getSingleLineTextInVisualOrder(locator: Locator): Promise<string> {
-  return locator.evaluate((node) => {
-    const characters: { character: string; left: number; top: number; sourceIndex: number }[] = [];
-    const walker = document.createTreeWalker(node, NodeFilter.SHOW_TEXT);
-    let sourceIndex = 0;
-
-    for (let textNode = walker.nextNode(); textNode; textNode = walker.nextNode()) {
-      const text = textNode.textContent ?? "";
-      let offset = 0;
-      for (const character of Array.from(text)) {
-        const range = document.createRange();
-        const nextOffset = offset + character.length;
-        range.setStart(textNode, offset);
-        range.setEnd(textNode, nextOffset);
-        const rect = range.getBoundingClientRect();
-        if (rect.width > 0 && rect.height > 0) {
-          characters.push({ character, left: rect.left, top: rect.top, sourceIndex });
-        }
-        offset = nextOffset;
-        sourceIndex += 1;
-      }
-    }
-
-    const firstTop = characters[0]?.top;
-    if (firstTop !== undefined && characters.some(({ top }) => Math.abs(top - firstTop) > 1)) {
-      throw new Error("Expected text to render on one line");
-    }
-
-    return characters
-      .sort((left, right) => left.left - right.left || left.sourceIndex - right.sourceIndex)
-      .map(({ character }) => character)
-      .join("");
-  });
-}
-
 // Shared layout assertions for mobile / responsive specs. Extracted because
 // both onboarding mobile specs need the same overflow + padding checks and
 // duplicating the DOM walk caused review churn.
@@ -136,36 +96,6 @@ export async function assertNoDescendantOverflowsRight(
 }
 
 /**
- * Asserts that the first element matching `selector` inside `root` has
- * equal left and right horizontal gaps to `root`'s edges (within 1 px of
- * sub-pixel rounding). Useful for catching scrollbar-gutter style fixes
- * that leave the padding asymmetric.
- */
-export async function assertHorizontalPaddingSymmetric(
-  root: Locator,
-  selector: string,
-  label = selector,
-): Promise<void> {
-  const result = await root.evaluate((node, sel) => {
-    const rootRect = node.getBoundingClientRect();
-    const el = node.querySelector(sel as string) as HTMLElement | null;
-    if (!el) return { missing: true as const };
-    const r = el.getBoundingClientRect();
-    return {
-      missing: false as const,
-      leftGap: Math.round(r.left - rootRect.left),
-      rightGap: Math.round(rootRect.right - r.right),
-    };
-  }, selector);
-  expect(result.missing, `${label}: selector "${selector}" matched nothing`).toBe(false);
-  if (result.missing) return;
-  expect(
-    Math.abs(result.leftGap - result.rightGap),
-    `${label}: leftGap=${result.leftGap}px, rightGap=${result.rightGap}px (selector "${selector}")`,
-  ).toBeLessThanOrEqual(1);
-}
-
-/**
  * Asserts that the document scrollWidth does not exceed clientWidth — i.e.
  * the page is not horizontally scrollable.
  */
@@ -201,48 +131,6 @@ export async function assertNoElementHorizontalOverflow(
   ).toBeLessThanOrEqual(widths.client + 1);
 }
 
-/**
- * Asserts that text occupies multiple rendered lines without overflowing its
- * own horizontal content box. Useful for titles whose complete text must stay
- * readable instead of being clipped with an ellipsis.
- */
-export async function assertTextWrapsNaturallyWithoutHorizontalOverflow(
-  locator: Locator,
-  label = "text",
-): Promise<void> {
-  const metrics = await locator.evaluate((node) => {
-    const style = getComputedStyle(node);
-    const range = document.createRange();
-    range.selectNodeContents(node);
-    const lineWidths = Array.from(range.getClientRects(), (rect) => rect.width).filter(
-      (width) => width > 0,
-    );
-    return {
-      height: node.getBoundingClientRect().height,
-      lineHeight: Number.parseFloat(style.lineHeight),
-      scrollWidth: node.scrollWidth,
-      clientWidth: node.clientWidth,
-      lineWidths,
-    };
-  });
-  expect(
-    metrics.height,
-    `${label}: height (${metrics.height}) does not span multiple ${metrics.lineHeight}px lines`,
-  ).toBeGreaterThan(metrics.lineHeight * 1.5);
-  expect(
-    metrics.scrollWidth,
-    `${label}: scrollWidth (${metrics.scrollWidth}) exceeds clientWidth (${metrics.clientWidth})`,
-  ).toBeLessThanOrEqual(metrics.clientWidth + 1);
-  const [firstLineWidth] = metrics.lineWidths;
-  if (firstLineWidth === undefined) {
-    throw new Error(`${label}: text has no rendered line rectangles`);
-  }
-  expect(
-    firstLineWidth,
-    `${label}: first line should consume available width before wrapping`,
-  ).toBeGreaterThan(metrics.clientWidth * 0.8);
-}
-
 export async function expectElementsNotToIntersect(first: Locator, second: Locator): Promise<void> {
   const [firstBox, secondBox] = await Promise.all([first.boundingBox(), second.boundingBox()]);
   expect(firstBox).not.toBeNull();
@@ -253,28 +141,4 @@ export async function expectElementsNotToIntersect(first: Locator, second: Locat
     firstBox!.y < secondBox!.y + secondBox!.height &&
     firstBox!.y + firstBox!.height > secondBox!.y;
   expect(intersects).toBe(false);
-}
-
-/**
- * Asserts that a control's rendered box sits inside its action group or row.
- * One pixel of tolerance absorbs subpixel rounding on scaled surfaces.
- */
-export async function expectLocatorContainedBy(
-  control: Locator,
-  group: Locator,
-  label: string,
-): Promise<void> {
-  const [controlBox, groupBox] = await Promise.all([control.boundingBox(), group.boundingBox()]);
-  expect(controlBox, `${label}: control has geometry`).not.toBeNull();
-  expect(groupBox, `${label}: group has geometry`).not.toBeNull();
-  if (!controlBox || !groupBox) return;
-  const tolerance = 1;
-  expect(controlBox.x, `${label}: left edge`).toBeGreaterThanOrEqual(groupBox.x - tolerance);
-  expect(controlBox.x + controlBox.width, `${label}: right edge`).toBeLessThanOrEqual(
-    groupBox.x + groupBox.width + tolerance,
-  );
-  expect(controlBox.y, `${label}: top edge`).toBeGreaterThanOrEqual(groupBox.y - tolerance);
-  expect(controlBox.y + controlBox.height, `${label}: bottom edge`).toBeLessThanOrEqual(
-    groupBox.y + groupBox.height + tolerance,
-  );
 }

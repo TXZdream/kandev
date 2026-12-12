@@ -4,7 +4,7 @@ import type { ApiClient } from "../../helpers/api-client";
 import { waitForLatestSessionDone } from "../../helpers/session";
 import { waitForSessionAgentctlReady } from "../../helpers/session-store";
 import { SessionPage } from "../../pages/session-page";
-import { multiMessageScript, planScript } from "../../helpers/seed-session-messages";
+import { planScript } from "../../helpers/seed-session-messages";
 
 const MODIFIER = process.platform === "darwin" ? "Meta" : "Control";
 export { MODIFIER };
@@ -42,11 +42,6 @@ export async function seedTask(
   if (!task.session_id) throw new Error("seedTask did not return a session_id");
   await waitForSessionAgentctlReady(page, task.session_id);
   return { session, taskId: task.id, sessionId: task.session_id! };
-}
-
-/** Seed N agent messages with distinct content in a single turn. */
-export function seedMessagesDescription(lines: string[]): string {
-  return multiMessageScript(lines, 5);
 }
 
 /** Build a plan-seeding description. */

@@ -68,16 +68,3 @@ export async function restoreProfileOrder(page: Page, baseUrl: string, agent: Ag
   });
   expect(response.ok(), await response.text()).toBe(true);
 }
-
-export async function selectorProfileNames(page: Page, selector: Locator, names: string[]) {
-  await selector.click();
-  const listbox = page.getByRole("listbox");
-  await expect(listbox).toBeVisible();
-  for (const name of names) {
-    await expect(listbox.getByRole("option").filter({ hasText: name })).toBeVisible();
-  }
-  const labels = await listbox.getByRole("option").allTextContents();
-  await page.keyboard.press("Escape");
-  await expect(listbox).not.toBeVisible();
-  return labels.flatMap((label) => names.filter((name) => label.includes(name)));
-}

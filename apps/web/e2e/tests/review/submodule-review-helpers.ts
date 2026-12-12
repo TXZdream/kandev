@@ -44,13 +44,6 @@ function initializeRepository(
   runGit(repoPath, ["commit", "-m", "initial"], env);
 }
 
-export function readGitValue(repoPath: string, args: string[], tempRoot: string): string {
-  return runGit(repoPath, args, {
-    ...makeGitEnv(tempRoot),
-    GIT_ALLOW_PROTOCOL: "file",
-  }).trim();
-}
-
 async function commit(repoPath: string, env: NodeJS.ProcessEnv, message: string): Promise<void> {
   await retryGitIndexLock(() => runGit(repoPath, ["add", "-A"], env));
   await retryGitIndexLock(() => runGit(repoPath, ["commit", "-m", message], env));

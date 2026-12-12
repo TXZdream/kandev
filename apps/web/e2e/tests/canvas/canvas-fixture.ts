@@ -1,31 +1,11 @@
 import fs from "node:fs";
 import path from "node:path";
-import { expect, type FrameLocator, type Page } from "@playwright/test";
+import { expect, type Page } from "@playwright/test";
 import type { BackendContext } from "../../fixtures/backend";
 import type { SeedData } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
 import { waitForSessionDone } from "../../helpers/session";
 import { SessionPage } from "../../pages/session-page";
-
-export async function expectCanvasSearchShortcut(
-  page: Page,
-  frame: FrameLocator,
-  shortcut: string,
-) {
-  const note = frame.getByRole("textbox", { name: "Note" });
-  await note.fill("draft");
-  await note.press("End");
-  await note.press("k");
-  await expect(note).toHaveValue("draftk");
-  await note.press(shortcut);
-  const search = page.getByRole("dialog").getByRole("combobox");
-  await expect(search).toBeFocused();
-  await page.keyboard.type("canvas");
-  await expect(search).toHaveValue("canvas");
-  await page.keyboard.press("Escape");
-  await expect(search).toBeHidden();
-  await expect(note).toHaveValue("draftk");
-}
 
 export class CanvasFixtureUnavailable extends Error {
   constructor(message: string) {
@@ -68,31 +48,6 @@ export type SeededCanvas = {
   canvas: CanvasRecord;
   session: SessionPage;
 };
-
-export async function seedCanvasWorkspacePreview(apiClient: ApiClient, seedData: SeedData) {
-  const previewTask = await apiClient.seedTask(
-    seedData.workspaceId,
-    "E2E Canvas Workspace Preview Task",
-    { workflow_id: seedData.workflowId, workflow_step_id: seedData.startStepId },
-  );
-  const foreignWorkspaceName = "E2E Canvas Foreign Workspace";
-  try {
-    const foreignWorkspace = await apiClient.createWorkspace(foreignWorkspaceName);
-    return {
-      workspaceTaskId: previewTask.task_id,
-      foreignWorkspaceId: foreignWorkspace.id,
-      cleanup: async () => {
-        await apiClient.deleteTask(previewTask.task_id).catch(() => undefined);
-        await apiClient
-          .deleteWorkspace(foreignWorkspace.id, foreignWorkspaceName)
-          .catch(() => undefined);
-      },
-    };
-  } catch (error) {
-    await apiClient.deleteTask(previewTask.task_id).catch(() => undefined);
-    throw error;
-  }
-}
 
 export async function expectCanvasFrameFillsHost(page: Page): Promise<void> {
   await expect

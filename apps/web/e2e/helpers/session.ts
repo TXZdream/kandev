@@ -2,8 +2,6 @@ import { expect, type Page } from "@playwright/test";
 import type { SeedData } from "../fixtures/test-base";
 import type { ApiClient } from "./api-client";
 import type { SessionPage } from "../pages/session-page";
-import type { AppState } from "../../lib/state/store";
-import type { StoreApi } from "zustand";
 import { pollUntil } from "./poll-until";
 
 export async function firstSessionId(apiClient: ApiClient, taskId: string): Promise<string> {
@@ -173,28 +171,6 @@ export async function waitForSessionState(
   );
 }
 
-export async function waitForArchiveCancelledSession(
-  apiClient: ApiClient,
-  taskId: string,
-  sessionId: string,
-  message: string,
-  timeout = 30_000,
-): Promise<void> {
-  await pollUntil(
-    async () => {
-      const { sessions } = await apiClient.listTaskSessions(taskId);
-      const session = sessions.find((candidate) => candidate.id === sessionId);
-      return {
-        state: session?.state ?? null,
-        errorMessage: session?.error_message ?? null,
-      };
-    },
-    (result) => result.state === "CANCELLED" && result.errorMessage === "task tree archived",
-    timeout,
-    message,
-  );
-}
-
 export async function waitForSessionEnvironment(
   apiClient: ApiClient,
   options: {
@@ -273,23 +249,4 @@ export async function seedIdleSession(
   await session.waitForChatIdle({ timeout: 30_000 });
   await session.composerReady();
   return session;
-}
-
-export async function waitForSessionGitHydration(page: Page, sessionId: string) {
-  // Initial commit discovery can activate Changes. Select Files after both Git reads settle.
-  await expect
-    .poll(() =>
-      page.evaluate((sessionId) => {
-        const state = (
-          window as Window & { __KANDEV_E2E_STORE__: StoreApi<AppState> }
-        ).__KANDEV_E2E_STORE__.getState();
-        const env = state.environmentIdBySessionId[sessionId] ?? sessionId;
-        return (
-          state.gitStatus.byEnvironmentRepo[env] !== undefined &&
-          state.sessionCommits.byEnvironmentId[env] !== undefined &&
-          state.sessionCommits.loading[env] !== true
-        );
-      }, sessionId),
-    )
-    .toBe(true);
 }

@@ -1,5 +1,4 @@
-import { expect, type Page } from "@playwright/test";
-import type { GatewayTrafficFrame } from "../../helpers/ws-traffic";
+import { type Page } from "@playwright/test";
 
 type BootSnapshot = {
   taskIds?: string[];
@@ -158,20 +157,4 @@ export async function captureJourneyMetadata(page: Page) {
     };
   });
   return resources;
-}
-
-/** Exercises transport recovery while retaining the current route and draft. */
-export async function reconnectJourneyGateway(page: Page, frames: GatewayTrafficFrame[]) {
-  const subscriptions = () =>
-    frames.filter((frame) => frame.direction === "sent" && frame.action === "session.subscribe")
-      .length;
-  const before = subscriptions();
-  await page.evaluate(() =>
-    (
-      window as Window & {
-        __journeyReconnectGateway?: () => void;
-      }
-    ).__journeyReconnectGateway?.(),
-  );
-  await expect.poll(subscriptions, { timeout: 30_000 }).toBeGreaterThan(before);
 }

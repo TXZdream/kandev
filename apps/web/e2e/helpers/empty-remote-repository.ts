@@ -1,11 +1,10 @@
-import { expect, type Page } from "@playwright/test";
+import { expect } from "@playwright/test";
 import { execFileSync } from "node:child_process";
 import fs from "node:fs";
 import path from "node:path";
 import { pathToFileURL } from "node:url";
 import type { ApiClient } from "./api-client";
 import { GitHelper, makeGitEnv } from "./git-helper";
-import { SessionPage } from "../pages/session-page";
 
 export type EmptyRemoteRepository = {
   localPath: string;
@@ -46,13 +45,6 @@ export function createEmptyRemoteRepository(tmpDir: string, label: string): Empt
   };
 }
 
-export async function openTaskByID(page: Page, taskID: string): Promise<SessionPage> {
-  await page.goto(`/t/${taskID}`);
-  const session = new SessionPage(page);
-  await session.waitForLoad();
-  return session;
-}
-
 export async function waitForTaskWorktree(
   apiClient: ApiClient,
   taskID: string,
@@ -81,11 +73,6 @@ export async function waitForTaskWorktree(
     repositoryWorktree || environment?.worktree_path || environment?.workspace_path;
   if (!worktreePath) throw new Error("Empty-remote task environment has no worktree path");
   return worktreePath;
-}
-
-export function remoteRef(git: GitHelper, branch: string): string {
-  const output = git.exec(`git ls-remote --refs origin refs/heads/${branch}`).trim();
-  return output.split(/\s+/u)[0] || "";
 }
 
 export async function removeTestRepository(apiClient: ApiClient, repositoryID: string) {

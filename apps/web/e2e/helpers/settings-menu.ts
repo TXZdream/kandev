@@ -1,6 +1,4 @@
 import { expect, type Locator, type Page } from "@playwright/test";
-
-export const SETTINGS_APPEARANCE_PATH = "/settings/preferences/appearance";
 /** System Setup: the page that indexes every settings page and hosts settings search. */
 export const SYSTEM_SETUP_PATH = "/system-setup";
 export const SYSTEM_SETUP_TESTID = "system-setup";

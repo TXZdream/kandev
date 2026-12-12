@@ -77,57 +77,6 @@ export type ManagedCloneRecoveryGitOperationGate = {
   releaseFile: string;
 };
 
-/** Read the hydrated session projection exposed by the E2E store bridge. */
-export async function readWorkspaceRecoveryProjectionFromStore(page: Page, sessionId: string) {
-  return page.evaluate((id) => {
-    type RecoveryProjection = {
-      state: string;
-      phase: string;
-      workspace_complete: boolean;
-      agent_ready: boolean;
-      runner_live: boolean;
-    } | null;
-    type RecoverySession = {
-      id: string;
-      task_id: string;
-      task_environment_id?: string;
-      workspace_recovery?: RecoveryProjection;
-    };
-    type RecoveryStoreWindow = Window & {
-      __KANDEV_E2E_STORE__?: {
-        getState(): { taskSessions: { items: Record<string, RecoverySession> } };
-      };
-    };
-    const session = (window as RecoveryStoreWindow).__KANDEV_E2E_STORE__?.getState().taskSessions
-      .items[id];
-    return session ?? null;
-  }, sessionId);
-}
-
-/** Holds original-checkout retention until the test releases real recovery. */
-export function installManagedCloneRecoveryGitOperationGate(
-  tmpDir: string,
-): ManagedCloneRecoveryGitOperationGate {
-  const directory = path.join(tmpDir, `managed-clone-recovery-gate-${randomUUID()}`);
-  fs.mkdirSync(directory, { recursive: true });
-  const gate = {
-    configPath: path.join(tmpDir, "git-delay-ms"),
-    directory,
-    startedFile: path.join(directory, "started"),
-    releaseFile: path.join(directory, "release"),
-  };
-  fs.writeFileSync(
-    gate.configPath,
-    JSON.stringify({
-      subcommand: "worktree",
-      requiredArgs: ["move"],
-      startedFile: gate.startedFile,
-      releaseFile: gate.releaseFile,
-    }),
-  );
-  return gate;
-}
-
 export function releaseManagedCloneRecoveryGitOperationGate(
   gate: ManagedCloneRecoveryGitOperationGate,
 ) {
@@ -648,14 +597,6 @@ export function captureSessionLaunchMessages(page: Page) {
     });
   });
   return { requestIds, requestIdsByIntent, requestCounts, responses };
-}
-
-export function capturedSessionLaunchResponse(
-  capture: ReturnType<typeof captureSessionLaunchMessages>,
-  intent: string,
-) {
-  const id = capture.requestIds[intent];
-  return id ? capture.responses.get(id) : undefined;
 }
 
 export function capturedSessionLaunchResponses(

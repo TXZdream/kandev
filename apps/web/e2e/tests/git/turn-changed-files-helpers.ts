@@ -1,9 +1,6 @@
 import { expect } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
-import type { Locator } from "@playwright/test";
-import type { SessionPage } from "../../pages/session-page";
 import { seedTaskWithScenario } from "./scenario-task-helpers";
-import { dwell } from "../../helpers/causal-waits";
 
 type TurnChangeHistoryResponse = {
   total: number;
@@ -174,42 +171,6 @@ export async function readTurnChangeHistory(apiClient: ApiClient, sessionId: str
   return (await response.json()) as TurnChangeHistoryResponse;
 }
 
-export async function assertLatestTurnCardInView(session: SessionPage) {
-  const card = session.activeChat().getByTestId("turn-changed-files-card").last();
-  await expect(card).toContainText("untracked_test.txt");
-  await expect
-    .poll(
-      () =>
-        card.evaluate((element) => {
-          const scroll = element.closest(".chat-message-list")!;
-          return Math.round(
-            element.getBoundingClientRect().bottom - scroll.getBoundingClientRect().bottom,
-          );
-        }),
-      { message: "latest changed-files card should be inside the transcript viewport" },
-    )
-    .toBeLessThanOrEqual(0);
-}
-
-export async function assertTurnCardMessageGap(card: Locator) {
-  const gap = await card.evaluate((element) => {
-    const list = element.closest<HTMLElement>(".chat-message-list");
-    if (!list) return null;
-    const nextMessage = Array.from(
-      list.querySelectorAll<HTMLElement>(
-        "[data-testid='user-message-bubble'], [data-agent-message-body][data-message-id]",
-      ),
-    ).find((message) =>
-      Boolean(element.compareDocumentPosition(message) & Node.DOCUMENT_POSITION_FOLLOWING),
-    );
-    if (!nextMessage) return null;
-    return nextMessage.getBoundingClientRect().top - element.getBoundingClientRect().bottom;
-  });
-
-  expect(gap).not.toBeNull();
-  expect(gap!).toBeGreaterThanOrEqual(16);
-}
-
 export function seedTurnHistoryConflictTask(
   testPage: Parameters<typeof seedUntrackedFileTask>[0],
   apiClient: Parameters<typeof seedUntrackedFileTask>[1],
@@ -220,21 +181,4 @@ export function seedTurnHistoryConflictTask(
     scenarioCommand: "/e2e:turn-history-conflict-setup",
     completionText: "turn-history-conflict-setup complete",
   });
-}
-
-export async function reloadUntilTurnCard(
-  testPage: import("@playwright/test").Page,
-  session: SessionPage,
-  timeout = 20_000,
-) {
-  const deadline = Date.now() + timeout;
-  while (Date.now() < deadline) {
-    await testPage.reload();
-    await session.waitForLoad();
-    await session.waitForChatIdle();
-    const card = session.activeChat().getByTestId("turn-changed-files-card").first();
-    if (await card.isVisible().catch(() => false)) return card;
-    await dwell(250, "unverified", "reload retry before the turn-change card is projected");
-  }
-  return session.activeChat().getByTestId("turn-changed-files-card").first();
 }

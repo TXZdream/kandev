@@ -152,21 +152,3 @@ export async function compactRuntimeSettings(
   else await guidanceBack.click();
   await expect(overview).toBeVisible();
 }
-
-export async function retainRuntimePolicyDraft(page: Page) {
-  const entry = page.getByTestId("runtime-updates-button");
-  await entry.click();
-  await page.getByTestId("runtime-manage-versions-claude-acp").click();
-  const automatic = page
-    .getByTestId("agent-update-dialog-claude-acp")
-    .getByRole("switch", { name: "Automatic updates" });
-  await expect(automatic).not.toBeChecked();
-  await automatic.click();
-  await expect(page.getByTestId("runtime-policy-dirty-footer")).toBeVisible();
-  await page.getByTestId("agent-update-back-claude-acp").click();
-  await expect(page.getByTestId("runtime-policy-dirty-footer")).toBeVisible();
-  await page.getByTestId("runtime-manager-close").click();
-  await entry.click();
-  await page.getByTestId("runtime-manage-versions-claude-acp").click();
-  await expect(automatic).toBeChecked();
-}

@@ -81,13 +81,6 @@ export async function seedNavigationTasks(
   return tasks;
 }
 
-export async function exposeNavigationStore(page: Page) {
-  await page.addInitScript(() => {
-    (window as Window & { __KANDEV_E2E_EXPOSE_STORE__?: boolean }).__KANDEV_E2E_EXPOSE_STORE__ =
-      true;
-  });
-}
-
 export async function selectNavigationTask(page: Page, title: string, mobile = false) {
   if (mobile) {
     await page.getByTestId("mobile-task-picker-trigger").tap();
