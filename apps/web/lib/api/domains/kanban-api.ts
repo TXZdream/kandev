@@ -235,43 +235,6 @@ export async function previewTaskWorkspaceSources(
   );
 }
 
-export async function detachTaskRepository(
-  taskId: string,
-  taskRepositoryId: string,
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<{ detached: boolean }>(
-    `/api/v1/tasks/${encodeURIComponent(taskId)}/repositories/${encodeURIComponent(taskRepositoryId)}`,
-    {
-      ...options,
-      init: { method: "DELETE", ...(options?.init ?? {}) },
-    },
-  );
-}
-
-export async function updateTaskRepositoryBaseBranch(
-  taskId: string,
-  taskRepositoryId: string,
-  baseBranch: string,
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<{
-    id: string;
-    task_id: string;
-    repository_id: string;
-    base_branch: string;
-    checkout_branch?: string;
-    position?: number;
-  }>(`/api/v1/tasks/${taskId}/repositories/${taskRepositoryId}`, {
-    ...options,
-    init: {
-      ...(options?.init ?? {}),
-      method: "PATCH",
-      body: JSON.stringify({ base_branch: baseBranch }),
-    },
-  });
-}
-
 export type TaskWorkspaceCleanup = "delete" | "retain";
 
 export type DeleteTaskParams = {

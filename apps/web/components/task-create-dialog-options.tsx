@@ -285,24 +285,6 @@ export function useAgentProfileOptions(
   }, [agentProfiles, availableAgents, context, dynamicRoutingEnabled, recentProfileIds, t]);
 }
 
-export function useExecutorOptions(executors: Executor[]): OptionItem[] {
-  return useMemo(() => {
-    return executors.map((executor: Executor) => {
-      const Icon = getExecutorIcon(executor.type);
-      return {
-        value: executor.id,
-        label: executor.name,
-        renderLabel: () => (
-          <span className="flex min-w-0 flex-1 items-center gap-2">
-            <Icon className="h-3.5 w-3.5 shrink-0 text-muted-foreground" />
-            <span className="truncate">{executor.name}</span>
-          </span>
-        ),
-      };
-    });
-  }, [executors]);
-}
-
 export function useIsLocalExecutor(executors: Executor[], executorId: string): boolean {
   return useMemo(() => {
     const selected = executors.find((e: Executor) => e.id === executorId);

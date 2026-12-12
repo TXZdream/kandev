@@ -408,19 +408,6 @@ const CANDIDATE_OPTION_BUILDERS: Partial<Record<ThreadFilterDimension, Candidate
     values.set(candidate.taskOrigin, { label: candidate.taskOrigin }),
 };
 
-export function normaliseThreadClauseValue(
-  value: ThreadFilterValue,
-  meta: ThreadDimensionMeta,
-  op: ThreadFilterOp,
-): ThreadFilterValue {
-  if (meta.valueKind === "boolean") return true;
-  if (op === "in" || op === "not_in") {
-    if (Array.isArray(value)) return value;
-    return value ? [String(value)] : [];
-  }
-  return Array.isArray(value) ? (value[0] ?? "") : value;
-}
-
 export function getThreadFilterOpLabel(op: ThreadFilterOp, t: TFunction): string {
   if (op === "is") return t("threads:filterIs");
   if (op === "is_not") return t("threads:filterIsNot");

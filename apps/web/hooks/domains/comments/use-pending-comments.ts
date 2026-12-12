@@ -1,62 +1,20 @@
 import { useMemo } from "react";
 import { useCommentsStore } from "@/lib/state/slices/comments";
 import type {
-  Comment,
-  DiffComment,
   PlanComment,
   PRFeedbackComment,
   WalkthroughComment,
   AgentMessageComment,
 } from "@/lib/state/slices/comments";
 import {
-  isDiffComment,
   isPRFeedbackComment,
   isWalkthroughComment,
   isAgentMessageComment,
 } from "@/lib/state/slices/comments";
 import { usePlanComments } from "./use-plan-comments";
-
-const EMPTY_COMMENTS: Comment[] = [];
-const EMPTY_DIFF_COMMENTS: DiffComment[] = [];
 const EMPTY_PR_FEEDBACK_COMMENTS: PRFeedbackComment[] = [];
 const EMPTY_WALKTHROUGH_COMMENTS: WalkthroughComment[] = [];
 const EMPTY_AGENT_MESSAGE_COMMENTS: AgentMessageComment[] = [];
-
-/**
- * Get all pending comments (any source).
- */
-export function usePendingComments(): Comment[] {
-  const byId = useCommentsStore((state) => state.byId);
-  const pendingForChat = useCommentsStore((state) => state.pendingForChat);
-
-  return useMemo(() => {
-    if (pendingForChat.length === 0) return EMPTY_COMMENTS;
-    const pending: Comment[] = [];
-    for (const id of pendingForChat) {
-      const comment = byId[id];
-      if (comment?.status === "pending") pending.push(comment);
-    }
-    return pending.length === 0 ? EMPTY_COMMENTS : pending;
-  }, [byId, pendingForChat]);
-}
-
-/**
- * Get all pending diff comments.
- */
-export function usePendingDiffComments(): DiffComment[] {
-  const byId = useCommentsStore((state) => state.byId);
-  const pendingForChat = useCommentsStore((state) => state.pendingForChat);
-
-  return useMemo(() => {
-    if (pendingForChat.length === 0) return EMPTY_DIFF_COMMENTS;
-    const pending: DiffComment[] = [];
-    for (const id of pendingForChat) {
-      const comment = byId[id];
-      if (comment && isDiffComment(comment)) pending.push(comment);
-    }
-    return pending.length === 0 ? EMPTY_DIFF_COMMENTS : pending;
-  }, [byId, pendingForChat]);
-}
 
 /**
  * Get the current task plan's shared pending comments.

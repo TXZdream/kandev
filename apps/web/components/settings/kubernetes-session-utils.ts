@@ -61,16 +61,6 @@ export function normalizedState(value?: string): string {
   return value?.trim().toLowerCase() || "unknown";
 }
 
-export function podStatusValue(session: KubernetesSession): string {
-  if (
-    session.container_state?.toLowerCase() === "terminated" &&
-    session.pod_phase?.toLowerCase() === "succeeded"
-  ) {
-    return session.pod_phase;
-  }
-  return session.container_state || session.pod_phase || "unknown";
-}
-
 export function podPhaseValue(session: KubernetesSession): string {
   return session.pod_phase?.trim() || "unknown";
 }

@@ -4,7 +4,6 @@ import { getWebSocketClient } from "@/lib/ws/connection";
 import type { RawSessionEvent } from "@/lib/ws/client";
 import {
   fetchConversationBinding,
-  pluginConversationUrl,
   type Binding,
   type ConversationScope,
   type OrderedReady,
@@ -657,15 +656,4 @@ export class SourceConversationScope implements ConversationScope {
       [...this.rebindListeners].map((listener) => Promise.resolve().then(() => listener())),
     );
   }
-}
-
-export function sourceConversationMessageUrl(
-  pluginId: string,
-  sessionId: string,
-  query: URLSearchParams,
-): string {
-  return pluginConversationUrl(
-    pluginId,
-    `/conversation/v2/task-sessions/${encodeURIComponent(sessionId)}/messages?${query}`,
-  );
 }

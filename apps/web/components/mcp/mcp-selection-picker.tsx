@@ -1,6 +1,6 @@
 "use client";
 
-import { useId, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useId, useMemo, useRef, type ReactNode, type RefObject } from "react";
 import { useMCPAssignmentFocus } from "@/hooks/domains/workspace/use-mcp-assignment-focus";
 import { useTranslation } from "react-i18next";
 import { useShallow } from "zustand/react/shallow";
@@ -11,18 +11,9 @@ import { mcpSelectionErrorKey } from "./mcp-selection-feedback";
 import { McpDefinitionDetails } from "./mcp-definition-details";
 import { McpOriginSections, McpSectionHeading } from "./mcp-origin-sections";
 import { Badge } from "@kandev/ui/badge";
-import { Button } from "@kandev/ui/button";
 import { Checkbox } from "@kandev/ui/checkbox";
-import {
-  Drawer,
-  DrawerContent,
-  DrawerDescription,
-  DrawerHeader,
-  DrawerTitle,
-} from "@kandev/ui/drawer";
 import { Input } from "@kandev/ui/input";
-import { IconChevronDown, IconSearch } from "@tabler/icons-react";
-import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
+import { IconSearch } from "@tabler/icons-react";
 import type {
   MCPInheritedSelection,
   MCPServerDefinition,
@@ -362,79 +353,6 @@ function ServerChoices({
           onChange={(checked) => onChange(server.id, checked)}
         />
       ))}
-    </div>
-  );
-}
-
-export function MCPSelectionPicker({
-  assignment,
-  workspaceId,
-  definitions,
-  selectedIds,
-  onSelectedIdsChange,
-  inherited = [],
-  disabled,
-  error,
-  label,
-  description,
-  sectionLabel,
-  testId,
-}: MCPSelectionPickerProps) {
-  const { t } = useTranslation();
-  const { isMobile } = useResponsiveBreakpoint();
-  const [open, setOpen] = useState(false);
-  const [query, setQuery] = useState("");
-  const title = label ?? t("settings:mcpServers");
-  const pickerBody = (
-    <MCPSelectionContent
-      assignment={assignment && { ...assignment, active: assignment.active && open }}
-      workspaceId={workspaceId}
-      query={query}
-      onQueryChange={setQuery}
-      definitions={definitions}
-      selectedIds={selectedIds}
-      onSelectedIdsChange={onSelectedIdsChange}
-      inherited={inherited}
-      disabled={disabled}
-      error={error}
-      sectionLabel={sectionLabel}
-    />
-  );
-  return (
-    <div className="min-w-0 space-y-2" data-testid={testId ?? "mcp-selection-picker"}>
-      <Button
-        type="button"
-        variant="outline"
-        className="flex w-full cursor-pointer items-center justify-between gap-3 px-3"
-        onClick={() => setOpen(!open)}
-        disabled={disabled}
-        aria-expanded={open}
-      >
-        <span className="min-w-0 truncate text-left">{title}</span>
-        <span className="flex shrink-0 items-center gap-2">
-          <Badge variant="secondary">
-            {t("settings:mcpSelectedCount", { count: selectedIds.length })}
-          </Badge>
-          <IconChevronDown className="size-4" />
-        </span>
-      </Button>
-      {description && <p className="text-xs text-muted-foreground">{description}</p>}
-      {!isMobile && open && <div className="rounded-md border p-3">{pickerBody}</div>}
-      {isMobile && (
-        <Drawer open={open} onOpenChange={setOpen}>
-          <DrawerContent className="h-[min(80dvh,42rem)] max-h-[80dvh] overflow-hidden pb-[env(safe-area-inset-bottom)]">
-            <DrawerHeader>
-              <DrawerTitle>{title}</DrawerTitle>
-              <DrawerDescription>
-                {description ?? t("settings:mcpSelectionDescription")}
-              </DrawerDescription>
-            </DrawerHeader>
-            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain px-4 pb-4">
-              {pickerBody}
-            </div>
-          </DrawerContent>
-        </Drawer>
-      )}
     </div>
   );
 }

@@ -4,7 +4,6 @@ import { t } from "@/lib/i18n";
 import type {
   FilterClause,
   FilterDimension,
-  FilterOp,
   FilterValue,
   GroupKey,
   SidebarView,
@@ -651,8 +650,4 @@ export function applyView(
     group.tasks = floatPinnedToTop(group.tasks, pinnedSet, pinIndex);
   }
   return grouped;
-}
-
-export function opIsNegative(op: FilterOp): boolean {
-  return op === "is_not" || op === "not_in" || op === "not_matches";
 }

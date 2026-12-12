@@ -5,7 +5,6 @@ import { useTranslation } from "react-i18next";
 import type { TFunction } from "i18next";
 import {
   IconAlertCircle,
-  IconLoader2,
   IconLock,
   IconPackageOff,
   IconRefresh,
@@ -17,25 +16,6 @@ import { useAppStore } from "@/components/state-provider";
 import { AgentLoginDialog } from "@/components/settings/agent-login-dialog";
 import { AntigravityLoginDialog } from "@/components/settings/antigravity-login-dialog";
 import type { AntigravityRuntimeVariant, AvailableAgent } from "@/lib/types/http";
-
-/**
- * Rendered between install completion and the capability probe finishing.
- * Auto-refresh runs on the backend; the UI just signals "still working" so
- * users don't mistake the in-flight probe for a failed install.
- */
-export function ProbingPanel() {
-  const { t } = useTranslation();
-  return (
-    <div
-      data-testid="profile-probing-panel"
-      data-status="probing"
-      className="flex items-center gap-3 rounded-md border border-muted bg-muted/40 p-3"
-    >
-      <IconLoader2 className="h-4 w-4 shrink-0 animate-spin text-muted-foreground" />
-      <p className="text-sm text-muted-foreground">{t("agents:probingCapabilities")}</p>
-    </div>
-  );
-}
 
 function noAuthHint(
   t: TFunction,

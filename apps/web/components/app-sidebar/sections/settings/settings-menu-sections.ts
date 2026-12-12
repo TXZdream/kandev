@@ -228,15 +228,6 @@ export const SETTINGS_MENU_SECTIONS: SettingsMenuSection[] = [
   },
 ];
 
-/** True when `pathname` is the item's page or one of its owned sub-routes. */
-export function settingsMenuItemIsActive(
-  item: Pick<SettingsMenuItem, "href" | "activePrefixes">,
-  pathname: string,
-): boolean {
-  if (pathname === item.href) return true;
-  return (item.activePrefixes ?? []).some((prefix) => pathname.startsWith(prefix));
-}
-
 /**
  * The menu row whose page owns `pathname` as a *sub-route*, or null.
  *

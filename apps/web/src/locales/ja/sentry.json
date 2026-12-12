@@ -49,7 +49,6 @@
   "intervalMinutes_one": "{{count}}分",
   "intervalMinutes_other": "{{count}}分",
   "lastPolled": "最後のポーリング",
-  "lastSeen": "最終確認",
   "level": "レベル",
   "levelDebug": "debug",
   "levelError": "error",
@@ -161,6 +160,5 @@
   "workflowHelp": "Task はこの workflow に作成。",
   "workflowStep": "ワークフローステップ",
   "workflowStepHelp": "新しい task の初期 step。",
-  "workspaceHelp": "この watcher で作成した task は選択 workspace に入る。",
-  "yourSentryAuthTokenIsInvalid": "Sentry auth token 無効、または revoke 済み。再接続して issue を表示。"
+  "workspaceHelp": "この watcher で作成した task は選択 workspace に入る。"
 }

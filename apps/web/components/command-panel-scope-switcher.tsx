@@ -31,11 +31,6 @@ export function isCommandPanelScopeMode(mode: CommandPanelMode): mode is Command
   return SCOPE_OPTIONS.some((scope) => scope.mode === mode);
 }
 
-/** Commands and Tasks are always reachable, so the switcher always has tabs. */
-export function getAvailableCommandPanelScopes(): CommandPanelScopeMode[] {
-  return SCOPE_OPTIONS.map((scope) => scope.mode);
-}
-
 export function getAdjacentCommandPanelScope(
   mode: CommandPanelScopeMode,
   reverse = false,

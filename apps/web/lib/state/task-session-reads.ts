@@ -15,10 +15,6 @@ type TaskSessionReadOwner = {
 };
 const owners = new WeakMap<StoreApi<AppState>, TaskSessionReadOwner>();
 
-export function createTaskSessionReads(scopeIsCurrent?: () => boolean): TaskSessionReads {
-  return new SharedResourceReads<TaskSessionsResponse>(scopeIsCurrent);
-}
-
 export function getTaskSessionReads(store: StoreApi<AppState>): TaskSessionReads {
   const identity = storeReadScopeIdentity(store);
   let owner = owners.get(store);

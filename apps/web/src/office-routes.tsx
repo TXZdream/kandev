@@ -126,10 +126,6 @@ export function OfficeRoutes({ pathname }: { pathname: string }) {
   );
 }
 
-export function officeRouteKey(pathname: string): string {
-  return normalizeOfficePath(pathname);
-}
-
 export function resolveOfficeHomeSetupRedirect(
   pathname: string,
   bootstrapComplete: boolean,

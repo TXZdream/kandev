@@ -49,7 +49,6 @@
   "intervalMinutes_one": "{{count}}m",
   "intervalMinutes_other": "{{count}}m",
   "lastPolled": "Last Polled",
-  "lastSeen": "Last seen",
   "level": "Level",
   "levelDebug": "debug",
   "levelError": "error",
@@ -161,6 +160,5 @@
   "workflowHelp": "Tasks are created in this workflow.",
   "workflowStep": "Workflow Step",
   "workflowStepHelp": "Initial step for new tasks.",
-  "workspaceHelp": "Tasks created by this watcher land in the selected workspace.",
-  "yourSentryAuthTokenIsInvalid": "Your Sentry auth token is invalid or has been revoked. Reconnect to view this issue."
+  "workspaceHelp": "Tasks created by this watcher land in the selected workspace."
 }

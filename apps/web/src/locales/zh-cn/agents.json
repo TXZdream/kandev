@@ -355,7 +355,6 @@
   "openCodeRuntimeChoice": "OpenCode 运行时版本",
   "pageDescription": "发现已安装的智能体、安装新智能体并管理其配置。",
   "popularServers": "常用服务器",
-  "probingCapabilities": "正在探测智能体能力… 通常需要几秒钟。",
   "profileActions": "配置操作",
   "profileCount_one": "{{count}} 个配置",
   "profileCount_other": "{{count}} 个配置",

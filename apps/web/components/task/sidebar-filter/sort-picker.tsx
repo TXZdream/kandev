@@ -1,8 +1,6 @@
 "use client";
 
-import type { SortKey, SortSpec } from "@/lib/state/slices/ui/sidebar-view-types";
-import { useTranslation } from "react-i18next";
-import { TypedSortPicker } from "./sort-picker-primitive";
+import type { SortKey } from "@/lib/state/slices/ui/sidebar-view-types";
 
 // `labelKey` holds a catalog key, not copy: this table is module scope, so a
 // resolved `t()` here would freeze at the boot locale. `key` is a persisted
@@ -52,26 +50,4 @@ export function sortKeyLabelKey(key: SortKey): string {
 
 export function sortKeyDescriptionKey(key: SortKey): string | undefined {
   return SORT_OPTIONS.find((option) => option.key === key)?.descriptionKey;
-}
-
-type Props = {
-  value: SortSpec;
-  onChange: (next: SortSpec) => void;
-};
-
-export function SortPicker({ value, onChange }: Props) {
-  const { t } = useTranslation();
-  return (
-    <TypedSortPicker
-      value={value}
-      options={SORT_OPTIONS.map((option) => ({
-        key: option.key,
-        label: t(option.labelKey),
-        description: t(option.descriptionKey),
-      }))}
-      onChange={onChange}
-      directionless={(key) => key === "custom"}
-      directionLabel={t("task:sortDirection", { direction: value.direction })}
-    />
-  );
 }

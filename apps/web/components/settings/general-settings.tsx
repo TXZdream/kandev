@@ -3,15 +3,7 @@ import { ImagePreviewDefaultsSettings } from "./image-preview-defaults-settings"
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useTheme } from "@/components/theme/app-theme";
-import {
-  IconCommand,
-  IconPalette,
-  IconKeyboard,
-  IconArchive,
-  IconArrowBackUp,
-  IconListCheck,
-  IconHome,
-} from "@tabler/icons-react";
+import { IconCommand, IconPalette, IconKeyboard, IconHome } from "@tabler/icons-react";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "@kandev/ui/select";
 import { Separator } from "@kandev/ui/separator";
 import { Switch } from "@kandev/ui/switch";
@@ -24,21 +16,12 @@ import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { updateUserSettings } from "@/lib/api";
 import type { Theme } from "@/lib/settings/types";
 import type { UserSettingsState } from "@/lib/state/slices/settings/types";
-import { ArchiveConfirmationSettings } from "@/components/settings/archive-confirmation-settings";
-import { CreationAutoFocusSettings } from "@/components/settings/creation-auto-focus-settings";
-import { PreventAutoStartAgentSettings } from "@/components/settings/prevent-auto-start-agent-settings";
 import { LanguageSettings } from "@/components/settings/language-settings";
-import { MCPTaskAgentProfileDefaultSettings } from "@/components/settings/mcp-task-agent-profile-default-settings";
-import { UnreadDividerSettings } from "@/components/settings/unread-divider-settings";
-import { AgentGeneratedTaskTitleSettings } from "@/components/settings/agent-generated-task-title-settings";
-import { AnchoredPromptBarSettings } from "@/components/settings/anchored-prompt-bar-settings";
-import { TodoListPanelSettings } from "@/components/settings/todo-list-panel-settings";
 import { useSettingsSaveContributor } from "@/components/settings/settings-save-provider";
 import { buildPluginShortcutEntries } from "@/lib/keyboard/plugin-shortcuts";
 import { usePlugins } from "@/hooks/domains/plugins/use-plugins";
 import { StartupPageSettingsCard } from "@/components/settings/startup-page-settings-card";
 import { GENERAL_SETTINGS_TARGETS } from "@/lib/settings-discovery/catalog/preferences";
-import { SleepInhibitionSettings } from "@/components/settings/sleep-inhibition-settings";
 import { ChatMotionSettingsCard } from "./chat-motion-settings-card";
 import { RichOutputMotionSettingsCard } from "@/components/settings/rich-output-motion-settings-card";
 import { AppearanceAccountSections } from "@/components/settings/appearance-account-sections";
@@ -204,49 +187,6 @@ function AppearanceThemeSection({
       />
       <ImagePreviewDefaultsSettings />
     </SettingsSection>
-  );
-}
-
-export function TaskActionsSettings() {
-  const { t } = useTranslation();
-  return (
-    <div className="space-y-8">
-      <SettingsSection
-        icon={<IconArchive className="h-5 w-5" />}
-        title={t("settings:taskActions")}
-        description={t("settings:configureArchiveSafeguardsAndDefaultsFor")}
-      >
-        <div className="space-y-4">
-          <PreventAutoStartAgentSettings />
-          <CreationAutoFocusSettings />
-          <MCPTaskAgentProfileDefaultSettings />
-          <AgentGeneratedTaskTitleSettings />
-          <ArchiveConfirmationSettings />
-          <UnreadDividerSettings />
-          <SleepInhibitionSettings />
-        </div>
-      </SettingsSection>
-
-      <Separator />
-
-      <SettingsSection
-        icon={<IconArrowBackUp className="h-5 w-5" />}
-        title={t("settings:transcriptNavigation")}
-        description={t("settings:chooseWhichTranscriptNavigationControls")}
-      >
-        <AnchoredPromptBarSettings />
-      </SettingsSection>
-
-      <Separator />
-
-      <SettingsSection
-        icon={<IconListCheck className="h-5 w-5" />}
-        title={t("settings:todoListPanel")}
-        description={t("settings:pinTheAgentsLiveTodoChecklistAs")}
-      >
-        <TodoListPanelSettings />
-      </SettingsSection>
-    </div>
   );
 }
 

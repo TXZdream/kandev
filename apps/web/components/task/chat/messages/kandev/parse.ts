@@ -59,10 +59,6 @@ export function extractKandevStem(toolName: string | undefined): string | null {
   return stem.length > 0 ? stem : null;
 }
 
-export function isKandevTool(toolName: string | undefined): boolean {
-  return extractKandevStem(toolName) !== null;
-}
-
 type ContentBlock = { type?: string; text?: string };
 
 function tryParseJson(text: string): unknown {

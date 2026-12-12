@@ -6,13 +6,7 @@ import {
   isBuiltinLayoutNodeEligible,
   type BuiltinLayoutContext,
 } from "./builtin-layout-nodes";
-import {
-  DEFAULT_SIDEBAR_NODE_IDS,
-  targetKey,
-  type SidebarLayout,
-  type SidebarLayoutNode,
-  type SidebarShortcut,
-} from "./layout-types";
+import { type SidebarLayout, type SidebarLayoutNode, type SidebarShortcut } from "./layout-types";
 import type { ShortcutCatalogEntry } from "./shortcut-catalog";
 import { catalogEntryKey, unavailableShortcutIcon } from "./shortcut-catalog";
 
@@ -256,14 +250,4 @@ export function projectSidebarLayout(
     nodes,
     protectedNodeIds: ["tasks"],
   };
-}
-
-export function hasShortcut(layout: SidebarLayout, target: SidebarShortcut["target"]): boolean {
-  return layout.nodes.some((node) =>
-    node.shortcuts?.some((shortcut) => targetKey(shortcut.target) === targetKey(target)),
-  );
-}
-
-export function canonicalSidebarNodeIds(): readonly string[] {
-  return DEFAULT_SIDEBAR_NODE_IDS;
 }

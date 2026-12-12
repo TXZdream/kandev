@@ -283,7 +283,6 @@
   "openCodeRuntimeChoice": "Versão do runtime OpenCode",
   "pageDescription": "Descubra os agentes instalados, instale novos e faça a gestão dos respetivos perfis.",
   "popularServers": "Servidores populares",
-  "probingCapabilities": "A sondar as capacidades do agente… normalmente demora alguns segundos.",
   "profileInUseIntro": "Este perfil está atualmente em uso. Eliminá-lo afeta o seguinte:",
   "profileName": "Nome do perfil",
   "profileNameRequired": "O nome do perfil é obrigatório.",

@@ -205,24 +205,6 @@ export async function listSessionTurns(taskSessionId: string, options?: ApiReque
   return fetchJson<ListTurnsResponse>(`/api/v1/task-sessions/${taskSessionId}/turns`, options);
 }
 
-export async function openSessionInEditor(
-  sessionId: string,
-  payload: Partial<{
-    editor_id: string;
-    editor_type: string;
-    file_path: string;
-    line: number;
-    column: number;
-    worktree_id: string;
-  }>,
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<{ url?: string }>(`/api/v1/task-sessions/${sessionId}/open-editor`, {
-    ...options,
-    init: { method: "POST", body: JSON.stringify(payload), ...(options?.init ?? {}) },
-  });
-}
-
 export async function openSessionFolder(
   sessionId: string,
   options?: ApiRequestOptions,
@@ -294,12 +276,6 @@ export async function setSessionConfigOption(
       },
     },
   );
-}
-
-export async function authenticateSession(sessionId: string, methodId: string) {
-  return fetchJson<{ ok: boolean }>(`/api/v1/task-sessions/${sessionId}/authenticate`, {
-    init: { method: "POST", body: JSON.stringify({ method_id: methodId }) },
-  });
 }
 
 export { launchSession, type LaunchSessionResponse } from "@/lib/services/session-launch-service";

@@ -148,6 +148,4 @@ export function persistQuickChatSelection(
     // Browser storage can be disabled or full. The in-memory selection remains valid.
   }
 }
-
-export const QUICK_CHAT_SELECTION_MAX_WORKSPACES = MAX_WORKSPACES;
 export type { QuickChatSessionKind };

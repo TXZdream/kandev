@@ -256,10 +256,6 @@ export function SettingsRoutes({ pathname }: { pathname: string }) {
   );
 }
 
-export function settingsRouteKey(pathname: string): string {
-  return normalizeSettingsPath(pathname);
-}
-
 export function renderSettingsRoute(pathname: string) {
   const dynamicRoute = renderDynamicSettingsRoute(pathname);
   if (dynamicRoute) return dynamicRoute;

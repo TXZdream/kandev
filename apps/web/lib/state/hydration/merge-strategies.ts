@@ -66,34 +66,6 @@ export function mergeSessionMap<T>(
 }
 
 /**
- * Merge strategy for arrays - replaces entire array if source is non-empty
- */
-export function mergeArray<T>(target: Draft<T[]>, source: T[] | undefined): void {
-  if (!source || source.length === 0) return;
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any
-  (target as any).splice(0, target.length, ...source);
-}
-
-/**
- * Merge strategy for items with timestamps
- * Only overwrites if source is newer
- */
-export function mergeWithTimestamp<T extends { updatedAt?: string }>(
-  target: Draft<T>,
-  source: T | undefined,
-): void {
-  if (!source) return;
-
-  const targetTime = target.updatedAt ? new Date(target.updatedAt).getTime() : 0;
-  const sourceTime = source.updatedAt ? new Date(source.updatedAt).getTime() : 0;
-
-  // Only merge if source is newer or target has no timestamp
-  if (sourceTime >= targetTime) {
-    Object.assign(target, source);
-  }
-}
-
-/**
  * Merge strategy for loading states
  * Preserves loading: true state to avoid flickering
  */

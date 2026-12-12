@@ -342,7 +342,6 @@
   "gitlabRejectedAssociation": "GitLab rejected the association.",
   "taskCreatedMrNotLinked": "Task created, but merge request was not linked",
   "taskCreatedMrNotLinkedDescription": "Open the task and use Link GitLab merge request to retry. {{error}}",
-  "addedMrFeedbackToTaskContext": "Added merge request feedback to task context",
   "failedToLoadMergeRequest": "Failed to load merge request",
   "failedToLoadMrAutomationOptions": "Failed to load MR automation options.",
   "failedToSearchGitLab": "Failed to search GitLab",

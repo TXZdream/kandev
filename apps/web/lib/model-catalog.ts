@@ -352,12 +352,3 @@ function matchesDraft(
 ): boolean {
   return dimensions.every((dimension) => binding.values[dimension.id] === draft[dimension.id]);
 }
-
-/** Exact advertised model for a fully matched binding, or undefined. */
-export function resolvedCatalogModel(
-  composition: ModelCatalogComposition,
-  draft: ModelCatalogDraft,
-): string | undefined {
-  const resolution = resolveModelCatalogDraft(composition, draft);
-  return resolution.status === "complete" ? resolution.model : undefined;
-}

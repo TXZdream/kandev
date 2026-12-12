@@ -31,10 +31,6 @@ export const IDLE_PREPARE_SUMMARY: PrepareSummary = {
   durationMs: null,
 };
 
-export function isPreparingPhase(phase: PreparePhase): boolean {
-  return phase === "preparing" || phase === "preparing_fallback" || phase === "resuming";
-}
-
 // isFallbackNoticeStep returns true when a step is the "previous sandbox went
 // away, we provisioned a fresh one" notice. It carries a warning rather than
 // an error, so the only signal that the prepare succeeded *with a recovery*

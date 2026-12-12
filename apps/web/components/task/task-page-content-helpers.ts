@@ -161,16 +161,6 @@ export function buildDebugEntries(params: {
   };
 }
 
-export function deriveIsAgentWorking(
-  taskSessionState: string | null,
-  isAgentRunning: boolean,
-  taskState: string | null,
-): boolean {
-  if (taskSessionState !== null)
-    return taskSessionState === "STARTING" || taskSessionState === "RUNNING";
-  return isAgentRunning && (taskState === "IN_PROGRESS" || taskState === "SCHEDULING");
-}
-
 /**
  * Resolve the task the detail view should render, layering the freshest of
  * three sources: the one-shot `fetchTask` details, the SSR/`initialTask`, and

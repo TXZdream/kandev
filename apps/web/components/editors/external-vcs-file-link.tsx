@@ -2,7 +2,6 @@
 
 import { IconBrandGithub, IconBrandGitlab } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
-import { DropdownMenuItem } from "@kandev/ui/dropdown-menu";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
 import { useExternalVcsFileLink } from "@/hooks/domains/workspace/use-external-vcs-file-link";
 import type { UseExternalVcsFileLinkInput } from "@/hooks/domains/workspace/use-external-vcs-file-link";
@@ -87,20 +86,5 @@ export function ExternalVcsFileLink({ size = "xs", ...input }: ExternalVcsFileLi
       </TooltipTrigger>
       <TooltipContent>{label}</TooltipContent>
     </Tooltip>
-  );
-}
-
-export function ExternalVcsFileMenuItem(input: ExternalVcsFileMenuItemProps) {
-  const link = useExternalVcsFileLink(input);
-  if (!link) return null;
-
-  const label = externalLinkLabel(link.provider);
-  return (
-    <DropdownMenuItem asChild className="cursor-pointer">
-      <a href={link.url} target="_blank" rel="noopener noreferrer" aria-label={label} title={label}>
-        <ProviderIcon provider={link.provider} />
-        <span>{label}</span>
-      </a>
-    </DropdownMenuItem>
   );
 }

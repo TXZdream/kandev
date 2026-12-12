@@ -45,5 +45,3 @@ export function sidebarViewName(
   const isUnrenamedBuiltIn = view.id === DEFAULT_VIEW_ID && view.name === DEFAULT_VIEW.name;
   return isUnrenamedBuiltIn ? translate(DEFAULT_VIEW_NAME_KEY) : view.name;
 }
-
-export const DEFAULT_ACTIVE_VIEW_ID = DEFAULT_VIEW_ID;

@@ -165,17 +165,6 @@ export type CommandPreviewResponse = {
   flag_destination?: "agent_cli" | "acp_bridge";
 };
 
-export async function previewAgentCommand(
-  agentName: string,
-  payload: CommandPreviewRequest,
-  options?: ApiRequestOptions,
-): Promise<CommandPreviewResponse> {
-  return fetchJson<CommandPreviewResponse>(`/api/v1/agent-command-preview/${agentName}`, {
-    ...options,
-    init: { method: "POST", body: JSON.stringify(payload), ...(options?.init ?? {}) },
-  });
-}
-
 export type InstallJobStatus = "queued" | "running" | "succeeded" | "failed";
 
 export type InstallJob = {
@@ -384,21 +373,6 @@ export type DockerContainer = {
   labels?: Record<string, string>;
 };
 
-export function buildDockerImageUrl(payload: {
-  dockerfile: string;
-  tag: string;
-  build_args?: Record<string, string>;
-}): string {
-  // Returns the URL for SSE streaming. Caller should use EventSource or fetch with streaming.
-  const params = new URLSearchParams();
-  params.set("dockerfile", payload.dockerfile);
-  params.set("tag", payload.tag);
-  if (payload.build_args) {
-    params.set("build_args", JSON.stringify(payload.build_args));
-  }
-  return `/api/v1/docker/build?${params.toString()}`;
-}
-
 export async function buildDockerImage(
   payload: {
     dockerfile: string;
@@ -502,25 +476,3 @@ export type NetworkPolicyRule = {
 export type NetworkPolicy = {
   rules: NetworkPolicyRule[];
 };
-
-export async function getSpritesNetworkPolicies(
-  secretId: string,
-  spriteName: string,
-  options?: ApiRequestOptions,
-): Promise<NetworkPolicy> {
-  const params = new URLSearchParams({ secret_id: secretId, sprite_name: spriteName });
-  return fetchJson<NetworkPolicy>(`/api/v1/sprites/network-policies?${params.toString()}`, options);
-}
-
-export async function updateSpritesNetworkPolicies(
-  secretId: string,
-  spriteName: string,
-  policy: NetworkPolicy,
-  options?: ApiRequestOptions,
-): Promise<void> {
-  const params = new URLSearchParams({ secret_id: secretId, sprite_name: spriteName });
-  await fetchJson<void>(`/api/v1/sprites/network-policies?${params.toString()}`, {
-    ...options,
-    init: { method: "PUT", body: JSON.stringify(policy), ...(options?.init ?? {}) },
-  });
-}

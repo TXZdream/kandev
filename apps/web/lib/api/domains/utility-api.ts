@@ -125,13 +125,6 @@ export async function listUtilityAgents(
   return fetchJson<{ agents: UtilityAgent[] }>("/api/v1/utility/agents", options);
 }
 
-export async function getUtilityAgent(
-  id: string,
-  options?: ApiRequestOptions,
-): Promise<UtilityAgent> {
-  return fetchJson<UtilityAgent>(`/api/v1/utility/agents/${id}`, options);
-}
-
 export async function createUtilityAgent(
   data: Partial<UtilityAgent>,
   options?: ApiRequestOptions,
@@ -175,22 +168,6 @@ export async function listInferenceAgents(
   return fetchJson<{ agents: InferenceAgent[] }>("/api/v1/utility/inference-agents", options);
 }
 
-/**
- * Re-probe a single inference agent and return its updated capabilities.
- * Used by the settings-page Refresh button so the user can recover from a
- * transient probe failure (sign-in race, agent not yet installed at boot,
- * network blip) without restarting kandev.
- */
-export async function refreshInferenceAgent(
-  id: string,
-  options?: ApiRequestOptions,
-): Promise<InferenceAgent> {
-  return fetchJson<InferenceAgent>(`/api/v1/utility/inference-agents/${id}/refresh`, {
-    ...options,
-    init: { method: "POST", ...(options?.init ?? {}) },
-  });
-}
-
 export async function executeUtilityPrompt(
   req: ExecutePromptRequest,
   options?: ApiRequestOptions,
@@ -199,15 +176,4 @@ export async function executeUtilityPrompt(
     ...options,
     init: { method: "POST", body: JSON.stringify(req), ...(options?.init ?? {}) },
   });
-}
-
-export async function listUtilityCalls(
-  utilityId: string,
-  limit = 50,
-  options?: ApiRequestOptions,
-): Promise<{ calls: UtilityAgentCall[] }> {
-  return fetchJson<{ calls: UtilityAgentCall[] }>(
-    `/api/v1/utility/agents/${utilityId}/calls?limit=${limit}`,
-    options,
-  );
 }

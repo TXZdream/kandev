@@ -98,16 +98,6 @@ export function prepareCanvasExport(
   });
 }
 
-export function getCanvasExport(
-  preparationId: string,
-  options?: ApiRequestOptions,
-): Promise<ExportReview> {
-  return fetchJson<ExportReview>(
-    `${EXPORTS}/exports/${encodeURIComponent(preparationId)}`,
-    options,
-  );
-}
-
 export function downloadCanvasExport(
   preparationId: string,
   kind: "bundle" | "source",
@@ -150,13 +140,6 @@ export function uploadCanvasInstall(
     ...options,
     init: { ...(options?.init ?? {}), method: "POST", body },
   });
-}
-
-export function getCanvasInstall(
-  preparationId: string,
-  options?: ApiRequestOptions,
-): Promise<InstallReview> {
-  return fetchJson<InstallReview>(`${INSTALLS}/${encodeURIComponent(preparationId)}`, options);
 }
 
 export function confirmCanvasInstall(

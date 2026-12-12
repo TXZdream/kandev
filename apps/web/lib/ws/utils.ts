@@ -12,15 +12,3 @@ export function httpToWebSocketUrl(baseUrl: string): string {
     throw new Error(`Invalid URL format: ${baseUrl}`);
   }
 }
-
-/**
- * Validate backend URL format
- */
-export function isValidBackendUrl(url: string): boolean {
-  try {
-    const parsed = new URL(url);
-    return parsed.protocol === "http:" || parsed.protocol === "https:";
-  } catch {
-    return false;
-  }
-}

@@ -17,8 +17,6 @@ const DEFAULT_SSH_WORKDIR_ROOT = "~/.kandev";
 /** The config value that opts a profile in. Compared, never displayed. */
 // i18n-exempt: persisted config value matched by the backend with ===.
 export const SSH_RECLAIM_ENABLED_VALUE = "true";
-// i18n-exempt: persisted config value.
-export const SSH_RECLAIM_DISABLED_VALUE = "false";
 
 /** Only the exact string "true" enables reclamation, matching the backend. */
 export function isSSHReclaimEnabled(config?: Record<string, string>): boolean {

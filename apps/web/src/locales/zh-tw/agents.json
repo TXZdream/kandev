@@ -355,7 +355,6 @@
   "openCodeRuntimeChoice": "OpenCode 執行時版本",
   "pageDescription": "發現已安裝的代理程式、安裝新代理程式並管理其設定。",
   "popularServers": "常用伺服器",
-  "probingCapabilities": "正在探測代理程式能力… 通常需要幾秒鐘。",
   "profileActions": "設定操作",
   "profileCount_one": "{{count}} 個設定",
   "profileCount_other": "{{count}} 個設定",

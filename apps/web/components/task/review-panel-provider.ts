@@ -234,15 +234,3 @@ export function resolveReviewPanelProvider(
   if (hasGitLabMR) return "gitlab";
   return null;
 }
-
-/** Normalize new provider-neutral params while retaining every saved-layout alias. */
-export function resolveReviewKey(params: {
-  reviewKey?: unknown;
-  prKey?: unknown;
-  mrKey?: unknown;
-}): string | undefined {
-  if (typeof params.reviewKey === "string") return params.reviewKey;
-  if (typeof params.prKey === "string") return params.prKey;
-  if (typeof params.mrKey === "string") return params.mrKey;
-  return undefined;
-}

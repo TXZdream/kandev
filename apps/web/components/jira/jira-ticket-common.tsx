@@ -12,12 +12,6 @@ import { useTranslation } from "react-i18next";
 // include an uppercase prefix, followed by a dash and one or more digits.
 export const JIRA_KEY_RE = /\b[A-Z][A-Z0-9]+-\d+\b/;
 
-export function extractJiraKey(title: string | undefined | null): string | null {
-  if (!title) return null;
-  const match = title.match(JIRA_KEY_RE);
-  return match ? match[0] : null;
-}
-
 // Map Jira's statusCategory to Tailwind color classes. Jira returns one of
 // three stable keys: "new" (to-do), "indeterminate" (in-progress), "done".
 export function statusBadgeClass(category: JiraStatusCategory | undefined): string {

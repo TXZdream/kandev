@@ -49,6 +49,3 @@ export function selectThreadSessionId(
   const primary = sorted.find((session) => session.is_primary);
   return primary?.id ?? sorted[0]?.id ?? null;
 }
-
-/** Alias that reads naturally at call sites resolving a replacement choice. */
-export const resolveThreadSessionId = selectThreadSessionId;

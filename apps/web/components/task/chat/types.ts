@@ -292,16 +292,6 @@ export function isMatchingTaskLaunchError(
   );
 }
 
-/** A task-wide launch error stays visible while any prior session is selected. */
-export function isTaskLaunchErrorVisibleForSession(
-  activeError: TaskLaunchErrorIdentity | null | undefined,
-  sessionId: string | null | undefined,
-): boolean {
-  if (!activeError?.stamp) return false;
-  if (sessionId === undefined || activeError.session_id == null) return true;
-  return activeError.session_id === sessionId;
-}
-
 /** Whether the active launch error owns the selected session's surfaces. */
 export function isTaskLaunchErrorOwnedBySession(
   activeError: TaskLaunchErrorIdentity | null | undefined,

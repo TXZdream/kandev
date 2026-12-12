@@ -9,16 +9,10 @@ import {
   normalizeWorkflowProfileSessionEndPolicy,
 } from "@/lib/types/http";
 import type {
-  ApproveSessionResponse,
   Workflow,
-  ListWorkflowsResponse,
-  ListTasksResponse,
   ListWorkflowStepsResponse,
   RepositoryDiscoveryResponse,
-  ListRepositoriesResponse,
   LocalRepositoryStatusResponse,
-  ListRepositoryScriptsResponse,
-  ListWorkspacesResponse,
   RepositoryPathValidationResponse,
   Repository,
   RepositorySecretBinding,
@@ -27,9 +21,6 @@ import type {
   Workspace,
   WorkflowStep,
   ImportWorkflowsResult,
-  ListWorkflowTemplatesResponse,
-  WorkflowTemplate,
-  StepDefinition,
   WorkflowImportPreview,
   WorkflowImportProfileBinding,
 } from "@/lib/types/http";
@@ -70,14 +61,6 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
     return undefined as T;
   }
   return JSON.parse(text) as T;
-}
-
-export async function listWorkspacesAction(): Promise<ListWorkspacesResponse> {
-  return fetchJson<ListWorkspacesResponse>(`${apiBaseUrl}/api/v1/workspaces`);
-}
-
-export async function getWorkspaceAction(id: string): Promise<Workspace> {
-  return fetchJson<Workspace>(`${apiBaseUrl}/api/v1/workspaces/${id}`);
 }
 
 export async function cloneWorkspaceAction(
@@ -149,36 +132,6 @@ export async function deleteWorkspaceAction(
   });
 }
 
-export async function listWorkflowsAction(workspaceId: string): Promise<ListWorkflowsResponse> {
-  const url = new URL(`${apiBaseUrl}/api/v1/workflows`);
-  url.searchParams.set("workspace_id", workspaceId);
-  return fetchJson<ListWorkflowsResponse>(url.toString());
-}
-
-type ListTasksOptions = {
-  page?: number;
-  pageSize?: number;
-  query?: string;
-  workflowId?: string | null;
-  repositoryId?: string | null;
-  sort?: string;
-};
-
-export async function listTasksByWorkspaceAction(
-  workspaceId: string,
-  options: ListTasksOptions = {},
-): Promise<ListTasksResponse> {
-  const { page = 1, pageSize = 50, query, workflowId, repositoryId, sort } = options;
-  const url = new URL(`${apiBaseUrl}/api/v1/workspaces/${workspaceId}/tasks`);
-  url.searchParams.set("page", String(page));
-  url.searchParams.set("page_size", String(pageSize));
-  if (query) url.searchParams.set("query", query);
-  if (workflowId) url.searchParams.set("workflow_id", workflowId);
-  if (repositoryId) url.searchParams.set("repository_id", repositoryId);
-  if (sort) url.searchParams.set("sort", sort);
-  return fetchJson<ListTasksResponse>(url.toString());
-}
-
 export async function createWorkflowAction(payload: {
   workspace_id: string;
   name: string;
@@ -217,19 +170,6 @@ export async function reorderWorkflowsAction(workspaceId: string, workflowIds: s
     `${apiBaseUrl}/api/v1/workspaces/${workspaceId}/workflows/reorder`,
     { method: "PUT", body: JSON.stringify({ workflow_ids: workflowIds }) },
   );
-}
-
-export async function listRepositoriesAction(
-  workspaceId: string,
-  params?: { includeScripts?: boolean },
-): Promise<ListRepositoriesResponse> {
-  const searchParams = new URLSearchParams();
-  if (params?.includeScripts) {
-    searchParams.set("include_scripts", "true");
-  }
-  const queryString = searchParams.toString();
-  const url = `${apiBaseUrl}/api/v1/workspaces/${workspaceId}/repositories${queryString ? `?${queryString}` : ""}`;
-  return fetchJson<ListRepositoriesResponse>(url);
 }
 
 // Path-based branch listing moved to lib/api/domains/workspace-api.ts as a
@@ -379,14 +319,6 @@ export async function deleteRepositoryAction(id: string) {
   await fetchJson<void>(`${apiBaseUrl}/api/v1/repositories/${id}`, { method: "DELETE" });
 }
 
-export async function listRepositoryScriptsAction(
-  repositoryId: string,
-): Promise<ListRepositoryScriptsResponse> {
-  return fetchJson<ListRepositoryScriptsResponse>(
-    `${apiBaseUrl}/api/v1/repositories/${repositoryId}/scripts`,
-  );
-}
-
 export async function createRepositoryScriptAction(payload: {
   repository_id: string;
   name: string;
@@ -415,63 +347,6 @@ export async function updateRepositoryScriptAction(id: string, payload: Partial<
 
 export async function deleteRepositoryScriptAction(id: string) {
   await fetchJson<void>(`${apiBaseUrl}/api/v1/scripts/${id}`, { method: "DELETE" });
-}
-
-type BackendTemplateStep = {
-  name: string;
-  position: number;
-  color?: string;
-  prompt?: string;
-  events?: StepEvents;
-  is_start_step?: boolean;
-  show_in_command_panel?: boolean;
-  agent_profile_id?: StepDefinition["agent_profile_id"];
-  session_target?: StepDefinition["session_target"];
-  profile_session_start_policy?: WorkflowStep["profile_session_start_policy"];
-  profile_session_end_policy?: WorkflowStep["profile_session_end_policy"];
-  disable_unclassified_fallback?: boolean;
-  complete_task_on_enter?: boolean;
-  auto_advance_requires_signal?: boolean;
-  cancel_triggers_turn_complete?: boolean;
-  wip_limit?: number;
-  pull_from_step_id?: string | null;
-};
-
-type BackendWorkflowTemplate = Omit<WorkflowTemplate, "default_steps"> & {
-  steps?: BackendTemplateStep[];
-  default_steps?: BackendTemplateStep[];
-};
-
-const normalizeWorkflowTemplate = (template: BackendWorkflowTemplate): WorkflowTemplate => {
-  const steps = template.default_steps ?? template.steps ?? [];
-  const default_steps: StepDefinition[] = steps.map((step) => ({
-    ...step,
-    profile_session_start_policy: normalizeWorkflowProfileSessionStartPolicy(
-      step.profile_session_start_policy,
-    ),
-    profile_session_end_policy: normalizeWorkflowProfileSessionEndPolicy(
-      step.profile_session_end_policy,
-    ),
-    disable_unclassified_fallback: step.disable_unclassified_fallback ?? false,
-    pull_from_step_id: step.pull_from_step_id ?? null,
-  }));
-  return {
-    ...template,
-    default_steps,
-  };
-};
-
-// Workflow Templates
-export async function listWorkflowTemplatesAction(): Promise<ListWorkflowTemplatesResponse> {
-  const response = await fetchJson<ListWorkflowTemplatesResponse>(
-    `${apiBaseUrl}/api/v1/workflow/templates`,
-  );
-  return {
-    ...response,
-    templates: (response.templates ?? []).map((template) =>
-      normalizeWorkflowTemplate(template as BackendWorkflowTemplate),
-    ),
-  };
 }
 
 type BackendWorkflowStep = {
@@ -531,19 +406,6 @@ const transformWorkflowStep = (step: BackendWorkflowStep): WorkflowStep => ({
   created_at: step.created_at,
   updated_at: step.updated_at,
 });
-
-// Workspace Workflow Steps (batch: all steps for all workflows in a workspace)
-export async function listWorkspaceWorkflowStepsAction(
-  workspaceId: string,
-): Promise<ListWorkflowStepsResponse> {
-  const response = await fetchJson<{ steps: BackendWorkflowStep[] | null }>(
-    `${apiBaseUrl}/api/v1/workspaces/${workspaceId}/workflow-steps`,
-  );
-  return {
-    steps: (response.steps ?? []).map(transformWorkflowStep),
-    total: response.steps?.length ?? 0,
-  };
-}
 
 // Workflow Steps
 export async function listWorkflowStepsAction(
@@ -678,20 +540,6 @@ export async function reorderWorkflowStepsAction(
   };
 }
 
-// Session Workflow Actions
-export async function setPrimarySessionAction(taskId: string, sessionId: string) {
-  return fetchJson(`${apiBaseUrl}/api/v1/tasks/${taskId}/primary-session`, {
-    method: "PUT",
-    body: JSON.stringify({ session_id: sessionId }),
-  });
-}
-
-export async function approveSessionAction(sessionId: string): Promise<ApproveSessionResponse> {
-  return fetchJson<ApproveSessionResponse>(`${apiBaseUrl}/api/v1/sessions/${sessionId}/approve`, {
-    method: "POST",
-  });
-}
-
 export async function getWorkflowTaskCount(workflowId: string): Promise<{ task_count: number }> {
   return fetchJson<{ task_count: number }>(
     `${apiBaseUrl}/api/v1/workflows/${workflowId}/task-count`,
@@ -721,13 +569,6 @@ export async function bulkMoveTasks(payload: {
   return fetchJson<{ moved_count: number }>(`${apiBaseUrl}/api/v1/tasks/bulk-move`, {
     method: "POST",
     body: JSON.stringify(payload),
-  });
-}
-
-export async function moveSessionToStepAction(sessionId: string, stepId: string) {
-  return fetchJson(`${apiBaseUrl}/api/v1/sessions/${sessionId}/workflow-step`, {
-    method: "PUT",
-    body: JSON.stringify({ step_id: stepId }),
   });
 }
 

@@ -54,14 +54,6 @@ export function profilePermissionValues(
   return result;
 }
 
-/** @deprecated Use profilePermissionValues — kept for call-site compatibility. */
-export function profileToPermissionsMap(
-  profile: PermissionProfileInput,
-  permissionSettings: Record<string, PermissionSetting>,
-): Record<PermissionKey, boolean> {
-  return profilePermissionValues(profile, permissionSettings);
-}
-
 /** Snake_case permission fields for create/update profile API bodies. */
 export function permissionsToProfilePatch(
   profile: PermissionProfileInput,

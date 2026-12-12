@@ -342,7 +342,6 @@
   "gitlabRejectedAssociation": "GitLab 拒絕了關聯。",
   "taskCreatedMrNotLinked": "任務已建立，但未關聯合並請求",
   "taskCreatedMrNotLinkedDescription": "開啟任務並使用「關聯 GitLab 合併請求」重試。{{error}}",
-  "addedMrFeedbackToTaskContext": "已將 merge request 意見回饋加入任務上下文",
   "failedToLoadMergeRequest": "載入 merge request 失敗",
   "failedToLoadMrAutomationOptions": "載入 MR 自動化選項失敗。",
   "failedToSearchGitLab": "在 GitLab 上搜尋失敗",

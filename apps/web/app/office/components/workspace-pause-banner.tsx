@@ -12,7 +12,6 @@ import {
 import { Button } from "@kandev/ui/button";
 import { Badge } from "@kandev/ui/badge";
 import { Drawer, DrawerContent, DrawerHeader, DrawerTitle, DrawerTrigger } from "@kandev/ui/drawer";
-import { useAppStore } from "@/components/state-provider";
 import {
   useWorkspacePause,
   type UseWorkspacePauseResult,
@@ -235,31 +234,4 @@ export function WorkspacePauseState({ view }: { view: WorkspacePauseViewProps })
   if (view.status === "loading" || view.status === "unknown") return <PauseStateLoadingBar />;
   if (view.status === "error") return <PauseStateUnavailableBar />;
   return null;
-}
-
-/**
- * Mounted once by `OfficeShell` so it survives every `/office/**` navigation
- * (AC-OFFICE-KILL-SWITCH-006.4, -006.12). Renders nothing until a workspace
- * is selected — there is no workspace to pause on, for example, the setup
- * page.
- */
-export function WorkspacePauseBanner() {
-  const activeWorkspaceId = useAppStore((s) => s.workspaces.activeId);
-  const { record, status, refresh, pause, retryPause, resume, sweep, isMutating } =
-    useWorkspacePause(activeWorkspaceId);
-  return (
-    <WorkspacePauseState
-      view={{
-        activeWorkspaceId,
-        record,
-        status,
-        refresh,
-        pause,
-        retryPause,
-        resume,
-        sweep,
-        isMutating,
-      }}
-    />
-  );
 }

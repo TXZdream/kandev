@@ -22,13 +22,6 @@ export type SidebarTaskRowPresentation = {
   trailing: SidebarTaskRowTrailing;
 };
 
-export const DEFAULT_SIDEBAR_TASK_ROW_PRESENTATION: SidebarTaskRowPresentation = {
-  detailsEnabled: true,
-  detailOrder: [...SIDEBAR_TASK_ROW_DETAIL_KEYS],
-  visibleDetails: [...SIDEBAR_TASK_ROW_DETAIL_KEYS],
-  trailing: "git_changes",
-};
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return typeof value === "object" && value !== null;
 }

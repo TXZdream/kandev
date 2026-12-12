@@ -21,12 +21,6 @@ export type RepositorySelection =
 export const REPO_NONE_OPTION_ID = "__none__";
 const DISCOVERED_PREFIX = "path:";
 
-export function selectionToOptionId(sel: RepositorySelection): string {
-  if (sel.kind === "registered") return sel.id;
-  if (sel.kind === "discovered") return DISCOVERED_PREFIX + sel.path;
-  return REPO_NONE_OPTION_ID;
-}
-
 // buildRepositoryItems lists registered + discovered repositories as picker
 // options. `includeNone` adds the "None — no repository" sentinel option —
 // used by the single-picker fallback (executor doesn't support multi-repo)

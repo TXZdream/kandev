@@ -49,7 +49,6 @@
   "intervalMinutes_one": "{{count}}ḿ",
   "intervalMinutes_other": "{{count}}ḿ",
   "lastPolled": "Ĺàśţ Ƥōĺĺēď",
-  "lastSeen": "Ĺàśţ śēēń",
   "level": "Ĺēvēĺ",
   "levelDebug": "ďēƀũĝ",
   "levelError": "ēŕŕōŕ",
@@ -161,6 +160,5 @@
   "workflowHelp": "Ţàśķś àŕē ćŕēàţēď ĩń ţĥĩś ŵōŕķƒĺōŵ.",
   "workflowStep": "Ŵōŕķƒĺōŵ Śţēƥ",
   "workflowStepHelp": "Ĩńĩţĩàĺ śţēƥ ƒōŕ ńēŵ ţàśķś.",
-  "workspaceHelp": "Ţàśķś ćŕēàţēď ƀŷ ţĥĩś ŵàţćĥēŕ ĺàńď ĩń ţĥē śēĺēćţēď ŵōŕķśƥàćē.",
-  "yourSentryAuthTokenIsInvalid": "Ŷōũŕ Śēńţŕŷ àũţĥ ţōķēń ĩś ĩńvàĺĩď ōŕ ĥàś ƀēēń ŕēvōķēď. Ŕēćōńńēćţ ţō vĩēŵ ţĥĩś ĩśśũē."
+  "workspaceHelp": "Ţàśķś ćŕēàţēď ƀŷ ţĥĩś ŵàţćĥēŕ ĺàńď ĩń ţĥē śēĺēćţēď ŵōŕķśƥàćē."
 }

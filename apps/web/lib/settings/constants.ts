@@ -9,8 +9,6 @@ export const STORAGE_KEYS = {
   RICH_OUTPUT_ANIMATIONS: "kandev.settings.richOutputAnimations",
 } as const;
 
-export const DEFAULT_BACKEND_URL = "http://localhost:38429";
-
 // Kanban Preview Panel Settings
 export const PREVIEW_PANEL = {
   // Minimum width of the preview panel in pixels at a fine pointer (mouse/trackpad).

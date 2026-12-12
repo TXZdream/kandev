@@ -46,7 +46,6 @@
   "connectionUnstableDescription": "Connection unstable. Reconnecting to Kandev.",
   "costs": "Costs",
   "disabledBadge": "Disabled",
-  "enabledBadge": "Enabled",
   "expandSidebar": "Expand sidebar",
   "filtersAndSort": "Filters and sort",
   "groupAll": "All",

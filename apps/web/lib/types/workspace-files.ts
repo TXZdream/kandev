@@ -106,17 +106,3 @@ export type OpenFileTab = {
   isBinary?: boolean;
   renderedPreview?: boolean;
 };
-
-export const FILE_EXTENSION_COLORS: Record<string, string> = {
-  ts: "bg-blue-500",
-  tsx: "bg-blue-400",
-  js: "bg-yellow-500",
-  jsx: "bg-yellow-400",
-  go: "bg-cyan-500",
-  py: "bg-green-500",
-  rs: "bg-orange-500",
-  json: "bg-amber-400",
-  css: "bg-purple-500",
-  html: "bg-red-500",
-  md: "bg-gray-400",
-};

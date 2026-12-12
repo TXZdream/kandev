@@ -297,7 +297,6 @@
   "openCodeRuntimeChoice": "OpenCode runtime バージョン",
   "pageDescription": "インストール済みエージェントを見つけ、新規インストールし、プロファイルを管理。",
   "popularServers": "人気サーバー",
-  "probingCapabilities": "エージェント機能を確認中… たいてい数秒かかる。",
   "profileActions": "プロファイル操作",
   "profileInUseIntro": "このプロファイルは現在使用中。削除すると次に影響:",
   "profileName": "プロファイル名",

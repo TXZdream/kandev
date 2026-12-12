@@ -11,7 +11,6 @@ import type {
   ProfileEnvVar,
   McpServerDef,
   ListAgentsResponse,
-  ListAgentDiscoveryResponse,
 } from "@/lib/types/http";
 import type { PermissionKey } from "@/lib/agent-permissions";
 import { normalizeAgentProfile } from "@/lib/api/domains/agent-profile-normalize";
@@ -68,10 +67,6 @@ async function agentSettingsRequest<T>(url: string, init?: RequestInit): Promise
     }
     throw error;
   }
-}
-
-export async function listAgentDiscoveryAction(): Promise<ListAgentDiscoveryResponse> {
-  return agentSettingsRequest<ListAgentDiscoveryResponse>(`${apiBaseUrl}/api/v1/agents/discovery`);
 }
 
 export async function getCopilotPluginDiscoveryAction(

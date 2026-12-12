@@ -74,16 +74,8 @@ const viewsById: Record<KanbanViewId, ViewRegistryEntry> = {
 
 export const VIEW_REGISTRY = Object.values(viewsById);
 
-export function getEnabledViews(): ViewRegistryEntry[] {
-  return VIEW_REGISTRY.filter((v) => v.enabled);
-}
-
 export function getViewByStoredValue(value: string): ViewRegistryEntry | undefined {
   return VIEW_REGISTRY.find((v) => v.storedValue === value);
-}
-
-export function getDefaultView(): ViewRegistryEntry {
-  return viewsById.kanban;
 }
 
 export function getEffectiveView(value: string, isMobile: boolean): ViewRegistryEntry {

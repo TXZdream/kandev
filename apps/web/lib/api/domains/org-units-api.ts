@@ -45,13 +45,6 @@ export async function renameUnit(unitId: string, name: string, options?: ApiRequ
   });
 }
 
-export async function moveUnit(unitId: string, parentId: string, options?: ApiRequestOptions) {
-  return fetchJson<OrgUnit>(`/api/v1/units/${unitId}`, {
-    ...options,
-    init: { method: "PATCH", body: JSON.stringify({ parent_id: parentId }), ...options?.init },
-  });
-}
-
 export async function deleteUnit(unitId: string, options?: ApiRequestOptions) {
   return fetchJson<{ success: boolean }>(`/api/v1/units/${unitId}`, {
     ...options,

@@ -5,7 +5,6 @@ import type {
   MCPProfileOwnerPage,
   MCPDefinitionInput,
   MCPDefinitionPatch,
-  MCPMarketplaceEntry,
   MCPMarketplaceInstallInput,
   MCPMarketplaceSearchResponse,
   MCPServerDefinition,
@@ -95,16 +94,6 @@ export async function searchMCPMarketplace(
     ...options,
     cache: "no-store",
   });
-}
-
-export async function getMCPMarketplaceEntry(
-  identity: string,
-  options?: ApiRequestOptions,
-): Promise<MCPMarketplaceEntry> {
-  return fetchJson<MCPMarketplaceEntry>(
-    `/api/v1/mcp-marketplace/entry?identity=${encodeURIComponent(identity)}`,
-    options,
-  );
 }
 
 export async function refreshMCPMarketplace(

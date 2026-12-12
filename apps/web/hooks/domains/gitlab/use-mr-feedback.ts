@@ -1,8 +1,6 @@
 "use client";
 
 import { useCallback, useEffect, useReducer, useRef } from "react";
-import { useCommentsStore, type PRFeedbackComment } from "@/lib/state/slices/comments";
-import { useToast } from "@/components/toast-provider";
 import { getMRCommits, getMRFeedback, getMRFiles } from "@/lib/api/domains/gitlab-api";
 import type { GitLabMRCommit, GitLabMRFeedback, GitLabMRFile } from "@/lib/types/gitlab";
 import { t } from "@/lib/i18n";
@@ -160,30 +158,4 @@ export function useMRFeedback(
   }, [workspaceId, project, iid, host, state.revision]);
 
   return { ...state, refresh, reload };
-}
-
-export function useAddMRFeedbackAsContext(sessionId: string, projectPath: string, mrIid: number) {
-  const addComment = useCommentsStore((state) => state.addComment);
-  const { toast } = useToast();
-  return useCallback(
-    (content: string) => {
-      const comment: PRFeedbackComment = {
-        id: `mr-feedback-${Date.now()}-${Math.random().toString(36).slice(2, 7)}`,
-        sessionId,
-        text: content,
-        createdAt: new Date().toISOString(),
-        status: "pending",
-        source: "pr-feedback",
-        provider: "gitlab",
-        prNumber: mrIid,
-        mrIid,
-        projectPath,
-        feedbackType: "comment",
-        content,
-      };
-      addComment(comment);
-      toast({ description: t("gitlab:addedMrFeedbackToTaskContext"), variant: "success" });
-    },
-    [addComment, mrIid, projectPath, sessionId, toast],
-  );
 }

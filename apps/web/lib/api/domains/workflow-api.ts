@@ -8,7 +8,6 @@ import {
 import type {
   ListWorkflowTemplatesResponse,
   ListWorkflowStepsResponse,
-  ListSessionStepHistoryResponse,
   StepDefinition,
   StepEvents,
   WorkflowTemplate,
@@ -89,14 +88,6 @@ export async function listWorkflowTemplates(options?: ApiRequestOptions) {
       normalizeWorkflowTemplate(template as BackendWorkflowTemplate),
     ),
   };
-}
-
-export async function getWorkflowTemplate(templateId: string, options?: ApiRequestOptions) {
-  const response = await fetchJson<WorkflowTemplate>(
-    `/api/v1/workflow/templates/${templateId}`,
-    options,
-  );
-  return normalizeWorkflowTemplate(response as BackendWorkflowTemplate);
 }
 
 // Workflow Step operations
@@ -188,12 +179,5 @@ export async function updateWorkflowStepText(
       ...options,
       init: { method: "PUT", body: JSON.stringify(payload), ...(options?.init ?? {}) },
     },
-  );
-}
-
-export async function listSessionStepHistory(sessionId: string, options?: ApiRequestOptions) {
-  return fetchJson<ListSessionStepHistoryResponse>(
-    `/api/v1/sessions/${encodeURIComponent(sessionId)}/workflow/history`,
-    options,
   );
 }

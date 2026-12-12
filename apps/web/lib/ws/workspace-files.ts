@@ -1,27 +1,10 @@
 import type { WebSocketClient } from "./client";
 import type {
-  FileTreeResponse,
   FileContentResponse,
   FileSearchResponse,
   WorkspaceContentSearchResponse,
   WorkspaceRootFilesResponse,
 } from "@/lib/types/backend";
-
-/**
- * Request file tree from the backend
- */
-export async function requestFileTree(
-  client: WebSocketClient,
-  sessionId: string,
-  path: string = "",
-  depth: number = 1,
-): Promise<FileTreeResponse> {
-  return client.request<FileTreeResponse>("workspace.tree.get", {
-    session_id: sessionId,
-    path,
-    depth,
-  });
-}
 
 /**
  * Request file content from the backend.
@@ -121,33 +104,6 @@ export type FileUpdateResponse = {
 };
 
 /**
- * Update file content using a diff. `repo` scopes to a per-repo subdirectory
- * for multi-repo workspaces; omit for single-repo.
- */
-export async function updateFileContent(
-  client: WebSocketClient,
-  sessionId: string,
-  params: {
-    path: string;
-    diff: string;
-    originalHash: string;
-    desiredContent?: string;
-    repo?: string;
-  },
-): Promise<FileUpdateResponse> {
-  return client.request<FileUpdateResponse>("workspace.file.update", {
-    session_id: sessionId,
-    path: params.path,
-    diff: params.diff,
-    original_hash: params.originalHash,
-    ...(params.desiredContent !== undefined && {
-      desired_content: params.desiredContent,
-    }),
-    ...(params.repo ? { repo: params.repo } : {}),
-  });
-}
-
-/**
  * File create response from backend
  */
 export type FileCreateResponse = {
@@ -208,23 +164,3 @@ export type FileRenameResponse = {
   success: boolean;
   error?: string;
 };
-
-/**
- * Rename a file or directory in the workspace. `repo` scopes BOTH oldPath and
- * newPath to a per-repo subdirectory for multi-repo task workspaces; omit
- * for single-repo. Cross-repo moves aren't supported.
- */
-export async function renameFile(
-  client: WebSocketClient,
-  sessionId: string,
-  oldPath: string,
-  newPath: string,
-  repo?: string,
-): Promise<FileRenameResponse> {
-  return client.request<FileRenameResponse>("workspace.file.rename", {
-    session_id: sessionId,
-    old_path: oldPath,
-    new_path: newPath,
-    ...(repo ? { repo } : {}),
-  });
-}

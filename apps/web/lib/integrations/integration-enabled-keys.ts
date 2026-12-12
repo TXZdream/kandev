@@ -35,8 +35,3 @@ function keysFor(slug: string): IntegrationEnabledKeys {
 export const INTEGRATION_ENABLED_KEYS = Object.fromEntries(
   WORKSPACE_INTEGRATIONS.map(([slug]) => [slug, keysFor(slug)]),
 ) as Record<IntegrationSlug, IntegrationEnabledKeys>;
-
-/** Every integration's same-tab toggle event, for multi-integration readers. */
-export const INTEGRATION_ENABLED_SYNC_EVENTS: readonly string[] = WORKSPACE_INTEGRATIONS.map(
-  ([slug]) => INTEGRATION_ENABLED_KEYS[slug].syncEvent,
-);

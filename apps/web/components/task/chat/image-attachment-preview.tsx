@@ -2,8 +2,7 @@
 
 import { memo } from "react";
 import { IconX } from "@tabler/icons-react";
-import { cn, generateUUID } from "@/lib/utils";
-import { formatBytes } from "@/lib/utils/format-bytes";
+import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
 export type ImageAttachment = {
@@ -21,8 +20,7 @@ export const SUPPORTED_IMAGE_TYPES = ["image/png", "image/jpeg", "image/gif", "i
 
 // Size limits
 export const MAX_IMAGE_SIZE = 10 * 1024 * 1024; // 10MB per image
-export const MAX_TOTAL_SIZE = 20 * 1024 * 1024; // 20MB total
-export const MAX_IMAGES = 10;
+export const MAX_TOTAL_SIZE = 20 * 1024 * 1024;
 
 type ImageAttachmentPreviewProps = {
   attachments: ImageAttachment[];
@@ -76,61 +74,3 @@ export const ImageAttachmentPreview = memo(function ImageAttachmentPreview({
     </div>
   );
 });
-
-/**
- * Process a pasted or dropped file into an ImageAttachment
- * Returns null if the file is invalid (wrong type, too large, etc.)
- */
-export function processImageFile(file: File): Promise<ImageAttachment | null> {
-  return new Promise((resolve) => {
-    // Validate type
-    if (!SUPPORTED_IMAGE_TYPES.includes(file.type)) {
-      console.warn(`Unsupported image type: ${file.type}`);
-      resolve(null);
-      return;
-    }
-
-    // Validate size
-    if (file.size > MAX_IMAGE_SIZE) {
-      console.warn(
-        `Image too large: ${formatBytes(file.size)} (max: ${formatBytes(MAX_IMAGE_SIZE)})`,
-      );
-      resolve(null);
-      return;
-    }
-
-    const reader = new FileReader();
-    reader.onload = (event) => {
-      const dataUrl = event.target?.result as string;
-      if (!dataUrl) {
-        resolve(null);
-        return;
-      }
-
-      // Extract base64 data (remove "data:image/png;base64," prefix)
-      const base64 = dataUrl.split(",")[1];
-      const mimeType = dataUrl.split(";")[0].split(":")[1];
-
-      // Read image dimensions
-      const img = new Image();
-      img.onload = () => {
-        resolve({
-          id: generateUUID(),
-          data: base64,
-          mimeType,
-          preview: dataUrl,
-          size: file.size,
-          width: img.naturalWidth,
-          height: img.naturalHeight,
-        });
-      };
-      img.onerror = () => resolve(null);
-      img.src = dataUrl;
-    };
-    reader.onerror = () => {
-      console.error("Failed to read image file");
-      resolve(null);
-    };
-    reader.readAsDataURL(file);
-  });
-}

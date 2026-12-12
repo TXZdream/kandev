@@ -27,10 +27,6 @@ export function classifyWorkspaceContextReadError(error: unknown): WorkspaceCont
   return "unknown";
 }
 
-export function isRetryableWorkspaceContextError(error: unknown): boolean {
-  return classifyWorkspaceContextReadError(error) === "transient";
-}
-
 export function retryAfterMilliseconds(error: unknown): number | undefined {
   if (!error || typeof error !== "object") return undefined;
   const retryAfterSeconds = (error as { retryAfterSeconds?: unknown }).retryAfterSeconds;

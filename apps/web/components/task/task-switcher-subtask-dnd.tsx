@@ -38,11 +38,6 @@ const TASK_SWITCHER_DRAG_ACTIVATION_CONSTRAINTS = {
   },
 };
 
-/** Shared mouse/touch activation constraints for the sidebar tree drags. */
-export function taskSwitcherDragActivationConstraints() {
-  return TASK_SWITCHER_DRAG_ACTIVATION_CONSTRAINTS;
-}
-
 // Skip layout/paint for rows outside the sidebar scrollport so long task lists
 // stay cheap to render and scroll. `auto 52px` seeds the height estimate before
 // first paint; afterwards the browser remembers each row's real size, so

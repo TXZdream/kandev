@@ -1,5 +1,3 @@
-import { useSyncExternalStore } from "react";
-
 export type WalkthroughViewportRect = {
   left: number;
   top: number;
@@ -80,14 +78,6 @@ export function getWalkthroughEditorAnchor(): WalkthroughEditorAnchor | null {
 export function subscribeWalkthroughEditorAnchor(listener: Listener): () => void {
   listeners.add(listener);
   return () => listeners.delete(listener);
-}
-
-export function useWalkthroughEditorAnchor(): WalkthroughEditorAnchor | null {
-  return useSyncExternalStore(
-    subscribeWalkthroughEditorAnchor,
-    getWalkthroughEditorAnchor,
-    getWalkthroughEditorAnchor,
-  );
 }
 
 function center(rect: WalkthroughViewportRect) {

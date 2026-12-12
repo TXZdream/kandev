@@ -30,7 +30,6 @@ import type { NavContext, NavSection, NavSurface, StaticNavSection } from "./typ
 export const EVERYWHERE: NavSurface[] = ["sidebar", "mobileMenu", "palette"];
 export const SIDEBAR_AND_MENU: NavSurface[] = ["sidebar", "mobileMenu"];
 export const MENU_AND_PALETTE: NavSurface[] = ["mobileMenu", "palette"];
-export const PALETTE_ONLY: NavSurface[] = ["palette"];
 
 /**
  * Sections the mobile menu renders, across its plugin group

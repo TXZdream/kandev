@@ -1,6 +1,5 @@
 import { classifyTask, type TaskBucket } from "@/components/task/task-classify";
 import type { TaskSwitcherItem } from "@/components/task/task-switcher";
-import type { TaskState } from "@/lib/types/http";
 import { formatTaskStateLabel } from "@/lib/ui/state-labels";
 
 export const STATE_BUCKET_ORDER: Record<TaskBucket, number> = {
@@ -219,8 +218,4 @@ export function resolveEffectiveStateMap(
     if (aggregate) resolved.set(task.id, resolveEffectiveState(task, aggregate));
   }
   return resolved;
-}
-
-export function getStateGroupForKey(key: TaskState): { key: string; label: string } {
-  return { key, label: formatTaskStateLabel(key) };
 }

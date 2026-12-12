@@ -86,9 +86,6 @@ export const backendReloadCoordinator = createBackendReloadCoordinator();
 
 export const getBackendReloadSnapshot = () => backendReloadCoordinator.getSnapshot();
 
-export const subscribeToBackendReload = (listener: () => void) =>
-  backendReloadCoordinator.subscribe(listener);
-
 export const signalBackendReloadRequired = (source: BackendReloadSignal) =>
   backendReloadCoordinator.signal(source);
 

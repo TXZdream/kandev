@@ -342,7 +342,6 @@
   "gitlabRejectedAssociation": "GitLab が関連付けを拒否した。",
   "taskCreatedMrNotLinked": "タスク作成したが、マージリクエストはリンクされなかった",
   "taskCreatedMrNotLinkedDescription": "タスクを開いて Link GitLab merge request で再試行。{{error}}",
-  "addedMrFeedbackToTaskContext": "マージリクエストのフィードバックをタスクコンテキストに追加した",
   "failedToLoadMergeRequest": "マージリクエスト読み込み失敗",
   "failedToLoadMrAutomationOptions": "MR 自動化オプションの読み込み失敗。",
   "failedToSearchGitLab": "GitLab の検索失敗",

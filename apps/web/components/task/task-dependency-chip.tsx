@@ -22,7 +22,6 @@ import {
   IconClock,
   IconHierarchy3,
 } from "@tabler/icons-react";
-import { Badge } from "@kandev/ui/badge";
 import { Button } from "@kandev/ui/button";
 import {
   Drawer,
@@ -318,17 +317,4 @@ export function TaskDependencyChip({ taskId }: { taskId: string | null }) {
     },
   };
   return usesMobileDrawer ? <ChipDrawer {...surface} /> : <ChipPopover {...surface} />;
-}
-
-/** Badge form used where a chip trigger is not appropriate (e.g. compact rows). */
-export function TaskDependencyBadge({ taskId }: { taskId: string | null }) {
-  const data = useTaskDependencies(taskId);
-  const { t } = useTranslation();
-  if (!data?.blocked) return null;
-  return (
-    <Badge variant="outline" className="h-5 gap-1 text-xs">
-      <IconLock className="h-3 w-3" />
-      {t("task:dependencyCountBlockedBy", { count: data.dependsOn.length })}
-    </Badge>
-  );
 }

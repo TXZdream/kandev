@@ -5,7 +5,6 @@ export const TERMINAL_FONT_FAMILY_TARGET = "setting-terminal-font-family";
 export const PREFERENCES_SETTINGS_HREF = "/settings/preferences";
 const APPEARANCE_ID = "preferences-appearance";
 export const APPEARANCE_SETTINGS_HREF = `${PREFERENCES_SETTINGS_HREF}/appearance`;
-export const SIDEBAR_SETTINGS_HREF = "/settings/sidebar";
 export const LAYOUTS_SETTINGS_HREF = `${PREFERENCES_SETTINGS_HREF}/layouts`;
 export const SIDEBAR_LAYOUT_TAB_HREF = `${LAYOUTS_SETTINGS_HREF}?tab=sidebar`;
 const TERMINAL_ID = "preferences-terminal";

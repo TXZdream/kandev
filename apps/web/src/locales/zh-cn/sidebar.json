@@ -46,7 +46,6 @@
   "connectionUnstableDescription": "连接不稳定。正在重新连接到 Kandev。",
   "costs": "费用",
   "disabledBadge": "已禁用",
-  "enabledBadge": "已启用",
   "expandSidebar": "展开侧边栏",
   "filtersAndSort": "筛选与排序",
   "groupAll": "全部",

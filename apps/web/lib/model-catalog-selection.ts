@@ -6,7 +6,7 @@ import type {
   ModelCatalogNode,
 } from "@kandev/types/model-catalog";
 
-import { leafNodes, resolveModelCatalogDraft } from "@/lib/model-catalog";
+import { resolveModelCatalogDraft } from "@/lib/model-catalog";
 
 export type CatalogPathSegment = { id: string; label: string };
 
@@ -246,41 +246,8 @@ export function initialCompositionDraft(
   return binding ? { ...binding.values } : {};
 }
 
-export function hasCompositionDimensions(
-  composition: ModelCatalogComposition | undefined,
-): boolean {
-  return Boolean(composition && composition.dimensions.length > 0);
-}
-
-/**
- * Whether the group should render as a composed view rather than an ordinary
- * list: only a group with a composition and at least one verified binding.
- */
-export function isCompositionGroup(
-  catalog: ModelCatalog | undefined,
-  groupId: string,
-): ModelCatalogComposition | undefined {
-  const composition = catalog?.compositions?.find((entry) => entry.group_id === groupId);
-  if (!composition || composition.bindings.length === 0) return undefined;
-  return composition;
-}
-
-export function compositionGroupLabel(composition: ModelCatalogComposition): string {
-  return composition.label || composition.id;
-}
-
 export function dimensionLabel(dimension: ModelCatalogDimension): string {
   return dimension.label || dimension.id;
-}
-
-/** Whether any catalog leaf is currently selected outside a closed group. */
-export function currentLeafVisible(leaves: CatalogLeafEntry[], currentModel: string): boolean {
-  return leaves.some((leaf) => leaf.value === currentModel);
-}
-
-/** Ordered leaf values for a flat provider, preserved for the caller. */
-export function catalogLeafValues(catalog: ModelCatalog | undefined): string[] {
-  return catalog ? leafNodes(catalog.nodes).map((node) => node.value ?? "") : [];
 }
 
 function hasChoice(dimension: ModelCatalogDimension, value: string): boolean {

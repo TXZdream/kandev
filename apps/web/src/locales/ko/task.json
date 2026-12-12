@@ -1630,7 +1630,6 @@
   "sortCreatedDescription": "작업이 생성된 시점.",
   "sortCustom": "사용자 지정",
   "sortCustomDescription": "작업에 대해 설정한 수동 순서.",
-  "sortDirection": "정렬 방향 {{direction}}",
   "sortSummary": "{{sort}}, {{direction}}",
   "sortLastActivity": "마지막 활동",
   "sortLastActivityDescription": "마지막 사용자 또는 에이전트 작업. 작업을 보는 것은 변경하지 않습니다.",

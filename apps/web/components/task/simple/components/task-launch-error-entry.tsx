@@ -93,12 +93,6 @@ export function isLaunchErrorCategory(category: string | undefined): boolean {
   return Boolean(category && TASK_LAUNCH_ERROR_CATEGORIES.has(category));
 }
 
-export function isTypedTaskLaunchError(
-  error: TaskStatusSummaryActiveError | null | undefined,
-): error is TaskStatusSummaryActiveError & { category: string } {
-  return Boolean(error?.stamp && isLaunchErrorCategory(error.category));
-}
-
 function categoryTitle(category: string | undefined, t: (key: string) => string): string {
   switch (category) {
     case "base_branch_missing":

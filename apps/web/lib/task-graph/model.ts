@@ -26,10 +26,6 @@ export type TaskGraphModel = {
 
 export type TaskGraphChain = { nodeIds: Set<string>; edgeIds: Set<string> };
 
-export function taskGraphEdgeId(from: string, to: string): string {
-  return `${from}->${to}`;
-}
-
 export function taskGraphEdgeKey(from: string, to: string, kind: string): string {
   return `${kind}:${from}->${to}`;
 }

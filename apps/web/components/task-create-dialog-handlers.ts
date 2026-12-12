@@ -183,11 +183,6 @@ export function syncTaskCreateLastUsed(patch: TaskCreateLastUsedPatch) {
   lastUsedDebug("overlay-updated", { patch, queued: lastQueuedLastUsed });
 }
 
-export function replaceQueuedTaskCreateLastUsed(patch: TaskCreateLastUsedPatch) {
-  lastQueuedLastUsed = compactTaskCreateLastUsedState(mapTaskCreateLastUsedPatch(patch));
-  lastUsedDebug("overlay-replaced", { patch, queued: lastQueuedLastUsed });
-}
-
 export function queueTaskCreateLastUsedFromPayload(
   payload: TaskCreateLastUsedPayload | null | undefined,
 ) {

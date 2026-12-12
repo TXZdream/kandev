@@ -46,7 +46,6 @@
   "connectionUnstableDescription": "接続が不安定です。Kandevに再接続しています。",
   "costs": "コスト",
   "disabledBadge": "無効",
-  "enabledBadge": "有効",
   "expandSidebar": "サイドバーを展開",
   "filtersAndSort": "フィルターと並び替え",
   "groupAll": "すべて",

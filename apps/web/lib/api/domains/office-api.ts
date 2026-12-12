@@ -3,12 +3,9 @@ import { normalizeActivityEntry, type RawActivityEntry } from "./office-activity
 import type {
   AgentProfile,
   Project,
-  CostSummary,
   Approval,
   InboxItem,
   OfficeMeta,
-  ProviderUsage,
-  LiveRun,
 } from "@/lib/state/slices/office/types";
 import type { CLIFlag, AgentRole, AgentStatus } from "@/lib/types/agent-profile";
 import { agentProfileId, workspaceId } from "@/lib/types/ids";
@@ -254,12 +251,6 @@ export const getAgentProfile = (id: string, options?: ApiRequestOptions) =>
     normalizeAgent(res.agent),
   );
 
-export const getAgentUtilization = (agentId: string, options?: ApiRequestOptions) =>
-  fetchJson<{ utilization: ProviderUsage | null }>(
-    `${BASE}/agents/${agentId}/utilization`,
-    options,
-  );
-
 export function updateAgentProfile(
   id: string,
   data: Partial<AgentProfile>,
@@ -384,35 +375,9 @@ export function deleteProject(id: string, options?: ApiRequestOptions) {
   });
 }
 
-// --- Costs ---
-
-export const getCosts = (workspaceId: string, options?: ApiRequestOptions) =>
-  fetchJson<CostSummary>(`${BASE}/workspaces/${workspaceId}/costs`, options);
-
 export function getCostSummary(workspaceId: string, options?: ApiRequestOptions) {
   return fetchJson<{ total_subcents: number }>(
     `${BASE}/workspaces/${workspaceId}/costs/summary`,
-    options,
-  );
-}
-
-export function getCostsByAgent(workspaceId: string, options?: ApiRequestOptions) {
-  return fetchJson<CostSummary["byAgent"]>(
-    `${BASE}/workspaces/${workspaceId}/costs/by-agent`,
-    options,
-  );
-}
-
-export function getCostsByProject(workspaceId: string, options?: ApiRequestOptions) {
-  return fetchJson<CostSummary["byProject"]>(
-    `${BASE}/workspaces/${workspaceId}/costs/by-project`,
-    options,
-  );
-}
-
-export function getCostsByModel(workspaceId: string, options?: ApiRequestOptions) {
-  return fetchJson<CostSummary["byModel"]>(
-    `${BASE}/workspaces/${workspaceId}/costs/by-model`,
     options,
   );
 }
@@ -534,17 +499,6 @@ export function getInbox(workspaceId: string, options?: ApiRequestOptions) {
   );
 }
 
-/**
- * @deprecated Use getInbox instead — it now returns total_count alongside
- * items, removing the need for a second round-trip.
- */
-export function getInboxCount(workspaceId: string, options?: ApiRequestOptions) {
-  return fetchJson<{ count: number }>(
-    `${BASE}/workspaces/${workspaceId}/inbox?count=true`,
-    options,
-  );
-}
-
 // --- Agent Memory ---
 
 export function getMemory(agentId: string, options?: ApiRequestOptions) {
@@ -558,17 +512,6 @@ export function getMemory(agentId: string, options?: ApiRequestOptions) {
       updated_at: string;
     }>;
   }>(`${BASE}/agents/${agentId}/memory`, options);
-}
-
-export function putMemory(
-  agentId: string,
-  data: { layer: string; key: string; content: string },
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<void>(`${BASE}/agents/${agentId}/memory`, {
-    ...options,
-    init: { method: "PUT", body: JSON.stringify({ entries: [data] }), ...options?.init },
-  });
 }
 
 export function deleteMemory(agentId: string, entryId: string, options?: ApiRequestOptions) {
@@ -596,16 +539,6 @@ export function exportMemory(agentId: string, options?: ApiRequestOptions) {
       updated_at: string;
     }>;
   }>(`${BASE}/agents/${agentId}/memory/export`, options);
-}
-
-export function getMemorySummary(agentId: string, options?: ApiRequestOptions) {
-  return fetchJson<{ count: number }>(`${BASE}/agents/${agentId}/memory/summary`, options);
-}
-
-// --- Live Runs ---
-
-export function getLiveRuns(workspaceId: string, options?: ApiRequestOptions) {
-  return fetchJson<{ runs: LiveRun[] }>(`${BASE}/workspaces/${workspaceId}/live-runs`, options);
 }
 
 // --- Agent summaries ---
@@ -646,10 +579,3 @@ export type AgentSummary = {
   /** Counter for the auto-pause UX. */
   consecutive_failures?: number;
 };
-
-export function getAgentSummaries(workspaceId: string, options?: ApiRequestOptions) {
-  return fetchJson<{ agents: AgentSummary[] }>(
-    `${BASE}/workspaces/${workspaceId}/agent-summaries`,
-    options,
-  );
-}

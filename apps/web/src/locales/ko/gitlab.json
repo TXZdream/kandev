@@ -342,7 +342,6 @@
   "gitlabRejectedAssociation": "GitLab이 연결을 거부했습니다.",
   "taskCreatedMrNotLinked": "작업을 만들었지만 머지 리퀘스트가 연결되지 않았습니다",
   "taskCreatedMrNotLinkedDescription": "작업을 열고 GitLab 머지 리퀘스트 연결을 사용하여 다시 시도하세요. {{error}}",
-  "addedMrFeedbackToTaskContext": "머지 리퀘스트 피드백을 작업 컨텍스트에 추가했습니다",
   "failedToLoadMergeRequest": "머지 리퀘스트를 불러오지 못했습니다",
   "failedToLoadMrAutomationOptions": "MR 자동화 옵션을 불러오지 못했습니다.",
   "failedToSearchGitLab": "GitLab을 검색하지 못했습니다",

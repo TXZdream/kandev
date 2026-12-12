@@ -454,8 +454,3 @@ function LoadingStatus() {
     </div>
   );
 }
-
-/** Compatibility export used by older settings entrypoints. */
-export function GitHubStatusCard({ workspaceId }: { workspaceId: string }) {
-  return <GitHubAutomationSettings workspaceId={workspaceId} />;
-}

@@ -1,4 +1,4 @@
-import { useEffect, type MutableRefObject } from "react";
+import { type MutableRefObject } from "react";
 
 import type { useAppStoreApi } from "@/components/state-provider";
 import type { Message } from "@/lib/types/http";
@@ -13,37 +13,6 @@ export type SessionHydrationGeneration = {
   readiness: Promise<void>;
 };
 export type SessionHydrationRef = MutableRefObject<SessionHydrationGeneration | null>;
-
-export function useInitialMessageLoadingState(
-  taskSessionId: string | null,
-  messageCount: number,
-  initialFetchStartRef: MutableRefObject<number | null>,
-  lastFetchedSessionIdRef: MutableRefObject<string | null>,
-  setIsWaitingForInitialMessages: (value: boolean) => void,
-) {
-  useEffect(() => {
-    if (!taskSessionId) {
-      initialFetchStartRef.current = null;
-      lastFetchedSessionIdRef.current = null;
-      setIsWaitingForInitialMessages(false);
-      return;
-    }
-    if (messageCount > 0) {
-      setIsWaitingForInitialMessages(false);
-      return;
-    }
-    if (initialFetchStartRef.current === null) {
-      initialFetchStartRef.current = Date.now();
-      setIsWaitingForInitialMessages(true);
-    }
-  }, [
-    taskSessionId,
-    messageCount,
-    initialFetchStartRef,
-    lastFetchedSessionIdRef,
-    setIsWaitingForInitialMessages,
-  ]);
-}
 
 export function getHydratedMessagesForGeneration({
   hydrationRef,

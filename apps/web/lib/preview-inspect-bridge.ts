@@ -242,24 +242,6 @@ export type InspectorMessage =
   | PreviewConsoleReadyMessage
   | PreviewConsoleMessage;
 
-// Narrows past the union — and validates that `level` is one we handle and
-// `args` is an array. Without the Array.isArray check, a malformed payload
-// with non-iterable `args` would throw inside the consumer's `...args` spread
-// and kill the message listener for the rest of the session.
-export function isPreviewConsoleMessage(msg: InspectorMessage): msg is PreviewConsoleMessage {
-  if (msg.type !== "console") return false;
-  const p = msg.payload as { level?: unknown; args?: unknown };
-  return (
-    typeof p.level === "string" && PREVIEW_CONSOLE_LEVELS.has(p.level) && Array.isArray(p.args)
-  );
-}
-
-export function isPreviewConsoleReadyMessage(
-  msg: InspectorMessage,
-): msg is PreviewConsoleReadyMessage {
-  return msg.type === "console-ready";
-}
-
 export function isInspectorMessage(data: unknown): data is InspectorMessage {
   if (!isRecord(data) || data.source !== INSPECTOR_SOURCE || !isRecord(data.payload)) return false;
 
@@ -618,15 +600,4 @@ export function requestRegionAnchor(
     window.addEventListener("message", onMessage);
     postCommand(iframe, "anchor-region", { request_id: requestId, rect });
   });
-}
-
-export function sendConsoleBind(iframe: HTMLIFrameElement, targetOrigin: string): void {
-  iframe.contentWindow?.postMessage(
-    {
-      source: INSPECTOR_SOURCE,
-      type: "console-bind",
-      payload: {},
-    },
-    targetOrigin,
-  );
 }

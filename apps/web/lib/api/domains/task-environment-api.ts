@@ -73,18 +73,3 @@ export async function fetchTaskEnvironmentLive(taskId: string, options?: ApiRequ
     options,
   );
 }
-
-export async function resetTaskEnvironment(
-  taskId: string,
-  payload: ResetTaskEnvironmentPayload,
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<{ success: boolean }>(`/api/v1/tasks/${taskId}/environment/reset`, {
-    ...options,
-    init: {
-      method: "POST",
-      body: JSON.stringify(payload),
-      ...(options?.init ?? {}),
-    },
-  });
-}

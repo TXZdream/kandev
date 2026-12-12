@@ -269,17 +269,6 @@ export async function listSentryIssueWatches(workspaceId?: string, options?: Api
   return res.watches ?? [];
 }
 
-export async function getSentryIssueWatch(
-  id: string,
-  workspaceId: string,
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<SentryIssueWatch>(
-    `/api/v1/sentry/watches/issue/${encodeURIComponent(id)}?workspace_id=${encodeURIComponent(workspaceId)}`,
-    options,
-  );
-}
-
 export async function createSentryIssueWatch(
   payload: CreateSentryIssueWatchRequest,
   options?: ApiRequestOptions,

@@ -1,7 +1,7 @@
 "use server";
 
 import { getBackendConfig } from "@/lib/config";
-import type { Executor, ListExecutorsResponse } from "@/lib/types/http";
+import type { Executor } from "@/lib/types/http";
 
 const { apiBaseUrl } = getBackendConfig();
 
@@ -25,14 +25,6 @@ async function fetchJson<T>(url: string, options?: RequestInit): Promise<T> {
     return undefined as T;
   }
   return JSON.parse(text) as T;
-}
-
-export async function listExecutorsAction(): Promise<ListExecutorsResponse> {
-  return fetchJson<ListExecutorsResponse>(`${apiBaseUrl}/api/v1/executors`);
-}
-
-export async function getExecutorAction(id: string): Promise<Executor> {
-  return fetchJson<Executor>(`${apiBaseUrl}/api/v1/executors/${id}`);
 }
 
 export async function createExecutorAction(payload: {

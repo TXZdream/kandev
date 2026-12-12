@@ -194,29 +194,6 @@ function displayRefreshState(
   return matchesCurrentStatus ? undefined : refresh.state;
 }
 
-export function useSessionGitStatusRefresh(sessionId: string | null): {
-  environmentId: string | null;
-  environment: GitStatusRefreshState | undefined;
-  repositories: Record<string, GitStatusRefreshState> | undefined;
-} {
-  return useAppStore(
-    useShallow((state) => {
-      const environmentId = sessionId
-        ? (state.environmentIdBySessionId[sessionId] ?? sessionId)
-        : null;
-      return {
-        environmentId,
-        environment: environmentId
-          ? state.gitStatus.refreshByEnvironmentId?.[environmentId]
-          : undefined,
-        repositories: environmentId
-          ? state.gitStatus.refreshByEnvironmentRepo?.[environmentId]
-          : undefined,
-      };
-    }),
-  );
-}
-
 /** Identifies the active pending-operation scope across session/environment replacement. */
 export function useSessionGitPendingScope(sessionId: string | null): string {
   return useAppStore((state) => {
@@ -224,21 +201,4 @@ export function useSessionGitPendingScope(sessionId: string | null): string {
     const envKey = state.environmentIdBySessionId[sessionId] ?? sessionId;
     return `${sessionId}\u0000${envKey}`;
   });
-}
-
-/**
- * Checkout/reset generations are repository-scoped. Comparison-base refreshes
- * intentionally do not participate here because
- * they do not replace the checked-out worktree.
- */
-export function useSessionGitPendingCheckoutGenerations(
-  sessionId: string | null,
-): Record<string, number> {
-  return useAppStore(
-    useShallow((state) => {
-      if (!sessionId) return {};
-      const envKey = state.environmentIdBySessionId[sessionId] ?? sessionId;
-      return state.gitCheckoutGeneration.byEnvironmentId[envKey] ?? {};
-    }),
-  );
 }

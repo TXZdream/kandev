@@ -571,10 +571,6 @@ export function beginTaskNavigation(
   return context;
 }
 
-export function currentTaskNavigationGeneration(store: StoreApi<AppState>): number {
-  return getTaskNavigationOwner(store).reads.currentGeneration();
-}
-
 export function isTaskNavigationCurrent(
   store: StoreApi<AppState>,
   context: TaskNavigationContext,

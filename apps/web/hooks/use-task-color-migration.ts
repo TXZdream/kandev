@@ -48,10 +48,6 @@ export async function migrateLegacyTaskColors(store: StoreApi<AppState>): Promis
   clearLegacyTaskColors();
 }
 
-export function __resetTaskColorMigrationForTests() {
-  migrationPromise = null;
-}
-
 export function useTaskColorMigration(enabled = true) {
   const store = useAppStoreApi();
   const loaded = useAppStore((state) => state.userSettings.loaded);

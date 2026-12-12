@@ -171,14 +171,3 @@ export function reconcileRuntimeSelection(
   const eligible = new Set(model.bulkCandidates.map((row) => row.key));
   return new Set([...selection].filter((key) => eligible.has(key)));
 }
-
-export function runtimeBatchActionLabel(
-  selection: ReadonlySet<string>,
-  model: RuntimeUpdateManagerModel,
-  t: (key: string, values?: Record<string, unknown>) => string,
-): string {
-  if (selection.size >= model.bulkCandidates.length) {
-    return t("agents:runtimeUpdateAll", { count: model.bulkCandidates.length });
-  }
-  return t("agents:runtimeUpdateSelected", { count: selection.size });
-}

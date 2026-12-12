@@ -605,7 +605,3 @@ export function validateSettingsCoverageInventory(entries: SettingsCoverageEvide
   }
   return errors;
 }
-
-export const SETTINGS_COVERAGE_DOMAIN_COUNT = new Set(
-  SETTINGS_COVERAGE_INVENTORY.map((entry) => entry.domain),
-).size;

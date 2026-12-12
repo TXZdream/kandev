@@ -74,17 +74,6 @@ export const KNOWN_DIMENSIONS = new Set<string>([
   "titleMatch",
 ]);
 
-export const KNOWN_SORT_KEYS = new Set<string>([
-  "state",
-  "updatedAt",
-  "lastActivityAt",
-  "createdAt",
-  "title",
-  "running",
-  "color",
-  "custom",
-]);
-
 /**
  * Drops clauses whose dimension is no longer known (e.g. renamed or removed
  * in an upgrade), and resets stale sort keys, so the popover does not crash

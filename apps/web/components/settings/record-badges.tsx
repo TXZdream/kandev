@@ -51,16 +51,6 @@ export function NotInstalledBadge() {
 }
 
 /**
- * An integration that is connected and enabled for the row's workspace.
- */
-export function IntegrationEnabledBadge() {
-  const { t } = useTranslation();
-  return (
-    <span className={cn(BADGE_BASE, "rounded", BADGE_OK_COLORS)}>{t("sidebar:enabledBadge")}</span>
-  );
-}
-
-/**
  * A profile switched off. It is hidden from every task and session picker but
  * stays listed so it can be edited and switched back on — which is exactly why
  * it has to be marked, or it reads as an ordinary profile that pickers have

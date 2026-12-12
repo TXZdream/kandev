@@ -26,8 +26,6 @@ export const DEFAULT_THREAD_VIEW: ThreadView = createDefaultThreadView(
   DEFAULT_THREAD_VIEW_NAME,
 );
 
-export const DEFAULT_THREAD_ACTIVE_VIEW_ID = DEFAULT_THREAD_VIEW_ID;
-
 export function threadViewName(
   view: Pick<ThreadView, "id" | "name">,
   translate: (key: string) => string,

@@ -21,10 +21,6 @@ function writeState(state: WalkthroughNotificationState): void {
   }
 }
 
-export function getWalkthroughNotificationState(): WalkthroughNotificationState {
-  return readState();
-}
-
 export function setWalkthroughLastSeen(taskId: string, timestamp: string | null): void {
   const state = readState();
   if (timestamp === null) {

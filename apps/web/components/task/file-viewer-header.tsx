@@ -1,45 +1,12 @@
 "use client";
-
-import { SymlinkIndicator } from "@/components/shared/symlink-indicator";
-
-import type { ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { IconDownload } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
-import { toRelativePath } from "@/lib/utils";
 import {
   ExternalVcsFileLink,
   useExternalVcsFileStatus,
 } from "@/components/editors/external-vcs-file-link";
-import { PanelHeaderBarSplit } from "@/components/task/panel-primitives";
-
-type FileViewerHeaderProps = {
-  path: string;
-  isSymlink?: boolean;
-  worktreePath?: string;
-  actions?: ReactNode;
-};
-
-export function FileViewerHeader({
-  path,
-  isSymlink,
-  worktreePath,
-  actions,
-}: FileViewerHeaderProps) {
-  const label = toRelativePath(path, worktreePath);
-  return (
-    <PanelHeaderBarSplit
-      left={
-        <div className="flex min-w-0 items-center gap-2 text-xs text-muted-foreground">
-          <span className="truncate font-mono">{label}</span>
-          <SymlinkIndicator isSymlink={isSymlink} showLabel />
-        </div>
-      }
-      right={actions}
-    />
-  );
-}
 
 type FileViewerExternalLinkProps = {
   path: string;

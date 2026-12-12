@@ -1,14 +1,3 @@
-/**
- * Client-side validation for the OpenAI-compatible provider section of the
- * agent profile editor. Mirrors the backend rules in
- * `internal/agent/settings/controller/profile_crud.go` +
- * `internal/common/acpprovider` so a save is blocked before the round-trip.
- *
- * Returns an i18n key (never rendered copy) so the caller owns translation and
- * `i18next/no-literal-string` stays satisfied in this plain `.ts` helper.
- */
-
-export const PROVIDER_KIND_NATIVE = "";
 export const PROVIDER_KIND_OPENAI_COMPATIBLE = "openai_compatible";
 
 export type ProviderConfigDraft = {

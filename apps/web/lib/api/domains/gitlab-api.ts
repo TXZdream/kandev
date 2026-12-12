@@ -12,7 +12,6 @@ import type {
   IssueSearchPage,
   GitLabConfig,
   SetGitLabConfigRequest,
-  TestGitLabConnectionResult,
   TaskMRAutomationOptions,
   TaskMRAutomationPatch,
 } from "@/lib/types/gitlab";
@@ -60,19 +59,6 @@ export async function deleteGitLabConfig(options: WorkspaceApiOptions) {
     ...requestOptions(options),
     init: { ...(options?.init ?? {}), method: "DELETE" },
   });
-}
-
-export async function testGitLabConfig(
-  payload: SetGitLabConfigRequest,
-  options: WorkspaceApiOptions,
-) {
-  return fetchJson<TestGitLabConnectionResult>(
-    withWorkspace("/api/v1/gitlab/config/test", options),
-    {
-      ...requestOptions(options),
-      init: { ...(options?.init ?? {}), method: "POST", body: JSON.stringify(payload) },
-    },
-  );
 }
 
 export async function copyGitLabConfig(targetWorkspaceId: string, options: WorkspaceApiOptions) {
@@ -447,26 +433,6 @@ export async function resetIssueWatch(id: string, workspaceId: string) {
   );
 }
 
-// --- Cleanup ---
-
-export async function cleanupReviewTasks(workspaceId: string) {
-  return fetchJson<{ deleted: number }>(
-    withWorkspace(`/api/v1/gitlab/cleanup/review-tasks`, { workspaceId }),
-    {
-      init: { method: "POST" },
-    },
-  );
-}
-
-export async function cleanupIssueTasks(workspaceId: string) {
-  return fetchJson<{ deleted: number }>(
-    withWorkspace(`/api/v1/gitlab/cleanup/issue-tasks`, { workspaceId }),
-    {
-      init: { method: "POST" },
-    },
-  );
-}
-
 // --- Projects ---
 
 export async function listUserProjects(workspaceId: string, options?: ApiRequestOptions) {
@@ -515,10 +481,6 @@ export async function mergeMR(
     method: identity.squash ? "squash" : undefined,
     squash_commit_message: identity.squashCommitMessage,
   });
-}
-
-export async function markMRReady(identity: GitLabMRIdentity) {
-  return reviewMutation<MR>("/api/v1/gitlab/mrs/ready", "PUT", identity);
 }
 
 export async function approveMR(identity: GitLabMRIdentity) {

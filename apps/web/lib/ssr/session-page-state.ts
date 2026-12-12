@@ -2,7 +2,6 @@ import { buildSessionModelsState } from "@/lib/state/slices/session-runtime/mode
 import { resolveTaskRoute } from "@/lib/routing/resolve-task-route";
 import {
   listWorkflowSteps,
-  fetchTask,
   listAgents,
   listWorkflows,
   listRepositories,
@@ -43,7 +42,6 @@ import {
   readJourneyWorkflows,
   readJourneyUserSettings,
 } from "@/hooks/journey-metadata-resources";
-
 
 export { OPTIONAL_HYDRATION_TIMEOUT_MS } from "@/lib/ssr/optional-hydration";
 
@@ -300,31 +298,6 @@ export type FetchedSessionData = {
   initialState: ReturnType<typeof taskToState>;
   sidebarTaskPage?: SidebarTaskPageResponse;
 };
-
-/**
- * SSR entry point for a session route: fetches the full session, its task, and
- * the task's session list, then runs the shared optional-enrichment pipeline to
- * produce the initial page state.
- */
-export async function fetchSessionData(sessionId: string): Promise<FetchedSessionData> {
-  const { fetchTaskSession } = await import("@/lib/api");
-  const sessionResponse = await fetchTaskSession(sessionId, { cache: "no-store" });
-  const activeSession = sessionResponse.session ?? null;
-  if (!activeSession?.task_id) throw new Error("No task_id found for session");
-  const [task, allSessionsResponse] = await Promise.all([
-    fetchTask(activeSession.task_id, { cache: "no-store" }),
-    listTaskSessions(activeSession.task_id, { cache: "no-store" }),
-  ]);
-
-  const optionalHydration = beginOptionalHydration();
-  return fetchSessionDataFromTask(task, sessionId, allSessionsResponse, {
-    activeSessionResponse: Promise.resolve({
-      status: "fulfilled",
-      value: { session: activeSession },
-    }),
-    optionalHydration,
-  });
-}
 
 /**
  * SSR entry point for a task route: resolves the primary (or first) session,

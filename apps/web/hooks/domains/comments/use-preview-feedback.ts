@@ -9,7 +9,6 @@ import {
   updateTaskPreviewFeedback,
   type CreateTaskPreviewFeedbackInput,
 } from "@/lib/api/domains/preview-feedback-api";
-import type { AppState } from "@/lib/state/store";
 import type { PreviewCaptureRect, TaskPreviewFeedbackSnapshot } from "@/lib/types/http";
 import { generateUUID } from "@/lib/utils";
 
@@ -184,12 +183,4 @@ export function usePreviewFeedback(taskId: string | null | undefined) {
     refetch,
     ...mutations,
   };
-}
-
-export function applyPreviewFeedbackSnapshot(
-  state: Pick<AppState, "setTaskPreviewFeedback">,
-  taskId: string,
-  snapshot: TaskPreviewFeedbackSnapshot,
-) {
-  state.setTaskPreviewFeedback(taskId, snapshot);
 }

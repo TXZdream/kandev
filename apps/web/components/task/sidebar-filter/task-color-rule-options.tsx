@@ -198,13 +198,6 @@ export function useTaskColorRuleOptions(): TaskColorRuleOptionMap {
   );
 }
 
-export function taskColorDimensionLabel(
-  dimension: SidebarTaskColorDimension,
-  translate: (key: string) => string,
-): string {
-  return translate(DIMENSION_LABEL_KEYS[dimension]);
-}
-
 export function taskColorDimensionLabelKey(dimension: SidebarTaskColorDimension): string {
   return DIMENSION_LABEL_KEYS[dimension];
 }

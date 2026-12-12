@@ -199,10 +199,6 @@ export function createInvite(
   return post("/invites", body, options);
 }
 
-export function deleteInvite(id: string, options?: ApiRequestOptions): Promise<void> {
-  return del(`/invites/${id}`, options);
-}
-
 export function previewInvite(token: string, options?: ApiRequestOptions): Promise<InvitePreview> {
   return fetchJson<InvitePreview>(
     `${AUTH_BASE}/invites/preview?token=${encodeURIComponent(token)}`,

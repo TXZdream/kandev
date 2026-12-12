@@ -7,7 +7,6 @@ import type {
   RepositoryBranchPolicy,
   RepositorySet,
   RepositoryBranchesResponse,
-  ListRepositoryScriptsResponse,
   Workspace,
   Repository,
   TaskSession,
@@ -285,13 +284,6 @@ export async function listRepositoryBranches(
   const qs = params?.refresh ? "?refresh=true" : "";
   return fetchJson<RepositoryBranchesResponse>(
     `/api/v1/repositories/${repositoryId}/branches${qs}`,
-    options,
-  );
-}
-
-export async function listRepositoryScripts(repositoryId: string, options?: ApiRequestOptions) {
-  return fetchJson<ListRepositoryScriptsResponse>(
-    `/api/v1/repositories/${repositoryId}/scripts`,
     options,
   );
 }

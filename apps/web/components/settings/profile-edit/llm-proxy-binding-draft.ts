@@ -232,16 +232,6 @@ function routeSlot(adapter: LLMProxyAdapter | undefined, routeId: string): strin
   return adapter?.route_groups.find((group) => group.includes(routeId))?.join("\u0000") ?? routeId;
 }
 
-/** Returns the nonempty catalog routes an adapter can select. */
-export function supportedLLMProxyRoutes(
-  adapter: LLMProxyAdapter | undefined,
-  routes: Map<string, LLMProxyRoute>,
-): LLMProxyRoute[] {
-  return llmProxyAdapterRoutes(adapter)
-    .map((routeId) => routes.get(routeId))
-    .filter((route): route is LLMProxyRoute => Boolean(route));
-}
-
 /**
  * Validates one applied binding against the live catalog. A binding must be
  * complete before it can be applied; partial rows stay local to the editor.

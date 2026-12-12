@@ -183,107 +183,11 @@ export function getPlanLastSeen(taskId: string): string | null {
   return state[taskId] ?? null;
 }
 
-// Internal storage key for center panel tab (uses sessionStorage)
-const CENTER_PANEL_TAB_KEY = "kandev.centerPanel.tab";
-
-/**
- * Get the saved center panel tab from sessionStorage
- * @param fallback - Default tab if not found
- * @returns The saved tab id
- */
-export function getCenterPanelTab(fallback: string): string {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const raw = window.sessionStorage.getItem(CENTER_PANEL_TAB_KEY);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as string;
-  } catch {
-    return fallback;
-  }
-}
-
-/**
- * Save the center panel tab to sessionStorage
- * @param tab - The tab id to save
- */
-export function setCenterPanelTab(tab: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.setItem(CENTER_PANEL_TAB_KEY, JSON.stringify(tab));
-  } catch {
-    // Ignore write failures
-  }
-}
-
 // Internal storage keys for files panel (uses sessionStorage for per-tab persistence)
 const FILES_PANEL_KEYS = {
   EXPANDED: "kandev.filesPanel.expanded",
   SCROLL: "kandev.filesPanel.scroll",
 } as const;
-
-/**
- * Get the saved expanded paths for file browser
- * @param sessionId - The session ID
- * @returns Array of expanded folder paths
- */
-export function getFilesPanelExpandedPaths(sessionId: string): string[] {
-  if (typeof window === "undefined") return [];
-  try {
-    const key = `${FILES_PANEL_KEYS.EXPANDED}.${sessionId}`;
-    const raw = window.sessionStorage.getItem(key);
-    if (!raw) return [];
-    return JSON.parse(raw) as string[];
-  } catch {
-    return [];
-  }
-}
-
-/**
- * Save the expanded paths for file browser
- * @param sessionId - The session ID
- * @param paths - Array of expanded folder paths
- */
-export function setFilesPanelExpandedPaths(sessionId: string, paths: string[]): void {
-  if (typeof window === "undefined") return;
-  try {
-    const key = `${FILES_PANEL_KEYS.EXPANDED}.${sessionId}`;
-    window.sessionStorage.setItem(key, JSON.stringify(paths));
-  } catch {
-    // Ignore write failures
-  }
-}
-
-/**
- * Get the saved scroll position for file browser
- * @param sessionId - The session ID
- * @returns The scroll position in pixels
- */
-export function getFilesPanelScrollPosition(sessionId: string): number {
-  if (typeof window === "undefined") return 0;
-  try {
-    const key = `${FILES_PANEL_KEYS.SCROLL}.${sessionId}`;
-    const raw = window.sessionStorage.getItem(key);
-    if (!raw) return 0;
-    return JSON.parse(raw) as number;
-  } catch {
-    return 0;
-  }
-}
-
-/**
- * Save the scroll position for file browser
- * @param sessionId - The session ID
- * @param position - The scroll position in pixels
- */
-export function setFilesPanelScrollPosition(sessionId: string, position: number): void {
-  if (typeof window === "undefined") return;
-  try {
-    const key = `${FILES_PANEL_KEYS.SCROLL}.${sessionId}`;
-    window.sessionStorage.setItem(key, JSON.stringify(position));
-  } catch {
-    // Ignore write failures
-  }
-}
 
 // PR merged banner dismissal — per-task, survives reload + task switch within
 // the tab session, resets on tab close.
