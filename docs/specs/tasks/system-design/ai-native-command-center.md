@@ -289,6 +289,11 @@ workspace_changes:
   local agent environments, and the terminal font used by the CLI-mode and
   sign-in terminals. The store drops the editors slice and the editor, LSP,
   and Markdown-preview user settings; the backend keeps their fields.
+- The remaining workbench task panels are gone (AC-004.15): Files, Changes,
+  Review, commit details, Browser, PR and MR detail, docked agent tabs, the
+  phone task bottom navigation, task shell output, host editor launch, and
+  hosted VS Code. Their backend WebSocket actions and MCP tools stay for API
+  clients and agents; no web surface calls them.
 
 ## In-place configuration
 

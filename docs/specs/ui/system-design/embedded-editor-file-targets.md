@@ -1,11 +1,16 @@
 ---
-status: current
+status: superseded
 system: ui
 requirements:
   - REQ-UI-EMBEDDED-EDITOR-TARGET-001
+updated: 2026-12-12
 ---
 
 # Embedded editor file targets design
+
+> Superseded on 2026-12-12 by [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The workbench task panel this design served no longer exists.
+> This document records the removed design.
 
 ## Boundary and mapping
 

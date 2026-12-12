@@ -1,12 +1,18 @@
 ---
-status: active
+status: deprecated
 system: integrations
 created: 2026-10-27
+updated: 2026-12-12
 owners:
   - kandev
 ---
 
 # GitHub PR Detail Review Decision Requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.15 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the workbench task panel this behavior belonged to.
+> This document records the removed behavior.
 
 ## Overview
 

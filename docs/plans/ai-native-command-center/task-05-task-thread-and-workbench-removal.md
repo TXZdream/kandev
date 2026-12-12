@@ -116,5 +116,19 @@ health is not covered. The panel sheet has a touch-sized close button.
 `task-thread.spec.ts` and `mobile-task-thread.spec.ts` are written but have
 not run locally (`git init -b` is unavailable); CI runs them first.
 
-Remaining: preview URL cards, GitLab for AC-003.8, and the workbench
-deletion, which lands with turning `features.todayInbox` on by default.
+Removal slices (2026-12-11 to 2026-12-12), after `features.todayInbox`
+graduated: the workbench task shell and top bar, including its assignee
+control (AC-004.9); Office advanced mode and palette file search (AC-004.10);
+Dockview, Monaco, and layout profiles, with CodeMirror for the remaining
+script and prompt editors (AC-004.11); Quick Terminal, task user shells, and
+the host shell dialog (AC-004.12); the diff viewer, walkthrough overlay, and
+file opening in favor of read-only evidence (AC-004.13); editor and
+language-server preferences, leaving a Terminal page (AC-004.14). The PR and
+MR E2E specs moved to the Thread chips, and specs for removed panels were
+dropped. Public docs gained a Today and Task Thread page, and the remaining
+panel specifications were deprecated under AC-004.15.
+
+Remaining: preview URL cards, GitLab for AC-003.8, the desktop
+`chat-top-bar` plugin slot (the Thread header does not mount it), and
+dead code: `session-commands.tsx`, `vcs/vcs-dialogs.tsx`, the agent tab
+close setting, and the `savedLayouts` user setting.

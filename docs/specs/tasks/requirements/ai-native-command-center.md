@@ -299,6 +299,13 @@ settings tree.
   the CLI terminal font, and the former Terminal & Editors address opens it.
   This supersedes REQ-UI-MARKDOWN-DEFAULT-PREVIEW-001 and
   REQ-UI-EMBEDDED-VSCODE-EXECUTOR-AVAILABILITY-001.
+- **AC-TASKS-COMMAND-CENTER-004.15:** The workbench task panels shall not
+  exist: no Files tree or file transfer, Changes panel, Review dialog, commit
+  details, Browser panel, PR or MR detail panel, docked agent tabs, phone task
+  bottom navigation, task shell output, host editor launch, or hosted VS
+  Code. Sources are added through `add_workspace_sources_kandev`, and Git
+  actions stay available to API clients and the agent's shell. This
+  supersedes every requirement document deprecated by this criterion.
 
 ### REQ-TASKS-COMMAND-CENTER-005: Replacement visual system and phone parity
 

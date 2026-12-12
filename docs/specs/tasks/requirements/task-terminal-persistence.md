@@ -1,12 +1,18 @@
 ---
-status: active
+status: deprecated
 system: tasks
 created: 2026-09-04
+updated: 2026-12-12
 owners:
   - kandev
 ---
 
 # Task terminal persistence and ownership requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.15 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the workbench task panel this behavior belonged to.
+> This document records the removed behavior.
 
 ## Overview
 

@@ -1,14 +1,19 @@
 ---
-status: current
+status: superseded
 system: integrations
 created: 2026-10-27
 requirements:
   - REQ-INTEGRATIONS-GITHUB-PR-DETAIL-DECISION-001
+updated: 2026-12-12
 owners:
   - kandev
 ---
 
 # GitHub PR Detail Review Decision System Design
+
+> Superseded on 2026-12-12 by [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The workbench task panel this design served no longer exists.
+> This document records the removed design.
 
 ## Purpose and boundaries
 

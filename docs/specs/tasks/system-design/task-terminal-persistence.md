@@ -1,12 +1,17 @@
 ---
-status: current
+status: superseded
 system: tasks
 requirements:
   - REQ-TASKS-TASK-TERMINALS-001
   - REQ-TASKS-TASK-TERMINALS-002
+updated: 2026-12-12
 ---
 
 # Task terminal persistence and ownership design
+
+> Superseded on 2026-12-12 by [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The workbench task panel this design served no longer exists.
+> This document records the removed design.
 
 ## Purpose and boundaries
 

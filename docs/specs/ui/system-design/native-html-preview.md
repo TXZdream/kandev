@@ -1,12 +1,17 @@
 ---
-status: current
+status: superseded
 system: ui
 requirements:
   - REQ-UI-NATIVE-HTML-PREVIEW-001
   - REQ-UI-NATIVE-HTML-PREVIEW-002
+updated: 2026-12-12
 ---
 
 # Native HTML File Preview System Design
+
+> Superseded on 2026-12-12 by [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The workbench task panel this design served no longer exists.
+> This document records the removed design.
 
 ## Purpose and boundaries
 

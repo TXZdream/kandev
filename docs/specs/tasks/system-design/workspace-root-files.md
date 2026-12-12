@@ -1,13 +1,18 @@
 ---
-status: current
+status: superseded
 system: tasks
 requirements:
   - REQ-TASKS-WORKSPACE-ROOT-FILES-001
   - REQ-TASKS-WORKSPACE-ROOT-FILES-002
   - REQ-TASKS-WORKSPACE-ROOT-FILES-003
+updated: 2026-12-12
 ---
 
 # Workspace Root Files System Design
+
+> Superseded on 2026-12-12 by [AI-Native Command Center System Design](../../tasks/system-design/ai-native-command-center.md).
+> The workbench task panel this design served no longer exists.
+> This document records the removed design.
 
 ## Purpose and boundaries
 
