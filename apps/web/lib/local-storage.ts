@@ -422,39 +422,6 @@ export function setOpenFileTabs(sessionId: string, tabs: StoredFileTab[]): void 
   }
 }
 
-/**
- * Get the saved active tab for a session
- * @param sessionId - The session ID
- * @param fallback - Default tab if not found
- * @returns The saved active tab id (e.g., 'chat', 'plan', 'file:/path/to/file')
- */
-export function getActiveTabForSession(sessionId: string, fallback: string): string {
-  if (typeof window === "undefined") return fallback;
-  try {
-    const key = `${ACTIVE_TAB_KEY}.${sessionId}`;
-    const raw = window.sessionStorage.getItem(key);
-    if (!raw) return fallback;
-    return JSON.parse(raw) as string;
-  } catch {
-    return fallback;
-  }
-}
-
-/**
- * Save the active tab for a session
- * @param sessionId - The session ID
- * @param tabId - The tab id to save
- */
-export function setActiveTabForSession(sessionId: string, tabId: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    const key = `${ACTIVE_TAB_KEY}.${sessionId}`;
-    window.sessionStorage.setItem(key, JSON.stringify(tabId));
-  } catch {
-    // Ignore write failures
-  }
-}
-
 // --- Chat draft persistence (sessionStorage, per task) ---
 
 const CHAT_DRAFT_TEXT_KEY = "kandev.chatDraft.text";

@@ -48,7 +48,6 @@ export function TaskLaunchErrorProvider({
       focusCleanup.current?.();
       store.getState().setActiveSession(value.taskId, sessionId);
       markSessionTabUserActivationIntent(sessionId);
-      store.getState().setMobileSessionPanel(sessionId, "chat");
       const focus = () => {
         const owner = document.getElementById(`session-recovery-${sessionId}`);
         if (!owner || (owner.checkVisibility && !owner.checkVisibility())) return false;

@@ -157,15 +157,9 @@ export const defaultState = {
   coordinators: defaultCoordinatorsState.coordinators,
   system: defaultSystemState.system,
   agentRuntime: null as AgentRuntimeAvailability | null,
-  previewPanel: defaultUIState.previewPanel,
-  rightPanel: defaultUIState.rightPanel,
-  diffs: defaultUIState.diffs,
   connection: defaultUIState.connection,
   mobileKanban: defaultUIState.mobileKanban,
-  mobileSession: defaultUIState.mobileSession,
-  tabletSession: defaultUIState.tabletSession,
   chatInput: defaultUIState.chatInput,
-  reviewPRSelection: defaultUIState.reviewPRSelection,
   documentPanel: defaultUIState.documentPanel,
   systemHealth: defaultUIState.systemHealth,
   quickChat: defaultUIState.quickChat,
@@ -296,18 +290,6 @@ function mergeSidebarTaskPrefsState(
 }
 
 /** Merge review-PR selection state, deep-merging the per-task selected keys from hydration over defaults. */
-function mergeReviewPRSelectionState(
-  initialState: HydrationState,
-): DefaultState["reviewPRSelection"] {
-  return {
-    ...defaultState.reviewPRSelection,
-    ...initialState.reviewPRSelection,
-    selectedKeyByTaskId: {
-      ...defaultState.reviewPRSelection.selectedKeyByTaskId,
-      ...initialState.reviewPRSelection?.selectedKeyByTaskId,
-    },
-  };
-}
 
 /** Return the hydrated session-failure notification, or the default when none is provided. */
 function mergeSessionFailureNotification(initialState: HydrationState) {
@@ -615,15 +597,9 @@ function mergeWorkspaceContextGeneration(initialState: HydrationState) {
 /** Merge the UI/panel slice fields (panels, quick chat, sidebar views/task prefs, review selection, notification) from hydration state over defaults. */
 function mergeUIPanelState(initialState: HydrationState) {
   return {
-    previewPanel: { ...defaultState.previewPanel, ...initialState.previewPanel },
-    rightPanel: { ...defaultState.rightPanel, ...initialState.rightPanel },
-    diffs: { ...defaultState.diffs, ...initialState.diffs },
     connection: { ...defaultState.connection, ...initialState.connection },
     mobileKanban: { ...defaultState.mobileKanban, ...initialState.mobileKanban },
-    mobileSession: { ...defaultState.mobileSession, ...initialState.mobileSession },
-    tabletSession: { ...defaultState.tabletSession, ...initialState.tabletSession },
     chatInput: { ...defaultState.chatInput, ...initialState.chatInput },
-    reviewPRSelection: mergeReviewPRSelectionState(initialState),
     documentPanel: { ...defaultState.documentPanel, ...initialState.documentPanel },
     systemHealth: { ...defaultState.systemHealth, ...initialState.systemHealth },
     quickChat: mergeQuickChatState(initialState),

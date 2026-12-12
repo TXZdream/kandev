@@ -17,9 +17,7 @@ test.describe("Mobile task title fields keep the caret at the 60-char cap", () =
     await testPage.goto(`/t/${taskId}`);
     const session = new SessionPage(testPage);
     await session.waitForLoad();
-    await testPage.evaluate(
-      "window.__KANDEV_E2E_STORE__?.getState().setMobileSessionTaskSwitcherOpen(true)",
-    );
+    await session.mobileSessionMenu.tap();
     const surface = testPage.getByRole("dialog", { name: "Tasks" });
     const taskRow = surface.getByTestId("sidebar-task-item").filter({ hasText: title });
     await expect(taskRow).toBeVisible();

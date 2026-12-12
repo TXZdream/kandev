@@ -118,16 +118,6 @@ export function migrateSidebarViewDraft(draft: SidebarViewDraft): SidebarViewDra
 }
 
 export const defaultUIState: UISliceState = {
-  previewPanel: {
-    openBySessionId: {},
-    viewBySessionId: {},
-    deviceBySessionId: {},
-    stageBySessionId: {},
-    urlBySessionId: {},
-    urlDraftBySessionId: {},
-  },
-  rightPanel: { activeTabBySessionId: {} },
-  diffs: { files: [] },
   connection: { status: "disconnected", error: null, issueSeverity: "none" },
   mobileKanban: {
     activeStepIdByWorkflowId: {},
@@ -135,18 +125,11 @@ export const defaultUIState: UISliceState = {
     isSearchOpen: false,
     focusedWorkflowId: null,
   },
-  mobileSession: {
-    activePanelBySessionId: {},
-    reviewItemIdBySessionId: {},
-    isTaskSwitcherOpen: false,
-  },
-  tabletSession: { activeTabBySessionId: {} },
   chatInput: { planModeBySessionId: {}, cancellingBySessionId: {} },
   transcriptAutoScroll: {
     enabledBySessionId: {},
     scrollTopBySessionId: {},
   },
-  reviewPRSelection: { selectedKeyByTaskId: {} },
   documentPanel: { activeDocumentBySessionId: {} },
   systemHealth: { issues: [], checks: [], healthy: true, loaded: false, loading: false },
   quickChat: {
@@ -200,54 +183,6 @@ export const defaultUIState: UISliceState = {
 
 type ImmerSet = Parameters<typeof createUISlice>[0];
 
-/** Builds the preview-panel actions (open/toggle/view/device/stage/url), each persisting to localStorage where noted. */
-function buildPreviewActions(set: ImmerSet) {
-  return {
-    setPreviewOpen: (sessionId: string, open: boolean) =>
-      set((draft) => {
-        draft.previewPanel.openBySessionId[sessionId] = open;
-        setLocalStorage(`preview-open-${sessionId}`, open);
-      }),
-    togglePreviewOpen: (sessionId: string) =>
-      set((draft) => {
-        const current = draft.previewPanel.openBySessionId[sessionId] ?? false;
-        draft.previewPanel.openBySessionId[sessionId] = !current;
-        setLocalStorage(`preview-open-${sessionId}`, !current);
-      }),
-    setPreviewView: (
-      sessionId: string,
-      view: UISliceState["previewPanel"]["viewBySessionId"][string],
-    ) =>
-      set((draft) => {
-        draft.previewPanel.viewBySessionId[sessionId] = view;
-        setLocalStorage(`preview-view-${sessionId}`, view);
-      }),
-    setPreviewDevice: (
-      sessionId: string,
-      device: UISliceState["previewPanel"]["deviceBySessionId"][string],
-    ) =>
-      set((draft) => {
-        draft.previewPanel.deviceBySessionId[sessionId] = device;
-        setLocalStorage(`preview-device-${sessionId}`, device);
-      }),
-    setPreviewStage: (
-      sessionId: string,
-      stage: UISliceState["previewPanel"]["stageBySessionId"][string],
-    ) =>
-      set((draft) => {
-        draft.previewPanel.stageBySessionId[sessionId] = stage;
-      }),
-    setPreviewUrl: (sessionId: string, url: string) =>
-      set((draft) => {
-        draft.previewPanel.urlBySessionId[sessionId] = url;
-      }),
-    setPreviewUrlDraft: (sessionId: string, url: string) =>
-      set((draft) => {
-        draft.previewPanel.urlDraftBySessionId[sessionId] = url;
-      }),
-  };
-}
-
 /** Builds the mobile Kanban view's column-index, menu, and search-open actions. */
 function buildMobileActions(set: ImmerSet) {
   return {
@@ -266,29 +201,6 @@ function buildMobileActions(set: ImmerSet) {
     setMobileKanbanFocusedWorkflow: (workflowId: string | null) =>
       set((draft) => {
         draft.mobileKanban.focusedWorkflowId = workflowId;
-      }),
-    setMobileSessionPanel: (
-      sessionId: string,
-      panel: UISliceState["mobileSession"]["activePanelBySessionId"][string],
-    ) =>
-      set((draft) => {
-        draft.mobileSession.activePanelBySessionId[sessionId] = panel;
-      }),
-    setMobileSessionReview: (sessionId: string, reviewItemId: string | null) =>
-      set((draft) => {
-        if (reviewItemId) {
-          draft.mobileSession.reviewItemIdBySessionId[sessionId] = reviewItemId;
-          draft.mobileSession.activePanelBySessionId[sessionId] = "review";
-          return;
-        }
-        delete draft.mobileSession.reviewItemIdBySessionId[sessionId];
-        if (draft.mobileSession.activePanelBySessionId[sessionId] === "review") {
-          draft.mobileSession.activePanelBySessionId[sessionId] = "chat";
-        }
-      }),
-    setMobileSessionTaskSwitcherOpen: (open: boolean) =>
-      set((draft) => {
-        draft.mobileSession.isTaskSwitcherOpen = open;
       }),
   };
 }
@@ -406,7 +318,6 @@ export const createUISlice: SliceCreator<UISlice> = (set, get) => ({
   ...buildAppSidebarActions(set),
   ...buildRichOutputMotionActions(set),
   ...buildChatMotionActions(set),
-  ...buildPreviewActions(set),
   ...buildMobileActions(set),
   ...buildDirectoryBrowserActions(set),
   ...buildSidebarViewActions(set, get),
@@ -418,14 +329,6 @@ export const createUISlice: SliceCreator<UISlice> = (set, get) => ({
   ...buildNotificationActions(set),
   ...buildQuickChatActions(set, get),
   ...buildQuickChatSetupSeedActions(set),
-  setRightPanelActiveTab: (sessionId, tab) =>
-    set((draft) => {
-      draft.rightPanel.activeTabBySessionId[sessionId] = tab;
-    }),
-  setTabletSessionTab: (sessionId, tab) =>
-    set((draft) => {
-      draft.tabletSession.activeTabBySessionId[sessionId] = tab;
-    }),
   setConnectionStatus: (status, error) =>
     set((draft) => {
       draft.connection.status = status;
@@ -456,10 +359,6 @@ export const createUISlice: SliceCreator<UISlice> = (set, get) => ({
     set((draft) => {
       draft.transcriptAutoScroll.scrollTopBySessionId[sessionId] = scrollTop;
       setStoredAutoScrollTop(sessionId, scrollTop);
-    }),
-  setReviewPRSelection: (taskId, selectedKey) =>
-    set((draft) => {
-      draft.reviewPRSelection.selectedKeyByTaskId[taskId] = selectedKey;
     }),
   setActiveDocument: (sessionId, doc) =>
     set((draft) => {

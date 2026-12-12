@@ -73,9 +73,6 @@ import type {
   SessionCommit,
   ContextWindowEntry,
   SessionAgentctlStatus,
-  PreviewStage,
-  PreviewViewMode,
-  PreviewDevicePreset,
   ConnectionState,
   KanbanSlice,
   NeedsYouInboxBootSeed,
@@ -254,16 +251,10 @@ export type AppState = KanbanSlice & {
   inboxHistory: (typeof defaultInboxHistoryState)["inboxHistory"];
 
   // UI slice
-  previewPanel: (typeof defaultUIState)["previewPanel"];
-  rightPanel: (typeof defaultUIState)["rightPanel"];
-  diffs: (typeof defaultUIState)["diffs"];
   connection: (typeof defaultUIState)["connection"];
   mobileKanban: (typeof defaultUIState)["mobileKanban"];
-  mobileSession: (typeof defaultUIState)["mobileSession"];
-  tabletSession: (typeof defaultUIState)["tabletSession"];
   chatInput: (typeof defaultUIState)["chatInput"];
   transcriptAutoScroll: (typeof defaultUIState)["transcriptAutoScroll"];
-  reviewPRSelection: (typeof defaultUIState)["reviewPRSelection"];
   documentPanel: (typeof defaultUIState)["documentPanel"];
   systemHealth: (typeof defaultUIState)["systemHealth"];
   quickChat: (typeof defaultUIState)["quickChat"];
@@ -387,14 +378,6 @@ export type AppState = KanbanSlice & {
     sessionId: string,
     history: import("./slices/session-runtime/types").MCPAttachmentHistory,
   ) => void;
-  setPreviewOpen: (sessionId: string, open: boolean) => void;
-  togglePreviewOpen: (sessionId: string) => void;
-  setPreviewView: (sessionId: string, view: PreviewViewMode) => void;
-  setPreviewDevice: (sessionId: string, device: PreviewDevicePreset) => void;
-  setPreviewStage: (sessionId: string, stage: PreviewStage) => void;
-  setPreviewUrl: (sessionId: string, url: string) => void;
-  setPreviewUrlDraft: (sessionId: string, url: string) => void;
-  setRightPanelActiveTab: (sessionId: string, tab: string) => void;
   setConnectionStatus: (status: ConnectionState["status"], error?: string | null) => void;
   setConnectionIssueSeverity: (
     severity: import("@/lib/types/connection").ConnectionIssueSeverity,
@@ -403,16 +386,11 @@ export type AppState = KanbanSlice & {
   setMobileKanbanMenuOpen: (open: boolean) => void;
   setMobileKanbanSearchOpen: (open: boolean) => void;
   setMobileKanbanFocusedWorkflow: (workflowId: string | null) => void;
-  setMobileSessionPanel: (sessionId: string, panel: UISliceTypes.MobileSessionPanel) => void;
-  setTabletSessionTab: UIA["setTabletSessionTab"];
-  setMobileSessionReview: (sessionId: string, mrKey: string | null) => void;
-  setMobileSessionTaskSwitcherOpen: (open: boolean) => void;
   setPlanMode: (sessionId: string, enabled: boolean) => void;
   setCancelTurnPending: UIA["setCancelTurnPending"];
   setTranscriptAutoScrollEnabled: UIA["setTranscriptAutoScrollEnabled"];
   setDirectoryBrowserShowHidden: UIA["setDirectoryBrowserShowHidden"];
   setTranscriptScrollTop: UIA["setTranscriptScrollTop"];
-  setReviewPRSelection: UIA["setReviewPRSelection"];
   setActiveDocument: (sessionId: string, doc: UISliceTypes.ActiveDocument | null) => void;
   setSystemHealth: (response: SystemHealthResponse) => void;
   setSystemHealthLoading: (loading: boolean) => void;

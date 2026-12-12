@@ -4,7 +4,6 @@ import type { TaskStatusSummary } from "@/lib/types/task-status-summary";
 import { TaskLaunchErrorProvider, useTaskLaunchErrorContext } from "./task-launch-error-context";
 
 const navigation = vi.hoisted(() => ({
-  mobile: vi.fn(),
   select: vi.fn(),
 }));
 const { toastMock } = vi.hoisted(() => ({
@@ -21,7 +20,6 @@ vi.mock("@/lib/i18n", () => ({ t: (key: string) => key }));
 vi.mock("@/components/state-provider", () => ({
   useAppStoreApi: () => ({
     getState: () => ({
-      setMobileSessionPanel: navigation.mobile,
       setActiveSession: navigation.select,
     }),
   }),
@@ -180,7 +178,6 @@ it("selects the session, opens its Chat panel, and focuses its recovery owner", 
   Object.defineProperty(owner, "checkVisibility", { value: () => true });
   fireEvent.click(screen.getByRole("button", { name: "Reveal recovery" }));
   expect(navigation.select).toHaveBeenCalledWith("task-1", "session-1");
-  expect(navigation.mobile).toHaveBeenCalledWith("session-1", "chat");
   expect(document.activeElement).toBe(owner);
 });
 

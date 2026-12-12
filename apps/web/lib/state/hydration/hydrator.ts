@@ -898,9 +898,6 @@ function hydrateSessionRuntime(
 
 /** Hydrate UI slices without overwriting active connection state. */
 export function hydrateUI(draft: Draft<AppState>, state: HydrationState): void {
-  if (state.previewPanel) deepMerge(draft.previewPanel, state.previewPanel);
-  if (state.rightPanel) deepMerge(draft.rightPanel, state.rightPanel);
-  if (state.diffs) deepMerge(draft.diffs, state.diffs);
   if (state.quickChat) hydrateQuickChatState(draft, state.quickChat);
   if (state.connection) {
     const { status: _status, ...rest } = state.connection || {};

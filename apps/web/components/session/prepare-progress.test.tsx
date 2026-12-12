@@ -47,7 +47,6 @@ vi.mock("@/components/state-provider", () => ({
     getState: () => ({
       addUserShell: vi.fn(),
       setRightPanelActiveTab: vi.fn(),
-      setMobileSessionPanel: vi.fn(),
     }),
   }),
 }));

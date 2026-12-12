@@ -19,27 +19,6 @@ import type {
 } from "./thread-view-types";
 import type { RuntimeUpdateSummaryMember } from "@/lib/types/backend";
 
-export type PreviewStage = "closed" | "logs" | "preview";
-export type PreviewViewMode = "preview" | "output";
-export type PreviewDevicePreset = "desktop" | "tablet" | "mobile";
-
-export type PreviewPanelState = {
-  openBySessionId: Record<string, boolean>;
-  viewBySessionId: Record<string, PreviewViewMode>;
-  deviceBySessionId: Record<string, PreviewDevicePreset>;
-  stageBySessionId: Record<string, PreviewStage>;
-  urlBySessionId: Record<string, string>;
-  urlDraftBySessionId: Record<string, string>;
-};
-
-export type RightPanelState = {
-  activeTabBySessionId: Record<string, string>;
-};
-
-export type DiffState = {
-  files: Array<{ path: string; status: "A" | "M" | "D"; plus: number; minus: number }>;
-};
-
 export type ConnectionState = {
   status: ConnectionStatus;
   error: string | null;
@@ -60,30 +39,6 @@ export type MobileKanbanState = {
   isSearchOpen: boolean;
 };
 
-/** Core, host-defined mobile panels. Kept as a named union (rather than
- *  inlined into MobileSessionPanel) so existing `=== "chat"`-style narrowing
- *  still works unchanged after MobileSessionPanel grew a plugin variant. */
-export type MobileSessionCorePanel =
-  | "chat"
-  | "plan"
-  | "changes"
-  | "files"
-  | "terminal"
-  | "review"
-  | "background-work";
-
-/** A plugin task panel id on mobile, `plugin:<pluginId>:<panelKey>` — see
- *  lib/plugins/task-panel-identity.ts's pluginPanelId. */
-export type MobileSessionPluginPanel = `plugin:${string}:${string}`;
-
-export type MobileSessionPanel = MobileSessionCorePanel | MobileSessionPluginPanel;
-
-export type MobileSessionState = {
-  activePanelBySessionId: Record<string, MobileSessionPanel>;
-  reviewItemIdBySessionId: Record<string, string>;
-  isTaskSwitcherOpen: boolean;
-};
-
 export type ChatInputState = {
   planModeBySessionId: Record<string, boolean>;
   /** True while a session's agent.cancel request is awaiting settlement. */
@@ -96,10 +51,6 @@ export type TranscriptAutoScrollState = {
   /** Last known scrollTop for the native renderer, captured continuously so
    *  a disabled session's position survives a dockview panel remount. */
   scrollTopBySessionId: Record<string, number>;
-};
-
-export type ReviewPRSelectionState = {
-  selectedKeyByTaskId: Record<string, string>;
 };
 
 export type ActiveDocument =
@@ -290,16 +241,10 @@ export type QuickChatSetupSeed = {
 };
 
 export type UISliceState = {
-  previewPanel: PreviewPanelState;
-  rightPanel: RightPanelState;
-  diffs: DiffState;
   connection: ConnectionState;
   mobileKanban: MobileKanbanState;
-  mobileSession: MobileSessionState;
-  tabletSession: { activeTabBySessionId: Record<string, string> };
   chatInput: ChatInputState;
   transcriptAutoScroll: TranscriptAutoScrollState;
-  reviewPRSelection: ReviewPRSelectionState;
   documentPanel: DocumentPanelState;
   systemHealth: SystemHealthState;
   quickChat: QuickChatState;
@@ -346,30 +291,17 @@ export type UISliceState = {
 
 export type UISliceActions = {
   commitImagePreviewsExpandedByDefault: (enabled: boolean) => void;
-  setPreviewOpen: (sessionId: string, open: boolean) => void;
-  togglePreviewOpen: (sessionId: string) => void;
-  setPreviewView: (sessionId: string, view: PreviewViewMode) => void;
-  setPreviewDevice: (sessionId: string, device: PreviewDevicePreset) => void;
-  setPreviewStage: (sessionId: string, stage: PreviewStage) => void;
-  setPreviewUrl: (sessionId: string, url: string) => void;
-  setPreviewUrlDraft: (sessionId: string, url: string) => void;
-  setRightPanelActiveTab: (sessionId: string, tab: string) => void;
   setConnectionStatus: (status: ConnectionState["status"], error?: string | null) => void;
   setConnectionIssueSeverity: (severity: ConnectionIssueSeverity) => void;
   setMobileKanbanActiveStep: (workflowId: string, stepId: string) => void;
   setMobileKanbanMenuOpen: (open: boolean) => void;
   setMobileKanbanSearchOpen: (open: boolean) => void;
   setMobileKanbanFocusedWorkflow: (workflowId: string | null) => void;
-  setMobileSessionPanel: (sessionId: string, panel: MobileSessionPanel) => void;
-  setTabletSessionTab: (sessionId: string, tab: string) => void;
-  setMobileSessionReview: (sessionId: string, reviewItemId: string | null) => void;
-  setMobileSessionTaskSwitcherOpen: (open: boolean) => void;
   setPlanMode: (sessionId: string, enabled: boolean) => void;
   setCancelTurnPending: (sessionId: string, pending: boolean) => void;
   setTranscriptAutoScrollEnabled: (sessionId: string, enabled: boolean) => void;
   setDirectoryBrowserShowHidden: (showHidden: boolean) => void;
   setTranscriptScrollTop: (sessionId: string, scrollTop: number) => void;
-  setReviewPRSelection: (taskId: string, selectedKey: string) => void;
   setActiveDocument: (sessionId: string, doc: ActiveDocument | null) => void;
   setSystemHealth: (response: SystemHealthResponse) => void;
   setSystemHealthLoading: (loading: boolean) => void;

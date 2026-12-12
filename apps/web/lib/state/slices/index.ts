@@ -212,16 +212,8 @@ export type {
   PrepareProgressState,
 } from "./session-runtime/types";
 export type {
-  PreviewStage,
-  PreviewViewMode,
-  PreviewDevicePreset,
-  PreviewPanelState,
-  RightPanelState,
-  DiffState,
   ConnectionState,
   MobileKanbanState,
-  MobileSessionPanel,
-  MobileSessionState,
   ActiveDocument,
   DocumentPanelState,
   SystemHealthState,
