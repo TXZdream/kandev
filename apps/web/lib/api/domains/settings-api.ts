@@ -8,8 +8,6 @@ import type {
   AgentProfileMcpConfig,
   NotificationProvidersResponse,
   NotificationProvider,
-  EditorsResponse,
-  EditorOption,
   CustomPrompt,
   PromptsResponse,
   UserSettingsResponse,
@@ -286,49 +284,6 @@ export async function resolveAgentModelConfig(
   return fetchJson<AgentModelConfigResponse>(`/api/v1/agent-models/${agentName}/resolve`, {
     ...options,
     init: { method: "POST", body: JSON.stringify(payload), ...(options?.init ?? {}) },
-  });
-}
-
-// Editors
-export async function listEditors(options?: ApiRequestOptions) {
-  return fetchJson<EditorsResponse>("/api/v1/editors", options);
-}
-
-export async function createEditor(
-  payload: {
-    name: string;
-    kind: string;
-    config?: Record<string, unknown>;
-    enabled?: boolean;
-  },
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<EditorOption>("/api/v1/editors", {
-    ...options,
-    init: { method: "POST", body: JSON.stringify(payload), ...(options?.init ?? {}) },
-  });
-}
-
-export async function updateEditor(
-  editorId: string,
-  payload: {
-    name?: string;
-    kind?: string;
-    config?: Record<string, unknown>;
-    enabled?: boolean;
-  },
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<EditorOption>(`/api/v1/editors/${editorId}`, {
-    ...options,
-    init: { method: "PATCH", body: JSON.stringify(payload), ...(options?.init ?? {}) },
-  });
-}
-
-export async function deleteEditor(editorId: string, options?: ApiRequestOptions) {
-  return fetchJson<{ success: boolean }>(`/api/v1/editors/${editorId}`, {
-    ...options,
-    init: { method: "DELETE", ...(options?.init ?? {}) },
   });
 }
 

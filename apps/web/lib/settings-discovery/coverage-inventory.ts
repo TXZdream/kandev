@@ -226,7 +226,7 @@ const UI_SETTINGS_COVERAGE_INVENTORY: SettingsCoverageEvidence[] = [
   ),
   userSettingField("keyboard-shortcuts", "keyboard_shortcuts", "keyboard-shortcuts-card.tsx"),
   userSettingField("escape-cancels-agent", "escape_cancels_agent", "general-settings.tsx"),
-  userSettingField("terminal", "terminal_font_size", "terminal-editors-settings.tsx"),
+  userSettingField("terminal", "terminal_font_size", "terminal-settings.tsx"),
   userSettingField("saved-layouts", "saved_layouts", "layouts/layout-settings.tsx"),
   userSettingField("utility-defaults", "default_utility_model", "utility-agents-settings.tsx"),
   supported(
@@ -372,10 +372,7 @@ const UI_SETTINGS_COVERAGE_INVENTORY: SettingsCoverageEvidence[] = [
     "editor-definition-fields",
     "editor",
     "settings",
-    source(
-      "apps/web/components/settings/editors-settings.tsx",
-      "apps/backend/internal/editors/service",
-    ),
+    source("apps/backend/internal/editors/service"),
     "task-12-editor-settings",
   ),
   supported(

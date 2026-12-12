@@ -42,7 +42,7 @@ import {
   SYSTEM_STORAGE_SETTINGS_HREF,
   SYSTEM_STATUS_SETTINGS_HREF,
   TASK_BEHAVIOR_SETTINGS_HREF,
-  TERMINAL_EDITORS_SETTINGS_HREF,
+  TERMINAL_SETTINGS_HREF,
   UTILITY_AGENTS_SETTINGS_HREF,
   WORKSPACES_SETTINGS_HREF,
 } from "@/lib/settings-discovery/catalog";
@@ -98,8 +98,8 @@ export const SETTINGS_MENU_SECTIONS: SettingsMenuSection[] = [
       { href: APPEARANCE_SETTINGS_HREF, labelKey: "settings:appearance", icon: IconPalette },
       { href: LAYOUTS_SETTINGS_HREF, labelKey: "settings:sidebar", icon: IconLayoutSidebar },
       {
-        href: TERMINAL_EDITORS_SETTINGS_HREF,
-        labelKey: "settings:terminalAndEditors",
+        href: TERMINAL_SETTINGS_HREF,
+        labelKey: "settings:terminal",
         icon: IconTerminal2,
       },
       { href: NOTIFICATIONS_SETTINGS_HREF, labelKey: "settings:notifications", icon: IconBell },

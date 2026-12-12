@@ -36,7 +36,6 @@ export const defaultSettingsState: SettingsSliceState = {
   updateJobs: { byAgent: {} },
   runtimeUpdateBatch: { status: "idle", authority: "", order: [], rows: {} },
   agentRuntimeUpdates: { byAgent: {}, checkedAt: 0, loading: false },
-  editors: { items: [], loaded: false, loading: false },
   prompts: { items: [], loaded: false, loading: false },
   secrets: { items: [], loaded: false, loading: false },
   sprites: { status: null, instances: [], loaded: false, loading: false },
@@ -353,8 +352,6 @@ function createCoreActions(
   | "setAgentDiscovery"
   | "setAgentDiscoveryLoading"
   | "setAgentProfiles"
-  | "setEditors"
-  | "setEditorsLoading"
   | "setPrompts"
   | "setPromptsLoading"
   | "setSettingsData"
@@ -387,18 +384,6 @@ function createCoreActions(
     setAgentProfiles: (profiles) =>
       set((draft) => {
         draft.agentProfiles.items = orderProfileOptionsForSelection(profiles);
-      }),
-    setEditors: (editors, folderOpeningAvailable) =>
-      set((draft) => {
-        draft.editors.items = editors;
-        if (folderOpeningAvailable !== undefined) {
-          draft.editors.folderOpeningAvailable = folderOpeningAvailable;
-        }
-        draft.editors.loaded = true;
-      }),
-    setEditorsLoading: (loading) =>
-      set((draft) => {
-        draft.editors.loading = loading;
       }),
     setPrompts: (prompts) =>
       set((draft) => {

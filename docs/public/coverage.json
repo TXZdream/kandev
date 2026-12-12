@@ -736,6 +736,7 @@
         "/settings/preferences/layouts",
         "/settings/preferences/notifications",
         "/settings/preferences/task-behavior",
+        "/settings/preferences/terminal",
         "/settings/preferences/terminal-editors",
         "/settings/sidebar",
         "/settings/secrets",

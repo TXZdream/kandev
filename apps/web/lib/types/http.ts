@@ -900,25 +900,6 @@ export type User = {
   updated_at: string;
 };
 
-export type EditorOption = {
-  id: string;
-  type: string;
-  name: string;
-  kind: string;
-  command?: string;
-  scheme?: string;
-  config?: Record<string, unknown>;
-  installed: boolean;
-  enabled: boolean;
-  created_at?: string;
-  updated_at?: string;
-};
-
-export type EditorsResponse = {
-  folder_opening_available?: boolean;
-  editors: EditorOption[];
-};
-
 export type CustomPrompt = {
   allow_agent_edits?: boolean;
   id: string;

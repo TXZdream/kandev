@@ -1,6 +1,6 @@
 import { test, expect } from "../../fixtures/test-base";
 
-const TERMINAL_SETTINGS_PATH = "/settings/preferences/terminal-editors";
+const TERMINAL_SETTINGS_PATH = "/settings/preferences/terminal";
 
 // The full font stack value for "JetBrains Mono" preset
 

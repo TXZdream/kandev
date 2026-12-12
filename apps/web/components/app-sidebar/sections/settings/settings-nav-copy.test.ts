@@ -20,7 +20,7 @@ const NAV_LABELS: Array<[key: string, english: string]> = [
   ["settings:preferences", "Preferences"],
   ["settings:workspacesAndAccess", "Workspaces & Access"],
   ["settings:accessControl", "Access Control"],
-  ["settings:terminalAndEditors", "Terminal & Editors"],
+  ["settings:terminal", "Terminal"],
   ["settings:taskBehavior", "Task Behavior"],
   ["system:navDataStorage", "Data & Logs"],
   ["system:storageTitle", "Storage"],

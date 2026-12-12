@@ -29,7 +29,7 @@ const TO_KEYBOARD_SHORTCUTS = "Redirects to the canonical Keyboard Shortcuts pag
 // i18n-exempt: maintainer-facing exclusion note; read by tests only.
 const TO_TASK_BEHAVIOR = "Redirects to the canonical Task behavior page.";
 // i18n-exempt: maintainer-facing exclusion note; read by tests only.
-const TO_TERMINAL_EDITORS = "Redirects to the canonical Terminal & Editors page.";
+const TO_TERMINAL = "Redirects to the canonical Terminal page.";
 // i18n-exempt: maintainer-facing exclusion note; read by tests only.
 const TO_WORKSPACE_INTEGRATIONS = "Redirects into the active workspace's Integrations tab.";
 
@@ -42,7 +42,7 @@ export const SETTINGS_DISCOVERY_ROUTE_EXCLUSIONS: Record<string, string> = {
   "/settings/general/appearance": TO_APPEARANCE,
   "/settings/general/changes-panel": TO_APPEARANCE,
   "/settings/general/chat-input": TO_KEYBOARD_SHORTCUTS,
-  "/settings/general/editors": TO_TERMINAL_EDITORS,
+  "/settings/general/editors": TO_TERMINAL,
   "/settings/general/keyboard-shortcuts": TO_KEYBOARD_SHORTCUTS,
   "/settings/general/layouts": "Redirects to the canonical Layouts page.",
   "/settings/sidebar": "Redirects to the Sidebar tab on the canonical Layouts page.",
@@ -50,10 +50,11 @@ export const SETTINGS_DISCOVERY_ROUTE_EXCLUSIONS: Record<string, string> = {
   "/settings/general/notifications": "Redirects to the canonical Notifications page.",
   "/settings/general/resource-metrics": TO_APPEARANCE,
   "/settings/general/secrets": "Redirects to the canonical Secrets page.",
-  "/settings/general/shell": TO_TERMINAL_EDITORS,
+  "/settings/general/shell": TO_TERMINAL,
   "/settings/general/sprites": "Redirects to the Executors page, which owns Sprites.",
   "/settings/general/task-actions": TO_TASK_BEHAVIOR,
-  "/settings/general/terminal": TO_TERMINAL_EDITORS,
+  "/settings/general/terminal": TO_TERMINAL,
+  "/settings/preferences/terminal-editors": TO_TERMINAL,
   "/settings/workspace": "Legacy path; redirects to the canonical Workspaces page.",
   "/settings/automations": "Redirects into the active workspace's Automations tab.",
   "/settings/integrations": TO_WORKSPACE_INTEGRATIONS,

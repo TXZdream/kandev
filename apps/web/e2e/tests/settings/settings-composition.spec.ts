@@ -3,7 +3,7 @@ import { openSettingsSearch } from "../../helpers/settings-menu";
 
 test.describe("Settings composition", () => {
   test("uses one group padding layer", async ({ testPage }) => {
-    for (const route of ["task-behavior", "appearance", "terminal-editors"]) {
+    for (const route of ["task-behavior", "appearance", "terminal"]) {
       await testPage.goto(`/settings/preferences/${route}`);
       const cards = testPage.locator('[data-settings-group-card="true"]');
       await expect(cards.first()).toBeVisible();
@@ -124,11 +124,11 @@ test.describe("Settings composition", () => {
     );
     await expect(notificationsContent.getByTestId("web-push-status")).toBeVisible();
 
-    await testPage.goto("/settings/preferences/terminal-editors");
-    const editorContent = testPage.locator('[data-settings-page-content="true"]').last();
-    await expect(editorContent).toBeVisible();
-    await expect(editorContent.locator(':scope > [data-slot="card"]')).toHaveCount(0);
-    await expect(editorContent.locator('[data-settings-group="true"]')).toHaveCount(2);
+    await testPage.goto("/settings/preferences/terminal");
+    const terminalContent = testPage.locator('[data-settings-page-content="true"]').last();
+    await expect(terminalContent).toBeVisible();
+    await expect(terminalContent.locator(':scope > [data-slot="card"]')).toHaveCount(0);
+    await expect(terminalContent.locator('[data-settings-group="true"]')).toHaveCount(2);
   });
 
   test("agent executor surfaces keep resource and create groups visible", async ({ testPage }) => {

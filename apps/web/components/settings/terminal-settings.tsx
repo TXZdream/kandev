@@ -301,7 +301,7 @@ export function TerminalSettings() {
 
       <SettingsSection
         icon={<IconTerminal2 className="h-5 w-5" />}
-        title={t("settings:terminal")}
+        title={t("settings:appearance")}
         description={t("settings:configureTerminalAppearanceAndBehavior")}
       >
         <TerminalFontCard

@@ -500,18 +500,6 @@ describe("ssh reachability", () => {
   });
 });
 
-describe("folder opener discovery", () => {
-  it("defaults unavailable and preserves capability through editor preference updates", () => {
-    const store = makeStore();
-    expect(store.getState().editors.folderOpeningAvailable).not.toBe(true);
-    store.getState().setEditors([], true);
-    expect(store.getState().editors.folderOpeningAvailable).toBe(true);
-    store.getState().setEditors([]);
-    expect(store.getState().editors.folderOpeningAvailable).toBe(true);
-    store.getState().setEditors([], false);
-    expect(store.getState().editors.folderOpeningAvailable).toBe(false);
-  });
-});
 describe("agent profile ordering snapshots", () => {
   // @covers AC-AGENTS-PROFILE-LIST-ORDERING-003.14
   it("keeps selector baseline independent of saved, optimistic, and remote Settings orders", () => {

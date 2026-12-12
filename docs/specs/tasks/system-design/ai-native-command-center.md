@@ -282,6 +282,13 @@ workspace_changes:
   versions still render and deliver; only plan, agent-message, and PR
   feedback comments have producers. `@pierre/diffs` is removed; the
   rich-output patch preview renders its own lines.
+- Editor preferences are gone (AC-004.14). The Terminal & Editors page becomes
+  the Terminal page at `/settings/preferences/terminal`; the old address and
+  the legacy `general/editors`, `general/shell`, and `general/terminal` paths
+  redirect there. It keeps the preferred shell, which the backend applies to
+  local agent environments, and the terminal font used by the CLI-mode and
+  sign-in terminals. The store drops the editors slice and the editor, LSP,
+  and Markdown-preview user settings; the backend keeps their fields.
 
 ## In-place configuration
 

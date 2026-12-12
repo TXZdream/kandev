@@ -251,19 +251,19 @@ test.describe("Mobile general settings", () => {
     // `/settings` is the index on a phone: the settings menu as a page.
     await testPage.goto("/settings");
 
-    await expect(testPage.getByRole("link", { name: /Terminal & Editors/ })).toBeVisible({
+    await expect(testPage.getByRole("link", { name: "Terminal", exact: true })).toBeVisible({
       timeout: 15_000,
     });
 
-    await testPage.getByRole("link", { name: /Terminal & Editors/ }).click();
+    await testPage.getByRole("link", { name: "Terminal", exact: true }).click();
 
-    await expect(testPage).toHaveURL(/\/settings\/preferences\/terminal-editors$/);
+    await expect(testPage).toHaveURL(/\/settings\/preferences\/terminal$/);
     await expect(testPage.getByTestId("terminal-font-select")).toBeVisible();
     await expect(testPage.getByTestId("terminal-font-size-input")).toBeVisible();
   });
 
   test("moves between settings pages and back home without a nav drawer", async ({ testPage }) => {
-    await testPage.goto("/settings/preferences/terminal-editors");
+    await testPage.goto("/settings/preferences/terminal");
 
     await expect(testPage.getByTestId("terminal-font-select")).toBeVisible();
     // Settings has no hamburger: System Setup is the navigation, reached through

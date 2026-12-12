@@ -143,7 +143,6 @@ function initialState(): HydrationState {
     settingsData: { ...defaultState.settingsData, agentsLoaded: true, executorsLoaded: true },
     userSettings: { ...defaultState.userSettings, loaded: true },
     prompts: { items: [], loaded: true, loading: false },
-    editors: { ...defaultState.editors, loaded: true, folderOpeningAvailable: false },
     taskSessions: {
       ...defaultState.taskSessions,
       items: Object.fromEntries(sessions.map((s) => [s.id, s])),

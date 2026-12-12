@@ -3,11 +3,10 @@ import type { ApiClient } from "../../helpers/api-client";
 import type { Locator } from "@playwright/test";
 
 const APPEARANCE_PATH = "/settings/preferences/appearance";
-const TERMINAL_PATH = "/settings/preferences/terminal-editors";
+const TERMINAL_PATH = "/settings/preferences/terminal";
 const NOTIFICATIONS_PATH = "/settings/preferences/notifications";
-// The menu row the Terminal page now sits on; it was plain "Terminal" before
-// the settings restructure merged Terminal and Editors into one page.
-const TERMINAL_ROW = "Terminal & Editors";
+// The menu row the Terminal page sits on.
+const TERMINAL_ROW = "Terminal";
 const CLARIFICATION_REQUESTED = "session.clarification_requested";
 const PROVIDER_NAME = "E2E semantic notifications";
 

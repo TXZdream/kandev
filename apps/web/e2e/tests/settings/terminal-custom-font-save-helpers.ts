@@ -39,7 +39,7 @@ export async function exerciseCustomFontSecondSave(
 
   try {
     await api.saveUserSettings({ terminal_font_family: "OriginalFont" });
-    await page.goto("/settings/preferences/terminal-editors");
+    await page.goto("/settings/preferences/terminal");
     const input = page.getByTestId("terminal-font-custom-input");
     await expect(input).toHaveValue("OriginalFont");
     await page.route(SETTINGS_URL, intercept);

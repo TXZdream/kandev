@@ -42,7 +42,7 @@ import { SecretsSettings } from "@/components/settings/secrets-settings";
 import { SettingsLayoutClient } from "@/components/settings/settings-layout-client";
 import { PluginShortcutsCard } from "@/components/settings/plugins/plugin-shortcuts-card";
 import { TaskBehaviorSettings } from "@/components/settings/task-behavior-settings";
-import { TerminalEditorsSettings } from "@/components/settings/terminal-editors-settings";
+import { TerminalSettingsPage } from "@/components/settings/terminal-settings-page";
 import { AboutSettings } from "@/components/settings/system/about-settings";
 import { ApiTokens } from "@/components/settings/account/api-tokens";
 import { SecuritySettings } from "@/components/settings/account/security-settings";
@@ -72,7 +72,7 @@ import {
   NOTIFICATIONS_SETTINGS_HREF,
   SIDEBAR_LAYOUT_TAB_HREF,
   TASK_BEHAVIOR_SETTINGS_HREF,
-  TERMINAL_EDITORS_SETTINGS_HREF,
+  TERMINAL_SETTINGS_HREF,
 } from "@/lib/settings-discovery/catalog/preferences";
 import {
   EXECUTORS_SETTINGS_HREF,
@@ -116,14 +116,15 @@ const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
   "/settings/preferences/layouts": () => <SidebarSettingsPage />,
   "/settings/preferences/notifications": () => <NotificationsSettings />,
   "/settings/preferences/task-behavior": () => <TaskBehaviorSettings />,
-  "/settings/preferences/terminal-editors": () => <TerminalEditorsSettings />,
+  "/settings/preferences/terminal": () => <TerminalSettingsPage />,
+  "/settings/preferences/terminal-editors": () => <SettingsRedirect to={TERMINAL_SETTINGS_HREF} />,
   "/settings/sidebar": () => <SettingsRedirect to={SIDEBAR_LAYOUT_TAB_HREF} />,
   // Legacy /settings/general paths, one redirect per page that lived there.
   "/settings/general": () => <SettingsRedirect to={APPEARANCE_SETTINGS_HREF} />,
   "/settings/general/appearance": () => <SettingsRedirect to={APPEARANCE_SETTINGS_HREF} />,
   "/settings/general/changes-panel": () => <SettingsRedirect to={APPEARANCE_SETTINGS_HREF} />,
   "/settings/general/chat-input": () => <SettingsRedirect to={KEYBOARD_SHORTCUTS_SETTINGS_HREF} />,
-  "/settings/general/editors": () => <SettingsRedirect to={TERMINAL_EDITORS_SETTINGS_HREF} />,
+  "/settings/general/editors": () => <SettingsRedirect to={TERMINAL_SETTINGS_HREF} />,
   "/settings/general/keyboard-shortcuts": () => (
     <SettingsRedirect to={KEYBOARD_SHORTCUTS_SETTINGS_HREF} />
   ),
@@ -132,10 +133,10 @@ const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
   "/settings/general/notifications": () => <SettingsRedirect to={NOTIFICATIONS_SETTINGS_HREF} />,
   "/settings/general/resource-metrics": () => <SettingsRedirect to={APPEARANCE_SETTINGS_HREF} />,
   "/settings/general/secrets": () => <SettingsRedirect to={SECRETS_SETTINGS_HREF} />,
-  "/settings/general/shell": () => <SettingsRedirect to={TERMINAL_EDITORS_SETTINGS_HREF} />,
+  "/settings/general/shell": () => <SettingsRedirect to={TERMINAL_SETTINGS_HREF} />,
   "/settings/general/sprites": () => <SettingsRedirect to={EXECUTORS_SETTINGS_HREF} />,
   "/settings/general/task-actions": () => <SettingsRedirect to={TASK_BEHAVIOR_SETTINGS_HREF} />,
-  "/settings/general/terminal": () => <SettingsRedirect to={TERMINAL_EDITORS_SETTINGS_HREF} />,
+  "/settings/general/terminal": () => <SettingsRedirect to={TERMINAL_SETTINGS_HREF} />,
   "/settings/workspaces": () => <WorkspacesPage />,
   "/settings/workspace": () => <SettingsRedirect to={WORKSPACES_SETTINGS_HREF} />,
   "/settings/secrets": () => <SecretsSettings />,

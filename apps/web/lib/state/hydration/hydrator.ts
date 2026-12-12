@@ -10,9 +10,7 @@ import type {
 } from "../slices/session/types";
 import { migrateSidebarViewDraft, migrateView } from "../slices/ui/ui-slice";
 import { normalizeThreadViews } from "../slices/ui/thread-view-builtins";
-import {
-  mergeHydratedQuickChatSessions,
-} from "@/lib/state/slices/ui/quick-chat-sync";
+import { mergeHydratedQuickChatSessions } from "@/lib/state/slices/ui/quick-chat-sync";
 import {
   findRememberedQuickChatSession,
   restoreQuickChatSession,
@@ -294,7 +292,6 @@ function hydrateSettings(draft: Draft<AppState>, state: HydrationState): void {
   const preserveLiveAgentProfiles =
     (state.agentProfiles?.version ?? 0) < draft.agentProfiles.version;
   hydrateAgentProfileOrder(draft, state, preserveLiveAgentProfiles);
-  mergeWithLoading(draft.editors, state.editors);
   mergeWithLoading(draft.prompts, state.prompts);
   mergeWithLoading(draft.notificationProviders, state.notificationProviders);
   if (state.settingsData) {

@@ -11,7 +11,6 @@ import {
   parseChangesPanelLayout,
   parseLastSeenDisplay,
   parseMessageTimeDisplay,
-  parseLspStatusLocation,
   parseStartupPage,
   parseSystemMetricsDisplay,
 } from "./user-settings";
@@ -199,27 +198,6 @@ describe("Threads saved-view hydration", () => {
     });
     expect(result.threadActiveViewId).toBe("current");
     expect(buildCoreFields({}, { ...current, ...result }).threadViews).toEqual(result.threadViews);
-  });
-});
-
-describe("LSP status location hydration", () => {
-  it("defaults to toolbar and maps status_bar", () => {
-    expect(parseLspStatusLocation(undefined)).toBe("toolbar");
-    expect(parseLspStatusLocation("unexpected")).toBe("toolbar");
-    expect(parseLspStatusLocation("status_bar")).toBe("status_bar");
-    expect(mapUserSettingsResponse(null).lspStatusLocation).toBe("toolbar");
-
-    const result = mapUserSettingsResponse({
-      settings: {
-        user_id: DEFAULT_USER_ID,
-        workspace_id: toWorkspaceId(""),
-        repository_ids: [],
-        lsp_status_location: "status_bar",
-        updated_at: UPDATED_AT,
-      },
-    });
-
-    expect(result.lspStatusLocation).toBe("status_bar");
   });
 });
 
@@ -866,12 +844,4 @@ describe("task creation auto-focus preference", () => {
       buildCoreFields({}, { ...createDefaultUserSettings(), autoFocusNewTasks: false }),
     ).toHaveProperty("autoFocusNewTasks", false);
   });
-});
-
-it("defaults Markdown Preview on and preserves explicit false across partial updates", () => {
-  const fresh = createDefaultUserSettings();
-  expect(fresh.markdownPreviewByDefault).toBe(true);
-  const disabled = mapUserSettingsData({ markdown_preview_by_default: false }, fresh);
-  expect(disabled.markdownPreviewByDefault).toBe(false);
-  expect(mapUserSettingsData({}, disabled).markdownPreviewByDefault).toBe(false);
 });

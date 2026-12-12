@@ -24,7 +24,6 @@ export function buildStateOverrides(m: DefaultState) {
     agentDiscovery: m.agentDiscovery,
     availableAgents: m.availableAgents,
     agentProfiles: m.agentProfiles,
-    editors: m.editors,
     prompts: m.prompts,
     secrets: m.secrets,
     notificationProviders: m.notificationProviders,

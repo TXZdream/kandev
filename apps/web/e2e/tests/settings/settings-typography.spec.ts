@@ -43,22 +43,19 @@ test.describe("Settings typography contract on desktop", () => {
     });
   });
 
-  test("uses one page heading on the combined Terminal and Editors route", async ({
-    testPage,
-    prCapture,
-  }) => {
+  test("uses one page heading on the Terminal route", async ({ testPage, prCapture }) => {
     await testPage.setViewportSize({ width: 1280, height: 900 });
-    await testPage.goto("/settings/preferences/terminal-editors");
+    await testPage.goto("/settings/preferences/terminal");
 
     await expect(testPage.getByTestId("terminal-font-select")).toBeVisible();
     await expect(testPage.getByRole("heading", { level: 2 })).toHaveCount(1);
-    await expect(testPage.getByRole("heading", { level: 3, name: "Editors" })).toBeVisible();
+    await expect(testPage.getByRole("heading", { level: 3, name: "Appearance" })).toBeVisible();
     expect(await testPage.evaluate(() => document.documentElement.scrollWidth)).toBe(
       await testPage.evaluate(() => document.documentElement.clientWidth),
     );
 
-    await prCapture.screenshot("terminal-editors-desktop-typography", {
-      caption: "Combined Terminal and Editors settings page",
+    await prCapture.screenshot("terminal-desktop-typography", {
+      caption: "Terminal settings page",
     });
   });
 });

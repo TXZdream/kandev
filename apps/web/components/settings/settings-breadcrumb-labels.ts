@@ -84,7 +84,7 @@ const SEGMENT_LABEL_KEYS: Record<string, string> = {
   storage: "system:storageTitle",
   system: "common:system",
   "task-behavior": "settings:taskBehavior",
-  "terminal-editors": "settings:terminalAndEditors",
+  terminal: "settings:terminal",
   tokens: "settings:tokens",
   updates: "system:navUpdates",
   users: "system:navUsers",

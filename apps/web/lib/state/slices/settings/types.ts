@@ -6,13 +6,11 @@ import type {
   AgentDiscovery,
   CapabilityStatus,
   CustomPrompt,
-  EditorOption,
   Executor,
   NotificationProvider,
   SavedLayout,
   SidebarTaskColorAutomation,
   ToolStatus,
-  LspStatusLocation,
   LastSeenDisplay,
   MessageTimeDisplay,
   MCPTaskAgentProfileDefault,
@@ -370,13 +368,6 @@ export type AgentUpdateJobsState = {
   byAgent: Record<string, AgentUpdateJob>;
 };
 
-export type EditorsState = {
-  folderOpeningAvailable?: boolean;
-  items: EditorOption[];
-  loaded: boolean;
-  loading: boolean;
-};
-
 export type PromptsState = {
   items: CustomPrompt[];
   loaded: boolean;
@@ -433,7 +424,6 @@ export type UserSettingsState = {
   tasksListShowDetails: boolean;
   preferredShell: string | null;
   shellOptions: Array<{ value: string; label: string }>;
-  defaultEditorId: string | null;
   enablePreviewOnClick: boolean;
   escapeCancelsAgent: boolean;
   chatSubmitKey: "enter" | "cmd_enter";
@@ -458,11 +448,6 @@ export type UserSettingsState = {
   showTurnChangedFiles: boolean;
   showReleaseNotification: boolean;
   releaseNotesLastSeenVersion: string | null;
-  lspAutoStartLanguages: string[];
-  lspAutoInstallLanguages: string[];
-  lspServerConfigs: Record<string, Record<string, unknown>>;
-  markdownPreviewByDefault: boolean;
-  lspStatusLocation: LspStatusLocation;
   savedLayouts: SavedLayout[];
   sidebarViews: SidebarView[];
   sidebarViewsByWorkspace: Record<string, SidebarWorkspaceStateApi>;
@@ -535,7 +520,6 @@ export type SettingsSliceState = {
   installJobs: InstallJobsState;
   updateJobs: AgentUpdateJobsState;
   runtimeUpdateBatch: RuntimeUpdateBatchState;
-  editors: EditorsState;
   prompts: PromptsState;
   secrets: SecretsState;
   sprites: SpritesState;
@@ -583,8 +567,6 @@ export type SettingsSliceActions = {
   appendAgentUpdateOutput: (agentName: string, jobId: string, chunk: string) => void;
   clearAgentUpdateJob: (agentName: string) => void;
   setRuntimeUpdateBatch: (state: RuntimeUpdateBatchState) => void;
-  setEditors: (editors: EditorsState["items"], folderOpeningAvailable?: boolean) => void;
-  setEditorsLoading: (loading: boolean) => void;
   setPrompts: (prompts: PromptsState["items"]) => void;
   setPromptsLoading: (loading: boolean) => void;
   setSecrets: (items: SecretsState["items"]) => void;

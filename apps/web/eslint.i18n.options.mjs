@@ -260,17 +260,11 @@ export const i18nGuardFiles = [
   "components/settings/startup-page-settings-card.tsx",
   "components/settings/system-metrics-settings-card.tsx",
   "components/settings/terminal-settings.tsx",
-  // Settings → Preferences → Terminal & Editors: the merged page, its
-  // state/section components, the custom-editor form, and the editable-card
-  // shell that form renders inside. `editable-card.tsx` is shared with
-  // repository-card.tsx, which is not migrated — the guard is per-file, so
-  // that stays unaffected.
+  // Settings → Preferences → Terminal: the page and the editable-card shell.
+  // `editable-card.tsx` is shared with repository-card.tsx, which is not
+  // migrated — the guard is per-file, so that stays unaffected.
   "components/settings/editable-card.tsx",
-  "components/settings/editor-form.tsx",
-  "components/settings/editors-settings-state.tsx",
-  "components/settings/editors-settings.tsx",
-  "components/settings/lsp-status-location-setting.tsx",
-  "components/settings/lsp-language-options.ts",
+  "components/settings/terminal-settings-page.tsx",
   // Sprites.dev config, now a section on the Executors page.
   "components/settings/sprites-settings.tsx",
   // Settings → Preferences → Sidebar.
@@ -281,7 +275,6 @@ export const i18nGuardFiles = [
   // Shortcut *names* still come from `lib/keyboard/shortcut-overrides.ts`,
   // which is deliberately not migrated here.
   "components/settings/task-behavior-settings.tsx",
-  "components/settings/terminal-editors-settings.tsx",
   "components/settings/anchored-prompt-bar-settings.tsx",
   "components/settings/archive-confirmation-settings.tsx",
   "components/settings/keyboard-shortcuts-card.tsx",
@@ -1482,11 +1475,6 @@ export const i18nGuardFiles = [
   "app/settings/agents/page.tsx",
   // Home route redirect shell.
   "app/page-client.tsx",
-  // Review dialog: top bar, file tree, diff toolbar/header/list, walkthrough.
-  // Plain-TS label helpers the review diff list renders — guard-blind, so they
-  // are listed to keep the entries above honest rather than because lint sees
-  // anything here.
-  "components/review/types.ts",
   // Kanban board: swimlanes, graph pipeline, and the mobile board shell.
   "components/kanban/graph2-task-pipeline.tsx",
   "components/kanban/kanban-header-mobile.tsx",
@@ -1819,8 +1807,6 @@ export const i18nGuardFiles = [
   "components/task-create-dialog-submit.tsx",
   "hooks/domains/kanban/use-implement-fresh.ts",
   "hooks/domains/kanban/use-plan-actions.ts",
-  "hooks/domains/review/use-finding-actions.ts",
-  "hooks/domains/review/use-send-finding-to-agent.ts",
   "hooks/domains/session/use-session-actions.ts",
   "hooks/domains/session/use-task-plan.ts",
   "hooks/use-file-operations.ts",
@@ -1859,7 +1845,6 @@ export const i18nGuardFiles = [
   "components/runs/use-workspace-automations.ts",
   "components/runs/use-workspace-runs.ts",
   "components/settings/key-value-input.tsx",
-  "components/settings/lsp-language-cards.tsx",
   "components/settings/settings-breadcrumb-labels.ts",
   "components/settings/settings-save-provider.tsx",
   "components/settings/sleep-inhibition-settings.tsx",
@@ -1931,7 +1916,6 @@ export const i18nGuardFiles = [
   "lib/tasks/tasks-list-options.ts",
   "lib/terminal/terminal-font.ts",
   "lib/theme/colors.ts",
-  "lib/utils/file-change-status.ts",
   "lib/utils.ts",
   "lib/ws/client.ts",
   "lib/ws/handlers/agent-session.ts",

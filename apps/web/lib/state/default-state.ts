@@ -75,7 +75,6 @@ export const defaultState = {
   agentDiscovery: defaultSettingsState.agentDiscovery,
   availableAgents: defaultSettingsState.availableAgents,
   agentProfiles: defaultSettingsState.agentProfiles,
-  editors: defaultSettingsState.editors,
   prompts: defaultSettingsState.prompts,
   secrets: defaultSettingsState.secrets,
   notificationProviders: defaultSettingsState.notificationProviders,
@@ -494,7 +493,6 @@ export function mergeInitialState(initialState?: HydrationState): DefaultState {
     agentDiscovery: { ...defaultState.agentDiscovery, ...initialState.agentDiscovery },
     availableAgents: { ...defaultState.availableAgents, ...initialState.availableAgents },
     agentProfiles: mergeHydratedAgentProfiles(initialState),
-    editors: { ...defaultState.editors, ...initialState.editors },
     prompts: { ...defaultState.prompts, ...initialState.prompts },
     secrets: { ...defaultState.secrets, ...initialState.secrets },
     notificationProviders: {

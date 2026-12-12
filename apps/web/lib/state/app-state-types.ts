@@ -60,7 +60,6 @@ import type {
   AgentDiscoveryState,
   AvailableAgentsState,
   AgentProfilesState,
-  EditorsState,
   PromptsState,
   SecretsState,
   SettingsDataState,
@@ -126,7 +125,6 @@ export type AppState = KanbanSlice & {
   updateJobs: (typeof defaultSettingsState)["updateJobs"];
   runtimeUpdateBatch: (typeof defaultSettingsState)["runtimeUpdateBatch"];
   agentRuntimeUpdates: (typeof defaultSettingsState)["agentRuntimeUpdates"];
-  editors: (typeof defaultSettingsState)["editors"];
   prompts: (typeof defaultSettingsState)["prompts"];
   secrets: (typeof defaultSettingsState)["secrets"];
   sprites: (typeof defaultSettingsState)["sprites"];
@@ -350,8 +348,6 @@ export type AppState = KanbanSlice & {
   upsertRepositoryBranchPolicy: (policy: RepositoryBranchPolicy) => void;
   removeRepositoryBranchPolicy: (repositoryId: string, policyId: string) => void;
   setSettingsData: (next: Partial<SettingsDataState>) => void;
-  setEditors: (editors: EditorsState["items"], folderOpeningAvailable?: boolean) => void;
-  setEditorsLoading: (loading: boolean) => void;
   setPrompts: (prompts: PromptsState["items"]) => void;
   setPromptsLoading: (loading: boolean) => void;
   setSecrets: (items: SecretsState["items"]) => void;

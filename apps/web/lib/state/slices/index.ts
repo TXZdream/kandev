@@ -159,7 +159,6 @@ export type {
   AvailableAgentsState,
   AgentProfileOption,
   AgentProfilesState,
-  EditorsState,
   PromptsState,
   SecretsState,
   NotificationProvidersState,

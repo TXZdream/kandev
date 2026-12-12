@@ -19,7 +19,6 @@ import type { SidebarTaskPrefsApi, UserSettings, UserSettingsResponse } from "@/
 import { parseSidebarTaskColorAutomation } from "@/lib/task-color-automation-settings";
 import { parseSidebarTaskColors } from "@/lib/task-colors";
 import type {
-  LspStatusLocation,
   LastSeenDisplay,
   MessageTimeDisplay,
   MCPTaskAgentProfileDefault,
@@ -44,7 +43,6 @@ export function createDefaultUserSettings(): UserSettingsState {
     tasksListShowDetails: false,
     preferredShell: null,
     shellOptions: [],
-    defaultEditorId: null,
     enablePreviewOnClick: false,
     escapeCancelsAgent: false,
     chatSubmitKey: "cmd_enter",
@@ -68,11 +66,6 @@ export function createDefaultUserSettings(): UserSettingsState {
     showTurnChangedFiles: true,
     showReleaseNotification: true,
     releaseNotesLastSeenVersion: null,
-    lspAutoStartLanguages: [],
-    lspAutoInstallLanguages: [],
-    lspServerConfigs: {},
-    markdownPreviewByDefault: true,
-    lspStatusLocation: "toolbar",
     savedLayouts: [],
     sidebarViews: [],
     sidebarViewsByWorkspace: {},
@@ -161,11 +154,6 @@ export function parseMCPTaskAgentProfileDefault(
 /** Parses the startup page preference, defaulting to "task_overview". */
 export function parseStartupPage(value: string | undefined): StartupPage {
   return value === "last_task" || value === "threads" ? value : "task_overview";
-}
-
-/** Parses the LSP status location, defaulting to "toolbar". */
-export function parseLspStatusLocation(value: string | undefined): LspStatusLocation {
-  return value === "status_bar" ? "status_bar" : "toolbar";
 }
 
 /** Parses the system metrics display fields with defaults. */
@@ -278,7 +266,6 @@ function buildIdentityFields(s: UserSettingsData, current: UserSettingsState) {
     tasksListGroup: mapDefined(s.tasks_list_group, current.tasksListGroup, parseTasksListGroup),
     tasksListShowDetails: s.tasks_list_show_details ?? current.tasksListShowDetails,
     preferredShell: mapNullableString(s.preferred_shell, current.preferredShell),
-    defaultEditorId: mapNullableString(s.default_editor_id, current.defaultEditorId),
     defaultUtilityAgentId: mapNullableString(
       s.default_utility_agent_id,
       current.defaultUtilityAgentId,
@@ -439,24 +426,6 @@ export function buildCoreFields(
   };
 }
 
-/** Maps LSP-related API fields onto state, falling back to current values. */
-export function buildLspFields(
-  s: UserSettingsData | undefined,
-  current: UserSettingsState = createDefaultUserSettings(),
-) {
-  return {
-    lspAutoStartLanguages: s?.lsp_auto_start_languages ?? current.lspAutoStartLanguages,
-    lspAutoInstallLanguages: s?.lsp_auto_install_languages ?? current.lspAutoInstallLanguages,
-    lspServerConfigs: s?.lsp_server_configs ?? current.lspServerConfigs,
-    markdownPreviewByDefault:
-      s?.markdown_preview_by_default ?? current.markdownPreviewByDefault ?? true,
-    lspStatusLocation:
-      s?.lsp_status_location === undefined
-        ? current.lspStatusLocation
-        : parseLspStatusLocation(s.lsp_status_location),
-  };
-}
-
 /** Maps API settings data onto a complete UserSettingsState, marking it loaded. */
 export function mapUserSettingsData(
   settings: UserSettingsData,
@@ -465,7 +434,6 @@ export function mapUserSettingsData(
   return {
     ...current,
     ...buildCoreFields(settings, current),
-    ...buildLspFields(settings, current),
     loaded: true,
   };
 }

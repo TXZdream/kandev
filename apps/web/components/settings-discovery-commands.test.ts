@@ -11,7 +11,7 @@ function item(overrides: Partial<ResolvedSettingsDiscoveryItem> = {}) {
     breadcrumb: ["Terminal & Editors"],
     groupId: "preferences",
     groupLabel: "Preferences",
-    href: "/settings/preferences/terminal-editors#setting-terminal-font-size",
+    href: "/settings/preferences/terminal#setting-terminal-font-size",
     targetId: "setting-terminal-font-size",
     order: 31,
     ...overrides,
@@ -51,8 +51,6 @@ describe("buildSettingsDiscoveryCommands", () => {
 
     command.action?.();
 
-    expect(push).toHaveBeenCalledWith(
-      "/settings/preferences/terminal-editors#setting-terminal-font-size",
-    );
+    expect(push).toHaveBeenCalledWith("/settings/preferences/terminal#setting-terminal-font-size");
   });
 });

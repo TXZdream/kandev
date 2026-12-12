@@ -1,12 +1,19 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-11-16
+updated: 2026-12-12
 owners:
   - kandev
 ---
 
 # Markdown default Preview requirements
+
+> Deprecated on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.14 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the in-app file editor whose initial Markdown mode this
+> preference chose.
+> This document records the removed behavior.
 
 ## Overview
 

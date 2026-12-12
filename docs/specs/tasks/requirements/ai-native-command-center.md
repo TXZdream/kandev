@@ -292,6 +292,13 @@ settings tree.
   REQ-UI-CHANGES-WALKTHROUGH-TOOLBAR-WIDTH-001,
   REQ-TASKS-WALKTHROUGH-TIME-001, REQ-TASKS-TURN-CHANGES-006, and the
   navigation criteria of REQ-TASKS-TURN-CHANGES-005.
+- **AC-TASKS-COMMAND-CENTER-004.14:** Preferences shall offer no code editor
+  settings: no file editor choice, Markdown initial-mode preference, external
+  or custom editor list, embedded VS Code entry, or language server settings.
+  The Terminal preferences page keeps the preferred shell agents run with and
+  the CLI terminal font, and the former Terminal & Editors address opens it.
+  This supersedes REQ-UI-MARKDOWN-DEFAULT-PREVIEW-001 and
+  REQ-UI-EMBEDDED-VSCODE-EXECUTOR-AVAILABILITY-001.
 
 ### REQ-TASKS-COMMAND-CENTER-005: Replacement visual system and phone parity
 

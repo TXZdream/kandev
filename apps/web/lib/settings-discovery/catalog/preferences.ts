@@ -2,15 +2,14 @@ import type { SettingsDiscoveryDefinition } from "../types";
 
 export const TERMINAL_FONT_SIZE_TARGET = "setting-terminal-font-size";
 export const TERMINAL_FONT_FAMILY_TARGET = "setting-terminal-font-family";
-export const TERMINAL_LINKS_TARGET = "setting-terminal-links";
 export const PREFERENCES_SETTINGS_HREF = "/settings/preferences";
 const APPEARANCE_ID = "preferences-appearance";
 export const APPEARANCE_SETTINGS_HREF = `${PREFERENCES_SETTINGS_HREF}/appearance`;
 export const SIDEBAR_SETTINGS_HREF = "/settings/sidebar";
 export const LAYOUTS_SETTINGS_HREF = `${PREFERENCES_SETTINGS_HREF}/layouts`;
 export const SIDEBAR_LAYOUT_TAB_HREF = `${LAYOUTS_SETTINGS_HREF}?tab=sidebar`;
-const TERMINAL_EDITORS_ID = "preferences-terminal-editors";
-export const TERMINAL_EDITORS_SETTINGS_HREF = `${PREFERENCES_SETTINGS_HREF}/terminal-editors`;
+const TERMINAL_ID = "preferences-terminal";
+export const TERMINAL_SETTINGS_HREF = `${PREFERENCES_SETTINGS_HREF}/terminal`;
 const NOTIFICATIONS_ID = "preferences-notifications";
 export const NOTIFICATIONS_SETTINGS_HREF = `${PREFERENCES_SETTINGS_HREF}/notifications`;
 export const KEYBOARD_SHORTCUTS_SETTINGS_HREF = `${PREFERENCES_SETTINGS_HREF}/keyboard-shortcuts`;
@@ -36,7 +35,6 @@ export const GENERAL_SETTINGS_TARGETS = {
   notificationSound: "setting-notification-sound",
   notificationProviders: "setting-notification-providers",
   notificationEvents: "setting-notification-events",
-  fileEditor: "setting-file-editor",
   submitShortcut: "setting-submit-shortcut",
   escapeCancelsAgent: "setting-escape-cancels-agent",
   keyboardShortcuts: "setting-keyboard-shortcuts",
@@ -218,11 +216,11 @@ export const PREFERENCES_DISCOVERY_DEFINITIONS: SettingsDiscoveryDefinition[] = 
     order: 26,
   },
   {
-    id: TERMINAL_EDITORS_ID,
+    id: TERMINAL_ID,
     kind: "page",
-    labelKey: "settings:terminalAndEditors",
+    labelKey: "settings:terminal",
     groupId: "preferences",
-    href: TERMINAL_EDITORS_SETTINGS_HREF,
+    href: TERMINAL_SETTINGS_HREF,
     order: 30,
   },
   {
@@ -230,9 +228,9 @@ export const PREFERENCES_DISCOVERY_DEFINITIONS: SettingsDiscoveryDefinition[] = 
     kind: "control",
     labelKey: "settings:preferredShell",
     aliasesKey: "settings:discoveryAliasesPreferredShell",
-    parentId: TERMINAL_EDITORS_ID,
+    parentId: TERMINAL_ID,
     groupId: "preferences",
-    href: TERMINAL_EDITORS_SETTINGS_HREF,
+    href: TERMINAL_SETTINGS_HREF,
     targetId: GENERAL_SETTINGS_TARGETS.preferredShell,
     order: 31,
   },
@@ -241,9 +239,9 @@ export const PREFERENCES_DISCOVERY_DEFINITIONS: SettingsDiscoveryDefinition[] = 
     kind: "control",
     labelKey: "settings:terminalFontSize",
     aliasesKey: "settings:discoveryAliasesTerminalFontSize",
-    parentId: TERMINAL_EDITORS_ID,
+    parentId: TERMINAL_ID,
     groupId: "preferences",
-    href: TERMINAL_EDITORS_SETTINGS_HREF,
+    href: TERMINAL_SETTINGS_HREF,
     targetId: TERMINAL_FONT_SIZE_TARGET,
     order: 32,
   },
@@ -252,43 +250,11 @@ export const PREFERENCES_DISCOVERY_DEFINITIONS: SettingsDiscoveryDefinition[] = 
     kind: "control",
     labelKey: "settings:terminalFont",
     aliasesKey: "settings:discoveryAliasesTerminalFont",
-    parentId: TERMINAL_EDITORS_ID,
+    parentId: TERMINAL_ID,
     groupId: "preferences",
-    href: TERMINAL_EDITORS_SETTINGS_HREF,
+    href: TERMINAL_SETTINGS_HREF,
     targetId: TERMINAL_FONT_FAMILY_TARGET,
     order: 33,
-  },
-  {
-    id: "terminal-links",
-    kind: "control",
-    labelKey: "settings:terminalLinks",
-    aliasesKey: "settings:discoveryAliasesTerminalLinks",
-    parentId: TERMINAL_EDITORS_ID,
-    groupId: "preferences",
-    href: TERMINAL_EDITORS_SETTINGS_HREF,
-    targetId: TERMINAL_LINKS_TARGET,
-    order: 34,
-  },
-  {
-    id: "editors-markdown-preview",
-    kind: "control",
-    labelKey: "settings:markdownPreviewByDefault",
-    parentId: TERMINAL_EDITORS_ID,
-    groupId: "preferences",
-    href: TERMINAL_EDITORS_SETTINGS_HREF,
-    targetId: "setting-markdown-preview",
-    order: 35,
-  },
-  {
-    id: "editors-file-editor",
-    kind: "section",
-    labelKey: "settings:fileEditor",
-    aliasesKey: "settings:discoveryAliasesFileEditor",
-    parentId: TERMINAL_EDITORS_ID,
-    groupId: "preferences",
-    href: TERMINAL_EDITORS_SETTINGS_HREF,
-    targetId: GENERAL_SETTINGS_TARGETS.fileEditor,
-    order: 35,
   },
   {
     id: NOTIFICATIONS_ID,
