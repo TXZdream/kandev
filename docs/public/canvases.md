@@ -190,19 +190,19 @@ the review returns focus to its opener.
 
 Reject a pending release to keep the current app. Use rollback to select the retained prior release. Rollback does not restore grants that a user already revoked. Kandev starts a new permission review if the selected release needs access that is not currently granted.
 
-## Edit a canvas with Quick Chat
+## Edit a canvas with Assistant
 
 1. Open the canvas host controls and choose **Edit**.
-2. Use the new Quick Chat to describe the change.
+2. Use the new Assistant conversation to describe the change.
 3. Review the draft and its validation result.
 4. Publish the draft after its permissions are acceptable.
 
-Kandev starts a normal Quick Chat with a trusted canvas target. The agent receives the canvas identity, manifest, active source, validation result, and current grants. The target is fixed to the selected canvas.
+Kandev starts a normal Assistant with a trusted canvas target. The agent receives the canvas identity, manifest, active source, validation result, and current grants. The target is fixed to the selected canvas.
 
 The agent publishes through the canvas release flow. The active release changes
 only after validation and permission review. A new permission request uses the
 same review as promotion. If another edit publishes first, the stale edit is
-rejected and cannot silently replace the newer release. Deleting a Quick Chat
+rejected and cannot silently replace the newer release. Deleting an Assistant conversation
 does not remove the active or prior release.
 
 ## Recover, archive, and remove a canvas

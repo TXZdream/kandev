@@ -75,13 +75,7 @@ Every human action is recorded against the person who took it, which is what a s
 
 A task carries two independent assignees: the **agent** that runs it, and the **person** who owns it. Setting one never changes the other, and a task can have both.
 
-It works the same on both boards.
-
-On a **kanban** task, the assignee sits in the task's top bar. Open the control to pick a colleague, or choose **Assign to me** to take the task over.
-
-![The kanban task top bar showing the workflow stepper and, on the right, an assignee control reading Bruno Costa.](../screenshots/team-access-kanban-assignee-topbar.png)
-
-Cards on the board carry the same name, so you can see who is on what without opening anything.
+On a **kanban** task, cards on the board carry the assignee's name, so you can see who is on what without opening anything. The Task Thread has no assignee control. To change a kanban task's assignee, send `PATCH /api/v1/tasks/{id}` with `assignee_user_id` set to the person's user ID, or to an empty string to unassign.
 
 ![A kanban card titled Upgrade the Postgres driver with an avatar and the name Bruno Costa under the title.](../screenshots/team-access-kanban-assignee-card.png)
 
@@ -210,7 +204,7 @@ Every guarded action names a scope. These strings appear in the API and are what
 | `task.write` | Create, edit, move, assign, archive, delete tasks |
 | `session.prompt` | Start or resume a session and message an agent |
 | `session.control` | Stop or cancel a running agent |
-| `session.exec` | Terminal, shell, file writes, port previews, VS Code, LSP |
+| `session.exec` | CLI-mode terminal, file writes, port previews |
 | `repository.manage` | Add or remove workspace repositories |
 | `secret.manage` | Workspace secrets, integration credentials, and MCP definition management |
 | `member.manage` | Add or remove members, transfer ownership |

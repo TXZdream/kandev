@@ -27,15 +27,7 @@
   </tr>
   <tr>
     <td align="center"><strong>Workflow Details</strong><br><img src="screenshots/workflow details.png" alt="Workflow Details"></td>
-    <td align="center"><strong>File Editor</strong><br><img src="screenshots/file editor.png" alt="File Editor"></td>
-  </tr>
-  <tr>
-    <td align="center"><strong>Embedded VS Code</strong><br><img src="screenshots/embedded vscode.png" alt="Embedded VS Code"></td>
-    <td align="center"><strong>Git Operations</strong><br><img src="screenshots/git operations.png" alt="Git Operations"></td>
-  </tr>
-  <tr>
     <td align="center"><strong>Review PRs</strong><br><img src="screenshots/review PRs.png" alt="Review PRs"></td>
-    <td align="center"><strong>Review Dialog</strong><br><img src="screenshots/review dialog.png" alt="Review Dialog"></td>
   </tr>
   <tr>
     <td align="center" valign="top">
@@ -95,11 +87,11 @@ covers setup, agents, tasks and approvals, routines, budgets, and recovery for
 evaluating the current implementation. These screenshots use a disposable
 Northstar workspace with fictional customer portal work.
 
-| Setup and work | Configuration and operations |
-| --- | --- |
-| ![Office workspace setup with name and task prefix fields](screenshots/office-setup-workspace.png) | ![Engineer identity, reporting relationship, and orchestration settings](screenshots/office-agent-configuration.png) |
-| ![Office task creation with a project and acceptance brief](screenshots/office-new-task.png) | ![Daily release routine with concurrency, catch-up, cron, and timezone settings](screenshots/office-routine.png) |
-| ![Office task detail showing documents, conversation, and properties](screenshots/office-task-detail.png) | ![Office default spend ceiling and budget policy controls](screenshots/office-budgets.png) |
+| Setup and work                                                                                            | Configuration and operations                                                                                         |
+| --------------------------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| ![Office workspace setup with name and task prefix fields](screenshots/office-setup-workspace.png)        | ![Engineer identity, reporting relationship, and orchestration settings](screenshots/office-agent-configuration.png) |
+| ![Office task creation with a project and acceptance brief](screenshots/office-new-task.png)              | ![Daily release routine with concurrency, catch-up, cron, and timezone settings](screenshots/office-routine.png)     |
+| ![Office task detail showing documents, conversation, and properties](screenshots/office-task-detail.png) | ![Office default spend ceiling and budget policy controls](screenshots/office-budgets.png)                           |
 
 Also see the [dashboard](screenshots/office-dashboard.png),
 [status board](screenshots/office-task-board.png), and
@@ -188,8 +180,6 @@ monitoring service health, and tracking usage.
 <table>
   <tr>
     <td align="center"><strong>Mobile Chat</strong><br><img src="screenshots/mobile-chat.webp" alt="Mobile Chat" width="240"></td>
-    <td align="center"><strong>Mobile Changes</strong><br><img src="screenshots/mobile-changes.webp" alt="Mobile Changes" width="240"></td>
-    <td align="center"><strong>Mobile Diff Review</strong><br><img src="screenshots/mobile-diff.webp" alt="Mobile Diff Review" width="240"></td>
   </tr>
 </table>
 
@@ -197,22 +187,10 @@ monitoring service health, and tracking usage.
 
 <table>
   <tr>
-    <td colspan="2" align="center">
-      <strong>Layouts</strong><br>
-      Configure reusable desktop workbench profiles and panel arrangements.<br><br>
-      <img src="screenshots/settings-layouts.png" alt="Layouts settings showing built-in desktop workbench profiles" width="760">
-    </td>
-  </tr>
-  <tr>
-    <td align="center" valign="top" width="50%">
-      <strong>Language servers</strong><br>
-      Configure language-server startup, installation, status location, and server settings.<br><br>
-      <img src="screenshots/settings-terminal-editors.png" alt="Terminal and Editors settings showing language server controls" width="520">
-    </td>
-    <td align="center" valign="top" width="50%">
+    <td colspan="2" align="center" valign="top">
       <strong>Task Behavior</strong><br>
       Configure task titles, archive confirmation, unread messages, and host sleep prevention.<br><br>
-      <img src="screenshots/settings-task-behavior.png" alt="Task Behavior settings showing task title, archive, unread message, and host sleep controls" width="520">
+      <img src="screenshots/settings-task-behavior.png" alt="Task Behavior settings showing task title, archive, unread message, and host sleep controls" width="760">
     </td>
   </tr>
   <tr>
@@ -229,9 +207,9 @@ monitoring service health, and tracking usage.
   </tr>
   <tr>
     <td colspan="2" align="center">
-      <strong>Shell and terminal</strong><br>
-      Choose the default shell, terminal font, font size, and link behavior.<br><br>
-      <img src="screenshots/settings-terminal.png" alt="Terminal and Editors settings showing shell, terminal font, font size, and link controls" width="760">
+      <strong>Terminal</strong><br>
+      Choose the shell agents run with and the CLI terminal's font and font size.<br><br>
+      <img src="screenshots/settings-terminal.png" alt="Terminal settings showing shell, terminal font, and font size controls" width="760">
     </td>
   </tr>
 </table>

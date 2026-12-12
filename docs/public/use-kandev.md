@@ -137,6 +137,8 @@ or a searchable archive of past conversations.
 
 ## Find a setting
 
+Most changes happen in place: **Edit stages** in a task's stage bar and **Workspace defaults** on Today, or ask the Assistant. Pages without an in-place home are grouped in **System Setup** (`/system-setup`). See [Today and the Task Thread](today-and-task-thread.md#find-everything-else-in-system-setup).
+
 Open **Settings** and use **Search settings** at the top of its navigation tree. Search results are
 grouped by area; selecting a specific control opens its owning page, scrolls it into view, focuses
 it, and briefly highlights it without changing the saved value. The same search is available in
@@ -197,10 +199,10 @@ Group headings have a leading collapse control, label, and count. Tasks sit
 indented below each heading, with space between groups; subtasks remain nested one
 level deeper. Grouping by state also shows the group's status icon. Plain task rows keep your
 selected metadata and trailing details, with highlights for hover, selection, and keyboard focus.
-New users get a small, centered **New Task** button, with **Quick Chat** and **Terminal** below it.
+New users get a small, centered **New Task** button, with **Assistant** and **Terminal** below it.
 Existing users keep the compact New Task row with fast action icons. Choose **New Task button style**
 and **Show fast action icons** in Sidebar settings to change these independently.
-With fast icons enabled, Terminal and Quick Chat sit beside New Task, and the Coordinator list
+With fast icons enabled, Terminal and Assistant sit beside New Task, and the Coordinator list
 action sits in its section header. When fast icons are hidden, the Coordinator list link stays in
 the section body. Canvas settings and eligible integration shortcuts sit before their section
 chevrons. Named settings and provider links remain available when fast icons are hidden.
@@ -317,9 +319,9 @@ Starting creates the task and its initial session. Workflow step configuration d
 
 When the selected repository's remote has no refs, Kandev creates an empty local baseline during task preparation so the agent can use the normal Worktree executor. It adds no project files and does not publish the baseline during launch, resume, or worktree recovery.
 
-After the agent creates and commits work, open **Changes** and choose **Push** or **Create pull request**. Kandev publishes the selected base branch before the task branch and uses the task runtime's Git credentials. Read or clone access alone does not authorize this first publication. Provider change-request creation starts only after both branches are available on the remote.
+After the agent creates and commits work, ask it to push and open the pull request. Kandev publishes the selected base branch before the task branch and uses the task runtime's Git credentials. Read or clone access alone does not authorize this first publication. Provider change-request creation starts only after both branches are available on the remote.
 
-If another actor initializes the remote first, Kandev stops without replacing that history. Reconcile the remote with the task branch before retrying. If the base was published but the task branch was not, retry **Push**; Kandev keeps the local task branch. The same flow is available from the touch-sized **Changes** menu on phones.
+If another actor initializes the remote first, Kandev stops without replacing that history. Reconcile the remote with the task branch before retrying. If the base was published but the task branch was not, ask the agent to push again; Kandev keeps the local task branch.
 
 The dialog also supports multiple repositories, remote GitHub rows, and a single-repository **Fork a new branch** option when the Local executor is selected. Important boundaries:
 
@@ -332,14 +334,14 @@ The dialog also supports multiple repositories, remote GitHub rows, and a single
 ## Supervise and finish the task
 
 In the default **Development** workflow, the task moves to **Review** when the agent finishes its turn.
-For the example task, open **Changes**. Check that the agent added only `kandev-first-task.txt`.
-Select the file. Check that it contains one line with `Hello from Kandev!`.
+For the example task, open its Task Thread and read the changed-files card. Check that the agent added only `kandev-first-task.txt`.
+Check that the card shows one added line. Ask the agent to print the file if you want to see `Hello from Kandev!`.
 If both checks pass, open the task's **Move to** action. Select **Done** and confirm the move.
 The task is complete when it reaches **Done** on the board. The example needs no pull request.
 
 1. Watch chat and tool activity. Answer clarification or permission requests instead of assuming a stalled process is finished.
-2. Inspect terminal output, files, preview, and **Changes** while the session runs.
-3. Review the cumulative diff and any walkthrough. Add anchored review comments or another prompt when corrections are needed.
+2. Read the changed-files, patch, and walkthrough cards in the thread while the session runs.
+3. Send another prompt when corrections are needed, and leave line-level review on the pull request.
 4. Run the repository's required checks. Agent completion does not prove that tests passed.
 5. Inspect commits and branch state. Create or associate a pull request only after provider credentials and the target base branch are correct.
 6. Move the task through the workflow's human review gate. Archive it only after deciding what should happen to its branch, worktree, and external issue or pull request.
@@ -353,7 +355,7 @@ for supported files and reload behavior.
 
 Large user messages keep their complete source for storage, agent input, copying, editing, and delivery. Kandev shortens the rendered transcript, raw text, workflow instructions, pinned prompt, and queued-message previews when they exceed the display limit. Select **Download full text** below a shortened preview to save the complete message.
 
-See [Sessions and review](sessions-and-review.md) for the workbench and [Tasks and workflows](tasks-and-workflows.md) for transitions, plans, workflow automation, and the current document and label limitations.
+See [Today and the Task Thread](today-and-task-thread.md) for following a task, [Sessions and review](sessions-and-review.md) for sessions, and [Tasks and workflows](tasks-and-workflows.md) for transitions, plans, workflow automation, and the current document and label limitations.
 
 ## Credentials and security boundaries
 

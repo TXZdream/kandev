@@ -38,12 +38,10 @@ Reviewed delivery generated from disposable captures and cursor-tracked again on
 | task-start-agent | 8.80s | 72.8 KiB | 136.6 KiB | 3.2 KiB |
 | plan-review-implement | 8.64s | 233.1 KiB | 273.2 KiB | 12.6 KiB |
 | parallel-named-sessions | 8.80s | 265.6 KiB | 281.8 KiB | 10.1 KiB |
-| diff-line-feedback | 12.80s | 540.1 KiB | 840.0 KiB | 17.1 KiB |
-| code-walkthrough | 8.80s | 478.1 KiB | 504.2 KiB | 19.5 KiB |
 | profile-executor-selection | 8.80s | 216.7 KiB | 294.1 KiB | 7.7 KiB |
 | scheduled-workflow-automation | 13.60s | 432.4 KiB | 438.7 KiB | 9.5 KiB |
 
-- Total docs payload: 5.32 MiB.
+- Total docs payload: 2.98 MiB.
 
 ## QA
 

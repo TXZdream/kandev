@@ -48,7 +48,7 @@ The same pattern applies to other inline confirmations:
   also open from the bottom.
 - File deletion, chat context reset, plan revision restore, subtask detachment,
   and walkthrough discard use a compact sheet from the page. Resetting context
-  inside Quick Chat stays in that dialog.
+  inside Assistant stays in that dialog.
 - Deleting saved prompts, layouts, agent profiles, or views from a menu opens a
   compact sheet. The menu closes first, leaving only one active decision.
 - Removing integrations, watches, secrets, or plugins, and changing a user's
@@ -84,13 +84,13 @@ Kandev authentication remains a separate user and workspace boundary.
 
 Use one of these boundaries:
 
-| Use case | Network boundary | Kandev authentication |
-| --- | --- | --- |
-| One person, trusted phone and host | Private tailnet with a narrow Tailscale grant | Optional |
-| One person, another private VPN | Private VPN address plus host firewall | Optional |
-| One person, Cloudflare Tunnel | Cloudflare Access policy for one trusted identity | Optional |
-| Multiple people or less-trusted devices | Private network or authenticated TLS proxy | Required |
-| Public internet | Do not expose Kandev directly | Required behind a protected TLS proxy |
+| Use case                                | Network boundary                                  | Kandev authentication                 |
+| --------------------------------------- | ------------------------------------------------- | ------------------------------------- |
+| One person, trusted phone and host      | Private tailnet with a narrow Tailscale grant     | Optional                              |
+| One person, another private VPN         | Private VPN address plus host firewall            | Optional                              |
+| One person, Cloudflare Tunnel           | Cloudflare Access policy for one trusted identity | Optional                              |
+| Multiple people or less-trusted devices | Private network or authenticated TLS proxy        | Required                              |
+| Public internet                         | Do not expose Kandev directly                     | Required behind a protected TLS proxy |
 
 When authentication is disabled, Kandev gives every reachable client one synthetic administrator identity.
 
@@ -302,12 +302,12 @@ again on each device.
 
 The status line under **Push Notifications** names the state:
 
-| Status | What to do |
-| --- | --- |
-| Not supported | Open Kandev over HTTPS in a current Chrome. Plain HTTP and some in-app browsers cannot use push. |
-| Blocked | Allow notifications for the site in Chrome's site settings or Android's app notification settings, then select the refresh button. |
-| Session may have expired | Reload the page and sign in again through Cloudflare Access or Kandev, then retry. |
-| Setup failed | Check that the host is reachable and retry. The Kandev log lists push delivery warnings. |
+| Status                   | What to do                                                                                                                         |
+| ------------------------ | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Not supported            | Open Kandev over HTTPS in a current Chrome. Plain HTTP and some in-app browsers cannot use push.                                   |
+| Blocked                  | Allow notifications for the site in Chrome's site settings or Android's app notification settings, then select the refresh button. |
+| Session may have expired | Reload the page and sign in again through Cloudflare Access or Kandev, then retry.                                                 |
+| Setup failed             | Check that the host is reachable and retry. The Kandev log lists push delivery warnings.                                           |
 
 If **Send test push** reports that the push service rejected the message, select **Disable push** and **Enable push** again to create a fresh subscription. Kandev deletes a subscription automatically when the push service reports it as expired.
 

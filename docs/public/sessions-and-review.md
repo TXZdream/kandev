@@ -1,17 +1,17 @@
 ---
 title: "Sessions and Review"
-description: "Run named parallel agent sessions, inspect changes, review diffs, create walkthroughs, and follow pull or merge requests."
+description: "Run named parallel agent sessions, answer questions, see what changed, and follow pull or merge requests."
 ---
 
 # Sessions and Review
 
-A session is one agent conversation on a task. Use it to direct work, inspect changes, and give precise feedback before you merge or ship. Concurrent sessions share the same task environment, so give each writer explicit file ownership.
+A session is one agent conversation on a task. Use it to direct work, see what changed, and give precise feedback before you merge or ship. Concurrent sessions share the same task environment, so give each writer explicit file ownership.
 
 ## Quick path
 
 1. Start a session with a scoped prompt.
 2. Watch chat and tool activity; answer clarification or permission requests.
-3. Inspect the diff, run required checks, and send focused feedback until the change is ready.
+3. Check the pull request's checks and review the code on the pull request; send focused feedback until the change is ready.
 
 When you reopen a task, its previous conversation may appear while Kandev checks
 for new messages. **Updating conversation…** stays visible during a slow refresh.
@@ -51,8 +51,8 @@ The expanded question supports the same formatting and reference links.
 Selecting a reference label in the collapsed summary expands the row.
 Opening a reference does not answer the question or change its status.
 
-Select **Open task** on an Inbox row for an available Quick Chat to open that
-conversation. Close Quick Chat to return to the same Inbox tab.
+Select **Open task** on an Inbox row for an available Assistant to open that
+conversation. Close Assistant to return to the same Inbox tab.
 
 Pending shared context supports paragraphs, line breaks, links, bold, italic,
 strikethrough, inline code, simple lists, and tables. Table overflow stays
@@ -548,14 +548,14 @@ your swipe, even while the next conversation is loading. Swipe sideways,
 or tap the task title to choose a thread
 from a bottom sheet. The picker also shows task status, workflow, and step.
 Tap the view name below **Threads** at the top to change views. Use the separate
-topbar menu button for Quick Chat, Quick Terminal, and system status.
+topbar menu button for the Assistant and system status.
 
 If a warning appears beside the view name on a phone, open the view picker to
 retry the failed saved-view update or dismiss the warning.
 
 ### Open or manage a task
 
-Select **Open task** in a tile when you need the complete task workbench. To link directly to a task and session, use a Threads URL with `taskId` and `sessionId` query parameters.
+Select **Open task** in a tile to open the task's thread. To link directly to a task and session, use a Threads URL with `taskId` and `sessionId` query parameters.
 
 To manage the task without leaving Threads, select **Task actions** (the three
 dots beside **Open task**). On desktop, you can also right-click the task
@@ -613,15 +613,13 @@ Messages show peer attribution, and Kandev gives the receiving agent hidden repl
 
 </details>
 
-## Use the workbench
+## Follow the task
 
-Desktop panel groups can host agent chat, files, terminals, Changes, the task plan, previews, and GitHub pull-request detail. Use **+** to add a panel. Mobile exposes sessions, files, terminal, and changes through task navigation and sheets. On a phone, the hamburger opens the same app menu from Home, listings, and the workbench. Tap the task title and chevron to switch tasks; the picker opens as an inset bottom card. Tap the **Kanban**, **Threads**, or **List** title dropdown for view options, search, filters, and display settings. The app menu uses **Home** for all listing modes, with **Quick Chat** and **Quick terminal** directly below it. Its collapsible **Tasks** section contains saved views, filters, and task actions; the adjacent **+** creates a task even when the section is collapsed. **Automations** and **Integrations** start collapsed; expand their headings to browse automations or connected providers. Integrations includes settings even before a provider is connected. **Utilities** follows these sections, with Settings before Stats. The current-session control shows the active agent's icon and name.
+A task opens as its [Task Thread](today-and-task-thread.md#follow-a-task-in-its-thread): the task's state, decisions waiting on you, and the conversation with the agent in one column. Select **Panels** to open the plan, background work, or a plugin's task panel in a side sheet.
 
-In the main **Plan** panel, select **Download** to save the current draft as
+In the **Plan** panel, select **Download** to save the current draft as
 `plan.md`, including edits that have not yet been saved. Download is disabled
 when the draft is empty.
-
-In **Files**, right-click a file or folder and select **Copy path**. On a phone, use the row's visible actions menu. The copied path is the node's workspace-relative path, including its repository prefix in a multi-repository task. Copy path is unavailable for a multiple selection.
 
 In multi-select view filters, selected options appear first when search is empty. Workflow-step options keep their workflow headings. Typing a search filters and ranks the matching options as usual.
 
@@ -654,30 +652,7 @@ hardware keyboard supports the shortcuts available in the phone UI.
 
 ![Settings > Preferences > Keyboard Shortcuts showing chat input and command panel bindings.](../screenshots/settings-keyboard-shortcuts.png)
 
-Open **Settings > Preferences > Layouts** to configure reusable desktop workbench profiles. Select a tab in a built-in layout to reveal its nearby edit controls, arrange or remove tabs and splits, then use the floating **Save changes** control. Kandev keeps the built-in row visible, marks it **Customized**, and stores your override without requiring a duplicate. Choose **Reset** beside a customized built-in to restore its original definition.
-
-When you save a custom default, Kandev reapplies its split proportions to new
-and reset desktop tasks and scales them to the available workbench.
-
-![Settings > Preferences > Layouts showing built-in desktop workbench profiles and the Default layout editor.](../screenshots/settings-layouts.png)
-
-**PR Details** is a reusable Layouts panel whose visibility follows the active task's review association. Without a linked GitHub pull request or GitLab merge request, the tab stays hidden, even when the selected layout includes it. Once a review is linked, Kandev adds PR Details as an inactive tab: beside **Agent** for the built-in Default, or in the group and tab position you configured in the Layouts editor. Closing that tab prevents it from reappearing automatically in the same session. Changing the default applies to task environments without a saved task-specific layout and **Reset Layout**, not a layout already saved for a task. Removing Terminal from the Default layout also prevents Kandev from creating its initial user shell.
-
-Each desktop split's **+** menu lists a linked review only while that exact review panel is missing from the live layout. Select a missing review there to open it in the split whose **+** you used. To move an open review to another split, drag its Dockview tab. Use **Layouts** only to change the default placement for new or reset task layouts.
-
-**Plugin panels in a layout.** **Add panel** in the Layouts editor also lists every task panel from your installed and enabled [plugins](plugins.md), such as Prompt History, by its plugin-provided name. Select a split first to add the panel there; otherwise Kandev uses the active split. A panel that is already in the layout is not listed again, and **Add panel** stays available when plugin panels are the only ones left to add.
-
-- **Preview:** the editor shows a labelled placeholder for a plugin panel and never runs the plugin, so you can arrange it without opening a task.
-- **Save and apply:** a built-in override or custom profile saves the panel's placement, tab order, selected tab, nested splits, and proportions. Fresh tasks and **Reset Layout** open the real plugin panel in that place when the plugin is available.
-- **Availability:** if the plugin is disabled, uninstalled, or still loading, the profile stays editable and keeps the saved placement with its saved title. Its row is absent from **Add panel** while unregistered. Already-open task panels are retained while registration is loading or has failed; definitive removal closes them without automatically reopening them later. Re-enable the plugin and reselect the profile or **Reset Layout** to restore the placement.
-
-Existing task-specific layouts keep their saved panels until you reselect a profile or use **Reset Layout**. Phone settings edit the same desktop profiles; choose a row with a separate tap after opening **Add panel**.
-
-All panels for a task point at the same task environment. In a multi-repository task, check the repository label before editing, committing, or reviewing. A preview also requires the application to listen on a reachable interface and expose a forwarded port.
-
-When an agent creates a linked Git worktree inside the task workspace, Kandev attaches it as a repository root within about 30 seconds, or immediately when the agent reports it with `add_branch_to_task_kandev` and `worktree_path`. Each root gets its own Changes group and Files folder with the existing stage, commit, push, and pull-request actions. Right-click a root group or folder, or long-press it on touch layouts, to open the root menu: open in the editor, open a terminal at that root, jump between Files and Changes, copy the full path, relative path, or branch, push, create or open a pull request, and remove the root from the task. Remove from task is available for every non-primary root. It keeps the folder, branch, and pull requests, and passive detection does not add the same path again until the agent reports it.
-
-When the repository defines a dev script, the desktop header shows a dev server control. Starting it runs the script in the task workspace, opens the browser preview, and opens a read-only **Dev Server** panel with the script's output. While the script runs, the same control becomes **Stop dev server preview** and terminates the process and its children. Kandev also stops a running dev script when its task is archived or deleted, so a preview cannot outlive the task that started it. A script that detaches itself from Kandev, for example by daemonizing or calling `setsid`, escapes that cleanup and must be stopped by hand.
+When an agent creates a linked Git worktree inside the task workspace, Kandev attaches it as a repository root within about 30 seconds, or immediately when the agent reports it with `add_branch_to_task_kandev` and `worktree_path`.
 
 Structured shell-command activity keeps the command, working directory, status, and output size in the chat row. Expand **Output** to fetch the transcript; Kandev continues refreshing an open, running command and stops when it reaches a terminal state. The disclosure separates standard output and errors, reports truncation and the exit code when known, and offers **Retry** when the transcript request fails. Historical command transcripts are loaded only when opened, which keeps long conversations responsive without discarding the stored output.
 
@@ -784,174 +759,41 @@ Select **Jump to latest** above the composer to return to the newest message,
 including agent replies. The action appears only when newer content is below
 the transcript. It does not change the session's auto-scroll preference.
 
-## Inspect changes
+## See what changed
 
-Open **+ > Changes** on desktop. A repository-less task has no Git state, so Kandev closes this panel automatically.
+The thread summarizes the agent's work as read-only evidence:
 
-Symbolic links have a link icon beside their filename in workspace **Staged**
-and **Unstaged** rows, including untracked links. Opening a readable link shows
-**Symlink** beside its path in the file editor. These indicators are also visible
-on phones. In **Files**, symbolic links use a link icon in place of the usual
-file or folder icon. Each Changes row identifies the entry in that change layer; a deleted
-link keeps its marker. Opening and saving files follows the existing behavior.
+- each file edit shows its path and added and removed line counts;
+- each turn that changed files shows a card headed with the number of changed files, a folder tree, and line counts;
+- a walkthrough the agent publishes with `show_walkthrough_kandev` appears as a card listing its steps;
+- a `.diff` or `.patch` file the agent shows appears as a rich-output preview.
 
-Changes are grouped by repository and then by state:
-
-- **PR Changes** for the linked pull-request comparison;
-- **Unstaged** working-tree changes;
-- **Staged** changes selected for the next commit;
-- **Commits** on the task branch.
-
-Focus a Changes row control. Press Arrow Up or Arrow Down to move between rows.
-Press Home to move to the first row. Press End to move to the last row.
-On an inline commit file row, press Enter or Space to open its diff.
-
-From this panel you can stage or unstage files, discard working-tree changes, commit, amend, reset or revert commits, pull, rebase, merge, push, force-push, rename the task branch, choose a base branch, and create or open a pull request or merge request. Operations apply to the selected repository. Discarding a file is permanent, and history-changing operations can lose work or invalidate review; read [Git operations](git-operations.md) before using them.
-
-Kandev lists changed files before it finishes loading their diffs. Select a listed file to open its diff while it loads; the panel fills in the details automatically, without another file edit. If the diff cannot be loaded, Kandev shows **Diff is unavailable**.
-
-While the first status check runs, the panel shows **Checking changed files...** and waits before showing an empty state. If status cannot be refreshed, select **Retry**; when earlier status exists, Kandev keeps those rows and shows **Refresh failed. Showing last observed changes.** The clean empty state appears only after a complete status check finds no changed files; pull-request changes and commits remain available when workspace status fails.
-
-On phones and touch devices, working-tree rows give filenames the main space.
-Tap a filename to open its diff, or tap the row's **Show more actions** menu to
-stage or unstage, edit, or discard that file. The menu shows the full path, and
-discarding still requires confirmation. In list view, the folder appears below
-the filename; long filenames wrap.
-
-In **Commits**, each row starts collapsed. Select a row to inspect its files
-inline; the saved flat or tree Changes layout applies to this list. Select
-the icon labeled **Open commit** to open the historical commit detail. Its flat file index can
-be collapsed independently of the file sections, and selecting an index entry
-opens that file's diff. Use **Copy identifier** beside the short identifier in the commit detail to copy the full identifier. These controls also work on phones.
-
-Changes-panel Git operations use Kandev's control path, not the agent's shell. They can work when a restricted agent mode blocks shell writes to Git metadata. If the error says that `.git/index.lock` already exists or is held, stop other Git operations and inspect the lock before retrying. Remove a stale lock only after you confirm that no Git process owns it. The Changes panel uses the same worktree, so it does not bypass an active lock. If the agent cannot create `.git/index.lock` because of its permission mode, use the Changes panel. Read [Git operations](git-operations.md#prerequisites-and-trust-boundary) before you change the agent mode.
-
-For a linked fork pull request, the Changes header shows the exact comparison target, such as
-`upstream/widget:main`. Kandev keeps this target separate from `origin`, the checked-out branch,
-and the push remote. Desktop hover details and the mobile touch drawer show the same target.
-
-If Kandev cannot materialize that exact target, the Changes panel shows a comparison warning and
-hides numeric diff, commit, and ahead/behind totals. It does not use a same-named `origin` branch as
-a substitute. Check the executor's Git access and refresh the session after the target becomes
-available.
-
-### Open a file in its external repository
-
-When Kandev has unambiguous repository context, file toolbars in Changes, Review, built-in viewers and editors, and their mobile layouts show **Open file in GitHub** or **Open file in GitLab**. The action opens the provider page in a new browser tab. GitLab links support both `gitlab.com` and configured self-managed hosts.
-
-The link uses the published source branch from a linked pull or merge request for that repository when available. For a merged GitHub pull request, Kandev uses its saved head commit so the link survives source-branch deletion and opens the reviewed task snapshot. Without a saved revision, the link falls back to the task repository's base branch. Added or untracked files require a published branch or saved head commit. Deleted files open their base-branch version, while renamed files open the new path at the published revision or the previous path on the base branch.
-
-Kandev hides the action instead of guessing when a repository is local-only, unsupported, incompletely configured, or ambiguous. If a colleague cannot open the resulting page, check their permissions on the external repository; opening a link does not change provider access.
-
-## Review a diff
-
-Select **Review** in the Changes header. Kandev builds a repository-aware file list by merging available uncommitted, cumulative committed, and linked-PR files. Initialized direct and nested Git submodules appear under their task-workspace scopes, so a submodule's `README.md` remains distinct from the parent repository's `README.md`. When a path occurs in more than one source within the same repository, the uncommitted version wins deduplication.
-
-Review compares each submodule with the gitlink commit recorded by its parent and marks the submodule boundaries in the file hierarchy and diff headers. If a declared submodule is unavailable or uninitialized, Kandev keeps the parent's gitlink change visible instead of hiding the only available evidence. Pull requests for submodule repositories remain separate repository workflows; Review does not create or coordinate them.
-
-When a task has multiple linked pull requests, use the PR selector in the Changes diff header or Review toolbar to inspect one PR revision at a time. The selection is scoped to that task for the current app session. Switching PRs replaces only the remote PR contribution; uncommitted and committed sources keep their normal precedence. Selecting a file from a specific PR row opens that exact PR revision, even when a sibling PR changes the same path.
-
-When several pull requests are linked to a task, hover the PR control in the desktop top bar or tap the PR status chip on mobile to open the tabbed CI surface. Right-click the top-bar PR control on desktop to open **Edit** and remove a selected association. Each PR tab also has a **Remove from task** button. Removing a tab only detaches that Kandev task association; it does not close or modify the GitHub pull request, its branch or commits, the task repositories, or sibling PR associations. Explicitly linking that PR again restores the association.
-
-For GitHub pull requests, select **Open PR** in the status header to open the selected pull request on GitHub. The header stays visible while check results load or refresh. Scroll the details below it to reach reviews, automation, and merge controls. The phone status drawer keeps the same action visible above its scrolling details.
-
-Task rows and Kanban cards also let you remove an association. Open the menu, select **Edit**, then select `Remove owner/repo #number from task`. On a phone, open row actions or the card dots, then make the same selections. This action removes only that association. It does not change the GitHub pull request, its branch, or commits.
-
-An automatic-merge error shows **Retry** in the selected PR tab on desktop and mobile. This action requests one new evaluation for that pull request. Kandev applies all current readiness rules before it sends another merge request. Other automation and state-loading errors show **Refresh**. Refresh loads the current state and does not authorize a merge.
-
-<DocsVideo
-  webm="./media/feature-guides/diff-line-feedback.webm"
-  mp4="./media/feature-guides/diff-line-feedback.mp4"
-  poster="./media/feature-guides/diff-line-feedback.webp"
-  title="Send line-level change feedback"
-  caption="A changed line is selected, reviewed, and sent back to the agent as precise feedback."
-/>
-
-During review you can:
-
-- filter files and switch between unified and split diffs;
-- enable word wrap, copy a diff, expand unchanged lines, or preview Markdown;
-- open a file in the workbench editor or an external editor;
-- mark files reviewed;
-- discard a file or revert a supported diff block after confirmation;
-- attach a pending comment to a changed line.
-
-Reviewed state is stored per session. Kandev also stores the diff hash: if the file changes after you review it, the file becomes stale and unreviewed. By default, manually scrolling past a file marks it reviewed; file-selection jumps in Review do not. Clear a reviewed checkbox to leave that file unreviewed at your current reading position. Scrolling back to the file and then past it again marks it reviewed again. Use the review toolbar to disable **Auto-mark reviewed on scroll**. Review does not embed walkthrough steps in its diff list; follow a saved walkthrough from its launcher and file editor.
-
-**Whole-file feedback:** Select **Comment on file** in a file header, or in its file actions menu on a phone. Add feedback without selecting lines, including for deleted, renamed, or non-text files. Saved comments appear above the diff, where you can edit or delete them. File comments join line comments in **Fix comments** and the chat composer.
-
-Pending line and file comments are scoped to the current review session but persist only in that browser's `sessionStorage`; they are not synced to the backend or another browser. Select **Fix comments** to send the accumulated file, line, source, and comment context to the agent. If the agent is busy, normal session queuing applies.
-
-While delivery is pending, **Fix comments** is disabled and your notes remain available. After acknowledgement, Kandev removes only unchanged submitted notes and closes Review if no pending review notes remain. Notes you edit or add while waiting stay available for your next send.
-
-If sending fails or the connection is unavailable, Kandev shows an error and preserves your notes so you can retry. A connection error or timeout can leave delivery uncertain; Kandev does not resend automatically. Inspect the conversation before resending to see whether your feedback already arrived.
-
-You can still close Review while waiting. Reopen the current diff before sending old feedback: a valid line number can still refer to different code after a rewrite.
-
-## Generate a walkthrough
-
-Select **Walkthrough** from Changes or Review. Kandev sends the built-in `changes-walkthrough` prompt to the active session. If the agent is actively generating, the request queues; if it is idle, it starts a new turn immediately. A running Claude Code session that is only waiting on recognized background work also starts immediately when the high-risk **Claude background prompt handoff** experiment is enabled; the default behavior queues it. The agent must have task MCP and must call `show_walkthrough_kandev` with an ordered list of file and line anchors.
-
-<DocsVideo
-  webm="./media/feature-guides/code-walkthrough.webm"
-  mp4="./media/feature-guides/code-walkthrough.mp4"
-  poster="./media/feature-guides/code-walkthrough.webp"
-  title="Follow a code walkthrough"
-  caption="A guided walkthrough moves from an explanation to the exact file and lines it describes."
-/>
-
-The walkthrough shows when the agent last published it, using your selected language and local time. Hover over the timestamp to see its timezone. Publishing a replacement updates this timestamp.
-
-When the agent publishes the walkthrough:
-
-1. Open the fixed walkthrough launcher.
-2. Use **Previous** and **Next**, or choose a step from the step picker. Each option shows its comment count.
-3. Kandev opens and highlights the referenced file range. On mobile, the explanation appears in a bottom sheet.
-4. Select **Comment** to open the composer. **Add** saves pending feedback. **Run** sends the explanation, anchor, and feedback to the active agent.
-5. Close the walkthrough to keep it, or select **Discard** and confirm to delete it.
-
-Pending and submitted comments appear beneath their step. **Submitted** means
-Kandev accepted the comment for delivery or queueing, not that the agent finished
-processing it. Submitted comments stay visible and do not enter pending context again.
-
-Drafts stay with their step when you navigate, select **Cancel**, or close and
-reopen the walkthrough. Reloading can clear unsaved drafts.
-
-Saved comments have these limits:
-
-- They survive reloads in the same browser tab and active session.
-- They are not shared across sessions or devices.
-- A replacement walkthrough does not inherit comments from an older revision.
-
-The walkthrough window fits its content. Long steps scroll within the window,
-while comment actions and navigation stay visible. The step picker uses the
-shared styled dropdown on desktop and a bottom sheet on mobile.
-
-A task stores one walkthrough. Publishing another replaces the current one. Kandev validates that each step has text, a file, and a positive line range, but it does not verify that the file exists or that the explanation matches current code. Anchors can drift as files change, and a PR-only file may be available only in the review diff. A walkthrough is an explanation, not test or review evidence.
+File references in messages show their workspace path; they do not open an editor. Review the code itself on the pull request or merge request, where line comments, suggestions, and approvals live.
 
 ## Commit and open a change request
 
-The commit dialog commits staged changes by default. Enter a title and optional body. **Stage all changes before committing** is off by default; enable it only after checking every unstaged file. Utility agents can propose commit text, but you remain responsible for the result.
+Ask the agent to commit, push, and open the pull request or merge request, or add a workflow stage whose instructions do it. The agent uses the task environment's Git and provider tools, so the GitHub CLI (`gh`) or GitLab CLI (`glab`) must be installed and authenticated there. History-changing Git commands can lose work; see [Git operations](git-operations.md) for the trust boundary.
 
-If a commit fails, the dialog keeps your title, body, repository and Stage all choice for correction and retry. You can dismiss and reopen it for the same repository without losing that draft. A successful commit clears the submitted draft; edits made while it was pending remain available. Drafts are local to the current session and environment and do not survive reloads. In a multi-repository commit, completed Git writes remain completed even if another repository fails.
+Kandev links the change request to the task when it detects the push, or when the agent calls `link_task_pr_kandev`. Once linked, a chip in the thread header (and in the chat status bar) shows the change request's state. A linked change request also shows a status badge on the task's board card.
 
-The creation dialog requires a title, defaults it from the task title, accepts an optional body, and creates a draft by default. Kandev first runs `git push --set-upstream origin HEAD`, then selects the provider from the repository's `origin`:
+For GitHub pull requests, hover the chip (tap it on a phone) to see:
 
-- GitHub uses `gh pr create` and requires an installed, authenticated GitHub CLI.
-- GitLab uses `glab mr create` when available or the matching workspace connection's token through GitLab REST. It supports `gitlab.com` and configured self-managed HTTPS or SSH remotes, resolves an omitted target from the project default, and attempts to link the resulting MR back to the task repository.
-- Plugin-owned providers, such as Bitbucket and Azure DevOps, create pull requests through their plugin after Kandev pushes the branch.
-- Other Git hosts do not have a built-in creation path. Use that host's tooling from the terminal.
+- checks grouped by result, with **Add to chat context** for failed checks, reviews, and comments;
+- review and comment status, mergeability, and conflicts;
+- **Open PR**, which opens the pull request on GitHub;
+- **Merge PR**, enabled only when required checks, review state, and mergeability are ready;
+- the automation controls described below.
 
-GitHub has the complete in-app PR review path. A linked PR detail panel shows checks, reviews, comments, conflicts, and merge readiness. It can add PR feedback to agent context, submit an approval when allowed, ask an agent to address conflicts, and merge using a method allowed by the repository. On an open PR, use the reviews list to re-request a reviewer whose review was dismissed. On a phone, open **Review** from the task bottom navigation to reach the same PR detail. GitHub permissions and repository policy remain authoritative; merge is enabled only when required checks, review state, and mergeability are ready.
+When several pull requests are linked, the popover shows one tab per pull request. **Remove from task** on a tab detaches only that association; it does not close or change the pull request, its branch, or its commits. Explicitly linking it again restores the association. GitHub permissions and repository policy remain authoritative.
 
-GitLab has a provider-specific linked-MR panel. It shows overview and branch state, approvals and pipeline rollup, files, commits, reviewers, assignees, labels, and threaded discussions. It can add selected feedback to agent context, reply or resolve discussions, approve or unapprove, update people and labels, toggle MR notifications, merge, refresh, and unlink. GitLab permissions and project policy remain authoritative. See [Integrations](integrations.md#gitlab) for linking and watch limits.
+For GitLab merge requests, the chip's popover shows the pipeline pass rate, approval status, unresolved-discussion count, and the automation controls below. Approve, merge, reply to discussions, and change reviewers on GitLab. See [Integrations](integrations.md#gitlab) for linking and watch limits.
 
 <details>
 <summary>GitHub pull-request automation</summary>
 
 ### GitHub PR automation
 
-The PR panel has two action controls:
+The pull request chip's popover has two automation controls:
 
 - **Auto-fix CI and address comments** waits for a check run to finish, then sends newly failed checks or review comments to the agent. It refreshes about once a minute, coalesces queued updates, and stops after 10 repair rounds for that PR. Disable and re-enable it after manual review to reset the limit.
 - **Auto-merge when ready** merges only after CI, required reviews, and mergeability are all ready.
@@ -973,7 +815,7 @@ When a task has more than one linked PR, each PR's tab in the automation popover
 
 ### GitLab MR automation
 
-The GitLab MR topbar control has an **Automation** group with the same two action controls as GitHub's:
+The merge request chip's popover has an **Automation** group with the same two controls as GitHub's:
 
 - **Auto-fix CI and address comments** sends the agent a new or changed failing pipeline job or unresolved discussion note once the pipeline settles, and stops after 10 repair rounds for that MR. Disable and re-enable it to reset the limit.
 - **Auto-merge when ready** merges only after the pipeline passes, unresolved discussions are cleared, and GitLab's own merge-readiness check agrees.
@@ -983,7 +825,7 @@ Below that, open **Review follow-up** for the same three notification switches G
 - **Your review is requested** wakes the agent when the workspace's connected GitLab account is newly added as a reviewer on the MR. Staying assigned across MR updates does not re-fire it; being removed and re-added (for example, for a re-review after changes) does.
 - **MR merged** and **MR closed without merging** independently wake the agent when review work ends.
 
-Lifecycle messages only report the observed event and canonical MR URL, and Kandev delivers them through the same task-session queue as GitHub's. The repair prompt comes from the built-in `mr-auto-fix` saved prompt and can be overridden for the task. Hovering the MR control in the desktop top bar (a single linked MR only) opens a preview with the pipeline pass rate, approval status, and unresolved-discussion count without opening the dropdown; touch surfaces skip the preview and tap straight to the dropdown. A linked MR also shows a status badge on the task's Kanban card, next to any linked pull-request badge. See [Integrations](integrations.md#gitlab).
+Lifecycle messages only report the observed event and canonical MR URL, and Kandev delivers them through the same task-session queue as GitHub's. The repair prompt comes from the built-in `mr-auto-fix` saved prompt and can be overridden for the task. A linked MR also shows a status badge on the task's board card, next to any linked pull-request badge. See [Integrations](integrations.md#gitlab).
 
 > **Confidentiality:** redaction is heuristic, a secret Gist is accessible to anyone with its URL, and the snapshot is rendered through a third-party service. Inspect the preview and do not share material that must remain private.
 
@@ -1006,8 +848,8 @@ Use the same dialog to revoke a share. Revocation deletes the Gist and records i
 
 Before moving a task to done:
 
-1. Inspect unstaged, staged, committed, and PR changes for every repository.
-2. Check untracked files and confirm the branch and comparison base.
+1. Review the pull or merge request's files for every repository, including new files.
+2. Confirm the branch and target branch on the change request.
 3. Run the repository's required tests, lint, build, or validation commands in the task environment.
 4. Resolve or explicitly defer review comments and stale files.
 5. Review generated commit, PR, summary, and walkthrough text.
@@ -1021,22 +863,16 @@ Before moving a task to done:
 - **Resume fails:** start fresh when the executor no longer has resumable session state, then supply a summary or copy the relevant context.
 - **Delivery outcome is uncertain:** use **Retry connection** on the session card. It reconnects to the accepted work and does not send the prompt again. A Stop request can remain unconfirmed while the original process is unreachable, so wait for Kandev to receive terminal evidence before sending the same work again.
 - **A peer message never arrives:** check the target session state and ID. Running sessions queue messages; failed or cancelled sessions reject them. Expand the queue chip and check Auto-run: turn it ON for normal FIFO processing, use a row's Send Now for targeted priority, or remove stale work. For a full queue, remove or clear pending rows before retrying; an admin can also review the install-wide limit under **Settings > Preferences > Task Behavior > Runtime**.
-- **Changes is empty:** select the correct repository and comparison, then confirm the agent wrote inside the materialized task path.
-- **Review marks became stale:** the underlying diff changed. Re-review the new hash before marking the file complete.
-- **Walkthrough does not appear:** confirm an active task-MCP session exists and that the saved `changes-walkthrough` prompt was not removed or made invalid.
-- **PR creation fails before opening a PR:** fix push authentication, install or authenticate the provider CLI, and verify the remote host is supported.
+- **No changed-files card appears:** confirm the agent wrote inside the materialized task path and that the turn finished.
+- **Walkthrough does not appear:** confirm an active task-MCP session exists so the agent can call `show_walkthrough_kandev`.
+- **The agent cannot open a PR:** fix push authentication in the task environment, install or authenticate `gh` or `glab` there, and verify the remote host is supported.
+- **No PR chip appears after a push:** ask the agent to call `link_task_pr_kandev`, or check that the GitHub or GitLab connection can see the repository.
 - **GitHub automation does nothing:** confirm the PR is linked, automation is enabled, a session is available, checks have finished, and the 10-round cap has not been reached.
 - **Share is unavailable:** wait until the session leaves `CREATED`/`STARTING` and configure GitHub Gist access. CLI-passthrough conversations do not have the structured snapshot used by this feature.
 
 Related: [Use Kandev](use-kandev.md), [Tasks and workflows](tasks-and-workflows.md), [Coordination](coordination.md), and [Developer tools](developer-tools.md).
 
-## Agent tab close behavior
-
-On desktop, the X on a deletable Agent tab deletes the session after confirmation by default. In **Settings > Preferences > Task Behavior > Conversation**, choose **Hide panel** when the X should only remove that panel. The conversation remains available from **+ > Agents**, where selecting it reopens the panel.
-
-Hidden panels remain hidden when you reload the same browser tab. They are local to that browser tab and task environment. Mobile Sessions controls continue to use the existing Delete action.
-
-### Resume cannot stop the previous runtime
+## Resume cannot stop the previous runtime
 
 If Resume says the previous runtime could not be stopped, check the task executor's connectivity, then retry **Resume** in the same session. Kandev keeps the runtime registration until it can confirm cleanup, so this error does not mean another session started or that the previous runtime is definitely stopped.
 

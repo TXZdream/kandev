@@ -27,16 +27,16 @@ or updater is not available. Containers and npm Nightlies include all remote hel
 
 ## Current support
 
-| Executor      | Current status                                                                  | Workspace                                                               | Use it when                                                              |
-| ------------- | ------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ------------------------------------------------------------------------ |
-| Worktree      | Supported; normal default                                                       | Dedicated Git worktree on the Kandev host                               | Parallel coding on a trusted machine                                     |
-| Local         | Supported                                                                       | The selected checkout, or an explicit folder for a repository-free task | One controlled task must work in that exact folder                       |
-| Local Docker  | Supported when the global Docker runtime is enabled and its daemon is reachable | `/workspace` in a new Docker container                                  | You need a repeatable container boundary                                 |
-| Kubernetes    | Dependency-bound on cluster access, namespaced RBAC, admission, storage, and streaming support | `/workspace` in one Pod per task | You need sessions scheduled inside an administrator-managed cluster boundary |
-| Sprites.dev   | Supported, provider-dependent                                                   | `/workspace` in a provider sandbox                                      | You need remote compute and accept provider lifecycle/billing            |
-| Plugin remote | Available through an installed, active, compatible provider                       | Provider-owned environment with reported retention and expiry           | You need a remote provider that implements the Kandev executor contract  |
-| SSH           | Supported for repository sources on a trusted host                              | A task folder on a trusted SSH host                                     | You need a remote host with SSH, SFTP, forwarding, and clone credentials |
-| Remote Docker | Supported over SSH; local Git sources are not yet rejected (see below) | `/workspace` in a container on a remote Docker daemon | You want a container boundary on one remote machine, including a host that accepts no filesystem writes, and do not run Kubernetes |
+| Executor      | Current status                                                                                 | Workspace                                                               | Use it when                                                                                                                        |
+| ------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------- |
+| Worktree      | Supported; normal default                                                                      | Dedicated Git worktree on the Kandev host                               | Parallel coding on a trusted machine                                                                                               |
+| Local         | Supported                                                                                      | The selected checkout, or an explicit folder for a repository-free task | One controlled task must work in that exact folder                                                                                 |
+| Local Docker  | Supported when the global Docker runtime is enabled and its daemon is reachable                | `/workspace` in a new Docker container                                  | You need a repeatable container boundary                                                                                           |
+| Kubernetes    | Dependency-bound on cluster access, namespaced RBAC, admission, storage, and streaming support | `/workspace` in one Pod per task                                        | You need sessions scheduled inside an administrator-managed cluster boundary                                                       |
+| Sprites.dev   | Supported, provider-dependent                                                                  | `/workspace` in a provider sandbox                                      | You need remote compute and accept provider lifecycle/billing                                                                      |
+| Plugin remote | Available through an installed, active, compatible provider                                    | Provider-owned environment with reported retention and expiry           | You need a remote provider that implements the Kandev executor contract                                                            |
+| SSH           | Supported for repository sources on a trusted host                                             | A task folder on a trusted SSH host                                     | You need a remote host with SSH, SFTP, forwarding, and clone credentials                                                           |
+| Remote Docker | Supported over SSH; local Git sources are not yet rejected (see below)                         | `/workspace` in a container on a remote Docker daemon                   | You want a container boundary on one remote machine, including a host that accepts no filesystem writes, and do not run Kubernetes |
 
 `mock_remote` also exists in backend models for tests. It is not a product executor.
 
@@ -91,11 +91,11 @@ By default, Kandev does not set a logging driver or rotation options. Docker use
 
 To set limits, open a Local Docker or Remote Docker profile. Enter values in **Storage limits**, then save the profile. Leave a field blank to use Docker or image defaults.
 
-| Profile field | Example | Effect |
-| --- | --- | --- |
-| Temporary storage (`/tmp`) | `2g` | Mounts an executable tmpfs at `/tmp` with mode `1777`, `nosuid`, and `nodev`. |
-| Maximum log file size | `100m` | Sends Docker the `max-size` log option. |
-| Maximum log files | `3` | Sends Docker the `max-file` log option. |
+| Profile field              | Example | Effect                                                                        |
+| -------------------------- | ------- | ----------------------------------------------------------------------------- |
+| Temporary storage (`/tmp`) | `2g`    | Mounts an executable tmpfs at `/tmp` with mode `1777`, `nosuid`, and `nodev`. |
+| Maximum log file size      | `100m`  | Sends Docker the `max-size` log option.                                       |
+| Maximum log files          | `3`     | Sends Docker the `max-file` log option.                                       |
 
 Docker selects the logging driver from its daemon configuration. It can reject container creation when the driver does not support supplied rotation options. For example, the `journald` driver can reject them. A file count needs an effective maximum file size to rotate logs.
 
@@ -118,15 +118,6 @@ A backend restart preserves the attachment record for an established provider re
 While recovery is still running, a launch or resume is refused with a retryable message. If the recorded provider installation is unavailable, the message names the unavailable executor plugin; another failed recovery step reports that the last recovery attempt failed. Kandev keeps retrying in the background and keeps queued messages. Resume becomes available after the recorded environment is attached again or the session settles. The backend log also names the blocked session, its execution, and the failing stage at the default level.
 
 Remote environments need outbound access to the Kandev API. Set `githubCredentialBroker.publicBaseUrl` (or `KANDEV_GITHUB_CREDENTIAL_BROKER_PUBLIC_BASE_URL`) to a non-local HTTPS URL of this Kandev; plugin launches fail without it. Plugin-managed profiles keep their existing credential interface and do not expose the built-in authentication-mode selector. Kandev copies the selected agent authentication files into the environment and passes selected secrets as agent environment variables; selected portable configuration bundles are non-auth files and remain independent. When the profile sets both a Git name and email, Kandev writes them to the same effective global Git configuration that the agent uses, before the agent starts. Providers return short-lived HTTPS connection leases for agentctl. Do not place provider credentials in endpoint URLs, task metadata, or resource state. See [Authoring plugins](plugins-authoring.md#remote-executor-providers) and the [plugin manifest reference](plugins-manifest.md#remote-executor-providers).
-
-## Embedded VS Code availability
-
-**VS Code (Embedded)** starts code-server inside the active task environment, so its availability
-follows that session's executor rather than the operating system of the browser or desktop app.
-It is available for Local and Worktree sessions on Linux or macOS, and for Linux-backed Local
-Docker, Kubernetes, Sprites, and supported SSH sessions. Native Windows Local and Worktree sessions do not
-offer it. See [Developer tools](developer-tools.md#files-and-editor-integrations) for code-server network and
-download requirements.
 
 ## Create and select a profile
 
@@ -399,14 +390,14 @@ Each entry selects a delivery `mode` and a bounded list of credentials. An ordin
 
 Proxy adapter declarations exist for Codex ACP, Codex app-server, Claude Code, OpenCode, and OMP. The live catalog decides which are qualified for selection. Unsupported agents, routes, and auth kinds, mixed handle and ordinary credentials, handles outside Mode A2, duplicate routes, and legacy credential conflicts return a validation error.
 
-| Agent and runtime | Qualified floor (inclusive) | Routes | Durable native state |
-| --- | --- | --- | --- |
-| Codex ACP (`@agentclientprotocol/codex-acp` with its bundled Codex) | `2.12.1` | `/openai`, `/gateway/<id>` | `CODEX_HOME` for API-key, gateway, and proxy delivery |
-| Codex app-server (`@openai/codex`) | Gated | `/openai`, `/gateway/<id>` | Not qualified |
-| Claude Code (`@agentclientprotocol/claude-agent-acp`) | `0.109.0` | `/anthropic` | `CLAUDE_CONFIG_DIR` for proxy delivery |
-| OpenCode V1 (`opencode-ai`) | `1.19.6` | `/opencode/openai`, `/opencode/anthropic` | Gated: MCP OAuth store not qualified |
-| OpenCode V2 (`@opencode/cli`) | `2.4.2` | `/opencode/openai`, `/opencode/anthropic` | Gated: MCP OAuth store not qualified |
-| OMP (native `omp`) | Gated | `/openai`, `/anthropic`, `/gateway/<id>` | Not qualified for remote executors |
+| Agent and runtime                                                   | Qualified floor (inclusive) | Routes                                    | Durable native state                                  |
+| ------------------------------------------------------------------- | --------------------------- | ----------------------------------------- | ----------------------------------------------------- |
+| Codex ACP (`@agentclientprotocol/codex-acp` with its bundled Codex) | `2.12.1`                    | `/openai`, `/gateway/<id>`                | `CODEX_HOME` for API-key, gateway, and proxy delivery |
+| Codex app-server (`@openai/codex`)                                  | Gated                       | `/openai`, `/gateway/<id>`                | Not qualified                                         |
+| Claude Code (`@agentclientprotocol/claude-agent-acp`)               | `0.109.0`                   | `/anthropic`                              | `CLAUDE_CONFIG_DIR` for proxy delivery                |
+| OpenCode V1 (`opencode-ai`)                                         | `1.19.6`                    | `/opencode/openai`, `/opencode/anthropic` | Gated: MCP OAuth store not qualified                  |
+| OpenCode V2 (`@opencode/cli`)                                       | `2.4.2`                     | `/opencode/openai`, `/opencode/anthropic` | Gated: MCP OAuth store not qualified                  |
+| OMP (native `omp`)                                                  | Gated                       | `/openai`, `/anthropic`, `/gateway/<id>`  | Not qualified for remote executors                    |
 
 Each qualified row requires a worker that advertises `llm_proxy.v1`, and a typed launch also requires `llm_proxy_agent_adapters.v1`. A durable native state path also requires a private state plane such as Kubernetes `split-v1` or a managed Docker state volume. The Codex app-server and OMP rows remain gated. Codex app-server did not proxy its native WebSocket transport and persisted the proxy key in its shell snapshots. OMP was qualified only on a standalone controller binary; durable-state executors launch a different worker binary, so the remote delivery has no runtime evidence.
 
@@ -452,14 +443,36 @@ Profile validation rejects unsupported adapters, routes, and auth kinds; mixed o
 ```json
 {
   "routes": [
-    {"route_id": "/anthropic", "allowed_auth_kinds": ["x_api_key", "authorization_bearer"], "default_auth_kind": "x_api_key"},
-    {"route_id": "/openai", "allowed_auth_kinds": ["authorization_bearer"], "default_auth_kind": "authorization_bearer"}
+    {
+      "route_id": "/anthropic",
+      "allowed_auth_kinds": ["x_api_key", "authorization_bearer"],
+      "default_auth_kind": "x_api_key"
+    },
+    {
+      "route_id": "/openai",
+      "allowed_auth_kinds": ["authorization_bearer"],
+      "default_auth_kind": "authorization_bearer"
+    }
   ],
   "adapters": [
-    {"agent_id": "claude-acp", "display_name": "Claude", "qualified": false, "route_groups": [["/anthropic"]]},
-    {"agent_id": "codex-acp", "display_name": "Codex", "qualified": false, "route_groups": [["/openai"]]}
+    {
+      "agent_id": "claude-acp",
+      "display_name": "Claude",
+      "qualified": false,
+      "route_groups": [["/anthropic"]]
+    },
+    {
+      "agent_id": "codex-acp",
+      "display_name": "Codex",
+      "qualified": false,
+      "route_groups": [["/openai"]]
+    }
   ],
-  "limits": {"max_agents": 16, "max_routes_per_agent": 16, "max_config_bytes": 8192}
+  "limits": {
+    "max_agents": 16,
+    "max_routes_per_agent": 16,
+    "max_config_bytes": 8192
+  }
 }
 ```
 
@@ -471,11 +484,24 @@ The config string contains a JSON object keyed by concrete agent ID. This exampl
 {
   "codex-acp": {
     "mode": "a1_static",
-    "credentials": [{"route_id": "/openai", "auth_kind": "authorization_bearer", "secret_id": "<secret-id>"}]
+    "credentials": [
+      {
+        "route_id": "/openai",
+        "auth_kind": "authorization_bearer",
+        "secret_id": "<secret-id>"
+      }
+    ]
   },
   "claude-acp": {
     "mode": "a2",
-    "credentials": [{"route_id": "/anthropic", "auth_kind": "x_api_key", "handle_id": "<handle-id>", "workspace_id": "<workspace-id>"}]
+    "credentials": [
+      {
+        "route_id": "/anthropic",
+        "auth_kind": "x_api_key",
+        "handle_id": "<handle-id>",
+        "workspace_id": "<workspace-id>"
+      }
+    ]
   }
 }
 ```
@@ -799,11 +825,11 @@ Kubernetes Pod glyphs on Kanban cards and in task lists hydrate from the exact t
 
 Each executor fixes one namespace and connection configuration. Each Pod profile supplies one strict `core/v1` `PodTemplate`, a main-container name, `linux/amd64` or `linux/arm64`, and one workspace mode:
 
-| Workspace mode | Persistence and ownership |
-|---|---|
-| Managed PVC | Kandev creates one claim for the task, preserves it across ordinary stop, backend restart, and Pod replacement, then deletes it only during task archive/delete cleanup after exact identity checks. |
-| `emptyDir` | Fast Pod-scoped storage. It survives a main-container restart but is lost with the Pod, so a missing Pod cannot be recovered. No PVC permission is required. |
-| Existing claim | Kandev verifies and mounts the named claim in the executor namespace. It never creates or deletes that claim. Concurrent-access safety depends on the claim and application. |
+| Workspace mode | Persistence and ownership                                                                                                                                                                            |
+| -------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Managed PVC    | Kandev creates one claim for the task, preserves it across ordinary stop, backend restart, and Pod replacement, then deletes it only during task archive/delete cleanup after exact identity checks. |
+| `emptyDir`     | Fast Pod-scoped storage. It survives a main-container restart but is lost with the Pod, so a missing Pod cannot be recovered. No PVC permission is required.                                         |
+| Existing claim | Kandev verifies and mounts the named claim in the executor namespace. It never creates or deletes that claim. Concurrent-access safety depends on the claim and application.                         |
 
 The starter template uses `ghcr.io/kdlbs/kandev:latest`, which is a moving tag. Pin a released `ghcr.io/kdlbs/kandev:X.Y.Z` tag or immutable digest for controlled environments. A custom main-container image must match the selected Linux architecture and provide `sh`, `sleep`, `git`, Node.js, npm, the selected agent CLI or its installation prerequisites, CA trust, and any repository build tools. It must also allow the runtime user to write `/opt/kandev`, `/run/kandev/home`, and `/workspace`; set a compatible user/group or Pod `fsGroup` when the storage driver requires it.
 
@@ -1066,6 +1092,7 @@ directory can remain when the controller was already absent. Its receipt does
 not prove that a matching pidfile owns the directory.
 
 When an SSH executor becomes reachable, background cleanup can stop abandoned agentctl processes after checking their task and session ownership. Managed executors use their saved connection and host trust for this check. A disabled, unavailable, or changed managed connection cannot fall back to inline SSH settings. Background cleanup preserves task directories.
+
 #### Controller recovery after session-directory loss
 
 A managed Linux SSH launch records the controller's own process identity during

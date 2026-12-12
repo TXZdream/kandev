@@ -7,7 +7,7 @@ description: "Use Kandev worktrees, commits, remote operations, change requests,
 
 Kandev runs Git commands in the selected repository workspace for a task session. The Worktree executor gives a session a dedicated host worktree; Local uses the configured shared checkout, while container and remote executors use runtime-specific workspace behavior described in [Executors](executors.md). The browser sends a WebSocket request to the backend, which forwards it to `agentctl` in that executor. This keeps the command's filesystem, Git configuration, network access, SSH agent, and provider CLI in the same environment as the agent.
 
-Use the task's **Changes** panel to inspect, stage, discard, commit, push, reset, or rename a branch. The task toolbar and command panel also expose **Commit Changes**, **Push**, **Pull**, provider-appropriate pull-request or merge-request creation, **Rebase**, and **Merge** when a Git-capable session is selected.
+The task's agent commits, pushes, and opens the pull request or merge request from its own shell with `git`, `gh`, or `glab`. The web app shows what changed as read-only evidence in the [Task Thread](today-and-task-thread.md#follow-a-task-in-its-thread) and has no staging or commit controls; code review happens on the provider. The Git operations described on this page remain available to API clients through the [WebSocket API](#websocket-operation-reference).
 
 When a damaged workspace prevents a change check during task deletion, you can
 acknowledge the unknown changes and delete the task. Physical cleanup remains
@@ -16,9 +16,9 @@ subject to ownership and Git identity checks. See
 
 ## Quick path
 
-1. Inspect the selected repository in **Changes**.
-2. Stage only the files you intend to commit.
-3. Run required checks before pushing or opening a change request.
+1. Read the changed-files and patch cards in the Task Thread.
+2. Ask the agent to commit only the files you intend and run the required checks.
+3. Let the agent push and open the change request, then review it on the provider.
 4. Treat discard, reset, amend, force-push, and cleanup as irreversible or history-changing operations.
 
 ![Git lifecycle from a working copy through inspected changes, commit, pushed branch, change request, and cleanup.](../screenshots/git-operations.svg)
@@ -39,14 +39,7 @@ withholds remote mutation actions until it has enough evidence. It may identify 
 rebase when the current repository evidence supports that explanation. If the evidence is missing or incomplete,
 Kandev uses neutral wording instead of guessing which history changed.
 
-Choose **Compare versions** first. Kandev opens **Changes** with the task and PR histories visible;
-the comparison does not fetch, rewrite, or publish Git history. Review the selected repository,
-branch, pull request, and both displayed heads before choosing a replacement action.
-
-**Publish task version...** replaces the published PR history after an exact provider-head check and
-confirmation. **Restore published PR version...** replaces the task checkout history, creates a
-recovery branch at the current task head first, and requires a clean working tree. If the provider
-head changes before confirmation, Kandev leaves both versions unchanged and asks for a fresh review.
+Kandev does not rewrite either history on its own. Ask the agent to reconcile the task branch with the published PR, or reconcile them yourself in the task's checkout, and review both heads before force-pushing.
 
 ## Seed ignored files into worktrees
 
@@ -71,15 +64,15 @@ literal; use `::symlink` for a filename ending in `:symlink`.
 
 The repository must be a valid Git checkout in the executor workspace and the session's `agentctl` must be reachable. Pull follows the current branch's configured upstream remote and source ref, even when the remote or branch name differs from `origin` or the local branch. Managed contribution tasks retain their validated source remote and branch. Configure the selected remote's URL and credentials in the executor where the command runs. Ordinary Push and change-request creation use `origin`, subject to the managed routing described below. Rebase and Merge use `origin` when it exists, or a local base branch when it does not. The workspace's provider automation identity does not replace the task's Git credential policy or executor-local SSH setup; see [Executors](executors.md#workspace-automation-identity-and-task-git-transport).
 
-Git commands from the agent shell and Git actions from the **Changes** panel use different permission paths. The Changes panel sends its Git action through Kandev to `agentctl`. It does not run the action inside the agent shell. The agent shell remains subject to the selected agent's permission mode.
+Git commands from the agent shell and Git actions sent through the WebSocket API use different permission paths. An API Git action goes through Kandev to `agentctl` and does not run inside the agent shell. The agent shell remains subject to the selected agent's permission mode.
 
 In a restricted agent mode, `git status` can work while `git add` or `git commit` fails. These write Git metadata, including `.git/index.lock`.
 
-If the error says that `.git/index.lock` already exists or is held, another Git process can own the lock. Stop other Git operations and inspect the lock before retrying. Remove a stale lock only after you confirm that no Git process owns it. The Changes panel uses the same worktree, so it does not bypass an active lock.
+If the error says that `.git/index.lock` already exists or is held, another Git process can own the lock. Stop other Git operations and inspect the lock before retrying. Remove a stale lock only after you confirm that no Git process owns it. API Git actions use the same worktree, so they do not bypass an active lock.
 
 If the agent cannot create `.git/index.lock` because its permission mode blocks the metadata write, the repository and Kandev Git integration can still work.
 
-To commit agent edits, use the **Changes** panel. No mode change is needed. If the agent shell must commit, select an agent mode that allows Git metadata writes. Mode names come from the installed agent. For example, Codex can expose `Agent (default)` and `Agent (full access)`.
+For the agent to commit its edits, select an agent mode that allows Git metadata writes. Mode names come from the installed agent. For example, Codex can expose `Agent (default)` and `Agent (full access)`.
 
 Managed Improve Kandev tasks are the exception to the ordinary single-remote push description. The
 canonical `origin` still identifies `kdlbs/kandev` for pulls, base comparisons, issue lookup, and
@@ -97,7 +90,7 @@ target branch on the exact task-repository attachment. It fetches that branch in
 comparison-only remote-tracking ref. Kandev uses the same repository identity when it prepares a
 worktree. Kandev checks the fetched commit against the pull request's reported base commit. It
 fetches the pull request head from the base repository. This comparison ref is read-only and is
-authoritative for Changes, commits, cumulative diff, and ahead/behind counts.
+authoritative for changed-file evidence, commits, cumulative diff, and ahead/behind counts.
 
 The comparison target does not replace `origin`, the checked-out branch, or the push route. Kandev
 shows the target as `<owner>/<repository>:<branch>` without credentials. If the target cannot be
@@ -118,7 +111,7 @@ default branch**. To retry the same PR base, select **Retry launch**. To clear t
 a task base branch or remove the owning pull-request association. Kandev does not guess incomplete
 fork identity or apply it to another repository.
 
-These UI operations enter through Kandev's `/ws` endpoint. With authentication disabled, anyone who can reach an unprotected backend receives the synthetic administrator identity and can invoke destructive Git actions with the executor's permissions. Experimental authentication adds user and workspace authorization, but it does not restrict the executor's filesystem or credentials. Keep Kandev on loopback or behind an authenticated, origin-protected TLS proxy; see [WebSocket API](websocket-api.md).
+These Git operations enter through Kandev's `/ws` endpoint. With authentication disabled, anyone who can reach an unprotected backend receives the synthetic administrator identity and can invoke destructive Git actions with the executor's permissions. Experimental authentication adds user and workspace authorization, but it does not restrict the executor's filesystem or credentials. Keep Kandev on loopback or behind an authenticated, origin-protected TLS proxy; see [WebSocket API](websocket-api.md).
 
 Credentials are resolved where `agentctl` runs. A host SSH agent, credential helper, `gh` login, or `az` login is not automatically available inside every Docker, SSH, or remote executor. Give the executor only the repository access it needs and test with a disposable branch. See [Executors](executors.md) for executor-specific credential handling.
 
@@ -300,11 +293,6 @@ If the selected PR or branch cannot be fetched, preparation fails instead of sta
 Resuming an existing workspace preserves its branch, local commits, and uncommitted changes.
 A newly recreated workspace fetches the selected PR again.
 Existing workspaces that previously started on the wrong branch are not reset automatically.
-
-In the Review dialog, choose **Preview markdown** for a changed Markdown file to
-render its changed content in place. **Show diff** returns to the textual diff.
-The selected view stays in place if the file list briefly refreshes while Review
-remains open.
 
 ### Files remain, but Git metadata is missing
 
@@ -574,15 +562,14 @@ one complete set; the other receives an already-seeded conflict. An ordinary pol
 the starter's admission also makes it reject. You can add custom policies after initialization.
 The starter does not change Git branches. A task stores the
 selected policy values when it is created. Later policy edits or deletion do not change that task's
-branch or pull-request target. Kandev's pull-request dialog uses the saved target by default. You can
-select a different target before creation.
+branch or pull-request target. `worktree.create_pr` uses the saved target when no base branch is given.
 
 Kandev adds the saved target to the agent's task context. The instruction tells the agent to pass the
 target to the provider CLI. For example, a GitHub agent uses `gh pr create --base <target>`. Kandev
 does not add a separate shell environment value, and it does not prevent the user from changing the
 target.
 
-Policies are not available in **Quick Chat**, **Remote**, **Add Sources**, or **Add Branch** flows.
+Policies are not available in **Assistant**, **Remote**, **Add Sources**, or **Add Branch** flows.
 
 When a task opens an existing branch or GitHub PR, Kandev fetches that branch; for a numbered GitHub PR it can fetch `refs/pull/NUMBER/head`, including fork PRs. At materialization, Kandev uses the PR's current GitHub base when available. Polling also keeps the task's stored comparison base aligned after GitHub retargets a stacked PR. If the intended branch is already checked out in another worktree, the new worktree uses a suffixed local branch and tracks the original `origin` branch when available. The required-refresh rule still applies before that new worktree is created.
 
@@ -623,57 +610,30 @@ workspace files**. This option also works when workspace inspection fails. See
 [Delete a task when its workspace cannot be checked](tasks-and-workflows.md#delete-a-task-when-its-workspace-cannot-be-checked)
 for the recovery steps and retention limits.
 
-## Everyday operations
+## Git operation semantics
 
-All operations below run in the selected repository workspace.
+These operations are available through the WebSocket actions listed in the [reference](#websocket-operation-reference). All of them run in the selected repository workspace.
 
-| UI operation | Effective Git behavior | Important consequence |
-|--------------|------------------------|-----------------------|
-| Pull | `git pull REMOTE SOURCE_REF`, optionally with `--rebase`. | Uses the configured upstream's remote and source ref; managed contributions retain their validated source. With no upstream it falls back to `origin/main`, then `origin/master`, then the current branch on `origin`. Pull leaves upstream configuration and push routing unchanged. |
-| Push | `git push origin CURRENT_BRANCH`; adds `--set-upstream` when requested or no upstream exists. | Force Push uses `--force-with-lease`, not unconditional `--force`. It still rewrites remote history when the lease is valid. Managed Improve Kandev tasks use the branch's prepared fork push remote instead of `origin`. |
-| Rebase | If `origin` exists, fetches `origin BASE` and rebases onto `origin/BASE`. Without `origin`, rebases onto the local `refs/heads/BASE`. | Rewrites local commits. If conflict files are detected from Git output, Kandev attempts `git rebase --abort` automatically and returns the file list. |
-| Merge | If `origin` exists, fetches `origin BASE` and merges `origin/BASE`. Without `origin`, merges the local `refs/heads/BASE`. | Conflicts are deliberately left in the worktree. Resolve and commit them, or use Abort Merge. |
-| Abort | Runs `git merge --abort` or `git rebase --abort`. | Fails when that operation is not in progress or the repository cannot be restored. |
-| Stage | With paths, `git add --` with each path selected literally; with an empty path list, `git add -A`. | Named files select only those files. Actual directories select their subtrees. Empty means all changes, including deletions. |
-| Unstage | With paths, `git reset HEAD --` with each path selected literally; with an empty path list, `git reset --`. | Works before the first commit and keeps working-tree content. Named files and actual directory subtrees use the same literal selection as Stage. |
-| Commit | Optionally runs `git add -A`, then `git commit -m MESSAGE`; Amend adds `--amend`. | The normal UI defaults to staging all when it invokes this helper. Amend rewrites `HEAD`. |
-| Discard | Restores tracked paths from `HEAD`; added and untracked files are unstaged and deleted. A recognized staged rename destination restores the committed source and removes the destination. | Removes both staged and unstaged work. Named files select literal filenames in the selected repository, including both endpoints of an eligible staged rename. An occupied source or unsupported or ambiguous rename is refused before any selected file changes. Explicit non-empty paths are required; deletion is not recoverable through Kandev. |
-| Edit branch | `git branch -m NEW_NAME` for the current local branch. | Does not rename/delete the old remote branch or automatically repair every external reference. Push the new branch explicitly. |
+| Operation   | Effective Git behavior                                                                                                                                                                    | Important consequence                                                                                                                                                                                                                                                                                                                                |
+| ----------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Pull        | `git pull REMOTE SOURCE_REF`, optionally with `--rebase`.                                                                                                                                 | Uses the configured upstream's remote and source ref; managed contributions retain their validated source. With no upstream it falls back to `origin/main`, then `origin/master`, then the current branch on `origin`. Pull leaves upstream configuration and push routing unchanged.                                                                |
+| Push        | `git push origin CURRENT_BRANCH`; adds `--set-upstream` when requested or no upstream exists.                                                                                             | Force Push uses `--force-with-lease`, not unconditional `--force`. It still rewrites remote history when the lease is valid. Managed Improve Kandev tasks use the branch's prepared fork push remote instead of `origin`.                                                                                                                            |
+| Rebase      | If `origin` exists, fetches `origin BASE` and rebases onto `origin/BASE`. Without `origin`, rebases onto the local `refs/heads/BASE`.                                                     | Rewrites local commits. If conflict files are detected from Git output, Kandev attempts `git rebase --abort` automatically and returns the file list.                                                                                                                                                                                                |
+| Merge       | If `origin` exists, fetches `origin BASE` and merges `origin/BASE`. Without `origin`, merges the local `refs/heads/BASE`.                                                                 | Conflicts are deliberately left in the worktree. Resolve and commit them, or use Abort Merge.                                                                                                                                                                                                                                                        |
+| Abort       | Runs `git merge --abort` or `git rebase --abort`.                                                                                                                                         | Fails when that operation is not in progress or the repository cannot be restored.                                                                                                                                                                                                                                                                   |
+| Stage       | With paths, `git add --` with each path selected literally; with an empty path list, `git add -A`.                                                                                        | Named files select only those files. Actual directories select their subtrees. Empty means all changes, including deletions.                                                                                                                                                                                                                         |
+| Unstage     | With paths, `git reset HEAD --` with each path selected literally; with an empty path list, `git reset --`.                                                                               | Works before the first commit and keeps working-tree content. Named files and actual directory subtrees use the same literal selection as Stage.                                                                                                                                                                                                     |
+| Commit      | Optionally runs `git add -A`, then `git commit -m MESSAGE`; Amend adds `--amend`.                                                                                                         | `stage_all` stages every change first. Amend rewrites `HEAD`.                                                                                                                                                                                                                                                                                        |
+| Discard     | Restores tracked paths from `HEAD`; added and untracked files are unstaged and deleted. A recognized staged rename destination restores the committed source and removes the destination. | Removes both staged and unstaged work. Named files select literal filenames in the selected repository, including both endpoints of an eligible staged rename. An occupied source or unsupported or ambiguous rename is refused before any selected file changes. Explicit non-empty paths are required; deletion is not recoverable through Kandev. |
+| Edit branch | `git branch -m NEW_NAME` for the current local branch.                                                                                                                                    | Does not rename/delete the old remote branch or automatically repair every external reference. Push the new branch explicitly.                                                                                                                                                                                                                       |
 
 Only one Git operation can run at a time for a given repository operator. A second concurrent request is rejected as “another git operation is already in progress.” Different repositories in a multi-repository workspace have separate operators.
 
-Most Git command failures are normal responses with `success:false`, `error`, and sometimes `conflict_files`; they are not WebSocket transport errors. Read the result body even when the request itself completed. The web client waits 60 seconds for an ordinary Git operation.
-
-Dismiss on a Git push error card hides only that historical message and does not change Git state; later push failures remain visible.
-
-### Files outside repositories
-
-In a multi-repository task, files at the task workspace root appear under **Outside repositories** in **Changes**. Select the chevron to collapse or expand the group.
-
-The group follows the Tree or List layout selected for Changes. Tree groups files into collapsible folders. List shows root-relative paths.
-
-Hidden directories, `node_modules`, nested Git repositories, and checkout contents are omitted. Kandev lists up to 500 files. When the limit is reached, the section notes that more files are hidden.
-
-Select a file to open it in the editor. The row menu also offers **Open** and **Move to repository**.
-
-To move a file:
-
-- Open its row menu and choose **Move to repository**.
-- Select a checkout and confirm.
-- Kandev moves the file to the same relative path inside that checkout. The move does not stage, commit, or push the file.
+Most Git command failures are normal responses with `success:false`, `error`, and sometimes `conflict_files`; they are not WebSocket transport errors. Read the result body even when the request itself completed. Allow at least 60 seconds for an ordinary Git operation.
 
 ### Multi-repository tasks
 
-In a multi-repository task, every wire request must identify one repository with its `repo` subpath. The workspace root is not itself a Git repository, so omitting `repo` normally fails. The UI handles this for you:
-
-- Per-file Stage, Unstage, and Discard are routed to the file's repository.
-- Stage All and Unstage All fan out to repositories that have files.
-- Commit fans out only to repositories with staged changes.
-- Push fans out only to repositories that are ahead.
-- Pull, Rebase, Merge, and Abort fan out to all listed repositories.
-- The multi-repository toolbar lets you select an individual repository for Commit, Push, Create PR, Pull, Rebase, Merge, or Force Push.
-
-A fan-out can partially succeed. The UI continues after a failure and reports per-repository outcomes; inspect each repository before retrying a history-changing action.
+In a multi-repository task, every wire request must identify one repository with its `repo` subpath. The workspace root is not itself a Git repository, so omitting `repo` normally fails. To act on several repositories, send one request per repository. Requests to different repositories can partially succeed; inspect each repository before retrying a history-changing action.
 
 ## Background status freshness
 
@@ -689,33 +649,24 @@ polling is paused. These actions do not wait for the background interval.
 
 ## Commit history and reset behavior
 
-The Changes panel's session history is calculated relative to the session's recorded base commit or current merge base, so it focuses on commits created on the task branch. Kandev refreshes status and emits session Git updates after mutations, but the underlying Git repository remains authoritative.
+A session's Git history is calculated relative to the session's recorded base commit or current merge base, so it focuses on commits created on the task branch. Kandev refreshes status and emits session Git updates after mutations, but the underlying Git repository remains authoritative.
 
 Turn changed-files cards show the repository interval for one agent turn. Kandev captures the start and end in the executor. Local turns read the exact accepted objects from the surviving common Git directory; disposable and remote turns transfer missing objects into Kandev-owned storage before cleanup. A removed worktree or disposable executor does not change the historical view.
 
 Kandev does not rebuild an earlier diff from the current `HEAD` or working tree. Later edits, commits, and branch changes do not alter that turn's summary. History compaction keeps the turn summary and shows that the historical diff expired when it removes owned checkpoint refs. Backend-owned archive objects are reclaimed only after every retained reference releases them; user branches are never force-cleaned. See [Tasks and Workflows](tasks-and-workflows.md#show-changed-files-after-a-turn) for the user preference and navigation steps.
 
-The Changes toolbar shows a spinner while Git status or inline commit details load.
-If a read fails, it shows a warning and retries automatically with increasing
-delays. The panel keeps the last available file and history data visible while
-it retries. Diff viewers continue to show their own loading state until their
-details arrive.
-
 Two similarly named actions have very different semantics:
 
 - **Revert latest commit** (`worktree.revert_commit`) is not `git revert`. It accepts only the exact current `HEAD` SHA and runs `git reset --soft HEAD~1`, moving the branch back one commit while leaving its changes staged. It creates no inverse commit.
-- **Reset to commit** moves `HEAD` to an existing 4–40 character hexadecimal commit SHA. `soft` leaves changes staged, `mixed` leaves them unstaged, and `hard` discards tracked working-tree and index changes. The current UI offers Soft and Hard and requires the short SHA before Hard; the wire handler also accepts Mixed and defaults a missing mode to `mixed`.
+- **Reset to commit** moves `HEAD` to an existing 4–40 character hexadecimal commit SHA. `soft` leaves changes staged, `mixed` leaves them unstaged, and `hard` discards tracked working-tree and index changes. A missing mode defaults to `mixed`.
 
-Do not reset or amend commits already consumed by other users unless you intend to rewrite and force-push the branch. Kandev hides some revert/reset actions for commits it knows are pushed, but that UI guard is not a repository policy or API authorization boundary.
+Do not reset or amend commits already consumed by other users unless you intend to rewrite and force-push the branch. Kandev does not enforce a repository policy or API authorization boundary against rewriting pushed commits.
 
 ## Create a pull request or merge request
 
-Submitting closes the creation dialog immediately. If you reopen it while an earlier
-request finishes, that result keeps its original task and repository association
-and preserves your new title, description, and draft choice. A partial failure
-reopens the original form for retry only when you have not replaced that form.
+Agents normally open change requests with `gh` or `glab`; Kandev then links them through push detection or `link_task_pr_kandev`. The `worktree.create_pr` action does the same for API clients.
 
-For an ordinary task, **Create PR** first runs:
+For an ordinary task, `worktree.create_pr` first runs:
 
 ```bash
 git push --set-upstream origin HEAD
@@ -727,14 +678,14 @@ request with the explicit fork head shown below.
 
 It then selects a provider from the `origin` hostname:
 
-| Provider | Required runtime tools | Creation behavior |
-|----------|------------------------|-------------------|
-| GitHub | Authenticated `gh` CLI | `gh pr create` with title, body, current head, optional base, and optional `--draft`. Managed Improve Kandev uses `--repo kdlbs/kandev` and an explicit `<fork-owner>:<branch>` head. |
-| GitLab | Authenticated `glab` CLI or the active workspace's matching GitLab PAT | Reuses an existing open MR for the same source/target or creates one with title, description, current source, explicit or project-default target, and optional draft state. The configured GitLab origin must match the HTTPS or SSH `origin`. |
+| Provider | Required runtime tools                                                 | Creation behavior                                                                                                                                                                                                                              |
+| -------- | ---------------------------------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| GitHub   | Authenticated `gh` CLI                                                 | `gh pr create` with title, body, current head, optional base, and optional `--draft`. Managed Improve Kandev uses `--repo kdlbs/kandev` and an explicit `<fork-owner>:<branch>` head.                                                          |
+| GitLab   | Authenticated `glab` CLI or the active workspace's matching GitLab PAT | Reuses an existing open MR for the same source/target or creates one with title, description, current source, explicit or project-default target, and optional draft state. The configured GitLab origin must match the HTTPS or SSH `origin`. |
 
 Other remote providers are rejected by this action; plugin-owned providers, such as Bitbucket and Azure DevOps, create pull requests through their plugin instead. A normal Git push can still work with another provider. A returned GitHub PR or GitLab MR is asynchronously associated with the originating task repository.
 
-Title is required. Body and base branch may be empty. GitHub delegates an empty base to its provider CLI; GitLab resolves the project default branch before creation. The web UI defaults new change requests to draft and waits up to 120 seconds. Provider credentials and remote push permission must exist in the executor, and Git hooks or branch policies can still reject the push or change request.
+Title is required. Body and base branch may be empty. GitHub delegates an empty base to its provider CLI; GitLab resolves the project default branch before creation. Allow up to 120 seconds for creation. Provider credentials and remote push permission must exist in the executor, and Git hooks or branch policies can still reject the push or change request.
 
 For GitLab, Kandev preserves a self-managed connection's scheme and never retries against another host. It prefers `glab` when installed and uses the workspace-injected `GITLAB_TOKEN` REST path when the CLI is absent or its create command fails. The successful WebSocket payload keeps the compatibility field name `pr_url` and adds `provider:"gitlab"`. Association runs after that response; use **Link GitLab merge request** if the MR was created but the link is missing.
 
@@ -745,21 +696,21 @@ For GitLab, Kandev preserves a self-managed connection's scheme and never retrie
 
 These are the registered Kandev WebSocket actions. Every payload requires `session_id`; `repo` is optional only for a single-repository workspace.
 
-| Action | Additional payload |
-|--------|--------------------|
-| `worktree.pull` | `rebase` boolean |
-| `worktree.push` | `force` and `set_upstream` booleans; optional `remote` (configured remote name or exact configured push URL) and `expected_branch` (current-branch precondition) |
-| `worktree.rebase` | required `base_branch` |
-| `worktree.merge` | required `base_branch` |
-| `worktree.abort` | `operation`: exactly `merge` or `rebase` |
-| `worktree.commit` | required non-empty `message`; `stage_all`; `amend` |
-| `worktree.stage` | `paths` list of literal repository-relative files or directories; empty means all |
-| `worktree.unstage` | `paths` list of literal repository-relative files or directories; empty means all |
-| `worktree.discard` | required non-empty `paths` list of literal repository-relative files in the selected repository; an eligible recognized staged rename destination selects both endpoints |
-| `worktree.create_pr` | required `title`; `body`; `base_branch`; `draft`; response can include `pr_url` and `provider` (`github`, `gitlab`, or `azure_repos`) |
-| `worktree.revert_commit` | required `commit_sha`, which must be exact `HEAD` |
-| `worktree.rename_branch` | required `new_name` |
-| `worktree.reset` | required `commit_sha`; `mode` is `soft`, `mixed`, or `hard` |
+| Action                   | Additional payload                                                                                                                                                       |
+| ------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| `worktree.pull`          | `rebase` boolean                                                                                                                                                         |
+| `worktree.push`          | `force` and `set_upstream` booleans; optional `remote` (configured remote name or exact configured push URL) and `expected_branch` (current-branch precondition)         |
+| `worktree.rebase`        | required `base_branch`                                                                                                                                                   |
+| `worktree.merge`         | required `base_branch`                                                                                                                                                   |
+| `worktree.abort`         | `operation`: exactly `merge` or `rebase`                                                                                                                                 |
+| `worktree.commit`        | required non-empty `message`; `stage_all`; `amend`                                                                                                                       |
+| `worktree.stage`         | `paths` list of literal repository-relative files or directories; empty means all                                                                                        |
+| `worktree.unstage`       | `paths` list of literal repository-relative files or directories; empty means all                                                                                        |
+| `worktree.discard`       | required non-empty `paths` list of literal repository-relative files in the selected repository; an eligible recognized staged rename destination selects both endpoints |
+| `worktree.create_pr`     | required `title`; `body`; `base_branch`; `draft`; response can include `pr_url` and `provider` (`github`, `gitlab`, or `azure_repos`)                                    |
+| `worktree.revert_commit` | required `commit_sha`, which must be exact `HEAD`                                                                                                                        |
+| `worktree.rename_branch` | required `new_name`                                                                                                                                                      |
+| `worktree.reset`         | required `commit_sha`; `mode` is `soft`, `mixed`, or `hard`                                                                                                              |
 
 The optional push target fields apply to the WebSocket action and the backend
 API. An explicit target uses the expected branch as the destination and does
@@ -796,9 +747,9 @@ Example request and normal operation result:
 }
 ```
 
-Read-only Git actions used by the Changes panel include `session.commit_diff`, `session.git.commits`, `session.cumulative_diff`, and `session.git.snapshots`. See [WebSocket API](websocket-api.md) for transport and subscription behavior.
+Read-only Git actions include `session.commit_diff`, `session.git.commits`, `session.cumulative_diff`, and `session.git.snapshots`. See [WebSocket API](websocket-api.md) for transport and subscription behavior.
 
-Commit details and cumulative Review take each file's added, deleted, renamed, or modified status from Git change metadata; matching words in a filename or patch content do not change its status.
+Commit details and the cumulative diff take each file's added, deleted, renamed, or modified status from Git change metadata; matching words in a filename or patch content do not change its status.
 
 `agentctl` also implements `/api/v1/git/*` HTTP routes inside the execution runtime. Those routes are an internal backend-to-runtime control surface, not the public Kandev backend API. External clients should not discover or expose executor-local agentctl ports; use the registered Kandev WebSocket actions.
 
@@ -826,7 +777,7 @@ Before deleting a task or performing a hard reset, commit and push anything you 
 - **No agent/client available:** launch or prepare the session and confirm its executor is healthy. Workspace Git actions can reconstruct runtime control after a backend restart, but still need a valid task environment.
 - **Remote/authentication error during worktree preparation:** test `git fetch origin` inside the same executor workspace. Verify the remote URL, SSH agent or key, known-hosts entry, token or credential-helper availability, DNS, and firewall access there. Do not paste command output containing tokens or authenticated URLs into a task or issue.
 - **Noninteractive Git authentication failure:** Kandev-owned Git commands finish with a bounded error when the selected executor credential source cannot authenticate. Repair the SSH, credential-helper, or eligible host GitHub access in that same executor and retry the operation. Kandev does not replace credentials or switch transports after the failure. Existing host bridge registration can recover on a later operation; when registration was skipped, launch, resume, or prepared-start re-evaluates it. See [Choose task Git credentials](integrations.md#choose-task-git-credentials) for the credential scope and [managed Git credential recovery](executors.md#managed-github-credentials) for lease expiry, reissue, and **Restart session** guidance.
-- **Comparison target unavailable:** local Changes and local file status remain usable while a fork comparison target is unavailable. The target's commits, diff, ahead/behind values, and numeric totals remain unavailable until authentication recovers. Refresh Changes or request fresh status to trigger the one explicit re-evaluation; Kandev does not substitute a same-named `origin` branch.
+- **Comparison target unavailable:** local changed-file evidence and file status remain usable while a fork comparison target is unavailable. The target's commits, diff, ahead/behind values, and numeric totals remain unavailable until authentication recovers. Request fresh status to trigger the one explicit re-evaluation; Kandev does not substitute a same-named `origin` branch.
 - **Host GitHub SSH setup:** for host-based Git credentials, run `gh config set git_protocol ssh --host github.com`, restart Kandev, and retry the task. For Docker, SSH, or Sprites, configure the same Git and SSH access in that executor instead of relying on the host.
 - **Merge or Rebase without `origin`:** the selected base branch must exist locally. If it does not, Kandev returns `base branch "BASE" does not exist locally` before changing history. If `origin` exists, Kandev does not fall back to a local branch after a fetch or authentication error.
 - **Unexpected Pull source:** inspect the current branch's upstream with `git rev-parse --abbrev-ref --symbolic-full-name '@{upstream}'` in the selected executor. Pull uses that upstream's configured remote and source ref. For example, local `task-local` tracking `upstream/review` pulls `review` from `upstream`. Managed contribution tasks use their validated source binding. Without an upstream, Pull uses the `origin` fallback described above.
@@ -834,7 +785,7 @@ Before deleting a task or performing a hard reset, commit and push anything you 
 - **Merge remains conflicted:** this is expected. Resolve and commit, or choose Abort Merge. Do not start another Git operation until the repository is consistent.
 - **Change-request creation failed after push:** the branch may already be remote. Fix `gh`, `glab`, GitLab workspace-token, or `az` authentication as applicable, then retry without assuming the push was rolled back. GitLab retries reuse an existing open MR with the same source and target.
 - **Operation timed out:** inspect status before retrying. A client timeout or lost WebSocket response does not prove the underlying command did nothing.
-- **Multi-repository operation failed at workspace root:** choose the repository in the toolbar or include its exact `repo` subpath in the request.
+- **Multi-repository operation failed at workspace root:** include the repository's exact `repo` subpath in the request.
 - **Missing work after cleanup:** inspect a retained local branch or the remote branch if it was pushed. On unarchive, Kandev recreates a safely compacted managed branch from its recorded exact head before trying remote recovery. Task deletion may already have force-deleted the local branch.
 
 ## Adopt a prepared independent checkout

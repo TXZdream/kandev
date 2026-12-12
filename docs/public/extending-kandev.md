@@ -1,6 +1,6 @@
 ---
 title: "Extending Kandev"
-description: "Add agents, executors, integrations, workflow behavior, MCP tools, plugins, settings, or workbench surfaces at their real ownership boundaries."
+description: "Add agents, executors, integrations, workflow behavior, MCP tools, plugins, settings, or Task Thread surfaces at their real ownership boundaries."
 ---
 
 # Extending Kandev
@@ -14,7 +14,7 @@ An extension is complete when discovery/configuration, durable state, runtime be
 - **Provider:** add an external service connection, health, and UI.
 - **Workflow/MCP:** add durable automation behavior or a scoped tool.
 - **Plugin:** ship an independently versioned extension.
-- **Settings/workbench:** add a user-facing surface after backend ownership exists.
+- **Settings/Task Thread:** add a user-facing surface after backend ownership exists.
 
 Use the smallest seam that owns the behavior, then follow the completion checklist at the end.
 
@@ -96,7 +96,7 @@ install/operate flow, [Authoring a plugin](plugins-authoring.md) for the
 build tutorial and SDK reference, and the [Plugin manifest
 reference](plugins-manifest.md) for the complete `manifest.yaml` schema.
 
-## Add settings, flags, or workbench UI
+## Add settings, flags, or Task Thread UI
 
 Create backend ownership and validation before a web form. Web settings require the appropriate domain client/hook, `src/settings-routes.tsx`, page/components, and sidebar or general navigation. Add a global state slice only when multiple surfaces or WebSocket hydration require it.
 
@@ -129,7 +129,7 @@ the feature while it is disabled. Do not turn an internal package or
 environment variable into a public setting without first defining its
 compatibility contract and support status.
 
-Workbench changes must preserve task/session/repository selection, dock-layout restoration, reconnect behavior, and the separate mobile layout. Test unavailable dependencies, invalid credentials, save/test failures, keyboard access, and narrow viewports.
+Task Thread changes must preserve task/session/repository selection, reconnect behavior, and the phone layout. Test unavailable dependencies, invalid credentials, save/test failures, keyboard access, and narrow viewports.
 
 ## Completion checklist
 

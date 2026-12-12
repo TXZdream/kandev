@@ -45,8 +45,8 @@ Use an additional session when agents need the same task, repository attachments
   caption="Two named sessions run in parallel while their responsibilities remain easy to distinguish."
 />
 
-1. Open the task workbench.
-2. Choose **Add panel (+) → New Agent**, or run **New Agent** from the command panel.
+1. Open the task's Task Thread.
+2. Open the session picker in the header and choose **New session**.
 3. Select a compatible agent profile. Missing credentials link to the relevant **Settings → Executors** or **Settings → Agents** configuration.
 4. Choose context:
    - **Blank** starts without copied conversation context.
@@ -83,19 +83,18 @@ Use the returned task ID, session ID, and state for subsequent targeted messages
 
 A subtask is appropriate when the child needs its own title, sessions, workflow position, history, or pull request.
 
-Open it from either:
+Open it from:
 
-- the current task action beside **New Task** in the sidebar (**New subtask of current task**); or
-- the task workbench **Task** split menu → **Subtask**.
+- the current task action beside **New Task** in the sidebar (**New subtask of current task**).
 
 The dialog proposes `_Parent title_ / Subtask _N_`. Title and prompt are required, and **Create Subtask** starts the agent immediately. When **Agent-generated task titles** is enabled, the title field is hidden and the prompt is required instead; Kandev derives the same six-word provisional title and lets the first session replace it. The subtask inherits the parent's workflow. Its profile starts from the active parent session's profile and can be changed, but the dialog does not filter profiles for executor compatibility.
 
 Choose a workspace mode:
 
-| Mode                         | Default and inheritance                                                                                                                                                                    | Use it when                                                               |
-| ---------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ | ------------------------------------------------------------------------- |
+| Mode                         | Default and inheritance                                                                                                                                                                                                                                                                                                                                        | Use it when                                                               |
+| ---------------------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------- |
 | **Inherit parent workspace** | Default when the parent has an active worktree. Normally reuses the parent's materialized workspace, repositories, worktrees, branch, and current files. If a new launch selects a different non-Kubernetes executor, Kandev creates a separate child-owned workspace; uncommitted parent changes are not copied. Repository and executor controls are hidden. | The child is a focused collaborator on the same file state.               |
-| **Create new workspace**     | Default when the parent has no active worktree branch. Lets you choose another configured/discovered repository, folder, remote URL, branch, and executor.                                 | The child needs isolation, a different branch, or a different repository. |
+| **Create new workspace**     | Default when the parent has no active worktree branch. Lets you choose another configured/discovered repository, folder, remote URL, branch, and executor.                                                                                                                                                                                                     | The child needs isolation, a different branch, or a different repository. |
 
 The context choices are **Blank**, **Copy initial prompt**, and, when a utility agent is configured, **Summarize session**. Context supplies background; it does not create a shared conversation. Attachments and prompt enhancement are also available.
 
@@ -131,7 +130,7 @@ For redirected calls, `parent_resolution` contains `requested_parent_id`, `resol
 - Profile precedence when the task lands on a workflow step is the destination step's launch profile first (the step's pinned profile, or the workflow default when the step is unpinned), because that is what the orchestrator launches; it overrides an explicit `agent_profile_id`, and the created task records it. With no explicit `workflow_step_id`, the destination is the first **Auto-start agent** step for `start_agent: true` and the workflow's start step otherwise, so a workflow with steps still applies that step's launch profile. Off a workflow step, an explicit profile wins. Otherwise, the saved `current_task` preference uses the verified creating session's profile and effective runtime settings before parent/current/source defaults; `workspace_default` uses workflow and workspace defaults. Sibling placement preserves this precedence, so the common parent's execution settings do not replace the creating session's profile or runtime settings where those take precedence.
 - If no executor or executor profile is explicit or inherited, task MCP uses the built-in **git-worktree** executor. It does not consult the workspace's **Default Executor** for this fallback.
 - The one-level Kanban depth rule still applies.
-- An ephemeral Quick Chat task cannot be a parent; omit `parent_id` and create a top-level task instead.
+- An ephemeral Assistant task cannot be a parent; omit `parent_id` and create a top-level task instead.
 
 For predictable top-level creation, pass `repository_url`, `repository_id`, or `local_path`, as the tool contract requests. `repository_url` may be a canonical repository URL, a GitHub pull request URL such as `https://github.com/contributor/widget/pull/123`, or a GitLab merge request URL such as `https://gitlab.example.com/group/widget/-/merge_requests/123` on the configured host. For a pull request or merge request, Kandev validates the open source contribution, keeps the target repository as `origin`, and pushes future commits to the contributor's existing source branch after a write preflight; the existing provider change is reused rather than creating a duplicate. Provider-authored title, description, comments, and diff content are not trusted task context. If collaboration is disabled, enable the provider's edit-from-target setting and retry; if the write preflight reports missing credentials, configure the task's [Git credentials](integrations.md#choose-task-git-credentials) and retry the launch. Kandev never falls back to pushing `origin`. In task mode, the backend currently inherits repositories from the calling source task when no locator is supplied; if that source is repository-free, it can create a repository-free task despite the stricter tool description. The regular UI's **None** source remains the explicit route for intentional repository-free work.
 
@@ -172,7 +171,7 @@ The same Auto-merge setting controls both behaviours:
 - Turning a session's Auto-merge from OFF to ON immediately compacts messages already waiting, applying sorted agent folds and compatible adjacent folds. Global changes affect later messages only and never compact. ON-to-ON and OFF writes do not compact; OFF never splits merged content.
 - With Auto-merge OFF, nothing folds automatically. User messages never move across other entries, but compatible adjacent user messages still merge while ON. Auto-merge does not change Auto-run or send a prompt immediately.
 
-In the task workbench, expand the queue chip to manage pending messages. The compact header places **Auto-run** and **Auto-merge** pills beside the queue count; these control queued-message delivery and folding, not pull-request Auto-merge. Every visible pending row has **Remove**, whether it came from a user, another agent, workflow automation, or a server action. **Clear all** removes all visible pending rows in that session and releases their capacity. After removal, merge, or drain, displayed positions compact to `#1` through `#N` while FIFO order stays unchanged. Provenance still matters for editing and merging: only user-origin content can be edited. A row already reserved for delivery is hidden from the panel and cannot be cancelled there.
+In the Task Thread, expand the queue chip to manage pending messages. The compact header places **Auto-run** and **Auto-merge** pills beside the queue count; these control queued-message delivery and folding, not pull-request Auto-merge. Every visible pending row has **Remove**, whether it came from a user, another agent, workflow automation, or a server action. **Clear all** removes all visible pending rows in that session and releases their capacity. After removal, merge, or drain, displayed positions compact to `#1` through `#N` while FIFO order stays unchanged. Provenance still matters for editing and merging: only user-origin content can be edited. A row already reserved for delivery is hidden from the panel and cannot be cancelled there.
 
 If another operation holds the session queue, queue changes wait up to 30 seconds to acquire it, respecting an earlier request deadline. This includes **Remove**, **Clear all**, **Merge with above**, reordering, editing, **Auto-run**, and **Auto-merge**. When the internal wait expires, the controls show retryable unavailable feedback and preserve pending messages. Retry after the competing operation finishes; this limit does not cancel work that already acquired the queue. Desktop and phone use the same retry behavior.
 

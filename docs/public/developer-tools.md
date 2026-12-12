@@ -1,17 +1,17 @@
 ---
 title: "Developer Tools"
-description: "Use quick chat, utility agents, saved prompts, voice input, editors, language servers, and task terminals."
+description: "Use the Assistant, utility agents, saved prompts, voice input, notifications, and the CLI-mode terminal."
 ---
 
 # Developer Tools
 
-Kandev includes short-lived chat, reusable AI helpers, dictation, file and editor integration, language servers, and terminals. Some tools run in a task environment; others run on the Kandev backend host or in the browser. That boundary determines which files, executables, credentials, and network services they can reach.
+Kandev includes short-lived chat, reusable AI helpers, dictation, notifications, and the terminal for CLI-mode agents. Some tools run in a task environment; others run on the Kandev backend host or in the browser. That boundary determines which files, executables, credentials, and network services they can reach.
 
 ## Quick path
 
-1. Use **Quick Chat** for disposable questions.
+1. Use **Assistant** for disposable questions.
 2. Use a task session for work that needs files, review, or workflow state.
-3. Add utility agents, editors, language servers, or terminals only when their host boundary is acceptable.
+3. Add utility agents or saved prompts only when their host boundary is acceptable.
 
 ## Configure Apprise notifications
 
@@ -73,8 +73,8 @@ restart the backend after you change it.
 
 ## Use CLI passthrough on a phone
 
-Open a task running in CLI passthrough mode. Its connected terminal shows the
-same navigation keys as a task terminal: **Esc**, arrows, **Enter**, and
+Open a task running in CLI passthrough mode. Its connected terminal shows a
+row of navigation keys: **Esc**, arrows, **Enter**, and
 **Tab**, followed by **Ctrl**, **Shift**, **^C**, **^D**, and other terminal
 keys. A horizontal swipe icon shows that the row scrolls. Swipe the row to reach
 more keys.
@@ -88,90 +88,71 @@ keyboard. Opening **Chat** or **Comments** hides the row and clears modifiers.
 It returns when those panels close and the terminal is connected. Switching
 away from the terminal also clears modifiers. Desktop input remains unchanged.
 
-## Quick Chat
+## Assistant
 
-Quick Chat is an agent conversation outside the board. Use it for repository orientation, experiments, and disposable questions that do not need workflow state, review gates, dependencies, or a delivery record.
+The Assistant is an agent conversation outside the board. Use it for repository orientation, experiments, and disposable questions that do not need workflow state, review gates, dependencies, or a delivery record.
 
 ### Comment on an agent reply
 
-In Task Chat or Quick Chat, select text from a settled agent prose reply, then select the comment button that appears beside the selection. On a phone or tablet, the comment button joins the row of icons above the composer instead, so your device's own selection menu cannot cover it. The same applies in Office threads, Markdown previews, and code files, where the button appears in the bottom-right corner. The editor works like plan comments: enter feedback and choose **Add** to keep it as pending context, or **Run** to send it immediately. Pending selections use the same inline highlight and comment badge as plans; select either one to update or delete the feedback. Pending message comments are kept for the current browser tab, appear as composer context chips, and are included in the next prompt as Markdown. If the agent is busy, **Run** queues the feedback for its next turn.
+In Task Chat or Assistant, select text from a settled agent prose reply, then select the comment button that appears beside the selection. On a phone or tablet, the comment button joins the row of icons above the composer instead, so your device's own selection menu cannot cover it. The same applies in Office threads. The editor works like plan comments: enter feedback and choose **Add** to keep it as pending context, or **Run** to send it immediately. Pending selections use the same inline highlight and comment badge as plans; select either one to update or delete the feedback. Pending message comments are kept for the current browser tab, appear as composer context chips, and are included in the next prompt as Markdown. If the agent is busy, **Run** queues the feedback for its next turn.
 
-To include a file with feedback on an agent reply, walkthrough step, or file line, open the paperclip and choose **Add files**. Wait for each file to finish uploading before you add or run the comment. The agent receives a readable file path with that comment. If an upload fails, retry it or remove the file to continue.
+To include a file with feedback on an agent reply, open the paperclip and choose **Add files**. Wait for each file to finish uploading before you add or run the comment. The agent receives a readable file path with that comment. If an upload fails, retry it or remove the file to continue.
 
 Inline comments are available only on ordinary settled prose. Streaming replies, tool/thinking/status output, plans, rich-block content, raw views, and user messages do not accept inline comments.
 
 ### Reference tasks and work items
 
-In Task Chat or an ordinary structured Quick Chat, type `#` at the start of a line or after whitespace, then enter part of a title or key. Kandev searches the active workspace's tasks and connected Jira, Linear, GitHub, GitLab, and Sentry sources, plus plugin reference sources. Results stay grouped by provider and type; a disconnected or slow provider does not hide results from another source.
+In Task Chat or an ordinary structured Assistant conversation, type `#` at the start of a line or after whitespace, then enter part of a title or key. Kandev searches the active workspace's tasks and connected Jira, Linear, GitHub, GitLab, and Sentry sources, plus plugin reference sources. Results stay grouped by provider and type; a disconnected or slow provider does not hide results from another source.
 
 Use the arrow keys and **Tab** or **Enter**, or select a row with pointer or touch. Selection inserts a chip without sending. The chip survives draft reloads and becomes a clickable reference after explicit send; messages queued while an agent is busy keep the same reference metadata. CLI-passthrough chat leaves `#` as literal text and does not search.
 
 Use `@` for files, saved prompts, and the current plan. New task lookup is under `#`; existing saved or sent `@task` references remain readable and sendable.
 
-Select **Quick Chat** beside **New Task** in the expanded sidebar, or select its standalone row in the collapsed sidebar. Quick Chat opens in a panel on the right side of the window, so the page beside it stays usable, and the panel stays open while you move between pages. Drag the panel's left edge to resize it; Kandev remembers the width. On a phone, the panel covers the screen.
+Select **Assistant** beside **New Task** in the expanded sidebar, or select its standalone row in the collapsed sidebar. The Assistant opens in a panel on the right side of the window, so the page beside it stays usable, and the panel stays open while you move between pages. Drag the panel's left edge to resize it; Kandev remembers the width. On a phone, the panel covers the screen.
 
-On a phone, open the hamburger app menu from a listing, task workbench, or
-shared page, then select **Quick Chat** or **Quick terminal**. The menu closes before the tool
-opens. The topbar menu button shows Quick Chat activity: a blue dot while a chat
-is running and a green dot when a reply is ready to read. Terminal tabs do not
-contribute to this activity indicator.
-
-On a phone, Quick Terminal includes the same shortcut row as a task terminal:
-**Esc**, navigation keys, **Enter**, and **Tab**, followed by **Ctrl**, **Shift**,
-**^C**, **^D**, and symbols. A horizontal swipe icon shows that the row scrolls.
-Swipe the row to reach more keys. Tap **Enter** to run a command or **^C** to
-interrupt it. Tap a modifier once for the next input, twice to keep it enabled,
-and again to turn it off. Shortcuts target the selected terminal and keep the
-keyboard focused. The row stays above the on-screen keyboard. Modifiers reset
-when you switch terminal tabs or close the view.
-
-### Recover a Quick Terminal
-
-After a shell exits or the backend restarts, the shell process and its state are gone. This includes environment changes, running commands, command history, and screen output.
-
-If Kandev requests a reload after restart, dismiss the Quick Terminal view.
-Select **Reload page**, then reopen Quick Terminal.
-
-To start a shell in the same tab, select the tab and then select **Start new shell**. Selecting or reopening a tab does not start a shell automatically. To open a separate shell, select **New Terminal**.
+On a phone, open the hamburger app menu from a listing, task, or shared page,
+then select **Assistant**. The menu closes before the panel opens. The topbar
+menu button shows Assistant activity: a blue dot while a chat is running and a
+green dot when a reply is ready to read.
 
 ### Start a chat
 
 1. Enter a non-empty opening prompt. Add files when they help explain the request. Wait for each
    file to finish uploading before selecting **Send**. Retry or remove a failed upload first.
-2. Choose an enabled agent profile. Quick Chat uses the workspace default when available.
-3. For an ordinary Quick Chat, select **+** beside Attach to choose a workspace repository.
+2. Choose an enabled agent profile. The Assistant uses the workspace default when available.
+3. For an ordinary Assistant conversation, select **+** beside Attach to choose a workspace repository.
    Each selected repository appears as a removable chip inside the prompt box.
 4. Choose a branch for each repository. Do not add the same repository twice.
 5. To inspect or change Kandev settings, workflows, agent profiles, or MCP configuration,
    select the settings icon beside Attach. Hover or focus the icon to read its description.
    On phones, the icon opens a sheet with that description and the **Configuration chat** switch.
    This option is hidden when the workspace already has a configuration conversation.
-6. Select **Send**. Quick Chat creates the conversation and delivers the opening prompt.
+6. Select **Send**. The Assistant creates the conversation and delivers the opening prompt.
 
-Quick Chat keeps the prompt, files, profile, and repositories in the setup after a creation error. Correct the problem and select **Send** again. After a conversation exists, a delivery error keeps the opening prompt in that chat for an explicit retry.
+The Assistant keeps the prompt, files, profile, and repositories in the setup after a creation error. Correct the problem and select **Send** again. After a conversation exists, a delivery error keeps the opening prompt in that chat for an explicit retry.
 
-Without a repository, Quick Chat uses the workspace's default executor. When that executor comes from a plugin, Quick Chat uses the only executor profile you can access for it. If no profile or more than one profile applies, setup stops before creating the chat. Add a profile in **Settings → Executors** when none is available, or use **New Task** to choose a profile when several are available. Selecting a repository switches Quick Chat to the built-in Worktree executor on the Kandev host, even when the workspace default is a plugin.
+Without a repository, Assistant uses the workspace's default executor. When that executor comes from a plugin, Assistant uses the only executor profile you can access for it. If no profile or more than one profile applies, setup stops before creating the chat. Add a profile in **Settings → Executors** when none is available, or use **New Task** to choose a profile when several are available. Selecting a repository switches Assistant to the built-in Worktree executor on the Kandev host, even when the workspace default is a plugin.
 
-If Kandev recognizes a terminal rate-limit error that it can retry safely, Quick Chat retries the accepted message up to five times. A status card shows progress and lets you cancel.
+If Kandev recognizes a terminal rate-limit error that it can retry safely, Assistant retries the accepted message up to five times. A status card shows progress and lets you cancel.
 
 Configuration Chat does not use repository selections. Its existing workspace permissions and Settings entry point remain in effect.
 
 Each selected repository gets an isolated worktree from the chosen branch. Uncommitted changes in your original checkout are not copied. Without a repository, Kandev creates an ephemeral working directory under `<KANDEV_HOME_DIR>/quick-chat/` (by default `~/.kandev/quick-chat/`).
 
-Quick Chat supports multiple tabs, tab renaming, and **+** to open another ordinary-chat setup. When you switch conversations or terminals, the selected tab is brought into view; you can scroll the tab row to browse others. Structured profiles show ACP chat; CLI-passthrough profiles show their PTY interface. The desktop window is resizable, while mobile uses a full-screen view.
+Assistant supports multiple tabs, tab renaming, and **+** to open another ordinary-chat setup. When you switch conversations or terminals, the selected tab is brought into view; you can scroll the tab row to browse others. Structured profiles show ACP chat; CLI-passthrough profiles show their PTY interface. The desktop window is resizable, while mobile uses a full-screen view.
 
 Your chats and their names are shared by every browser and device signed in to the same Kandev instance. Starting, renaming, or closing a chat on one device updates the others, and a device that was offline catches up when it reconnects.
 
 When **Settings > Preferences > Task Behavior > Tasks > Agent-generated task titles** is enabled, an ordinary
-Quick Chat starts with its normal provisional label and its owner agent can replace that label with a
+The Assistant starts with its normal provisional label and its owner agent can replace that label with a
 short title based on your first request. Structured and CLI-passthrough chats receive the title
 instruction through their existing first-turn path. The new title appears on every connected device
-and survives reload. Configuration Chat and Quick Terminal are excluded. If you disable the setting,
+and survives reload. Configuration Chat is excluded. If you disable the setting,
 or rename the chat first, the provisional or user-selected title remains authoritative.
 
 Closing a real chat tab permanently deletes its conversation and hidden backing task data. By default, it also removes the associated worktree. If the worktree has local changes, select **Permanently discard tracked and untracked changes** to remove it, or select **Keep workspace files** to retain the files. There is no undo for the conversation or task.
 
-Quick Chat conversations remain available until you explicitly delete them or their workspace. Stopping an agent preserves its tab and conversation.
+Assistant conversations remain available until you explicitly delete them or their workspace. Stopping an agent preserves its tab and conversation.
 
 If **Send** stays disabled, complete these steps:
 
@@ -184,7 +165,7 @@ If a repository is missing, make sure that it belongs to the current workspace. 
 
 ### Agent continuation goals
 
-Some ACP agents keep an explicit goal after a reply. When the selected task or Quick Chat session
+Some ACP agents keep an explicit goal after a reply. When the selected task or Assistant session
 reports an active goal, Kandev shows a **Goal Active** chip above the composer. Select the chip, or
 focus it with the keyboard, to read the goal and its status. The details explain that the agent may
 continue automatically between replies. They do not provide a wakeup time or change the agent's
@@ -222,7 +203,7 @@ Utility calls run as ephemeral processes on the Kandev backend host. Kandev reso
 
 ### Prompt suggestions
 
-Turn on **Suggest next prompt** in **Settings > Task behavior > Conversation** to see the reply you are most likely to send next as dimmed text in the empty chat composer of a task or Quick Chat. Press **Tab** (or tap **Use reply** on a phone) to fill it in for editing, press your submit shortcut to send it as is, or press **Escape** to dismiss it. Typing hides the suggestion; clearing the composer shows it again until the next turn.
+Turn on **Suggest next prompt** in **Settings > Task behavior > Conversation** to see the reply you are most likely to send next as dimmed text in the empty chat composer of a task or Assistant. Press **Tab** (or tap **Use reply** on a phone) to fill it in for editing, press your submit shortcut to send it as is, or press **Escape** to dismiss it. Typing hides the suggestion; clearing the composer shows it again until the next turn.
 
 Suggestions come only from agents whose adapter establishes native support. Today the only implemented source is Claude Code. Claude Code's suggestion arrives about two seconds after the turn ends and reuses the conversation's prompt cache.
 
@@ -236,7 +217,7 @@ Kandev never generates a suggestion of its own. For agents without native suppor
 
 The same settings page configures the **Configuration Chat Agent** for each workspace. Choose a profile, choose **No default**, or rely on the workspace default profile. Kandev remembers the first explicit selection as that workspace's configuration-chat default.
 
-Open Configuration Chat with the **Configuration chat** button in the Settings page header, turn on **Configuration chat** while creating a Quick Chat, or run **Configuration Chat** from the `Cmd/Ctrl+K` command menu. A workspace currently has one configuration conversation, and every entry opens that same conversation in the Quick Chat panel.
+Open Configuration Chat with the **Configuration chat** button in the Settings page header, turn on **Configuration chat** while creating an Assistant conversation, or run **Configuration Chat** from the `Cmd/Ctrl+K` command menu. A workspace currently has one configuration conversation, and every entry opens that same conversation in the Assistant panel.
 
 Configuration Chat uses a repository-less ephemeral task. Its configuration-mode MCP can inspect and change workflows, agent profiles, and MCP configuration, and can read, create, and update saved prompts by exact name. Every custom prompt is editable through these authorized tools; built-in prompts reject agent writes. The assistant should change a prompt only when the operator explicitly requests or agrees to the change, then read back the saved result. The selected profile's model, credentials, permissions, and external MCP settings apply. Review requested configuration mutations before approving them.
 
@@ -278,7 +259,7 @@ canvases are enabled, the workspace canvas setup form references it as
 the canvas authoring workflow at launch. Editing the prompt changes later
 canvas tasks; a user prompt with the same name keeps its own content.
 
-Initial task and Quick Chat launches also expand known references when no workflow step is configured. The stored message and the prompt sent to the agent keep the same saved-prompt context.
+Initial task and Assistant launches also expand known references when no workflow step is configured. The stored message and the prompt sent to the agent keep the same saved-prompt context.
 
 Workflow-step launches, profile switches, context resets, and replacement
 launches keep one matching saved-prompt expansion in the stored message and
@@ -324,7 +305,7 @@ Voice Mode is no longer built into Kandev. It ships as the
 from **Settings > Plugins**. Nothing in a Kandev install downloads a speech model, records audio, or
 holds a transcription key until you install it.
 
-Once installed, a microphone button appears beside the existing controls in task chat, Quick Chat,
+Once installed, a microphone button appears beside the existing controls in task chat, Assistant,
 task creation and new-session creation, on desktop and on a phone. Dictating inserts the transcript
 at your cursor; Kandev's own composer still owns the draft and the send.
 
@@ -350,203 +331,34 @@ re-picks their engine and language: preferences are not carried over.
 
 </details>
 
-## Files and editor integrations
+## Terminals
 
-Markdown files open in Preview by default on desktop and phones. To start new files in the source view, turn off **Open Markdown files in Preview** in **Settings > Preferences > Terminal & Editors > Editors**, then save. You can switch modes in an open file at any time. The setting applies to newly opened files and preserves the mode of files already open.
+The web app has no general-purpose shell. Two terminals remain, each owned by an agent:
 
+- **CLI-mode session:** a task whose session runs in CLI passthrough mode shows the agent's own terminal in place of the conversation. See [Use CLI passthrough on a phone](#use-cli-passthrough-on-a-phone) for the touch key row.
+- **Agent sign-in:** **Sign in** on an installed agent in **Settings > Agents** runs that CLI's login on the Kandev host. See [Agents and profiles](agents-and-profiles.md).
 
-To open a task folder in your file manager, open the **Open in editor** dropdown in the task toolbar and select **Open folder**. On a phone, use **Files → Workspace actions → Open workspace folder**. For tasks with several worktrees, choose the repository and branch to open.
+When a CLI or MCP server needs a sign-in during a task, Kandev tells you to sign in from the agent's CLI and retry; it does not open a shell for you. To run your own commands, use a terminal on the machine or executor that hosts the task.
 
-This opens Finder on macOS, the default file manager on Linux, or Explorer on Windows on the machine running Kandev. A browser connected to a remote Kandev instance does not open that folder on your own device. The host needs a desktop session and an available file manager.
+![Settings > Preferences > Terminal showing preferred shell, terminal font, and font size settings.](../screenshots/settings-terminal.png)
 
-The folder action is disabled when the host folder-opening command is unavailable
-(`open` on macOS, `xdg-open` on Linux, or `explorer` on Windows), or while its
-availability is unknown. The repository picker is also unavailable in that case.
+Open **Settings > Preferences > Terminal** (`/settings/preferences/terminal`) to configure:
 
-> **Security:** Embedded VS Code runs code-server with `--auth none` inside the task environment. Use it only with a trusted executor and network boundary.
-
-<details>
-<summary>Editor, language-server, and terminal details</summary>
-
-For an idle, non-archived task with a prepared workspace, **Files → + → Add repositories or folders** opens a tab-free source picker. **Add repository** offers a workspace repository, a local Git checkout, or a provider-backed/pasted remote URL. The workspace option shares task creation's saved/discovered selector, refresh, and create-repository actions. **Add folder** is available on Local/Local PC or Worktree. Every repository chooses one base branch, and Local/Local PC uses the current checkout without switching it. Local sources stay linked to the established workspace root; remote executors clone repository sources in their executor workspace and require a cloneable origin for local Git rows. Host folders are unavailable remotely, while **Upload folder** remains a separate copy flow when supported. Desktop uses a dialog; phones use a full-height drawer with a touch-sized repository menu. A mixed submission is atomic, and repository additions refresh repository-aware tools while folders remain Files-only. See [Tasks and workflows](tasks-and-workflows.md#add-sources-to-an-existing-task).
-
-The task **Files** panel browses, searches, opens, and edits task-worktree files. Directories appear before files, with numbered names in natural order (for example, `step2` before `step10`). In a multi-repository workspace, active checkout roots use their repository names. Search results and chat attachments can show those names while retaining the checkout's canonical file path. Kandev rejects file paths that escape the resolved worktree. A session with one worktree opens that worktree directly in a host editor. When a session has several worktrees, the editor button asks which repository or worktree to open, and each configured editor in the adjacent menu expands to the same repository-and-branch picker. Check that selection before launching an editor from a multi-repository task. Older API clients that omit `worktree_id` retain the first-worktree fallback.
-
-On desktop and tablet, renaming or moving a file or its containing folder in **Files** keeps an open editor's unsaved text attached to the new path. Save writes that text to the renamed file. The editor's undo history may reset after a rename. If the destination is already open in a different editor, close that editor and retry. Renames made outside **Files** are not tracked by this behavior. The phone file viewer is read-only.
-
-In the desktop file editor, an agent change detected while you have local edits
-keeps your text and offers **Reload** to use the detected agent version. If a
-save is still finishing, its receipt does not dismiss a newer detected version.
-A successful save records the text submitted; typing made afterward stays unsaved.
-Choose **Reload** only when you want to replace the current text with that version.
-
-Files and workspace search omit only recovery artifacts that Kandev has registered for that workspace. A similarly named user file remains visible. A repository label changes display text only; file open, search, and chat-context actions continue to use the canonical path.
-
-### Preview an HTML file
-
-Open an `.html` or `.htm` file in **Files**, then select **Preview HTML**. Kandev publishes the current editor buffer to an ephemeral static server, so the preview includes unsaved changes while the source file stays dirty and unchanged on disk. On desktop, the preview replaces the editor body. On mobile, it replaces the source in the focused full-height viewer. Select **Show code** to return to the same source buffer. Select **Refresh HTML preview** to publish the latest buffer again, or use the Browser button to open the published page in a separate **Browser** panel.
-
-You can also preview an HTML file from its diff. In **Changes**, or in the expanded **Review** dialog, select **Preview HTML** in the file header. On phones, the same action is in the file actions menu. The preview replaces only that file's diff body, keeps the diff surface open, and provides **Show diff** to return. This preview reads the complete current workspace file rather than the patch, so staged, committed, and pull-request rows can look different from what you see. The preview states that source before you activate it. Deleted files and known binary files do not offer the action, and a file that is binary when read is never published. If the workspace read or publication fails, the preview keeps **Retry HTML preview** and **Show diff** available. Preview starts only when you select the action, so reloading or reopening the review returns to the diff instead of executing HTML.
-
-The preview uses the native browser engine. HTML, CSS, JavaScript, inline event handlers, browser APIs, forms, popups, and normal browser navigation behave as they do in a regular page. A visible warning identifies the preview as trusted workspace code. Preview only HTML you trust because this feature does not claim to isolate hostile content from the browser or task environment.
-
-Relative and root-relative URLs resolve from the selected task repository or workspace root. Static files use their normal browser content types, and the current entry document is held in memory. The static server does not persist the overlay, run a build, provide HMR, or proxy an application backend. It bounds one entry document to 5 MiB and keeps at most 32 recently published overlays per agentctl instance.
-
-Closing the preview, file tab, focused viewer, or optional Browser panel removes that view but does not stop the shared static server. One bounded server is reused for the agentctl session and stops when that task runtime is torn down. If the page needs a build pipeline, HMR, backend routes, or project services, start a development server and open it in the **Browser** panel instead. If the task session stops, publish the file again or select **Retry** after the session becomes available. Preview URLs and in-editor preview state are not restored as durable file state.
-
-### Comment on a rendered preview
-
-Select text in a Browser panel or rendered HTML-file preview to comment on it directly: a **Comment** button appears beside the selection, or in the bottom selection bar on touch devices. The same comment form used for plan, chat, and file comments opens next to the selection (a bottom sheet on touch devices). Enter a comment and select **Add**, or press Ctrl+Enter (⌘+Enter on macOS).
-
-For more than one comment, select **Annotate** to enter annotation mode. The preview gets an outline and a toolbar. On desktop the toolbar floats at the top; drag its handle to move it off the content you want to capture, and double-click the handle to put it back. Kandev remembers its position on each device. On touch devices the toolbar is docked at the bottom:
-
-- **Interact** uses the page normally, including commenting on a text selection.
-- **Text** captures each text selection.
-- **Element** outlines the candidate under the pointer and captures the element you click.
-- **Region** captures each rectangle you drag. Drag an outline to move it, or drag a corner to resize it; the image is recaptured and the comment kept.
-
-The selected tool stays active after each capture, so you can mark several places in a row. While you write a comment on a text or element capture, the tool pauses and keeps the captured target highlighted. Choosing another tool closes an open comment, as **Close** does, so the new tool works at once. Leave the mode with **Exit**, or press Escape: it first closes an open comment form, then switches to **Interact**, then exits. Escape works whether focus is in Kandev or inside the page. After you leave the mode, numbered markers stay on text and elements you commented on, as comments stay highlighted in chat and plans. Click a marker to edit or delete its comment without entering the mode. Hover a marker to highlight the text or element its comment is about; the highlight stays while that comment is open. Region outlines appear only in annotation mode.
-
-Comments are always written in a comment box next to the capture. On desktop, a comments panel also opens beside the preview the first time you enter the mode. It lists saved comments and unsaved drafts, numbered like their markers on the page. The highlighted count on the toolbar shows and hides the panel; hiding it gives the page the full width. Kandev remembers on each device whether the panel was open. On touch devices the list is a bottom sheet that starts hidden.
-
-Select a number on the page, or **Edit** in the list, to edit or delete that comment in its comment box; picking an entry in the list scrolls the page to it. Closing a new capture's comment with **Close**, Escape, or a click elsewhere removes the capture if you typed nothing, and keeps it as an unsaved draft (shown dashed) if you did. **Annotate** shows a dot while drafts exist; use **Resume** or **Discard** under **Unsaved**. Drafts last until you add or discard them, or close the preview.
-
-Element mode outlines and labels the candidate under the pointer, keyboard focus, or active touch before selection. Text feedback keeps the exact selected text together with its containing element, DOM range endpoints, rendered rectangles, scroll position, viewport size, and device pixel ratio. This position data lets the agent identify text that JavaScript generated or that the live page no longer contains.
-
-The Region tool rasterizes the selected part of the rendered document and shows the PNG before saving. While it captures, the region keeps an animated outline, and the image shows what was under the rectangle when you released it, even if you scroll meanwhile. A capture that does not finish within 15 seconds is removed with an error. A screenshot is limited to 16 megapixels and 10 MiB. Saved and unsaved screenshots together are limited to 10 per task; at the limit the Region tool is disabled with a message until you send or delete some. A failed capture or upload keeps a retryable draft; discarding it removes its staged image. If a moved or resized region cannot be recaptured, the previous outline and image stay.
-
-Region outlines follow the page and any inner panel they were drawn in as you scroll. They also follow the content they were drawn over when the page's layout moves it, such as when the comments panel opens or the window resizes. When that content is removed, hidden, or changes size, the outline turns into a dashed amber warning: the saved screenshot still shows the original area, and moving or resizing the region captures it again from its new position. Kandev never captures again on its own; a capture always takes what is visible inside the outline. Hover a region (or tap its eye button on touch devices) and select **Show capture** to compare the saved screenshot with the live page. Content that scrolls inside a canvas, such as a Flutter app, does not move the outline; the captured image is unaffected.
-
-Previewed pages keep their WebGL drawing buffers, so screenshots of WebGL content drawn on the page's main thread contain the rendered pixels. This includes Flutter web builds made with `flutter build web` and with `--wasm`. Content the rasterizer cannot read still comes out blank or different:
-
-- Canvases rendered inside a worker, which browsers allow only on cross-origin-isolated pages. Kandev previews are not cross-origin isolated, so Flutter renders on the page's main thread there.
-- Some video, font, and cross-origin resources.
-
-When a capture over a canvas comes out as a single solid color, the comment form shows a warning under the thumbnail. Check the image before adding it: a genuinely solid area is fine to keep.
-
-<details>
-<summary>Flutter element feedback</summary>
-
-Flutter draws its UI on a canvas, so the **Element** tool only finds the whole `flutter-view` by default. Call `SemanticsBinding.instance.ensureSemantics()` in your app's `main()` to expose Flutter's semantics tree; element feedback then anchors to the individual `flt-semantics` nodes.
-
-</details>
-
-Saved feedback belongs to the task. It remains pending while you navigate between routes, close or reopen previews, switch task sessions, reload the browser, or restart Kandev. The active task composer shows the shared pending count. Review, edit, or delete items from the toolbar's count, or select a saved region's outline to edit its comment; editing opens the same comment form. None of the captured content reaches an agent until you use the ordinary chat **Send** action.
-
-Send addresses the selected task session. An idle session receives the feedback directly; a busy session receives the same text, element metadata, and PNG attachments through its durable queue. Kandev removes only the exact saved versions accepted with that message. A validation, capacity, attachment, or version conflict leaves the feedback and composer draft available for correction and retry. The preview server and navigated page state remain ephemeral even though the saved feedback is durable.
-
-Open the context menu on any file or folder in the Files tree: right-click on desktop or long-press on touch to see **Open in \<editor\>**, which launches your default editor at that path instead of at the worktree root. When more than one editor is configured, **Open in other editor** lists the rest. When the tree is rooted above the worktrees (a multi-worktree task or any task that has had sources attached), Kandev resolves the clicked path back to its own worktree, so no picker is needed. The action is hidden for entries that belong to no worktree, such as an attached plain folder, because the editor launch is resolved against a worktree. It is also hidden while several files are selected, because it applies to a single path.
-
-**VS Code (Embedded)** runs code-server inside the active task environment and displays it in a workbench panel. Opening it starts code-server independently of the agent process. It launches with `--auth none` and binds `0.0.0.0` on a random port inside that runtime; network/firewall isolation is therefore important, especially for Local, Kubernetes, and SSH environments. If the binary is absent, agentctl attempts to download it into `~/.kandev/tools/code-server`; first use needs a supported execution platform and access to the [code-server release](https://github.com/coder/code-server/releases/tag/v4.130.0). Native Windows Local and Worktree sessions do not support this integration. Linux-backed Local Docker, Kubernetes, Sprites, and supported SSH sessions can offer it even when the Kandev app runs on Windows. The task-detail topbar follows the active session's executor capability, never the visitor's browser platform; other configured editors remain available. Use the panel error and task-environment logs when installation, startup, or proxying fails.
-
-Use the workbench top bar's split-editor action to open the selected session worktree in the default editor. Its menu lets you choose another configured editor. A file's **Open with** menu can also open a specific editor, copy the path, or ask the operating system to show the folder. External-editor file actions use the file's repository worktree when it can be identified. If the repository target is unavailable or ambiguous, those editor actions are disabled until it can be resolved.
-
-Open **Settings > Preferences > Terminal & Editors** (`/settings/preferences/terminal-editors`) to set a default and configure integrations. Kandev discovers these built-in desktop editors when installed:
-
-- Visual Studio Code
-- Zed
-- Cursor
-- Windsurf
-- IntelliJ IDEA
-- GoLand
-- PhpStorm
-
-You can add:
-
-- a custom command with `{cwd}`, `{file}`, `{rel}`, `{line}`, and `{column}` placeholders;
-- VS Code Remote SSH with a required host and optional user and URI scheme;
-- a hosted editor base URL, to which Kandev adds file or folder query parameters.
-
-Only organization administrators can add or change custom editors when authentication is enabled. Desktop editor discovery and custom commands run on the Kandev backend host. The executable must be installed there and visible in its `PATH`; in a remote browser deployment, a local-editor command may therefore launch on the server rather than your laptop. Remote SSH needs a reachable SSH host and a registered VS Code URI handler. Hosted URLs need an accessible service and receive the absolute backend-host path in their `file` or folder query parameter. Configure only trusted custom commands because invoking one executes it on the host.
-
-## Language servers
-
-![Settings > Preferences > Terminal & Editors showing language-server cards, auto-start controls, status location, and server configuration.](../screenshots/settings-terminal-editors.png)
-
-Language-server settings are part of **Settings > Preferences > Terminal & Editors**. Kandev currently registers servers for:
-
-- TypeScript and JavaScript;
-- Go;
-- Rust;
-- Python;
-- Kotlin through the official `kotlin-lsp`. Kotlin support is experimental because the upstream server is still alpha.
-
-Auto-start and auto-install are off for every language by default. Enable only the languages used by the workspace, then save settings. Each language card keeps its installation command, prerequisites, and managed destination visible next to the auto-install setting, including for touch and keyboard users. Open the language-server control to inspect its status and use the explicit **Start**, **Stop**, or **Retry** action. Browser-local storage remembers manual enablement for that session and language. If you stop an auto-started server, it stays off for that session and language in the current browser tab, even if a matching editor reopens, until you explicitly start it again or reload the page. Kandev disconnects an unused server connection after two minutes.
-
-**Status location** defaults to the active file's editor toolbar. On a fine-pointer desktop with **Show status bar** enabled under **Settings > Preferences > Appearance > Status Bar**, you can instead place it in that bar; the item follows the active supported file and is absent on unsupported files and non-file panels. Turning the status surface off moves the item back to the editor toolbar without overwriting its saved location. A touch-oriented tablet also keeps the saved preference but uses the 44 px editor-toolbar control and bottom drawer. The phone file viewer has no LSP control.
-
-Language servers run beside the project on the **task host**, with the task workspace as their working directory. V1 supports Local PC and Local Docker tasks. Kubernetes, SSH, Sprites, and remote-Docker tasks show an unsupported-executor state instead of starting a server; an LSP request alone does not launch or resume those task resources. The desktop Monaco editor wires diagnostics plus completion, hover, definition, references, signature help, and semantic tokens when the server advertises them. TypeScript/JavaScript built-ins remain available to other sessions and models, and for features the active external server does not advertise or Kandev does not replace. After a file is successfully saved, Kandev sends its latest content change before notifying an active server that requested save synchronization; a failed save sends no save notification. The mobile file viewer does not start language servers in the background.
-
-Only enable Kotlin language support for repositories you trust. Kotlin project import can evaluate Gradle or Maven build configuration on the task host; use a disposable Local Docker executor when the repository or its build files are untrusted.
-
-Server lookup checks the task host's `PATH` and its `~/.kandev/lsp-servers` directory. The managed cache resolves `~` from the same task `HOME` used to execute installer commands, including executor-provided environment overrides. Auto-install uses different toolchains:
-
-- TypeScript/JavaScript and Python install npm packages into Kandev's language-server storage;
-- Go runs `go install ...@latest` and therefore needs a working Go toolchain. Result discovery follows `GOBIN`, `GOPATH`, and the task user's default Go workspace, including `%USERPROFILE%\go\bin` on Windows;
-- Rust downloads a release for supported macOS or Linux, x86-64 or ARM64 task hosts. The Editors checkbox is a global preference; agentctl applies it only when the active task host supports the installer. A Windows Local PC task therefore needs a manual installation, while a Linux Local Docker task can auto-install Rust even when Kandev itself runs on Windows. If the selected task host has no supported installer, its status directs you to install the server manually even before you enable auto-install;
-- Kotlin is manual-only. Follow the [official Kotlin LSP installation guide](https://kotlinlang.org/docs/kotlin-lsp.html), then verify `command -v kotlin-lsp` and `kotlin-lsp --version` in the task environment.
-
-For a Local PC task, start Kandev from an environment whose `PATH` includes the server executable. For a Local Docker task, the host installation is not visible: add the executable and its runtime requirements to the executor image or prepare script, then recreate the task container. A Kotlin server in a Local Docker task must therefore be resolvable by `command -v kotlin-lsp` inside that container. If a managed installation fails, the language-server status preserves the detailed installer output after the connection closes.
-
-The default Go server configuration enables semantic tokens. A custom language-server configuration must be a JSON object; Kandev returns it through the language-server workspace configuration request and notifies an already-running server immediately after a saved change. Installing a language server does not install project dependencies or make an unsupported language available. If the task host cannot launch a discovered executable, the editor shows a localized start-failure status while the detailed execution error remains in backend logs. Check the backend log/status, executable `PATH`, supported host platform, toolchain/network access, project dependencies, and that the file belongs to the active task worktree.
-
-The status surface separates process startup, the LSP `initialize` request, and server-reported background project analysis. **Server process started** means the executable is running but has not yet answered `initialize`; definitions and references across files remain unavailable during that stage. After one minute, Kandev calls out the long wait without stopping the server. For Kotlin, a Gradle project import is one possible cause, especially in a large or multi-module codebase. **Stop** remains available throughout.
-
-Kandev does not impose an automatic initialization timeout or invent a percentage or ETA. Some valid project imports take several minutes, and LSP has no universal indexing-progress contract. When a server reports standard work-done progress, Kandev shows its title, message, percentage, and concurrent work-item count when available. Those values describe only the work item the server reported; its completion does not guarantee that every cross-file definition or reference is ready. If cross-file navigation is still incomplete, leave the server running while its project model warms up, or stop it explicitly if the wait is unexpected.
-
-Each browser window owns an independent lease for the task-host language-server process. Closing a browser window or losing its network connection detaches the window while the lease continues to drain server messages. Reopening the task can reattach to that lease without a second `initialize`; duplicated tabs and other windows receive independent leases. Current diagnostics are cleared on detach and restored only after the editor resends its open files.
-
-**Stop** releases that window's lease, and closing the last editor releases it after two minutes. Closing the browser retains a detached lease for up to one hour; reopening it resets that deadline, and an attached editor has no expiry deadline. Expiry releases the language server and lets normal task-host cleanup resume. Archiving or deleting the task starts background runtime cleanup that releases its leases. Stopping the task runtime or Kandev also releases its leases. Kandev allows eight active or detached leases by default; operators can change that startup limit with `KANDEV_LSP_MAX_CONNECTIONS`. If the limit is reached, a new request is rejected while every lease is attached. When a detached lease is available, Kandev evicts the one detached longest. After expiry, eviction, or a backend restart, the next eligible connection starts a fresh server and project analysis must run again. If the toolbar says the server is unavailable, distinguish a missing task-host binary from an unsupported executor or the active-lease limit before retrying.
-
-Kandev ignores the retired `features.lspBrowserContinuity` override and the old
-`KANDEV_FEATURES_LSP_BROWSER_CONTINUITY` environment variable. Installations
-that used either value to disable continuity now use task-host leases.
-
-During a temporary browser-to-backend transport failure, the status changes to **Reconnecting** while Kandev attempts to reattach; browser closes `1005` and `1006`, backend restart close `1001`, and backend transport close `4009` do not prove that the language server exited. A confirmed server process exit uses `4006` and shows the server-exited state with **Retry**. Close `4010` means the task runtime stopped, so Kandev ends that lease without reconnecting it.
-
-## Integrated terminal
-
-The task terminal is a PTY in the task environment. Local tasks run through the local environment; Docker, SSH, and other remote executors route the terminal to their configured runtime.
-
-When the workspace uses managed GitHub credentials, a new terminal receives the same task-scoped
-Git and GitHub CLI routing as its agent. **Inherit executor Git credentials** leaves that routing
-to the selected executor instead. The environment is fixed when the PTY starts, so reopen a
-terminal after a session resume or credential-policy change.
-
-On desktop, select **+ > Terminals > New Terminal**. Parked terminal sessions can appear in the same menu for reopening. The tab context menu offers **Rename** and **Terminate**, not a separate Close action. Selecting the tab's **X** deletes the terminal and asks for confirmation when it is busy. Removing the panel through layout management can instead park it and keep its PTY alive; terminating a live terminal or deleting a parked entry destroys it. On mobile, select **Terminal** in task navigation and use the terminal picker to create another.
-
-When tasks share a workspace or execution environment, each task keeps its own ordinary terminals. Switching tasks opens the selected task's terminal, and panel or layout restoration checks ownership before reconnecting. A terminal from a sibling task never appears in the terminal list and is never renamed, parked, or removed by another task's recovery.
-
-When you scroll up in a task terminal or desktop dev-server output, select **Jump to latest output** to return to the newest output. The action disappears at the bottom. New output does not pull you away from the scrollback you are reading.
-
-Do not confuse a user terminal with a CLI-passthrough agent tab: both use PTYs, but only the agent tab is the agent's native interface. `Cmd/Ctrl+J` toggles the bottom terminal area.
-
-![Settings > Preferences > Terminal & Editors showing shell, terminal font, font size, and link settings.](../screenshots/settings-terminal.png)
-
-Open **Settings > Preferences > Terminal & Editors** (`/settings/preferences/terminal-editors`) to configure:
-
-- preferred shell, which defaults to the system shell; the built-in choices are zsh, bash, and sh on macOS/Linux, and PowerShell (`pwsh`), Windows PowerShell, and cmd on Windows, plus a custom executable;
+- preferred shell, which defaults to the system shell; the built-in choices are zsh, bash, and sh on macOS/Linux, and PowerShell (`pwsh`), Windows PowerShell, and cmd on Windows, plus a custom executable. Kandev passes it to agents started on local executors;
 - terminal font, with a default Menlo/Monaco-style stack;
-- font size, default 13 px and allowed range 8–24 px;
-- URL handling, which defaults to a new browser tab and can instead use Kandev's built-in browser panel.
+- font size, default 13 px and allowed range 8–24 px.
 
-Shell changes apply whenever a new or restarted terminal is created, including inside an existing task. Only an already-live PTY keeps its current shell. A custom shell must exist in the task environment. Fonts render only when available to the browser. Commands can behave differently from your login shell because the executor may use another user, `PATH`, credentials, working directory, or startup files.
-
-If no terminal can be created, wait for the task environment to become ready and confirm its executor is reachable. If a reopened terminal is dead, create a new one; the original PTY or remote connection may have exited.
-
-</details>
+Font settings apply to the CLI-mode and sign-in terminals and render only when the font is available to the browser. The old `/settings/preferences/terminal-editors` address opens the same page.
 
 ## Choose the right surface
 
-| Need                                             | Use                          |
-| ------------------------------------------------ | ---------------------------- |
-| Disposable question or experiment                | Quick Chat                   |
-| Board history, branch, review, dependency, or PR | A normal task and workflow   |
-| Small generated title, summary, or description   | Utility agent                |
-| Reusable task-chat instructions                  | Saved prompt                 |
-| Dictate into chat                                | Voice Mode                   |
-| Browse or edit task files                        | Files and editor integration |
-| Diagnostics for supported languages              | Language server              |
-| Run a command in the task runtime                | Integrated terminal          |
+| Need                                             | Use                        |
+| ------------------------------------------------ | -------------------------- |
+| Disposable question or experiment                | Assistant                  |
+| Board history, branch, review, dependency, or PR | A normal task and workflow |
+| Small generated title, summary, or description   | Utility agent              |
+| Reusable task-chat instructions                  | Saved prompt               |
+| Dictate into chat                                | Voice Mode                 |
+| Drive a CLI agent through its own interface      | CLI-mode session           |
 
 Related: [Use Kandev](use-kandev.md), [Sessions and review](sessions-and-review.md), [Agents and profiles](agents-and-profiles.md), and [Integrations](integrations.md).

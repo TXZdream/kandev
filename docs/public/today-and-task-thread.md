@@ -1,0 +1,99 @@
+---
+title: "Today and the Task Thread"
+description: "Direct agents from the Today inbox, follow each task in its thread, undo assistant changes, and change setup in place."
+---
+
+# Today and the Task Thread
+
+This guide is for anyone who directs agents rather than reading their code. It shows where work that needs you appears, how to start a task from a goal, how to follow one task, and how to change setup without leaving what you are doing.
+
+## Quick path
+
+1. Open **Today** (the first rail entry, at `/`) and answer anything under **Needs you**.
+2. Type a goal in the composer and send it to the **Assistant**, which creates the task.
+3. Open the task from **Running** or **Done** to follow it in its thread.
+4. Review the finished change on its pull request or merge request.
+
+## Work from Today
+
+Today has three lists for the current workspace:
+
+- **Needs you:** clarification questions, actions waiting for your confirmation, failed tasks, and pull requests that need attention. It is one list, oldest first, so the longest wait is at the top. Answering a question or resolving an action removes its row in place.
+- **Running:** tasks with an agent at work.
+- **Done:** tasks finished in the last 24 hours, each with one sentence from the agent's latest reply. Select **Show earlier** for older ones.
+
+**Board** in the rail opens the workflow board when you want to see every task by stage. Links that select a board item open the board.
+
+An empty workspace shows starter goals named after its first repository. Selecting one fills the composer.
+
+## Start a task from a goal
+
+Type what you want built or changed in the composer, then send it. The **Assistant** opens beside the page with your goal ready to send.
+
+The Assistant creates the task from your words. It chooses:
+
+- **Repository:** the one you named, otherwise the one this workspace used most recently, otherwise the only one. When several repositories qualify and none was used recently, it asks you which one and creates nothing until you answer.
+- **Workflow:** the most recently used one, otherwise the first.
+- **Agent:** the workspace default agent.
+
+The new task appears as a card in the conversation with a link and its repository, workflow, and agent. The agent starts immediately, so the repository and agent are fixed. Select the workflow chip to move the task to another workflow; the move can be undone like any other assistant change.
+
+If the workspace has no repository or workflow yet, the Assistant says so and creates nothing.
+
+## Undo assistant changes
+
+When the Assistant changes configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover stage additions and edits, stage reordering, workflow moves, and the workspace default agent.
+
+- Undo restores the value from before that change.
+- If the same thing changed again afterwards, Undo is refused. Undo the newer change first.
+- Undone changes stay listed and are marked **Undone**.
+
+Select **Change history** in the Today header to see every journaled change in the workspace, newest first. Each row names who made it and opens the conversation that produced it.
+
+## Confirm actions that cannot be undone
+
+Deleting a task, workflow, workflow step, agent profile, executor profile, or task plan cannot be undone. When the Assistant wants to do one of these, it stops and shows a card marked **Needs confirmation** instead.
+
+- Select **Confirm** to run the action, or **Cancel** to leave everything unchanged.
+- Open cards also appear under **Needs you** and pinned at the top of the affected task's thread.
+- A confirmed action appears in **Change history** as confirmed by you and cannot be undone.
+
+## Follow a task in its thread
+
+Opening a task shows its thread: one column with the task's state, decisions waiting on you, and the conversation with the agent.
+
+The header shows:
+
+- the task's state and a one-sentence outcome from the agent's latest reply;
+- the pull request chip once a pull request is linked, with check and review status on hover;
+- **Code host unavailable** with the branch name when the task's GitHub repository has no signed-in connection;
+- the session picker, task actions, and the workflow stage bar with **Edit stages**.
+
+The conversation folds each agent turn's tool calls into one expandable summary. File edits and per-turn changed files appear as read-only rows with their paths and line counts. Review the code itself on the pull request or merge request.
+
+Select **Panels** to open the task plan, background work, or a plugin's task panel in a side sheet (a bottom sheet on a phone). The conversation and any unsent composer text stay in place.
+
+A task whose session runs in CLI mode shows the agent's own terminal in place of the conversation.
+
+Older task links that carry `layout`, `mode`, or `simple` parameters still open the thread; those parameters are ignored.
+
+## Change setup in place
+
+Some setup can be changed where you see it, with the same receipt and **Undo** as an assistant change:
+
+- **Edit stages** in a board column header, beside the phone column switcher, or in the task's stage bar opens the workflow's stages. Add a stage, or select one to edit its name and instructions.
+- **Workspace defaults** in the Today header sets the workspace default agent.
+
+Each change applies to the current workspace, shown as **Scope: This workspace** beside **Apply**.
+
+## Find everything else in System Setup
+
+The rail's **System Setup** entry lists every other setting by area: agents and credentials, connections and integrations, executors, updates and backups, preferences, workspaces, and administration. Search at the top finds a setting by name. Each row opens the existing settings page, and its back link returns to System Setup.
+
+`/settings` opens System Setup. Settings pages keep their `/settings/...` addresses, so saved links still work.
+
+## Related pages
+
+- [Sessions and Review](sessions-and-review.md) for parallel sessions, clarification answers, and pull request automation.
+- [Tasks and Workflows](tasks-and-workflows.md) for workflow stages, moves, archive, and deletion.
+- [Developer Tools](developer-tools.md) for the CLI-mode terminal and agent sign-in.

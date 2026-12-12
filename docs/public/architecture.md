@@ -62,7 +62,7 @@ Layouts vary by domain. Handlers translate HTTP or WebSocket requests; some doma
 
 HTTP clients in `lib/api/domains/` and domain hooks in `hooks/domains/` issue requests. `lib/state/` hydrates and composes store slices. `lib/ws/` routes live updates into that state. The backend remains authoritative; the client must recover from missed, duplicate, or stale events.
 
-See [Web development](web-development.md) for settings and workbench ownership.
+See [Web development](web-development.md) for settings and Task Thread ownership.
 
 ## Task runtime and agentctl
 

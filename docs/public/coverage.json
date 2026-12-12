@@ -3,9 +3,14 @@
   "areas": [
     {
       "id": "retained-usage-reporting",
-      "audiences": ["user", "operator"],
+      "audiences": [
+        "user",
+        "operator"
+      ],
       "stability": "stable",
-      "docs": ["usage-history"],
+      "docs": [
+        "usage-history"
+      ],
       "sources": [
         "apps/backend/internal/analytics/repository/sqlite/usage_history_report.go",
         "apps/backend/internal/analytics/repository/sqlite/usage_history_report_source.go",
@@ -174,6 +179,40 @@
       "mcpTools": []
     },
     {
+      "id": "today-and-task-thread",
+      "audiences": [
+        "user"
+      ],
+      "stability": "stable",
+      "docs": [
+        "today-and-task-thread"
+      ],
+      "sources": [
+        "apps/web/components/today-inbox/today-needs-you.tsx",
+        "apps/web/components/today-inbox/today-composer.tsx",
+        "apps/web/components/task-thread/task-thread.tsx",
+        "apps/web/components/task-thread/task-thread-panels.tsx",
+        "apps/web/components/assistant-holds/confirmation-card.tsx",
+        "apps/web/components/in-place-config/workflow-stages-overlay.tsx",
+        "apps/web/components/in-place-config/workspace-defaults-overlay.tsx",
+        "apps/web/components/system-setup/system-setup-sections.ts",
+        "apps/backend/internal/mcp/server/goal_task_tools.go"
+      ],
+      "tests": [
+        "apps/web/e2e/tests/today/today-inbox.spec.ts",
+        "apps/web/e2e/tests/today/mobile-today-inbox.spec.ts",
+        "apps/web/e2e/tests/task-thread/task-thread.spec.ts",
+        "apps/web/e2e/tests/task-thread/mobile-task-thread.spec.ts",
+        "apps/web/e2e/tests/in-place-config/in-place-config.spec.ts",
+        "apps/web/e2e/tests/system-setup/system-setup.spec.ts",
+        "apps/web/components/system-setup/system-setup-sections.test.ts",
+        "apps/backend/internal/mcp/server/goal_task_tools_test.go"
+      ],
+      "mcpTools": [
+        "create_task_from_goal_kandev"
+      ]
+    },
+    {
       "id": "task-lifecycle",
       "audiences": [
         "user"
@@ -250,7 +289,6 @@
         "apps/backend/internal/mcp/server/question_handlers.go",
         "apps/backend/internal/mcp/handlers/question_handlers.go",
         "apps/backend/internal/clarification/resolver.go",
-        "apps/web/components/task/dockview-session-tabs.ts",
         "apps/web/components/threads/thread-task-actions.tsx",
         "apps/web/components/task/task-management-surface.tsx",
         "apps/backend/internal/agentctl/server/adapter/transport/codexappserver/adapter.go",
@@ -269,7 +307,6 @@
         "apps/backend/internal/mcp/handlers/agent_permissions_test.go",
         "apps/backend/internal/integration/agent_permission_mcp_test.go",
         "apps/backend/internal/mcp/server/external_integration_test.go",
-        "apps/web/components/task/dockview-session-tabs.test.ts",
         "apps/web/e2e/tests/task/threads-task-actions.spec.ts",
         "apps/web/e2e/tests/task/mobile-threads-task-actions.spec.ts",
         "apps/backend/internal/agentctl/server/adapter/transport/codexappserver/adapter_test.go",
@@ -322,18 +359,14 @@
         "apps/backend/internal/mcp/handlers/task_plan_edit.go",
         "apps/backend/internal/mcp/handlers/task_plan_recovery.go",
         "apps/backend/internal/task/service/plan_exact_edit.go",
-        "apps/backend/internal/task/service/plan_revision_recovery.go",
-        "apps/web/components/review/review-dialog.tsx",
-        "apps/web/components/review/walkthrough-overlay.tsx"
+        "apps/backend/internal/task/service/plan_revision_recovery.go"
       ],
       "tests": [
         "apps/backend/internal/mcp/handlers/review_test.go",
         "apps/backend/internal/mcp/handlers/task_plan_safe_edits_test.go",
         "apps/backend/internal/mcp/server/task_plan_safe_edits_integration_test.go",
         "apps/backend/internal/task/service/plan_exact_edit_test.go",
-        "apps/backend/internal/task/service/plan_agent_recovery_test.go",
-        "apps/web/components/review/review-dialog.build-files.test.ts",
-        "apps/web/components/review/walkthrough-overlay.test.tsx"
+        "apps/backend/internal/task/service/plan_agent_recovery_test.go"
       ],
       "mcpTools": [
         "create_task_plan_kandev",
@@ -365,7 +398,6 @@
         "apps/web/components/session-commands.tsx",
         "apps/web/components/task/chat/messages/shell-output-disclosure.tsx",
         "apps/web/components/task/chat/token-usage-display.tsx",
-        "apps/web/components/task/editors-menu.tsx",
         "apps/backend/internal/agentctl/server/process/workspace_git_status.go",
         "apps/backend/internal/task/service/workspace_recovery_projection.go",
         "apps/backend/internal/worktree/manager_git.go",
@@ -380,7 +412,6 @@
       ],
       "tests": [
         "apps/web/e2e/tests/command-panel.spec.ts",
-        "apps/web/e2e/tests/task/editors-menu-worktree-picker.spec.ts",
         "apps/web/hooks/domains/session/use-shell-command-output.test.ts",
         "apps/web/components/task/chat/token-usage-display.test.tsx",
         "apps/backend/internal/agentctl/server/process/workspace_git_status_test.go",
@@ -395,33 +426,6 @@
         "apps/web/hooks/domains/session/use-session-recovery-actions.test.ts",
         "apps/web/e2e/tests/session/multi-repo-session-resume-recovery.spec.ts",
         "apps/web/e2e/tests/session/mobile-multi-repo-session-resume-recovery.spec.ts"
-      ]
-    },
-    {
-      "id": "language-server-intelligence",
-      "audiences": [
-        "user",
-        "operator"
-      ],
-      "stability": "experimental",
-      "docs": [
-        "developer-tools",
-        "feature-status",
-        "configuration"
-      ],
-      "sources": [
-        "apps/backend/internal/gateway/websocket/lsp_handler.go",
-        "apps/backend/internal/agentctl/server/api/lsp.go",
-        "apps/web/lib/lsp/lsp-client-manager.ts"
-      ],
-      "tests": [
-        "apps/backend/internal/gateway/websocket/lsp_handler_test.go",
-        "apps/backend/internal/agentctl/server/api/lsp_test.go",
-        "apps/web/lib/lsp/lsp-client-manager.test.ts",
-        "apps/web/e2e/tests/lsp/lsp-file-intelligence.spec.ts",
-        "apps/web/e2e/tests/lsp/mobile-lsp-file-intelligence.spec.ts",
-        "apps/web/e2e/tests/docker/lsp-file-intelligence.spec.ts",
-        "apps/web/e2e/tests/ssh/lsp-unsupported-executor.spec.ts"
       ]
     },
     {
@@ -703,9 +707,7 @@
       ],
       "sources": [
         "apps/web/src/settings-routes.tsx",
-        "apps/web/components/settings/settings-index.tsx",
         "apps/web/components/settings/general-settings.tsx",
-        "apps/web/components/settings/layouts/layout-settings.tsx",
         "apps/backend/internal/user/service/sidebar_layouts.go",
         "apps/web/components/settings/sidebar-layout-editor.tsx",
         "apps/web/hooks/domains/sidebar/use-sidebar-layout-navigation.ts",
@@ -713,9 +715,7 @@
       ],
       "tests": [
         "apps/web/src/settings-routes.test.ts",
-        "apps/web/components/settings/settings-index.test.tsx",
         "apps/web/components/settings/terminal-settings.test.ts",
-        "apps/web/lib/layout/layout-profiles.test.ts",
         "apps/backend/internal/user/service/sidebar_layout_test.go",
         "apps/web/components/settings/sidebar-layout-editor.test.tsx",
         "apps/web/components/app-sidebar/shortcut-section.test.tsx",
@@ -881,7 +881,6 @@
         "apps/backend/internal/task/service/service_access.go",
         "apps/backend/internal/task/service/service_members.go",
         "apps/web/components/settings/workspaces/workspace-team-access-card.tsx",
-        "apps/web/components/task/task-assignee-control.tsx",
         "apps/web/components/kanban-card-assignee-badge.tsx",
         "apps/web/hooks/domains/users/use-assignable-people.ts",
         "apps/web/components/settings/workspaces/workspace-placement-card.tsx"
@@ -892,7 +891,6 @@
         "apps/backend/internal/task/service/service_team_access_test.go",
         "apps/web/lib/types/team-access.test.ts",
         "apps/backend/internal/task/service/service_events_assignee_test.go",
-        "apps/web/components/task/task-assignee-control.test.tsx",
         "apps/web/lib/ws/handlers/tasks-assignee.test.ts",
         "apps/web/components/settings/workspaces/workspace-placement-card.test.tsx"
       ],

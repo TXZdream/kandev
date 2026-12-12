@@ -13,13 +13,12 @@ Kandev has several mechanisms that can act without repeated manual setup. Their 
 | Workspace automations       | Create task-backed work from a schedule, GitHub pull request, webhook, or manual trigger.                      |
 | Task MCP                    | Give an active Kandev session task, plan, conversation, and coordination tools.                                |
 | Office MCP and runtime CLI  | Give an Office run a restricted coordination surface and permission-checked commands for Office state changes. |
-| Workspace MCP              | Configure reusable MCP definitions and select them for repositories, profiles, tasks, and sessions.           |
+| Workspace MCP               | Configure reusable MCP definitions and select them for repositories, profiles, tasks, and sessions.            |
 | External MCP                | Let a client outside a task configure Kandev and create or manage work through the backend.                    |
 
 Use workflow events for predictable transitions on existing work. Use a workspace automation when an external signal must create new work. MCP is a tool interface, not a scheduler.
 
 Across Kandev's task, configuration, external, and Office MCP modes, each tool call is validated against that mode's live `tools/list` schema before its handler runs. Missing required fields, wrong types, declared constraint violations, and unknown top-level fields return a tool error without performing the requested action. A missing-field error names each absent schema property, but never echoes submitted argument values. Nested configuration maps still accept arbitrary keys when their schema defines them as open.
-
 
 ## Create an automation in configuration chat
 
@@ -51,11 +50,11 @@ uncertain result. This creation tool is available to configuration chat only.
 
 Task creation depends on the caller surface and the destination workspace:
 
-| Caller | Creation path | Allowed destination |
-| --- | --- | --- |
-| Kanban task session | `create_task_kandev` | Authorized Kanban workspaces |
-| Office run | Office skills and injected `$KANDEV_CLI kandev task create` | The Office workspace and runtime scope |
-| External MCP client | Existing `create_task_kandev` | Authorized Kanban or Office workspaces |
+| Caller              | Creation path                                               | Allowed destination                    |
+| ------------------- | ----------------------------------------------------------- | -------------------------------------- |
+| Kanban task session | `create_task_kandev`                                        | Authorized Kanban workspaces           |
+| Office run          | Office skills and injected `$KANDEV_CLI kandev task create` | The Office workspace and runtime scope |
+| External MCP client | Existing `create_task_kandev`                               | Authorized Kanban or Office workspaces |
 
 Office sessions do not receive an MCP task-creation tool. A direct backend call from an Office session is also denied. External MCP uses the same `create_task_kandev` contract for both workspace modes, subject to the client's authorization. The `workspace_mode` argument controls materialized workspace behavior, not Kanban or Office mode. `agent_profile_id` selects a launch profile and is not an Office assignee.
 
@@ -116,6 +115,7 @@ The editor reads top to bottom, and each choice sits above the fields it changes
    - **One task per pull request** appears when the automation has a GitHub PR condition. Each pull request keeps its own task, so different pull requests never share one and can run in parallel. See [Following up on a pull request](#following-up-on-a-pull-request).
 
    **Max concurrent runs** follows in the same card. Keep the default of 1 unless parallel work is safe. **One shared task** locks it to 1.
+
 5. Under **Instructions**, enter an optional task-title template and the instructions. **Show placeholders** lists the trigger's placeholders; typing `{{` in a prompt also offers them.
 6. Under **Agent**, select an agent profile and executor profile. Passthrough profiles are not offered. Worktree and Local-compatible profiles can run without a repository in a task-owned scratch workspace.
 7. Add one or more repository and base-branch pairs, or leave the list empty. The selector is the same searchable paired-chip control used by New Task. A discovered repository is registered in the workspace when the automation is saved. An empty list uses a task-scoped scratch workspace and does not create a Git worktree. Kandev never selects the workspace's first repository for you.
@@ -426,7 +426,6 @@ Access is bounded to the automation, workspace, plugin installation, and plugin 
 
 Discovery and every call re-read the current approval. Removed tools, disabled plugins, stale policy versions, and unreadable approval data fail closed. Plugin tools add no core or administrative MCP capability, and results stay in automation history: a hidden run never adds a task to Kanban or the sidebar without an explicit task-creation action.
 
-
 The automation's own hidden task and every session on it are invalid targets for messaging, stopping, spawning, and blocker discovery or resolution, and for coordination mutations except archiving. Selected authoring packages can write output and walkthroughs for the current hidden task. An automation can archive its own hidden task; that is its normal end-of-run completion signal, not a self-mutation. Foreign-workspace targets return the same not-found result as unknown targets. The archive exemption covers only the automation's own hidden task; sessions on it remain invalid targets. A task spawned on another allowed task receives that target task's normal MCP profile and never inherits the automation surface. Reused worktrees are not reset or rebased by coordinator actions.
 
 ## Export automations
@@ -493,7 +492,6 @@ other contributing sources under **Also selected by**. **Additional servers**
 contains choices from the workspace catalog for this session, with descriptions
 and setup mode, transport and catalog-source labels. A label such as **Custom**
 describes how the definition entered the catalog, not which scope selected it.
-
 
 An active turn keeps its current MCP list. Existing task sessions save a desired revision and apply it after the turn becomes idle. Providers that advertise safe ACP reconnection reuse the same session. Unsupported reconnection defers the change until the next start, and a failed reconnect keeps the previous applied revision active until retry.
 
@@ -601,7 +599,7 @@ The additive `parent_resolution` result contains `requested_parent_id`, `resolve
 For focused changes to a large plan, call `get_task_plan_kandev` with a range:
 
 ```json
-{"offset": 0, "limit": 2000}
+{ "offset": 0, "limit": 2000 }
 ```
 
 `offset` is a zero-based Unicode code-point position, not a byte or UTF-16
@@ -627,7 +625,11 @@ an expected version keeps the existing no-plan result.
 Use a fragment from the read with `edit_task_plan_kandev`:
 
 ```json
-{"expected_version": "<version from read>", "old_text": "- [ ] Run tests", "new_text": "- [x] Run tests"}
+{
+  "expected_version": "<version from read>",
+  "old_text": "- [ ] Run tests",
+  "new_text": "- [x] Run tests"
+}
 ```
 
 The match must be unique across the entire plan, even when it appears only once
@@ -712,16 +714,16 @@ values and file contents.
 If a rich-output call fails, select its error icon to read the diagnostic
 before you correct the call.
 
-| Component | Purpose |
-| --- | --- |
-| `Stack` | Ordered vertical or horizontal children. Horizontal groups stack below 768px. |
-| `Group` | Children with an optional plain-text title. |
-| `Text` | A plain-text explanation, up to 500 characters. |
-| `Chart` | A line or bar chart with a required nonvisual summary and inline or CSV data. |
-| `Table` | One to eight labelled columns and up to 100 literal-text rows, inline or selected from a workspace CSV. Phone rows retain every field. |
-| `StatusList` | Up to 20 ordered, static verification findings with visible status labels and icons. |
-| `Callout` | A static info, success, warning or error note with optional title and plain text. |
-| `Metrics` | One to six label/value pairs with optional details. |
+| Component     | Purpose                                                                                                                                                                                                                                                        |
+| ------------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `Stack`       | Ordered vertical or horizontal children. Horizontal groups stack below 768px.                                                                                                                                                                                  |
+| `Group`       | Children with an optional plain-text title.                                                                                                                                                                                                                    |
+| `Text`        | A plain-text explanation, up to 500 characters.                                                                                                                                                                                                                |
+| `Chart`       | A line or bar chart with a required nonvisual summary and inline or CSV data.                                                                                                                                                                                  |
+| `Table`       | One to eight labelled columns and up to 100 literal-text rows, inline or selected from a workspace CSV. Phone rows retain every field.                                                                                                                         |
+| `StatusList`  | Up to 20 ordered, static verification findings with visible status labels and icons.                                                                                                                                                                           |
+| `Callout`     | A static info, success, warning or error note with optional title and plain text.                                                                                                                                                                              |
+| `Metrics`     | One to six label/value pairs with optional details.                                                                                                                                                                                                            |
 | `FilePreview` | A workspace-relative file path with optional `repo`, title, and caption. Use a path such as `reports/snapshots.diff` for a unified patch. Native previews for `.diff` and `.patch` expand automatically in side-by-side view and support switching to Unified. |
 
 Agents choose hierarchy and ordering from this catalog. Kandev owns styling,
@@ -748,10 +750,26 @@ This composition groups verification metrics beside an explanation:
   "spec": {
     "root": "report",
     "elements": {
-      "report": { "type": "Stack", "props": { "direction": "horizontal" }, "children": ["checks", "context"] },
-      "checks": { "type": "Group", "props": { "title": "Checks" }, "children": ["counts"] },
-      "counts": { "type": "Metrics", "props": { "items": [{ "label": "Passed", "value": "38" }] }, "children": [] },
-      "context": { "type": "Text", "props": { "text": "All focused checks passed." }, "children": [] }
+      "report": {
+        "type": "Stack",
+        "props": { "direction": "horizontal" },
+        "children": ["checks", "context"]
+      },
+      "checks": {
+        "type": "Group",
+        "props": { "title": "Checks" },
+        "children": ["counts"]
+      },
+      "counts": {
+        "type": "Metrics",
+        "props": { "items": [{ "label": "Passed", "value": "38" }] },
+        "children": []
+      },
+      "context": {
+        "type": "Text",
+        "props": { "text": "All focused checks passed." },
+        "children": []
+      }
     }
   }
 }
@@ -787,10 +805,45 @@ finding.
   "spec": {
     "root": "report",
     "elements": {
-      "report": { "type": "Stack", "props": { "direction": "vertical" }, "children": ["services", "checks", "finding"] },
-      "services": { "type": "Table", "props": { "columns": [{ "key": "service", "label": "Service" }, { "key": "monthly_cost_usd", "label": "Monthly cost (USD)" }], "csv": { "path": "services.csv" } }, "children": [] },
-      "checks": { "type": "StatusList", "props": { "items": [{ "label": "Unit tests", "status": "passed" }, { "label": "Load budget", "status": "failed", "detail": "Payments p95 exceeds the target." }] }, "children": [] },
-      "finding": { "type": "Callout", "props": { "kind": "warning", "title": "Investigate Payments", "text": "Highest cost and latency in this sample." }, "children": [] }
+      "report": {
+        "type": "Stack",
+        "props": { "direction": "vertical" },
+        "children": ["services", "checks", "finding"]
+      },
+      "services": {
+        "type": "Table",
+        "props": {
+          "columns": [
+            { "key": "service", "label": "Service" },
+            { "key": "monthly_cost_usd", "label": "Monthly cost (USD)" }
+          ],
+          "csv": { "path": "services.csv" }
+        },
+        "children": []
+      },
+      "checks": {
+        "type": "StatusList",
+        "props": {
+          "items": [
+            { "label": "Unit tests", "status": "passed" },
+            {
+              "label": "Load budget",
+              "status": "failed",
+              "detail": "Payments p95 exceeds the target."
+            }
+          ]
+        },
+        "children": []
+      },
+      "finding": {
+        "type": "Callout",
+        "props": {
+          "kind": "warning",
+          "title": "Investigate Payments",
+          "text": "Highest cost and latency in this sample."
+        },
+        "children": []
+      }
     }
   }
 }
@@ -1064,10 +1117,10 @@ A task session currently registers these tool groups:
 
 | Group                               | Available operations                                                                                                                                                                                                                                               |
 | ----------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Board lookups and task lifecycle    | List workspaces, workflows, workflow steps, tasks, agents, executors, and executor profiles; create, update, move, archive, or delete tasks; halt all live work on a direct child. This mode does not mutate workflows, profiles, or executors.                               |
+| Board lookups and task lifecycle    | List workspaces, workflows, workflow steps, tasks, agents, executors, and executor profiles; create, update, move, archive, or delete tasks; halt all live work on a direct child. This mode does not mutate workflows, profiles, or executors.                    |
 | Coordination                        | Message a task or targeted session, spawn a named session on the current or another same-workspace task, and read task conversation. See [Agent Communication](agent-communication.md) for delivery semantics, bidirectional reply patterns, and a worked example. |
 | User interaction                    | Ask a structured question when the current agent/session supports it.                                                                                                                                                                                              |
-| Plans                               | Create, get, update, and delete the current task plan; apply exact edits; list, read, and restore revisions.                                                                                                                                                        |
+| Plans                               | Create, get, update, and delete the current task plan; apply exact edits; list, read, and restore revisions.                                                                                                                                                       |
 | Walkthroughs                        | Show, get, and delete the task's code walkthrough.                                                                                                                                                                                                                 |
 | Relationships and workspace sources | List related tasks, add a mixed repository/folder source batch to an idle task, use the legacy one-branch tool, and change a repository's diff base.                                                                                                               |
 | Workflow signal                     | Signal step completion when an auto-advance step explicitly requires that signal.                                                                                                                                                                                  |
@@ -1079,7 +1132,7 @@ When **Settings → Preferences → Task Behavior → Tasks → Agent-generated 
 - The tool is not available to ordinary tasks, tasks created while the setting is off, config or Office sessions, or later sessions on the task.
 - If a person renames the task first, the owner call returns `title_not_pending`. A non-owner call returns `title_not_owner`. Neither call changes the title.
 
-The same setting applies to ordinary Quick Chat. Quick Chat keeps its agent-and-chat-number label until
+The same setting applies to ordinary Assistant conversation. Assistant keeps its agent-and-chat-number label until
 the owner receives the first user request, then the owner can set a more useful title. The owner keeps
 the title capability while the title is pending, so a later request can retry after an ignored or failed
 call. Configuration Chat and Quick Terminal do not expose this capability.
@@ -1103,12 +1156,12 @@ Task-mode review automation tools follow the providers attached to the task's
 repositories. Kandev computes their union when the session launches or
 resumes:
 
-| Attached providers  | Discoverable tools                                                                                                   |
-| ------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Attached providers  | Discoverable tools                                                                                                                                                          |
+| ------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
 | GitHub only         | `get_task_change_requests_kandev`, `manage_task_change_request_kandev`, `update_task_change_request_automation_kandev`, and `report_change_request_auto_fix_outcome_kandev` |
-| GitLab only         | `get_task_change_requests_kandev`, `manage_task_change_request_kandev`, and `update_task_change_request_automation_kandev` |
-| GitHub and GitLab   | The four tools above                                                                                                 |
-| None or unsupported | None of these change-request tools                                                                                   |
+| GitLab only         | `get_task_change_requests_kandev`, `manage_task_change_request_kandev`, and `update_task_change_request_automation_kandev`                                                  |
+| GitHub and GitLab   | The four tools above                                                                                                                                                        |
+| None or unsupported | None of these change-request tools                                                                                                                                          |
 
 Adding a repository source successfully to an idle task can update the live
 session's task MCP tool list after materialization. If live refresh is
@@ -1129,7 +1182,7 @@ Use `stop_task_kandev` only when the direct child should halt without a replacem
 
 After an accepted stop, Kandev attempts to move an unarchived, non-Office task from `IN_PROGRESS` or `SCHEDULING` to `REVIEW`; other task states are preserved. Worktrees, task environments, commits, task records, descendants, and queued messages remain available, and the task can be started again later.
 
-`add_workspace_sources_kandev` accepts the same mixed source batches as the Files panel. It adds sources to an idle task and defaults `task_id` to the current task.
+`add_workspace_sources_kandev` accepts mixed source batches of repositories and folders. It adds sources to an idle task and defaults `task_id` to the current task.
 
 - It can target a same-workspace direct child. Kandev checks the caller's task and session on the backend; the agent cannot set them.
 - A `repository` source uses one saved repository ID, local Git path, or remote locator with branch fields. A `folder` source uses a local path and optional display name.
@@ -1167,7 +1220,6 @@ failure so a retry can reuse it.
 A backend hosted in Docker uses its server filesystem for Local/Worktree tasks.
 That is different from a task using a Docker executor, which retains executor-side
 repository materialization. This recovery does not change remote executor routes.
-
 
 The HTTP equivalent is `POST /api/v1/tasks/:id/workspace-sources`, with `{ "sources": [...] }`. An exact normalized retry succeeds as a no-op. It returns `400` for invalid input, `404` for a missing task/source outside the workspace, `409` for contradictory duplicates or an active task, and `422` when materialization or executor capability fails. Successful adoption publishes `task.updated` and `session.workspace_sources.updated`; clients should refresh their Files and repository state from those updates.
 
@@ -1513,7 +1565,12 @@ contains summaries only, so it does not include prompt content:
 ```json
 {
   "shared_prompts": [
-    { "name": "code-review", "builtin": true, "allow_agent_edits": false, "content_bytes": 1234 }
+    {
+      "name": "code-review",
+      "builtin": true,
+      "allow_agent_edits": false,
+      "content_bytes": 1234
+    }
   ],
   "total": 1
 }
@@ -1741,7 +1798,6 @@ workspace. Unknown and unauthorized task/session IDs return the same not-found r
 - **External client cannot stream:** verify the base backend URL and configure the reverse proxy for both the selected MCP transport and long-lived requests.
 
 Related: [Tasks and workflows](tasks-and-workflows.md), [Coordination](coordination.md), [Agents and profiles](agents-and-profiles.md), and [Integrations](integrations.md).
-
 
 ## Plugin webhooks
 

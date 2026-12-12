@@ -208,11 +208,11 @@ A GitHub App installation is an automation identity, not a person. App-backed re
 
 Kandev routes credentials as follows:
 
-| Operation | Credential | GitHub attribution |
-|---|---|---|
-| Background reads/writes, watches, task Git, and agent `gh` | Workspace automation | PAT/CLI user or App |
-| **My GitHub** reads | Personal identity, then human PAT/CLI automation | User |
-| User-triggered review, merge, or other mutation | Personal identity, then human PAT/CLI automation, then App | Effective actor shown in the UI |
+| Operation                                                  | Credential                                                 | GitHub attribution              |
+| ---------------------------------------------------------- | ---------------------------------------------------------- | ------------------------------- |
+| Background reads/writes, watches, task Git, and agent `gh` | Workspace automation                                       | PAT/CLI user or App             |
+| **My GitHub** reads                                        | Personal identity, then human PAT/CLI automation           | User                            |
+| User-triggered review, merge, or other mutation            | Personal identity, then human PAT/CLI automation, then App | Effective actor shown in the UI |
 
 An App-only workspace continues automation without a personal connection, but **My GitHub** remains unavailable. A personal connection cannot widen access: Kandev intersects the workspace repository scope, the App installation's repositories, and the user's GitHub access. Personal access and refresh tokens are never exposed to agents or executors.
 
@@ -228,7 +228,7 @@ must be scoped and rotated independently.
 Within **Workspace GitHub access**, select **Connect GitHub** or **Change connection** to manage
 both the workspace automation connection and **Task Git access**. The page keeps a compact summary
 of the saved task access mode. Task Git access controls how GitHub HTTPS and `gh` authenticate
-*inside newly launched task processes*:
+_inside newly launched task processes_:
 
 For PAT or GitHub CLI connections, choose the connection and task-access settings first, then
 select **Save changes** once. GitHub App creation, import, and installation remain separate
@@ -285,9 +285,7 @@ bounded. Do not add `safe.directory=*` or let Kandev recursively chown the check
 hide an installation identity problem instead of fixing it.
 
 Selecting a GitHub CLI workspace connection does not implicitly select host Git credentials; use
-the explicit inheritance mode when that is the intended boundary. The Changes panel's branch
-details show the non-secret identity and delivery route captured for a successfully launched
-session.
+the explicit inheritance mode when that is the intended boundary.
 
 ### Use a GitHub App
 
@@ -302,10 +300,10 @@ workspace's active connection; the workspace must explicitly select the registra
 an installation. You can use the same registration in several related workspaces, or create
 separate registrations for stronger isolation:
 
-| Choice | Shared | Isolated per workspace installation |
-|---|---|---|
-| Reuse one registration | App owner and bot identity, private key, OAuth client secret, webhook secret, permission policy, and root-credential revocation | Installation token, account/repository grants, workspace scope, personal OAuth tokens, and broker leases |
-| Use separate registrations | Nothing at the App-credential layer | App owner, bot identity, root credentials, permission policy, revocation, installations, repository grants, and workspace credentials |
+| Choice                     | Shared                                                                                                                          | Isolated per workspace installation                                                                                                   |
+| -------------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------- |
+| Reuse one registration     | App owner and bot identity, private key, OAuth client secret, webhook secret, permission policy, and root-credential revocation | Installation token, account/repository grants, workspace scope, personal OAuth tokens, and broker leases                              |
+| Use separate registrations | Nothing at the App-credential layer                                                                                             | App owner, bot identity, root credentials, permission policy, revocation, installations, repository grants, and workspace credentials |
 
 Reuse is appropriate for related workspaces that deliberately share one organizational automation
 identity. Create separate registrations for work and personal accounts, unrelated organizations,
@@ -364,12 +362,12 @@ storing a second copy of the same root credentials.
 Each registration uses its own ID in every public route. The UI supplies complete URLs; these path
 templates are useful when checking a proxy or GitHub setting:
 
-| Purpose | URL path |
-|---|---|
-| Manifest creation callback | `/api/v1/github/app/registrations/{registrationId}/manifest/callback` |
-| Workspace installation OAuth callback | `/api/v1/github/app/registrations/{registrationId}/install/callback` |
-| Personal identity OAuth callback | `/api/v1/github/app/registrations/{registrationId}/personal/callback` |
-| Signed webhook delivery | `/api/v1/github/app/registrations/{registrationId}/webhook` |
+| Purpose                               | URL path                                                              |
+| ------------------------------------- | --------------------------------------------------------------------- |
+| Manifest creation callback            | `/api/v1/github/app/registrations/{registrationId}/manifest/callback` |
+| Workspace installation OAuth callback | `/api/v1/github/app/registrations/{registrationId}/install/callback`  |
+| Personal identity OAuth callback      | `/api/v1/github/app/registrations/{registrationId}/personal/callback` |
+| Signed webhook delivery               | `/api/v1/github/app/registrations/{registrationId}/webhook`           |
 
 The registration starts with an unverified webhook status. It becomes verified only after Kandev
 receives a correctly signed delivery on that registration's route. A failing status indicates a
@@ -378,18 +376,18 @@ does not prove webhook reachability.
 
 For full Kandev behavior, request the smallest applicable repository/organization permissions from this list:
 
-| GitHub App permission | Access | Used for |
-|---|---|---|
-| Metadata | Read | Repository discovery and identity. |
-| Contents | Read and write | Clone, fetch, push, and repository content changes. |
-| Pull requests | Read and write | PR browsing, creation, reviews, and merges. |
-| Issues | Read and write | Issue browsing and updates. |
-| Checks | Read | Check runs and conclusions. |
-| Commit statuses | Read | Commit status reporting. |
-| Actions | Read | Workflow-run status. Write is required only for **Auto-approve CI** on fork pull requests. |
-| Administration | Read | Branch-protection details. |
-| Members | Read | Organization/team membership lookups. |
-| Workflows | Write | Changes under `.github/workflows`; omit when agents must not edit workflow files. |
+| GitHub App permission | Access         | Used for                                                                                   |
+| --------------------- | -------------- | ------------------------------------------------------------------------------------------ |
+| Metadata              | Read           | Repository discovery and identity.                                                         |
+| Contents              | Read and write | Clone, fetch, push, and repository content changes.                                        |
+| Pull requests         | Read and write | PR browsing, creation, reviews, and merges.                                                |
+| Issues                | Read and write | Issue browsing and updates.                                                                |
+| Checks                | Read           | Check runs and conclusions.                                                                |
+| Commit statuses       | Read           | Commit status reporting.                                                                   |
+| Actions               | Read           | Workflow-run status. Write is required only for **Auto-approve CI** on fork pull requests. |
+| Administration        | Read           | Branch-protection details.                                                                 |
+| Members               | Read           | Organization/team membership lookups.                                                      |
+| Workflows             | Write          | Changes under `.github/workflows`; omit when agents must not edit workflow files.          |
 
 Subscribe to `push` and `check_run`. GitHub sends `installation`, `installation_repositories`, and `github_app_authorization` lifecycle events automatically; they do not appear as selectable subscriptions. Kandev uses the lifecycle events to track installation suspension/deletion, repository access changes, and revoked personal authorizations. PR, issue, and review watches continue to poll and do not require their corresponding webhooks. GitHub's [registration guide](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app), [App permission reference](https://docs.github.com/en/rest/authentication/permissions-required-for-github-apps), and [webhook guide](https://docs.github.com/en/apps/creating-github-apps/registering-a-github-app/using-webhooks-with-github-apps) describe the provider-side settings.
 
@@ -444,7 +442,7 @@ Task lists, Kanban cards, and the task picker show an amber lock when the curren
 
 The pull-request icon shows one marker in its upper-right corner. A red triangle means a merge conflict and takes priority over CI and workflow-approval markers. Otherwise, a red cross means a check failed. An amber ring means checks are queued or active. An amber exclamation mark means workflow attention that is not an approval gate. Automation dots keep their existing corners.
 
-The accessible name and PR details retain each condition. After a conflict clears, the current eligible CI or approval marker appears without another refresh. A missing marker does not prove that CI passed.
+The accessible name and the PR chip popover retain each condition. After a conflict clears, the current eligible CI or approval marker appears without another refresh. A missing marker does not prove that CI passed.
 
 Successful checks add no marker. An all-skipped result also adds no marker. If every selected check completed as skipped, the details say **All checks skipped** and do not claim that tests passed. Details show the skipped count separately from the passed count.
 
@@ -465,9 +463,9 @@ Auto-fix waits for the pull request checks to settle, then sends one repair roun
 
 Kandev keeps a queued or running auto-fix attempt separate from its feedback checkpoint. If a turn ends without a recorded outcome, Kandev can send the same settled snapshot again, and that retry uses another round. After an `action_taken` outcome, Kandev waits for provider progress before retrying. A `non_actionable` or `blocked` outcome acknowledges unchanged feedback and does not retry it.
 
-When GitHub puts a linked pull request in a merge queue, the PR status control shows its queue state. It also shows the queue position and estimated merge time when GitHub provides them. The same status appears in the task summary, the mobile PR chip, and Review.
+When GitHub puts a linked pull request in a merge queue, the PR status control shows its queue state. It also shows the queue position and estimated merge time when GitHub provides them. The same status appears in the PR chip popover.
 
-Manual merge controls appear only after Kandev confirms that the displayed account can write to the pull request's target repository. Write access to your fork does not grant access to the target. If the account lacks access, the PR details explain which account and repository are affected.
+Manual merge controls appear only after Kandev confirms that the displayed account can write to the pull request's target repository. Write access to your fork does not grant access to the target. If the account lacks access, the PR chip popover explains which account and repository are affected.
 
 If permissions cannot be checked, select **Check again** to refresh them. This action does not submit a merge. These states apply on desktop and phones; passing checks and required reviews are still necessary, and GitHub enforces the final merge rules.
 
@@ -537,7 +535,7 @@ Default merges from Kandev, including automatic merges, respect the squash choic
 
 ### Automate a linked merge request
 
-For a task with a linked GitLab merge request, open the MR topbar control. The **Automation** group has the same two controls as GitHub's PRs: **Auto-fix CI and address comments** and **Auto-merge when ready**. Below it, expand **Review follow-up** for three lifecycle booleans: **Your review is requested**, **MR merged**, and **MR closed without merging**.
+For a task with a linked GitLab merge request, select the MR chip in the chat status bar. The **Automation** group has the same two controls as GitHub's PRs: **Auto-fix CI and address comments** and **Auto-merge when ready**. Below it, expand **Review follow-up** for three lifecycle booleans: **Your review is requested**, **MR merged**, and **MR closed without merging**.
 
 All five belong to a single merge request. A task with several linked MRs shows one **Automation** group per MR, each labelled with its MR number, so you can automate one MR and leave the rest untouched; Kandev tracks delivery and deduplication separately for each. The auto-fix prompt override is the one setting that stays task-level; editing it applies to every linked MR. An agent can call `update_task_change_request_automation_kandev` with an association target for one MR, or with a task target and `providers: ["gitlab"]` for every MR linked to the task.
 
@@ -553,7 +551,7 @@ Kandev reuses the existing lightweight task MR poller, which checks linked MRs r
 
 For a GitLab Review Watch task with any MR lifecycle prompt enabled, the **Auto** cleanup policy retains the terminal task so lifecycle delivery can finish, matching the GitHub review-watch behavior described above.
 
-On desktop, hovering the MR topbar control for a task with one linked MR opens a preview of the pipeline pass rate, approval status, and unresolved-discussion count without opening the dropdown; clicking still opens the dropdown as before. Touch surfaces skip the hover preview. A linked MR also adds a status badge to the task's Kanban card, alongside any linked pull-request badge; a task with several linked MRs shows one badge with a count.
+The MR chip popover also shows the pipeline pass rate, approval status, and unresolved-discussion count. A linked MR also adds a status badge to the task's Kanban card, alongside any linked pull-request badge; a task with several linked MRs shows one badge with a count.
 
 ### Create review and issue watches
 
@@ -598,9 +596,9 @@ watch workflows.
 Choose **Bitbucket Cloud**, enter the Bitbucket workspace slug or ID, then pick
 one of these authentication methods:
 
-| Method | Required values | Use when |
-|---|---|---|
-| API token | Atlassian account email and API token | A workspace-scoped, non-interactive connection is sufficient. |
+| Method    | Required values                                            | Use when                                                           |
+| --------- | ---------------------------------------------------------- | ------------------------------------------------------------------ |
+| API token | Atlassian account email and API token                      | A workspace-scoped, non-interactive connection is sufficient.      |
 | OAuth 2.0 | OAuth client ID and secret, then complete the browser flow | Access should be granted interactively and refreshed by Bitbucket. |
 
 For a [scoped Cloud API token](https://support.atlassian.com/bitbucket-cloud/docs/using-api-tokens/), grant `read:user:bitbucket`,
@@ -624,12 +622,12 @@ Choose **Bitbucket Data Center**, enter the full HTTPS base URL (including any
 context path such as `/bitbucket`), and select the narrowest credential that
 matches your server:
 
-| Method | Required values |
-|---|---|
-| Personal access token | Bitbucket username and PAT. |
-| Project access token | Project token. |
-| Repository access token | Repository token. |
-| OAuth 2.0 | Bitbucket username, OAuth client ID and secret, then browser authorization. |
+| Method                  | Required values                                                             |
+| ----------------------- | --------------------------------------------------------------------------- |
+| Personal access token   | Bitbucket username and PAT.                                                 |
+| Project access token    | Project token.                                                              |
+| Repository access token | Repository token.                                                           |
+| OAuth 2.0               | Bitbucket username, OAuth client ID and secret, then browser authorization. |
 
 The Data Center OAuth incoming application link must allow `REPO_READ` and
 `REPO_WRITE`. PATs and project/repository tokens likewise need read access for
@@ -711,12 +709,12 @@ In the **Views** picker, select the star beside a built-in or saved view to make
 
 Enter the site URL (a missing scheme is normalized to HTTPS), choose **Cloud** or **Server/Data Center**, and optionally set a default project key. Authentication options are:
 
-| Deployment | Method | Required values |
-|---|---|---|
-| Jira Cloud | API token (recommended) | Atlassian account email and API token. |
-| Jira Cloud | OAuth 2.0 | Approval from the Atlassian account in a browser window. |
-| Jira Cloud | Browser session | Only the value of the `cloud.session.token` or `tenant.session.token` cookie. Do not include the cookie name or `=`. |
-| Server/Data Center | Personal access token | Bearer personal access token with the required read/write access. |
+| Deployment         | Method                  | Required values                                                                                                      |
+| ------------------ | ----------------------- | -------------------------------------------------------------------------------------------------------------------- |
+| Jira Cloud         | API token (recommended) | Atlassian account email and API token.                                                                               |
+| Jira Cloud         | OAuth 2.0               | Approval from the Atlassian account in a browser window.                                                             |
+| Jira Cloud         | Browser session         | Only the value of the `cloud.session.token` or `tenant.session.token` cookie. Do not include the cookie name or `=`. |
+| Server/Data Center | Personal access token   | Bearer personal access token with the required read/write access.                                                    |
 
 Cloud API tokens are not accepted for Server/Data Center, and Server/Data Center PATs are not the Cloud token flow. Browser-session JWTs expire and are less reliable than an API token; Kandev surfaces the decoded expiry and warns as it approaches.
 

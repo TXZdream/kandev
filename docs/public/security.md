@@ -18,12 +18,12 @@ Kandev is a developer workbench that runs agents with access to repositories, to
 
 ## Choose a deployment boundary
 
-| Use case | Recommended boundary | Avoid |
-|---|---|---|
-| One developer on one machine | Desktop or CLI bound to loopback, running as that developer | Publishing the backend port to the LAN |
-| One developer on a remote host | Dedicated OS account, private VPN or SSH tunnel, or an authenticated TLS access proxy | A public IP and port with only TLS |
-| A trusted team | Dedicated host or service account, identity-aware proxy, private network, scoped credentials, and separate deployments for different trust groups | Treating the Kandev UI as a tenant or role boundary |
-| Unattended automation | Dedicated agent and executor profiles, narrow repository credentials, workflow limits, and provider-side branch protection | Reusing a developer's broad personal token or enabling unrestricted approval bypasses |
+| Use case                       | Recommended boundary                                                                                                                              | Avoid                                                                                 |
+| ------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------- |
+| One developer on one machine   | Desktop or CLI bound to loopback, running as that developer                                                                                       | Publishing the backend port to the LAN                                                |
+| One developer on a remote host | Dedicated OS account, private VPN or SSH tunnel, or an authenticated TLS access proxy                                                             | A public IP and port with only TLS                                                    |
+| A trusted team                 | Dedicated host or service account, identity-aware proxy, private network, scoped credentials, and separate deployments for different trust groups | Treating the Kandev UI as a tenant or role boundary                                   |
+| Unattended automation          | Dedicated agent and executor profiles, narrow repository credentials, workflow limits, and provider-side branch protection                        | Reusing a developer's broad personal token or enabling unrestricted approval bypasses |
 
 Standalone CLI launches listen only on `127.0.0.1` by default. The official
 container and Kandev-managed services default to `0.0.0.0`. Every launch
@@ -49,18 +49,19 @@ Use an authenticated reverse proxy that supports WebSockets and long-lived strea
 
 An executor decides where the agent process runs. It does not reduce permissions unless its environment is actually isolated and constrained.
 
-| Executor | Primary boundary | Important limit |
-|---|---|---|
-| Worktree | A separate Git checkout | Isolates file state, not the host account, credentials, processes, ports, or network |
-| Local | The selected folder and Kandev host account | The agent can affect the same host resources its process can reach |
-| Local Docker | A container plus explicitly mounted paths and credentials | A Docker socket or daemon API can grant host-level control; mounts remain readable in the container. User namespace support (per-profile opt-in) relaxes seccomp and AppArmor. See [executor ADR](../decisions/2026-08-18-executor-userns-security-options.md) for the exact boundary |
-| Kubernetes | A namespaced Pod plus cluster admission, workload identity, network, and storage policy | The Kandev API identity can create/exec/forward/delete Pods, while the administrator-authored Pod template can request privileged or host-integrated access |
-| SSH | The configured remote account and host | Remote directories and credentials require manual lifecycle review |
-| Sprites | A remote sandbox and its injected credentials | Destroying the sandbox can remove unpushed work; network and token scope still matter |
+| Executor     | Primary boundary                                                                        | Important limit                                                                                                                                                                                                                                                                       |
+| ------------ | --------------------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Worktree     | A separate Git checkout                                                                 | Isolates file state, not the host account, credentials, processes, ports, or network                                                                                                                                                                                                  |
+| Local        | The selected folder and Kandev host account                                             | The agent can affect the same host resources its process can reach                                                                                                                                                                                                                    |
+| Local Docker | A container plus explicitly mounted paths and credentials                               | A Docker socket or daemon API can grant host-level control; mounts remain readable in the container. User namespace support (per-profile opt-in) relaxes seccomp and AppArmor. See [executor ADR](../decisions/2026-08-18-executor-userns-security-options.md) for the exact boundary |
+| Kubernetes   | A namespaced Pod plus cluster admission, workload identity, network, and storage policy | The Kandev API identity can create/exec/forward/delete Pods, while the administrator-authored Pod template can request privileged or host-integrated access                                                                                                                           |
+| SSH          | The configured remote account and host                                                  | Remote directories and credentials require manual lifecycle review                                                                                                                                                                                                                    |
+| Sprites      | A remote sandbox and its injected credentials                                           | Destroying the sandbox can remove unpushed work; network and token scope still matter                                                                                                                                                                                                 |
 
 Use separate profiles for different trust levels. Do not give a routine documentation or review task the same environment, secrets, and permission bypasses as a production automation. Review [Executors](executors.md) before changing from the seeded Worktree profile.
 
 ## Scope agent profiles and MCP definitions
+
 ### Separate Kubernetes control and workload identities
 
 The Kubernetes executor has two identities with different jobs:
@@ -81,7 +82,6 @@ Kubeconfig bytes and cluster credentials are not copied into the session Pod. Ka
 Only Kandev administrators can create, edit, delete, or test Kubernetes executors and profiles. Members can read and use configured profiles and see sanitized status for sessions they are authorized to access. With authentication disabled, the synthetic administrator preserves single-user behavior, so these role checks do not protect a remotely exposed unauthenticated instance.
 
 Use the opt-in least-privilege example and review the live diagnostic behavior in [Kubernetes](k8s.md#configure-the-kubernetes-executor).
-
 
 An agent profile combines a CLI, model, mode, flags, environment values, secret references, permissions, and runtime policy. Treat it as a reusable authority package. Workspace MCP definitions are separate reusable authority inputs. They can contain remote endpoints, exact managed package identities, existing commands, and references to workspace secrets.
 
@@ -261,7 +261,7 @@ data into app state as a second source of truth.
 The host renders canvas controls outside the iframe. Keep the backend and its
 HTTP, WebSocket, and MCP routes behind the deployment boundary described at
 the top of this page. See [Agent-authored Canvases](canvases.md) for creation,
-promotion, Quick Chat editing, release review, and recovery.
+promotion, Assistant editing, release review, and recovery.
 
 Release review uses authorized task and session lookups for readable source
 labels. If those records are deleted or inaccessible, the UI shows an

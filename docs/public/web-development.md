@@ -1,6 +1,6 @@
 ---
 title: "Web Development"
-description: "Develop Kandev's Vite/React routes, domain data flow, settings, workbench, state, and responsive UI."
+description: "Develop Kandev's Vite/React routes, domain data flow, settings, Task Thread, state, and responsive UI."
 ---
 
 # Web Development
@@ -69,16 +69,16 @@ A setting normally needs:
 
 Preserve workspace, instance, or global scope in every request and link. Make restart requirements, unavailable dependencies, and experimental status visible.
 
-## Change the task workbench
+## Change the Task Thread
 
-`/t/:id` resolves through `src/task-detail-route.tsx`, `app/tasks/[id]/kanban-task-shell.tsx`, and `components/task/task-page-content.tsx`. The advanced desktop layout uses `components/task/dockview-desktop-layout.tsx`, `lib/state/dockview-store.ts`, and `lib/state/layout-manager/`. Mobile task layout lives separately under `components/task/mobile/`.
+`/t/:id` resolves through `src/task-detail-route.tsx` to `components/task-thread/task-thread.tsx`. The thread is one responsive layout: `task-thread-header.tsx` owns the outcome, PR chip, session picker, and task actions, and `task-thread-panels.tsx` opens the plan, background work, and plugin panels in a side sheet. There is no dock layout, file editor, diff viewer, or user terminal.
 
-Chat, plan, changes, files, terminal, editor/diff, preview, commit, and pull-request panels share task, session, repository, and executor state. Test a changed action with:
+Chat, plan, changed-file evidence, the CLI-mode terminal, and the PR chip share task, session, repository, and executor state. Test a changed action with:
 
 - no repository and multiple repositories;
 - preparing, running, stopped, failed, and completed sessions;
 - stale or delayed HTTP/WebSocket data;
-- a restored dock layout and a narrow mobile route;
+- a desktop width and a narrow mobile route;
 - absent optional providers or executor capabilities.
 
 ## Localize user-facing copy
