@@ -205,7 +205,6 @@ export type WalkthroughsState = {
   /** The current walkthrough per task (null = explicitly none). */
   byTaskId: Record<string, TaskWalkthrough | null>;
   /** The active step index per task (drives the popover position). */
-  activeStepByTaskId: Record<string, number>;
   /** The last `updated_at` the user has opened, for the unseen-dot indicator. */
   lastSeenUpdatedAtByTaskId: Record<string, string>;
 };
@@ -506,7 +505,6 @@ export type SessionSliceActions = {
   clearComparePair: (taskId: string) => void;
   // Walkthrough actions
   setWalkthrough: (taskId: string, walkthrough: TaskWalkthrough | null) => void;
-  setWalkthroughActiveStep: (taskId: string, stepIndex: number) => void;
   markWalkthroughSeen: (taskId: string) => void;
   // Queue actions
   setQueueEntries: (

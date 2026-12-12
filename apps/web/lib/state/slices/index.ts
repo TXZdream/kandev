@@ -220,7 +220,6 @@ export type {
   GitHubStatusState,
   GitHubAppRegistrationsState,
   TaskPRsState,
-  PRWatchesState,
   ReviewWatchesState,
   IssueWatchesState,
 } from "./github/types";

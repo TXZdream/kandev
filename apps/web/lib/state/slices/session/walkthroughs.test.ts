@@ -56,54 +56,11 @@ describe("walkthrough slice", () => {
     mockGetWalkthroughLastSeen.mockReturnValue(null);
   });
 
-  it("setWalkthrough stores the tour and defaults the active step to 0", () => {
+  it("setWalkthrough stores the tour", () => {
     const store = makeStore();
     store.getState().setWalkthrough(TASK_ID, makeWalkthrough());
 
     expect(store.getState().walkthroughs.byTaskId[TASK_ID]?.steps).toHaveLength(3);
-    expect(store.getState().walkthroughs.activeStepByTaskId[TASK_ID]).toBe(0);
-  });
-
-  it("setWalkthroughActiveStep clamps within [0, len-1]", () => {
-    const store = makeStore();
-    store.getState().setWalkthrough(TASK_ID, makeWalkthrough());
-
-    store.getState().setWalkthroughActiveStep(TASK_ID, 99);
-    expect(store.getState().walkthroughs.activeStepByTaskId[TASK_ID]).toBe(2);
-
-    store.getState().setWalkthroughActiveStep(TASK_ID, -5);
-    expect(store.getState().walkthroughs.activeStepByTaskId[TASK_ID]).toBe(0);
-  });
-
-  it("replacing with a shorter tour clamps the active step back into range", () => {
-    const store = makeStore();
-    store.getState().setWalkthrough(TASK_ID, makeWalkthrough());
-    store.getState().setWalkthroughActiveStep(TASK_ID, 2);
-
-    store.getState().setWalkthrough(TASK_ID, makeWalkthrough({ steps: steps(1) }));
-
-    expect(store.getState().walkthroughs.activeStepByTaskId[TASK_ID]).toBe(0);
-  });
-
-  it("replacing with a different tour resets the active step", () => {
-    const store = makeStore();
-    store.getState().setWalkthrough(TASK_ID, makeWalkthrough());
-    store.getState().setWalkthroughActiveStep(TASK_ID, 2);
-
-    store.getState().setWalkthrough(TASK_ID, makeWalkthrough({ id: "wt-2" }));
-
-    expect(store.getState().walkthroughs.activeStepByTaskId[TASK_ID]).toBe(0);
-  });
-
-  it("setWalkthrough(null) resets the active step to 0", () => {
-    const store = makeStore();
-    store.getState().setWalkthrough(TASK_ID, makeWalkthrough());
-    store.getState().setWalkthroughActiveStep(TASK_ID, 2);
-
-    store.getState().setWalkthrough(TASK_ID, null);
-
-    expect(store.getState().walkthroughs.byTaskId[TASK_ID]).toBeNull();
-    expect(store.getState().walkthroughs.activeStepByTaskId[TASK_ID]).toBe(0);
   });
 
   it("markWalkthroughSeen records the current updated_at", () => {

@@ -10,13 +10,7 @@ import type { SidebarView, SidebarViewDraft } from "./sidebar-view-types";
 import type { UISlice } from "./types";
 import { workspaceId } from "@/lib/types/ids";
 import { toApiSidebarView } from "./sidebar-view-wire";
-import { mapSidebarWorkspaces } from "./sidebar-workspace-state";
-import {
-  applyDraftMutationForTest,
-  applyDraftSaveForTest,
-  applyViewMutationsForTest,
-} from "./sidebar-view-test-helpers";
-import type { SidebarWorkspaceStateApi } from "@/lib/types/http-user-settings";
+import { applyViewMutationsForTest } from "./sidebar-view-test-helpers";
 
 vi.mock("@/lib/api/domains/settings-api", () => ({
   fetchUserSettings: vi.fn(() => Promise.resolve({ settings: {} })),
@@ -163,128 +157,6 @@ describe("createSidebarView semantics", () => {
     expect(store.getState().sidebarViewsByWorkspace.ws.views).toHaveLength(50);
     expect(store.getState().sidebarViewsByWorkspace.ws.activeViewId).toBe(views[0].id);
     expect(updateUserSettings).not.toHaveBeenCalled();
-  });
-});
-
-// @covers AC-UI-SIDEBAR-PLUGIN-GROUPING-001.2
-describe("copied sidebar view disclosure", () => {
-  it.each(["save as", "duplicate"])(
-    "preserves independent plugin-group disclosure through %s and its journal",
-    async (operation) => {
-      const store = makeStore();
-      const source = makeView("tag-source", "Tag");
-      const group = "plugin:acme:labels";
-      const collapsed = `${group}:value:ready`;
-      source.group = group;
-      source.collapsedGroups = [collapsed];
-      seedSidebar(store, [source]);
-      let persisted: SidebarWorkspaceStateApi = {
-        views: [toApiSidebarView(source)],
-        active_view_id: source.id,
-        draft: null,
-      };
-      let revision = 0;
-      vi.mocked(updateUserSettings).mockImplementation(async (payload) => {
-        const patch = payload.sidebar_view_state!;
-        const views = new Map(persisted.views.map((view) => [view.id, view]));
-        applyViewMutationsForTest(views, patch);
-        const active = patch.active_view_id ?? persisted.active_view_id;
-        persisted = applyDraftSaveForTest(
-          {
-            views: [...views.values()],
-            active_view_id: active,
-            draft: applyDraftMutationForTest(views, active, persisted.draft, patch),
-          },
-          patch,
-        );
-        return {
-          settings: {
-            user_id: "default-user",
-            workspace_id: workspaceId("ws"),
-            repository_ids: [],
-            updated_at: "",
-            revision: ++revision,
-            sidebar_views_by_workspace: { ws: persisted },
-          },
-        };
-      });
-      if (operation === "save as") {
-        store.getState().updateSidebarDraft({ groupIndent: false });
-        await store.getState().waitForSidebarViewSync("ws");
-        store.getState().saveSidebarDraftAs("Copy", { baseViewId: source.id, group });
-      } else {
-        store.getState().duplicateSidebarView(source.id, "Copy");
-      }
-      const state = store.getState().sidebarViewsByWorkspace.ws;
-      const copied = state.views.find((view) => view.id === state.activeViewId)!;
-      expect(copied.group).toBe(group);
-      expect(copied.collapsedGroups).toEqual([collapsed]);
-      expect(copied.collapsedGroups).not.toBe(state.views[0].collapsedGroups);
-      await store.getState().waitForSidebarViewSync("ws");
-      expect(
-        mapSidebarWorkspaces({ ws: persisted }).ws.views.find((view) => view.id === copied.id),
-      ).toMatchObject({ group, collapsedGroups: [collapsed] });
-      store.getState().toggleSidebarGroupCollapsed(copied.id, collapsed);
-      const expanded = store.getState().sidebarViewsByWorkspace.ws;
-      expect(expanded.views.find((view) => view.id === copied.id)?.collapsedGroups).toEqual([]);
-      expect(expanded.views.find((view) => view.id === source.id)?.collapsedGroups).toEqual([
-        collapsed,
-      ]);
-      await store.getState().waitForSidebarViewSync("ws");
-      expect(
-        mapSidebarWorkspaces({ ws: persisted }).ws.views.find((view) => view.id === source.id)
-          ?.collapsedGroups,
-      ).toEqual([collapsed]);
-    },
-  );
-});
-
-describe("sidebar group indentation preference", () => {
-  it("persists explicit false in drafts, saves, and duplicate views", async () => {
-    const store = makeStore();
-    const source = makeView("all", "All tasks");
-    source.groupIndent = false;
-    seedSidebar(store, [source]);
-    let revision = 0;
-    let server: SidebarWorkspaceStateApi = {
-      views: [toApiSidebarView(source)],
-      active_view_id: source.id,
-      draft: null,
-    };
-    vi.mocked(updateUserSettings).mockImplementation(async (payload) => {
-      const patch = payload.sidebar_view_state!;
-      const views = new Map(server.views.map((view) => [view.id, view]));
-      applyViewMutationsForTest(views, patch);
-      const active = patch.active_view_id ?? server.active_view_id;
-      server = {
-        views: [...views.values()],
-        active_view_id: active,
-        draft: applyDraftMutationForTest(views, active, server.draft, patch),
-      };
-      server = applyDraftSaveForTest(server, patch);
-      return {
-        settings: {
-          user_id: "default-user",
-          workspace_id: workspaceId("ws"),
-          repository_ids: [],
-          updated_at: "",
-          revision: ++revision,
-          sidebar_views_by_workspace: { ws: structuredClone(server) },
-        },
-      };
-    });
-    store.getState().updateSidebarDraft({ groupIndent: false });
-    await store.getState().waitForSidebarViewSync("ws");
-    expect(mapSidebarWorkspaces({ ws: server }, {}, revision).ws.draft?.groupIndent).toBe(false);
-    store.getState().saveSidebarDraftOverwrite();
-    await store.getState().waitForSidebarViewSync("ws");
-    store.getState().duplicateSidebarView("all", "Copy");
-    await store.getState().waitForSidebarViewSync("ws");
-    const restored = mapSidebarWorkspaces({ ws: server }, {}, revision).ws;
-    expect(restored.views.map((view) => [view.name, view.groupIndent])).toEqual([
-      ["All tasks", false],
-      ["Copy", false],
-    ]);
   });
 });
 

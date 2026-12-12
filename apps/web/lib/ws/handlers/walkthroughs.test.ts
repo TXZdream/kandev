@@ -29,7 +29,7 @@ function makeMessage(action: string, payload: Record<string, unknown>) {
 function makeStore() {
   const state = {
     tasks: { activeTaskId: TASK_ID, activeSessionId: "s-1" },
-    walkthroughs: { byTaskId: {}, activeStepByTaskId: {}, lastSeenUpdatedAtByTaskId: {} },
+    walkthroughs: { byTaskId: {}, lastSeenUpdatedAtByTaskId: {} },
     setWalkthrough: vi.fn(),
     markWalkthroughSeen: vi.fn(),
   };

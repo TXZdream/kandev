@@ -35,7 +35,6 @@ function makeStore() {
         },
         t2: null,
       },
-      activeStepByTaskId: { t1: 2, t2: 1 },
       lastSeenUpdatedAtByTaskId: { t1: "old", t2: "keep" },
     },
     removeTaskFromSidebarPrefs: vi.fn(),
@@ -86,7 +85,6 @@ describe("task.deleted walkthrough cleanup", () => {
 
     const state = store.getState();
     expect(state.walkthroughs.byTaskId).not.toHaveProperty("t1");
-    expect(state.walkthroughs.activeStepByTaskId).not.toHaveProperty("t1");
     expect(state.walkthroughs.lastSeenUpdatedAtByTaskId).not.toHaveProperty("t1");
     expect(state.walkthroughs.byTaskId).toHaveProperty("t2", null);
     expect(state.walkthroughs.lastSeenUpdatedAtByTaskId).toHaveProperty("t2", "keep");

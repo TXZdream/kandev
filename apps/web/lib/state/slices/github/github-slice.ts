@@ -13,8 +13,6 @@ export const defaultGitHubState: GitHubSliceState = {
     deletedAssociationIdsByTaskId: {},
   },
   taskIssues: { workspaceId: null, byTaskId: {} },
-  pendingPrUrlByTaskId: { byTaskId: {} },
-  prWatches: { items: [], loaded: false, loading: false },
   reviewWatches: { items: [], loaded: false, loading: false },
   issueWatches: { items: [], loaded: false, loading: false },
   actionPresets: { byWorkspaceId: {}, loading: {} },
@@ -138,30 +136,6 @@ function createGitHubAppRegistrationActions(
   };
 }
 
-function clearPendingPrUrlForRepo(draft: GitHubSlice, taskId: string, repoKey: string) {
-  const pending = draft.pendingPrUrlByTaskId.byTaskId[taskId];
-  if (!pending) return;
-  delete pending[repoKey];
-  if (Object.keys(pending).length === 0) {
-    delete draft.pendingPrUrlByTaskId.byTaskId[taskId];
-  }
-}
-
-/** Clear client-only pending URLs for the repo that just synced (not sibling repos). */
-function clearPendingForTaskPR(
-  draft: GitHubSlice,
-  taskId: string,
-  pr: { repository_id?: string; pr_url?: string },
-) {
-  clearPendingPrUrlForRepo(draft, taskId, pr.repository_id ?? "");
-  clearPendingPrUrlForRepo(draft, taskId, "");
-  const pending = draft.pendingPrUrlByTaskId.byTaskId[taskId];
-  if (!pending || !pr.pr_url) return;
-  for (const key of Object.keys(pending)) {
-    if (pending[key] === pr.pr_url) clearPendingPrUrlForRepo(draft, taskId, key);
-  }
-}
-
 function applyTaskPRScope(draft: GitHubSlice, scope?: TaskPRScope): void {
   if (!scope) return;
   const changed =
@@ -190,12 +164,7 @@ function createTaskPRActions(
   set: ImmerSet,
 ): Pick<
   GitHubSlice,
-  | "setTaskPRs"
-  | "removeTaskPR"
-  | "setTaskPR"
-  | "setPendingPrUrlForTask"
-  | "setTaskIssues"
-  | "upsertTaskIssue"
+  "setTaskPRs" | "removeTaskPR" | "setTaskPR" | "setTaskIssues" | "upsertTaskIssue"
 > {
   return {
     setTaskPRs: (prs, scope) =>
@@ -248,19 +217,6 @@ function createTaskPRActions(
         if (idx >= 0) existing[idx] = pr;
         else existing.push(pr);
         draft.taskPRs.byTaskId[taskId] = existing;
-        clearPendingForTaskPR(draft, taskId, pr);
-      }),
-    setPendingPrUrlForTask: (taskId, repoKey, prUrl) =>
-      set((draft) => {
-        const trimmed = prUrl.trim();
-        if (!trimmed) {
-          clearPendingPrUrlForRepo(draft, taskId, repoKey);
-          return;
-        }
-        if (!draft.pendingPrUrlByTaskId.byTaskId[taskId]) {
-          draft.pendingPrUrlByTaskId.byTaskId[taskId] = {};
-        }
-        draft.pendingPrUrlByTaskId.byTaskId[taskId][repoKey] = trimmed;
       }),
   };
 }
@@ -269,9 +225,6 @@ function createWatchActions(
   set: ImmerSet,
 ): Pick<
   GitHubSlice,
-  | "setPRWatches"
-  | "setPRWatchesLoading"
-  | "removePRWatch"
   | "setReviewWatches"
   | "setReviewWatchesLoading"
   | "addReviewWatch"
@@ -284,19 +237,6 @@ function createWatchActions(
   | "removeIssueWatch"
 > {
   return {
-    setPRWatches: (watches) =>
-      set((draft) => {
-        draft.prWatches.items = watches;
-        draft.prWatches.loaded = true;
-      }),
-    setPRWatchesLoading: (loading) =>
-      set((draft) => {
-        draft.prWatches.loading = loading;
-      }),
-    removePRWatch: (id) =>
-      set((draft) => {
-        draft.prWatches.items = draft.prWatches.items.filter((w) => w.id !== id);
-      }),
     setReviewWatches: (watches) =>
       set((draft) => {
         draft.reviewWatches.items = watches;

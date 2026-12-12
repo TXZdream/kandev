@@ -29,18 +29,6 @@ describe("quick chat unseen idle markers", () => {
       (store.getState().quickChat as unknown as QuickChatWithUnseenMarkers).unseenIdleByWorkspace,
     ).toEqual({});
   });
-
-  it("scopes markers to their workspace and clears an individual session", () => {
-    const store = createAppStore();
-
-    store.getState().markQuickChatUnseenIdle("session-a", "workspace-a");
-    store.getState().markQuickChatUnseenIdle("session-b", "workspace-b");
-    store.getState().clearQuickChatUnseenIdle("session-a", "workspace-a");
-
-    expect(selectQuickChatHasUnseenIdle(store.getState(), "workspace-a")).toBe(false);
-    expect(selectQuickChatHasUnseenIdle(store.getState(), "workspace-b")).toBe(true);
-    expect(selectQuickChatHasUnseenIdle(store.getState(), null)).toBe(false);
-  });
 });
 
 function settle(store: StoreApi<AppState>, sessionId: string, updatedAt: string) {
@@ -81,17 +69,6 @@ describe("quick chat unseen idle WebSocket scheduling", () => {
     settle(store, OTHER_SESSION_ID, SETTLED_AT);
 
     expect(selectQuickChatHasUnseenIdle(store.getState(), OTHER_WORKSPACE_ID)).toBe(false);
-  });
-
-  it("does not re-mark after a cleared duplicate completion", () => {
-    const store = createAppStore();
-    store.getState().addQuickChatSession(SESSION_ID, WORKSPACE_ID);
-    settle(store, SESSION_ID, SETTLED_AT);
-    store.getState().clearQuickChatUnseenIdle(SESSION_ID, WORKSPACE_ID);
-
-    settle(store, SESSION_ID, SETTLED_AT);
-
-    expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(false);
   });
 
   it("does not re-mark the state_changed echo of a turn completion the user viewed", () => {

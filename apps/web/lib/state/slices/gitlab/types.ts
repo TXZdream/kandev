@@ -2,7 +2,6 @@ import type {
   TaskMR,
   ReviewWatch,
   IssueWatch,
-  MRWatch,
   GitLabActionPresets,
   GitLabStatus,
   TaskMRAutomationOptions,
@@ -21,7 +20,6 @@ export type LoadableList<T> = {
 
 export type GitLabReviewWatchesState = LoadableList<ReviewWatch>;
 export type GitLabIssueWatchesState = LoadableList<IssueWatch>;
-export type GitLabMRWatchesState = LoadableList<MRWatch>;
 
 export type GitLabActionPresetsState = {
   byWorkspaceId: Record<string, GitLabActionPresets>;
@@ -56,7 +54,6 @@ export type GitLabSliceState = {
   taskMRs: TaskMRsState;
   gitlabReviewWatches: GitLabReviewWatchesState;
   gitlabIssueWatches: GitLabIssueWatchesState;
-  gitlabMRWatches: GitLabMRWatchesState;
   gitlabActionPresets: GitLabActionPresetsState;
   gitlabStatus: GitLabStatusState;
   taskMRAutomation: TaskMRAutomationOptionsState;
@@ -80,10 +77,6 @@ export type GitLabSliceActions = {
   addGitLabIssueWatch: (watch: IssueWatch) => void;
   updateGitLabIssueWatchInStore: (watch: IssueWatch) => void;
   removeGitLabIssueWatch: (id: string) => void;
-
-  setGitLabMRWatches: (watches: MRWatch[]) => void;
-  setGitLabMRWatchesLoading: (loading: boolean) => void;
-  removeGitLabMRWatch: (id: string) => void;
 
   setGitLabActionPresets: (workspaceId: string, presets: GitLabActionPresets) => void;
   setGitLabActionPresetsLoading: (loading: boolean) => void;

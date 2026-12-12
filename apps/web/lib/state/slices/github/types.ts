@@ -5,7 +5,6 @@ import type {
   GitHubRateLimitUpdate,
   TaskPR,
   TaskIssueLink,
-  PRWatch,
   ReviewWatch,
   IssueWatch,
   GitHubActionPresets,
@@ -55,20 +54,6 @@ export type TaskIssuesState = {
   byTaskId: Record<string, TaskIssueLink>;
 };
 
-export type PendingPrUrlsState = {
-  /**
-   * Client-only PR URLs after Create PR succeeds before TaskPR sync (e.g. Azure Repos).
-   * Keyed by task id, then repo name (or "" for single-repo).
-   */
-  byTaskId: Record<string, Record<string, string>>;
-};
-
-export type PRWatchesState = {
-  items: PRWatch[];
-  loaded: boolean;
-  loading: boolean;
-};
-
 export type ReviewWatchesState = {
   items: ReviewWatch[];
   loaded: boolean;
@@ -108,8 +93,6 @@ export type GitHubSliceState = {
   githubAppRegistrations: GitHubAppRegistrationsState;
   taskPRs: TaskPRsState;
   taskIssues: TaskIssuesState;
-  pendingPrUrlByTaskId: PendingPrUrlsState;
-  prWatches: PRWatchesState;
   reviewWatches: ReviewWatchesState;
   issueWatches: IssueWatchesState;
   actionPresets: ActionPresetsState;
@@ -133,10 +116,6 @@ export type GitHubSliceActions = {
   setTaskIssues: (workspaceId: string, issues: Record<string, TaskIssueLink>) => void;
   upsertTaskIssue: (workspaceId: string, issue: TaskIssueLink) => void;
   setTaskPR: (taskId: string, pr: TaskPR, scope?: TaskPRScope) => void;
-  setPendingPrUrlForTask: (taskId: string, repoKey: string, prUrl: string) => void;
-  setPRWatches: (watches: PRWatch[]) => void;
-  setPRWatchesLoading: (loading: boolean) => void;
-  removePRWatch: (id: string) => void;
   setReviewWatches: (watches: ReviewWatch[]) => void;
   setReviewWatchesLoading: (loading: boolean) => void;
   addReviewWatch: (watch: ReviewWatch) => void;

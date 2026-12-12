@@ -7,7 +7,6 @@ export const defaultGitLabState: GitLabSliceState = {
   taskMRs: { byWorkspaceId: {} },
   gitlabReviewWatches: { items: [], loaded: false, loading: false },
   gitlabIssueWatches: { items: [], loaded: false, loading: false },
-  gitlabMRWatches: { items: [], loaded: false, loading: false },
   gitlabActionPresets: { byWorkspaceId: {}, loading: false },
   gitlabStatus: { byWorkspaceId: {} },
   taskMRAutomation: { byTaskId: {}, loading: {}, saving: {}, errors: {}, externalGeneration: {} },
@@ -22,7 +21,6 @@ export const createGitLabSlice: GitLabSliceCreator = (set: ImmerSet) => ({
   ...taskMRActions(set),
   ...reviewWatchActions(set),
   ...issueWatchActions(set),
-  ...mrWatchActions(set),
   ...presetActions(set),
   ...statusActions(set),
   ...taskMRAutomationActions(set),
@@ -134,24 +132,6 @@ function issueWatchActions(set: ImmerSet) {
     removeGitLabIssueWatch: (id: string) =>
       set((draft) => {
         draft.gitlabIssueWatches.items = draft.gitlabIssueWatches.items.filter((w) => w.id !== id);
-      }),
-  };
-}
-
-function mrWatchActions(set: ImmerSet) {
-  return {
-    setGitLabMRWatches: (watches: GitLabSliceState["gitlabMRWatches"]["items"]) =>
-      set((draft) => {
-        draft.gitlabMRWatches.items = watches;
-        draft.gitlabMRWatches.loaded = true;
-      }),
-    setGitLabMRWatchesLoading: (loading: boolean) =>
-      set((draft) => {
-        draft.gitlabMRWatches.loading = loading;
-      }),
-    removeGitLabMRWatch: (id: string) =>
-      set((draft) => {
-        draft.gitlabMRWatches.items = draft.gitlabMRWatches.items.filter((w) => w.id !== id);
       }),
   };
 }

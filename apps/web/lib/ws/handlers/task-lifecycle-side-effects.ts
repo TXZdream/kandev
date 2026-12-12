@@ -26,7 +26,6 @@ export function clearDeletedTaskWalkthrough(state: AppState, taskId: string): Ap
   if (!state.walkthroughs?.byTaskId) return state;
   if (!(taskId in state.walkthroughs.byTaskId)) return state;
   const { [taskId]: _removedWalkthrough, ...byTaskId } = state.walkthroughs.byTaskId;
-  const { [taskId]: _removedStep, ...activeStepByTaskId } = state.walkthroughs.activeStepByTaskId;
   const { [taskId]: _removedLastSeen, ...lastSeenUpdatedAtByTaskId } =
     state.walkthroughs.lastSeenUpdatedAtByTaskId;
   return {
@@ -34,7 +33,6 @@ export function clearDeletedTaskWalkthrough(state: AppState, taskId: string): Ap
     walkthroughs: {
       ...state.walkthroughs,
       byTaskId,
-      activeStepByTaskId,
       lastSeenUpdatedAtByTaskId,
     },
   };

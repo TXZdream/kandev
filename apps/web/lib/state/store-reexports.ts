@@ -63,7 +63,6 @@ export type {
   GitHubStatusState,
   GitHubAppRegistrationsState,
   TaskPRsState,
-  PRWatchesState,
   ReviewWatchesState,
   IssueWatchesState,
   JiraSlice,

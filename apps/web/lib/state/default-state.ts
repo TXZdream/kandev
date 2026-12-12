@@ -126,8 +126,6 @@ export const defaultState = {
   githubAppRegistrations: defaultGitHubState.githubAppRegistrations,
   taskPRs: defaultGitHubState.taskPRs,
   taskIssues: defaultGitHubState.taskIssues,
-  pendingPrUrlByTaskId: defaultGitHubState.pendingPrUrlByTaskId,
-  prWatches: defaultGitHubState.prWatches,
   reviewWatches: defaultGitHubState.reviewWatches,
   issueWatches: defaultGitHubState.issueWatches,
   actionPresets: defaultGitHubState.actionPresets,
@@ -136,7 +134,6 @@ export const defaultState = {
   taskMRs: defaultGitLabState.taskMRs,
   gitlabReviewWatches: defaultGitLabState.gitlabReviewWatches,
   gitlabIssueWatches: defaultGitLabState.gitlabIssueWatches,
-  gitlabMRWatches: defaultGitLabState.gitlabMRWatches,
   gitlabActionPresets: defaultGitLabState.gitlabActionPresets,
   gitlabStatus: defaultGitLabState.gitlabStatus,
   taskMRAutomation: defaultGitLabState.taskMRAutomation,
@@ -176,18 +173,12 @@ function mergeCodeHostFields(
   s: HydrationState,
 ): Pick<
   DefaultState,
-  | "taskMRs"
-  | "gitlabReviewWatches"
-  | "gitlabIssueWatches"
-  | "gitlabMRWatches"
-  | "gitlabActionPresets"
-  | "gitlabStatus"
+  "taskMRs" | "gitlabReviewWatches" | "gitlabIssueWatches" | "gitlabActionPresets" | "gitlabStatus"
 > {
   return {
     taskMRs: { ...d.taskMRs, ...s.taskMRs },
     gitlabReviewWatches: { ...d.gitlabReviewWatches, ...s.gitlabReviewWatches },
     gitlabIssueWatches: { ...d.gitlabIssueWatches, ...s.gitlabIssueWatches },
-    gitlabMRWatches: { ...d.gitlabMRWatches, ...s.gitlabMRWatches },
     gitlabActionPresets: { ...d.gitlabActionPresets, ...s.gitlabActionPresets },
     gitlabStatus: { ...d.gitlabStatus, ...s.gitlabStatus },
   };
@@ -517,11 +508,6 @@ export function mergeInitialState(initialState?: HydrationState): DefaultState {
     },
     ...mergeGitHubState(initialState),
     taskIssues: { ...defaultState.taskIssues, ...initialState.taskIssues },
-    pendingPrUrlByTaskId: {
-      ...defaultState.pendingPrUrlByTaskId,
-      ...initialState.pendingPrUrlByTaskId,
-    },
-    prWatches: { ...defaultState.prWatches, ...initialState.prWatches },
     reviewWatches: { ...defaultState.reviewWatches, ...initialState.reviewWatches },
     issueWatches: { ...defaultState.issueWatches, ...initialState.issueWatches },
     actionPresets: { ...defaultState.actionPresets, ...initialState.actionPresets },

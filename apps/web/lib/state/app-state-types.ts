@@ -170,8 +170,6 @@ export type AppState = KanbanSlice & {
   githubAppRegistrations: (typeof defaultGitHubState)["githubAppRegistrations"];
   taskPRs: (typeof defaultGitHubState)["taskPRs"];
   taskIssues: (typeof defaultGitHubState)["taskIssues"];
-  pendingPrUrlByTaskId: (typeof defaultGitHubState)["pendingPrUrlByTaskId"];
-  prWatches: (typeof defaultGitHubState)["prWatches"];
   reviewWatches: (typeof defaultGitHubState)["reviewWatches"];
   issueWatches: (typeof defaultGitHubState)["issueWatches"];
   actionPresets: (typeof defaultGitHubState)["actionPresets"];
@@ -182,7 +180,6 @@ export type AppState = KanbanSlice & {
   taskMRs: (typeof defaultGitLabState)["taskMRs"];
   gitlabReviewWatches: (typeof defaultGitLabState)["gitlabReviewWatches"];
   gitlabIssueWatches: (typeof defaultGitLabState)["gitlabIssueWatches"];
-  gitlabMRWatches: (typeof defaultGitLabState)["gitlabMRWatches"];
   gitlabActionPresets: (typeof defaultGitLabState)["gitlabActionPresets"];
   gitlabStatus: (typeof defaultGitLabState)["gitlabStatus"];
   taskMRAutomation: (typeof defaultGitLabState)["taskMRAutomation"];
@@ -387,7 +384,6 @@ export type AppState = KanbanSlice & {
   upsertQuickChatSessionFromEvent: UIA["upsertQuickChatSessionFromEvent"];
   removeQuickChatSessionsForTask: UIA["removeQuickChatSessionsForTask"];
   markQuickChatUnseenIdle: UIA["markQuickChatUnseenIdle"];
-  clearQuickChatUnseenIdle: UIA["clearQuickChatUnseenIdle"];
   recordQuickChatSettled: UIA["recordQuickChatSettled"];
   removeQuickChatSession: UIA["removeQuickChatSession"];
   setQuickChatTabOrder: UIA["setQuickChatTabOrder"];
@@ -568,7 +564,6 @@ export type AppState = KanbanSlice & {
   clearComparePair: (taskId: string) => void;
   // Walkthrough actions
   setWalkthrough: (taskId: string, walkthrough: TaskWalkthrough | null) => void;
-  setWalkthroughActiveStep: (taskId: string, stepIndex: number) => void;
   markWalkthroughSeen: (taskId: string) => void;
   // Queue actions
   setQueueEntries: (
@@ -652,7 +647,6 @@ export type AppState = KanbanSlice & {
   discardSidebarDraft: UIA["discardSidebarDraft"];
   deleteSidebarView: UIA["deleteSidebarView"];
   renameSidebarView: UIA["renameSidebarView"];
-  duplicateSidebarView: UIA["duplicateSidebarView"];
   reorderSidebarViews: UIA["reorderSidebarViews"];
   toggleSidebarGroupCollapsed: UIA["toggleSidebarGroupCollapsed"];
   toggleSubtaskCollapsed: UIA["toggleSubtaskCollapsed"];

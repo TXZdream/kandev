@@ -422,28 +422,6 @@ function buildSidebarBackendActions(set: ImmerSet, get: () => SidebarActionState
     saveSidebarDraftAs: (name: string, owner: Pick<SidebarViewDraft, "baseViewId" | "group">) =>
       saveSidebarDraft(set, get, name, owner),
     saveSidebarDraftOverwrite: () => saveSidebarDraft(set, get),
-    duplicateSidebarView: (viewId: string, name: string) =>
-      mv(
-        (s) => {
-          const source = s.views.find((v) => v.id === viewId);
-          if (!source) return false;
-          s.views.push({
-            id: makeId("view"),
-            name: name.trim() || `${source.name} copy`,
-            filters: source.filters.map((f) => ({ ...f, id: makeId("clause") })),
-            sort: source.sort,
-            ...(source.sortWarningCount !== undefined
-              ? { sortWarningCount: source.sortWarningCount }
-              : {}),
-            group: source.group,
-            groupIndent: source.groupIndent,
-            collapsedGroups: [...source.collapsedGroups],
-            taskRow: source.taskRow ? cloneSidebarTaskRowPresentation(source.taskRow) : undefined,
-          });
-          s.activeViewId = s.views[s.views.length - 1].id;
-        },
-        { kind: "create" },
-      ),
     deleteSidebarView: (viewId: string) =>
       mv((s) => {
         const remaining = s.views.filter((v) => v.id !== viewId);

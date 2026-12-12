@@ -424,7 +424,6 @@ export const defaultSessionState: SessionSliceState = {
   },
   walkthroughs: {
     byTaskId: {},
-    activeStepByTaskId: {},
     lastSeenUpdatedAtByTaskId: {},
   },
   queue: {
@@ -895,26 +894,12 @@ function buildWalkthroughActions(set: ImmerSet, get: ImmerGet) {
         get().walkthroughs.lastSeenUpdatedAtByTaskId[taskId] === undefined;
       const storedLastSeen = shouldHydrateLastSeen ? getWalkthroughLastSeen(taskId) : null;
       set((draft) => {
-        const previous = draft.walkthroughs.byTaskId[taskId];
         draft.walkthroughs.byTaskId[taskId] = walkthrough;
-        // Clamp the active step into the new step range (defaults to 0). A
-        // replaced/shorter tour must not leave the pointer past the last step.
-        const steps = walkthrough?.steps.length ?? 0;
-        const isReplacement = previous?.id !== walkthrough?.id;
-        const current = isReplacement ? 0 : (draft.walkthroughs.activeStepByTaskId[taskId] ?? 0);
-        draft.walkthroughs.activeStepByTaskId[taskId] =
-          steps === 0 ? 0 : Math.min(current, steps - 1);
         if (shouldHydrateLastSeen && storedLastSeen !== null) {
           draft.walkthroughs.lastSeenUpdatedAtByTaskId[taskId] = storedLastSeen;
         }
       });
     },
-    setWalkthroughActiveStep: (taskId: string, stepIndex: number) =>
-      set((draft) => {
-        const steps = draft.walkthroughs.byTaskId[taskId]?.steps.length ?? 0;
-        const clamped = steps === 0 ? 0 : Math.max(0, Math.min(stepIndex, steps - 1));
-        draft.walkthroughs.activeStepByTaskId[taskId] = clamped;
-      }),
     markWalkthroughSeen: (taskId: string) => {
       const wt = get().walkthroughs.byTaskId[taskId];
       const lastSeen = wt?.updated_at ?? "";

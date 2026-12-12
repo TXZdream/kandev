@@ -331,7 +331,6 @@ export type UISliceActions = {
   /** Drops tabs whose backing task was deleted (possibly on another device). */
   removeQuickChatSessionsForTask: (taskId: string) => void;
   markQuickChatUnseenIdle: (sessionId: string, workspaceId: string) => void;
-  clearQuickChatUnseenIdle: (sessionId?: string, workspaceId?: string) => void;
   /** Records a settle generation and returns whether it was not previously observed. */
   recordQuickChatSettled: (sessionId: string, updatedAt: string) => boolean;
   /** Removes a server-backed quick-chat session and suppresses late task events. */
@@ -391,7 +390,6 @@ export type UISliceActions = {
   discardSidebarDraft: () => void;
   deleteSidebarView: (viewId: string) => void;
   renameSidebarView: (viewId: string, name: string) => void;
-  duplicateSidebarView: (viewId: string, name: string) => void;
   reorderSidebarViews: (activeViewId: string, overViewId: string) => void;
   toggleSidebarGroupCollapsed: (viewId: string, groupKey: string) => void;
   waitForSidebarViewSync: (workspaceId: string) => Promise<void>;

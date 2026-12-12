@@ -56,43 +56,6 @@ function mockCurrentSettings(persisted: Map<string, SidebarViewApi>, activeViewI
   );
 }
 
-it("copies and edits large disclosures without resending the collection", async () => {
-  const keys = Array.from(
-    { length: 1000 },
-    (_, i) => `plugin-group:${i.toString(16).padStart(64, "0")}`,
-  );
-  const views = Array.from({ length: 27 }, (_, i) => ({
-    ...createDefaultSidebarView(`copy-${i}`, `Copy ${i}`),
-    group: "plugin:tags:tags" as const,
-    collapsedGroups: [...keys],
-  }));
-  const store = makeStore();
-  store.setState({
-    sidebarViewsByWorkspace: {
-      ws: { views, activeViewId: "copy-0", draft: null, syncError: null },
-    },
-  });
-  vi.mocked(updateUserSettings).mockImplementation(async (payload) => {
-    if (new TextEncoder().encode(JSON.stringify(payload)).byteLength > 2 * 1024 * 1024)
-      throw new Error("HTTP 413");
-    return { settings: {} } as UserSettingsResponse;
-  });
-  store.getState().duplicateSidebarView("copy-0", "Independent copy");
-  await waitFor(() => expect(store.getState().sidebarViewsByWorkspace.ws.syncPending).toBe(false));
-  const copied = store
-    .getState()
-    .sidebarViewsByWorkspace.ws.views.find((view) => view.name === "Independent copy");
-  expect(copied).toBeDefined();
-  store.getState().toggleSidebarGroupCollapsed(copied!.id, keys[0]);
-  await waitFor(() => expect(store.getState().sidebarViewsByWorkspace.ws.syncPending).toBe(false));
-  const saved = store.getState().sidebarViewsByWorkspace.ws;
-  expect(saved.syncError).toBeNull();
-  expect(saved.views.find((view) => view.id === "copy-0")?.collapsedGroups).toEqual(keys);
-  expect(saved.views.find((view) => view.id === copied!.id)?.collapsedGroups).toEqual(
-    keys.slice(1),
-  );
-});
-
 it("a queued successor persists earlier unsaved intent against the acknowledged snapshot", async () => {
   const store = makeStore();
   const base = createDefaultSidebarView("base", "Base");

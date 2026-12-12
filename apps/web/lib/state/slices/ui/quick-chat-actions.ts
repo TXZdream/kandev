@@ -450,18 +450,6 @@ function buildQuickChatActivityActions(set: ImmerSet, get: ImmerGet) {
           [sessionId]: true,
         };
       }),
-    clearQuickChatUnseenIdle: (sessionId?: string, workspaceId?: string) =>
-      set((draft) => {
-        if (!sessionId || !workspaceId) {
-          draft.quickChat.unseenIdleByWorkspace = {};
-          return;
-        }
-        draft.quickChat.unseenIdleByWorkspace = clearMarker(
-          draft.quickChat.unseenIdleByWorkspace,
-          workspaceId,
-          sessionId,
-        );
-      }),
     recordQuickChatSettled: (sessionId: string, updatedAt: string) => {
       let recorded = false;
       set((draft) => {
