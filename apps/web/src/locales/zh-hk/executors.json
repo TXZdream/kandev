@@ -360,7 +360,6 @@
   "notConfigured": "未設定",
   "onlyHttpSse": "僅 HTTP/SSE",
   "onlyStdio": "僅 stdio",
-  "optionalAuthorIdentityAppliedInRemote": "應用於遠端執行器環境的可選作者身份。",
   "optionalPattern": "可選模式",
   "overrideIdentity": "覆蓋身份",
   "pasteYourSecretValue": "貼上你的密鑰值…",

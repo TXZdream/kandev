@@ -178,7 +178,6 @@
   "failedToSaveAgent": "Não foi possível guardar o agente",
   "failedToSaveMcpConfig": "Não foi possível guardar a configuração MCP",
   "failedToSaveProfile": "Não foi possível guardar o perfil",
-  "failedToUpdateProfile": "Não foi possível atualizar o perfil",
   "filterModels": "Filtrar modelos...",
   "fixInvalidMcpConfig": "Corrija a configuração MCP inválida antes de guardar.",
   "fixInvalidMcpJson": "Corrija o JSON de MCP inválido antes de guardar.",

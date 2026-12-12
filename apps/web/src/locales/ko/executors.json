@@ -326,7 +326,6 @@
   "notConfigured": "구성되지 않음",
   "onlyHttpSse": "HTTP/SSE만",
   "onlyStdio": "stdio만",
-  "optionalAuthorIdentityAppliedInRemote": "원격 실행기 환경에 적용되는 선택적 작성자 ID입니다.",
   "optionalPattern": "선택적 패턴",
   "overrideIdentity": "ID 재정의",
   "pasteYourSecretValue": "비밀 값을 붙여넣으세요...",

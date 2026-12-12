@@ -181,7 +181,6 @@
   "notConfigured": "未設定",
   "onlyHttpSse": "HTTP/SSE のみ",
   "onlyStdio": "stdio のみ",
-  "optionalAuthorIdentityAppliedInRemote": "任意の author identity はリモート executor 環境に適用されます。",
   "optionalPattern": "任意のパターン",
   "overrideIdentity": "ID 上書き",
   "pasteYourSecretValue": "シークレット値を貼り付け...",

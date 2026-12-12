@@ -326,7 +326,6 @@
   "notConfigured": "Not Configured",
   "onlyHttpSse": "Only HTTP/SSE",
   "onlyStdio": "Only stdio",
-  "optionalAuthorIdentityAppliedInRemote": "Optional author identity applied in remote executor environments.",
   "optionalPattern": "Optional pattern",
   "overrideIdentity": "Override identity",
   "pasteYourSecretValue": "Paste your secret value...",

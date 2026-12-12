@@ -198,7 +198,6 @@
   "failedToSaveAgent": "Failed to save agent",
   "failedToSaveMcpConfig": "Failed to save MCP config",
   "failedToSaveProfile": "Failed to save profile",
-  "failedToUpdateProfile": "Failed to update profile",
   "filterModels": "Filter models...",
   "fixInvalidMcpConfig": "Fix invalid MCP configuration before saving.",
   "fixInvalidMcpJson": "Fix invalid MCP JSON before saving.",

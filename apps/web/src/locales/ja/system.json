@@ -36,8 +36,6 @@
   "backupsRetention_one": "最新のバックアップ 1 件のみがディスクに保持されます。",
   "backupsRetention_other": "最新のバックアップ {{count}} 件のみがディスクに保持されます。",
   "backupsTitle": "バックアップ",
-  "changelogEmpty": "利用可能な変更履歴はありません。",
-  "changelogViewOnGitHub": "GitHub で表示",
   "close": "閉じる",
   "createUserDescription": "パスワードを設定して直接アカウントを作成します。ユーザーに自分でパスワードを選んでもらう場合は、招待リンクを優先してください。",
   "createUserDisplayName": "表示名",

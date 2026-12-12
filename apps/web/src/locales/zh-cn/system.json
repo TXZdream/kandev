@@ -36,8 +36,6 @@
   "backupsRetention_one": "磁盘上仅保留最新一份备份。",
   "backupsRetention_other": "磁盘上仅保留最新 {{count}} 份备份。",
   "backupsTitle": "备份",
-  "changelogEmpty": "暂无更新日志条目。",
-  "changelogViewOnGitHub": "在 GitHub 上查看",
   "close": "关闭",
   "createUserDescription": "使用你设置的密码直接创建账户。若希望用户自选密码，请改用邀请链接。",
   "createUserDisplayName": "显示名称",

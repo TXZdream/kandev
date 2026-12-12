@@ -192,7 +192,6 @@
   "failedToSaveAgent": "에이전트를 저장하지 못했습니다",
   "failedToSaveMcpConfig": "MCP 구성을 저장하지 못했습니다",
   "failedToSaveProfile": "프로필을 저장하지 못했습니다",
-  "failedToUpdateProfile": "프로필을 업데이트하지 못했습니다",
   "filterModels": "모델 필터링...",
   "fixInvalidMcpConfig": "저장하기 전에 잘못된 MCP 구성을 수정하세요.",
   "fixInvalidMcpJson": "저장하기 전에 잘못된 MCP JSON을 수정하세요.",

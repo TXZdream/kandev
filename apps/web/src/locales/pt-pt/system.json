@@ -36,8 +36,6 @@
   "backupsRetention_one": "Só a cópia de segurança mais recente é mantida em disco.",
   "backupsRetention_other": "Só as {{count}} cópias de segurança mais recentes são mantidas em disco.",
   "backupsTitle": "Cópias de segurança",
-  "changelogEmpty": "Não há entradas no registo de alterações.",
-  "changelogViewOnGitHub": "Ver no GitHub",
   "close": "Fechar",
   "createUserDescription": "Cria uma conta diretamente com uma palavra-passe definida por si. Prefira uma ligação de convite quando o utilizador deve escolher a sua própria palavra-passe.",
   "createUserDisplayName": "Nome a apresentar",

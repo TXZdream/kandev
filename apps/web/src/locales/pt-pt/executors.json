@@ -360,7 +360,6 @@
   "notConfigured": "Não configurado",
   "onlyHttpSse": "Apenas HTTP/SSE",
   "onlyStdio": "Apenas stdio",
-  "optionalAuthorIdentityAppliedInRemote": "Identidade de autor opcional aplicada nos ambientes de executores remotos.",
   "optionalPattern": "Padrão opcional",
   "overrideIdentity": "Substituir a identidade",
   "pasteYourSecretValue": "Cole o valor do seu segredo...",

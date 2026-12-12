@@ -36,8 +36,6 @@
   "backupsRetention_one": "Only the latest backup is kept on disk.",
   "backupsRetention_other": "Only the latest {{count}} backups are kept on disk.",
   "backupsTitle": "Backups",
-  "changelogEmpty": "No changelog entries available.",
-  "changelogViewOnGitHub": "View on GitHub",
   "close": "Close",
   "createUserDescription": "Creates an account directly with a password you set. Prefer an invite link when the user should choose their own password.",
   "createUserDisplayName": "Display name",

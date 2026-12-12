@@ -240,7 +240,6 @@
   "failedToSaveAgent": "儲存代理程式失敗",
   "failedToSaveMcpConfig": "儲存 MCP 設定失敗",
   "failedToSaveProfile": "儲存設定失敗",
-  "failedToUpdateProfile": "更新代理程式設定檔失敗",
   "fallbackExact": "後備：精確模型",
   "fallbackModel": "後備：{{model}}",
   "fallbackNext": "後備：下一個",

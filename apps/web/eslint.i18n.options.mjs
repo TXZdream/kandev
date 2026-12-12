@@ -812,7 +812,6 @@ export const i18nGuardFiles = [
   //     backup filenames, and the `<data-dir>/backups/` placeholder — all
   //     interpolated as values so the pseudo-locale cannot turn them into dead
   //     pointers.
-  "components/settings/changelog-list.tsx",
   "components/settings/system/*.{ts,tsx}",
   "components/settings/system/**/*.{ts,tsx}",
   "hooks/domains/system/use-desktop-updater.ts",
@@ -1053,16 +1052,11 @@ export const i18nGuardFiles = [
   // accented copy, which is the oracle's known weak spot rather than a miss
   // here.
   "app/settings/external-mcp/**/*.{ts,tsx}",
-  "app/settings/prompts/**/*.{ts,tsx}",
   "app/settings/utility-agents/**/*.{ts,tsx}",
-  "components/settings/changelog-notification-card.tsx",
-  "components/settings/changelog-settings.tsx",
   "components/settings/config-chat-agent-section.tsx",
   "components/settings/external-mcp-settings.tsx",
-  "components/settings/inference-agent-status.tsx",
   "components/settings/model-combobox.tsx",
   "components/settings/prompts-settings.tsx",
-  "components/settings/use-inference-agents.ts",
   "components/settings/utility-agent-dialog.tsx",
   "components/settings/utility-agents-section.tsx",
   "components/settings/utility-dirty.ts",
@@ -1316,7 +1310,6 @@ export const i18nGuardFiles = [
   "components/settings/ssh-connection-form.tsx",
   "components/settings/ssh-fingerprint-trust-block.tsx",
   "components/settings/ssh-sessions-card.tsx",
-  "components/settings/ssh-settings.tsx",
   "components/plugins/**/*.{ts,tsx}",
   "hooks/domains/plugins/*.ts",
   "lib/executor-icons.ts",
@@ -1359,18 +1352,14 @@ export const i18nGuardFiles = [
   "components/github/my-github/presets-sidebar.tsx",
   "components/github/my-github/repo-filter-combobox.tsx",
   "components/github/my-github/save-preset-dialog.tsx",
-  "components/github/my-github/task-row-indicator.tsx",
   "components/github/my-github/use-pr-statuses.ts",
-  "components/github/pr-checks-section.tsx",
   "components/github/pr-ci-automation-controls.tsx",
   "components/github/pr-ci-automation-prompt-dialog.tsx",
   "components/github/pr-ci-automation-rows.tsx",
   "components/github/pr-ci-popover.tsx",
-  "components/github/pr-comments-section.tsx",
   "components/github/pr-merge-button.tsx",
   "components/github/pr-mergeability-notice.tsx",
   "components/github/pr-mergeability-row.tsx",
-  "components/github/pr-reviews-section.tsx",
   "components/github/pr-shared.tsx",
   "components/github/pr-status-chip.tsx",
   "components/gitlab/mr-auto-fix-prompt-dialog.tsx",
@@ -1448,10 +1437,8 @@ export const i18nGuardFiles = [
   "components/linear/linear-import-bar.tsx",
   "components/linear/linear-issue-common.tsx",
   "components/linear/linear-issue-dialog.tsx",
-  "components/sentry/sentry-issue-button.tsx",
   "components/sentry/sentry-issue-common.tsx",
   "components/jira/my-jira/filter-bar.tsx",
-  "components/sentry/sentry-issue-dialog.tsx",
   "components/task-create-dialog-multi-repo-guard.ts",
   // Stats dashboard.
   "app/stats/stats-sections.tsx",
@@ -1462,7 +1449,6 @@ export const i18nGuardFiles = [
   "app/tasks/tasks-list-controls.tsx",
   "app/tasks/tasks-pagination.tsx",
   "app/tasks/rich-task-list-row.tsx",
-  "app/tasks/columns.tsx",
   // Auth: login, invite, first-run setup.
   "app/auth/invite-page.tsx",
   "app/auth/setup-wizard.tsx",
@@ -1484,10 +1470,8 @@ export const i18nGuardFiles = [
   "components/kanban/mobile-menu-sheet.tsx",
   // Extracted out of mobile-menu-sheet.tsx to stay under the 600-line limit.
   "components/kanban/mobile-menu-styles.ts",
-  "components/kanban/mobile-menu-utility-actions.tsx",
   "components/kanban/mobile-menu-task-list-options.tsx",
   "components/kanban/mobile-search-bar.tsx",
-  "components/kanban/swimlane-graph-content.tsx",
   "components/kanban/swimlane-graph2-content.tsx",
   "components/kanban/swimlane-header.tsx",
   "components/kanban/swimlane-kanban-content.tsx",
@@ -1527,7 +1511,6 @@ export const i18nGuardFiles = [
   // inspects it; the glob records that it is migrated, and only the
   // pseudo-locale can prove it stays that way. Branch names, remotes and VCS
   // provider ids travel through it as data and are never translated.
-  "components/vcs/**/*.{ts,tsx}",
   "components/integrations/**/*.{ts,tsx}",
   // The CLI agent-profile editor. `components/agent/` has no namespace rule of
   // its own, so its copy lives in `common`.
@@ -1633,7 +1616,6 @@ export const i18nGuardFiles = [
   "components/task/chat-context-items.ts",
   "components/task-create-dialog-footer.tsx",
   "components/task-create-dialog-form-body.tsx",
-  "components/task-create-dialog-fresh-branch.tsx",
   "components/task-create-dialog-header.tsx",
   "components/task-create-dialog-options.tsx",
   "components/task-create-dialog-remote-repo-chip.tsx",
@@ -1663,16 +1645,12 @@ export const i18nGuardFiles = [
   // CSS value in the diagram block. `metricLabel`'s wire ids stay untranslated
   // on the `?? id` fallback path for the same reason.
   "components/onboarding/step-agents.tsx",
-  "components/release-notes/release-notes-button.tsx",
   "components/release-notes/release-notes-dialog.tsx",
   "components/search/panel-search-bar.tsx",
   "components/session/prepare-progress.tsx",
-  "components/settings/agent-card.tsx",
   "components/shared/mermaid-block.tsx",
   "components/system-health/health-indicator.tsx",
   "components/system-metrics/status-surface-metrics.tsx",
-  "components/ui/data-table-pagination.tsx",
-  "components/ui/data-table.tsx",
 
   // Office, in full — the last un-migrated area of the app. One glob rather than
   // a file list because every one of the 212 files under it is migrated; `**`
@@ -1752,7 +1730,6 @@ export const i18nGuardFiles = [
   // PERSISTED or sent to an agent verbatim ("New Repository", the quick-chat
   // session name, `use-plan-actions`' default prompt) are deliberately still
   // English and stay off this list.
-  "components/task/task-session-sidebar-archived-item.ts",
   "hooks/domains/session/use-session-resumption.ts",
   "hooks/use-summarize-session.ts",
   "hooks/use-update-available-toast.ts",
@@ -1775,8 +1752,6 @@ export const i18nGuardFiles = [
   "components/task/recent-task-switcher-hooks.ts",
   // Second-audit gaps hidden in hook toasts, configuration objects, synthetic
   // display records, and developer QA page chrome rather than JSX text.
-  "app/demo/agent-messages/page.tsx",
-  "app/demo/messages/page.tsx",
   "components/gitlab/my-gitlab/quick-task-launcher.tsx",
   "components/shared/mermaid-error-toast.tsx",
   "components/task-create-dialog-effects.ts",
@@ -1800,7 +1775,6 @@ export const i18nGuardFiles = [
   // tree and `i18next/no-literal-string` is repo-wide, so this list is the
   // migration record and the `lint:i18n` preview scope, no longer the bound.
   "app/actions/agents.ts",
-  "app/demo/messages/demo-messages-data.ts",
   "app/stats/stats-data.tsx",
   "app/stats/stats-utils.ts",
   "app/tasks/rich-task-row-details.ts",
@@ -1821,7 +1795,6 @@ export const i18nGuardFiles = [
   "components/runs/use-automation-summaries.ts",
   "components/runs/use-workspace-automations.ts",
   "components/runs/use-workspace-runs.ts",
-  "components/settings/key-value-input.tsx",
   "components/settings/settings-breadcrumb-labels.ts",
   "components/settings/settings-save-provider.tsx",
   "components/settings/sleep-inhibition-settings.tsx",
@@ -1849,7 +1822,6 @@ export const i18nGuardFiles = [
   "hooks/domains/gitlab/use-mr-feedback.ts",
   "hooks/domains/gitlab/use-task-mr-automation.ts",
   "hooks/domains/jira/use-jira-issue-watches.ts",
-  "hooks/domains/kanban/use-sidebar-archived-tasks.ts",
   "hooks/domains/kanban/use-swimlane-move.ts",
   "hooks/domains/linear/use-linear-issue-watches.ts",
   "hooks/domains/office/use-agent-route.ts",

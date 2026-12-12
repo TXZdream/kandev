@@ -198,7 +198,6 @@
   "failedToSaveAgent": "エージェントの保存に失敗しました",
   "failedToSaveMcpConfig": "MCP 設定の保存に失敗しました",
   "failedToSaveProfile": "プロファイルの保存に失敗しました",
-  "failedToUpdateProfile": "プロフィールの更新に失敗",
   "filterModels": "モデルを絞り込み...",
   "fixInvalidMcpConfig": "保存前に無効な MCP 設定を修正してください。",
   "fixInvalidMcpJson": "保存前に無効な MCP JSON を修正してください。",

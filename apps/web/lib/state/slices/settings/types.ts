@@ -426,7 +426,6 @@ export type UserSettingsState = {
   enablePreviewOnClick: boolean;
   escapeCancelsAgent: boolean;
   chatSubmitKey: "enter" | "cmd_enter";
-  reviewAutoMarkOnScroll: boolean;
   confirmTaskArchive: boolean;
   preventAutoStartAgentOnOpen: boolean;
   unreadDivider: boolean;
@@ -459,15 +458,9 @@ export type UserSettingsState = {
   sidebarTaskColorAutomation: SidebarTaskColorAutomation;
   sidebarTaskColors: Record<string, TaskColor | null>;
   taskCreateLastUsed: TaskCreateLastUsedState;
-  jiraSavedViews: unknown;
-  jiraTaskPresets: unknown;
-  githubSavedPresets: unknown;
-  githubDefaultQueryPresets: unknown;
-  gitlabSavedPresets: unknown;
   defaultUtilityAgentId: string | null;
   defaultUtilityAgentProfileId: string | null;
   keyboardShortcuts: Record<string, { key: string; modifiers?: Record<string, boolean> }>;
-  terminalLinkBehavior: "new_tab" | "browser_panel";
   terminalFontFamily: string | null;
   terminalFontSize: number | null;
   changesPanelLayout: "flat" | "tree";
