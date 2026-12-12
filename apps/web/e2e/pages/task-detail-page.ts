@@ -12,11 +12,4 @@ export class TaskDetailPage {
   async goto(taskId: string, sessionId: string) {
     await this.page.goto(`/task/${taskId}/${sessionId}`);
   }
-
-  async waitForAgentResponse(text: string, timeoutMs = 30_000) {
-    await this.sessionChat.locator(`text=${text}`).waitFor({
-      state: "visible",
-      timeout: timeoutMs,
-    });
-  }
 }

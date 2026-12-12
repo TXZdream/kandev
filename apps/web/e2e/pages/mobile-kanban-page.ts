@@ -36,10 +36,6 @@ export class MobileKanbanPage {
     return this.page.getByTestId("mobile-kanban-layout");
   }
 
-  columnTab(name: string): Locator {
-    return this.page.getByRole("button", { name });
-  }
-
   workflowItem(workflowId: string): Locator {
     return this.page.getByTestId(`mobile-workflow-item-${workflowId}`);
   }

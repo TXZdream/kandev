@@ -109,13 +109,6 @@ export class WorkflowSettingsPage {
       : this.page.getByTestId(`workflow-card-not-found-${name}`);
   }
 
-  /** The pipeline step nodes within a specific workflow card. */
-  stepNodes(card: Locator): Locator {
-    return card.locator('[data-slot="alert-dialog-trigger"], .group.relative').filter({
-      has: this.page.locator(".rounded-full"),
-    });
-  }
-
   /** Find a step node by its name text within a card. */
   stepNodeByName(card: Locator, stepName: string): Locator {
     return card.locator(".group.relative").filter({ hasText: stepName });

@@ -95,10 +95,6 @@ export class KanbanPage {
     return this.page.getByTestId(`task-context-step-${stepId}`);
   }
 
-  contextAutoStartStep(stepId: string): Locator {
-    return this.page.getByTestId(`task-context-step-autostart-${stepId}`);
-  }
-
   contextPriority(): Locator {
     return this.page.getByTestId("task-context-priority");
   }
@@ -179,17 +175,6 @@ export class KanbanPage {
     await this.selectFromTaskActionsMenu(taskId, () =>
       this.selectChangeWorkflowForm(workflowId, stepId),
     );
-  }
-
-  async openSendToWorkflowTargets(workflowId: string) {
-    await this.openChangeWorkflowForm();
-    await this.changeWorkflowPage().chooseWorkflow(workflowId);
-  }
-
-  async openSendToWorkflowStep(workflowId: string, stepId: string) {
-    await this.openChangeWorkflowForm();
-    await this.changeWorkflowPage().chooseWorkflow(workflowId);
-    await this.changeWorkflowPage().chooseStep(stepId);
   }
 
   async openChangeWorkflowForm() {
@@ -333,16 +318,8 @@ export class KanbanPage {
     return this.pipelineTask(taskId).getByTestId("pipeline-row-overflow-region");
   }
 
-  pipelineStatusStrip(taskId: string): Locator {
-    return this.pipelineTask(taskId).getByTestId("pipeline-row-status-strip");
-  }
-
   pipelineStepRunScroll(taskId: string): Locator {
     return this.pipelineTask(taskId).getByTestId("pipeline-step-run-scroll");
-  }
-
-  pipelinePositionSummary(taskId: string): Locator {
-    return this.pipelineTask(taskId).getByTestId("pipeline-row-position-summary");
   }
 
   pipelineTaskMenuTrigger(taskId: string): Locator {
@@ -366,9 +343,5 @@ export class KanbanPage {
     const row = this.pipelineTask(taskId);
     await row.waitFor({ state: "visible" });
     await row.click({ button: "right" });
-  }
-
-  async openPipelineTaskActionsMenu(taskId: string) {
-    await this.pipelineTaskMenuTrigger(taskId).click();
   }
 }

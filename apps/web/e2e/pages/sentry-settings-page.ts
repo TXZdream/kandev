@@ -37,14 +37,6 @@ export class SentrySettingsPage {
     await this.instanceListLoading.waitFor({ state: "hidden", timeout: 15_000 });
   }
 
-  async addInstance(name: string, secret: string, url?: string) {
-    await this.addInstanceButton.click();
-    await this.addNameInput.fill(name);
-    if (url) await this.addUrlInput.fill(url);
-    await this.addSecretInput.fill(secret);
-    await this.addSaveButton.click();
-  }
-
   // cardByName scopes to the card whose visible name matches, so per-instance
   // assertions (banner, delete) target the right card.
   cardByName(name: string): Locator {

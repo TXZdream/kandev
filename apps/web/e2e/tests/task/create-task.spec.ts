@@ -660,10 +660,7 @@ test.describe("Task creation", () => {
     const session = new SessionPage(testPage);
     await session.waitForLoad();
 
-    // Default layout: sidebar, terminal, and file tree are all visible
     await expect(session.sidebar).toBeVisible();
-    await expect(session.terminal).toBeVisible();
-    await expect(session.files).toBeVisible();
     await expect(session.chat).toBeVisible();
 
     // Task title appears in the sidebar

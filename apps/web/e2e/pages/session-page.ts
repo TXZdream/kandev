@@ -1,5 +1,4 @@
 import { type Locator, type Page, errors, expect } from "@playwright/test";
-import { FileTreePage } from "./file-tree-page";
 import { NewSessionDialogPage } from "./new-session-dialog-page";
 import { ChangeWorkflowPage } from "./change-workflow-page";
 import { dwell } from "../helpers/causal-waits";
@@ -14,55 +13,24 @@ function sectionLabelToStateTestId(label: string): string {
 export class SessionPage {
   readonly chat: Locator;
   readonly sidebar: Locator;
-  readonly terminal: Locator;
-  readonly files: Locator;
-  readonly changes: Locator;
   readonly planPanel: Locator;
   readonly stepper: Locator;
   readonly passthroughTerminal: Locator;
-  readonly fileTree: FileTreePage;
   readonly newSessionDialogPage: NewSessionDialogPage;
 
   constructor(private readonly page: Page) {
     this.chat = page.getByTestId("session-chat");
     this.sidebar = page.getByTestId("task-sidebar");
-    this.terminal = page.getByTestId("terminal-panel");
-    this.files = page.getByTestId("files-panel");
-    this.changes = page.getByTestId("changes-panel");
     this.planPanel = page.getByTestId("plan-panel");
     this.stepper = page.getByTestId("workflow-stepper");
     this.passthroughTerminal = page.locator('[data-testid="passthrough-terminal"]:visible');
-    this.fileTree = new FileTreePage(page, this.files, () => this.activeChat());
     this.newSessionDialogPage = new NewSessionDialogPage(page);
   }
 
-  // Port forward dialog locators
-  get portForwardButton() {
-    return this.page.getByTestId("port-forward-button");
-  }
   get mobileSessionMenu() {
     return this.page.getByTestId("mobile-task-picker-trigger");
   }
-  get mobilePortForwardingToggle() {
-    return this.page.getByTestId("mobile-port-forwarding-toggle");
-  }
-  portForwardRow(port: number) {
-    return this.page.getByTestId(`port-forward-row-${port}`);
-  }
-  portForwardTunnelToggle(port: number) {
-    return this.portForwardRow(port).getByTestId(`port-forward-tunnel-toggle-${port}`);
-  }
-  portForwardTunnelStart(port: number) {
-    return this.portForwardRow(port).getByRole("button", { name: "Start", exact: true });
-  }
-  portForwardOpenBrowser(port: number) {
-    return this.portForwardRow(port).getByTestId(`port-forward-open-browser-${port}`);
-  }
 
-  // Chat status bar locators
-  appStatusBar() {
-    return this.page.getByTestId("app-status-bar");
-  }
   chatStatusBar() {
     return this.page.getByTestId("chat-status-bar");
   }
@@ -89,13 +57,6 @@ export class SessionPage {
   }
   prClosedDismissButton() {
     return this.page.getByTestId("pr-closed-dismiss-button");
-  }
-  todoIndicator() {
-    return this.activeChat().getByTestId("todo-indicator");
-  }
-  /** Span wrapper around the resume button — used to trigger tooltip on disabled state. */
-  failedSessionResumeWrapper(): Locator {
-    return this.page.getByTestId("failed-session-resume-wrapper");
   }
   /** Cancel button shown in the chat toolbar while an agent turn is running. */
   cancelAgentButton(): Locator {
@@ -383,11 +344,6 @@ export class SessionPage {
     });
   }
 
-  /** Divider that appears after the "New session started" status message is rendered. */
-  turnComplete(): Locator {
-    return this.page.getByTestId("agent-turn-complete");
-  }
-
   /** Chat input placeholder when agent is idle (default mode). */
   idleInput(): Locator {
     return this.activeChat().locator('[data-placeholder="Continue working on the task..."]');
@@ -539,11 +495,6 @@ export class SessionPage {
     return this.clarificationOverlay().getByTestId("clarification-group-progress");
   }
 
-  /** Per-question "Question N of M" progress chip. */
-  clarificationProgressChips(): Locator {
-    return this.clarificationOverlay().getByTestId("clarification-progress-chip");
-  }
-
   /** Custom text input within a specific question card. */
   clarificationInputForQuestion(questionId: string): Locator {
     return this.clarificationQuestionCardById(questionId).getByTestId("clarification-input");
@@ -552,13 +503,6 @@ export class SessionPage {
   /** Container around the custom text input — exposes data-active for selection state. */
   clarificationCustomInputContainerForQuestion(questionId: string): Locator {
     return this.clarificationQuestionCardById(questionId).getByTestId("clarification-custom-input");
-  }
-
-  /** Option button (by visible label text) inside a specific question card. */
-  clarificationOptionForQuestion(questionId: string, text: string): Locator {
-    return this.clarificationQuestionCardById(questionId)
-      .getByTestId("clarification-option")
-      .filter({ hasText: text });
   }
 
   /** All step buttons in the horizontal stepper. */
@@ -653,11 +597,6 @@ export class SessionPage {
     return this.activeChat().getByTestId("recovery-restore-workspace-button");
   }
 
-  /** Non-blocking notice shown after automatic read-only workspace restore. */
-  recoveryReadOnlyNotice(): Locator {
-    return this.activeChat().getByTestId("session-recovery-notice");
-  }
-
   /** Persisted warning shown after the original branch is replaced. */
   branchRecreatedWarning(): Locator {
     return this.activeChat().getByTestId("branch-recreated-warning");
@@ -676,11 +615,6 @@ export class SessionPage {
   /** "New Agent" action shown for a completed session. */
   completedSessionNewAgentButton(): Locator {
     return this.completedSessionBanner().getByTestId("completed-session-new-agent-button");
-  }
-
-  /** "Resume" action shown for an explicitly completed conversation. */
-  completedSessionResumeButton(): Locator {
-    return this.completedSessionBanner().getByTestId("recovery-resume-button");
   }
 
   /** "Cancel" button shown on the yellow transient-retry (529 Overloaded) card. */
@@ -783,23 +717,6 @@ export class SessionPage {
     return this.page.getByTestId("task-thread-header").getByTestId("pr-status-chip");
   }
 
-  /** Submitted review row scoped by its normalized GitHub author login. */
-  prSubmittedReview(author: string): Locator {
-    return this.page.getByTestId(`change-request-submitted-review-${author.trim().toLowerCase()}`);
-  }
-
-  /** Pending reviewer row scoped by its normalized GitHub author login. */
-  prPendingReviewer(author: string): Locator {
-    return this.page.getByTestId(`change-request-pending-reviewer-${author.trim().toLowerCase()}`);
-  }
-
-  /** Re-request action scoped by its normalized GitHub author login. */
-  prReRequestReviewButton(author: string): Locator {
-    return this.page.getByTestId(
-      `change-request-review-action-rerequest-review-${author.trim().toLowerCase()}`,
-    );
-  }
-
   // --- PR CI accessors: desktop hover popover + chip + mobile chip drawer ---
 
   /** Compact PR/CI status chip rendered in the chat status bar. */
@@ -874,20 +791,9 @@ export class SessionPage {
     await expect(this.mrStatusChipDrawer()).toBeVisible({ timeout: 5_000 });
   }
 
-  /** Multi-PR aggregate popover content (segmented tabs + selected PR's CI). */
-  prMultiPopover(): Locator {
-    return this.page.getByTestId("pr-multi-popover");
-  }
-
   /** A single PR tab inside the multi-PR aggregate popover, by owner + repo + PR number. */
   prMultiPopoverTab(owner: string, repo: string, prNumber: number): Locator {
     return this.page.getByTestId(`pr-popover-tab-${owner}-${repo}-${prNumber}`);
-  }
-
-  /** Unlink control for one PR association in the multi-PR popover. */
-  prMultiPopoverRemove(owner: string, repo: string, prNumber: number): Locator {
-    const activePopover = this.page.locator("[data-testid='pr-multi-popover']:visible").last();
-    return activePopover.getByTestId(`pr-popover-remove-${owner}-${repo}-${prNumber}`);
   }
 
   /**
@@ -904,63 +810,6 @@ export class SessionPage {
   /** Count number rendered inside a bucket group's header. */
   prCheckGroupCount(kind: "passed" | "in_progress" | "failed"): Locator {
     return this.prCheckGroup(kind).getByTestId("pr-check-group-count");
-  }
-
-  /** A workflow row by its workflow name (the part before " / " in CheckRun.name). */
-  prWorkflowRow(workflow: string): Locator {
-    return this.prChipPopover().locator(
-      `[data-testid='pr-workflow-row'][data-workflow='${workflow}']`,
-    );
-  }
-
-  /** Open-on-GitHub button inside a workflow row. */
-  prWorkflowOpenButton(workflow: string): Locator {
-    return this.prWorkflowRow(workflow).getByTestId("pr-workflow-open");
-  }
-
-  /** "+ ctx" button inside a (failed) workflow row. */
-  prWorkflowAddContextButton(workflow: string): Locator {
-    return this.prWorkflowRow(workflow).getByTestId("pr-workflow-add-context");
-  }
-
-  /** Review state line ("Approved 1 / 2 required" etc.). */
-  prReviewRow(): Locator {
-    return this.prChipPopover().getByTestId("pr-review-row");
-  }
-
-  /** Unresolved-comments row inside the popover. */
-  prCommentsRow(): Locator {
-    return this.prChipPopover().getByTestId("pr-comments-row");
-  }
-
-  /** Header PR-link icon (top-right corner of the popover). */
-  prPopoverPRLink(): Locator {
-    return this.prChipPopover().getByTestId("pr-popover-pr-link");
-  }
-
-  /** Header external-link icon (top-right corner of the popover). */
-  prPopoverExternalLink(): Locator {
-    return this.prChipPopover().getByTestId("pr-popover-external-link");
-  }
-
-  /** Footer "updated Ns ago" timestamp text. */
-  prPopoverUpdatedAt(): Locator {
-    return this.prChipPopover().getByTestId("pr-popover-updated-at");
-  }
-
-  /** Footer spinner + "Updating…", shown while a refresh is in flight. */
-  prPopoverUpdating(): Locator {
-    return this.prChipPopover().getByTestId("pr-popover-updating");
-  }
-
-  /** Empty-state row when the PR has no checks yet. */
-  prChecksEmpty(): Locator {
-    return this.prChipPopover().getByTestId("pr-checks-empty");
-  }
-
-  /** "Reconnect GitHub" link rendered when auth health is unhealthy. */
-  prPopoverReconnectLink(): Locator {
-    return this.prChipPopover().getByTestId("pr-popover-reconnect-link");
   }
 
   /**
@@ -992,46 +841,6 @@ export class SessionPage {
       await chip.dispatchEvent("mousemove", { bubbles: true });
       await expect(this.prChipPopover()).toBeVisible({ timeout: 1_500 });
     }).toPass({ timeout: 10_000 });
-  }
-
-  /** Open the Changes Diff action in its direct or width-aware overflow presentation. */
-  async openChangesDiff(): Promise<void> {
-    const direct = this.changes.getByRole("button", { name: "Diff", exact: true });
-    const overflow = this.changes.getByTestId("panel-header-overflow").first();
-    await expect
-      .poll(async () => (await direct.isVisible()) || (await overflow.isVisible()), {
-        timeout: 15_000,
-        message: "Waiting for the Changes Diff action",
-      })
-      .toBe(true);
-    if (await direct.isVisible()) {
-      await direct.click();
-      return;
-    }
-    await overflow.click();
-    await this.page.getByRole("menuitem", { name: "Diff", exact: true }).click();
-  }
-
-  /** Expand a collapsible section in the changes panel if currently collapsed. */
-  async expandChangesSection(testId: string): Promise<void> {
-    const toggle = this.changes.getByTestId(`${testId}-collapse-toggle`);
-    await expect(toggle).toBeVisible({ timeout: 15_000 });
-    // TimelineSection re-syncs collapsed state from defaultCollapsed until the
-    // user has toggled. A late git-data update can therefore re-collapse right
-    // after the first click (and can also remount the section). Retry until the
-    // expanded attribute sticks instead of asserting once.
-    await expect
-      .poll(
-        async () => {
-          if ((await toggle.getAttribute("aria-expanded")) === "true") {
-            return true;
-          }
-          await toggle.click();
-          return (await toggle.getAttribute("aria-expanded")) === "true";
-        },
-        { timeout: 15_000 },
-      )
-      .toBe(true);
   }
 
   /**
@@ -1168,17 +977,6 @@ export class SessionPage {
   }
 
   /**
-   * Assert the layout is in maximized state: terminal visible,
-   * sidebar visible (UI: |sidebar|maximized-group|), chat and files hidden.
-   */
-  async expectMaximized(): Promise<void> {
-    await expect(this.terminal).toBeVisible({ timeout: 10_000 });
-    await expect(this.sidebar).toBeVisible();
-    await expect(this.chat).not.toBeVisible({ timeout: 5_000 });
-    await expect(this.files).not.toBeVisible({ timeout: 5_000 });
-  }
-
-  /**
    * Move the task to a workflow step through whichever stepper presentation
    * the responsive top bar selected. Narrow layouts expose the target in the
    * compact disclosure instead of rendering every step in the top bar.
@@ -1225,27 +1023,7 @@ export class SessionPage {
     });
   }
 
-  /** Git operation error message in chat (shown when a git operation fails). */
-  gitOperationErrorMessage(): Locator {
-    return this.chat.locator("div:has([data-testid='git-fix-button'])").first();
-  }
-
-  /** Fix button on a git operation error message. */
-  gitFixButton(): Locator {
-    return this.chat.getByTestId("git-fix-button");
-  }
-
-  /** Locator for the VS Code code-server iframe. */
-  vscodeIframe(): Locator {
-    return this.page.locator('iframe[title="VS Code"]');
-  }
-
   // --- New Session Dialog ---
-
-  /** Row in the dockview "+" add-panel menu for a registered plugin task panel. */
-  addPanelPluginItem(pluginId: string, panelId: string): Locator {
-    return this.page.getByTestId(`add-panel-plugin-item-${pluginId}-${panelId}`);
-  }
 
   /** New session or handoff dialog container. */
   sessionLaunchDialog(): Locator {
@@ -1270,11 +1048,6 @@ export class SessionPage {
   /** Start Agent button inside the new session or handoff dialog. */
   newSessionStartButton(): Locator {
     return this.sessionLaunchDialog().getByRole("button", { name: "Start Agent" });
-  }
-
-  /** Environment info badges inside the new session dialog. */
-  newSessionEnvironmentInfo(): Locator {
-    return this.sessionLaunchDialog().getByText("Same environment as current session");
   }
 
   /** Handoff submenu trigger in session context or actions menu. */
@@ -1312,11 +1085,6 @@ export class SessionPage {
     await expect(this.page.getByTestId("task-description-input")).toBeVisible();
   }
 
-  /** Session item in the + dropdown's reopen list by session ID. */
-  sessionReopenItem(sessionId: string): Locator {
-    return this.page.getByTestId(`reopen-session-${sessionId}`);
-  }
-
   /** Session picker pill in the Task Thread header. */
   sessionPickerPill(): Locator {
     return this.page.getByTestId("task-thread-header").getByTestId("mobile-sessions-pill");
@@ -1339,11 +1107,6 @@ export class SessionPage {
   /** Session row in the open session picker. */
   sessionRow(sessionId: string): Locator {
     return this.page.getByTestId(`mobile-session-row-${sessionId}`);
-  }
-
-  /** Session row in the open session picker matched by visible text. */
-  sessionRowByText(text: string): Locator {
-    return this.page.locator(`[data-testid^='mobile-session-row-']:has-text('${text}')`);
   }
 
   /** Makes a session the selected one through the session picker. */
@@ -1381,11 +1144,6 @@ export class SessionPage {
     return this.page.getByRole("menuitem", { name: label });
   }
 
-  /** Alert dialog (e.g., delete confirmation). */
-  alertDialog(): Locator {
-    return this.page.getByRole("alertdialog");
-  }
-
   /** Primary star icon in a session picker row. */
   primaryStarInSessionRow(sessionId: string): Locator {
     return this.sessionRow(sessionId).locator(".tabler-icon-star").first();
@@ -1404,102 +1162,7 @@ export class SessionPage {
 
   // --- File tree multi-select helpers ---
 
-  /** Find a tree node by its data-path attribute. */
-  fileTreeNode(nodePath: string): Locator {
-    return this.fileTree.fileTreeNode(nodePath);
-  }
-
-  /** The existing Files viewport that owns tree scrolling. */
-  fileTreeScrollViewport(): Locator {
-    return this.fileTree.fileTreeScrollViewport();
-  }
-
-  /** Visible tree rows, including only rows currently mounted by the tree. */
-  visibleFileTreeNodes(): Locator {
-    return this.fileTree.visibleFileTreeNodes();
-  }
-
-  /** Visible search button in the Files panel. */
-  fileSearchButton(): Locator {
-    return this.fileTree.fileSearchButton();
-  }
-
-  /** Search input shown in the visible Files panel. */
-  fileSearchInput(): Locator {
-    return this.fileTree.fileSearchInput();
-  }
-
-  /** Search result by its task-root-relative path. */
-  fileSearchResult(nodePath: string): Locator {
-    return this.fileTree.fileSearchResult(nodePath);
-  }
-
-  /** All file tree nodes with data-selected="true". */
-  fileTreeSelectedNodes(): Locator {
-    return this.fileTree.fileTreeSelectedNodes();
-  }
-
-  /** The desktop context-menu action for the selected file-tree node. */
-  fileTreeAddToChatContextMenuItem(): Locator {
-    return this.fileTree.fileTreeAddToChatContextMenuItem();
-  }
-
-  /** Visible coarse-pointer row action for one file-tree node. */
-  fileTreeNodeActions(nodePath: string): Locator {
-    return this.fileTree.fileTreeNodeActions(nodePath);
-  }
-
-  /** Responsive dropdown opened from a file-tree row action. */
-  fileTreeTouchMenu(): Locator {
-    return this.fileTree.fileTreeTouchMenu();
-  }
-
-  /** Add-to-chat item inside the responsive file-tree dropdown. */
-  fileTreeTouchAddToChatContextItem(): Locator {
-    return this.fileTree.fileTreeTouchAddToChatContextItem();
-  }
-
-  /** Pending composer chip for a file or directory path. */
-  chatContextFile(path: string): Locator {
-    return this.fileTree.chatContextFile(path);
-  }
-
-  /** Context-file badge on a sent user message. */
-  sentMessageContextFile(path: string): Locator {
-    return this.fileTree.sentMessageContextFile(path);
-  }
-
   // --- Changes panel multi-select helpers ---
-
-  /** Find a file row in the changes panel by path. */
-  changesFileRow(path: string): Locator {
-    return this.changes.locator(`[data-changes-file="${path}"]`);
-  }
-
-  /** All selected file rows in the changes panel. */
-  changesSelectedRows(): Locator {
-    return this.changes.locator("[data-selected='true']");
-  }
-
-  /** All file rows in the changes panel currently marked as the active tab. */
-  changesActiveRows(): Locator {
-    return this.changes.locator("[data-active='true']");
-  }
-
-  /** Bulk action bar for a variant (unstaged/staged). */
-  changesBulkActionBar(variant: "unstaged" | "staged"): Locator {
-    return this.changes.getByTestId(`bulk-actions-${variant}`);
-  }
-
-  /** Bulk unstage button (staged section). */
-  changesBulkUnstageButton(): Locator {
-    return this.changes.getByTestId("bulk-unstage-staged");
-  }
-
-  /** Bulk discard button for a variant. */
-  changesBulkDiscardButton(variant: "unstaged" | "staged" = "unstaged"): Locator {
-    return this.changes.getByTestId(`bulk-discard-${variant}`);
-  }
 
   // --- Plan revisions / rewind ---
 
@@ -1544,22 +1207,6 @@ export class SessionPage {
 
   revertConfirmPopoverCancel(): Locator {
     return this.revertConfirmPopover().getByRole("button", { name: "Cancel", exact: true });
-  }
-
-  /** Phone row-local restore confirmation. */
-  revertInlineConfirmation(row: Locator): Locator {
-    return row.getByTestId("plan-revision-restore-inline-confirmation");
-  }
-
-  revertInlineConfirm(row: Locator): Locator {
-    return row.getByTestId("plan-revision-restore-confirm");
-  }
-
-  revertInlineCancel(row: Locator): Locator {
-    return this.revertInlineConfirmation(row).getByRole("button", {
-      name: "Cancel",
-      exact: true,
-    });
   }
 
   revertConfirmOk(): Locator {
@@ -1616,14 +1263,6 @@ export class SessionPage {
     return this.page.getByTestId("plan-revision-preview-compare-with-current");
   }
 
-  previewCompareWithPreviousButton(): Locator {
-    return this.page.getByTestId("plan-revision-preview-compare-with-previous");
-  }
-
-  previewCloseButton(): Locator {
-    return this.page.getByTestId("plan-revision-preview-close");
-  }
-
   diffDialog(): Locator {
     return this.page.getByTestId("plan-revision-diff-dialog");
   }
@@ -1652,10 +1291,6 @@ export class SessionPage {
     return this.page.getByTestId("plan-revision-diff-restore");
   }
 
-  diffCloseButton(): Locator {
-    return this.page.getByTestId("plan-revision-diff-close");
-  }
-
   /** Open rewind and click into the row body to bring up the preview dialog. */
   async openRevisionPreview(n: number): Promise<void> {
     await this.openRewind();
@@ -1664,19 +1299,4 @@ export class SessionPage {
   }
 
   // --- Panel search helpers (Ctrl+F feature) ---
-
-  /** Any currently-mounted panel search bar. */
-  panelSearchBar(): Locator {
-    return this.page.locator("[data-panel-search-bar]");
-  }
-
-  /** Search input inside the currently-mounted bar. */
-  panelSearchInput(): Locator {
-    return this.panelSearchBar().locator('input[type="text"]');
-  }
-
-  /** "N / M" match counter. */
-  panelSearchCounter(): Locator {
-    return this.panelSearchBar().locator('[aria-live="polite"]');
-  }
 }

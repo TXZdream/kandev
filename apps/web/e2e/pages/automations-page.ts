@@ -72,10 +72,6 @@ export class AutomationsPage {
     await this.table.locator("tr", { hasText: name }).getByText(name, { exact: true }).click();
   }
 
-  enabledSwitch(id: string): Locator {
-    return this.page.getByTestId(`automation-enabled-${id}`);
-  }
-
   /**
    * Pick a schedule frequency by its label, e.g. "every day" or
    * "a custom schedule". The detail controls that follow depend on the choice.
