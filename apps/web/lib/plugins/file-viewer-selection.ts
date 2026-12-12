@@ -27,26 +27,3 @@ export function shouldOpenFilePreview(path: string): boolean {
     (getFileCategory(path) !== "image" && fileViewerCandidates(path).length > 0)
   );
 }
-export function previewFileState(path: string, repo?: string) {
-  // i18n-exempt: non-content hash sentinel for a metadata-only preview selection
-  return {
-    path,
-    repo,
-    name: path.replaceAll("\\", "/").split("/").pop() ?? path,
-    content: "",
-    originalContent: "",
-    originalHash: "preview-only",
-    isDirty: false,
-    isBinary: true,
-    previewOnly: true,
-  };
-}
-
-export function canFindViewerForFileType(path: string): boolean {
-  return (
-    !!fileViewerExtension(path) &&
-    !SOURCE_EXTENSIONS.has(fileViewerExtension(path)) &&
-    getFileCategory(path) !== "image" &&
-    getFilePreviewKind(path) === "none"
-  );
-}

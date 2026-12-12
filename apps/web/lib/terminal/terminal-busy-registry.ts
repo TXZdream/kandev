@@ -19,16 +19,6 @@ export type TerminalCloseConfirmOpts = {
   type?: string;
 };
 
-/** True when closing should warn because a script/non-ordinary shell or a busy command is active. */
-export function shouldConfirmTerminalClose(
-  terminalId: string,
-  opts: TerminalCloseConfirmOpts,
-): boolean {
-  if (opts.type === "script" || opts.kind === "script") return true;
-  if (opts.kind && opts.kind !== "ordinary") return true;
-  return isTerminalBusy(terminalId);
-}
-
 export function markTerminalInput(terminalId: string, data: string): void {
   if (typeof window === "undefined") return;
   if (data.includes("\r") || data.includes("\n")) {
@@ -50,11 +40,6 @@ export function isTerminalBusy(terminalId: string): boolean {
 
 export function clearTerminalBusy(terminalId: string): void {
   busyByTerminalId.delete(terminalId);
-}
-
-/** Test-only: flush all busy state between cases. */
-export function resetTerminalBusyRegistry(): void {
-  busyByTerminalId.clear();
 }
 
 function bufferLooksAtPrompt(terminal: Terminal): boolean {

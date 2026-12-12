@@ -2,13 +2,7 @@
 
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { listTurnChangeFiles } from "@/lib/api/domains/turn-changes-api";
-import { decodeTurnChangeContent, readTurnChangeContent } from "@/lib/api/domains/turn-changes-api";
-import type {
-  TurnChangeContentVariant,
-  TurnChangeSetSummary,
-  TurnFileChange,
-} from "@/lib/types/turn-changes";
-import type { HistoricalTurnDiffTarget } from "@/lib/state/diff-target-types";
+import type { TurnChangeSetSummary, TurnFileChange } from "@/lib/types/turn-changes";
 
 const FILE_PAGE_SIZE = 100;
 
@@ -131,41 +125,4 @@ export function useTurnChangeFiles(sessionId: string, summary: TurnChangeSetSumm
     reload,
     retry,
   };
-}
-
-export function useTurnChangeContent(
-  target: HistoricalTurnDiffTarget,
-  fileChangeId: string | null,
-  whitespace: boolean,
-  retryKey = 0,
-) {
-  const [patch, setPatch] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
-  const [error, setError] = useState<unknown>(null);
-  const variant: TurnChangeContentVariant = whitespace ? "filtered_patch" : "canonical_patch";
-
-  useEffect(() => {
-    let canceled = false;
-    setPatch(null);
-    setError(null);
-    setLoading(Boolean(fileChangeId));
-    if (!fileChangeId) return;
-    void readTurnChangeContent(target.sessionId, target.changeSetId, fileChangeId, variant, {
-      cache: "no-store",
-    })
-      .then((response) => {
-        if (!canceled) setPatch(decodeTurnChangeContent(response.content));
-      })
-      .catch((err) => {
-        if (!canceled) setError(err);
-      })
-      .finally(() => {
-        if (!canceled) setLoading(false);
-      });
-    return () => {
-      canceled = true;
-    };
-  }, [fileChangeId, retryKey, target.changeSetId, target.sessionId, variant]);
-
-  return { patch, loading, error };
 }

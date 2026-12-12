@@ -3,7 +3,6 @@ import type { UtilityAgent } from "@/lib/api/domains/utility-api";
 import { USE_DEFAULT } from "./utility-sections";
 import {
   isUtilityAgentDirty,
-  mergeRefreshedUtilityAgents,
   replaceCustomUtilityAgents,
   updateBuiltinProfileDraft,
 } from "./utility-agents-section";
@@ -44,16 +43,6 @@ describe("utility agent helpers", () => {
         [refreshedCustom],
       ),
     ).toEqual([builtinDraft, refreshedCustom]);
-  });
-
-  it("refreshes saved builtins while preserving unsaved model overrides", () => {
-    const baseline = agent("commit", true, "saved-model");
-    const draft = { ...baseline, model: DRAFT_MODEL };
-    const refreshed = { ...baseline, prompt: "updated in dialog", model: "dialog-model" };
-
-    expect(mergeRefreshedUtilityAgents([draft], [baseline], [refreshed])).toEqual([
-      { ...refreshed, model: DRAFT_MODEL },
-    ]);
   });
 });
 

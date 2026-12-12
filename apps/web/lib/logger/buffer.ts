@@ -119,10 +119,6 @@ export function snapshotPreparedLogs(identityScope?: string): PreparedLogEntry[]
   return getLogBuffer().snapshotPrepared(identityScope);
 }
 
-export function clearLogs(): void {
-  getLogBuffer().clear();
-}
-
 export function encodedBytes(entry: LogEntry): number {
   return new TextEncoder().encode(JSON.stringify(entry)).byteLength;
 }

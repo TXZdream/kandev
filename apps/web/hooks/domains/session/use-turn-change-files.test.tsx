@@ -1,12 +1,8 @@
 import { act, cleanup, renderHook } from "@testing-library/react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import type {
-  TurnChangeContent,
-  TurnChangeFilesPage,
-  TurnChangeSetSummary,
-} from "@/lib/types/turn-changes";
-import { listTurnChangeFiles, readTurnChangeContent } from "@/lib/api/domains/turn-changes-api";
-import { useTurnChangeContent, useTurnChangeFiles } from "./use-turn-change-files";
+import type { TurnChangeFilesPage, TurnChangeSetSummary } from "@/lib/types/turn-changes";
+import { listTurnChangeFiles } from "@/lib/api/domains/turn-changes-api";
+import { useTurnChangeFiles } from "./use-turn-change-files";
 
 vi.mock("@/lib/api/domains/turn-changes-api", async (importOriginal) => ({
   ...(await importOriginal<typeof import("@/lib/api/domains/turn-changes-api")>()),
@@ -203,31 +199,6 @@ describe("partial repository file failures", () => {
     expect(result.current.retry).toBeTypeOf("function");
     await act(async () => result.current.retry());
     expect(result.current.filesByRepository.other).toEqual(page("recovered").files);
-    expect(result.current.error).toBeNull();
-  });
-});
-
-describe("turn content loading", () => {
-  it("settles loading after deselecting a file and ignores its late content", async () => {
-    const pending = deferred<TurnChangeContent>();
-    vi.mocked(readTurnChangeContent).mockReturnValueOnce(pending.promise);
-    const target = { sessionId: "session", changeSetId: "changes" };
-    const { result, rerender } = renderHook(
-      ({ id }: { id: string | null }) => useTurnChangeContent(target, id, false),
-      { initialProps: { id: "file" as string | null } },
-    );
-    expect(result.current.loading).toBe(true);
-    rerender({ id: null });
-    expect(result.current.loading).toBe(false);
-    await act(async () =>
-      pending.resolve({
-        file_change_id: "file",
-        variant: "canonical_patch",
-        content: btoa("old patch"),
-        digest: "digest",
-      }),
-    );
-    expect(result.current.patch).toBeNull();
     expect(result.current.error).toBeNull();
   });
 });

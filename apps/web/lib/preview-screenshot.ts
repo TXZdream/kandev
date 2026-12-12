@@ -5,17 +5,7 @@ export const MAX_PREVIEW_SCREENSHOT_PIXELS = 16_000_000;
 export const MAX_PREVIEW_SCREENSHOT_BYTES = 10 * 1024 * 1024;
 /** A render that has not settled by then is abandoned so the capture never hangs. */
 export const PREVIEW_CAPTURE_TIMEOUT_MS = 15_000;
-const MIN_SCREENSHOT_EDGE = 5;
 const PNG_SIGNATURE = [137, 80, 78, 71, 13, 10, 26, 10] as const;
-
-type Point = { x: number; y: number };
-type ViewportMetrics = {
-  scrollX: number;
-  scrollY: number;
-  viewportWidth: number;
-  viewportHeight: number;
-  devicePixelRatio: number;
-};
 
 export type PreviewRasterRenderer = (
   element: HTMLElement,
@@ -44,39 +34,6 @@ export type RasterizedPreviewRegion = {
 export type CanvasUniformitySampler = (canvas: HTMLCanvasElement) => boolean;
 
 const UNIFORMITY_SAMPLE_EDGE = 64;
-
-function clamp(value: number, minimum: number, maximum: number) {
-  return Math.min(maximum, Math.max(minimum, value));
-}
-
-export function normalizeScreenshotRect(
-  start: Point,
-  end: Point,
-  metrics: ViewportMetrics,
-): PreviewCaptureRect | null {
-  const startX = clamp(start.x, 0, metrics.viewportWidth);
-  const startY = clamp(start.y, 0, metrics.viewportHeight);
-  const endX = clamp(end.x, 0, metrics.viewportWidth);
-  const endY = clamp(end.y, 0, metrics.viewportHeight);
-  const x = Math.min(startX, endX);
-  const y = Math.min(startY, endY);
-  const width = Math.abs(endX - startX);
-  const height = Math.abs(endY - startY);
-  if (width < MIN_SCREENSHOT_EDGE || height < MIN_SCREENSHOT_EDGE) return null;
-  return {
-    x,
-    y,
-    width,
-    height,
-    document_x: x + metrics.scrollX,
-    document_y: y + metrics.scrollY,
-    scroll_x: metrics.scrollX,
-    scroll_y: metrics.scrollY,
-    viewport_width: metrics.viewportWidth,
-    viewport_height: metrics.viewportHeight,
-    device_pixel_ratio: metrics.devicePixelRatio,
-  };
-}
 
 export function previewScreenshotScale(width: number, height: number, requestedScale: number) {
   if (requestedScale <= 0) return 0;

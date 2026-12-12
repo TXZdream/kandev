@@ -363,25 +363,6 @@ function deleteOldestUntilWithinBounds(index: IDBIndex, totals: RetentionTotals)
   });
 }
 
-export function retentionPlan(
-  records: PersistedEntry[],
-  now: number,
-): { removeIDs: number[]; retainedCount: number; retainedBytes: number } {
-  const cutoff = now - THREE_DAYS_MS;
-  const ordered = [...records].sort((left, right) => left.timestamp_ms - right.timestamp_ms);
-  let count = ordered.length;
-  let bytes = ordered.reduce((total, record) => total + record.bytes, 0);
-  const removeIDs: number[] = [];
-  for (const record of ordered) {
-    if (record.id === undefined) continue;
-    if (record.timestamp_ms >= cutoff && count <= MAX_ENTRIES && bytes <= MAX_BYTES) break;
-    removeIDs.push(record.id);
-    count -= 1;
-    bytes -= record.bytes;
-  }
-  return { removeIDs, retainedCount: count, retainedBytes: bytes };
-}
-
 function requestResult<T>(request: IDBRequest<T>): Promise<T> {
   return new Promise((resolve, reject) => {
     request.onsuccess = () => resolve(request.result);

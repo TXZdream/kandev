@@ -8,9 +8,6 @@ import type {
   ListWorkflowsResponse,
   ListTasksResponse,
   CreateTaskResponse,
-  AttachTaskWorkspaceSourcesRequest,
-  AttachTaskWorkspaceSourcesResponse,
-  WorkspaceRepositoryPlacementPreview,
   Task,
   SidebarTaskQuery,
   SidebarTaskPageResponse,
@@ -204,35 +201,6 @@ export async function detachTask(taskId: string, options?: ApiRequestOptions) {
     ...options,
     init: { method: "POST", ...(options?.init ?? {}) },
   });
-}
-
-/** Attach a validated batch of repository and folder sources to an idle task. */
-export async function attachTaskWorkspaceSources(
-  taskId: string,
-  payload: AttachTaskWorkspaceSourcesRequest,
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<AttachTaskWorkspaceSourcesResponse>(
-    `/api/v1/tasks/${taskId}/workspace-sources`,
-    {
-      ...options,
-      init: { method: "POST", body: JSON.stringify(payload), ...(options?.init ?? {}) },
-    },
-  );
-}
-
-export async function previewTaskWorkspaceSources(
-  taskId: string,
-  payload: AttachTaskWorkspaceSourcesRequest,
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<WorkspaceRepositoryPlacementPreview>(
-    `/api/v1/tasks/${taskId}/workspace-sources/preview`,
-    {
-      ...options,
-      init: { method: "POST", body: JSON.stringify(payload), ...(options?.init ?? {}) },
-    },
-  );
 }
 
 export type TaskWorkspaceCleanup = "delete" | "retain";

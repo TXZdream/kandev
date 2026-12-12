@@ -106,22 +106,6 @@ export function storageCauseFromError(
   return null;
 }
 
-export function storageCauseKind(reason: StorageReason | undefined): StorageCauseKind {
-  switch (reason) {
-    case "disk_space_low":
-    case "filesystem_full":
-    case "disk_quota_exceeded":
-      return "capacity";
-    case "journal_limit_reached":
-    case "stream_limit_reached":
-      return "limit";
-    case "event_too_large":
-      return "oversized";
-    default:
-      return "unknown";
-  }
-}
-
 export function isLocalStorageCause(cause: AgentStorageEvidence): boolean {
   return cause.location === "local_runtime";
 }

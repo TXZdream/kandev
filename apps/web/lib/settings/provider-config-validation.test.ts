@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  clearedProviderFields,
   isCredentialTransportSafe,
   isOpenAICompatibleProvider,
   isValidProviderBaseUrl,
@@ -127,13 +126,5 @@ describe("helpers", () => {
     expect(isOpenAICompatibleProvider("openai_compatible")).toBe(true);
     expect(isOpenAICompatibleProvider("")).toBe(false);
     expect(isOpenAICompatibleProvider("native")).toBe(false);
-  });
-
-  it("clearedProviderFields blanks every provider field", () => {
-    expect(clearedProviderFields()).toEqual({
-      providerKind: "",
-      providerBaseUrl: "",
-      providerApiKeySecretId: "",
-    });
   });
 });

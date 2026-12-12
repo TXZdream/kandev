@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { TurnChangeSetSummary, TurnRepositoryChange } from "@/lib/types/turn-changes";
 import {
   isTurnChangeCardVisible,
-  isUnavailableHistoryComparison,
   projectTurnChangeSummary,
   projectTurnRepositoryAvailability,
 } from "./projection";
@@ -166,10 +165,6 @@ describe("unavailable and failed transcript eligibility", () => {
       expect(isTurnChangeCardVisible(unavailable)).toBe(false);
     },
   );
-
-  it("retains the unavailable history projection for viewer diagnostics", () => {
-    expect(isUnavailableHistoryComparison(historyComparison("history_conflict"))).toBe(true);
-  });
 
   it("hides an ordinary unavailable capture that retains recorded files", () => {
     const captureFailure = summary({

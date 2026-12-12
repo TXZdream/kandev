@@ -1,13 +1,5 @@
 "use client";
-
-import { useCallback, useState } from "react";
 import type { ReviewItemSummary } from "@/lib/plugins/types";
-
-type ReviewSelection = {
-  taskId: string | null;
-  reviewId: string | null;
-  preferredReviewId: string | null;
-};
 
 export function reviewItemId(
   review: Pick<
@@ -44,28 +36,4 @@ export function selectReviewItem(
     return primary;
   }
   return null;
-}
-
-export function useReviewItemSelection(
-  taskId: string | null,
-  reviews: readonly ReviewItemSummary[],
-  preferredReviewId: string | null = null,
-) {
-  const [selection, setSelection] = useState<ReviewSelection>({
-    taskId,
-    reviewId: preferredReviewId,
-    preferredReviewId,
-  });
-  if (selection.taskId !== taskId || selection.preferredReviewId !== preferredReviewId) {
-    setSelection({ taskId, reviewId: preferredReviewId, preferredReviewId });
-  }
-
-  const selectedReview = selectReviewItem(reviews, selection.reviewId);
-  const selectReview = useCallback(
-    (review: ReviewItemSummary) => {
-      setSelection({ taskId, reviewId: reviewItemId(review), preferredReviewId });
-    },
-    [preferredReviewId, taskId],
-  );
-  return { selectedReview, selectReview };
 }

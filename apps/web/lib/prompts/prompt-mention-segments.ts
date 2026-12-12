@@ -2,16 +2,9 @@ export type PromptMentionSegment =
   | { kind: "text"; value: string }
   | { kind: "prompt"; value: string; name: string };
 
-import { buildPromptMentionNames, matchPromptMention } from "./prompt-mention-parser";
+import { matchPromptMention } from "./prompt-mention-parser";
 
 export { buildPromptMentionNames } from "./prompt-mention-parser";
-
-export function splitPromptMentionSegments(
-  content: string,
-  promptNames: string[],
-): PromptMentionSegment[] {
-  return splitPreparedPromptMentionSegments(content, buildPromptMentionNames(promptNames));
-}
 
 export function splitPreparedPromptMentionSegments(
   content: string,

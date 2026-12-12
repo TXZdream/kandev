@@ -1,10 +1,5 @@
 import { describe, expect, it } from "vitest";
-import {
-  changeIdentifiedSortRule,
-  moveIdentifiedSortRule,
-  removeIdentifiedSortRule,
-  type IdentifiedSortRule,
-} from "./sort-chain-editor-model";
+import { changeIdentifiedSortRule, type IdentifiedSortRule } from "./sort-chain-editor-model";
 
 const entries: IdentifiedSortRule[] = [
   { id: "running", rule: { key: "running", direction: "desc" } },
@@ -53,11 +48,5 @@ describe("identified sort rules", () => {
       id: "red",
       rule: { key: "lastActivityAt", direction: "desc" },
     });
-  });
-
-  it("moves identity with its rule and removes only the selected identity", () => {
-    const moved = moveIdentifiedSortRule(entries, 1, -1);
-    expect(moved.map((entry) => entry.id)).toEqual(["red", "running"]);
-    expect(removeIdentifiedSortRule(moved, 1).map((entry) => entry.id)).toEqual(["red"]);
   });
 });

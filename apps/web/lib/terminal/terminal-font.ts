@@ -85,8 +85,6 @@ export const TERMINAL_FONT_PRESETS: TerminalFontPreset[] = [
 // i18n-exempt: CSS font-family stack, not copy.
 const DEFAULT_FONT_FAMILY = 'Menlo, Monaco, "Courier New", monospace';
 
-export const DEFAULT_FONT_SIZE = 13;
-
 export function buildTerminalFontFamily(selected: string | null): string {
   if (!selected) return DEFAULT_FONT_FAMILY;
   return selected;

@@ -35,10 +35,6 @@ export function settingsTargetFromHash(hash: string): string | null {
   }
 }
 
-export function settingsTargetSelector(targetId: string): string {
-  return `[${SETTINGS_TARGET_ATTRIBUTE}="${CSS.escape(targetId)}"]`;
-}
-
 export function emitSettingsTargetRequest(targetId: string): void {
   if (typeof window === "undefined") return;
   window.dispatchEvent(

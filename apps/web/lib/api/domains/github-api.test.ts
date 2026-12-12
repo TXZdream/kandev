@@ -6,12 +6,9 @@ vi.mock("@/lib/config", () => ({
 }));
 
 import {
-  clearGitHubToken,
-  configureGitHubToken,
   copyGitHubWorkspaceSettings,
   createTaskPR,
   deleteTaskPR,
-  deletePRWatch,
   disconnectGitHubPersonal,
   disconnectGitHubWorkspace,
   fetchAccessibleRepos,
@@ -21,24 +18,14 @@ import {
   fetchIssueInfo,
   fetchPRInfo,
   fetchRepoBranches,
-  getPRFeedback,
-  getPRStatus,
-  getPRStatusesBatch,
-  getRepoMergeMethods,
   getTaskCIAutomationOptions,
   GitHubUnavailableError,
   linkTaskIssue,
-  listUserOrgs,
-  listIssueWatches,
-  listPRWatches,
   listReviewWatches,
   listWorkspaceTaskIssues,
-  mergePR,
-  searchOrgRepos,
   setGitHubWorkspaceConnection,
   startGitHubAppInstall,
   startGitHubPersonalConnect,
-  submitPRReview,
   unlinkTaskIssue,
   updateTaskCIAutomationOptions,
   type AccessibleRepo,
@@ -163,76 +150,15 @@ describe("workspace GitHub authentication", () => {
       workspace_id: workspaceID,
     });
   });
-
-  it("keeps compatibility token mutations workspace-scoped", async () => {
-    fetchSpy
-      .mockResolvedValueOnce(jsonResponse({ configured: true }))
-      .mockResolvedValueOnce(jsonResponse({ cleared: true }));
-
-    await configureGitHubToken(workspaceID, "github_pat_test");
-    await clearGitHubToken(workspaceID);
-
-    expect(fetchSpy.mock.calls.map((call) => [String(call[0]), call[1]?.method])).toEqual([
-      ["http://api.test/api/v1/github/token?workspace_id=ws%2F1", "POST"],
-      ["http://api.test/api/v1/github/token?workspace_id=ws%2F1", "DELETE"],
-    ]);
-  });
 });
 
 describe("workspace-scoped GitHub watches", () => {
-  it("includes the workspace in PR and issue watch list and delete requests", async () => {
-    fetchSpy
-      .mockResolvedValueOnce(jsonResponse({ watches: [] }))
-      .mockResolvedValueOnce(jsonResponse({ success: true }))
-      .mockResolvedValueOnce(jsonResponse({ watches: [] }));
-
-    await listPRWatches(workspaceID);
-    await deletePRWatch("watch/1", workspaceID);
-    await listIssueWatches(workspaceID);
-
-    expect(fetchSpy.mock.calls.map((call) => [String(call[0]), call[1]?.method])).toEqual([
-      ["http://api.test/api/v1/github/watches/pr?workspace_id=ws%2F1", undefined],
-      ["http://api.test/api/v1/github/watches/pr/watch/1?workspace_id=ws%2F1", "DELETE"],
-      ["http://api.test/api/v1/github/watches/issue?workspace_id=ws%2F1", undefined],
-    ]);
-  });
-
   it("includes the workspace in review watch list requests", async () => {
     fetchSpy.mockResolvedValueOnce(jsonResponse({ watches: [] }));
 
     await listReviewWatches(workspaceID);
 
     expect(lastCallUrl()).toBe("http://api.test/api/v1/github/watches/review?workspace_id=ws%2F1");
-  });
-});
-
-describe("workspace-scoped GitHub operations", () => {
-  it("scopes PR reads, review, merge, and repository metadata", async () => {
-    fetchSpy.mockImplementation(async () => jsonResponse({}));
-
-    await getPRFeedback(workspaceID, "acme", "site", 42);
-    await getPRStatus(workspaceID, "acme", "site", 42);
-    await getPRStatusesBatch(workspaceID, [{ owner: "acme", repo: "site", number: 42 }]);
-    await submitPRReview(workspaceID, { owner: "acme", repo: "site", number: 42 }, "APPROVE");
-    await mergePR(workspaceID, "acme", "site", 42, "squash");
-    await getRepoMergeMethods(workspaceID, "acme", "site");
-    await listUserOrgs(workspaceID);
-    await searchOrgRepos(workspaceID, "acme", "site");
-
-    expect(fetchSpy.mock.calls.map((call) => String(call[0]))).toEqual([
-      "http://api.test/api/v1/github/prs/acme/site/42?workspace_id=ws%2F1",
-      "http://api.test/api/v1/github/prs/acme/site/42/status?workspace_id=ws%2F1",
-      "http://api.test/api/v1/github/prs/statuses",
-      "http://api.test/api/v1/github/prs/acme/site/42/reviews?workspace_id=ws%2F1",
-      "http://api.test/api/v1/github/prs/acme/site/42/merge?workspace_id=ws%2F1",
-      "http://api.test/api/v1/github/repos/acme/site/merge-methods?workspace_id=ws%2F1",
-      "http://api.test/api/v1/github/orgs?workspace_id=ws%2F1",
-      "http://api.test/api/v1/github/repos/search?workspace_id=ws%2F1&org=acme&q=site",
-    ]);
-    expect(JSON.parse(String(fetchSpy.mock.calls[2]?.[1]?.body))).toEqual({
-      workspace_id: workspaceID,
-      refs: [{ owner: "acme", repo: "site", number: 42 }],
-    });
   });
 });
 

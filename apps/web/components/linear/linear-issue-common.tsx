@@ -14,12 +14,6 @@ import { useTranslation } from "react-i18next";
 // so we can extract from "ENG-12: fix login".
 export const LINEAR_KEY_RE = /\b[A-Z][A-Z0-9]*-\d+\b/;
 
-export function extractLinearKey(title: string | undefined | null): string | null {
-  if (!title) return null;
-  const match = title.match(LINEAR_KEY_RE);
-  return match ? match[0] : null;
-}
-
 // Map Linear's stateCategory to Tailwind colour classes — same three buckets
 // the Jira integration uses so status pills look consistent.
 export function stateBadgeClass(category: LinearStateCategory | undefined): string {

@@ -3,7 +3,6 @@ import type {
   FileContentResponse,
   FileSearchResponse,
   WorkspaceContentSearchResponse,
-  WorkspaceRootFilesResponse,
 } from "@/lib/types/backend";
 
 /**
@@ -20,27 +19,6 @@ export async function requestFileContent(
   const response = await client.request<FileContentResponse>("workspace.file.get", {
     session_id: sessionId,
     path,
-    ...(repo ? { repo } : {}),
-  });
-  return normalizeFileContentResponse(response);
-}
-
-/**
- * Request file content at a specific git ref (branch, commit, HEAD, etc.)
- * Used for diff expansion to fetch old/base version of a file.
- * `repo` scopes to a per-repo subdirectory for multi-repo workspaces.
- */
-export async function requestFileContentAtRef(
-  client: WebSocketClient,
-  sessionId: string,
-  path: string,
-  ref: string,
-  repo?: string,
-): Promise<FileContentResponse & { is_binary: boolean }> {
-  const response = await client.request<FileContentResponse>("workspace.file.get_at_ref", {
-    session_id: sessionId,
-    path,
-    ref,
     ...(repo ? { repo } : {}),
   });
   return normalizeFileContentResponse(response);
@@ -79,16 +57,6 @@ export async function searchWorkspaceContent(
     session_id: sessionId,
     query,
     limit_per_repo: limitPerRepo,
-  });
-}
-
-/** List files at the task workspace root that sit outside repository checkouts. */
-export async function listWorkspaceRootFiles(
-  client: WebSocketClient,
-  sessionId: string,
-): Promise<WorkspaceRootFilesResponse> {
-  return client.request<WorkspaceRootFilesResponse>("workspace.root_files.list", {
-    session_id: sessionId,
   });
 }
 

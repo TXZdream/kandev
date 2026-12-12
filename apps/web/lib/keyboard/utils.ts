@@ -57,13 +57,6 @@ export function detectPlatform(): Platform {
   return "unknown";
 }
 
-/**
- * Check if the current platform is Mac
- */
-export function isMac(): boolean {
-  return detectPlatform() === "mac";
-}
-
 /** Collect modifier display names based on platform. */
 function collectModifierNames(
   modifiers: KeyboardShortcut["modifiers"],
@@ -163,25 +156,4 @@ export function matchesShortcut(
     modifierMatches(alt, event.altKey) &&
     modifierMatches(shift, event.shiftKey)
   );
-}
-
-/**
- * Convert a keyboard shortcut definition to a CodeMirror keybinding string.
- */
-export function shortcutToCodeMirrorKeybinding(shortcut: KeyboardShortcut): string {
-  const parts: string[] = [];
-
-  if (shortcut.modifiers) {
-    if (shortcut.modifiers.ctrlOrCmd) {
-      parts.push("Mod");
-    } else {
-      if (shortcut.modifiers.ctrl) parts.push("Ctrl");
-      if (shortcut.modifiers.cmd) parts.push("Mod");
-    }
-    if (shortcut.modifiers.alt) parts.push("Alt");
-    if (shortcut.modifiers.shift) parts.push("Shift");
-  }
-
-  parts.push(shortcut.key);
-  return parts.join("-");
 }

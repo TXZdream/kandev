@@ -77,14 +77,6 @@ export function serializeTaskPromptDocument(document: TaskPromptDocument): strin
     .join("\n");
 }
 
-export function collectTaskPromptReferences(document: TaskPromptDocument): TaskPromptReference[] {
-  return document.content.flatMap((paragraph) =>
-    (paragraph.content ?? [])
-      .filter((node): node is TaskPromptReferenceNode => node.type === "promptReference")
-      .map((node) => ({ ...node.attrs })),
-  );
-}
-
 function currentParagraph(paragraphs: TaskPromptParagraph[]): TaskPromptParagraph {
   return paragraphs[paragraphs.length - 1];
 }

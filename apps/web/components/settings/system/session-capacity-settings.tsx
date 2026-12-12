@@ -238,11 +238,6 @@ type SessionCapacitySettingsContentProps = {
   withinGroup?: boolean;
 };
 
-export function SessionCapacitySettings() {
-  const state = useSessionCapacitySettings();
-  return <SessionCapacitySettingsContent state={state} />;
-}
-
 function SessionCapacitySettingsReady({
   state,
   withinGroup,

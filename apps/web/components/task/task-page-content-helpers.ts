@@ -9,17 +9,13 @@ import {
   type Task,
 } from "@/lib/types/http";
 import type { KanbanState } from "@/lib/state/slices";
-import { issueFieldsFromMetadata } from "@/lib/metadata-utils";
 import { repositorySlug } from "@/lib/repository-slug";
-import { remoteRepositoryBrowserUrl } from "@/lib/utils/remote-repository-browser-url";
 import { parseTurnTimestamp } from "@/lib/state/slices/session/turn-actions";
 import type { TaskActionsMenuBoardRow } from "@/hooks/use-task-actions-menu";
 import { useAppStore } from "@/components/state-provider";
 import { findTaskInSnapshots } from "@/lib/kanban/find-task";
 import { selectSessionRecoveryError } from "@/lib/session-recovery-presentation";
 import type { TaskStatusSummary } from "@/lib/types/task-status-summary";
-
-const EMPTY_REPOSITORIES: Repository[] = [];
 
 export type TaskTopbarRepository = {
   displayName: string;
@@ -30,22 +26,6 @@ export type TaskTopbarRepository = {
 
 export const CREATION_PENDING_SEARCH_PARAM = "creation";
 export const CREATION_PENDING_SEARCH_VALUE = "pending";
-
-/**
- * A recovered task is opened with this marker while its original creation
- * owner may still be preparing its session. The task page must inspect it
- * without running the normal automatic ensure path.
- */
-export function isCreationPendingSearch(searchParams: URLSearchParams): boolean {
-  return searchParams.get(CREATION_PENDING_SEARCH_PARAM) === CREATION_PENDING_SEARCH_VALUE;
-}
-
-export function selectWorkspaceRepositories(
-  itemsByWorkspaceId: Record<string, Repository[]>,
-  workspaceId: string | null | undefined,
-): Repository[] {
-  return (workspaceId && itemsByWorkspaceId[workspaceId]) || EMPTY_REPOSITORIES;
-}
 
 export function shouldReservePageLevelMobileFeedbackOffset(params: {
   isMobile: boolean;
@@ -80,85 +60,6 @@ export function resolveTaskPageBootstrapRecoveryError(
   sessionMetadata: Record<string, unknown> | null | undefined,
 ) {
   return selectSessionRecoveryError(statusSummary?.active_error, sessionId, sessionMetadata);
-}
-
-type ACPDebugInfo = {
-  sessionId: unknown;
-  updatedAt: unknown;
-  meta: unknown;
-};
-
-function readACPDebugInfo(metadata: Record<string, unknown> | null | undefined): ACPDebugInfo {
-  const acp = metadata?.acp;
-  const acpObject =
-    acp && typeof acp === "object" && !Array.isArray(acp) ? (acp as Record<string, unknown>) : {};
-  return {
-    sessionId: acpObject.session_id ?? null,
-    updatedAt: acpObject.updated_at ?? null,
-    meta: acpObject.meta ?? null,
-  };
-}
-
-export function buildDebugEntries(params: {
-  connectionStatus: string;
-  task: Task | null;
-  effectiveSessionId: string | null | undefined;
-  activeSessionMetadata?: Record<string, unknown> | null;
-  taskSessionState: string | null;
-  isAgentWorking: boolean;
-  resumptionState: string;
-  resumptionError: string | null;
-  agentctlStatus: {
-    status: string;
-    isReady: boolean;
-    errorMessage?: string | null;
-    agentExecutionId?: string | null;
-  };
-  previewOpen: boolean;
-  previewStage: string;
-  previewUrl: string;
-  devProcessId: string | undefined;
-  devProcessStatus: string | null;
-}): Record<string, unknown> {
-  const {
-    connectionStatus,
-    task,
-    effectiveSessionId,
-    activeSessionMetadata,
-    taskSessionState,
-    isAgentWorking,
-    resumptionState,
-    resumptionError,
-    agentctlStatus,
-    previewOpen,
-    previewStage,
-    previewUrl,
-    devProcessId,
-    devProcessStatus,
-  } = params;
-  const acp = readACPDebugInfo(activeSessionMetadata);
-  return {
-    ws_status: connectionStatus,
-    task_id: task?.id ?? null,
-    session_id: effectiveSessionId ?? null,
-    acp_session_id: acp.sessionId,
-    acp_session_updated_at: acp.updatedAt,
-    acp_meta: acp.meta,
-    task_state: task?.state ?? null,
-    task_session_state: taskSessionState ?? null,
-    is_agent_working: isAgentWorking,
-    resumption_state: resumptionState,
-    resumption_error: resumptionError,
-    agentctl_status: agentctlStatus.status,
-    agentctl_ready: agentctlStatus.isReady,
-    agentctl_error: agentctlStatus.errorMessage ?? null,
-    agentctl_execution_id: agentctlStatus.agentExecutionId ?? null,
-    preview_open: previewOpen,
-    preview_stage: previewStage,
-    preview_url: previewUrl || null,
-    dev_process_id: devProcessId ?? null,
-    dev_process_status: devProcessStatus ?? null,
-  };
 }
 
 /**
@@ -303,61 +204,6 @@ export function buildTaskFromKanban(kanbanTask: KanbanState["tasks"][number]): T
   };
 }
 
-export function buildArchivedValue(task: Task | null, repository: Repository | null) {
-  const isArchived = !!task?.archived_at;
-  return {
-    isArchived,
-    archivedTask: isArchived ? (task ?? undefined) : undefined,
-    archivedTaskId: isArchived ? task?.id : undefined,
-    archivedTaskTitle: isArchived ? task?.title : undefined,
-    archivedTaskRepositoryLabel: isArchived && repository ? repositorySlug(repository) : undefined,
-    archivedTaskUpdatedAt: isArchived ? task?.updated_at : undefined,
-  };
-}
-
-export function resolveTaskContentState(params: {
-  isMounted: boolean;
-  hasTask: boolean;
-  hasTaskDetails: boolean;
-  hasTaskLoadError: boolean;
-}) {
-  if (!params.isMounted) return "loading";
-  if (params.hasTaskDetails) return "ready";
-  if (params.hasTaskLoadError) return "error";
-  if (params.hasTask) return "ready";
-  return "loading";
-}
-
-export function hasResolvedTaskDetails(params: {
-  effectiveTaskId: string | null;
-  taskDetailsId?: string | null;
-  initialTaskId?: string | null;
-}) {
-  if (!params.effectiveTaskId) return false;
-  return (
-    params.taskDetailsId === params.effectiveTaskId ||
-    params.initialTaskId === params.effectiveTaskId
-  );
-}
-
-export function syncActiveTaskSession(params: {
-  initialTaskId: string | undefined;
-  fallbackTaskId: string | null | undefined;
-  initialSessionId: string | null;
-  activeTaskId: string | null;
-  previousRouteTaskId: string | null | undefined;
-  setActiveSessionAuto: (taskId: string, sessionId: string) => void;
-  setActiveTask: (taskId: string) => void;
-}): boolean {
-  const taskId = params.initialTaskId ?? params.fallbackTaskId;
-  if (!taskId) return false;
-  const routeChanged = params.previousRouteTaskId !== taskId;
-  if (!routeChanged && params.activeTaskId !== taskId) return false;
-  if (params.initialSessionId) params.setActiveSessionAuto(taskId, params.initialSessionId);
-  else params.setActiveTask(taskId);
-  return true;
-}
-
 export function resolveTaskIds(task: Task | null) {
   const taskValues = task ?? ({} as Task);
   const primaryRepository = taskValues.repositories?.[0];
@@ -440,60 +286,5 @@ export function resolveTaskPullRequestProps(
     pullRequestTarget: primaryRepository?.branch_policy_pull_request_target || undefined,
     pullRequestTargetsByRepository: buildPullRequestTargetsByRepository(task, repositories),
     taskTitle: task?.title,
-  };
-}
-
-export function resolveTaskProps(
-  task: Task | null,
-  repository: Repository | null,
-  repositories: Repository[] = [],
-) {
-  const ids = resolveTaskIds(task);
-  const issue = issueFieldsFromMetadata(task?.metadata);
-  const pullRequestProps = resolveTaskPullRequestProps(task, repositories);
-  return {
-    ...ids,
-    taskDescription: task?.description,
-    issueUrl: issue.issueUrl,
-    issueNumber: issue.issueNumber,
-    repositoryPath: repository?.local_path ?? null,
-    repositoryName: repository?.name ?? null,
-    /**
-     * What the top bar shows so a user can tell which project an open task
-     * belongs to: the same `owner/repo` identity the sidebar rows and the
-     * repository filter use, never the local clone path.
-     */
-    repositoryLabel: repository ? repositorySlug(repository) : null,
-    topbarRepository: resolveTaskTopbarRepository(task, repository),
-    ...pullRequestProps,
-    /**
-     * Total number of repositories linked to the task. Used by the top-bar
-     * breadcrumb to render a "+N" chip next to the primary repo name when
-     * the task is multi-repo. 0 / 1 means single-repo (no chip).
-     */
-    repositoryCount: task?.repositories?.length ?? 0,
-  };
-}
-
-function resolveTaskTopbarRepository(
-  task: Task | null,
-  repository: Repository | null,
-): TaskTopbarRepository | null {
-  const linkedRepository = task?.repositories?.[0];
-  if (
-    task?.repositories?.length !== 1 ||
-    !repository ||
-    linkedRepository?.repository_id !== repository.id ||
-    repository.source_type !== "provider"
-  ) {
-    return null;
-  }
-
-  const displayName = repository.provider_name?.trim() || repository.name?.trim();
-  return {
-    displayName: displayName || repositorySlug(repository),
-    fullName: repositorySlug(repository),
-    provider: repository.provider,
-    browserUrl: remoteRepositoryBrowserUrl(repository.remote_url, repository.provider),
   };
 }

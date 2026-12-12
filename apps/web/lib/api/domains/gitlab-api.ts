@@ -1,7 +1,6 @@
 import { fetchJson, type ApiRequestOptions } from "../client";
 import type {
   GitLabStatus,
-  GitLabConfigureTokenResponse,
   GitLabClearTokenResponse,
   GitLabConfigureHostResponse,
   TaskMR,
@@ -68,13 +67,6 @@ export async function copyGitLabConfig(targetWorkspaceId: string, options: Works
   });
 }
 
-export async function configureGitLabToken(token: string, options: WorkspaceApiOptions, host = "") {
-  await invalidateIntegrationAvailabilityAfter(
-    setGitLabConfig({ host, auth_method: "pat", token }, options),
-  );
-  return { configured: true } satisfies GitLabConfigureTokenResponse;
-}
-
 export async function clearGitLabToken(options: WorkspaceApiOptions) {
   await invalidateIntegrationAvailabilityAfter(deleteGitLabConfig(options));
   return { cleared: true } satisfies GitLabClearTokenResponse;
@@ -93,27 +85,6 @@ export async function listWorkspaceTaskMRs(workspaceId: string, options?: ApiReq
     `/api/v1/gitlab/workspaces/${encodeURIComponent(workspaceId)}/task-mrs`,
     options,
   );
-}
-
-/** List the MRs linked to a single task. */
-export async function listTaskMRs(taskId: string, options?: ApiRequestOptions) {
-  return fetchJson<{ task_mrs: TaskMR[] | null }>(
-    `/api/v1/gitlab/tasks/${encodeURIComponent(taskId)}/mrs`,
-    options,
-  );
-}
-
-/**
- * Sync a task↔MR row from GitLab. Used by the `pr` skill after creating an MR
- * and by the topbar's manual refresh. project_path is "namespace/path".
- */
-export async function syncTaskMR(
-  taskId: string,
-  body: { project_path: string; iid: number; repository_id?: string },
-) {
-  return fetchJson<TaskMR>(`/api/v1/gitlab/tasks/${encodeURIComponent(taskId)}/mrs/sync`, {
-    init: { method: "POST", body: JSON.stringify(body) },
-  });
 }
 
 /** Get a task's MR automation (lifecycle notification) options. */
@@ -205,16 +176,12 @@ export type { MR, Issue, MRSearchPage, IssueSearchPage };
 import type {
   ReviewWatch,
   IssueWatch,
-  MRWatch,
-  GitLabStats,
   GitLabActionPresets,
   GitLabProject,
-  ProjectMergeMethods,
   GitLabMRFeedback,
   GitLabMRFile,
   GitLabMRCommit,
   GitLabRepoBranch,
-  GitLabProjectMember,
   GitLabSubscriptionState,
 } from "@/lib/types/gitlab";
 
@@ -249,26 +216,6 @@ function reviewMutation<T>(
       body: JSON.stringify({ project: identity.project, iid: identity.iid, ...body }),
     },
   });
-}
-
-// --- Watches ---
-
-export async function listMRWatches(
-  workspaceId: string,
-  filters?: { sessionId?: string; taskId?: string },
-  options?: ApiRequestOptions,
-) {
-  const qs = new URLSearchParams({ workspace_id: workspaceId });
-  if (filters?.sessionId) qs.set("session_id", filters.sessionId);
-  if (filters?.taskId) qs.set("task_id", filters.taskId);
-  return fetchJson<{ watches: MRWatch[] }>(`/api/v1/gitlab/watches/mr?${qs.toString()}`, options);
-}
-
-export async function deleteMRWatch(id: string, workspaceId: string) {
-  return fetchJson<{ deleted: boolean }>(
-    withWorkspace(`/api/v1/gitlab/watches/mr/${encodeURIComponent(id)}`, { workspaceId }),
-    { init: { method: "DELETE" } },
-  );
 }
 
 export type CreateReviewWatchRequest = Omit<
@@ -466,12 +413,6 @@ export async function listProjectBranches(
   );
 }
 
-export async function getProjectMergeMethods(workspaceId: string, project: string) {
-  const qs = new URLSearchParams({ workspace_id: workspaceId });
-  qs.set("project", project);
-  return fetchJson<ProjectMergeMethods>(`/api/v1/gitlab/projects/merge-methods?${qs.toString()}`);
-}
-
 // --- MR write actions ---
 
 export async function mergeMR(
@@ -480,26 +421,6 @@ export async function mergeMR(
   return reviewMutation<MR>("/api/v1/gitlab/mrs/merge", "PUT", identity, {
     method: identity.squash ? "squash" : undefined,
     squash_commit_message: identity.squashCommitMessage,
-  });
-}
-
-export async function approveMR(identity: GitLabMRIdentity) {
-  return reviewMutation<{ approved: boolean }>("/api/v1/gitlab/mrs/approve", "POST", identity);
-}
-
-export async function unapproveMR(identity: GitLabMRIdentity) {
-  return reviewMutation<{ unapproved: boolean }>("/api/v1/gitlab/mrs/unapprove", "POST", identity);
-}
-
-export async function setMRLabels(identity: GitLabMRIdentity & { labels: string[] }) {
-  return reviewMutation<{ updated: boolean }>("/api/v1/gitlab/mrs/labels", "PUT", identity, {
-    labels: identity.labels,
-  });
-}
-
-export async function setMRAssignees(identity: GitLabMRIdentity & { assigneeIds: number[] }) {
-  return reviewMutation<{ updated: boolean }>("/api/v1/gitlab/mrs/assignees", "PUT", identity, {
-    assignee_ids: identity.assigneeIds,
   });
 }
 
@@ -516,44 +437,6 @@ export async function getMRCommits(identity: GitLabMRIdentity) {
 export async function getMRFeedback(identity: GitLabMRIdentity) {
   return fetchJson<GitLabMRFeedback>(reviewPath("/api/v1/gitlab/mrs/feedback", identity), {
     cache: "no-store",
-  });
-}
-
-export async function createMRDiscussionNote(
-  identity: GitLabMRIdentity & { discussionId: string; body: string },
-) {
-  return reviewMutation<GitLabMRFeedback["discussions"][number]["notes"][number]>(
-    "/api/v1/gitlab/mrs/discussions/notes",
-    "POST",
-    identity,
-    { discussion_id: identity.discussionId, body: identity.body },
-  );
-}
-
-export async function resolveMRDiscussion(identity: GitLabMRIdentity & { discussionId: string }) {
-  return reviewMutation<{ resolved: boolean }>(
-    "/api/v1/gitlab/mrs/discussions/resolve",
-    "POST",
-    identity,
-    { discussion_id: identity.discussionId },
-  );
-}
-
-export async function listProjectMembers(
-  workspaceId: string,
-  project: string,
-  query = "",
-  expectedHost?: string,
-) {
-  const qs = new URLSearchParams({ workspace_id: workspaceId, project });
-  if (query) qs.set("query", query);
-  if (expectedHost) qs.set("expected_host", expectedHost);
-  return fetchJson<GitLabProjectMember[]>(`/api/v1/gitlab/projects/members?${qs.toString()}`);
-}
-
-export async function setMRReviewers(identity: GitLabMRIdentity & { reviewerIds: number[] }) {
-  return reviewMutation<MR>("/api/v1/gitlab/mrs/reviewers", "PUT", identity, {
-    reviewer_ids: identity.reviewerIds,
   });
 }
 
@@ -617,13 +500,5 @@ export async function resetActionPresets(workspaceId: string) {
   qs.set("workspace_id", workspaceId);
   return fetchJson<GitLabActionPresets>(`/api/v1/gitlab/action-presets/reset?${qs.toString()}`, {
     init: { method: "POST" },
-  });
-}
-
-// --- Stats ---
-
-export async function fetchGitLabStats(workspaceId: string) {
-  return fetchJson<GitLabStats>(withWorkspace(`/api/v1/gitlab/stats`, { workspaceId }), {
-    cache: "no-store",
   });
 }

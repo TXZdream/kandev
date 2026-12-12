@@ -222,13 +222,6 @@ function findLastUserMessageIndex(messages: Message[]): number {
   return findLastStoredUserPromptIndex(messages);
 }
 
-/** Id of the most recent user-authored message — the "last prompt" the user
- * sent. Used to power the transcript's scroll-to-last-prompt affordances. */
-export function getLastUserMessageId(messages: Message[]): string | null {
-  const index = findLastUserMessageIndex(messages);
-  return index >= 0 ? messages[index].id : null;
-}
-
 /** Id of the earliest user-authored message — the "first prompt" (usually
  * the task description). Used to power the transcript's scroll-to-start
  * affordance. */

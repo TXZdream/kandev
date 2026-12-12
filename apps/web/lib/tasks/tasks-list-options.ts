@@ -38,13 +38,6 @@ export const TASK_LIST_FACET_PREFIX = "facet:";
 const PLUGIN_ID_PATTERN = /^[a-z0-9][a-z0-9._-]*$/;
 const FACET_ID_PATTERN = /^[a-z0-9]+(?:-[a-z0-9]+)*$/;
 
-export function encodeTaskListFacetOption(facet: {
-  pluginId: string;
-  id: string;
-}): TaskListFacetOption {
-  return `${TASK_LIST_FACET_PREFIX}${facet.pluginId}:${facet.id}`;
-}
-
 export function parseTaskListFacetOption(value: string): { pluginId: string; id: string } | null {
   const trimmed = value.trim();
   if (!trimmed.startsWith(TASK_LIST_FACET_PREFIX)) return null;

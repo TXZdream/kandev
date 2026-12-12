@@ -211,26 +211,3 @@ export function useNormalizedTaskReviewsState(taskId: string | null): {
   );
   return { reviews, loading: Boolean(refreshScope && settledRefreshScope !== refreshScope) };
 }
-
-export function useNormalizedTaskReviews(taskId: string | null): readonly ReviewItemSummary[] {
-  return useNormalizedTaskReviewsState(taskId).reviews;
-}
-
-export function resolveReviewPanelProvider(
-  params: {
-    providerId?: unknown;
-    provider?: unknown;
-    reviewKey?: unknown;
-    prKey?: unknown;
-    mrKey?: unknown;
-  },
-  hasGitHubPR: boolean,
-  hasGitLabMR: boolean,
-): ReviewProvider | null {
-  if (typeof params.providerId === "string" && params.providerId) return params.providerId;
-  if (params.provider === "gitlab" || typeof params.mrKey === "string") return "gitlab";
-  if (params.provider === "github" || typeof params.prKey === "string") return "github";
-  if (hasGitHubPR) return "github";
-  if (hasGitLabMR) return "gitlab";
-  return null;
-}

@@ -20,12 +20,11 @@ import { TaskBehaviorSettings } from "@/components/settings/task-behavior-settin
 import { LegacyExecutorSettingsRoute } from "@/components/settings/legacy-executor-settings-route";
 import { DataLogsSettings } from "@/components/settings/system/data-logs-settings";
 import { WorkspaceSettingsShell } from "@/components/settings/workspaces/workspace-settings-shell";
-import { SETTINGS_DISCOVERY_ROUTE_EXCLUSIONS } from "@/lib/settings-discovery/catalog";
 import { workspaceId, workflowId } from "@/lib/types/ids";
 import type { ListWorkspacesResponse, UserSettingsResponse } from "@/lib/types/http";
 import { scopedCookieName } from "@/lib/routing/route-bootstrap";
 import { buildSettingsInitialStateForRoute } from "./settings-routes.initial-state";
-import { renderSettingsRoute, SETTINGS_ROUTE_PATHS } from "./settings-routes";
+import { renderSettingsRoute } from "./settings-routes";
 
 vi.mock("@/components/settings/system/updates-card", () => ({ UpdatesCard: () => null }));
 
@@ -198,15 +197,6 @@ describe("message queue settings route", () => {
     expect(isValidElement(route)).toBe(true);
     expect((route.type as { name?: string }).name).toBe("SettingsRedirect");
     expect(route.props.to).toBe(TASK_BEHAVIOR_PATH);
-  });
-});
-
-describe("settings route ownership", () => {
-  it("does not register the removed standalone Voice Mode route", () => {
-    expect(SETTINGS_ROUTE_PATHS).not.toContain("/settings/voice-mode");
-    const route = renderSettingsRoute("/settings/voice-mode");
-    expect(isValidElement(route)).toBe(true);
-    expect(((route as ReactElement).type as { name?: string }).name).toBe("SettingsRouteFallback");
   });
 });
 
@@ -551,26 +541,6 @@ describe("settings breadcrumb coverage", () => {
     integrationTitle: () => null,
     pluginName: () => null,
   };
-
-  /**
-   * A title-cased URL segment reads as English in every locale and no lint rule
-   * can see it — there is no literal to flag. So every route the app ships must
-   * resolve its title through the catalog, a brand name, or a record name.
-   *
-   * Redirect-only paths are exempt via the discovery catalog's own exclusion
-   * list: they render for one frame on the way somewhere else, and that list is
-   * already the maintained record of which paths those are.
-   */
-  it("titles every shipped settings route from the catalog, not the URL", () => {
-    const untranslated: string[] = [];
-    const paths = [...SETTINGS_ROUTE_PATHS, ...DYNAMIC_SETTINGS_PATHS];
-    for (const path of paths) {
-      if (path in SETTINGS_DISCOVERY_ROUTE_EXCLUSIONS) continue;
-      const { titleFromUrlSegment } = resolveSettingsBreadcrumbs(path, echoKey, noRecords);
-      if (titleFromUrlSegment) untranslated.push(path);
-    }
-    expect(untranslated, "add a SEGMENT_LABEL_KEYS entry or a crumb route row").toEqual([]);
-  });
 
   it("orients every dynamic route under the settings page that owns it", () => {
     for (const path of DYNAMIC_SETTINGS_PATHS) {

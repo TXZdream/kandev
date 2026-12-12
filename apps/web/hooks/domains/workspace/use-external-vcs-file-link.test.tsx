@@ -3,8 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import { repositoryId } from "@/lib/types/http";
 
 import {
-  WORKSPACE_ID,
-  TASK_ID,
   SESSION_ID,
   GITHUB_REPOSITORY_ID,
   GITLAB_REPOSITORY_ID,
@@ -30,10 +28,7 @@ vi.mock("@/hooks/domains/gitlab/use-task-mr", () => ({
   useWorkspaceMRs: (value: string | null) => loaderMocks.gitlab(value),
 }));
 
-import {
-  useExternalVcsFileLink,
-  useExternalVcsFileLinkHydration,
-} from "./use-external-vcs-file-link";
+import { useExternalVcsFileLink } from "./use-external-vcs-file-link";
 
 afterEach(() => {
   cleanup();
@@ -354,59 +349,5 @@ describe("useExternalVcsFileLink legacy provider identity", () => {
     );
 
     expect(result.current?.revision).toBe("feature/share");
-  });
-});
-
-describe("useExternalVcsFileLinkHydration", () => {
-  it("enables only providers attached to the task", () => {
-    const gitlab = repository({
-      id: repositoryId(GITLAB_REPOSITORY_ID),
-      provider: "gitlab",
-      provider_host: "https://gitlab.example.com",
-      provider_owner: "platform",
-      provider_name: "api",
-      remote_url: "https://gitlab.example.com/platform/api.git",
-    });
-    const azure = repository({
-      id: repositoryId("repo-azure"),
-      provider: "azure_devops",
-      provider_host: "",
-      provider_owner: "Platform",
-      provider_name: "api",
-      remote_url: "https://dev.azure.com/acme/Platform/_git/api",
-    });
-    const task = {
-      id: TASK_ID,
-      workspace_id: WORKSPACE_ID,
-      repositories: [
-        {
-          id: "one",
-          task_id: TASK_ID,
-          repository_id: repositoryId(GITHUB_REPOSITORY_ID),
-          base_branch: "main",
-          position: 0,
-          created_at: "",
-          updated_at: "",
-        },
-        {
-          id: "two",
-          task_id: TASK_ID,
-          repository_id: repositoryId("repo-azure"),
-          base_branch: "main",
-          position: 1,
-          created_at: "",
-          updated_at: "",
-        },
-      ],
-    };
-
-    const { rerender } = renderHook(
-      () => useExternalVcsFileLinkHydration(task, [repository(), gitlab, azure]),
-      { wrapper: wrapper() },
-    );
-    rerender();
-
-    expect(loaderMocks.github).toHaveBeenLastCalledWith(TASK_ID);
-    expect(loaderMocks.gitlab).toHaveBeenLastCalledWith(null);
   });
 });

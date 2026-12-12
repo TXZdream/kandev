@@ -1,12 +1,10 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   SETTINGS_TARGET_DISCLOSURE_OPEN_EVENT,
-  SETTINGS_TARGET_ATTRIBUTE,
   SETTINGS_TARGET_HIGHLIGHT_ATTRIBUTE,
   createSettingsTargetRegistry,
   revealSettingsTarget,
   settingsTargetFromHash,
-  settingsTargetSelector,
 } from "./target";
 
 afterEach(() => {
@@ -25,12 +23,6 @@ describe("settings target identity", () => {
     expect(settingsTargetFromHash("")).toBeNull();
     expect(settingsTargetFromHash("#")).toBeNull();
     expect(settingsTargetFromHash("#%E0%A4%A")).toBeNull();
-  });
-
-  it("escapes target ids used in DOM selectors", () => {
-    expect(settingsTargetSelector("setting:terminal")).toBe(
-      `[${SETTINGS_TARGET_ATTRIBUTE}="setting\\:terminal"]`,
-    );
   });
 });
 

@@ -12,7 +12,6 @@ import {
 
 /** Recovery schedules use visible time and one attempt deadline per request. */
 export const SIDEBAR_RECOVERY_RETRY_DELAYS_MS = [2_000, 5_000, 10_000, 10_000] as const;
-export const SIDEBAR_RECOVERY_MAX_ATTEMPTS = SIDEBAR_RECOVERY_RETRY_DELAYS_MS.length + 1;
 export const SIDEBAR_RECOVERY_BUDGET_MS = 30_000;
 export const SIDEBAR_RETAINED_ROWS_RECOVERY_RETRY_DELAYS_MS = [
   2_000, 5_000, 10_000, 10_000, 20_000, 30_000, 30_000, 30_000,

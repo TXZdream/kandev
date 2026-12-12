@@ -1,8 +1,6 @@
 import { beforeEach, describe, expect, it } from "vitest";
 import {
   canvasPresentationKey,
-  markCanvasPresented,
-  wasCanvasPresented,
   type CanvasPresentationIdentity,
 } from "./canvas-presentation-storage";
 
@@ -31,27 +29,5 @@ describe("canvas presentation receipts", () => {
     expect(canvasPresentationKey(identity)).not.toBe(
       canvasPresentationKey({ ...identity, canvasId: "canvas-2" }),
     );
-  });
-
-  it("persists a receipt for the browser tab", () => {
-    expect(wasCanvasPresented(identity)).toBe(false);
-
-    markCanvasPresented(identity);
-
-    expect(wasCanvasPresented(identity)).toBe(true);
-    expect(wasCanvasPresented({ ...identity, canvasId: "canvas-2" })).toBe(false);
-  });
-
-  it("falls back to tab memory when sessionStorage cannot be written", () => {
-    const blocked = { ...identity, canvasId: "canvas-blocked" };
-    const setItem = window.sessionStorage.setItem;
-    window.sessionStorage.setItem = () => {
-      throw new Error("storage blocked");
-    };
-
-    markCanvasPresented(blocked);
-
-    window.sessionStorage.setItem = setItem;
-    expect(wasCanvasPresented(blocked)).toBe(true);
   });
 });

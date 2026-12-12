@@ -2,7 +2,7 @@ import "fake-indexeddb/auto";
 
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { prepareLogEntry, type LogEntry, type PreparedLogEntry } from "./buffer";
-import { IndexedDBLogStore, retentionPlan } from "./indexeddb-store";
+import { IndexedDBLogStore } from "./indexeddb-store";
 
 const DATABASE_NAME = "kandev-diagnostic-logs-v1";
 const ENTRIES_STORE = "entries";
@@ -29,29 +29,6 @@ beforeEach(async () => {
 });
 
 describe("IndexedDB log retention planning and schema", () => {
-  it("prunes age first and then oldest records until count and byte caps hold", () => {
-    const now = Date.UTC(2026, 6, 30);
-    const records = [
-      {
-        id: 1,
-        identity_scope: "a",
-        timestamp_ms: now - 4 * 86_400_000,
-        bytes: 1,
-        entry: {} as never,
-      },
-      ...Array.from({ length: 10_001 }, (_, index) => ({
-        id: index + 2,
-        identity_scope: "a",
-        timestamp_ms: now - 1_000 + index,
-        bytes: 10,
-        entry: {} as never,
-      })),
-    ];
-    const result = retentionPlan(records, now);
-    expect(result.removeIDs).toEqual([1, 2]);
-    expect(result.retainedCount).toBe(10_000);
-  });
-
   it("initializes version two totals without changing the database name", async () => {
     const store = new IndexedDBLogStore();
 

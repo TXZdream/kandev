@@ -4,9 +4,7 @@ import {
   compareStepOrder,
   compareTasksByCreatedDesc,
   compareTasksByPriorityThenCreatedDesc,
-  compareTasksByPriorityThenPositionAsc,
   pickKanbanColumnComparator,
-  sortIdsByCreatedDesc,
   sortIdsByDisplayOrder,
   sortTasksForPipelineView,
   type StepOrderTask,
@@ -70,30 +68,6 @@ describe("compareTasksByCreatedDesc", () => {
 
   it("returns 0 when both tasks are missing createdAt", () => {
     expect(compareTasksByCreatedDesc({}, {})).toBe(0);
-  });
-});
-
-describe("sortIdsByCreatedDesc", () => {
-  // d newest … a oldest → board order is d, c, b, a.
-  const taskById = new Map<string, { createdAt?: string }>([
-    ["a", { createdAt: BASE_CREATED_AT }],
-    ["b", { createdAt: SECOND_CREATED_AT }],
-    ["c", { createdAt: "2026-01-03T00:00:00Z" }],
-    ["d", { createdAt: "2026-01-04T00:00:00Z" }],
-  ]);
-
-  it("reorders a backward range selection into board (created-desc) order", () => {
-    // Anchor on the oldest then shift up leaves the Set as [a, c, b] (insertion).
-    expect(sortIdsByCreatedDesc(["a", "c", "b"], taskById)).toEqual(["c", "b", "a"]);
-  });
-
-  it("sorts ids without a known task last (transitive fallback)", () => {
-    expect(sortIdsByCreatedDesc(["zzz", "a"], taskById)).toEqual(["a", "zzz"]);
-  });
-
-  it("stays transitive when only some ids are missing", () => {
-    // c (newest present) < a (older present) < missing → deterministic order.
-    expect(sortIdsByCreatedDesc(["a", "missing", "c"], taskById)).toEqual(["c", "a", "missing"]);
   });
 });
 
@@ -193,56 +167,6 @@ describe("pickKanbanColumnComparator", () => {
   });
 });
 
-describe("compareTasksByPriorityThenPositionAsc", () => {
-  it("orders by priority rank, then position ascending, then id ascending", () => {
-    const tasks = [
-      { id: "z", position: 0, priority: "low" as const },
-      { id: "b", position: 2, priority: "critical" as const },
-      { id: "a", position: 1, priority: "critical" as const },
-    ];
-    expect([...tasks].sort(compareTasksByPriorityThenPositionAsc).map((t) => t.id)).toEqual([
-      "a",
-      "b",
-      "z",
-    ]);
-  });
-
-  it("treats a missing position as 0", () => {
-    const tasks = [
-      { id: "has-pos", position: 1, priority: "high" as const },
-      { id: "no-pos", priority: "high" as const },
-    ];
-    expect([...tasks].sort(compareTasksByPriorityThenPositionAsc).map((t) => t.id)).toEqual([
-      "no-pos",
-      "has-pos",
-    ]);
-  });
-
-  it("breaks a fully tied rank and position by task id ascending", () => {
-    const tasks = [
-      { id: "zeta", position: 1, priority: "high" as const },
-      { id: "alpha", position: 1, priority: "high" as const },
-    ];
-    expect([...tasks].sort(compareTasksByPriorityThenPositionAsc).map((t) => t.id)).toEqual([
-      "alpha",
-      "zeta",
-    ]);
-  });
-
-  it("ranks a persistent-origin unranked task (stored value outside the vocabulary) last, identically to the absent-field origin", () => {
-    const tasks = [
-      { id: STORED_INVALID_ID, position: 0, priority: PERSISTENT_UNRANKED },
-      { id: "absent", position: 0 },
-      { id: "low", position: 0, priority: "low" as const },
-    ];
-    expect([...tasks].sort(compareTasksByPriorityThenPositionAsc).map((t) => t.id)).toEqual([
-      "low",
-      "absent",
-      STORED_INVALID_ID,
-    ]);
-  });
-});
-
 describe("sortTasksForPipelineView", () => {
   const displaySteps = [{ id: "todo" }, { id: "review" }, { id: "done" }];
 
@@ -296,15 +220,6 @@ describe("sortIdsByDisplayOrder", () => {
     ["b", { id: "b", createdAt: SECOND_CREATED_AT, priority: "critical" }],
     ["c", { id: "c", createdAt: "2026-01-03T00:00:00Z" }],
   ]);
-
-  it("matches sortIdsByCreatedDesc for the kanban view under created_desc", () => {
-    expect(
-      sortIdsByDisplayOrder(["a", "c", "b"], taskById, {
-        sortToken: "created_desc",
-        isPipelineView: false,
-      }),
-    ).toEqual(sortIdsByCreatedDesc(["a", "c", "b"], taskById));
-  });
 
   it("uses persisted positions for positioned kanban tasks under created_desc", () => {
     const positionedTaskById = new Map([

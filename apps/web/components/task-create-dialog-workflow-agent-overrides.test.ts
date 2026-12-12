@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import type { AgentProfileOption } from "@/lib/state/slices";
 import {
   buildWorkflowAgentOverrideRows,
-  normalizeWorkflowAgentOverrides,
   type WorkflowAgentOverrideStep,
 } from "./task-create-dialog-workflow-agent-overrides";
 
@@ -91,16 +90,6 @@ describe("workflow agent override helpers", () => {
         replacementAvailable: true,
       }),
     ]);
-  });
-
-  it("normalizes empty and self selections without rematching another workflow profile", () => {
-    expect(
-      normalizeWorkflowAgentOverrides({
-        [LUNA_PROFILE_ID]: LUNA_PROFILE_ID,
-        [SOL_PROFILE_ID]: "",
-        [TERRA_PROFILE_ID]: SOL_PROFILE_ID,
-      }),
-    ).toEqual({ [TERRA_PROFILE_ID]: SOL_PROFILE_ID });
   });
 
   it("keeps an unavailable replacement visible and invalid", () => {

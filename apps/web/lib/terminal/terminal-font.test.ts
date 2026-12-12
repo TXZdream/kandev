@@ -1,5 +1,5 @@
 import { describe, it, expect } from "vitest";
-import { buildTerminalFontFamily, TERMINAL_FONT_PRESETS, DEFAULT_FONT_SIZE } from "./terminal-font";
+import { buildTerminalFontFamily, TERMINAL_FONT_PRESETS } from "./terminal-font";
 
 const DEFAULT_FONT = 'Menlo, Monaco, "Courier New", monospace';
 
@@ -43,11 +43,5 @@ describe("TERMINAL_FONT_PRESETS", () => {
       expect(preset.label).toBeTruthy();
       expect(preset.category).toBeTruthy();
     }
-  });
-});
-
-describe("DEFAULT_FONT_SIZE", () => {
-  it("equals 13", () => {
-    expect(DEFAULT_FONT_SIZE).toBe(13);
   });
 });

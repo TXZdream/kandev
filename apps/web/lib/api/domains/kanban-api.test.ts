@@ -1,6 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
-  attachTaskWorkspaceSources,
   detachTask,
   deleteTaskAfterUserAction,
   deleteTask,
@@ -9,7 +8,6 @@ import {
   querySidebarTasks,
   moveTask,
   previewWorkflowMove,
-  previewTaskWorkspaceSources,
   reorderStepTasks,
   updateTask,
   updateTaskPortForwarding,
@@ -309,103 +307,6 @@ describe("updateTaskPortForwarding", () => {
       body: JSON.stringify({ enabled: true }),
     });
     expect(new Headers(init?.headers).get("Content-Type")).toBe("application/json");
-  });
-});
-
-describe("attachTaskWorkspaceSources", () => {
-  it("posts the exact mixed-source payload and returns the persisted projection", async () => {
-    fetchSpy.mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          task_id: "task-1",
-          repositories: [],
-          workspace_folders: [
-            { id: "folder-1", local_path: "/docs", display_name: "docs", position: 0 },
-          ],
-          workspace_path: "/workspace/task-1",
-          session_ids: ["session-1"],
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      ),
-    );
-
-    await expect(
-      attachTaskWorkspaceSources(
-        "task-1",
-        { sources: [{ kind: "folder", local_path: "/docs", display_name: "docs" }] },
-        { baseUrl: API_BASE_URL },
-      ),
-    ).resolves.toMatchObject({ task_id: "task-1", workspace_path: "/workspace/task-1" });
-
-    expect(fetchSpy).toHaveBeenCalledOnce();
-    const [url, init] = fetchSpy.mock.calls[0];
-    expect(url).toBe(`${API_BASE_URL}/api/v1/tasks/task-1/workspace-sources`);
-    expect(init).toMatchObject({
-      method: "POST",
-      body: JSON.stringify({
-        sources: [{ kind: "folder", local_path: "/docs", display_name: "docs" }],
-      }),
-    });
-    expect(new Headers(init?.headers).get("Content-Type")).toBe("application/json");
-  });
-
-  it("preserves normalized API errors for retry UI", async () => {
-    fetchSpy.mockResolvedValueOnce(
-      new Response(JSON.stringify({ error: "task has an active turn" }), {
-        status: 409,
-        headers: { "Content-Type": "application/json" },
-      }),
-    );
-
-    await expect(
-      attachTaskWorkspaceSources("task-1", { sources: [] }, { baseUrl: API_BASE_URL }),
-    ).rejects.toMatchObject({ name: "ApiError", status: 409, message: "task has an active turn" });
-  });
-});
-
-describe("previewTaskWorkspaceSources", () => {
-  it("posts placement and returns the server preview", async () => {
-    fetchSpy.mockResolvedValueOnce(
-      new Response(
-        JSON.stringify({
-          task_id: "task-1",
-          revision: "rev-1",
-          workspace_path: "/workspace/task-1/repo",
-          placement: "kandev_directory",
-          sources: [
-            {
-              repository_id: "repo-1",
-              repository_name: "payments",
-              workspace_relative_path: "repo/kandev/payments",
-            },
-          ],
-          supported_placements: [],
-        }),
-        { status: 200, headers: { "Content-Type": "application/json" } },
-      ),
-    );
-
-    await expect(
-      previewTaskWorkspaceSources(
-        "task-1",
-        {
-          sources: [{ kind: "repository", repository_id: "repo-1", base_branch: "main" }],
-          repository_placement: "kandev_directory",
-        },
-        { baseUrl: API_BASE_URL },
-      ),
-    ).resolves.toMatchObject({ revision: "rev-1", placement: "kandev_directory" });
-
-    expect(fetchSpy).toHaveBeenCalledOnce();
-    const [url, init] = fetchSpy.mock.calls[0];
-    expect(url).toBe(`${API_BASE_URL}/api/v1/tasks/task-1/workspace-sources/preview`);
-    expect(init).toMatchObject({
-      method: "POST",
-      body: JSON.stringify({
-        sources: [{ kind: "repository", repository_id: "repo-1", base_branch: "main" }],
-        repository_placement: "kandev_directory",
-      }),
-    });
   });
 });
 

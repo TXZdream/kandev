@@ -56,10 +56,6 @@ export function initialCompareState(
   };
 }
 
-export function compareSettings(state: CompareState): CompareSettings {
-  return { mode: state.mode, wipe: state.wipe, opacity: state.opacity, tolerance: state.tolerance };
-}
-
 /** Candidates are every image except A, in segment order. */
 function candidates(state: CompareState, ids: readonly string[]): string[] {
   return ids.filter((id) => id !== state.aId);

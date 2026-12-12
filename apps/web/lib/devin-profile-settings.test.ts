@@ -4,7 +4,6 @@ import {
   DEVIN_AUTONOMOUS_MODE,
   DEVIN_SANDBOX_ENV_KEY,
   DEVIN_SMART_MODE,
-  devinPermissionConflict,
   devinSandboxPatch,
   devinSandboxPreference,
   hasCustomDevinSandboxValue,
@@ -105,27 +104,5 @@ describe("devinSandboxPatch", () => {
     expect(devinSandboxPatch(profile, "disabled").envVars).toEqual([
       { key: DEVIN_SANDBOX_ENV_KEY, value: "false" },
     ]);
-  });
-});
-
-describe("devinPermissionConflict", () => {
-  it("mirrors the backend rejection of explicitly contradicting pairs", () => {
-    expect(
-      devinPermissionConflict(DEVIN_SMART_MODE, [{ key: DEVIN_SANDBOX_ENV_KEY, value: "true" }]),
-    ).toBe(true);
-    expect(devinPermissionConflict("bypass", [{ key: DEVIN_SANDBOX_ENV_KEY, value: "true" }])).toBe(
-      true,
-    );
-    expect(
-      devinPermissionConflict(DEVIN_AUTONOMOUS_MODE, [
-        { key: DEVIN_SANDBOX_ENV_KEY, value: "false" },
-      ]),
-    ).toBe(true);
-    expect(
-      devinPermissionConflict(DEVIN_AUTONOMOUS_MODE, [
-        { key: DEVIN_SANDBOX_ENV_KEY, value: "true" },
-      ]),
-    ).toBe(false);
-    expect(devinPermissionConflict(DEVIN_SMART_MODE, [])).toBe(false);
   });
 });

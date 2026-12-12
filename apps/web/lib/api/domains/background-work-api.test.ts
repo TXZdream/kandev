@@ -12,12 +12,7 @@ vi.mock("@/lib/ws/connection", () => ({
   }),
 }));
 
-const {
-  listBackgroundWorkloads,
-  getBackgroundWorkload,
-  executeBackgroundAction,
-  getBackgroundWorkloadUsage,
-} = await import("./background-work-api");
+const { listBackgroundWorkloads, executeBackgroundAction } = await import("./background-work-api");
 
 describe("background-work-api", () => {
   beforeEach(() => {
@@ -31,14 +26,6 @@ describe("background-work-api", () => {
     await listBackgroundWorkloads("session-1");
     expect(fetchJson).toHaveBeenCalledWith(
       "/api/v1/task-sessions/session-1/background-work",
-      undefined,
-    );
-  });
-
-  it("gets single background workload", async () => {
-    await getBackgroundWorkload("session-1", "work-1");
-    expect(fetchJson).toHaveBeenCalledWith(
-      "/api/v1/task-sessions/session-1/background-work/work-1",
       undefined,
     );
   });
@@ -100,23 +87,5 @@ describe("background-work-api", () => {
       }),
     );
     expect(res).toEqual({ success: true, work_id: "work-1", action: "stop" });
-  });
-
-  it("fetches background workload usage", async () => {
-    fetchJson.mockResolvedValueOnce({
-      work_id: "work-1",
-      tokens_in: 100,
-      tokens_out: 200,
-      tokens_total: 300,
-      cost_subcents: 15,
-      provenance: "reported",
-    });
-
-    const res = await getBackgroundWorkloadUsage("session-1", "work-1");
-    expect(fetchJson).toHaveBeenCalledWith(
-      "/api/v1/task-sessions/session-1/background-work/work-1/usage",
-      undefined,
-    );
-    expect(res.tokens_total).toBe(300);
   });
 });

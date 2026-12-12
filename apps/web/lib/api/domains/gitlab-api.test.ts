@@ -1,7 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import {
   configureGitLabHost,
-  configureGitLabToken,
   clearGitLabToken,
   createReviewWatch,
   deleteIssueWatch,
@@ -12,35 +11,10 @@ import {
   createTaskMR,
   deleteTaskMR,
   fetchGitLabStatus,
-  listTaskMRs,
   listWorkspaceTaskMRs,
   searchUserIssues,
   searchUserMRs,
-  syncTaskMR,
-  getMRFeedback,
-  getMRFiles,
-  getMRCommits,
-  createMRDiscussionNote,
-  resolveMRDiscussion,
-  approveMR,
-  unapproveMR,
-  mergeMR,
-  setMRLabels,
-  setMRAssignees,
-  listProjectMembers,
-  setMRReviewers,
-  getMRSubscription,
-  setMRSubscription,
-  getIssueSubscription,
-  setIssueSubscription,
-  listMRWatches,
-  deleteMRWatch,
-  listUserProjects,
-  searchProjects,
   listProjectBranches,
-  getProjectMergeMethods,
-  fetchGitLabStats,
-  updateActionPresets,
 } from "./gitlab-api";
 
 const originalFetch = global.fetch;
@@ -88,19 +62,6 @@ describe("gitlab-api — auth", () => {
     expect(status.auth_method).toBe("pat");
   });
 
-  it("configureGitLabToken PUTs a workspace config with the token", async () => {
-    fetchSpy.mockResolvedValueOnce(mockResponse({ configured: true }));
-    const result = await configureGitLabToken("glpat-123", { workspaceId: "workspace-1" });
-    expect(result.configured).toBe(true);
-    const init = fetchSpy.mock.calls[0]![1] as RequestInit;
-    expect(init.method).toBe("PUT");
-    expect(JSON.parse(init.body as string)).toEqual({
-      host: "",
-      auth_method: "pat",
-      token: "glpat-123",
-    });
-  });
-
   it("clearGitLabToken issues DELETE", async () => {
     fetchSpy.mockResolvedValueOnce(mockResponse({ cleared: true }));
     await clearGitLabToken({ workspaceId: "workspace-1" });
@@ -141,31 +102,6 @@ describe("gitlab-api — task MRs", () => {
     expect(url).toContain("/api/v1/gitlab/workspaces/");
     expect(url).toContain(encodeURIComponent("ws id/with slash"));
     expect(url).toContain("/task-mrs");
-  });
-
-  it("listTaskMRs encodes the task id and hits /tasks/:id/mrs", async () => {
-    fetchSpy.mockResolvedValueOnce(mockResponse({ task_mrs: [] }));
-    await listTaskMRs("task/123");
-    const url = fetchSpy.mock.calls[0]![0] as string;
-    expect(url).toContain(`/api/v1/gitlab/tasks/${encodeURIComponent("task/123")}/mrs`);
-  });
-
-  it("syncTaskMR POSTs the project/iid body to /tasks/:id/mrs/sync", async () => {
-    fetchSpy.mockResolvedValueOnce(mockResponse({ id: "1", task_id: "t-1", mr_iid: 99 }));
-    await syncTaskMR("t-1", {
-      project_path: "acme/api",
-      iid: 99,
-      repository_id: "repo-a",
-    });
-    const url = fetchSpy.mock.calls[0]![0] as string;
-    expect(url).toContain("/api/v1/gitlab/tasks/t-1/mrs/sync");
-    const init = fetchSpy.mock.calls[0]![1] as RequestInit;
-    expect(init.method).toBe("POST");
-    expect(JSON.parse(init.body as string)).toEqual({
-      project_path: "acme/api",
-      iid: 99,
-      repository_id: "repo-a",
-    });
   });
 
   it("createTaskMR scopes the explicit link to the workspace", async () => {
@@ -317,23 +253,6 @@ describe("gitlab-api — workspace watch actions", () => {
     }
   });
 
-  it("scopes legacy MR watches, projects, branches, merge methods, stats, and presets", async () => {
-    await listMRWatches(WORKSPACE_WITH_SPACE, { taskId: "task-1" });
-    await deleteMRWatch("watch/1", WORKSPACE_WITH_SPACE);
-    await listUserProjects(WORKSPACE_WITH_SPACE);
-    await searchProjects(WORKSPACE_WITH_SPACE, "group project");
-    await listProjectBranches(WORKSPACE_WITH_SPACE, PROJECT_PATH);
-    await getProjectMergeMethods(WORKSPACE_WITH_SPACE, PROJECT_PATH);
-    await fetchGitLabStats(WORKSPACE_WITH_SPACE);
-    await updateActionPresets(WORKSPACE_WITH_SPACE, { mr: [] });
-
-    for (const call of fetchSpy.mock.calls) {
-      expect(new URL(call[0] as string).searchParams.get("workspace_id")).toBe(
-        WORKSPACE_WITH_SPACE,
-      );
-    }
-  });
-
   it("encodes public and self-managed expected hosts when listing project branches", async () => {
     const expectedHosts = ["https://gitlab.com", SELF_MANAGED_HOST];
     await Promise.all(
@@ -347,71 +266,5 @@ describe("gitlab-api — workspace watch actions", () => {
         new URL(call[0] as string).searchParams.get("expected_host"),
       ),
     ).toEqual(expectedHosts);
-  });
-});
-
-describe("gitlab-api — merge request review", () => {
-  let fetchSpy: ReturnType<typeof vi.fn>;
-
-  beforeEach(() => {
-    fetchSpy = vi.fn().mockImplementation(() => Promise.resolve(mockResponse({})));
-    global.fetch = fetchSpy as unknown as typeof fetch;
-  });
-
-  afterEach(() => {
-    global.fetch = originalFetch;
-    vi.restoreAllMocks();
-  });
-
-  it("scopes every review read and write to the active workspace", async () => {
-    const identity = {
-      workspaceId: WORKSPACE_WITH_SPACE,
-      project: "group/sub/project",
-      iid: 17,
-      host: SELF_MANAGED_HOST,
-    };
-    await getMRFeedback(identity);
-    await getMRFiles(identity);
-    await getMRCommits(identity);
-    await createMRDiscussionNote({ ...identity, discussionId: "thread/1", body: "Fixed" });
-    await resolveMRDiscussion({ ...identity, discussionId: "thread/1" });
-    await approveMR(identity);
-    await unapproveMR(identity);
-    await mergeMR({ ...identity, squash: true, squashCommitMessage: "Squashed" });
-    await setMRLabels({ ...identity, labels: ["bug", "backend"] });
-    await setMRAssignees({ ...identity, assigneeIds: [12, 44] });
-    await listProjectMembers(identity.workspaceId, identity.project, "ali ce", identity.host);
-    await setMRReviewers({ ...identity, reviewerIds: [31, 45] });
-    await getMRSubscription(identity);
-    await setMRSubscription({ ...identity, subscribed: true });
-    await getIssueSubscription(identity);
-    await setIssueSubscription({ ...identity, subscribed: true });
-
-    for (const call of fetchSpy.mock.calls) {
-      expect(new URL(call[0] as string).searchParams.get("workspace_id")).toBe(
-        WORKSPACE_WITH_SPACE,
-      );
-      expect(new URL(call[0] as string).searchParams.get("expected_host")).toBe(SELF_MANAGED_HOST);
-    }
-  });
-
-  it("uses GitLab numeric IDs and discussion identity in mutation bodies", async () => {
-    const identity = { workspaceId: "ws-1", project: PROJECT_PATH, iid: 8 };
-    await createMRDiscussionNote({ ...identity, discussionId: "discussion-9", body: "Done" });
-    await setMRReviewers({ ...identity, reviewerIds: [101, 202] });
-    await setMRAssignees({ ...identity, assigneeIds: [303] });
-
-    expect(JSON.parse((fetchSpy.mock.calls[0]![1] as RequestInit).body as string)).toEqual({
-      project: PROJECT_PATH,
-      iid: 8,
-      discussion_id: "discussion-9",
-      body: "Done",
-    });
-    expect(JSON.parse((fetchSpy.mock.calls[1]![1] as RequestInit).body as string)).toMatchObject({
-      reviewer_ids: [101, 202],
-    });
-    expect(JSON.parse((fetchSpy.mock.calls[2]![1] as RequestInit).body as string)).toMatchObject({
-      assignee_ids: [303],
-    });
   });
 });

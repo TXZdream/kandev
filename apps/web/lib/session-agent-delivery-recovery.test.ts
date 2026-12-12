@@ -1,6 +1,5 @@
 import { describe, expect, it } from "vitest";
 import {
-  isAgentDeliveryRecoveryContinuationEligible,
   readAgentDeliveryRecovery,
   readAgentDeliveryHistoryGaps,
 } from "./session-agent-delivery-recovery";
@@ -108,30 +107,6 @@ describe("readAgentDeliveryRecovery", () => {
         agent_delivery_recovery: { ...validRecovery, phase: "stopped" },
       }),
     ).toBeNull();
-  });
-
-  it("keeps a reconstructed record visible while missing process proof blocks continuation", () => {
-    const recovery = readAgentDeliveryRecovery({
-      agent_delivery_recovery: {
-        phase: "uncertain",
-        revision: 1,
-        session_id: "session-1",
-        agent_execution_id: "",
-        submission_id: "prompt:message-1",
-        stream_id: "stream-1",
-        incarnation_id: "incarnation-1",
-        harness_generation: 7,
-        prompt_generation: 0,
-        reconstruction: { process_identity_known: false },
-      },
-    });
-
-    expect(recovery).toMatchObject({
-      submissionId: "prompt:message-1",
-      promptGeneration: 0,
-      reconstruction: { processIdentityKnown: false },
-    });
-    expect(recovery && isAgentDeliveryRecoveryContinuationEligible(recovery)).toBe(false);
   });
 });
 

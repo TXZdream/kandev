@@ -50,11 +50,6 @@ function rawSessionComments(sessionId: string): unknown[] | null {
   }
 }
 
-/** Discover only valid pending legacy plan rows for known sessions. */
-export function listLegacyPlanComments(sessionIds: string[]): LegacyPlanCommentRecord[] {
-  return readLegacyPlanComments(sessionIds).records;
-}
-
 /** An unavailable scan cannot prove that previously identified drafts disappeared. */
 export function readLegacyPlanComments(sessionIds: string[]) {
   const records: LegacyPlanCommentRecord[] = [];

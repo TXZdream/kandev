@@ -25,18 +25,6 @@ export function changeIdentifiedSortRule(
   return updated;
 }
 
-export function moveIdentifiedSortRule(
-  entries: IdentifiedSortRule[],
-  index: number,
-  offset: number,
-): IdentifiedSortRule[] {
-  const destination = index + offset;
-  if (destination < 0 || destination >= entries.length) return entries;
-  const updated = [...entries];
-  [updated[index], updated[destination]] = [updated[destination], updated[index]];
-  return updated;
-}
-
 export function removeIdentifiedSortRule(
   entries: IdentifiedSortRule[],
   index: number,

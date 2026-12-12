@@ -54,13 +54,6 @@ export function taskColorFacts(
   };
 }
 
-export function taskColorProjection(
-  task: ProjectedTask,
-  context: TaskColorProjectionContext,
-): AutomaticTaskColorResult | null {
-  return resolveAutomaticTaskColor(context.settings, taskColorFacts(task, context));
-}
-
 export function sidebarTaskColorDisplay(
   task: ProjectedTask,
   context: SidebarTaskColorDisplayContext,

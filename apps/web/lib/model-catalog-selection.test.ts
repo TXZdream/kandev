@@ -8,8 +8,6 @@ import {
   initialCompositionDraft,
   invalidDraftDimensions,
   isDimensionChoiceAvailable,
-  pruneCatalogTree,
-  searchCatalogLeaves,
 } from "@/lib/model-catalog-selection";
 import { normalizeModelCatalog } from "@/lib/model-catalog";
 
@@ -111,36 +109,6 @@ describe("buildCatalogTree", () => {
     const tree = buildCatalogTree(catalog.nodes);
     expect(tree.leaves).toHaveLength(2);
     expect(tree.leaves[0].key).not.toBe(tree.leaves[1].key);
-  });
-});
-
-describe("searchCatalogLeaves", () => {
-  const catalog = syntheticCatalog();
-  const tree = buildCatalogTree(catalog.nodes);
-
-  it("returns matching leaves in stable order with their paths", () => {
-    const matches = searchCatalogLeaves(tree, catalog.compositions, "solo");
-    expect(matches.map((leaf) => leaf.value)).toEqual([MODEL_C]);
-    expect(matches[0].path[0].label).toBe("Solo");
-  });
-
-  it("matches a dimension label and dimension value through verified bindings", () => {
-    const byDimensionLabel = searchCatalogLeaves(tree, catalog.compositions, "worker size");
-    expect(byDimensionLabel.map((leaf) => leaf.value)).toEqual([MODEL_A, MODEL_B]);
-    const byDimensionValue = searchCatalogLeaves(tree, catalog.compositions, "planner y");
-    expect(byDimensionValue.map((leaf) => leaf.value)).toEqual([MODEL_B]);
-  });
-
-  it("returns every leaf for an empty query and none for an unknown one", () => {
-    expect(searchCatalogLeaves(tree, catalog.compositions, "  ")).toHaveLength(3);
-    expect(searchCatalogLeaves(tree, catalog.compositions, "absent")).toHaveLength(0);
-  });
-
-  it("prunes empty groups while keeping the matched structure", () => {
-    const allowed = new Set([tree.leaves[2].key]);
-    const pruned = pruneCatalogTree(tree, allowed);
-    expect(pruned.entries).toHaveLength(1);
-    expect(pruned.entries[0].kind === "group" && pruned.entries[0].label).toBe("Solo");
   });
 });
 

@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   getDestinationQueue,
-  getWipQueueStatus,
   partitionWipTasks,
   compareWipQueueTasks,
   type WipQueueTask,
@@ -50,24 +49,6 @@ describe("wip queue helper", () => {
       "a",
       "z",
     ]);
-  });
-
-  it("returns one-based queue positions and keeps admitted counts separate", () => {
-    const tasks = [
-      task({ id: "queued-a" }),
-      task({ id: "queued-b", position: 1 }),
-      task({ id: "admitted", wipAdmitted: true, queuedForStepId: undefined }),
-    ];
-    const partition = partitionWipTasks(tasks, "review");
-
-    expect(partition.admitted.map((item) => item.id)).toEqual(["admitted"]);
-    expect(partition.queued.map((item) => item.id)).toEqual(["queued-a", "queued-b"]);
-    expect(getWipQueueStatus(tasks[1], tasks, "review", "Review")).toEqual({
-      position: 2,
-      total: 2,
-      destinationTitle: "Review",
-    });
-    expect(getWipQueueStatus(tasks[2], tasks, "review", "Review")).toBeUndefined();
   });
 
   it("keeps partitioned queued tasks in the same sorted order as their positions", () => {

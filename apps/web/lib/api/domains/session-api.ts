@@ -205,21 +205,6 @@ export async function listSessionTurns(taskSessionId: string, options?: ApiReque
   return fetchJson<ListTurnsResponse>(`/api/v1/task-sessions/${taskSessionId}/turns`, options);
 }
 
-export async function openSessionFolder(
-  sessionId: string,
-  options?: ApiRequestOptions,
-  payload?: { worktree_id?: string },
-) {
-  return fetchJson<{ success: boolean }>(`/api/v1/task-sessions/${sessionId}/open-folder`, {
-    ...options,
-    init: {
-      method: "POST",
-      ...(payload ? { body: JSON.stringify(payload) } : {}),
-      ...(options?.init ?? {}),
-    },
-  });
-}
-
 export type SessionConfigurationResult = {
   status?: "applied" | "unconfirmed" | "saved_for_launch" | "rejected" | "persistence_failed";
   config_id?: string;

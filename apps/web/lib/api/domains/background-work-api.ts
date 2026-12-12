@@ -34,17 +34,6 @@ export async function listBackgroundWorkloads(
   );
 }
 
-export async function getBackgroundWorkload(
-  sessionId: string,
-  workId: string,
-  options?: ApiRequestOptions,
-): Promise<GetBackgroundWorkloadResponse> {
-  return fetchJson<GetBackgroundWorkloadResponse>(
-    `/api/v1/task-sessions/${encodeURIComponent(sessionId)}/background-work/${encodeURIComponent(workId)}`,
-    options,
-  );
-}
-
 export async function executeBackgroundAction(
   sessionId: string,
   req: BackgroundWorkActionRequest,
@@ -83,16 +72,5 @@ export async function executeBackgroundAction(
         body: JSON.stringify(fullReq),
       },
     },
-  );
-}
-
-export async function getBackgroundWorkloadUsage(
-  sessionId: string,
-  workId: string,
-  options?: ApiRequestOptions,
-): Promise<BackgroundWorkloadUsageResponse> {
-  return fetchJson<BackgroundWorkloadUsageResponse>(
-    `/api/v1/task-sessions/${encodeURIComponent(sessionId)}/background-work/${encodeURIComponent(workId)}/usage`,
-    options,
   );
 }

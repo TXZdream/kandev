@@ -75,15 +75,6 @@ export function createMessageHistorySelector(sessionId: string | null) {
   };
 }
 
-/** Extract the user's previously sent text messages for a session, newest-first.
- *  Consecutive duplicates *in the original message stream* are collapsed —
- *  duplicates separated by an assistant or tool turn stay, since the user
- *  meaningfully repeated themselves and should be able to recall the older
- *  one from history. Empty/whitespace-only messages are skipped. */
-export function extractUserHistory(messages: readonly Message[]): string[] {
-  return extractUserHistoryEntries(messages).map((entry) => entry.content);
-}
-
 export type HistoryState = {
   /** Position within the history list (0 = most recent). `null` means the user
    *  is currently editing their own draft, not viewing history. */

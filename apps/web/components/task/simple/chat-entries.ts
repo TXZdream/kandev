@@ -6,7 +6,6 @@ import {
   readLastAgentError,
   readLastAgentErrorIncludingDismissed,
 } from "@/lib/session-last-agent-error";
-import { isMatchingTaskLaunchError } from "@/components/task/chat/types";
 import type {
   RunError,
   TaskComment,
@@ -98,20 +97,6 @@ function buildRunErrorFromSession(s: TaskSession): RunError | null {
   const remediationUrl = normalizeRemediationUrl(parsedLastError.remediationUrl);
   if (remediationUrl) error.remediationUrl = remediationUrl;
   return error;
-}
-
-export function hasMatchingSessionLaunchError(
-  summarySessionId: string | undefined,
-  summaryStamp: string | undefined,
-  runErrors: RunError[],
-): boolean {
-  if (!summarySessionId) return false;
-  return runErrors.some((error) =>
-    isMatchingTaskLaunchError(
-      { session_id: summarySessionId, stamp: summaryStamp ?? "" },
-      { sessionId: error.sessionId, errorStamp: error.errorStamp },
-    ),
-  );
 }
 
 export function mergeLiveSessionMetadata(

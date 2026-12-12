@@ -3,11 +3,7 @@ import { useState } from "react";
 import type { ReactNode } from "react";
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  buildGroupedRenderItems,
-  TASK_DESCRIPTION_SYNTHETIC_ID,
-  type RenderItem,
-} from "@/hooks/use-processed-messages";
+import { TASK_DESCRIPTION_SYNTHETIC_ID, type RenderItem } from "@/hooks/use-processed-messages";
 import type { Message } from "@/lib/types/http";
 
 const rendererSpy = vi.fn();
@@ -87,11 +83,9 @@ import {
   anchoredBarScrollOffsetPx,
   getConversationLoadingState,
   getEffectiveActiveTurnId,
-  getItemKey,
   getStreamingAgentMessageId,
   hasTranscriptContentBelowViewport,
   canReassertDividerScroll,
-  getLastUserMessageId,
   getFirstUserMessageId,
   isElementFullyVisible,
   filterLaunchErrorItems,
@@ -595,33 +589,6 @@ describe("getStreamingAgentMessageId", () => {
   });
 });
 
-describe("getLastUserMessageId", () => {
-  it("returns the id of the most recent user-authored message", () => {
-    const message = (id: string, author_type: "user" | "agent") => ({ id, author_type }) as Message;
-
-    expect(
-      getLastUserMessageId([
-        message("first-prompt", "user"),
-        message("reply", "agent"),
-        message("second-prompt", "user"),
-        message("reply-2", "agent"),
-      ]),
-    ).toBe("second-prompt");
-  });
-
-  it("returns null when there are no user messages", () => {
-    const message = (id: string, author_type: "user" | "agent") => ({ id, author_type }) as Message;
-
-    expect(
-      getLastUserMessageId([
-        message(TASK_DESCRIPTION_SYNTHETIC_ID, "user"),
-        message("reply", "agent"),
-      ]),
-    ).toBeNull();
-    expect(getLastUserMessageId([])).toBeNull();
-  });
-});
-
 describe("getFirstUserMessageId", () => {
   it("returns the id of the earliest user-authored message", () => {
     const message = (id: string, author_type: "user" | "agent") => ({ id, author_type }) as Message;
@@ -667,66 +634,6 @@ describe("shouldAutoScrollToBottom", () => {
     // Regression: a message streaming in mid-flight must not silently
     // cancel a user-initiated scroll-to-start/scroll-to-last-prompt action.
     expect(shouldAutoScrollToBottom({ ...base, isProgrammaticScrollLocked: true })).toBe(false);
-  });
-});
-
-describe("prompt row identity survives turn-group merging", () => {
-  // CodeRabbit review #3668338263 worried that `getItemKey` returns a
-  // `turn_group` id for the row backing `lastPromptMessageId`/`firstMessageId`,
-  // which would break the `msg-<id>` DOM lookup in
-  // `useTranscriptEdgeTracking`. That can't happen: `groupActivityMessages`
-  // only merges consecutive ACTIVITY_MESSAGE_TYPES messages (thinking/tool_*)
-  // sharing a turn id, and user prompts are always emitted with
-  // `type: "message"`, so they can never join a turn group. Lock in the
-  // invariant so a future change to the activity type set can't silently
-  // break the scroll affordances.
-  function activityMessage(id: string, turnId: string): Message {
-    return {
-      id,
-      session_id: "s1",
-      task_id: "t1",
-      author_type: "agent",
-      content: "",
-      type: "tool_call",
-      turn_id: turnId,
-      created_at: "",
-    } as Message;
-  }
-
-  function promptMessage(id: string): Message {
-    return {
-      id,
-      session_id: "s1",
-      task_id: "t1",
-      author_type: "user",
-      content: "hi",
-      type: "message",
-      created_at: "",
-    } as Message;
-  }
-
-  it("renders the first and last prompts as standalone message items, not turn_group members", () => {
-    const firstPrompt = promptMessage("earliest-prompt");
-    const activityA = activityMessage("think-1", "turn-1");
-    const activityB = activityMessage("tool-1", "turn-1");
-    const lastPrompt = promptMessage("latest-prompt");
-    const allMessages = [firstPrompt, activityA, activityB, lastPrompt];
-
-    const items = buildGroupedRenderItems(allMessages, "s1", { canAnchorPrepareProgress: false });
-
-    const firstItem = items[0];
-    const middleItem = items[1];
-    const lastItem = items[items.length - 1];
-
-    expect(firstItem.type).toBe("message");
-    expect(middleItem.type).toBe("turn_group");
-    expect(lastItem.type).toBe("message");
-
-    expect(getItemKey(firstItem)).toBe(getFirstUserMessageId(allMessages));
-    expect(getItemKey(lastItem)).toBe(getLastUserMessageId(allMessages));
-    // The grouped activity's key is a synthetic turn-group id, never a raw message id.
-    expect(getItemKey(middleItem)).not.toBe(activityA.id);
-    expect(getItemKey(middleItem)).not.toBe(activityB.id);
   });
 });
 

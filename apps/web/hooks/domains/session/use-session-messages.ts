@@ -107,13 +107,6 @@ export function isTurnSettleTransition(
   return ACTIVE_SESSION_STATES.has(prev) && SETTLED_SESSION_STATES.has(next);
 }
 
-export function hasUserPromptInActiveTurn(messages: Message[], activeTurnId: string | null) {
-  if (!activeTurnId) return false;
-  return messages.some(
-    (m) => m.turn_id === activeTurnId && m.type === "message" && m.author_type === "user",
-  );
-}
-
 export function shouldRunMessageBackfill(params: {
   taskSessionState: TaskSessionState | null;
   connectionStatus: string;

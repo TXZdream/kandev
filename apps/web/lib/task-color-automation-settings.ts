@@ -39,11 +39,6 @@ export const FIXED_AUTOMATIC_TASK_COLORS: readonly FixedAutomaticTaskColor[] = [
 
 export const MAX_AUTOMATIC_TASK_COLOR_RULES = 50;
 
-export const DEFAULT_SIDEBAR_TASK_COLOR_AUTOMATION: SidebarTaskColorAutomation = {
-  enabled: false,
-  rules: [],
-};
-
 /** Returns a fresh disabled value so callers cannot mutate the shared default. */
 export function createDefaultSidebarTaskColorAutomation(): SidebarTaskColorAutomation {
   return { enabled: false, rules: [] };

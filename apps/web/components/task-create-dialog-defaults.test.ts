@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import * as taskCreateDefaults from "./task-create-dialog-defaults";
 
-const { computeDialogDefaultStepId, computeSingleWorkflowFallbackId } = taskCreateDefaults;
+const { computeDialogDefaultStepId } = taskCreateDefaults;
 const HIDDEN_WORKFLOW_ID = "improve-kandev";
 const VISIBLE_WORKFLOW_ID = "visible";
 const VISIBLE_START_STEP_ID = "visible-start";
@@ -17,17 +17,6 @@ type WorkflowContextResolver = (
   workflows: Array<{ id: string; hidden?: boolean }>,
   allowHiddenWorkflow: boolean,
 ) => { workflowId: string | null; defaultStepId: string | null };
-
-describe("computeSingleWorkflowFallbackId", () => {
-  it("selects the sole visible workflow when hidden workflows are also loaded", () => {
-    const workflowId = computeSingleWorkflowFallbackId(null, null, [
-      { id: "kanban", hidden: false },
-      { id: HIDDEN_WORKFLOW_ID, hidden: true },
-    ]);
-
-    expect(workflowId).toBe("kanban");
-  });
-});
 
 const WORKFLOW_RESOLUTION_WORKFLOWS = [
   { id: DEV_WORKFLOW_ID, workspaceId: WORKSPACE_ONE },

@@ -155,19 +155,3 @@ export function buildRuntimeUpdateManagerModel(
     individualOnlyCount: Math.max(0, availableCount - bulkCandidates.length),
   };
 }
-
-export function defaultRuntimeSelection(model: RuntimeUpdateManagerModel): Set<string> {
-  return new Set(model.bulkCandidates.map((row) => row.key));
-}
-
-/**
- * Keeps an operator's explicit selection while dropping rows that are no longer
- * eligible. Newly discovered candidates stay unselected until explicitly added.
- */
-export function reconcileRuntimeSelection(
-  selection: ReadonlySet<string>,
-  model: RuntimeUpdateManagerModel,
-): Set<string> {
-  const eligible = new Set(model.bulkCandidates.map((row) => row.key));
-  return new Set([...selection].filter((key) => eligible.has(key)));
-}

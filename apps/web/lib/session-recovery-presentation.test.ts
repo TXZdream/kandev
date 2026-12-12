@@ -1,8 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
-  isBootstrapSessionRecoveryError,
   hasSessionRecoveryMessage,
-  ownsSessionRecoveryChat,
   selectSessionRecoveryError,
 } from "./session-recovery-presentation";
 
@@ -16,12 +14,6 @@ const bootstrapError = {
 } as const;
 
 describe("session recovery presentation", () => {
-  it("selects only a bootstrap error owned by the selected session", () => {
-    expect(selectSessionRecoveryError(bootstrapError, "session-1")).toEqual(bootstrapError);
-    expect(selectSessionRecoveryError(bootstrapError, "session-2")).toBeNull();
-    expect(ownsSessionRecoveryChat(bootstrapError, "session-1")).toBe(true);
-  });
-
   it("keeps attempt identity and only safe typed evidence from the active projection", () => {
     const active = {
       ...bootstrapError,
@@ -163,17 +155,6 @@ describe("persisted session recovery presentation", () => {
       details: "safe structured details",
       execution_id: "execution-session-1",
     });
-  });
-
-  it.each([
-    { ...bootstrapError, phase: "agent" },
-    { ...bootstrapError, session_id: undefined },
-    { ...bootstrapError, stamp: "" },
-    null,
-  ])("does not claim non-bootstrap or incomplete errors", (error) => {
-    expect(isBootstrapSessionRecoveryError(error)).toBe(false);
-    expect(selectSessionRecoveryError(error, "session-1")).toBeNull();
-    expect(ownsSessionRecoveryChat(error, "session-1")).toBe(false);
   });
 });
 

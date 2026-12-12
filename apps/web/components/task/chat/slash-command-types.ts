@@ -1,5 +1,3 @@
-import { normalizeSlashCommandName } from "./tiptap-slash-command-utils";
-
 export type SlashCommandModeAction = {
   kind: "set_config_option";
   config_id: "collaboration_mode";
@@ -83,10 +81,4 @@ export function mapAvailableCommandToSlashCommand(
     ...(modeAction ? { modeAction, modeState } : {}),
     ...(command.input_hint ? { inputHint: command.input_hint } : {}),
   };
-}
-
-export function formatSlashCommandInsertion(command: SlashCommand): string {
-  const rawName = command.agentCommandName || command.label;
-  const name = normalizeSlashCommandName(rawName);
-  return `/${name} `;
 }

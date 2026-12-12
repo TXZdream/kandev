@@ -48,13 +48,6 @@ export type RuntimeUpdateBatchState = {
   rows: Record<string, RuntimeBatchRow>;
 };
 
-export const EMPTY_RUNTIME_UPDATE_BATCH: RuntimeUpdateBatchState = {
-  status: "idle",
-  authority: "",
-  order: [],
-  rows: {},
-};
-
 const ACTIVE_JOB_STATUSES = new Set<AgentUpdateJob["status"]>([
   "queued",
   "resolving",

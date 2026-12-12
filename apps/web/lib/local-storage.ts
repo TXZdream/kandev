@@ -83,26 +83,6 @@ export function removeLocalStorage(key: string): void {
 // the rest of the browser tab session.
 const PR_PANEL_OFFERED_PREFIX = "kandev.pr-panel-offered.";
 
-/** Whether the conditional review panel was already offered for this session. */
-export function wasPRPanelOffered(sessionId: string): boolean {
-  if (typeof window === "undefined") return false;
-  try {
-    return window.sessionStorage.getItem(`${PR_PANEL_OFFERED_PREFIX}${sessionId}`) === "1";
-  } catch {
-    return false;
-  }
-}
-
-/** Record that the conditional review panel was offered for this session. */
-export function markPRPanelOffered(sessionId: string): void {
-  if (typeof window === "undefined") return;
-  try {
-    window.sessionStorage.setItem(`${PR_PANEL_OFFERED_PREFIX}${sessionId}`, "1");
-  } catch {
-    // Ignore write failures.
-  }
-}
-
 // Internal storage keys for kanban preview (not exported - encapsulated)
 const KANBAN_PREVIEW_KEYS = {
   OPEN: "kandev.kanban.preview.open",

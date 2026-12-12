@@ -1,7 +1,6 @@
 import { describe, expect, it } from "vitest";
 import {
   createMessageHistorySelector,
-  extractUserHistory,
   navigateHistory,
   fuzzyScore,
   searchHistory,
@@ -120,77 +119,6 @@ describe("extractUserHistoryEntries", () => {
         entityReferences: [reference],
       },
     ]);
-  });
-});
-
-describe("extractUserHistory", () => {
-  it("returns user message contents newest-first", () => {
-    const messages: Message[] = [
-      msg({ id: "1", content: "first" }),
-      msg({ id: "2", content: "second" }),
-      msg({ id: "3", content: "third" }),
-    ];
-    expect(extractUserHistory(messages)).toEqual(["third", "second", "first"]);
-  });
-
-  it("skips agent messages", () => {
-    const messages: Message[] = [
-      msg({ id: "1", content: "user-a" }),
-      msg({ id: "2", content: "agent-reply", author_type: "agent" }),
-      msg({ id: "3", content: "user-b" }),
-    ];
-    expect(extractUserHistory(messages)).toEqual(["user-b", "user-a"]);
-  });
-
-  it("skips non-message types (tool_call, thinking, etc.)", () => {
-    const messages: Message[] = [
-      msg({ id: "1", content: "real prompt" }),
-      msg({ id: "2", content: "thought", type: "thinking" }),
-      msg({ id: "3", content: "ran cmd", type: "tool_execute" }),
-    ];
-    expect(extractUserHistory(messages)).toEqual(["real prompt"]);
-  });
-
-  it("skips empty/whitespace content", () => {
-    const messages: Message[] = [
-      msg({ id: "1", content: "real" }),
-      msg({ id: "2", content: "" }),
-      msg({ id: "3", content: "   " }),
-    ];
-    expect(extractUserHistory(messages)).toEqual(["real"]);
-  });
-
-  it("collapses consecutive duplicates", () => {
-    const messages: Message[] = [
-      msg({ id: "1", content: "fix bug" }),
-      msg({ id: "2", content: "fix bug" }),
-      msg({ id: "3", content: "fix bug" }),
-      msg({ id: "4", content: "ship it" }),
-    ];
-    expect(extractUserHistory(messages)).toEqual(["ship it", "fix bug"]);
-  });
-
-  it("keeps non-consecutive duplicates", () => {
-    const messages: Message[] = [
-      msg({ id: "1", content: "a" }),
-      msg({ id: "2", content: "b" }),
-      msg({ id: "3", content: "a" }),
-    ];
-    expect(extractUserHistory(messages)).toEqual(["a", "b", "a"]);
-  });
-
-  it("keeps duplicates separated by agent/tool turns (adjacency is in original stream)", () => {
-    const messages: Message[] = [
-      msg({ id: "1", content: "fix bug" }),
-      msg({ id: "2", content: "working on it", author_type: "agent" }),
-      msg({ id: "3", content: "ran cmd", type: "tool_execute" }),
-      msg({ id: "4", content: "fix bug" }),
-    ];
-    expect(extractUserHistory(messages)).toEqual(["fix bug", "fix bug"]);
-  });
-
-  it("returns empty for empty input", () => {
-    expect(extractUserHistory([])).toEqual([]);
   });
 });
 

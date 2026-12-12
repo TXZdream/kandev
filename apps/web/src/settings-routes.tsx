@@ -233,15 +233,6 @@ const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
   "/settings/changelog": () => <SettingsRedirect to="/settings/system/updates" />,
 };
 
-/**
- * Every static settings path. Bare `/settings` restores only into this set: the
- * shell renders — and would therefore record — any `/settings/*` path, including
- * ones that fall through to `SettingsRouteFallback`, and the dynamic routes
- * resolve against workspaces, agents and plugins that can be deleted. Derived
- * from the table above so a removed route leaves the set in the same commit.
- */
-export const SETTINGS_ROUTE_PATHS: ReadonlySet<string> = new Set(Object.keys(SETTINGS_ROUTES));
-
 export function SettingsRoutes({ pathname }: { pathname: string }) {
   const normalizedPathname = normalizeSettingsPath(pathname);
   // Subscribe so a plugin settings route registered after first paint

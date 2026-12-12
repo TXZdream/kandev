@@ -1,11 +1,9 @@
 import { fetchJson, fetchJsonWithRetry, ApiError, type ApiRequestOptions } from "../client";
 import type {
   GitHubOrg,
-  GitHubRepoInfo,
   GitHubPR,
   TaskPRsResponse,
   TaskPR,
-  PRWatchesResponse,
   ReviewWatch,
   ReviewWatchesResponse,
   CreateReviewWatchRequest,
@@ -30,32 +28,9 @@ import type {
   TaskCIAutomationOptions,
   TaskCIAutomationPatch,
 } from "@/lib/types/github";
-import { invalidateIntegrationAvailabilityAfter } from "@/lib/integrations/integration-availability-events";
 
 export * from "./github-auth-api";
 export * from "./github-pr-api";
-
-// Token configuration
-export async function configureGitHubToken(workspaceId: string, token: string) {
-  const query = new URLSearchParams({ workspace_id: workspaceId });
-  return invalidateIntegrationAvailabilityAfter(
-    fetchJson<{ configured: boolean }>(`/api/v1/github/token?${query}`, {
-      init: {
-        method: "POST",
-        body: JSON.stringify({ token }),
-      },
-    }),
-  );
-}
-
-export async function clearGitHubToken(workspaceId: string) {
-  const query = new URLSearchParams({ workspace_id: workspaceId });
-  return invalidateIntegrationAvailabilityAfter(
-    fetchJson<{ cleared: boolean }>(`/api/v1/github/token?${query}`, {
-      init: { method: "DELETE" },
-    }),
-  );
-}
 
 // Task PR associations
 export async function listTaskPRs(taskIds: string[], options?: ApiRequestOptions) {
@@ -184,20 +159,6 @@ export async function retryTaskCIAutoMerge(
       },
     },
   );
-}
-
-// PR watches
-export async function listPRWatches(workspaceId: string, options?: ApiRequestOptions) {
-  const params = new URLSearchParams({ workspace_id: workspaceId });
-  return fetchJson<PRWatchesResponse>(`/api/v1/github/watches/pr?${params}`, options);
-}
-
-export async function deletePRWatch(id: string, workspaceId: string, options?: ApiRequestOptions) {
-  const params = new URLSearchParams({ workspace_id: workspaceId });
-  return fetchJson<{ success: boolean }>(`/api/v1/github/watches/pr/${id}?${params}`, {
-    ...options,
-    init: { method: "DELETE", ...(options?.init ?? {}) },
-  });
 }
 
 // Review watches
@@ -410,20 +371,6 @@ async function fetchReposFromEndpoint(
 export async function listUserOrgs(workspaceId: string, options?: ApiRequestOptions) {
   const query = new URLSearchParams({ workspace_id: workspaceId });
   return fetchJson<{ orgs: GitHubOrg[] }>(`/api/v1/github/orgs?${query}`, options);
-}
-
-export async function searchOrgRepos(
-  workspaceId: string,
-  org: string,
-  query?: string,
-  options?: ApiRequestOptions,
-) {
-  const params = new URLSearchParams({ workspace_id: workspaceId, org });
-  if (query) params.set("q", query);
-  return fetchJson<{ repos: GitHubRepoInfo[] }>(
-    `/api/v1/github/repos/search?${params.toString()}`,
-    options,
-  );
 }
 
 // PR info (lightweight)

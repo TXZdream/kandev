@@ -281,24 +281,6 @@ export function leafNodes(nodes: ModelCatalogNode[]): ModelCatalogNode[] {
   return out;
 }
 
-export function catalogGroup(
-  catalog: ModelCatalog | undefined,
-  groupId: string,
-): ModelCatalogNode | undefined {
-  if (!catalog) return undefined;
-  return findGroup(catalog.nodes, groupId);
-}
-
-function findGroup(nodes: ModelCatalogNode[], groupId: string): ModelCatalogNode | undefined {
-  for (const node of nodes) {
-    if (node.kind === "group" && node.id === groupId) return node;
-    if (!node.children) continue;
-    const found = findGroup(node.children, groupId);
-    if (found) return found;
-  }
-  return undefined;
-}
-
 export function catalogComposition(
   catalog: ModelCatalog | undefined,
   groupId: string,

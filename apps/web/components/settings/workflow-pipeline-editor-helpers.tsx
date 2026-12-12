@@ -319,10 +319,6 @@ export function getEventTransitionTargetStepId(
   return typeof stepId === "string" ? stepId : "";
 }
 
-export function getChildrenCompletedTransitionType(step: WorkflowStep): string {
-  return getEventTransitionType(step, "on_children_completed");
-}
-
 export function hasDisablePlanMode(step: WorkflowStep): boolean {
   return step.events?.on_turn_complete?.some((a) => a.type === "disable_plan_mode") ?? false;
 }

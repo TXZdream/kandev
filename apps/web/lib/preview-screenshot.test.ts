@@ -1,58 +1,11 @@
 import { describe, expect, it, vi } from "vitest";
 import {
   MAX_PREVIEW_SCREENSHOT_BYTES,
-  MAX_PREVIEW_SCREENSHOT_PIXELS,
   PREVIEW_CAPTURE_TIMEOUT_MS,
-  normalizeScreenshotRect,
   isUniformPixels,
-  previewScreenshotScale,
   rasterizePreviewRegion,
   regionOverlapsCanvas,
 } from "./preview-screenshot";
-
-describe("preview screenshot geometry", () => {
-  it("normalizes reverse viewport drag into document and device coordinates", () => {
-    expect(
-      normalizeScreenshotRect(
-        { x: 300, y: 240 },
-        { x: 100, y: 80 },
-        {
-          scrollX: 20,
-          scrollY: 600,
-          viewportWidth: 390,
-          viewportHeight: 844,
-          devicePixelRatio: 3,
-        },
-      ),
-    ).toEqual({
-      x: 100,
-      y: 80,
-      width: 200,
-      height: 160,
-      document_x: 120,
-      document_y: 680,
-      scroll_x: 20,
-      scroll_y: 600,
-      viewport_width: 390,
-      viewport_height: 844,
-      device_pixel_ratio: 3,
-    });
-  });
-
-  it("rejects empty drags and clamps an oversized region before allocating a canvas", () => {
-    expect(
-      normalizeScreenshotRect(
-        { x: 10, y: 10 },
-        { x: 12, y: 12 },
-        { scrollX: 0, scrollY: 0, viewportWidth: 100, viewportHeight: 100, devicePixelRatio: 1 },
-      ),
-    ).toBeNull();
-    expect(previewScreenshotScale(4_000, 4_000, 2)).toBe(1);
-    expect(4_000 * 4_000 * previewScreenshotScale(4_000, 4_000, 2) ** 2).toBeLessThanOrEqual(
-      MAX_PREVIEW_SCREENSHOT_PIXELS,
-    );
-  });
-});
 
 function pngBlob(size = 8) {
   const signature = new Uint8Array([137, 80, 78, 71, 13, 10, 26, 10]);

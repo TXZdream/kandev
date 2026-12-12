@@ -2,14 +2,7 @@
 
 import { describe, it, expect } from "vitest";
 import type { TaskSwitcherItem } from "@/components/task/task-switcher";
-import {
-  applyFilters,
-  applyGroup,
-  applySort,
-  applyView,
-  mergeGroupOrder,
-  viewRequiresArchivedTasks,
-} from "./apply-view";
+import { applyFilters, applyGroup, applySort, applyView } from "./apply-view";
 import type { FilterClause, SidebarView } from "@/lib/state/slices/ui/sidebar-view-types";
 import { DEFAULT_VIEW } from "@/lib/state/slices/ui/sidebar-view-builtins";
 import type { Repository } from "@/lib/types/http";
@@ -952,32 +945,6 @@ describe("applyView — Last activity tree overrides", () => {
   });
 });
 
-describe("mergeGroupOrder", () => {
-  it("appends when no group items are in current", () => {
-    expect(mergeGroupOrder([], ["a", "b"])).toEqual(["a", "b"]);
-    expect(mergeGroupOrder(["x", "y"], ["a", "b"])).toEqual(["x", "y", "a", "b"]);
-  });
-
-  it("anchors at the first occurrence of any group item", () => {
-    expect(mergeGroupOrder(["x", "a", "y", "b"], ["b", "a"])).toEqual(["x", "b", "a", "y"]);
-  });
-
-  it("does not move other-group tasks on a repeated drag in the same group", () => {
-    // First drag: group A reordered. Second drag: group A reordered again.
-    // The relative order of A vs B (and the position of A's section) must stay stable.
-    const afterFirst = mergeGroupOrder([], ["a1", "a2", "a3"]);
-    expect(afterFirst).toEqual(["a1", "a2", "a3"]);
-    const afterSecondGroupB = mergeGroupOrder(afterFirst, ["b1", "b2"]);
-    expect(afterSecondGroupB).toEqual(["a1", "a2", "a3", "b1", "b2"]);
-    // Now drag A again — A must NOT move to the end (the original bug).
-    const afterThirdGroupA = mergeGroupOrder(afterSecondGroupB, ["a3", "a1", "a2"]);
-    expect(afterThirdGroupA).toEqual(["a3", "a1", "a2", "b1", "b2"]);
-    // And dragging B again must keep A first.
-    const afterFourthGroupB = mergeGroupOrder(afterThirdGroupA, ["b2", "b1"]);
-    expect(afterFourthGroupB).toEqual(["a3", "a1", "a2", "b2", "b1"]);
-  });
-});
-
 describe("default view semantics", () => {
   it("default view shows everything, grouped by repository", () => {
     const tasks = [
@@ -993,26 +960,5 @@ describe("default view semantics", () => {
     const out = applyView(tasks, DEFAULT_VIEW);
     const ids = out.groups.flatMap((g) => g.tasks.map((t) => t.id));
     expect(ids.sort()).toEqual(["archived", "plain", "pr-open"]);
-  });
-});
-
-describe("viewRequiresArchivedTasks", () => {
-  it("requests archived candidates only for a positive archived clause", () => {
-    expect(
-      viewRequiresArchivedTasks({
-        filters: [C({ dimension: "archived", op: "is", value: true })],
-      }),
-    ).toBe(true);
-    expect(
-      viewRequiresArchivedTasks({
-        filters: [C({ dimension: "archived", op: "is_not", value: true })],
-      }),
-    ).toBe(false);
-    expect(
-      viewRequiresArchivedTasks({
-        filters: [C({ dimension: "archived", op: "is_not", value: false })],
-      }),
-    ).toBe(true);
-    expect(viewRequiresArchivedTasks({ filters: [] })).toBe(false);
   });
 });

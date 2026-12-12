@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { isMRDraft, isMergeStatusTransient } from "./gitlab-merge-state";
+import { isMRDraft } from "./gitlab-merge-state";
 
 describe("isMRDraft", () => {
   it.each([
@@ -10,19 +10,5 @@ describe("isMRDraft", () => {
     [{}, false],
   ])("%j -> %s", (mr, want) => {
     expect(isMRDraft(mr)).toBe(want);
-  });
-});
-
-describe("isMergeStatusTransient", () => {
-  it.each([
-    ["checking", true],
-    ["unchecked", true],
-    ["preparing", true],
-    ["mergeable", false],
-    ["draft_status", false],
-    ["", false],
-    [undefined, false],
-  ])("%s -> %s", (status, want) => {
-    expect(isMergeStatusTransient(status)).toBe(want);
   });
 });

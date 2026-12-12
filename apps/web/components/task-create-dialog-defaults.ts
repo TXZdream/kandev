@@ -57,16 +57,6 @@ export function resolveTaskCreateWorkflowContext(
   return { workflowId: null, defaultStepId: null };
 }
 
-export function computeSingleWorkflowFallbackId(
-  selectedWorkflowId: string | null,
-  workflowId: string | null,
-  workflows: Array<{ id: string; hidden?: boolean }>,
-): string | null {
-  const visibleWorkflows = workflows.filter((workflow) => !workflow.hidden);
-  if (selectedWorkflowId || workflowId || visibleWorkflows.length !== 1) return null;
-  return visibleWorkflows[0]?.id ?? null;
-}
-
 export function computeSnapshotDefaultStepId(
   workflowId: string | null,
   snapshots: DialogComputedArgs["snapshots"],

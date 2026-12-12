@@ -1,4 +1,4 @@
-import { defaultSchema, type Options as SanitizeSchema } from "rehype-sanitize";
+import { type Options as SanitizeSchema } from "rehype-sanitize";
 
 type PropertyDefinition = NonNullable<NonNullable<SanitizeSchema["attributes"]>[string]>[number];
 type ClassNameDefinition = [string, ...(string | number | boolean | RegExp | null | undefined)[]];
@@ -31,5 +31,3 @@ export function withMarkdownMathSanitizeSchema(schema: SanitizeSchema): Sanitize
     },
   };
 }
-
-export const markdownMathSanitizeSchema = withMarkdownMathSanitizeSchema(defaultSchema);

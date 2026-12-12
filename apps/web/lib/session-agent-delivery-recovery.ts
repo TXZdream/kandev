@@ -110,16 +110,6 @@ export function readAgentDeliveryRecovery(
   };
 }
 
-export function isAgentDeliveryRecoveryContinuationEligible(
-  recovery: AgentDeliveryRecovery,
-): boolean {
-  return (
-    recovery.agentExecutionId !== "" &&
-    recovery.promptGeneration > 0 &&
-    (!recovery.reconstruction || recovery.reconstruction.processIdentityKnown)
-  );
-}
-
 function isRecord(value: unknown): value is Record<string, unknown> {
   return value !== null && typeof value === "object" && !Array.isArray(value);
 }

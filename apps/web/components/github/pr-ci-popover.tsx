@@ -168,19 +168,6 @@ export function deriveAggregateCounts(pr: TaskPR): CountsView {
   return { passed: passing, failed: 0, inProgress: remaining };
 }
 
-export function hasNoChecksAtAll(
-  pr: TaskPR,
-  feedback: { checks?: CheckRun[] } | null,
-  isFetching: boolean,
-): boolean {
-  if (isFetching) return false;
-  const checksState = getDisplayChecksState(pr);
-  if (checksState !== "") return false;
-  const authoritative = hasDisplayChecksObservation(pr);
-  if (!authoritative && pr.checks_total > 0) return false;
-  return !feedback || (feedback.checks?.length ?? 0) === 0;
-}
-
 function PRCIPopoverHeader({
   pr,
   onOpenDetailPanel,

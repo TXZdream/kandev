@@ -24,19 +24,6 @@ export type KubernetesEnvironmentStatus = {
   error: string | null;
 };
 
-export function getEnvironmentStatusSnapshot(
-  env: TaskEnvironment | null,
-  container: ContainerLiveStatus | null,
-  kubernetes?: KubernetesEnvironmentStatus,
-  pluginExecutor?: PluginExecutorLiveStatus | null,
-): EnvironmentStatusSnapshot {
-  if (!env) {
-    return { key: "none", label: t("task:environmentNotCreated"), tone: "neutral" };
-  }
-  const status = resolveExecutorEnvironmentStatus(env, container, kubernetes, pluginExecutor);
-  return { ...status, key: `${status.tone}:${status.label}` };
-}
-
 export function resolveExecutorEnvironmentStatus(
   env: TaskEnvironment,
   container: ContainerLiveStatus | null,
@@ -72,19 +59,6 @@ export function resolvePluginExecutorEnvironmentStatus(
     case "unknown":
     default:
       return { label: t("task:pluginExecutorStateUnknown"), tone: "warn" };
-  }
-}
-
-export function resolvePluginExecutorRetention(retention: string): string {
-  switch (retention) {
-    case "persistent":
-      return t("task:pluginExecutorRetentionPersistent");
-    case "bounded":
-    case "ephemeral":
-      return t("task:pluginExecutorRetentionComputeBound");
-    case "unknown":
-    default:
-      return t("task:pluginExecutorRetentionUnknown");
   }
 }
 

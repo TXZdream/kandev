@@ -34,17 +34,6 @@ export function isTurnChangeCardVisible(summary: TurnChangeSetSummary): boolean 
   return summary.availability === "pending" || summary.file_count > 0;
 }
 
-// Historical diagnostics and explicit history selection still need the
-// unavailable comparison even though its transcript card stays hidden.
-export function isUnavailableHistoryComparison(summary: TurnChangeSetSummary): boolean {
-  if (summary.availability !== "unavailable" && summary.availability !== "failed") return false;
-  if (summary.counts_available !== false) return false;
-  if ((summary.reason ?? "").startsWith("history_")) return true;
-  return (summary.repositories ?? []).some(
-    (repository) => repository.comparison_basis === "history_unavailable",
-  );
-}
-
 export function projectTurnChangeSummary(
   summary: TurnChangeSetSummary,
 ): TurnChangeSummaryProjection {

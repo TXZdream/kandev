@@ -1,43 +1,10 @@
 import { describe, it, expect } from "vitest";
 import {
   cleanLinearErrorMessage,
-  extractLinearKey,
   isLinearAuthError,
-  LINEAR_KEY_RE,
   priorityClass,
   stateBadgeClass,
 } from "./linear-issue-common";
-
-describe("LINEAR_KEY_RE / extractLinearKey", () => {
-  it("matches uppercase TEAM-N identifiers anywhere in the string", () => {
-    expect(extractLinearKey("ENG-123")).toBe("ENG-123");
-    expect(extractLinearKey("[ABC-1] fix login")).toBe("ABC-1");
-    expect(extractLinearKey("Migrate Z9-42 to new shape")).toBe("Z9-42");
-  });
-
-  it("rejects identifiers that don't start with a capital letter", () => {
-    expect(extractLinearKey("eng-123")).toBeNull();
-    expect(extractLinearKey("123-456")).toBeNull();
-  });
-
-  it("does not match version-style strings like v1-2", () => {
-    expect(extractLinearKey("upgrade v1-2 to v1-3")).toBeNull();
-  });
-
-  it("returns null for nullish or empty input", () => {
-    expect(extractLinearKey(null)).toBeNull();
-    expect(extractLinearKey(undefined)).toBeNull();
-    expect(extractLinearKey("")).toBeNull();
-  });
-
-  it("requires a word-boundary after the numeric tail", () => {
-    // The regex is digit-greedy, so a trailing "999" is part of the key.
-    expect("ENG-123999".match(LINEAR_KEY_RE)?.[0]).toBe("ENG-123999");
-    // A trailing letter breaks the closing word boundary, so the whole
-    // candidate is rejected rather than being truncated.
-    expect(extractLinearKey("ENG-123abc")).toBeNull();
-  });
-});
 
 describe("isLinearAuthError", () => {
   it("flags 401 and 403 as auth errors", () => {

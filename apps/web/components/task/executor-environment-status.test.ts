@@ -1,9 +1,7 @@
 import { describe, expect, it } from "vitest";
 import {
-  getEnvironmentStatusSnapshot,
   resolveExecutorEnvironmentStatus,
   resolvePluginExecutorEnvironmentStatus,
-  resolvePluginExecutorRetention,
 } from "./executor-environment-status";
 import type {
   ContainerLiveStatus,
@@ -142,21 +140,6 @@ describe("resolveExecutorEnvironmentStatus", () => {
   });
 });
 
-describe("getEnvironmentStatusSnapshot", () => {
-  it("uses a stable key for status transition notifications", () => {
-    expect(getEnvironmentStatusSnapshot(baseEnv, container({ state: "running" }))).toEqual({
-      key: "running:running",
-      label: "running",
-      tone: "running",
-    });
-    expect(getEnvironmentStatusSnapshot(null, null)).toEqual({
-      key: "none",
-      label: "not created",
-      tone: "neutral",
-    });
-  });
-});
-
 describe("plugin executor status", () => {
   it.each([
     ["expired", "Expired", "error"],
@@ -170,27 +153,5 @@ describe("plugin executor status", () => {
       deadline_passed: state !== "expired",
     };
     expect(resolvePluginExecutorEnvironmentStatus(status)).toEqual({ label, tone });
-  });
-
-  it("keeps retention consequence and exact expiry explicit", () => {
-    expect(resolvePluginExecutorRetention("persistent")).toBe("Workspace data is retained.");
-    expect(resolvePluginExecutorRetention("bounded")).toBe(
-      "Workspace data may be lost when compute expires.",
-    );
-    expect(resolvePluginExecutorRetention("unknown")).toBe("Workspace retention is unknown.");
-    const pluginStatus: PluginExecutorLiveStatus = {
-      state: "running",
-      retention: "bounded",
-      expires_at: "2026-09-26T18:00:00Z",
-      deadline_passed: false,
-    };
-    expect(
-      resolveExecutorEnvironmentStatus(
-        { ...baseEnv, executor_type: "plugin_remote" },
-        null,
-        undefined,
-        pluginStatus,
-      ),
-    ).toEqual({ label: "Running", tone: "running" });
   });
 });

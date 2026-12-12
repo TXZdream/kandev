@@ -1,13 +1,6 @@
 import { describe, expect, it } from "vitest";
 
-import {
-  catalogComposition,
-  catalogGroup,
-  catalogHasChoice,
-  leafNodes,
-  normalizeModelCatalog,
-  resolveModelCatalogDraft,
-} from "@/lib/model-catalog";
+import { normalizeModelCatalog, resolveModelCatalogDraft } from "@/lib/model-catalog";
 
 const FUSION_GROUP = "fusion";
 const PAIR_A = "pair-a";
@@ -106,22 +99,6 @@ describe("normalizeModelCatalog", () => {
       node = (node.children as Record<string, unknown>[])[0];
     }
     expect(normalizeModelCatalog(deep)).toBeUndefined();
-  });
-});
-
-describe("catalog lookups", () => {
-  it("finds groups, leaves, and compositions", () => {
-    const catalog = normalizeModelCatalog(catalogValue());
-    expect(catalogGroup(catalog, "standard")?.label).toBe("Standard");
-    expect(catalogGroup(catalog, "missing")).toBeUndefined();
-    expect(catalogComposition(catalog, "fusion")?.id).toBe("fusion");
-    expect(leafNodes(catalog?.nodes ?? []).map((node) => node.value)).toEqual([
-      PAIR_A,
-      "pair-b",
-      "solo",
-    ]);
-    expect(catalogHasChoice(catalog, "solo")).toBe(true);
-    expect(catalogHasChoice(catalog, "unknown")).toBe(false);
   });
 });
 

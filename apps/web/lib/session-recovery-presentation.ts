@@ -112,14 +112,6 @@ function newerRecoveryError(
   return current;
 }
 
-export function ownsSessionRecoveryChat(
-  activeError: TaskStatusSummaryActiveError | null | undefined,
-  sessionId: string | null | undefined,
-  sessionMetadata?: Record<string, unknown> | null,
-): boolean {
-  return selectSessionRecoveryError(activeError, sessionId, sessionMetadata) !== null;
-}
-
 /** Matches a pre-stamp recovery row to the active session error safely. */
 export function legacyRecoveryMessageMatchesError(
   contentValue: string,

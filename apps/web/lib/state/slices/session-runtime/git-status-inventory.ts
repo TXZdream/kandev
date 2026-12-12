@@ -1,13 +1,5 @@
 import type { SessionRuntimeSliceState } from "./types";
 
-/** Returns the environment's inventory generation, or 0 before the first one. */
-export function gitStatusInventoryGeneration(
-  state: Pick<SessionRuntimeSliceState, "gitStatus">,
-  environmentId: string,
-): number {
-  return state.gitStatus.inventoryByEnvironment?.[environmentId]?.generation ?? 0;
-}
-
 /**
  * Reports whether a streaming status belongs to a scope that a validated
  * inventory retired. With unknown inventory (null scopes) nothing is retired,
@@ -21,19 +13,6 @@ export function isRetiredGitStatusScope(
   const inventory = state.gitStatus.inventoryByEnvironment?.[environmentId];
   if (!inventory?.scopes) return false;
   return (inventory.retiredScopes ?? []).includes(repositoryName ?? "");
-}
-
-/**
- * Reports whether a streaming status belongs to the validated current scope
- * set. Unknown inventory accepts everything so pre-existing behavior and
- * initial hydration are unchanged; retired scopes are rejected.
- */
-export function isCurrentGitStatusScope(
-  state: Pick<SessionRuntimeSliceState, "gitStatus">,
-  environmentId: string,
-  repositoryName: string | undefined,
-): boolean {
-  return !isRetiredGitStatusScope(state, environmentId, repositoryName);
 }
 
 /** True when inventory is known but this repository is neither current nor retired. */

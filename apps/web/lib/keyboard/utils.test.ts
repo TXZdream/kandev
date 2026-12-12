@@ -1,11 +1,5 @@
 import { describe, expect, it, beforeEach, vi } from "vitest";
-import {
-  detectPlatform,
-  isMac,
-  formatShortcut,
-  matchesShortcut,
-  shortcutToCodeMirrorKeybinding,
-} from "./utils";
+import { detectPlatform, formatShortcut, matchesShortcut } from "./utils";
 import { KEYS, SHORTCUTS } from "./constants";
 import type { KeyboardShortcut } from "./constants";
 
@@ -60,24 +54,6 @@ describe("detectPlatform", () => {
       userAgent: MOZILLA_USER_AGENT,
     });
     expect(detectPlatform()).toBe("unknown");
-  });
-});
-
-describe("isMac", () => {
-  it("returns true on Mac platform", () => {
-    vi.stubGlobal("navigator", {
-      platform: "MacIntel",
-      userAgent: MOZILLA_USER_AGENT,
-    });
-    expect(isMac()).toBe(true);
-  });
-
-  it("returns false on Windows platform", () => {
-    vi.stubGlobal("navigator", {
-      platform: "Win32",
-      userAgent: MOZILLA_USER_AGENT,
-    });
-    expect(isMac()).toBe(false);
   });
 });
 
@@ -283,24 +259,5 @@ describe("matchesShortcut - non-matching cases", () => {
     const shortcut: KeyboardShortcut = { key: KEYS.ESCAPE };
     const event = new KeyboardEvent("keydown", { key: "Escape", ctrlKey: true });
     expect(matchesShortcut(event, shortcut)).toBe(false);
-  });
-});
-
-describe("shortcutToCodeMirrorKeybinding", () => {
-  it("formats ctrlOrCmd shortcuts with Mod", () => {
-    expect(shortcutToCodeMirrorKeybinding(SHORTCUTS.SUBMIT)).toBe("Mod-Enter");
-  });
-
-  it("formats explicit modifiers", () => {
-    const shortcut: KeyboardShortcut = {
-      key: KEYS.S,
-      modifiers: { ctrl: true, shift: true },
-    };
-    expect(shortcutToCodeMirrorKeybinding(shortcut)).toBe("Ctrl-Shift-s");
-  });
-
-  it("formats without modifiers", () => {
-    const shortcut: KeyboardShortcut = { key: KEYS.ESCAPE };
-    expect(shortcutToCodeMirrorKeybinding(shortcut)).toBe("Escape");
   });
 });

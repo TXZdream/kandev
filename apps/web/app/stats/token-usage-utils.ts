@@ -285,29 +285,6 @@ export function aggregateTokenTrendRows(
   return [...grouped.values()];
 }
 
-export function sortTokenRows(
-  rows: TokenUsageAggregate[],
-  sortKey: TokenUsageSortKey,
-  direction: SortDirection,
-): TokenUsageAggregate[] {
-  const multiplier = direction === "asc" ? 1 : -1;
-  return [...rows].sort((left, right) => {
-    if (sortKey === "label" || sortKey === "period") {
-      return left[sortKey].localeCompare(right[sortKey]) * multiplier;
-    }
-    const leftValue =
-      sortKey === "effective_cost_per_million" ? left[sortKey] : usageAmount(left, sortKey);
-    const rightValue =
-      sortKey === "effective_cost_per_million" ? right[sortKey] : usageAmount(right, sortKey);
-    if (leftValue === null || rightValue === null) {
-      if (leftValue === null && rightValue === null) return 0;
-      return leftValue === null ? 1 : -1;
-    }
-    if (leftValue === rightValue) return 0;
-    return (leftValue < rightValue ? -1 : 1) * multiplier;
-  });
-}
-
 function weekStartPeriod(value: string): string | null {
   const date = validDateParts(value, 10);
   if (!date) return null;

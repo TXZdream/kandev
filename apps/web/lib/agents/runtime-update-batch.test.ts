@@ -3,7 +3,6 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import type { AgentUpdateJob, AgentUpdateStatus } from "@/lib/api";
 import { ApiError } from "@/lib/api/client";
 import {
-  EMPTY_RUNTIME_UPDATE_BATCH,
   applyRuntimeBatchJobs,
   batchCounts,
   getRuntimeUpdateBatchCoordinator,
@@ -12,6 +11,7 @@ import {
   runtimeBatchTarget,
   type RuntimeBatchTarget,
   type RuntimeUpdateBatchStore,
+  type RuntimeUpdateBatchState,
 } from "./runtime-update-batch";
 
 const CLAUDE = "claude-acp";
@@ -77,7 +77,7 @@ function target(key: string): RuntimeBatchTarget {
 }
 
 function createStore() {
-  let batch = { ...EMPTY_RUNTIME_UPDATE_BATCH };
+  let batch: RuntimeUpdateBatchState = { status: "idle", authority: "", order: [], rows: {} };
   let auth: {
     mode: "disabled" | "setup" | "enabled";
     authenticated: boolean;

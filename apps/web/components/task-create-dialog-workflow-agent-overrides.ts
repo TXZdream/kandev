@@ -26,24 +26,6 @@ export type WorkflowAgentOverrideRow = {
   replacementAvailable: boolean;
 };
 
-export function normalizeWorkflowAgentOverrides(
-  overrides: Readonly<Record<string, string>>,
-): Record<string, string> {
-  return Object.fromEntries(
-    Object.entries(overrides)
-      .map(([sourceProfileId, replacementProfileId]) => [
-        sourceProfileId.trim(),
-        replacementProfileId.trim(),
-      ])
-      .filter(
-        ([sourceProfileId, replacementProfileId]) =>
-          sourceProfileId !== "" &&
-          replacementProfileId !== "" &&
-          sourceProfileId !== replacementProfileId,
-      ),
-  );
-}
-
 export function buildWorkflowAgentOverrideRows(args: {
   steps: readonly WorkflowAgentOverrideStep[];
   profiles: readonly AgentProfileOption[];

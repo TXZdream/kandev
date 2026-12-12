@@ -104,17 +104,3 @@ export function newDevinProfileDefaults(profile: DevinPermissionProfile): {
   if (sandbox) return { mode, envVars: profile.envVars ?? [] };
   return { mode, envVars: replaceSandboxEntry(profile.envVars ?? [], "false") };
 }
-
-/** Mirrors the backend rejection of an explicitly contradicting pair. */
-export function devinPermissionConflict(
-  mode: string | undefined,
-  envVars: DevinEnvVar[] | undefined,
-): boolean {
-  const preference = devinSandboxPreference(envVars);
-  if (preference === "inherit") return false;
-  const normalized = (mode ?? "").trim().toLowerCase();
-  if (preference === "enabled") {
-    return normalized === DEVIN_SMART_MODE || normalized === DEVIN_BYPASS_MODE;
-  }
-  return normalized === DEVIN_AUTONOMOUS_MODE;
-}

@@ -1,6 +1,6 @@
 import { getWebSocketClient } from "@/lib/ws/connection";
 import { applyShellModifiers } from "./apply-shell-modifiers";
-import { getActiveTerminalSender, getActiveTerminalTarget } from "./mobile-active-terminal";
+import { getActiveTerminalTarget } from "./mobile-active-terminal";
 import { arrowSequence, type ArrowKey } from "./key-sequences";
 import { useShellModifiersStore, isActive } from "./shell-modifiers";
 
@@ -63,22 +63,4 @@ function dispatchShellInput(sessionId: string, data: string, arrow?: ArrowKey): 
 
   if (ctrlActive) store.consumeCtrl();
   if (shiftActive) store.consumeShift();
-}
-
-/** Send agent keys only through the registered session terminal. */
-export function sendActiveTerminalInput(sessionId: string, data: string): boolean {
-  if (!data) return false;
-  const sender = getActiveTerminalSender(sessionId);
-  if (!sender) return false;
-  const store = useShellModifiersStore.getState();
-  const ctrl = isActive(store.ctrl);
-  const shift = isActive(store.shift);
-  try {
-    if (sender(applyShellModifiers(data, { ctrl, shift })) === false) return false;
-  } catch {
-    return false;
-  }
-  if (ctrl) store.consumeCtrl();
-  if (shift) store.consumeShift();
-  return true;
 }

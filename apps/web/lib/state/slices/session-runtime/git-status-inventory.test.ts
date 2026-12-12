@@ -3,11 +3,6 @@ import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { createSessionRuntimeSlice } from "./session-runtime-slice";
 import type { GitStatusEntry, SessionRuntimeSlice } from "./types";
-import {
-  gitStatusInventoryGeneration,
-  isCurrentGitStatusScope,
-  isUnknownGitStatusScope,
-} from "./git-status-inventory";
 
 const ENVIRONMENT = "env-attachment";
 const MASTER = "master";
@@ -55,79 +50,7 @@ function seedMultiRepositoryState(store: ReturnType<typeof makeStore>) {
   });
 }
 
-describe("git status inventory invalidation", () => {
-  it("advances once and preserves healthy snapshots while scopes are unknown", () => {
-    const store = makeStore();
-    seedMultiRepositoryState(store);
-
-    store.getState().invalidateGitStatusInventory(ENVIRONMENT);
-    store.getState().invalidateGitStatusInventory(ENVIRONMENT);
-
-    const state = store.getState();
-    expect(gitStatusInventoryGeneration(state, ENVIRONMENT)).toBe(2);
-    expect(state.gitStatus.inventoryByEnvironment?.[ENVIRONMENT]?.scopes).toBeNull();
-    expect(Object.keys(state.gitStatus.byEnvironmentRepo[ENVIRONMENT]).sort()).toEqual([
-      "",
-      MASTER,
-      SECONDARY,
-    ]);
-  });
-});
-
 describe("git status inventory reconciliation", () => {
-  it("retires the unnamed scope without touching current named snapshots", () => {
-    const store = makeStore();
-    seedMultiRepositoryState(store);
-    store.getState().invalidateGitStatusInventory(ENVIRONMENT);
-    const generation = gitStatusInventoryGeneration(store.getState(), ENVIRONMENT);
-
-    // Establish the unnamed root first so the next aggregate can retire it.
-    expect(
-      store
-        .getState()
-        .reconcileGitStatusInventory(ENVIRONMENT, generation, ["", MASTER, SECONDARY]),
-    ).toBe(true);
-    const applied = store
-      .getState()
-      .reconcileGitStatusInventory(ENVIRONMENT, generation, [SECONDARY, MASTER]);
-
-    expect(applied).toBe(true);
-    const state = store.getState();
-    expect(state.gitStatus.inventoryByEnvironment?.[ENVIRONMENT]).toMatchObject({
-      generation,
-      scopes: [MASTER, SECONDARY],
-      retiredScopes: [""],
-    });
-    expect(Object.keys(state.gitStatus.byEnvironmentRepo[ENVIRONMENT]).sort()).toEqual([
-      MASTER,
-      SECONDARY,
-    ]);
-    expect(state.gitStatus.byEnvironmentId[ENVIRONMENT]?.repository_name).not.toBe("");
-    expect(state.gitStatus.refreshByEnvironmentRepo?.[ENVIRONMENT]?.[""]).toBeUndefined();
-    expect(state.gitStatus.refreshByEnvironmentRepo?.[ENVIRONMENT]?.[SECONDARY]).toEqual({
-      state: "unavailable",
-      error_code: "details_unavailable",
-    });
-    expect(state.gitStatusDisplay.byEnvironmentRepo[ENVIRONMENT]?.[""]).toBeUndefined();
-    expect(state.gitStatus.refreshByEnvironmentId?.[ENVIRONMENT]).toBeUndefined();
-  });
-
-  it("keeps a valid unnamed root beside named children", () => {
-    const store = makeStore();
-    seedMultiRepositoryState(store);
-
-    const applied = store
-      .getState()
-      .reconcileGitStatusInventory(ENVIRONMENT, 0, ["", MASTER, SECONDARY]);
-
-    expect(applied).toBe(true);
-    const state = store.getState();
-    expect(state.gitStatus.byEnvironmentRepo[ENVIRONMENT]?.[""]).toBeDefined();
-    expect(state.gitStatus.byEnvironmentId[ENVIRONMENT]?.repository_name).toBe(SECONDARY);
-    expect(state.gitStatus.inventoryByEnvironment?.[ENVIRONMENT]?.retiredScopes).toEqual([]);
-    expect(gitStatusInventoryGeneration(state, ENVIRONMENT)).toBe(0);
-  });
-
   it("does not retire anything for a generation that already advanced", () => {
     const store = makeStore();
     seedMultiRepositoryState(store);
@@ -141,17 +64,6 @@ describe("git status inventory reconciliation", () => {
       MASTER,
       SECONDARY,
     ]);
-  });
-
-  it("rejects a retired scope while accepting a newly discovered one", () => {
-    const store = makeStore();
-    store.getState().reconcileGitStatusInventory(ENVIRONMENT, 0, ["", MASTER, SECONDARY]);
-    store.getState().reconcileGitStatusInventory(ENVIRONMENT, 0, [MASTER, SECONDARY]);
-
-    expect(isCurrentGitStatusScope(store.getState(), ENVIRONMENT, "")).toBe(false);
-    expect(isCurrentGitStatusScope(store.getState(), ENVIRONMENT, MASTER)).toBe(true);
-    expect(isCurrentGitStatusScope(store.getState(), ENVIRONMENT, "submodule/new")).toBe(true);
-    expect(isUnknownGitStatusScope(store.getState(), ENVIRONMENT, "submodule/new")).toBe(true);
   });
 });
 

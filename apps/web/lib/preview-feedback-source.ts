@@ -13,18 +13,6 @@ function safeSearch(search: string): string {
   return kept.length ? `?${kept.join("&")}` : "";
 }
 
-/** Returns only the stable service identity for a browser preview source. */
-export function previewSourceLabel(value: string): string {
-  try {
-    const url = new URL(value);
-    if (url.origin !== "null") return url.origin;
-  } catch {
-    // The browser preview normally supplies an absolute URL. Keep the
-    // fallback below defensive for malformed or partially typed input.
-  }
-  return sanitizePreviewPageRoute(value).split("?")[0];
-}
-
 /** Keeps the path and non-sensitive query parameters of a rendered page route. */
 export function sanitizePreviewPageRoute(value: string): string {
   try {

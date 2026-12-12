@@ -4,7 +4,6 @@ import {
   buildReviewSegments,
   buildSegmentImages,
   buildSegmentItems,
-  hasReviewImages,
   imageShortName,
   itemIndexForImage,
   segmentImageIndex,
@@ -79,21 +78,6 @@ describe("buildReviewSegments", () => {
     ]);
     expect(segment.label.length).toBeLessThanOrEqual(48);
     expect(segment.label.endsWith("…")).toBe(true);
-  });
-});
-
-describe("hasReviewImages", () => {
-  // @covers AC-TASKS-QUESTION-IMAGE-REVIEW-001.1
-  it("is true for question or choice images and false for image-free bundles", () => {
-    expect(hasReviewImages([question()])).toBe(false);
-    expect(hasReviewImages([question(), question({ images: [before] })])).toBe(true);
-    expect(
-      hasReviewImages([
-        question({
-          options: [{ option_id: "o1", label: "A", description: "", images: [after] }],
-        }),
-      ]),
-    ).toBe(true);
   });
 });
 

@@ -118,7 +118,6 @@ afterEach(() => {
   vi.restoreAllMocks();
 });
 import {
-  hasUserPromptInActiveTurn,
   isTurnSettleTransition,
   shouldRunMessageBackfill,
   shouldRetryUnknownSessionSubscription,
@@ -183,30 +182,6 @@ describe("isTurnSettleTransition", () => {
 });
 
 describe("running message backfill guards", () => {
-  it("detects a user prompt in the active turn", () => {
-    expect(
-      hasUserPromptInActiveTurn(
-        [makeMessage({ id: "u1", turn_id: "turn-1", author_type: "user" })],
-        "turn-1",
-      ),
-    ).toBe(true);
-  });
-
-  it("ignores script output and old-turn prompts", () => {
-    expect(
-      hasUserPromptInActiveTurn(
-        [makeMessage({ id: "s1", turn_id: "turn-1", type: "script_execution" })],
-        "turn-1",
-      ),
-    ).toBe(false);
-    expect(
-      hasUserPromptInActiveTurn(
-        [makeMessage({ id: "u1", turn_id: "old-turn", author_type: "user" })],
-        "turn-1",
-      ),
-    ).toBe(false);
-  });
-
   it("runs for a connected RUNNING session with an active turn", () => {
     const messages = [makeMessage({ id: "u1", turn_id: "turn-1", author_type: "user" })];
     expect(

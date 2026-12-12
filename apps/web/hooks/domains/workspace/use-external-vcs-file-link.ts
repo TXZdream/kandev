@@ -1,16 +1,12 @@
 "use client";
-
-import { useMemo } from "react";
 import { useAppStore } from "@/components/state-provider";
-import type { Repository, Task } from "@/lib/types/http";
+import type { Repository } from "@/lib/types/http";
 import type { KanbanState } from "@/lib/state/slices";
 import type { Worktree } from "@/lib/state/slices/session/types";
 import type { TaskPR } from "@/lib/types/github";
 import type { TaskMR } from "@/lib/types/gitlab";
 import type { ExternalVcsFileURL } from "@/lib/utils/external-vcs-file-url";
 import { resolveExternalVcsFileURL } from "@/lib/utils/external-vcs-file-url";
-import { useTaskPR } from "@/hooks/domains/github/use-task-pr";
-import { useWorkspaceMRs } from "@/hooks/domains/gitlab/use-task-mr";
 
 export type UseExternalVcsFileLinkInput = {
   filePath: string;
@@ -319,22 +315,4 @@ export function useExternalVcsFileLink(
     githubPRs,
     gitlabMRs,
   });
-}
-
-export function useExternalVcsFileLinkHydration(
-  task: Pick<Task, "id" | "workspace_id" | "repositories"> | null,
-  repositories: Repository[],
-): void {
-  const providers = useMemo(() => {
-    const repositoryIds = new Set(task?.repositories?.map((link) => link.repository_id) ?? []);
-    return new Set(
-      repositories
-        .filter((repository) => repositoryIds.has(repository.id))
-        .map((repository) => repository.provider),
-    );
-  }, [repositories, task?.repositories]);
-  const taskId = task?.id ?? null;
-  const workspaceId = task?.workspace_id ?? null;
-  useTaskPR(providers.has("github") ? taskId : null);
-  useWorkspaceMRs(providers.has("gitlab") ? workspaceId : null);
 }

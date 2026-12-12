@@ -55,11 +55,6 @@ export function getCanvasLifecycleRevision(): number {
   return revision;
 }
 
-/** Return the bounded set of recent lifecycle identity hints. */
-export function getCanvasLifecycleHints(): readonly CanvasLifecycleHint[] {
-  return hints;
-}
-
 export function useCanvasLifecycleRevision(): number {
   return useSyncExternalStore(
     subscribeCanvasLifecycle,

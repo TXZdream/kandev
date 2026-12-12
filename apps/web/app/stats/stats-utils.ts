@@ -71,12 +71,6 @@ export type PanelState =
   | { kind: "error"; message: string }
   | { kind: "ready"; stats: StatsResponse };
 
-export function toPanelState(stats: StatsResponse | null, error: string | null): PanelState {
-  if (error) return { kind: "error", message: error };
-  if (stats) return { kind: "ready", stats };
-  return { kind: "loading" };
-}
-
 export function buildStatsSummary(
   resolvedStats: StatsResponse,
   rangeLabel: string,

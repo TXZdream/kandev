@@ -73,15 +73,3 @@ export function filtersToJql(f: FilterState): string {
   const order = sortClause(f.sort);
   return where ? `${where} ${order}` : order;
 }
-
-export function filtersEqual(a: FilterState, b: FilterState): boolean {
-  return (
-    a.assignee === b.assignee &&
-    a.sort === b.sort &&
-    a.searchText === b.searchText &&
-    a.projectKeys.length === b.projectKeys.length &&
-    a.projectKeys.every((k, i) => k === b.projectKeys[i]) &&
-    a.statuses.length === b.statuses.length &&
-    a.statuses.every((s, i) => s === b.statuses[i])
-  );
-}

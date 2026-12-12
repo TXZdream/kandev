@@ -1,9 +1,5 @@
 import { expect, it } from "vitest";
-import {
-  buildTurnChangeTree,
-  summarizeTurnChangeTreeFolder,
-  turnChangeRepositoryOptionName,
-} from "./tree";
+import { buildTurnChangeTree, summarizeTurnChangeTreeFolder } from "./tree";
 
 const readyAvailability = "ready" as const;
 const checkoutA = "checkout-a";
@@ -124,44 +120,4 @@ it("aggregates nested loaded folders and keeps unknown file counts explicit", ()
     deletedLines: 0,
     unknownCountFiles: 1,
   });
-});
-
-it("disambiguates identical file paths by actual checkout in the selector label", () => {
-  const repositories = [
-    {
-      id: "repo-a",
-      checkout_id: checkoutA,
-      display_name: "app",
-      availability: readyAvailability,
-      enumeration_complete: true,
-      comparison_complete: true,
-      content_complete: true,
-    },
-    {
-      id: "repo-b",
-      checkout_id: checkoutB,
-      display_name: "app",
-      availability: readyAvailability,
-      enumeration_complete: true,
-      comparison_complete: true,
-      content_complete: true,
-    },
-  ];
-  expect(turnChangeRepositoryOptionName(repositories, "repo-a", checkoutA)).toBe("app (1)");
-  expect(turnChangeRepositoryOptionName(repositories, "repo-b", checkoutB)).toBe("app (2)");
-});
-
-it("omits internal checkout IDs when a repository name is unambiguous", () => {
-  const repository = {
-    id: "repo",
-    checkout_id: "12345678-abcd-0000-0000-123456789abc",
-    display_name: "app",
-    availability: readyAvailability,
-    enumeration_complete: true,
-    comparison_complete: true,
-    content_complete: true,
-  };
-  expect(turnChangeRepositoryOptionName([repository], repository.id, repository.checkout_id)).toBe(
-    "app",
-  );
 });

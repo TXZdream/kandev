@@ -1,10 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import type { DiffComment, PlanComment } from "./types";
-import {
-  COMMENTS_STORAGE_PREFIX,
-  listLegacyPlanComments,
-  removeAcknowledgedLegacyPlanComment,
-} from "./persistence";
+import { COMMENTS_STORAGE_PREFIX, removeAcknowledgedLegacyPlanComment } from "./persistence";
 
 const SESSION_ID = "session-1";
 
@@ -60,17 +56,6 @@ describe("legacy plan comment persistence", () => {
 
     expect(removeAcknowledgedLegacyPlanComment(SESSION_ID, comment)).toBe(false);
     expect(stored()).toEqual([comment]);
-  });
-
-  it("lists only readable pending plan rows for the requested sessions", () => {
-    window.sessionStorage.setItem(
-      `${COMMENTS_STORAGE_PREFIX}${SESSION_ID}`,
-      JSON.stringify([planComment("plan-1"), diffComment(), { source: "plan", id: "broken" }]),
-    );
-
-    expect(listLegacyPlanComments([SESSION_ID])).toEqual([
-      { sessionId: SESSION_ID, comment: planComment("plan-1") },
-    ]);
   });
 
   it("removes only the acknowledged row and preserves mixed or malformed entries", () => {

@@ -86,12 +86,6 @@ export async function listSSHIdentities(
   return fetchJson<SSHIdentitiesResponse>("/api/v1/ssh/identities", options);
 }
 
-export async function getSSHReachability(
-  options?: ApiRequestOptions,
-): Promise<SSHReachabilityRecord[]> {
-  return fetchJson<SSHReachabilityRecord[]>("/api/v1/ssh/reachability", options);
-}
-
 export async function getSSHExecutorReachability(
   executorId: string,
   options?: ApiRequestOptions,

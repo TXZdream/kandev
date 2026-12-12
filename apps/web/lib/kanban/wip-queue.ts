@@ -59,16 +59,3 @@ export function partitionWipTasks<T extends WipQueueTask>(
     queued: queuedEntries.map(({ task }) => task),
   };
 }
-
-export function getWipQueueStatus<T extends WipQueueTask>(
-  task: T,
-  tasks: T[],
-  destinationStepId: string,
-  destinationTitle: string,
-): WipQueueStatus | undefined {
-  const entry = getDestinationQueue(tasks, destinationStepId).find(
-    ({ task: candidate }) => candidate.id === task.id,
-  );
-  if (!entry) return undefined;
-  return { position: entry.position, total: entry.total, destinationTitle };
-}

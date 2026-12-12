@@ -32,33 +32,6 @@ export function replaceCustomUtilityAgents(
   return [...current.filter((agent) => agent.builtin), ...customAgents];
 }
 
-export function mergeRefreshedUtilityAgents(
-  current: UtilityAgent[],
-  saved: UtilityAgent[],
-  refreshed: UtilityAgent[],
-): UtilityAgent[] {
-  return refreshed.map((agent) => {
-    if (!agent.builtin) return agent;
-    const draft = current.find((item) => item.id === agent.id);
-    const baseline = saved.find((item) => item.id === agent.id);
-    if (!draft || !baseline) return agent;
-    return {
-      ...agent,
-      agent_id: draft.agent_id !== baseline.agent_id ? draft.agent_id : agent.agent_id,
-      model: draft.model !== baseline.model ? draft.model : agent.model,
-      agent_profile_id:
-        draft.agent_profile_id !== baseline.agent_profile_id
-          ? draft.agent_profile_id
-          : agent.agent_profile_id,
-      profile_binding_state:
-        draft.profile_binding_state !== baseline.profile_binding_state
-          ? draft.profile_binding_state
-          : agent.profile_binding_state,
-      enabled: draft.enabled !== baseline.enabled ? draft.enabled : agent.enabled,
-    };
-  });
-}
-
 export function updateBuiltinProfileDraft(agent: UtilityAgent, value: string): UtilityAgent {
   const inherit = value === "" || value === USE_DEFAULT;
   return {

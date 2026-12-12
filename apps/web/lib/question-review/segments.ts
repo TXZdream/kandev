@@ -137,10 +137,6 @@ export function buildReviewSegments(
   });
 }
 
-export function hasReviewImages(questions: readonly ClarificationQuestion[]): boolean {
-  return questions.some((question) => buildSegmentImages(question).length > 0);
-}
-
 /** One-based stage position of an image, or 0 when the image is not in the segment. */
 export function segmentImageIndex(images: readonly ReviewImage[], imageId: string): number {
   return images.findIndex((image) => image.id === imageId) + 1;

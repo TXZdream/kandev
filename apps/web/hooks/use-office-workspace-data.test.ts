@@ -84,7 +84,7 @@ vi.mock("@/lib/api/domains/office-api", () => ({
   getMeta,
 }));
 
-import { useOfficeProject, useOfficeWorkspaceData } from "./use-office-workspace-data";
+import { useOfficeWorkspaceData } from "./use-office-workspace-data";
 
 beforeEach(() => {
   activeId = OFFICE_WS;
@@ -219,84 +219,5 @@ describe("useOfficeWorkspaceData", () => {
     });
 
     expect(setProjects).toHaveBeenCalledWith(OFFICE_WS, [{ id: "p-1" }]);
-  });
-});
-
-describe("useOfficeProject", () => {
-  const PROJECT = { id: "p-1", name: "Checkout" };
-
-  it("shares an in-flight project load with the workspace chrome", async () => {
-    const pending = deferred<{ projects: StoredProject[] }>();
-    listProjects.mockReturnValueOnce(pending.promise);
-
-    renderHook(() => {
-      useOfficeWorkspaceData();
-      return useOfficeProject(PROJECT.id);
-    });
-
-    expect(listProjects).toHaveBeenCalledTimes(1);
-
-    await act(async () => {
-      pending.resolve({ projects: [PROJECT] });
-      await pending.promise;
-    });
-    expect(setProjects).toHaveBeenCalledWith(OFFICE_WS, [PROJECT]);
-  });
-
-  it("reads a warm project straight from the store without a request", async () => {
-    projectsByWorkspaceId = { [OFFICE_WS]: [PROJECT] };
-
-    const { result } = renderHook(() => useOfficeProject(PROJECT.id));
-    await act(async () => {});
-
-    expect(result.current).toEqual(PROJECT);
-    expect(listProjects).not.toHaveBeenCalled();
-  });
-
-  it("fills a store miss through the shared workspace load", async () => {
-    // A cold /t/:id hydrates the task but not the office collections. The crumb
-    // must not fetch into component state: it goes through the same action the
-    // office chrome uses, so both callers share one record and one write path.
-    listProjects.mockResolvedValue({ projects: [PROJECT] });
-
-    const { result, rerender } = renderHook(() => useOfficeProject(PROJECT.id));
-    expect(result.current).toBeUndefined();
-
-    await act(async () => {});
-    expect(listProjects).toHaveBeenCalledWith(OFFICE_WS, { cache: "no-store" });
-    expect(setProjects).toHaveBeenCalledWith(OFFICE_WS, [PROJECT]);
-
-    rerender();
-    expect(result.current).toEqual(PROJECT);
-  });
-
-  it("asks once per project even when the load never fills the store", async () => {
-    // A missing crumb is the harmless failure mode. Re-requesting on every
-    // render because the store is still empty is not.
-    listProjects.mockResolvedValue({ projects: [] });
-
-    const { rerender } = renderHook(() => useOfficeProject(PROJECT.id));
-    await act(async () => {});
-    rerender();
-    await act(async () => {});
-    rerender();
-
-    expect(listProjects).toHaveBeenCalledTimes(1);
-  });
-
-  it("requests nothing for a task with no project", async () => {
-    renderHook(() => useOfficeProject(null));
-    await act(async () => {});
-
-    expect(listProjects).not.toHaveBeenCalled();
-  });
-
-  it("requests nothing outside an office workspace", async () => {
-    activeId = KANBAN_WS;
-
-    renderHook(() => useOfficeProject(PROJECT.id));
-    await act(async () => {});
-
-    expect(listProjects).not.toHaveBeenCalled();
   });
 });

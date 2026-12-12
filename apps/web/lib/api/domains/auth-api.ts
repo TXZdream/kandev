@@ -121,12 +121,6 @@ function del<T>(path: string, options?: ApiRequestOptions): Promise<T> {
   });
 }
 
-// --- session lifecycle ---
-
-export function fetchAuthState(options?: ApiRequestOptions): Promise<AuthState> {
-  return fetchJson<AuthState>(`${AUTH_BASE}/me`, options);
-}
-
 export function setup(
   body: { email: string; password: string; display_name: string },
   options?: ApiRequestOptions,
@@ -184,12 +178,6 @@ export function mintExternalAgentToken(
 
 export function revokeToken(id: string, options?: ApiRequestOptions): Promise<void> {
   return del(`/tokens/${id}`, options);
-}
-
-// --- invites ---
-
-export function listInvites(options?: ApiRequestOptions): Promise<{ invites: Invite[] }> {
-  return fetchJson<{ invites: Invite[] }>(`${AUTH_BASE}/invites`, options);
 }
 
 export function createInvite(

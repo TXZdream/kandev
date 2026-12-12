@@ -1,5 +1,3 @@
-import { fetchJson, type ApiRequestOptions } from "@/lib/api/client";
-
 export type TaskGraphMode = "subtasks" | "chain";
 export type TaskGraphEdgeKind = "dependency" | "related";
 export type TaskGraphEdgeStatus = "resolved" | "pending" | "failed";
@@ -33,12 +31,3 @@ export type TaskGraphResponse = {
   edges: TaskGraphEdgeResponse[];
   truncated: boolean;
 };
-
-/** Reads the subtree or dependency-chain graph around one task. */
-export function getTaskGraph(taskId: string, mode?: TaskGraphMode, options?: ApiRequestOptions) {
-  const query = mode ? `?mode=${mode}` : "";
-  return fetchJson<TaskGraphResponse>(
-    `/api/v1/tasks/${encodeURIComponent(taskId)}/graph${query}`,
-    options,
-  );
-}

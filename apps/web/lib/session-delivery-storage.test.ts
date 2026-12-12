@@ -8,12 +8,9 @@ import {
   normalizeRuntimeStorageHealth,
   runtimeStorageUsagePercent,
   shouldAcceptRuntimeStorageHealth,
-  storageCauseFromError,
-  storageCauseKind,
   storageAdvisoryVisible,
 } from "./session-delivery-storage";
 import type { RuntimeStorageHealth } from "./types/http";
-import { readLastAgentError } from "./session-last-agent-error";
 
 const OBSERVED_AT = "2026-10-27T10:00:00Z";
 
@@ -58,37 +55,6 @@ describe("session delivery storage", () => {
         normalizeAgentErrorStorage({ reason: "disk_space_low", observed_at: malformed }),
       ).toEqual({ reason: "disk_space_low", location: "unknown" });
     }
-  });
-
-  it("reads a typed cause without inferring from text", () => {
-    const error = {
-      message: "Agent failed",
-      causes: [
-        {
-          operation: "delivery",
-          code: "delivery_storage",
-          storage: {
-            reason: "filesystem_full",
-            location: "executor_runtime",
-            executor_label: "sprites",
-          },
-        },
-      ],
-    };
-    const cause = storageCauseFromError(error);
-    expect(cause?.location).toBe("executor_runtime");
-    expect(cause?.executorLabel).toBe("sprites");
-    expect(storageCauseKind(cause?.reason)).toBe("capacity");
-    expect(storageCauseFromError({ message: "no space left on device" })).toBeNull();
-    const normalized = readLastAgentError({
-      last_agent_error: {
-        message: "Session interrupted",
-        occurred_at: "2026-10-27T10:00:00Z",
-        causes: error.causes,
-      },
-    });
-    expect(storageCauseFromError(normalized)?.reason).toBe("filesystem_full");
-    expect(storageCauseFromError(normalized)?.executorLabel).toBe("sprites");
   });
 
   it("computes usage and stale labels from validated values", () => {

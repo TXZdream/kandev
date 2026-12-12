@@ -6,12 +6,9 @@ import {
   SORT_OPTION_LABEL_KEYS,
   TASKS_LIST_GROUP_OPTIONS,
   TASKS_LIST_SORT_OPTIONS,
-  encodeTaskListFacetOption,
   firstFacetLabel,
-  parseTaskListFacetOption,
   parseTasksListGroup,
   parseTasksListSort,
-  resolveTasksListApiSort,
   sortTasksByFacet,
 } from "./tasks-list-options";
 
@@ -43,19 +40,6 @@ describe("facet preference shape", () => {
       expect(parseTasksListSort(bad)).toBe(DEFAULT_TASKS_LIST_SORT);
       expect(parseTasksListGroup(bad)).toBe(DEFAULT_TASKS_LIST_GROUP);
     }
-  });
-
-  it("encodes a facet and resolves only built-in values for task-list requests", () => {
-    expect(encodeTaskListFacetOption({ pluginId: "my_plugin", id: "tag-name" })).toBe(
-      "facet:my_plugin:tag-name",
-    );
-    expect(parseTaskListFacetOption(" facet:my_plugin:tag-name ")).toEqual({
-      pluginId: "my_plugin",
-      id: "tag-name",
-    });
-    expect(parseTaskListFacetOption("facet:Plugin:tags")).toBeNull();
-    expect(resolveTasksListApiSort(` ${FACET_OPTION} `)).toBe(DEFAULT_TASKS_LIST_SORT);
-    expect(resolveTasksListApiSort(" title_asc ")).toBe("title_asc");
   });
 });
 

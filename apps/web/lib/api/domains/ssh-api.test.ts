@@ -4,11 +4,7 @@ vi.mock("@/lib/config", () => ({
   getBackendConfig: () => ({ apiBaseUrl: "http://api.test" }),
 }));
 
-import {
-  getSSHReachability,
-  getSSHExecutorReachability,
-  probeSSHExecutorReachability,
-} from "./ssh-api";
+import { getSSHExecutorReachability, probeSSHExecutorReachability } from "./ssh-api";
 import type { SSHReachabilityRecord } from "@/lib/types/http-ssh";
 
 const BASE = "http://api.test/api/v1/ssh";
@@ -56,17 +52,6 @@ function record(overrides: Partial<SSHReachabilityRecord> = {}): SSHReachability
     ...overrides,
   };
 }
-
-describe("getSSHReachability", () => {
-  it("GETs the list route", async () => {
-    fetchSpy.mockResolvedValueOnce(jsonResponse([record()]));
-    const result = await getSSHReachability();
-    expect(result).toEqual([record()]);
-    const { url, init } = lastCall();
-    expect(url).toBe(`${BASE}/reachability`);
-    expect(init?.method ?? "GET").toBe("GET");
-  });
-});
 
 describe("getSSHExecutorReachability", () => {
   it("GETs the single-executor route", async () => {

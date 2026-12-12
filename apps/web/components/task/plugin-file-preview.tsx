@@ -77,7 +77,7 @@ export function PluginFilePreview({
         onOpenText={onOpenText}
       />
       {text.failed && <p role="alert">{t("plugins:viewerTextFailed")}</p>}
-      {text.file ? <FileViewerContent path={path} repo={repo} content={text.file.content} /> : null}
+      {text.file ? <FileViewerContent path={path} content={text.file.content} /> : null}
       {!text.file && canPreview && (
         <SelectedPreview
           key={`${path}/${repo}/${sessionId}/${viewer!.pluginId}/${viewer!.id}/${viewer!.generation}`}

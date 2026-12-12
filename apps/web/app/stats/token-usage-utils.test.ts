@@ -4,7 +4,6 @@ import {
   aggregateTokenRows,
   aggregateTokenTrendRows,
   calculateEffectiveRate,
-  sortTokenRows,
   sumTokenMetrics,
   formatTokens,
   formatCost,
@@ -209,47 +208,6 @@ describe("comparable published rates", () => {
 });
 
 describe("token usage sorting and availability", () => {
-  it("sorts missing numeric values after known values", () => {
-    const rows = aggregateTokenRows(
-      [
-        usageRow({ model: "known", cost_subcents: 20 }),
-        usageRow({ model: "missing", cost_subcents: null }),
-      ],
-      "models",
-    );
-
-    expect(sortTokenRows(rows, "cost_subcents", "desc").map((row) => row.label)).toEqual([
-      "known",
-      "missing",
-    ]);
-    expect(sortTokenRows(rows, "cost_subcents", "asc").map((row) => row.label)).toEqual([
-      "known",
-      "missing",
-    ]);
-  });
-
-  it("sorts exact large counts without treating decimal companions as missing", () => {
-    const rows = aggregateTokenRows(
-      [
-        usageRow({
-          model: "larger",
-          total_tokens: null,
-          amounts_decimal: { total_tokens: "9007199254740994" },
-        }),
-        usageRow({
-          model: "smaller",
-          total_tokens: null,
-          amounts_decimal: { total_tokens: "9007199254740993" },
-        }),
-      ],
-      "models",
-    );
-    expect(sortTokenRows(rows, "total_tokens", "asc").map((row) => row.label)).toEqual([
-      "smaller",
-      "larger",
-    ]);
-  });
-
   it("returns no rate when token totals are unavailable", () => {
     expect(
       calculateEffectiveRate(usageRow({ total_tokens: null, effective_cost_per_million: 1_000 })),

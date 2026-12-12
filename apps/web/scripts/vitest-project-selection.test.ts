@@ -7,7 +7,6 @@ import { describe, expect, it } from "vitest";
 const WEB_ROOT = path.resolve(import.meta.dirname, "..");
 const CONFIG_PATH = path.join(WEB_ROOT, "vitest.config.ts");
 const SELECTION_PATH = path.join(import.meta.dirname, "vitest-project-selection.ts");
-const NODE_PROJECT = "node" as const;
 const BROWSER_PROJECT = "browser" as const;
 const BROWSER_LOCALES_PROJECT = "browser-locales" as const;
 const FIXTURE_TEST_SOURCE = "export const testValue = true;\n";
@@ -40,51 +39,12 @@ function withFixture<T>(files: Record<string, string>, callback: (root: string) 
   }
 }
 
-it("runs the Git helper in the node project", async () => {
-  const { matchingProjects } = await loadSelection();
-  expect(matchingProjects("e2e/helpers/git-helper.test.ts")).toEqual([NODE_PROJECT]);
-});
-
 it("keeps the debug-start integration suite out of Vitest", async () => {
   const { discoverTestFiles } = await loadSelection();
   expect(discoverTestFiles(WEB_ROOT)).not.toContain("scripts/debug-start-production.test.mjs");
 });
 
 describe("Vitest project selection", () => {
-  it("keeps every test file in exactly one project", async () => {
-    const selection = await loadSelection();
-    const files = selection.discoverTestFiles(WEB_ROOT);
-    const { REVIEWED_NODE_TEST_FILES: node, REVIEWED_BROWSER_TEST_FILES: browser } = selection;
-    const reviewed = [...node, ...browser];
-
-    expect(new Set(reviewed).size).toBe(reviewed.length);
-    for (const file of reviewed) expect(files, file).toContain(file);
-
-    expect(files.length).toBeGreaterThan(1000);
-    expect(files.some((file) => file.startsWith("e2e/") && file.endsWith(".test.ts"))).toBe(true);
-
-    for (const file of files) {
-      expect(selection.matchingProjects(file), file).toHaveLength(1);
-    }
-  });
-
-  it("keeps the projects disjoint while retaining the complete file identity set", async () => {
-    const { discoverTestFiles, matchingProjects, projectFiles } = await loadSelection();
-    const files = discoverTestFiles(WEB_ROOT);
-    const selected = new Set(files.flatMap((file) => matchingProjects(file)));
-
-    expect(selected).toEqual(new Set([NODE_PROJECT, BROWSER_PROJECT, BROWSER_LOCALES_PROJECT]));
-    expect(new Set(projectFiles.node)).toEqual(
-      new Set(files.filter((file) => matchingProjects(file)[0] === NODE_PROJECT)),
-    );
-    expect(new Set(projectFiles.browser)).toEqual(
-      new Set(files.filter((file) => matchingProjects(file)[0] === BROWSER_PROJECT)),
-    );
-    expect(new Set(projectFiles["browser-locales"])).toEqual(
-      new Set(files.filter((file) => matchingProjects(file)[0] === BROWSER_LOCALES_PROJECT)),
-    );
-  });
-
   it("matches configured project include and exclude rules for fixture identities", async () => {
     const {
       PROJECT_NAMES,

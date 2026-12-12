@@ -1,11 +1,4 @@
-import {
-  createContext,
-  useContext,
-  useEffect,
-  useLayoutEffect,
-  useState,
-  type ReactNode,
-} from "react";
+import { createContext, useContext, useEffect, useState } from "react";
 import {
   createTaskSheetSelectionController,
   type TaskSheetSelectionController,
@@ -22,21 +15,4 @@ export function useTaskSheetSelectionController() {
 
 export function useWorkbenchTaskSelection() {
   return useContext(TaskSheetSelectionContext);
-}
-
-/** The embedded sidebar and title picker must supersede each other's pending selection requests. */
-export function TaskSheetSelectionProvider({
-  children,
-  workspaceId,
-}: {
-  children: ReactNode;
-  workspaceId?: string | null;
-}) {
-  const controller = useTaskSheetSelectionController();
-  useLayoutEffect(() => () => controller.invalidate(), [controller, workspaceId]);
-  return (
-    <TaskSheetSelectionContext.Provider value={controller}>
-      {children}
-    </TaskSheetSelectionContext.Provider>
-  );
 }

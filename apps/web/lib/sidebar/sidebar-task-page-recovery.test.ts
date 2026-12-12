@@ -1,10 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import { ApiError } from "@/lib/api/client";
 import { TaskNavigationCycleDeadlineError } from "@/lib/state/task-navigation-recovery-clock";
-import {
-  SIDEBAR_RECOVERY_MAX_ATTEMPTS,
-  startSidebarPageRecoveryCycle,
-} from "./sidebar-task-page-recovery";
+import { startSidebarPageRecoveryCycle } from "./sidebar-task-page-recovery";
 
 function temporaryFailure(retryAfterSeconds?: number) {
   return new ApiError("busy", 503, { code: "persistence_unavailable" }, retryAfterSeconds);
@@ -95,20 +92,6 @@ describe("sidebar page recovery cycle", () => {
     }
     await expect(result).resolves.toMatchObject({ status: 503 });
     expect(attempt).toHaveBeenCalledTimes(9);
-  });
-});
-
-describe("sidebar page recovery exhaustion", () => {
-  it("makes at most five attempts and rejects the last temporary error", async () => {
-    vi.useFakeTimers();
-    const failure = temporaryFailure();
-    const attempt = vi.fn().mockRejectedValue(failure);
-    const cycle = startSidebarPageRecoveryCycle({ attempt });
-    const result = cycle.promise.catch((error: unknown) => error);
-
-    await vi.advanceTimersByTimeAsync(120_000);
-    await expect(result).resolves.toBe(failure);
-    expect(attempt).toHaveBeenCalledTimes(SIDEBAR_RECOVERY_MAX_ATTEMPTS);
   });
 });
 

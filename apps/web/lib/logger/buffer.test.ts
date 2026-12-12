@@ -5,7 +5,6 @@ import {
   MAX_ENTRY_BYTES,
   RingBuffer,
   _resetForTesting,
-  clearLogs,
   getLogBuffer,
   snapshotLogs,
 } from "./buffer";
@@ -53,13 +52,6 @@ describe("frontend log buffer", () => {
     const snap = snapshotLogs();
     snap[0].args!.push("mutated");
     expect(snapshotLogs()[0].args).toEqual(["a", "b"]);
-  });
-
-  it("clearLogs empties the buffer", () => {
-    const buf = getLogBuffer();
-    buf.push({ timestamp: "t", level: "info", source: "console", message: "x" });
-    clearLogs();
-    expect(snapshotLogs()).toHaveLength(0);
   });
 
   it("partitions snapshots by authenticated identity", () => {

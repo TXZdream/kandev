@@ -75,22 +75,6 @@ export function pickKanbanColumnComparator(
 }
 
 /**
- * `priority_desc` order for the pipeline view: priority rank, then position,
- * then the remaining native step-order keys. The workflow-step index is the
- * outermost key and is applied by the caller.
- */
-export function compareTasksByPriorityThenPositionAsc(
-  a: PriorityRankedTask & { position?: number | null },
-  b: PriorityRankedTask & { position?: number | null },
-): number {
-  const rankDiff = priorityRank(a.priority) - priorityRank(b.priority);
-  if (rankDiff !== 0) return rankDiff;
-  const positionDiff = comparePositionAsc(a, b);
-  if (positionDiff !== 0) return positionDiff;
-  return compareIdsAsc(a.id, b.id);
-}
-
-/**
  * A band's or step's total ordering key
  * (REQ-TASKS-KANBAN-TASK-REORDERING-001.1): `position` ascending, then
  * priority rank, then `queuedAt` ascending (an absent `queuedAt` reads as
@@ -199,13 +183,6 @@ export function sortTasksForPipelineView<
       ? comparePriorityThenNativeStepOrder(a, b)
       : comparePipelineCreatedOrder(a, b);
   });
-}
-
-/** Sort ids by creation time for lightweight callers without native positions. */
-export function sortIdsByCreatedDesc(ids: string[], taskById: Map<string, CreatedTask>): string[] {
-  return [...ids].sort((a, b) =>
-    compareTasksByCreatedDesc(taskById.get(a) ?? {}, taskById.get(b) ?? {}),
-  );
 }
 
 export type DisplayOrderTask = PriorityRankedTask &

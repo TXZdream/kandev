@@ -2,7 +2,6 @@ import { describe, expect, it } from "vitest";
 import {
   candidatePosition,
   compareReducer,
-  compareSettings,
   effectiveCompareState,
   initialCompareState,
   type CompareState,
@@ -92,20 +91,6 @@ describe("candidate stepping", () => {
     const state = { ...initialCompareState(four), aId: "c1", bId: "base" };
     expect(compareReducer(state, { type: "step", direction: 1, ids: four }).bId).toBe("c2");
     expect(compareReducer(state, { type: "step", direction: -1, ids: four }).bId).toBe("base");
-  });
-});
-
-describe("settings across segments", () => {
-  // @covers AC-TASKS-QUESTION-IMAGE-REVIEW-005.12
-  it("starts a new segment with the previous mode and slider values but its own images", () => {
-    const settings = { mode: "diff" as const, wipe: 0.3, opacity: 0.7, tolerance: 40 };
-    expect(initialCompareState(["x", "y"], settings)).toMatchObject({
-      ...settings,
-      aId: "x",
-      bId: "y",
-      showB: false,
-    });
-    expect(compareSettings(initialCompareState(["x", "y"], settings))).toEqual(settings);
   });
 });
 

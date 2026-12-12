@@ -46,13 +46,3 @@ export function profileContractField(
     .find((domain) => domain.resource_type === resourceType)
     ?.fields.find((field) => field.field_path === fieldPath);
 }
-
-export function profileContractFields(): ContractField[] {
-  return PROFILE_EDITABLE_FIELD_PATHS.map((fieldPath) =>
-    profileContractField("agent_profile", fieldPath),
-  ).filter((field): field is ContractField => field !== undefined);
-}
-
-export function profileContractCovers(fieldPath: string): fieldPath is ProfileEditableFieldPath {
-  return (PROFILE_EDITABLE_FIELD_PATHS as readonly string[]).includes(fieldPath);
-}

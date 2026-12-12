@@ -74,15 +74,3 @@ export function providerConfigInvalidReasonKey(draft: ProviderConfigDraft): stri
   }
   return undefined;
 }
-
-/**
- * Cleared provider fields for a profile switched back to native, so the saved
- * payload never carries a stale base URL or secret reference.
- */
-export function clearedProviderFields(): {
-  providerKind: string;
-  providerBaseUrl: string;
-  providerApiKeySecretId: string;
-} {
-  return { providerKind: "", providerBaseUrl: "", providerApiKeySecretId: "" };
-}

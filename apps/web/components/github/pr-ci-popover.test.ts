@@ -1,6 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { deriveAggregateCounts, hasNoChecksAtAll } from "./pr-ci-popover";
-import type { CheckRun, TaskPR } from "@/lib/types/github";
+import { deriveAggregateCounts } from "./pr-ci-popover";
+import type { TaskPR } from "@/lib/types/github";
 
 function makePR(overrides: Partial<TaskPR> = {}): TaskPR {
   return {
@@ -147,58 +147,5 @@ describe("display check counts", () => {
         }),
       ),
     ).toEqual({ passed: 0, failed: 0, inProgress: 0 });
-  });
-
-  it("lets an explicit empty display state outrank older counts", () => {
-    const pr = makePR({
-      head_sha: "head-a",
-      checks_state: "failure",
-      checks_total: 3,
-      checks_passing: 1,
-      check_summary: displaySummary(""),
-    });
-    expect(deriveAggregateCounts(pr)).toEqual({ passed: 0, failed: 0, inProgress: 0 });
-    expect(hasNoChecksAtAll(pr, null, false)).toBe(true);
-  });
-
-  it("does not hide pending work without a detail response", () => {
-    const pr = makePR({
-      head_sha: "head-a",
-      check_summary: displaySummary("pending"),
-    });
-    expect(deriveAggregateCounts(pr)).toEqual({ passed: 0, failed: 0, inProgress: 0 });
-    expect(hasNoChecksAtAll(pr, null, false)).toBe(false);
-  });
-
-  it("does not hide running work from a display observation", () => {
-    expect(
-      hasNoChecksAtAll(
-        makePR({ head_sha: "head-a", check_summary: displaySummary("pending") }),
-        null,
-        false,
-      ),
-    ).toBe(false);
-  });
-});
-
-describe("hasNoChecksAtAll", () => {
-  it("does not hide failed status just because aggregate counts are zero", () => {
-    expect(hasNoChecksAtAll(makePR({ checks_state: "failure" }), null, false)).toBe(false);
-  });
-
-  it("does not hide checks while feedback is fetching", () => {
-    expect(hasNoChecksAtAll(makePR(), null, true)).toBe(false);
-  });
-
-  it("does not hide checks when aggregate total is populated", () => {
-    expect(hasNoChecksAtAll(makePR({ checks_total: 3 }), null, false)).toBe(false);
-  });
-
-  it("does not hide checks when feedback has live checks", () => {
-    expect(hasNoChecksAtAll(makePR(), { checks: [{} as CheckRun] }, false)).toBe(false);
-  });
-
-  it("hides checks only when status and counts are empty", () => {
-    expect(hasNoChecksAtAll(makePR(), null, false)).toBe(true);
   });
 });

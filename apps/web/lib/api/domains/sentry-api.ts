@@ -8,8 +8,6 @@ import type {
   SentryIssueWatch,
   SentryOrganization,
   SentryProject,
-  SentrySearchFilter,
-  SentrySearchResult,
   TestSentryConnectionResult,
   UpdateSentryConfigRequest,
   UpdateSentryIssueWatchRequest,
@@ -215,31 +213,6 @@ export async function listSentryProjects(
     withParams(`${BASE}/projects`, { workspace_id: workspaceId, instanceId }),
     options,
   );
-}
-
-function appendFilter(search: URLSearchParams, filter: SentrySearchFilter): void {
-  search.set("orgSlug", filter.orgSlug);
-  for (const projectSlug of filter.projectSlugs ?? []) search.append("projectSlug", projectSlug);
-  if (filter.environment) search.set("environment", filter.environment);
-  if (filter.query) search.set("query", filter.query);
-  if (filter.statsPeriod) search.set("statsPeriod", filter.statsPeriod);
-  for (const level of filter.levels ?? []) search.append("level", level);
-  for (const status of filter.statuses ?? []) search.append("status", status);
-}
-
-export async function searchSentryIssues(
-  workspaceId: string,
-  instanceId: string,
-  filter: SentrySearchFilter,
-  cursor?: string,
-  options?: ApiRequestOptions,
-) {
-  const search = new URLSearchParams();
-  search.set("workspace_id", workspaceId);
-  search.set("instanceId", instanceId);
-  appendFilter(search, filter);
-  if (cursor) search.set("cursor", cursor);
-  return fetchJson<SentrySearchResult>(`${BASE}/issues?${search.toString()}`, options);
 }
 
 export async function getSentryIssue(

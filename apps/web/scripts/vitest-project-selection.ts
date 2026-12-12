@@ -151,7 +151,3 @@ export function matchingProjectsForSelection(
     matchesConfiguredProject(relativeFile, project, selection),
   );
 }
-
-export function matchingProjects(relativeFile: string): ProjectName[] {
-  return matchingProjectsForSelection(relativeFile, defaultProjectSelection);
-}

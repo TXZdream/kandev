@@ -1,5 +1,3 @@
-import { fetchJson, type ApiRequestOptions } from "../client";
-
 export type TaskManagementClaim = {
   task_id: string;
   workspace_id: string;
@@ -45,28 +43,3 @@ export type ChangeTaskManagementClaimRequest = {
   expected_claim_resource_version: string;
   reason: string;
 };
-
-export function getTaskManagementClaim(taskId: string, options?: ApiRequestOptions) {
-  return fetchJson<TaskManagementClaimSnapshot>(
-    `/api/v1/tasks/${encodeURIComponent(taskId)}/management-claim`,
-    options,
-  );
-}
-
-export function changeTaskManagementClaim(
-  taskId: string,
-  request: ChangeTaskManagementClaimRequest,
-  options?: ApiRequestOptions,
-) {
-  return fetchJson<TaskManagementClaim>(
-    `/api/v1/tasks/${encodeURIComponent(taskId)}/management-claim`,
-    {
-      ...options,
-      init: {
-        method: "POST",
-        body: JSON.stringify(request),
-        ...(options?.init ?? {}),
-      },
-    },
-  );
-}

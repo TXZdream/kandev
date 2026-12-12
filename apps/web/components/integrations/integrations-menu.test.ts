@@ -1,15 +1,10 @@
 import { cleanup, fireEvent, render, screen } from "@testing-library/react";
 import { createElement } from "react";
 import { afterEach, describe, expect, it, vi } from "vitest";
-import {
-  IntegrationsMenu,
-  IntegrationsTopbarLinks,
-  MobileIntegrationsSection,
-} from "./integrations-menu";
+import { MobileIntegrationsSection } from "./integrations-menu";
 import { pluginRegistry } from "@/lib/plugins/registry";
 import type { NavItem } from "@/lib/plugins/types";
 import type { GitHubStatus } from "@/lib/types/github";
-import { TooltipProvider } from "@kandev/ui/tooltip";
 
 const useGitHubStatusMock = vi.hoisted(() => vi.fn());
 const useGitLabAvailableMock = vi.hoisted(() => vi.fn());
@@ -114,89 +109,6 @@ afterEach(() => {
   integrationStore.state.workspaces.activeId = null;
   integrationStore.state.workspaces.items = [];
   integrationStore.state.workspaceContextGeneration += 1;
-});
-
-// `getGitHubIntegrationStatus` now lives in `hooks/use-nav-availability` with the
-// rest of the manifest's availability gating, and the link table moved into
-// `lib/navigation/`. Their unit coverage moved with them — see
-// `hooks/use-nav-availability.test.ts` and `lib/navigation/*.test.ts`.
-
-describe("IntegrationsMenu", () => {
-  it("opens configured integration links on hover", async () => {
-    mockAvailability({ githubReady: true, jiraConfigured: true, linearConfigured: false });
-
-    render(createElement(IntegrationsMenu, {}));
-
-    const trigger = screen.getByRole("button", { name: "Integrations" });
-    expect(screen.queryByText("GitHub")).toBeNull();
-
-    fireEvent.pointerEnter(trigger);
-
-    expect(await screen.findByText("GitHub")).toBeTruthy();
-    expect(screen.getByText("Jira")).toBeTruthy();
-    expect(screen.queryByText("Linear")).toBeNull();
-  });
-
-  it("does not render when no integrations are configured", () => {
-    mockAvailability({ githubReady: false, jiraConfigured: false, linearConfigured: false });
-
-    render(createElement(IntegrationsMenu, {}));
-
-    expect(screen.queryByRole("button", { name: "Integrations" })).toBeNull();
-  });
-
-  it("passes the active workspace id to the per-workspace availability hooks", () => {
-    integrationStore.state.workspaces.activeId = "ws-active";
-    integrationStore.state.workspaces.items = [{ id: "ws-active" }];
-    mockAvailability({ githubReady: true, jiraConfigured: true, linearConfigured: true });
-
-    render(createElement(IntegrationsMenu, {}));
-
-    // Jira and Linear are per-workspace: they must be scoped to the active
-    // workspace so the sidebar reflects the workspace the user is viewing.
-    expect(useJiraAuthedMock).toHaveBeenCalledWith("ws-active");
-    expect(useLinearAuthedMock).toHaveBeenCalledWith("ws-active");
-  });
-
-  it("falls back to null scope when the active workspace id is stale", () => {
-    // The active workspace was removed but activeId was not reconciled. Scoping
-    // to the deleted id would hide the links; fall back to null instead so the
-    // backend's default-workspace resolution applies.
-    integrationStore.state.workspaces.activeId = "ws-deleted";
-    integrationStore.state.workspaces.items = [{ id: "ws-remaining" }];
-    mockAvailability({ githubReady: false, jiraConfigured: true, linearConfigured: true });
-
-    render(createElement(IntegrationsMenu, {}));
-
-    expect(useJiraAuthedMock).toHaveBeenCalledWith(null);
-    expect(useLinearAuthedMock).toHaveBeenCalledWith(null);
-  });
-});
-
-function renderWithTooltip(component: Parameters<typeof render>[0]) {
-  // eslint-disable-next-line @typescript-eslint/no-explicit-any -- TooltipProvider requires children in its type but createElement passes them as 3rd arg
-  return render(createElement(TooltipProvider, {} as any, component));
-}
-
-describe("IntegrationsTopbarLinks", () => {
-  it("renders an icon link for each configured integration", () => {
-    mockAvailability({ githubReady: true, jiraConfigured: false, linearConfigured: true });
-
-    renderWithTooltip(createElement(IntegrationsTopbarLinks, {}));
-
-    const githubLink = screen.getByRole("link", { name: "GitHub" });
-    const linearLink = screen.getByRole("link", { name: "Linear" });
-    expect(githubLink.getAttribute("href")).toBe("/github");
-    expect(linearLink.getAttribute("href")).toBe("/linear");
-    expect(screen.queryByRole("link", { name: "Jira" })).toBeNull();
-  });
-
-  it("renders nothing when no integrations are configured", () => {
-    mockAvailability({ githubReady: false, jiraConfigured: false, linearConfigured: false });
-
-    const { container } = renderWithTooltip(createElement(IntegrationsTopbarLinks, {}));
-    expect(container.firstChild).toBeNull();
-  });
 });
 
 describe("MobileIntegrationsSection", () => {

@@ -3,8 +3,6 @@ import { describe, expect, it } from "vitest";
 import type { AgentUpdateJob, AgentUpdateStatus, InstallJob } from "@/lib/api";
 import {
   buildRuntimeUpdateManagerModel,
-  defaultRuntimeSelection,
-  reconcileRuntimeSelection,
   runtimeUpdateGroup,
   runtimePolicyKey,
 } from "./runtime-update-manager";
@@ -135,15 +133,5 @@ describe("runtime update grouping", () => {
     expect(runtimeUpdateGroup(status({ check_state: "unknown" }))).toBe("unknown");
     expect(runtimeUpdateGroup(status({ check_state: "up_to_date" }))).toBe("up_to_date");
     expect(runtimeUpdateGroup(status({ available: false }))).toBe("unavailable");
-  });
-
-  it("drops vanished selections and never silently adds new candidates", () => {
-    const first = buildRuntimeUpdateManagerModel([status()], { hasRuntimeControl: control });
-    const initial = defaultRuntimeSelection(first);
-    const expanded = buildRuntimeUpdateManagerModel(
-      [status(), status({ agent_name: "codex", runtime_id: "npm:codex" })],
-      { hasRuntimeControl: control },
-    );
-    expect([...reconcileRuntimeSelection(initial, expanded)]).toEqual([runtimePolicyKey(status())]);
   });
 });

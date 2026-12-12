@@ -327,27 +327,6 @@ export async function fetchSessionDataForTask(
   });
 }
 
-/** Client navigation leaves optional enrichment to the mounted domain hooks. */
-export async function fetchTaskNavigationData(
-  taskId: string,
-  requestedSessionId?: string,
-): Promise<FetchedSessionData> {
-  const { task, allSessionsResponse, sessionId } = await resolveTaskRoute(
-    taskId,
-    requestedSessionId,
-  );
-  return {
-    task,
-    sessionId: sessionId ?? null,
-    initialState: buildSessionPageState({
-      task,
-      sessionId: sessionId ?? null,
-      allSessions: allSessionsResponse.sessions,
-      activeSession: null,
-    }),
-  };
-}
-
 function resolveTaskSessionId(
   task: Task,
   allSessionsResponse: Awaited<ReturnType<typeof listTaskSessions>>,

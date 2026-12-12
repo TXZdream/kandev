@@ -79,19 +79,6 @@ const dimensionExtractors: Record<FilterDimension, DimensionExtractor> = {
   titleMatch: (t) => t.title ?? "",
 };
 
-export function viewRequiresArchivedTasks(
-  view: Pick<SidebarView, "filters"> | null | undefined,
-): boolean {
-  return (
-    view?.filters.some(
-      (clause) =>
-        clause.dimension === "archived" &&
-        ((clause.op === "is" && clause.value === true) ||
-          (clause.op === "is_not" && clause.value === false)),
-    ) ?? false
-  );
-}
-
 function toStringArray(v: FilterValue): string[] {
   if (Array.isArray(v)) return v.map(String);
   return [String(v)];
@@ -478,33 +465,6 @@ function floatPinnedToTop(
     return a.sortIdx - b.sortIdx;
   });
   return withSortIndex.map((x) => x.t);
-}
-
-/**
- * Splice a group's reordered task IDs back into the global manual-order list,
- * preserving the position of *other* groups. Without an anchor, repeatedly
- * appending the dragged group to the end shuffles section headers (the next
- * `applyGroup` pass keys section order off first encounter, so the dragged
- * group always ends up last).
- *
- * Anchor: index of the first existing group task in `current`. If the group
- * is being placed for the first time (`firstIdx === -1`), append at the end —
- * subsequent drags will pin its position via the anchor.
- */
-export function mergeGroupOrder(current: string[], groupTaskIds: string[]): string[] {
-  const groupSet = new Set(groupTaskIds);
-  let firstIdx = -1;
-  for (let i = 0; i < current.length; i++) {
-    if (groupSet.has(current[i])) {
-      firstIdx = i;
-      break;
-    }
-  }
-  const remaining = current.filter((id) => !groupSet.has(id));
-  if (firstIdx === -1) return [...remaining, ...groupTaskIds];
-  // Items before `firstIdx` in `current` are all non-group (firstIdx is the
-  // first group occurrence), so translation to `remaining` is identity.
-  return [...remaining.slice(0, firstIdx), ...groupTaskIds, ...remaining.slice(firstIdx)];
 }
 
 /** Replace the order slots occupied by visible siblings and retain off-page slots. */

@@ -8,7 +8,6 @@ import {
   getSubtitle,
   isRangeKey,
   statsReducer,
-  toPanelState,
 } from "./stats-utils";
 import { composeStatsResponse, type StatsSections } from "./stats-data";
 
@@ -199,24 +198,6 @@ describe("statsReducer", () => {
   it("does not return the same reference as the input", () => {
     const next = statsReducer(initial, { type: "fetch" });
     expect(next).not.toBe(initial);
-  });
-});
-
-describe("toPanelState", () => {
-  it("returns loading when neither stats nor error is set", () => {
-    expect(toPanelState(null, null)).toEqual({ kind: "loading" });
-  });
-
-  it("returns ready when stats are available", () => {
-    expect(toPanelState(sampleStats, null)).toEqual({ kind: "ready", stats: sampleStats });
-  });
-
-  it("returns error when an error is present", () => {
-    expect(toPanelState(null, "boom")).toEqual({ kind: "error", message: "boom" });
-  });
-
-  it("prefers error over stale stats so panels never linger in a ready+error mix", () => {
-    expect(toPanelState(sampleStats, "boom")).toEqual({ kind: "error", message: "boom" });
   });
 });
 
