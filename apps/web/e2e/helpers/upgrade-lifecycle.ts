@@ -1,4 +1,5 @@
 import { expect, type Page } from "@playwright/test";
+import { openTaskPanel } from "./task-panels";
 import fs from "node:fs";
 import path from "node:path";
 import type { UpgradeBackend } from "../fixtures/upgrade-backend";
@@ -185,7 +186,7 @@ export async function browserUpgradeFollowup(
   );
   expect((await backend.api.getTaskPlan(task.id))?.content).toBe("Preserved waiting plan");
   if (backend.info.project.name === "upgrade-mobile") {
-    await page.getByRole("navigation").getByRole("button", { name: "Plan", exact: true }).tap();
+    await openTaskPanel(page, "plan");
   } else {
     await session.activeChat().getByTestId("plan-mode-toggle-button").click();
   }

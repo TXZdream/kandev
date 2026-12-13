@@ -1,11 +1,16 @@
 ---
-status: draft
+status: superseded
 system: ui
 requirements:
   - REQ-UI-PALETTE-FILE-CREATE-001
 ---
 
 # Palette File Creation Feedback System Design
+
+> Deprecated on 2026-12-13 by AC-TASKS-COMMAND-CENTER-004.15 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the workbench editor this action opened files in.
+> This document records the removed behavior.
 
 ## Boundary and current behavior
 

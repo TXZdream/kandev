@@ -23,7 +23,8 @@ export async function exerciseSSHNavigation(page: Page, touch: boolean) {
   const contentBox = await requireBox(title.locator("../.."), "Executors header");
   expect(Math.abs(entryBox.width - contentBox.width)).toBeLessThanOrEqual(1);
   const profiles = await requireBox(
-    page.getByRole("heading", { name: "Profiles", exact: true }),
+    // Each plugin executor card repeats the heading below the page section.
+    page.getByRole("heading", { name: "Profiles", exact: true }).first(),
     "Profiles heading",
   );
   expect(entryBox.y + entryBox.height).toBeLessThan(profiles.y);

@@ -27,13 +27,8 @@ async function save(page: Page, batch: string, phone: boolean) {
 }
 async function reenter(page: Page, phone: boolean) {
   const origin = await page.evaluate(() => performance.timeOrigin);
-  if (phone) {
-    await activate(page.getByRole("link", { name: "System Setup", exact: true }), true);
-    await expect(page.getByTestId("system-setup")).toBeVisible();
-  } else {
-    await activate(page.locator('a[href="/settings/system/status"]:visible'), false);
-    await expect(page.getByTestId("retention-settings")).toHaveCount(0);
-  }
+  await activate(page.getByRole("link", { name: "System Setup", exact: true }), phone);
+  await expect(page.getByTestId("system-setup")).toBeVisible();
   await activate(page.locator('a[href="/settings/system/storage"]:visible'), phone);
   await expect(page).toHaveURL(/\/settings\/system\/storage/);
   await activate(page.getByRole("tab", { name: "Office retention", exact: true }), phone);

@@ -32,8 +32,6 @@ export async function openDownloadPlan(
   await session.waitForChatIdle({ timeout: 45_000 });
   await session.composerReady();
   if (mobile || !(await session.planPanel.isVisible())) await session.togglePlanMode();
-  if (mobile)
-    await page.getByRole("navigation").getByRole("button", { name: "Plan", exact: true }).click();
   const panel = page.getByTestId("plan-panel");
   await expect(panel).toContainText("Original plan.");
   const editor = panel.locator(".ProseMirror");

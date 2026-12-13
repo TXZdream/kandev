@@ -33,8 +33,6 @@ export async function assertPlanLinkEditing(
   await expect.poll(() => api.getTaskPlan(task.id), { timeout: 30_000 }).not.toBeNull();
   await session.waitForChatIdle({ timeout: 45_000 });
   await session.togglePlanMode();
-  if (mobile)
-    await page.getByRole("navigation").getByRole("button", { name: "Plan", exact: true }).tap();
   await expect(session.planPanel).toBeVisible();
   const editor = session.planPanel.locator(".tiptap");
   await expect(editor).toHaveCount(1);

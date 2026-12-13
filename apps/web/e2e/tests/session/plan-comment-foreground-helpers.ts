@@ -92,8 +92,6 @@ export async function assertCommentSurvivesForeground(options: Options) {
   await session.waitForLoad();
   await session.waitForChatIdle();
   await session.togglePlanMode();
-  if (mobile)
-    await page.getByRole("navigation").getByRole("button", { name: "Plan", exact: true }).tap();
   await openComment(page, session, mobile);
   const input = page.locator('textarea[placeholder="Add your comment or instruction..."]:visible');
   if (editing) {

@@ -1,12 +1,18 @@
 ---
-status: draft
+status: deprecated
 system: ui
 created: 2026-10-28
+updated: 2026-12-13
 owners:
   - kandev
 ---
 
 # Palette File Creation Feedback
+
+> Deprecated on 2026-12-13 by AC-TASKS-COMMAND-CENTER-004.15 in
+> [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md),
+> which removes the workbench editor this action opened files in.
+> This document records the removed behavior.
 
 ## Overview
 

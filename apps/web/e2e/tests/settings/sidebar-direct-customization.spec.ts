@@ -26,11 +26,11 @@ test("customizes visibility and presentation from the menu and settings", async 
   await expect(create).toBeVisible();
   expect((await create.boundingBox())!.height).toBe(28);
   await expect(sidebar.getByTestId("sidebar-labelled-utilities")).toBeVisible();
-  await sidebar.getByRole("link", { name: "Home", exact: true }).click({ button: "right" });
+  await sidebar.getByRole("link", { name: "Today", exact: true }).click({ button: "right" });
   const menu = page.getByTestId("sidebar-customize-menu");
   await expect(menu.getByText("Sidebar settings", { exact: true })).toBeVisible();
   await menu.getByTestId("sidebar-visibility-home").click();
-  await expect(sidebar.getByRole("link", { name: "Home", exact: true })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Today", exact: true })).toHaveCount(0);
   // Visibility updates optimistically. Reload only after the layout is saved.
   await expect
     .poll(async () => {
@@ -41,7 +41,7 @@ test("customizes visibility and presentation from the menu and settings", async 
     })
     .toBe(false);
   await page.reload();
-  await expect(sidebar.getByRole("link", { name: "Home", exact: true })).toHaveCount(0);
+  await expect(sidebar.getByRole("link", { name: "Today", exact: true })).toHaveCount(0);
   await create.click({ button: "right" });
   await expect(menu.getByTestId("sidebar-visibility-home")).toHaveAttribute(
     "data-state",
@@ -245,7 +245,7 @@ test("keeps the blank customization region reachable when every entry is hidden"
   );
   await menu.getByTestId("sidebar-visibility-home").click();
   await expect(
-    page.getByTestId("app-sidebar").getByRole("link", { name: "Home", exact: true }),
+    page.getByTestId("app-sidebar").getByRole("link", { name: "Today", exact: true }),
   ).toBeVisible();
 });
 

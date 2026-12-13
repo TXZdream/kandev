@@ -73,7 +73,6 @@ test.describe("mobile: plan content size ceiling", () => {
     await session.waitForChatIdle({ timeout: 45_000 });
 
     await session.togglePlanMode();
-    await testPage.getByRole("navigation").getByRole("button", { name: "Plan", exact: true }).tap();
     await expect(session.planPanel).toBeVisible({ timeout: 10_000 });
 
     const rejectedCreate = wsWatcher.waitForResponse("task.plan.create", { timeout: 30_000 });

@@ -5,7 +5,7 @@ import { SessionPage } from "../../pages/session-page";
 test.use({ trace: "retain-on-failure" });
 
 /**
- * The palette's scope strip does not shrink. With four scopes it no longer fits
+ * The palette's scope strip does not shrink. With its scopes it no longer fits
  * beside the search field on a phone, so it has to wrap onto its own row rather
  * than squeeze the query out of view.
  */
@@ -42,7 +42,7 @@ test("@search the palette scope strip wraps below the field on a phone", async (
   await expect(input).toHaveValue(QUERY);
 
   const tablist = dialog.getByRole("tablist", { name: "Command palette mode" });
-  await expect(tablist.getByRole("tab")).toHaveCount(4);
+  await expect(tablist.getByRole("tab")).toHaveCount(2);
 
   const { inputBox, tablistBox, dialogBox } = await dialog.evaluate((element) => ({
     inputBox: element.querySelector('[role="combobox"]')!.getBoundingClientRect().toJSON(),

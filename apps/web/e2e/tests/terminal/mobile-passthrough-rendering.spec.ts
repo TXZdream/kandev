@@ -4,6 +4,7 @@
 // Regression for #1031: mobile Chat tab must render PassthroughTerminal when
 // session.is_passthrough is set even if agent_profile_snapshot is absent from
 // the client store (lean list responses / partial WS state_changed events).
+import { closeTaskPanel, openTaskPanel } from "../../helpers/task-panels";
 import { test, expect } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
 import { SessionPage } from "../../pages/session-page";
@@ -57,10 +58,10 @@ test.describe("Mobile passthrough rendering", () => {
 
     await stripSessionProfileSnapshot(testPage, sessionId);
 
-    // Switch away from Chat and back — mirrors the user flow that re-evaluates
+    // Open a task panel and come back — mirrors the user flow that re-evaluates
     // isPassthroughMode from the (now snapshot-less) session row.
-    await testPage.getByRole("button", { name: "Plan", exact: true }).tap();
-    await testPage.getByRole("button", { name: "Chat", exact: true }).tap();
+    await openTaskPanel(testPage, "plan");
+    await closeTaskPanel(testPage);
 
     await expect(session.passthroughTerminal).toBeVisible({ timeout: 15_000 });
     await expect(session.chat).toBeHidden();

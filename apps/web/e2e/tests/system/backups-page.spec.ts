@@ -1,5 +1,6 @@
 import path from "node:path";
 import { test, expect } from "../../fixtures/test-base";
+import { leaveForSettingsPage } from "../../helpers/settings-menu";
 
 async function deleteAllManualBackups(apiClient: {
   rawRequest: (m: string, p: string) => Promise<Response>;
@@ -115,7 +116,7 @@ test.describe("System Backups page", () => {
       )
       .toBe(true);
 
-    await testPage.locator('a[href="/settings/system/status"]:visible').click();
+    await leaveForSettingsPage(testPage, "/settings/system/status");
     await expect(testPage).toHaveURL(/\/settings\/system\/status(?:\?|$)/);
     await expect(testPage.getByTestId("system-backups-card")).toHaveCount(0);
 
@@ -145,7 +146,7 @@ test.describe("System Backups page", () => {
         response.request().method() === "GET" &&
         new URL(response.url()).pathname.endsWith("/api/v1/system/backups"),
     );
-    await testPage.locator('a[href^="/settings/system/data-storage"]:visible').click();
+    await leaveForSettingsPage(testPage, "/settings/system/data-storage");
     await revalidated;
     await expect(testPage).toHaveURL(/\/settings\/system\/data-storage/);
     await expect(

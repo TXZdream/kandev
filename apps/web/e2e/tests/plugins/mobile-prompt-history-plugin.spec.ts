@@ -4,7 +4,7 @@ import { installFixturePlugin, uninstallFixturePlugin } from "../../helpers/plug
 import { SessionPage } from "../../pages/session-page";
 import { waitForFiniteAnimations } from "../../helpers/pr-capture";
 
-const PANEL_OPTION = "mobile-plugin-panel-option-kandev-plugin-e2e-prompt-history-plugin";
+const PANEL_OPTION = "task-thread-panel-plugin:kandev-plugin-e2e:prompt-history-plugin";
 
 test.describe("Mobile prompt-history fixture", () => {
   test.afterEach(async ({ apiClient }) => uninstallFixturePlugin(apiClient));
@@ -55,10 +55,6 @@ test.describe("Mobile prompt-history fixture", () => {
     await option.tap();
 
     const panel = testPage.getByTestId("fixture-prompt-history-panel");
-    if (!(await panel.isVisible())) {
-      await panelsButton.tap();
-      await option.tap();
-    }
     await expect(panel).toBeVisible({ timeout: 10_000 });
     await expect(panel).toHaveAttribute("data-presentation", "mobile");
     expect(
