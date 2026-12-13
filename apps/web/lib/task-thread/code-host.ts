@@ -1,24 +1,27 @@
 import type { Repository } from "@/lib/types/http";
 
-/**
- * Whether the task's code host should be reported unavailable: the task uses
- * a GitHub repository and the GitHub status check finished without a signed-in
- * connection. Local-only repositories never report a code host.
- */
-export function codeHostUnavailable({
-  taskRepositoryIds,
-  repositories,
-  statusLoaded,
-  authenticated,
-}: {
-  taskRepositoryIds: readonly string[];
-  repositories: readonly Repository[];
-  statusLoaded: boolean;
-  authenticated: boolean | null;
-}): boolean {
-  if (!statusLoaded || authenticated) return false;
+const CODE_HOSTS = ["github", "gitlab"] as const;
+
+export type CodeHost = (typeof CODE_HOSTS)[number];
+
+/** The code hosts behind the task repositories. Local repositories have none. */
+export function taskCodeHosts(
+  taskRepositoryIds: readonly string[],
+  repositories: readonly Repository[],
+): CodeHost[] {
   const ids = new Set(taskRepositoryIds);
-  return repositories.some(
-    (repository) => ids.has(repository.id) && repository.provider === "github",
+  return CODE_HOSTS.filter((host) =>
+    repositories.some((repository) => ids.has(repository.id) && repository.provider === host),
   );
+}
+
+/**
+ * Whether one of the task code hosts finished its status check without a
+ * signed-in connection. `null` means the check has not finished.
+ */
+export function codeHostUnavailable(
+  hosts: readonly CodeHost[],
+  connected: Readonly<Record<CodeHost, boolean | null>>,
+): boolean {
+  return hosts.some((host) => connected[host] === false);
 }

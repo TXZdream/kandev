@@ -4,6 +4,7 @@ import { IconChevronLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import Link from "@/components/routing/app-link";
 import { PRStatusChip } from "@/components/github/pr-status-chip";
+import { MRStatusChip } from "@/components/gitlab/mr-status-chip";
 import { TaskTopBarActionsMenu } from "@/components/task/task-top-bar-actions-menu";
 import { useTaskActionsMenuBoardRow } from "@/components/task/task-page-content-helpers";
 import { WorkflowStepper } from "@/components/task/workflow-stepper";
@@ -69,6 +70,7 @@ export function TaskThreadHeader({
         </div>
         <TaskThreadCodeHostNote task={task} sessionId={sessionId} />
         <PRStatusChip taskId={task.id} />
+        <MRStatusChip taskId={task.id} />
         {hasSessions && <MobileSessionsPicker taskId={task.id} sessionId={sessionId} compact />}
         <TaskThreadPanels taskId={task.id} sessionId={sessionId} isPassthrough={isPassthrough} />
         <TaskTopBarActionsMenu

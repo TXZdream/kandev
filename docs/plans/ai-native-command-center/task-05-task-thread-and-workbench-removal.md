@@ -112,7 +112,9 @@ Slice 3: AC-003.8 for GitHub: when the task uses a GitHub repository and the
 GitHub status check finished without a signed-in connection, the header shows
 the worktree branch and `Code host unavailable`
 (`lib/task-thread/code-host.ts`); local repositories never show it. GitLab
-health is not covered. The panel sheet has a touch-sized close button.
+repositories use the same rule with the GitLab status check, which runs only
+for tasks that use GitLab, and the header shows the merge request chip next to
+the pull request chip. The panel sheet has a touch-sized close button.
 `task-thread.spec.ts` and `mobile-task-thread.spec.ts` are written but have
 not run locally (`git init -b` is unavailable); CI runs them first.
 
@@ -128,7 +130,7 @@ MR E2E specs moved to the Thread chips, and specs for removed panels were
 dropped. Public docs gained a Today and Task Thread page, and the remaining
 panel specifications were deprecated under AC-004.15.
 
-Remaining: preview URL cards, GitLab for AC-003.8, the desktop
+Remaining: preview URL cards, the desktop
 `chat-top-bar` plugin slot (the Thread header does not mount it), and
 dead code: `session-commands.tsx`, `vcs/vcs-dialogs.tsx`, the agent tab
 close setting, and the `savedLayouts` user setting.

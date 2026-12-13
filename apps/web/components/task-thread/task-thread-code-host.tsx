@@ -4,7 +4,8 @@ import { IconGitBranch } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/components/state-provider";
 import { useGitHubStatus } from "@/hooks/domains/github/use-github-status";
-import { codeHostUnavailable } from "@/lib/task-thread/code-host";
+import { useGitLabStatus } from "@/hooks/domains/gitlab/use-gitlab-status";
+import { codeHostUnavailable, taskCodeHosts } from "@/lib/task-thread/code-host";
 import type { Repository, Task } from "@/lib/types/http";
 
 const NO_REPOSITORIES: Repository[] = [];
@@ -24,12 +25,16 @@ export function TaskThreadCodeHostNote({
   const branch = useAppStore((state) =>
     sessionId ? state.taskSessions.items[sessionId]?.worktree_branch : undefined,
   );
-  const { status, loaded } = useGitHubStatus(task.workspace_id);
-  const unavailable = codeHostUnavailable({
-    taskRepositoryIds: (task.repositories ?? []).map((repository) => repository.repository_id),
+  const hosts = taskCodeHosts(
+    (task.repositories ?? []).map((repository) => repository.repository_id),
     repositories,
-    statusLoaded: loaded,
-    authenticated: status?.authenticated ?? null,
+  );
+  const github = useGitHubStatus(task.workspace_id);
+  // An empty workspace id skips the GitLab request for tasks that do not use it.
+  const gitlab = useGitLabStatus(hosts.includes("gitlab") ? task.workspace_id : "");
+  const unavailable = codeHostUnavailable(hosts, {
+    github: github.loaded ? (github.status?.authenticated ?? false) : null,
+    gitlab: gitlab.status?.authenticated ?? (gitlab.loading ? null : false),
   });
   if (!unavailable) return null;
   return (
