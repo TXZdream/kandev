@@ -33,7 +33,7 @@ export class KanbanPage {
   }
 
   async goto(workflowId?: string) {
-    const path = workflowId ? `/?workflowId=${encodeURIComponent(workflowId)}` : "/";
+    const path = workflowId ? `/board?workflowId=${encodeURIComponent(workflowId)}` : "/board";
     await this.page.goto(path);
     await this.board.waitFor({ state: "visible" });
   }

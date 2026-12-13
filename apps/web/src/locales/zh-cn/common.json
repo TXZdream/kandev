@@ -372,6 +372,7 @@
   "todos": "待办",
   "taskRemovalInProgress": "正在离开此任务…",
   "tasks": "任务",
+  "taskReadRefreshFailureNotice": "无法刷新任务详情。当前视图仍可使用。",
   "taskReadTemporarilyUnavailable": "任务暂时不可用",
   "taskReadTemporarilyUnavailableDescription": "Kandev 暂时无法加载此任务。请稍后重试。",
   "taskStateBlocked": "已阻塞",

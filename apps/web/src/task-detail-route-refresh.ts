@@ -1,26 +1,29 @@
 "use client";
 
-import { useCallback, useEffect, useRef } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { useTaskRouteSessionHydrated } from "@/components/task/task-route-session-hydration";
 import { FOREGROUND_EVENT_COALESCE_MS, useForegroundRefresh } from "@/hooks/use-foreground-refresh";
 import { readTaskNavigationIdentity } from "@/lib/state/task-navigation-reads";
+import type { Task } from "@/lib/types/http";
 
 type ReadOptions = NonNullable<Parameters<typeof readTaskNavigationIdentity>[2]>;
 
 /**
  * Keeps the open task's shared navigation read current after foreground returns and
- * reconnects, and returns the explicit Retry that may restart an exhausted read.
+ * reconnects. Returns the task those later reads found, a refresh, and the explicit
+ * Retry that may restart an exhausted read.
  */
-export function useTaskDetailRouteRefresh(taskId: string | null): () => void {
+export function useTaskDetailRouteRefresh(taskId: string | null) {
   const store = useAppStoreApi();
   const routeReady = useTaskRouteSessionHydrated();
   const connectionStatus = useAppStore((state) => state.connection.status);
+  const [latest, setLatest] = useState<Task | null>(null);
   const read = useCallback(
     (options: ReadOptions) => {
       if (!taskId) return Promise.resolve();
       return readTaskNavigationIdentity(store, taskId, { refresh: true, ...options }).then(
-        () => undefined,
+        (identity) => setLatest(identity.task),
         () => undefined,
       );
     },
@@ -38,7 +41,11 @@ export function useTaskDetailRouteRefresh(taskId: string | null): () => void {
   }, [read]);
   useForegroundRefresh(refreshFromForeground, routeReady && Boolean(taskId), taskId);
   useReconnectRefresh(connectionStatus, routeReady, refreshFromForeground);
-  return useCallback(() => void read({ manualRetry: true }), [read]);
+  return {
+    task: latest?.id === taskId ? latest : null,
+    refresh: useCallback(() => void read({}), [read]),
+    retry: useCallback(() => void read({ manualRetry: true }), [read]),
+  };
 }
 
 function useReconnectRefresh(

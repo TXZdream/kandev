@@ -16,24 +16,34 @@ export function TaskRouteContent({
   route: TaskDetailRouteView;
   activeSessionId: string | null;
 }) {
-  const retryTaskRead = useTaskDetailRouteRefresh(route.shellTaskId);
+  const later = useTaskDetailRouteRefresh(route.shellTaskId);
+  const { readState } = route;
+  const retrying = readState.phase === "loading" || readState.phase === "retrying";
   if (route.task && isDetachedManagedConversation(route.task)) {
     return <RetainedManagedConversationTranscript task={route.task} sessionId={activeSessionId} />;
   }
   if (route.task) {
     return (
       <TaskRemovalBoundary taskId={route.task.id}>
-        <TaskThread task={route.task} sessionId={activeSessionId} />
+        <TaskThread
+          task={later.task?.id === route.task.id ? later.task : route.task}
+          sessionId={activeSessionId}
+          readRecovery={{
+            exhausted: readState.exhausted,
+            temporary: readState.temporary,
+            retrying,
+            onRetry: later.retry,
+          }}
+          onTaskChanged={later.refresh}
+        />
       </TaskRemovalBoundary>
     );
   }
-  const { readState } = route;
-  const retrying = readState.phase === "loading" || readState.phase === "retrying";
   return (
     <TaskLoadErrorState
       temporaryError={readState.temporary}
       retrying={retrying}
-      onRetry={readState.temporary ? retryTaskRead : undefined}
+      onRetry={readState.temporary ? later.retry : undefined}
     />
   );
 }

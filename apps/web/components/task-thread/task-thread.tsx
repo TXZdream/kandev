@@ -1,16 +1,23 @@
 "use client";
 
 import { TaskCommands } from "@/components/task-commands";
-import { useMemo } from "react";
-import { useAppStore } from "@/components/state-provider";
+import { useCallback, useMemo, useState } from "react";
+import { ForkReviewTaskStart } from "@/components/task/fork-review-task-start";
+import { TaskArchivedProvider } from "@/components/task/task-archived-context";
+import { TaskLaunchErrorProvider } from "@/components/task/task-launch-error-context";
+import type { TaskNavigationReadRecovery } from "@/components/task/task-navigation-read-feedback";
+import { useWorkflowStepsById } from "@/hooks/domains/kanban/use-workflow-steps-by-id";
 import { TaskChatPanel } from "@/components/task/task-chat-panel";
 import { PassthroughToolbar } from "@/components/task/passthrough-toolbar";
 import { ConfirmationCard } from "@/components/assistant-holds/confirmation-card";
 import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 import type { Task } from "@/lib/types/http";
+import { TaskThreadFeedback } from "./task-thread-feedback";
 import { TaskThreadHeader } from "./task-thread-header";
 import { useTaskOutcomeState } from "./task-thread-outcome";
+import { useLiveTask } from "./use-live-task";
+import { useTaskThreadSession, type TaskThreadSession } from "./use-task-thread-session";
 
 function useTaskHolds(task: Task): AssistantHold[] {
   const holds = useOpenAssistantHolds(task.workspace_id);
@@ -29,49 +36,111 @@ function PinnedDecisions({ holds }: { holds: AssistantHold[] }) {
   );
 }
 
+/** The conversation, or what stands in for it before and in CLI mode. */
+function TaskThreadBody({ task, session }: { task: Task; session: TaskThreadSession }) {
+  const { sessionId } = session;
+  const steps = useWorkflowStepsById(task.workflow_id);
+  if (!sessionId && session.ensureSession.status === "manual_start_required") {
+    return (
+      <div className="flex min-h-0 flex-1 overflow-auto" data-testid="session-chat">
+        <ForkReviewTaskStart key={task.id} task={task} workflowSteps={steps} />
+      </div>
+    );
+  }
+  if (session.isPassthrough) {
+    return (
+      <PassthroughToolbar
+        key={sessionId}
+        sessionId={sessionId}
+        taskId={task.id}
+        isVisible
+        detailActive
+      />
+    );
+  }
+  return (
+    <TaskChatPanel
+      sessionId={sessionId}
+      taskId={sessionId ? task.id : null}
+      statusTaskId={task.id}
+      workspaceId={task.workspace_id}
+      isVisible
+      detailActive
+    />
+  );
+}
+
+/** Feedback about the last stage change, cleared when another task opens. */
+function useMoveError(taskId: string) {
+  const [failure, setFailure] = useState<{ taskId: string; error: unknown } | null>(null);
+  const clear = useCallback(() => setFailure(null), []);
+  const report = useCallback((error: unknown) => setFailure({ taskId, error }), [taskId]);
+  return { error: failure?.taskId === taskId ? failure.error : null, clear, report };
+}
+
 /**
- * A task as one column: outcome header, pinned decisions, then the
- * conversation with the agent and its composer. A CLI-mode session shows the
- * agent's own terminal in place of the conversation.
+ * A task as one column: outcome header, what went wrong, pinned decisions,
+ * then the conversation with the agent and its composer. A CLI-mode session
+ * shows the agent's own terminal in place of the conversation.
  */
-export function TaskThread({ task, sessionId }: { task: Task; sessionId: string | null }) {
+export function TaskThread({
+  task: loadedTask,
+  sessionId: routeSessionId,
+  readRecovery,
+  onTaskChanged,
+}: {
+  task: Task;
+  sessionId: string | null;
+  readRecovery?: TaskNavigationReadRecovery;
+  onTaskChanged: () => void;
+}) {
+  const task = useLiveTask(loadedTask);
+  const session = useTaskThreadSession(task, routeSessionId, onTaskChanged);
+  const { sessionId, isPassthrough, resumption } = session;
   const holds = useTaskHolds(task);
   const outcome = useTaskOutcomeState(task, holds.length);
-  const isPassthrough = useAppStore((state) =>
-    sessionId ? state.taskSessions.items[sessionId]?.is_passthrough === true : false,
-  );
+  const moveError = useMoveError(task.id);
+  const isArchived = task.archived_at != null;
+  const archived = useMemo(() => ({ isArchived }), [isArchived]);
   return (
-    <div className="flex h-full min-h-0 w-full flex-col bg-background" data-testid="task-thread">
-      <TaskCommands task={task} />
-      <TaskThreadHeader
-        task={task}
-        sessionId={sessionId}
-        outcome={outcome}
-        isPassthrough={isPassthrough}
-      />
-      <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-2 md:px-6">
-        <PinnedDecisions holds={holds} />
-        <div className="flex min-h-0 flex-1 flex-col pb-2" data-testid="task-thread-body">
-          {isPassthrough ? (
-            <PassthroughToolbar
-              key={sessionId}
-              sessionId={sessionId}
-              taskId={task.id}
-              isVisible
-              detailActive
-            />
-          ) : (
-            <TaskChatPanel
-              sessionId={sessionId}
-              taskId={sessionId ? task.id : null}
-              statusTaskId={task.id}
-              workspaceId={task.workspace_id}
-              isVisible
-              detailActive
-            />
-          )}
+    <TaskArchivedProvider value={archived}>
+      <TaskLaunchErrorProvider
+        value={{
+          taskId: task.id,
+          workspaceId: task.workspace_id,
+          statusSummary: task.status_summary,
+          repositories: task.repositories,
+          automaticRecovery: resumption,
+          automaticRecoveryOwnerSessionId: session.recoveryOwnedByChat ? sessionId : null,
+        }}
+      >
+        <div
+          className="flex h-full min-h-0 w-full flex-col bg-background"
+          data-testid="task-thread"
+        >
+          <TaskCommands task={task} />
+          <TaskThreadHeader
+            task={task}
+            sessionId={sessionId}
+            outcome={outcome}
+            isPassthrough={isPassthrough}
+            onMoveStart={moveError.clear}
+            onMoveError={moveError.report}
+          />
+          <TaskThreadFeedback
+            workspaceId={task.workspace_id}
+            session={session}
+            moveError={moveError.error}
+            readRecovery={readRecovery}
+          />
+          <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-2 md:px-6">
+            <PinnedDecisions holds={holds} />
+            <div className="flex min-h-0 flex-1 flex-col pb-2" data-testid="task-thread-body">
+              <TaskThreadBody task={task} session={session} />
+            </div>
+          </div>
         </div>
-      </div>
-    </div>
+      </TaskLaunchErrorProvider>
+    </TaskArchivedProvider>
   );
 }

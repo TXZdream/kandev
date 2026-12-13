@@ -2992,5 +2992,6 @@
   "taskThreadOutcomeDone": "완료",
   "taskThreadOutcomeFailed": "실패",
   "taskThreadOutcomeIdle": "대기 중",
-  "taskThreadCodeHostUnavailable": "코드 호스트를 사용할 수 없음"
+  "taskThreadCodeHostUnavailable": "코드 호스트를 사용할 수 없음",
+  "openTaskSwitcherFor": "작업 전환기 열기: {{title}}"
 }

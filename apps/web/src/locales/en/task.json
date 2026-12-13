@@ -2992,5 +2992,6 @@
   "taskThreadOutcomeDone": "Done",
   "taskThreadOutcomeFailed": "Failed",
   "taskThreadOutcomeIdle": "Idle",
-  "taskThreadCodeHostUnavailable": "Code host unavailable"
+  "taskThreadCodeHostUnavailable": "Code host unavailable",
+  "openTaskSwitcherFor": "Open task switcher: {{title}}"
 }

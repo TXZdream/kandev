@@ -254,6 +254,13 @@ workspace_changes:
 - Outcome state mapping: running session → `Working`; open clarification or
   hold → `Needs you`; PR open with passing checks → `Ready for review`; task
   completed → `Done`; failed session or failed checks → `Failed`.
+- `useTaskThreadSession` owns the session lifecycle of an open task: it picks
+  the session to show, ensures the first one, resumes it after a restart, and
+  marks it focused. `TaskThreadFeedback` reports task-level failures (stage
+  move, session start, recovery, stale task read) between the header and the
+  conversation. `useLiveTask` merges later board events into the loaded task.
+- On a phone the title opens the task picker and the header carries the app
+  navigation trigger, because the sidebar is hidden there.
 - Legacy query parameters are read and discarded by the route loader
   (AC-003.7).
 - A CLI-mode session (`is_passthrough`) renders its agent terminal as the

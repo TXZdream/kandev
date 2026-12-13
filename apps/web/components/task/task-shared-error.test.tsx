@@ -84,11 +84,7 @@ describe("TaskSharedError", () => {
 
   it("uses the mobile drawer for the same task error", () => {
     state.isMobile = true;
-    render(<TaskSharedError reserveMobileTopBar />);
-
-    expect(screen.getByTestId("task-shared-error").className).toContain(
-      "mt-[calc(3.5rem+1px+env(safe-area-inset-top,0px))]",
-    );
+    render(<TaskSharedError />);
 
     fireEvent.click(screen.getByTestId("task-shared-error-details"));
     expect(screen.getByTestId("task-shared-error-details-content")).toBeTruthy();

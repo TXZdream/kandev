@@ -368,6 +368,7 @@
   "todos": "Tarefas por fazer",
   "taskRemovalInProgress": "A sair desta tarefa...",
   "tasks": "Tarefas",
+  "taskReadRefreshFailureNotice": "Não foi possível atualizar os detalhes da tarefa. A vista atual continua disponível.",
   "taskReadTemporarilyUnavailable": "Tarefa temporariamente indisponível",
   "taskReadTemporarilyUnavailableDescription": "O Kandev não conseguiu carregar esta tarefa de momento. Tente novamente dentro de instantes.",
   "taskStateBlocked": "Bloqueada",

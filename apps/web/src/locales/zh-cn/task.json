@@ -2992,5 +2992,6 @@
   "taskThreadOutcomeDone": "已完成",
   "taskThreadOutcomeFailed": "失败",
   "taskThreadOutcomeIdle": "空闲",
-  "taskThreadCodeHostUnavailable": "代码托管平台不可用"
+  "taskThreadCodeHostUnavailable": "代码托管平台不可用",
+  "openTaskSwitcherFor": "打开任务切换器：{{title}}"
 }

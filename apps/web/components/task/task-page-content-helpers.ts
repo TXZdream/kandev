@@ -24,33 +24,6 @@ export type TaskTopbarRepository = {
   browserUrl: string | null;
 };
 
-export function shouldReservePageLevelMobileFeedbackOffset(params: {
-  isMobile: boolean;
-  hasTaskMoveError: boolean;
-  hasEnsureSessionError: boolean;
-  hasBootstrapRecoveryError: boolean;
-  hasTaskReadRecovery?: boolean;
-  hasComposerRecoveryOwner?: boolean;
-  effectiveSessionId: string | null;
-  isSessionPassthrough: boolean;
-  hasResumptionError: boolean;
-  hasResumptionNotice: boolean;
-  hasStatusUnavailable: boolean;
-}): boolean {
-  const hasPageRecoveryFeedback = params.hasBootstrapRecoveryError
-    ? Boolean(params.effectiveSessionId && params.isSessionPassthrough)
-    : params.hasStatusUnavailable ||
-      (!params.hasComposerRecoveryOwner &&
-        (params.hasResumptionError || params.hasResumptionNotice));
-  return (
-    params.isMobile &&
-    (params.hasTaskMoveError ||
-      params.hasEnsureSessionError ||
-      Boolean(params.hasTaskReadRecovery) ||
-      hasPageRecoveryFeedback)
-  );
-}
-
 export function resolveTaskPageBootstrapRecoveryError(
   statusSummary: TaskStatusSummary | null | undefined,
   sessionId: string | null,
