@@ -658,25 +658,8 @@ func (s *Service) MoveTask(ctx context.Context, id string, workflowID string, wo
 	return s.MoveTaskWithOptions(ctx, id, workflowID, workflowStepID, position, MoveTaskOptions{})
 }
 
-// MoveTaskWithOptions moves a task with explicit caller options. A move to
-// another workflow is journaled so it can be undone.
+// MoveTaskWithOptions moves a task with explicit caller options.
 func (s *Service) MoveTaskWithOptions(
-	ctx context.Context,
-	id string,
-	workflowID string,
-	workflowStepID string,
-	position int,
-	opts MoveTaskOptions,
-) (*MoveTaskResult, error) {
-	before := s.workflowChangeJournalSubject(ctx, id, opts)
-	result, err := s.moveTaskWithOptions(ctx, id, workflowID, workflowStepID, position, opts)
-	if err == nil && before != nil && result != nil && !result.AlreadyApplied {
-		s.journalWorkflowChange(ctx, before, opts.WorkflowChange.OriginSessionID)
-	}
-	return result, err
-}
-
-func (s *Service) moveTaskWithOptions(
 	ctx context.Context,
 	id string,
 	workflowID string,

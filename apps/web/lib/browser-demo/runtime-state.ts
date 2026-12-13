@@ -206,7 +206,6 @@ export const conversationRuntime = createDemoConversationRuntime(socketMessage);
 
 export const DEMO_ENVIRONMENT_ID = "demo-environment";
 
-
 export const TASK_UPDATED_EVENT = "task.updated";
 
 export const DEMO_TIMESTAMP = "2026-07-18T12:00:00.000Z";

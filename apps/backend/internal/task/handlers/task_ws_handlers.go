@@ -554,7 +554,7 @@ func (h *TaskHandlers) wsMoveTask(ctx context.Context, msg *ws.Message) (*ws.Mes
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "workflow_step_id is required", nil)
 	}
 
-	result, err := h.service.MoveTaskWithOptions(
+	result, err := h.service.MoveTaskJournaled(
 		ctx,
 		req.ID,
 		req.WorkflowID,

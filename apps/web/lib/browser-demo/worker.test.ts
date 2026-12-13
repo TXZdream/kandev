@@ -431,5 +431,4 @@ describe("browser demo worker WebSocket runtime", () => {
     expect(apiContract.payload.content).toContain("TestDashboardFixtureMatchesWebClient");
     expect(webManifest.payload.content).toContain('"name": "@acme/web"');
   });
-
 });

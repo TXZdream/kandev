@@ -36,7 +36,7 @@ func testBuiltinStoreRevisionsDefaultsAndAtomicGrant(t *testing.T, repo *sqliteR
 	require.ErrorIs(t, err, mcpconfig.ErrBuiltinPolicyConflict)
 	preferences := initial.Preferences
 	preferences.UpdatedBy, preferences.UpdatedAt = "human", time.Now().UTC()
-	preferences.Packages = mcpconfig.BuiltinPackageChoices{p.PackageConfiguration: "on"}
+	preferences.Packages = mcpconfig.BuiltinPackageChoices{p.PackageDiagnostics: "on"}
 	_, err = store.PutBuiltinTaskPreferences(ctx, preferences, 0, 0, p.SurfaceKanbanTask)
 	require.ErrorIs(t, err, mcpconfig.ErrBuiltinPolicyConflict)
 	snapshot, err := store.PutBuiltinTaskPreferences(ctx, preferences, 0, 1, p.SurfaceKanbanTask)
@@ -46,17 +46,17 @@ func testBuiltinStoreRevisionsDefaultsAndAtomicGrant(t *testing.T, repo *sqliteR
 	require.NoError(t, err)
 	require.EqualValues(t, 1, unchanged.Preferences.Revision, "no-op save keeps the revision")
 	policy = snapshot.Policy
-	policy.Packages[p.PackageConfiguration] = "blocked"
+	policy.Packages[p.PackageDiagnostics] = "blocked"
 	_, err = store.PutBuiltinWorkspacePolicy(ctx, policy, 1)
 	require.NoError(t, err)
 	_, err = store.PutBuiltinTaskPreferences(ctx, preferences, 1, 2, p.SurfaceKanbanTask)
 	require.ErrorIs(t, err, mcpconfig.ErrBuiltinPackageBlocked)
 	current, err := store.GetBuiltinPolicySnapshot(ctx, "workspace", "task")
 	require.NoError(t, err)
-	require.Equal(t, "on", current.Preferences.Packages[p.PackageConfiguration], "workspace blocking preserves the saved task choice")
+	require.Equal(t, "on", current.Preferences.Packages[p.PackageDiagnostics], "workspace blocking preserves the saved task choice")
 	manifest, err := mcpconfig.ResolveBuiltinPackages("workspace", "task", p.SurfaceKanbanTask, current.Policy, current.Preferences)
 	require.NoError(t, err)
-	require.NotContains(t, manifest.Packages, p.PackageConfiguration)
+	require.NotContains(t, manifest.Packages, p.PackageDiagnostics)
 }
 
 func TestBuiltinStoreRejectsForeignTaskAndCorruptPolicy(t *testing.T) {

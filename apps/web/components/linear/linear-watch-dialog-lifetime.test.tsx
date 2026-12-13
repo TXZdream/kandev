@@ -22,6 +22,10 @@ import {
   store,
   watch,
 } from "./linear-watch-dialog-lifetime.test-helpers";
+
+// CodeMirror is slow to mount in jsdom. Only the unrelated prompt renderer is
+// replaced; the edited query input is shipped code.
+vi.mock("@uiw/react-codemirror", () => ({ default: () => null }));
 import { LinearIssueWatchDialog } from "./linear-issue-watch-dialog";
 import { useLinearIssueWatches } from "@/hooks/domains/linear/use-linear-issue-watches";
 import type { LinearIssueWatch } from "@/lib/types/linear";

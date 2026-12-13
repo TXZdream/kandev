@@ -41,7 +41,6 @@ vi.mock("./antigravity-login-dialog", () => ({
   },
 }));
 
-
 afterEach(() => {
   cleanup();
   mocks.state.cliLoginOpen = false;

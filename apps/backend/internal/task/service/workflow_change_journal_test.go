@@ -41,11 +41,11 @@ func (j *recordingChangeJournal) only(t *testing.T) *wfmodels.WorkspaceChange {
 func moveToTarget(t *testing.T, fixture workflowChangeFixture) {
 	t.Helper()
 	fixture.svc.SetWorkflowMovePreflight(&workflowChangePreflightRecorder{})
-	if _, err := fixture.svc.MoveTaskWithOptions(
+	if _, err := fixture.svc.MoveTaskJournaled(
 		context.Background(), fixture.task.ID, "workflow-target", "target-analysis", 0,
 		MoveTaskOptions{AllowActivePrimarySession: true, WorkflowChange: fixture.request},
 	); err != nil {
-		t.Fatalf("MoveTaskWithOptions: %v", err)
+		t.Fatalf("MoveTaskJournaled: %v", err)
 	}
 }
 

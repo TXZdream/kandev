@@ -42,6 +42,24 @@ func (s *Service) workflowChangeJournalSubject(ctx context.Context, id string, o
 	return task
 }
 
+// MoveTaskJournaled moves a task like MoveTaskWithOptions and journals a move to
+// another workflow so it can be undone.
+func (s *Service) MoveTaskJournaled(
+	ctx context.Context,
+	id string,
+	workflowID string,
+	workflowStepID string,
+	position int,
+	opts MoveTaskOptions,
+) (*MoveTaskResult, error) {
+	before := s.workflowChangeJournalSubject(ctx, id, opts)
+	result, err := s.MoveTaskWithOptions(ctx, id, workflowID, workflowStepID, position, opts)
+	if err == nil && before != nil && result != nil && !result.AlreadyApplied {
+		s.journalWorkflowChange(ctx, before, opts.WorkflowChange.OriginSessionID)
+	}
+	return result, err
+}
+
 func (s *Service) journalWorkflowChange(ctx context.Context, before *models.Task, originSessionID string) {
 	after, err := s.tasks.GetTask(ctx, before.ID)
 	if err != nil || after.WorkflowID == before.WorkflowID {

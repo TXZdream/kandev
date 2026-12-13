@@ -22,6 +22,10 @@ import {
   watch,
 } from "./sentry-watch-dialog-lifetime.test-helpers";
 
+// CodeMirror is slow to mount in jsdom. Only the unrelated prompt renderer is
+// replaced; the edited query input is shipped code.
+vi.mock("@uiw/react-codemirror", () => ({ default: () => null }));
+
 import { SentryIntegrationPage } from "./sentry-settings";
 import { SentryIssueWatchDialog } from "./sentry-issue-watch-dialog";
 import { useSentryIssueWatches } from "@/hooks/domains/sentry/use-sentry-issue-watches";

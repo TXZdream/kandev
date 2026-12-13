@@ -24,6 +24,10 @@ import {
   type Watch,
 } from "./watch-dialog-ownership.test-helpers";
 
+// CodeMirror is slow to mount in jsdom. Only the unrelated prompt renderer is
+// replaced; the edited query input is shipped code.
+vi.mock("@uiw/react-codemirror", () => ({ default: () => null }));
+
 let active: ReturnType<typeof transport>;
 afterEach(async () => {
   await active?.dispose();

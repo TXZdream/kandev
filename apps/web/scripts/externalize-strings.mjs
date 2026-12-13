@@ -289,11 +289,7 @@ const canUseHooks = (name) => /^[A-Z]/.test(name) || /^use[A-Z]/.test(name);
  *    name or default value changes what we send and what gets persisted.
  *  - test helpers and fixtures are not shipped UI.
  */
-const EXCLUDED = [
-  /^lib\/api\//,
-  /^lib\/types\//,
-  /\.(test-helpers|fixtures|mocks)\.tsx?$/,
-];
+const EXCLUDED = [/^lib\/api\//, /^lib\/types\//, /\.(test-helpers|fixtures|mocks)\.tsx?$/];
 const isExcluded = (abs) => {
   const rel = path.relative(ROOT, abs).replace(/\\/g, "/");
   return EXCLUDED.some((re) => re.test(rel));

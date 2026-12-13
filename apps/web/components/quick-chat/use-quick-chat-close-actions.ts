@@ -10,7 +10,10 @@ import {
 import type { DeleteTaskParams } from "@/lib/api/domains/kanban-api";
 import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
 import type { QuickChatSession } from "@/lib/state/slices/ui/types";
-import { adjacentQuickChatTabReference, conversationTabReference } from "./use-quick-chat-tab-order";
+import {
+  adjacentQuickChatTabReference,
+  conversationTabReference,
+} from "./use-quick-chat-tab-order";
 
 export type QuickChatCloseStore = {
   sessions: QuickChatSession[];

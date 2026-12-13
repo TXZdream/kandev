@@ -9,14 +9,10 @@ vi.mock("../client", async (importOriginal) => {
 vi.mock("@/lib/ws/connection", () => ({ getWebSocketClient: vi.fn() }));
 
 import { ApiError } from "../client";
-import {
-  isAgentMcpRecoveryBusyError,
-  retryAgentMcpConnection,
-} from "./session-api";
+import { isAgentMcpRecoveryBusyError, retryAgentMcpConnection } from "./session-api";
 
 describe("task MCP recovery API", () => {
   beforeEach(() => fetchJson.mockReset());
-
 
   it("posts only the native server ID to retry and returns typed readiness", async () => {
     fetchJson.mockResolvedValue({
