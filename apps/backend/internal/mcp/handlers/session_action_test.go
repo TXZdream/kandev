@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"context"
 	"net/http"
 	"testing"
 
@@ -147,4 +148,34 @@ func TestInterruptHoldRequiresCurrentChildBeforeDelivery(t *testing.T) {
 	require.Contains(t, string(send().Payload), "sent")
 	require.Len(t, orch.interruptCalls, 1)
 	require.Equal(t, 1, orch.queue.GetStatus(ctx, session.ID).Count)
+}
+
+func TestClarificationDispatchBindsAskingSession(t *testing.T) {
+	svc, repo := newTestTaskService(t)
+	parent, child, caller, other := seedParentQuestionScenario(t, svc, repo)
+	h, orch := newMessageTaskHandler(t, svc, repo)
+	pauser := &recordingClarificationInputPauser{count: 1}
+	h.inputPauser = pauser
+	d := ws.NewDispatcher()
+	h.RegisterHandlers(d)
+	ctx := mcpscope.WithPrincipal(t.Context(), mcpscope.Principal{WorkspaceID: parent.WorkspaceID, CallerTaskID: parent.ID, CallerSessionID: caller.ID, Surface: mcpprofile.SurfaceKanbanTask})
+	for _, action := range []string{ws.ActionMCPClarificationTimeout, ws.ActionMCPAskParentQuestion, ws.ActionMCPAskUserQuestion} {
+		for _, tc := range []struct {
+			ctx           context.Context
+			task, session string
+		}{
+			{ctx, child.ID, other.ID}, {ctx, child.ID, caller.ID}, {t.Context(), parent.ID, caller.ID},
+		} {
+			msg := makeWSMessage(t, action, map[string]any{"session_id": tc.session, "task_id": tc.task})
+			resp, err := d.Dispatch(tc.ctx, msg)
+			require.NoError(t, err)
+			assertWSError(t, resp, ws.ErrorCodeForbidden)
+		}
+	}
+	require.Empty(t, pauser.sessions)
+	require.Zero(t, orch.queue.GetStatus(ctx, caller.ID).Count)
+	resp, err := d.Dispatch(ctx, makeWSMessage(t, ws.ActionMCPClarificationTimeout, map[string]any{"session_id": caller.ID}))
+	require.NoError(t, err)
+	require.Equal(t, ws.MessageTypeResponse, resp.Type)
+	require.Equal(t, []string{caller.ID}, pauser.sessions)
 }

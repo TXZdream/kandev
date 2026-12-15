@@ -10,6 +10,7 @@ import (
 	"github.com/kandev/kandev/internal/auth/authn"
 	"github.com/kandev/kandev/internal/clarification"
 	"github.com/kandev/kandev/internal/events/bus"
+	mcporigin "github.com/kandev/kandev/internal/mcp/origin"
 	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/task/models"
@@ -828,3 +829,32 @@ func TestHandleListPendingQuestions_ExcludesResolvedBundle_EndToEnd(t *testing.T
 type assertError string
 
 func (e assertError) Error() string { return string(e) }
+
+func TestQuestionOperatorDispatch(t *testing.T) {
+	svc, repo := newTestTaskService(t)
+	taskID, sessionID := seedBundle(t, t.Context(), svc, repo, "operator-only")
+	h := &Handlers{taskSvc: svc, clarificationBundles: repo, clarificationResolver: newTestResolver(t, clarification.NewStore(time.Minute), repo, svc), logger: testLogger(t)}
+	d := ws.NewDispatcher()
+	h.RegisterHandlers(d)
+	task, err := svc.GetTask(t.Context(), taskID)
+	require.NoError(t, err)
+	agent := mcpscope.WithPrincipal(t.Context(), mcpscope.Principal{WorkspaceID: task.WorkspaceID, CallerTaskID: taskID, CallerSessionID: sessionID, Surface: mcpprofile.SurfaceKanbanTask})
+	list := makeWSMessage(t, ws.ActionMCPListPendingQuestions, map[string]any{})
+	answer := makeWSMessage(t, ws.ActionMCPAnswerQuestion, map[string]any{"pending_id": "operator-only", "rejected": true})
+	for _, msg := range []*ws.Message{list, answer} {
+		for _, ctx := range []context.Context{t.Context(), agent} {
+			resp, err := d.Dispatch(ctx, msg)
+			require.NoError(t, err)
+			assertWSError(t, resp, ws.ErrorCodeForbidden)
+		}
+	}
+	external := mcporigin.WithTrustedExternalTransport(t.Context())
+	resp, err := d.Dispatch(external, list)
+	require.NoError(t, err)
+	require.Contains(t, string(resp.Payload), "operator-only")
+	resp, err = d.Dispatch(external, answer)
+	require.NoError(t, err)
+	var body answerQuestionResponse
+	require.NoError(t, json.Unmarshal(resp.Payload, &body))
+	require.True(t, body.Claimed)
+}

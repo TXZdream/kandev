@@ -4,8 +4,10 @@ import (
 	"context"
 	"encoding/json"
 	"testing"
+	"time"
 
 	"github.com/kandev/kandev/internal/orchestrator"
+	promptservice "github.com/kandev/kandev/internal/prompts/service"
 	"github.com/kandev/kandev/internal/task/models"
 	"github.com/kandev/kandev/internal/task/service"
 	v1 "github.com/kandev/kandev/pkg/api/v1"
@@ -168,7 +170,7 @@ func responseField(t *testing.T, response *ws.Message, field string) string {
 func TestHandleMessageTask_AnswersParentQuestionIdempotently(t *testing.T) {
 	svc, repo := newTestTaskService(t)
 	parent, child, _, childSession := seedParentQuestionScenario(t, svc, repo)
-	h, _ := newMessageTaskHandler(t, svc, repo)
+	h, orch := newMessageTaskHandler(t, svc, repo)
 	h.inputPauser = &recordingClarificationInputPauser{}
 
 	questionResp, err := h.handleAskParentQuestion(context.Background(), parentQuestionMessage(t, child.ID, childSession.ID))
@@ -179,6 +181,16 @@ func TestHandleMessageTask_AnswersParentQuestionIdempotently(t *testing.T) {
 
 	answer := senderPayload(child.ID, "Use Postgres.", parent.ID)
 	answer["reply_to_question_id"] = questionID
+	orch.startCreatedErr = context.Canceled
+	failed, err := h.handleMessageTask(t.Context(), makeWSMessage(t, ws.ActionMCPMessageTask, answer))
+	require.NoError(t, err)
+	assertWSError(t, failed, ws.ErrorCodeInternalError)
+	pending, err := svc.GetMessage(t.Context(), questionID)
+	require.NoError(t, err)
+	require.True(t, pending.RequestsInput)
+	require.Equal(t, parentQuestionStatusPending, pending.Metadata[models.MetaKeyParentQuestionStatus])
+	require.NotContains(t, pending.Metadata, models.MetaKeyParentQuestionResponse)
+	orch.startCreatedErr = nil
 	answerResp, err := h.handleMessageTask(context.Background(), makeWSMessage(t, ws.ActionMCPMessageTask, answer))
 	require.NoError(t, err)
 	require.Equal(t, ws.MessageTypeResponse, answerResp.Type)
@@ -288,4 +300,74 @@ func TestHandleMessageTask_ParentQuestionFollowsAskingSession(t *testing.T) {
 	require.Len(t, orch.promptCalls, 1)
 	require.Equal(t, asking.ID, orch.promptCalls[0].sessionID)
 	require.Contains(t, orch.promptCalls[0].prompt, "Choose SQLite")
+}
+
+type parentAnswerBarrier struct {
+	arrived chan struct{}
+	release chan struct{}
+}
+
+func (b parentAnswerBarrier) ResolvePromptReferences(ctx context.Context, _ string) ([]promptservice.PromptReferenceExpansion, error) {
+	b.arrived <- struct{}{}
+	select {
+	case <-b.release:
+		return nil, nil
+	case <-ctx.Done():
+		return nil, ctx.Err()
+	}
+}
+
+func TestHandleMessageTask_ConcurrentParentQuestionRepliesDeliverOnce(t *testing.T) {
+	ctx, cancel := context.WithTimeout(t.Context(), 10*time.Second)
+	defer cancel()
+	svc, repo := newTestTaskService(t)
+	parent, child, _, asking := seedParentQuestionScenario(t, svc, repo)
+	h, orch := newMessageTaskHandler(t, svc, repo)
+	h.inputPauser = &recordingClarificationInputPauser{}
+	question, err := h.handleAskParentQuestion(ctx, parentQuestionMessage(t, child.ID, asking.ID))
+	require.NoError(t, err)
+	var q struct {
+		ID string `json:"question_id"`
+	}
+	require.NoError(t, json.Unmarshal(question.Payload, &q))
+	require.NotEmpty(t, q.ID)
+	barrier := parentAnswerBarrier{make(chan struct{}, 2), make(chan struct{})}
+	h.SetPromptReferenceResolver(barrier)
+	type result struct {
+		response *ws.Message
+		err      error
+	}
+	results := make(chan result, 2)
+	for _, answer := range []string{"Use @SQLite", "Use @Postgres"} {
+		payload := senderPayload(child.ID, answer, parent.ID)
+		payload["reply_to_question_id"] = q.ID
+		msg := makeWSMessage(t, ws.ActionMCPMessageTask, payload)
+		go func() { resp, sendErr := h.handleMessageTask(ctx, msg); results <- result{resp, sendErr} }()
+	}
+	// Both sends have observed the same pending question before either claims it.
+	for range 2 {
+		select {
+		case <-barrier.arrived:
+		case <-ctx.Done():
+			t.Fatal(ctx.Err())
+		}
+	}
+	close(barrier.release)
+	var statuses []string
+	for range 2 {
+		r := <-results
+		require.NoError(t, r.err)
+		require.Equal(t, ws.MessageTypeResponse, r.response.Type, string(r.response.Payload))
+		var receipt struct {
+			Status string `json:"status"`
+		}
+		require.NoError(t, json.Unmarshal(r.response.Payload, &receipt))
+		statuses = append(statuses, receipt.Status)
+	}
+	require.Len(t, orch.startCreatedCalls, 1)
+	require.ElementsMatch(t, []string{"started", "already_answered"}, statuses)
+	stored, err := svc.GetMessage(ctx, q.ID)
+	require.NoError(t, err)
+	require.False(t, stored.RequestsInput)
+	require.Contains(t, orch.startCreatedCalls[0].prompt, stored.Metadata[models.MetaKeyParentQuestionResponse])
 }

@@ -690,16 +690,16 @@ func (h *Handlers) registerTaskPlanHandlers(d *guardedMCPDispatcher) {
 }
 
 func (h *Handlers) registerTaskQuestionHandlers(d *guardedMCPDispatcher) {
-	d.RegisterFunc(ws.ActionMCPAskUserQuestion, h.handleAskUserQuestion)
-	d.RegisterFunc(ws.ActionMCPAskParentQuestion, h.handleAskParentQuestion)
-	d.RegisterFunc(ws.ActionMCPClarificationTimeout, h.handleClarificationTimeout)
+	d.RegisterFunc(ws.ActionMCPAskUserQuestion, h.boundClarification(h.handleAskUserQuestion))
+	d.RegisterFunc(ws.ActionMCPAskParentQuestion, h.boundClarification(h.handleAskParentQuestion))
+	d.RegisterFunc(ws.ActionMCPClarificationTimeout, h.boundClarification(h.handleClarificationTimeout))
 	d.RegisterFunc(ws.ActionMCPCancelNativeClarification, h.handleCancelNativeClarification)
 	if h.diagnosticBundles != nil && h.diagnosticMaterializer != nil {
 		d.RegisterFunc(ws.ActionMCPGetDiagnosticBundle, h.handleGetDiagnosticBundle)
 	}
 	if h.clarificationResolver != nil && h.clarificationBundles != nil {
-		d.RegisterFunc(ws.ActionMCPListPendingQuestions, h.handleListPendingQuestions)
-		d.RegisterFunc(ws.ActionMCPAnswerQuestion, h.handleAnswerQuestion)
+		d.RegisterFunc(ws.ActionMCPListPendingQuestions, questionOperator(h.handleListPendingQuestions))
+		d.RegisterFunc(ws.ActionMCPAnswerQuestion, questionOperator(h.handleAnswerQuestion))
 	}
 }
 
@@ -3137,11 +3137,7 @@ func (h *Handlers) handleMessageTask(ctx context.Context, msg *ws.Message) (*ws.
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)
 	}
 	if parentReply != nil && parentReply.alreadyAnswered {
-		return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{
-			"task_id":              req.TaskID,
-			"reply_to_question_id": req.ReplyToQuestionID,
-			stopTaskStatusKey:      "already_answered",
-		})
+		return answeredParentQuestion(msg, req)
 	}
 
 	session, pinnedTarget, errResp := h.resolvePeerRecipient(ctx, msg, req, parentReply)
@@ -3182,10 +3178,15 @@ func (h *Handlers) handleMessageTask(ctx context.Context, msg *ws.Message) (*ws.
 	if parentReply != nil {
 		// Claim the durable question before dispatch. A failed status update after
 		// delivery would make a retry send the same answer a second time.
-		if err := h.markParentQuestionAnswered(ctx, parentReply.message, req.Prompt); err != nil {
+		claimed, won, claimErr := h.taskSvc.TransitionParentQuestion(ctx, parentReply.message, &req.Prompt)
+		if claimErr != nil || !won {
 			h.rejectSendOperationBeforeDispatch(ctx, claim.operation)
-			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "parent question could not be claimed: "+err.Error(), nil)
+			if claimErr != nil {
+				return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeConflict, "The parent question could not be claimed. Check the current question before retrying.", nil)
+			}
+			return answeredParentQuestion(msg, req)
 		}
+		parentReply.message = claimed
 	}
 
 	// The sender session is the causal actor for anything this dispatch does

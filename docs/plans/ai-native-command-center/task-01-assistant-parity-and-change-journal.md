@@ -374,8 +374,34 @@ Correlated parent answers target the original asking session, even if
 another session is primary. An explicit mismatch leaves the question
 pending. Desktop and mobile autopilot scenarios verified child resumption
 and waiting indicators. A queued question reached the busy parent after
-its turn ended. Check concurrent claims independently of sequential retries.
+its turn ended.
 
 The combined peer interrupt and parent reply run passed 1,426 top-level
 MCP handler and server tests and scoped Go lint. The two-session test
 verified that only the asking session received the answer.
+
+### Concurrent parent answers and clarification ownership
+
+Two replies can both observe a pending question before delivery. Serialize
+the claim with the conversation revision. Compare the child task, parent,
+session, question version and pending state before committing an answer.
+Only the winner dispatches. A failed delivery releases only its own claim.
+The transaction returns a conversation receipt for each committed change.
+
+SQLite and PostgreSQL 16.2 tests exercised simultaneous claims, reparenting,
+release, retry and a stale release after a new answer. The handler test
+synchronized two senders after validation and observed one launch and one
+already-answered result. A separate dispatch test rejected a foreign task,
+a foreign session and a missing principal before asking or pausing.
+
+The pending-question and answer actions enforce transport ownership
+during dispatch. A task conversation cannot claim an operator answer.
+External MCP retains caller visibility checks. Automation retains its
+workspace filter and self-exclusion. Native cancellation also requires
+the trusted internal call and matching execution session.
+
+All 1,429 top-level MCP handler and server tests passed, including
+failed delivery followed by a successful retry. Six Chromium desktop
+and phone cases verified user clarification, timeout recovery and
+autopilot question delivery. Scoped Go lint, SQL guard and race-enabled
+store conformance passed with SQLite and isolated PostgreSQL 16.2.

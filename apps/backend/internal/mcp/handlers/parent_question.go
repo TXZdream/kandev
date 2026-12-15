@@ -6,10 +6,10 @@ import (
 	"errors"
 	"fmt"
 	"strings"
-	"time"
 
 	"github.com/google/uuid"
 	"github.com/kandev/kandev/internal/clarification"
+	"github.com/kandev/kandev/internal/common/constants"
 	"github.com/kandev/kandev/internal/orchestrator"
 	"github.com/kandev/kandev/internal/task/models"
 	"github.com/kandev/kandev/internal/task/service"
@@ -270,32 +270,19 @@ func validateParentQuestionOwnership(question *models.Message, targetTaskID stri
 	return nil
 }
 
-func (h *Handlers) markParentQuestionAnswered(ctx context.Context, question *models.Message, answer string) error {
-	if question == nil || h.taskSvc == nil {
-		return errors.New("parent question is not available")
-	}
-	metadata := cloneTaskMessageMetadataMap(question.Metadata)
-	metadata[stopTaskStatusKey] = parentQuestionStatusAnswered
-	metadata[models.MetaKeyParentQuestionStatus] = parentQuestionStatusAnswered
-	metadata[models.MetaKeyParentQuestionResponse] = answer
-	metadata["parent_question_answered_at"] = time.Now().UTC().Format(time.RFC3339Nano)
-	question.Metadata = metadata
-	question.RequestsInput = false
-	return h.taskSvc.UpdateMessage(ctx, question)
+func answeredParentQuestion(msg *ws.Message, req messageTaskRequest) (*ws.Message, error) {
+	return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{
+		"task_id":              req.TaskID,
+		"reply_to_question_id": req.ReplyToQuestionID,
+		stopTaskStatusKey:      "already_answered",
+	})
 }
 
 func (h *Handlers) restoreParentQuestionPending(ctx context.Context, question *models.Message) error {
-	if question == nil || h.taskSvc == nil {
-		return errors.New("parent question is not available")
-	}
-	metadata := cloneTaskMessageMetadataMap(question.Metadata)
-	metadata[stopTaskStatusKey] = parentQuestionStatusPending
-	metadata[models.MetaKeyParentQuestionStatus] = parentQuestionStatusPending
-	delete(metadata, models.MetaKeyParentQuestionResponse)
-	delete(metadata, "parent_question_answered_at")
-	question.Metadata = metadata
-	question.RequestsInput = true
-	return h.taskSvc.UpdateMessage(ctx, question)
+	restoreCtx, cancel := context.WithTimeout(context.WithoutCancel(ctx), constants.StepHistoryWriteTimeout)
+	defer cancel()
+	_, _, err := h.taskSvc.TransitionParentQuestion(restoreCtx, question, nil)
+	return err
 }
 
 func parentQuestionMetadata(questionID string, parentTask, childTask *models.Task, questions []clarification.Question, questionContext string) map[string]interface{} {

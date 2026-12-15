@@ -119,3 +119,22 @@ func (h *Handlers) reviewChildStop(ctx context.Context, msg *ws.Message, req sto
 	}
 	return h.storeAssistantHold(ctx, &stored, p, irreversibleActions[msg.Action], affected)
 }
+
+// Questions and timeouts can pause the caller. Neither action may choose a
+// different task or session, even when the request omits its task ID.
+func (h *Handlers) boundClarification(next ws.HandlerFunc) ws.HandlerFunc {
+	return func(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+		var owner struct {
+			TaskID    string `json:"task_id"`
+			SessionID string `json:"session_id"`
+		}
+		if err := json.Unmarshal(msg.Payload, &owner); err != nil {
+			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "Invalid clarification request.", nil)
+		}
+		p, ok := mcpscope.PrincipalFromContext(ctx)
+		if !ok || p.WorkspaceID == "" || owner.SessionID != p.CallerSessionID || (owner.TaskID != "" && owner.TaskID != p.CallerTaskID) || !h.currentSessionCaller(ctx, p) {
+			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "Clarifications must belong to the calling session.", nil)
+		}
+		return next(ctx, msg)
+	}
+}

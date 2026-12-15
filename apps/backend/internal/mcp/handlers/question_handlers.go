@@ -11,6 +11,7 @@ import (
 
 	"github.com/kandev/kandev/internal/auth/authn"
 	"github.com/kandev/kandev/internal/clarification"
+	mcporigin "github.com/kandev/kandev/internal/mcp/origin"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/task/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
@@ -431,4 +432,18 @@ func resolvedByFromContext(ctx context.Context) string {
 // unconditionally (L1c).
 func callerScoped(ctx context.Context) bool {
 	return resolvedByFromContext(ctx) != ""
+}
+
+// Task conversations ask questions. Only the external MCP transport and
+// scoped automations can inspect or resolve operator bundles.
+func questionOperator(next ws.HandlerFunc) ws.HandlerFunc {
+	return func(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+		principal, bound := mcpscope.PrincipalFromContext(ctx)
+		external := !bound && mcporigin.IsTrustedExternalTransport(ctx)
+		automation := bound && principal.IsAutomation()
+		if !external && !automation {
+			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "Question access requires external MCP or an authorized automation.", nil)
+		}
+		return next(ctx, msg)
+	}
 }

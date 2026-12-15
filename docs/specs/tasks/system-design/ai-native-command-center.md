@@ -190,6 +190,9 @@ workspace_changes:
   delivery or answering a question. Bind the expanded prompt digest, caller,
   child session and turn. Recheck under the cancellation lock before
   queueing. Ordinary peer messages retain their normal delivery policy.
+- Bind questions and timeouts to the caller. Serialize parent answers
+  with the asking session's conversation revision. Only the winning
+  claim may dispatch or release its answer on failure.
 - Confirm canvas creation before writing files. Confirm publication with
   version and permissions. Recheck execution, target and owner. Match
   release authority, pending release and package digest before storage.
