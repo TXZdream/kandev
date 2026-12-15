@@ -48,6 +48,8 @@ If the workspace has no repository or workflow yet, the Assistant says so and cr
 
 When the Assistant edits a task or its configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover task titles, descriptions, priorities and states, moves between stages or workflows, stage additions, edits and reordering, and the workspace default agent.
 
+For an agent profile, a receipt shows the previous and new values of the preferences it covers. These include the profile name, model, fallback settings, availability and automatic approval. Undo applies only to the fields shown. It leaves later edits to other fields intact. You need permission to manage agent settings to undo a profile edit.
+
 - Reopening the conversation restores its three most recent receipts. You can also undo changes from the Task Thread.
 - Undo restores only the fields that changed. For example, if the Assistant renamed a task and you later changed its priority, undoing the rename keeps your new priority.
 - If the same thing changed again afterwards, Undo is refused. Undo the newer change first.

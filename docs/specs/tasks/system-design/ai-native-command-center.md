@@ -98,6 +98,17 @@ workspace_changes:
   and leaves that change without undo; it never fails the mutation.
 - The after snapshot is the step as read back from the store, so it carries
   store-filled defaults.
+- Both settings tools route attended agent profile edits through the profile
+  controller. A receipt for `agent_profile.update` contains the display name
+  and changed scalar preferences only. These include model, fallback policy,
+  indexing, approval, CLI passthrough, availability and Cursor MCP switches.
+  Do not include command text, environment values or provider secrets in
+  workspace history. Repeating a saved value creates no receipt.
+- Undo of a profile edit requires the current caller's organization
+  configuration permission in addition to workspace access. It checks the
+  changed fields against the recorded result, then reuses profile validation
+  and applies just those fields against the observed database timestamp.
+  A newer write during validation also blocks undo.
 - The UI renders the summary from `kind` and the after snapshot, so it is
   localized at render time.
 - Each kind has one inverse operation:

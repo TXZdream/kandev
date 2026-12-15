@@ -34,6 +34,9 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   if (change.kind === "workflow_step.create") {
     return t("changeReceiptStepCreated", { name: stepName(change) });
   }
+  if (change.kind === "agent_profile.update") {
+    return t("changeReceiptAgentProfile", { name: snapshotText(change.after, "profile_name") });
+  }
   if (change.kind === "task.update") {
     return t("changeReceiptTaskUpdated", { task: snapshotText(change.after, "task_title") });
   }
@@ -63,19 +66,46 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   return t("changeReceiptStepReordered");
 }
 
-function TaskEditDetails({ change }: { change: WorkspaceChange }) {
-  const { t } = useTranslation(["task", "common"]);
-  const labels = {
+function useEditLabels(profile: boolean): Record<string, string> {
+  const { t } = useTranslation();
+  if (profile)
+    return {
+      name: t("agents:profileName"),
+      model: t("agents:model"),
+      fallback_model: t("settings:agentFallback"),
+      auto_fallback: t("settings:autoFallbackHelpTitle"),
+      require_exact_model: t("settings:requireExactModel"),
+      allow_indexing: t("common:allowIndexing"),
+      auto_approve: t("settings:autoApprove"),
+      cli_passthrough: t("common:cliPassthrough"),
+      enabled: t("agents:enabled"),
+      cursor_mcp_auth_enabled: t("agents:cursorMcpAuthLabel"),
+      cursor_plugins_mcp_enabled: t("agents:cursorPluginsMcpLabel"),
+    };
+  return {
     title: t("common:title"),
     description: t("task:description"),
     priority: t("task:priority"),
     state: t("common:status"),
   };
+}
+
+function EditDetails({ change }: { change: WorkspaceChange }) {
+  const { t } = useTranslation();
+  const profile = change.kind === "agent_profile.update";
+  const labels = useEditLabels(profile);
+  function display(snapshot: unknown, field: string) {
+    if (!profile) return snapshotText(snapshot, field);
+    const value = (snapshot as { fields?: Record<string, unknown> } | null)?.fields?.[field];
+    if (typeof value === "boolean")
+      return value ? t("settings:builtinMcp.choices.on") : t("settings:builtinMcp.choices.off");
+    return typeof value === "string" ? value : "";
+  }
   return (
     <dl className="max-h-28 overflow-y-auto pl-6 text-xs text-muted-foreground">
       {Object.entries(labels).map(([field, label]) => {
-        const before = snapshotText(change.before, field);
-        const after = snapshotText(change.after, field);
+        const before = display(change.before, field);
+        const after = display(change.after, field);
         if (before === after) return null;
         return (
           <div key={field} className="flex min-w-0 gap-2 py-0.5">
@@ -173,7 +203,9 @@ export function ChangeReceipt({
           </Button>
         )}
       </div>
-      {change.kind === "task.update" && !undone && <TaskEditDetails change={change} />}
+      {(change.kind === "task.update" || change.kind === "agent_profile.update") && !undone && (
+        <EditDetails change={change} />
+      )}
       {applyState ? (
         <p role="status" className="pl-6 text-xs text-muted-foreground">
           {applyState === "applying"

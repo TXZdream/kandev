@@ -2,6 +2,7 @@ export type WorkspaceChangeKind =
   | "workflow_step.create"
   | "workflow_step.update"
   | "workflow_step.reorder"
+  | "agent_profile.update"
   | "task.update"
   | "task.stage"
   | "task.workflow"

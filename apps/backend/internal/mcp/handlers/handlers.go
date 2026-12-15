@@ -545,6 +545,7 @@ func (h *Handlers) SetConfigDeps(
 	h.workflowSvc = workflowSvc
 	h.agentSettingsCtrl = agentSettingsCtrl
 	h.mcpConfigSvc = mcpConfigSvc
+	h.registerProfileInverse()
 }
 
 // SetAgentProfileVerifier wires the profile-existence check used to refuse a

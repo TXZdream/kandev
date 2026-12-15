@@ -210,6 +210,7 @@
   "changeReceiptLabel": "Changes made in this chat",
   "changeReceiptStepCreated": "Added stage \"{{name}}\"",
   "changeReceiptStepUpdated": "Updated stage \"{{name}}\"",
+  "changeReceiptAgentProfile": "Updated agent profile “{{name}}”",
   "changeReceiptTaskUpdated": "Updated {{task}}",
   "changeReceiptTaskStage": "Moved {{task}} from {{from}} to {{to}}",
   "changeReceiptTaskWorkflow": "Moved {{task}} to {{workflow}}",

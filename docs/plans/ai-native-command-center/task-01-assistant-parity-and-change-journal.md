@@ -122,3 +122,16 @@ source and destination stages. Undo preserves unrelated field edits and
 refuses stale stage or workflow changes. Chromium verified two successive
 renames, conflict feedback, reverse-order undo across a reload and a stage
 move followed by undo.
+
+Attended agent profile edits now share a receipt path for display name,
+model, fallback settings, enabled state, indexing, approval, CLI passthrough
+and Cursor MCP switches. The journal contains changed preferences and the
+profile name. Undo rechecks organization permissions, rejects conflicting
+values and uses a conditional database write. Tests cover duplicate writes,
+permission loss, conflict resolution, later edits to unrelated fields,
+and stale full-row and enabled-only writes.
+
+Chromium changed the name through the settings catalog and the model through
+the profile tool, reloaded the task and restored each field independently.
+MCP server documents, command prefixes, provider configuration, environment
+variables and arbitrary configuration maps are outside this receipt format.

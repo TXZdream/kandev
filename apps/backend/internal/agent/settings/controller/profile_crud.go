@@ -540,6 +540,10 @@ func (c *Controller) UpdateProfile(ctx context.Context, req UpdateProfileRequest
 	if err != nil {
 		return nil, ErrAgentProfileNotFound
 	}
+	ctx, err = observeProfile(ctx, profile)
+	if err != nil {
+		return nil, err
+	}
 	savedModel := profile.Model
 	savedRequireExactModel := profile.RequireExactModel
 	savedEnvVars := append([]models.ProfileEnvVar(nil), profile.EnvVars...)
@@ -675,6 +679,7 @@ func (c *Controller) UpdateProfile(ctx context.Context, req UpdateProfileRequest
 		}
 		profile.UpdatedAt = updatedAt
 		result := toProfileDTO(profile)
+		recordProfileResult(ctx, &result)
 		c.decorateProviderSupportByAgentID(ctx, &result)
 		return &result, nil
 	}
@@ -780,6 +785,7 @@ func (c *Controller) UpdateProfile(ctx context.Context, req UpdateProfileRequest
 		return nil, err
 	}
 	result := toProfileDTO(profile)
+	recordProfileResult(ctx, &result)
 	c.decorateProviderSupportByAgentID(ctx, &result)
 	if dynamicRepo != nil && dynamic != nil {
 		result.Dynamic, err = dynamicProfileDTO(dynamic, dynamicRoutes)

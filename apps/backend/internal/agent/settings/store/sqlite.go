@@ -1634,6 +1634,7 @@ func (r *sqliteRepository) updateAgentProfile(
 		return false, err
 	}
 	enabledValue := dialect.BoolToInt(enabled != nil && *enabled)
+	version, guarded := profileVersion(ctx)
 	row := updater.QueryRowxContext(ctx, updater.Rebind(updateAgentProfileQuery),
 		profile.AgentID, profile.Name, profile.AgentDisplayName, profile.Model,
 		nullableString(profile.Mode), nullableString(profile.MigratedFrom),
@@ -1658,11 +1659,14 @@ func (r *sqliteRepository) updateAgentProfile(
 		mcpSelectedServersJSON,
 		dialect.BoolToInt(selectionProvided), selectionJSON,
 		profile.ExecutionAgentProfileID, executionGradeUpdate(ctx),
-		profile.ID)
+		profile.ID, dialect.BoolToInt(guarded), version)
 	var committedEnabled bool
 	var committedSelectionJSON string
 	if err := row.Scan(&committedEnabled, &committedSelectionJSON, &profile.ExecutionGrade); err != nil {
 		if errors.Is(err, sql.ErrNoRows) {
+			if guarded {
+				return false, ErrProfileChanged
+			}
 			return false, fmt.Errorf("agent profile not found: %s", profile.ID)
 		}
 		return false, err
@@ -1713,7 +1717,7 @@ const updateAgentProfileQuery = `
 			mcp_selection_mode = ?, mcp_selected_servers = ?,
 			copilot_selected_plugins = CASE WHEN ? = 1 THEN ? ELSE copilot_selected_plugins END,
 			execution_agent_profile_id = ?, execution_grade = COALESCE(?, execution_grade)
-		WHERE id = ? AND deleted_at IS NULL
+		WHERE id = ? AND deleted_at IS NULL AND (? = 0 OR updated_at = ?)
 		RETURNING enabled, copilot_selected_plugins, execution_grade
 	`
 
@@ -1735,16 +1739,20 @@ func selectionIntentJSON(selection *[]string) (string, bool, error) {
 // read by another profile editor before its save completed.
 func (r *sqliteRepository) UpdateAgentProfileEnabled(ctx context.Context, id string, enabled bool) (time.Time, error) {
 	now := time.Now().UTC()
+	version, guarded := profileVersion(ctx)
 	result, err := r.db.ExecContext(ctx, r.db.Rebind(`
 		UPDATE agent_profiles
 		SET enabled = ?, user_modified = 1, updated_at = ?
-		WHERE id = ? AND deleted_at IS NULL
-	`), dialect.BoolToInt(enabled), now, id)
+		WHERE id = ? AND deleted_at IS NULL AND (? = 0 OR updated_at = ?)
+	`), dialect.BoolToInt(enabled), now, id, dialect.BoolToInt(guarded), version)
 	if err != nil {
 		return time.Time{}, err
 	}
 	rows, _ := result.RowsAffected()
 	if rows == 0 {
+		if guarded {
+			return time.Time{}, ErrProfileChanged
+		}
 		return time.Time{}, fmt.Errorf("agent profile not found: %s", id)
 	}
 	return now, nil

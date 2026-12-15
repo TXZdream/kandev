@@ -207,11 +207,13 @@ func (h *Handlers) handleUpdateAgentProfile(ctx context.Context, msg *ws.Message
 	if err := req.Validate(); err != nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)
 	}
+	ctx, commitReceipt := h.observeProfileEdit(ctx, profileTarget(req.ID))
 	profile, err := h.agentSettingsCtrl.UpdateProfile(ctx, agentsettingscontroller.UpdateProfileRequestFromDTO(req))
 	if err != nil {
 		h.logger.Error("failed to update agent profile", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to update agent profile", nil)
 	}
+	commitReceipt()
 	h.publishAgentProfileEvent(ctx, events.AgentProfileUpdated, profile)
 	return ws.NewResponse(msg.ID, msg.Action, profile)
 }

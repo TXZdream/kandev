@@ -303,8 +303,11 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
         ],
         [
           "kandev-configuration",
-          "update_agent_profile_kandev",
-          { profile_id: seedData.agentProfileId, name: "Renamed Profile" },
+          "update_settings_kandev",
+          {
+            target: { resource_type: "agent_profile", resource_id: seedData.agentProfileId },
+            changes: { name: "Renamed Profile" },
+          },
         ],
         [
           "kandev-configuration",
@@ -355,8 +358,28 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
       expect(config.enabled).toBe(true);
       expect(config.servers).toHaveProperty("test-server");
     });
+    await test.step("both profile tools leave independent receipts after reload", async () => {
+      await testPage.reload();
+      const receipts = testPage
+        .getByTestId("change-receipt")
+        .filter({ hasText: "Updated agent profile" });
+      const model = receipts.filter({ hasText: "claude-sonnet-4-5-20250514" });
+      const rename = receipts.filter({ hasText: "Profile name" });
+      await expect(receipts).toHaveCount(2);
+      await expect(rename).toContainText(originalProfile.name);
+      await model.getByRole("button", { name: "Undo", exact: true }).click();
+      await expect
+        .poll(async () => (await apiClient.getAgentProfile(seedData.agentProfileId)).model)
+        .toBe(originalProfile.model);
+      expect((await apiClient.getAgentProfile(seedData.agentProfileId)).name).toBe(
+        "Renamed Profile",
+      );
+      await rename.getByRole("button", { name: "Undo", exact: true }).click();
+      await expect
+        .poll(async () => (await apiClient.getAgentProfile(seedData.agentProfileId)).name)
+        .toBe(originalProfile.name);
+    });
     // Restore runtime inputs before the next prompt starts another real turn.
-    await apiClient.updateAgentProfile(seedData.agentProfileId, { model: originalProfile.model });
     await apiClient.updateAgentProfileMcpConfig(seedData.agentProfileId, originalMcp);
     await test.step("agent can create and delete an agent profile", async () => {
       const getProfiles = async () => {

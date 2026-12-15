@@ -78,7 +78,7 @@ func (c *Controller) UndoChange(ctx context.Context, workspaceID, changeID strin
 	if change.Status != models.ChangeStatusApplied {
 		return nil, models.ErrChangeNotUndoable
 	}
-	if change.Kind != models.ChangeKindWorkspaceDefaults {
+	if change.Kind != models.ChangeKindWorkspaceDefaults && change.Kind != models.ChangeKindAgentProfile {
 		if err := c.svc.AuthorizeWorkflow(ctx, change.ContainerID); err != nil {
 			return nil, err
 		}
