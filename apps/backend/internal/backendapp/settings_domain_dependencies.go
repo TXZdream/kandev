@@ -90,6 +90,7 @@ type settingsEditorService interface {
 }
 
 type settingsNotificationController interface {
+	ProviderForReview(context.Context, string) (dto.NotificationProviderDTO, error)
 	ListProviders(context.Context) (dto.NotificationProvidersResponse, error)
 	UpdateProvider(context.Context, string, dto.UpdateProviderRequest) (dto.NotificationProviderDTO, error)
 }

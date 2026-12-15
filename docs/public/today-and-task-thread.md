@@ -50,6 +50,10 @@ When the Assistant edits a task or its configuration, the conversation shows a r
 
 When you change personal preferences through the Assistant, the change takes effect immediately. Only your account can undo it. The shared receipt omits preference values. A later edit to the same setting blocks undo. For a collection, such as saved views, a change to another item in that collection can also block undo.
 
+You can undo a utility agent name or description, an editor name or the name of your notification provider. The shared history hides notification names. If the same request changes how a command runs or where notifications go, review the entire request before it takes effect.
+
+Runtime overrides can affect everyone on the installation. Check whether a restart is required. Before confirming scheduled maintenance, check the retention limits. Cleanup can permanently delete eligible data.
+
 You can undo changes to the default Jira project, the default Linear team, a Sentry instance name or GitHub presets. The GitHub preset receipt hides query contents. When a request also changes GitHub repository scope or task credentials, review the entire request before confirming. Repository scope affects which issues and pull requests watches discover. Credential mode controls how new tasks authenticate.
 
 When the Assistant edits a workflow, its receipt shows the old and new values of the changed fields. You can undo the name, description, workflow prompt or default agent profile. For example, undoing a rename leaves a later prompt edit intact.

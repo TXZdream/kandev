@@ -239,3 +239,15 @@ mobile Chromium verified Linear team edits with credentials retained and
 GitHub preset undo with query contents absent from history. The settings
 catalog generator check, web and Go lint, type checks, locales and docs
 validation passed.
+
+Utility agent names and descriptions and editor names use
+`settings.metadata`. Notification provider names use `notification.name`
+with private snapshots. Recheck authority and provider ownership on undo.
+Compare the changed fields and bind the latest version at write time.
+Metadata-only edits preserve unavailable utility profile bindings.
+SQLite and PostgreSQL 16.2 passed rename, stale write and undo checks.
+
+All 32 assistant parity cases passed across desktop and mobile Chromium
+on 2026-12-16. Both database engines verified that the public notification
+receipt omits the private owner and name snapshots. Go lint, web lint,
+type checks, locale checks and all 15 hold label tests passed.

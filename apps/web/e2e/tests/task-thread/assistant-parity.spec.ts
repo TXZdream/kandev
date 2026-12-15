@@ -1026,3 +1026,81 @@ test("integration defaults and GitHub presets undo separately from GitHub scope 
     expect(restore.ok).toBe(true);
   }
 });
+
+test("managed settings preserve utility bindings and hold maintenance until confirmation", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(150_000);
+  const { workspaceId, repositoryId, agentProfileId } = seedData;
+  const setting = async (
+    resource_type: string,
+    changes: Record<string, unknown>,
+    resource_id?: string,
+  ) => {
+    const args = { target: { resource_type, resource_id }, changes };
+    const task = await apiClient.createTaskWithAgent(
+      workspaceId,
+      "Update managed settings",
+      agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify(args)})`,
+          'e2e:message("Managed request finished")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Managed request finished", 30_000);
+    await testPage.goto(`/t/${task.id}`);
+  };
+  const read = async (path: string) => {
+    const res = await apiClient.rawRequest("GET", path);
+    expect(res.ok).toBe(true);
+    return res.json();
+  };
+  const id = "builtin-commit-message";
+  const utility = "/api/v1/utility/agents/" + id;
+  const storage = "/api/v1/system/storage/settings";
+  const agent = await read(utility);
+  const { settings } = await read(storage);
+  const minutes = settings.idle_for_minutes === 15 ? 20 : 15;
+  try {
+    const name = "Renamed commit helper";
+    await setting("utility_agent", { name }, id);
+    const receipt = testPage
+      .getByTestId("task-thread")
+      .getByTestId("change-receipt")
+      .filter({ hasText: "Updated utility agent details" });
+    await expect(receipt).toContainText(name);
+    await expect(receipt).toHaveAttribute("data-status", "applied");
+    expect(await read(utility)).toMatchObject({
+      name,
+      agent_profile_id: agent.agent_profile_id,
+      profile_binding_state: agent.profile_binding_state,
+    });
+    await testPage.reload();
+    await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(receipt).toHaveAttribute("data-status", "undone");
+    expect((await read(utility)).name).toBe(agent.name);
+    await setting("storage_maintenance", { idle_for_minutes: minutes });
+    const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+    await expect(card).toContainText("Require idle for (minutes) " + minutes);
+    await expect(card).toContainText("permanently delete");
+    await assertNoDocumentHorizontalOverflow(testPage);
+    expect((await read(storage)).settings).toEqual(settings);
+    await testPage.reload();
+    await card.getByTestId("hold-confirm").click();
+    await expect.poll(async () => (await read(storage)).settings.idle_for_minutes).toBe(minutes);
+  } finally {
+    if ((await read(utility)).name !== agent.name)
+      expect((await apiClient.rawRequest("PATCH", utility, { name: agent.name })).ok).toBe(true);
+    if ((await read(storage)).settings.idle_for_minutes === minutes)
+      expect(
+        (await apiClient.rawRequest("PATCH", storage, { settings, confirmations: {} })).ok,
+      ).toBe(true);
+  }
+});

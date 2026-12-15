@@ -9,6 +9,7 @@ import (
 	"strings"
 	"sync"
 
+	"github.com/kandev/kandev/internal/settingscatalog/review"
 	systemsettings "github.com/kandev/kandev/internal/system/settings"
 )
 
@@ -120,6 +121,12 @@ func (s *SettingsStore) PatchSettingsWithConfirmations(
 			return StorageMaintenanceSettings{}, err
 		}
 		current = DefaultSettings()
+	}
+	if expected, ok := review.FromContext(ctx); ok {
+		digest, hashErr := review.Fingerprint(current)
+		if err != nil || hashErr != nil || expected.Kind != review.Storage || expected.Digest != digest {
+			return StorageMaintenanceSettings{}, review.ErrChanged
+		}
 	}
 	payload, err := json.Marshal(current)
 	if err != nil {

@@ -1,5 +1,9 @@
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 
+function switchLabel(t: (key: string) => string, enabled: boolean) {
+  return t(enabled ? "chat:holdAutomationOn" : "chat:holdAutomationOff");
+}
+
 /** Localized action names; unknown actions fall back to the backend summary. */
 const ACTION_KEYS: Record<string, string> = {
   "mcp.update_task_pr_automation": "chat:holdReviewAutomation",
@@ -29,6 +33,11 @@ const ACTION_KEYS: Record<string, string> = {
 
 const ISSUE_WATCH_LABEL = "github:editIssueWatch";
 const SETTINGS_KEYS: Record<string, string> = {
+  utility_agent: "settings:utilityAgentDialogEditTitle",
+  editor: "settings:editors",
+  notification_provider: "settings:notifications",
+  storage_maintenance: "system:storageScheduledMaintenance",
+  runtime_flag: "system:navFeatureToggles",
   github_settings: "chat:holdGitHubAccess",
   jira_issue_watch: ISSUE_WATCH_LABEL,
   linear_issue_watch: ISSUE_WATCH_LABEL,
@@ -115,7 +124,7 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
   const kind = hold.affected[0]?.kind;
-  const integration = integrationNames(hold, t);
+  const integration = specializedNames(hold, t);
   if (integration) return integration;
   if (EXECUTION_FIELDS[kind]) return repositoryNames(hold, t);
   if (hold.action === "mcp.import_workflow")
@@ -233,8 +242,7 @@ const AUTOMATION_FIELDS: Record<string, string> = {
 };
 
 function automationNames(hold: AssistantHold, t: (key: string) => string) {
-  const state = (value?: string) =>
-    t(value === "enabled" ? "chat:holdAutomationOn" : "chat:holdAutomationOff");
+  const state = (value?: string) => switchLabel(t, value === "enabled");
   return hold.affected
     .map((item) => {
       if (item.kind === "automation_state") return state(item.id);
@@ -262,7 +270,7 @@ function reviewAutomationNames(hold: AssistantHold, t: (key: string) => string) 
       if (item.kind === "review_prompt")
         return [item.name, t("github:taskAutoFixPrompt")].join(" ");
       if (item.kind !== "review_switch") return item.name || item.id;
-      const state = t(item.name === "enabled" ? "chat:holdAutomationOn" : "chat:holdAutomationOff");
+      const state = switchLabel(t, item.name === "enabled");
       return [t(REVIEW_SWITCHES[item.id]), state].join(" ");
     })
     .join(", ");
@@ -355,8 +363,7 @@ function watchNames(hold: AssistantHold, t: (key: string) => string) {
   const [target, ...items] = hold.affected;
   const provider = WATCH_PROVIDERS[target.kind.split("_")[0]];
   const fields = items.map(({ id, name }) => {
-    if (id === "enabled")
-      return t(name === "enabled" ? "chat:holdAutomationOn" : "chat:holdAutomationOff");
+    if (id === "enabled") return switchLabel(t, name === "enabled");
     if (id === "cleanup_policy" && name && CLEANUP_KEYS[name])
       return [t("gitlab:cleanupPolicy"), t(CLEANUP_KEYS[name])].join(" ");
     const key = WATCH_FIELDS[id.replace(/[A-Z]/g, (letter) => "_" + letter.toLowerCase())];
@@ -382,8 +389,10 @@ const GITHUB_FIELDS: Record<string, string> = {
   default_query_presets: "github:defaultQueries",
 };
 
-function integrationNames(hold: AssistantHold, t: (key: string) => string) {
+function specializedNames(hold: AssistantHold, t: (key: string) => string) {
   const [target, ...fields] = hold.affected;
+  if (fields[0]?.kind === "managed_field" || fields[0]?.kind === "managed_option")
+    return managedNames(hold, t);
   if (target?.kind?.endsWith("_watch")) return watchNames(hold, t);
   if (target?.kind !== "github_settings") return undefined;
   return [
@@ -395,4 +404,53 @@ function integrationNames(hold: AssistantHold, t: (key: string) => string) {
       return [label, name || "∅"].join(" ");
     }),
   ].join(", ");
+}
+
+const MANAGED_FIELDS: Record<string, string> = {
+  name: "settings:name",
+  description: "task:description",
+  enabled: "agents:enabled",
+  agent_id: "common:agent",
+  agent_profile_id: "settings:utilityAgentProfile",
+  model: "common:model",
+  profile_binding_state: "common:mode",
+  prompt: "settings:utilityAgentPromptTemplate",
+  config: "common:settings",
+  type: "office:type",
+  kind: "office:type",
+  events: "settings:notificationEvents",
+  override: "system:featureToggleSourceOverride",
+  check_interval_hours: "system:storageCheckIntervalLabel",
+  idle_for_minutes: "system:storageIdleLabel",
+  orphan_grace_hours: "system:storageOrphanGraceLabel",
+  quarantine_retention_hours: "system:storageQuarantineRetentionLabel",
+  "docker.build_cache_enabled": "system:storageDockerBuildCache",
+  "docker.build_cache_keep_bytes": "chat:holdBuildCacheKeep",
+  "docker.build_cache_unused_hours": "system:storageBuildCacheUnusedLabel",
+  "docker.dedicated_daemon_acknowledged": "system:storageDedicatedDaemon",
+  "docker.unused_images_enabled": "system:storageUnusedDockerImages",
+  "docker.unused_images_hours": "system:storageUnusedImagesHoursLabel",
+  "go_cache.enabled": "system:storageManagedGoCache",
+  "go_cache.max_bytes": "chat:holdGoCacheMax",
+  "kandev_containers.enabled": "system:storageKandevContainers",
+  "workspaces.dependency_cleanup_enabled": "system:storageWorkspaceDependencies",
+  "workspaces.enabled": "common:workspaces",
+  confirm_dedicated_docker: "system:storageAcknowledgeDaemon",
+  adopt_go_cache: "system:storageAdoptCache",
+};
+
+function managedNames(hold: AssistantHold, t: (key: string) => string) {
+  const [target, ...fields] = hold.affected;
+  const labels = fields.map(({ kind, id, name }) => {
+    if (kind === "restart_required") return t("system:featureToggleRequiresRestart");
+    const label = MANAGED_FIELDS[id] ? t(MANAGED_FIELDS[id]) : id;
+    if (id === "override" && name === "null") return t("system:featureToggleUseDefault");
+    if (id === "enabled") return switchLabel(t, name === "true");
+    if (target.kind !== "storage_maintenance" && id !== "override") return label;
+    if (name === "true" || name === "false")
+      return [label, switchLabel(t, name === "true")].join(" ");
+    return [label, name].join(" ") + (id.endsWith("_bytes") ? " B" : "");
+  });
+  if (target.kind !== "storage_maintenance") labels.unshift(target.name || target.id);
+  return labels.join(", ");
 }

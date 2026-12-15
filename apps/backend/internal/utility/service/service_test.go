@@ -581,3 +581,16 @@ func TestPreparePromptRequest_ConcreteUnconfiguredBindingFailsClosed(t *testing.
 		t.Fatalf("PreparePromptRequest() error = %v, want %v", err, ErrProfileUnconfigured)
 	}
 }
+
+func TestUpdateAgentMetadataPreservesUnconfiguredBinding(t *testing.T) {
+	t.Parallel()
+	svc := NewService(&fakeRepository{agents: map[string]*models.UtilityAgent{
+		"builtin": {ID: "builtin", Builtin: true, ProfileBindingState: models.ProfileBindingUnconfigured},
+	}})
+	svc.SetProfileResolver(fakeProfileResolver{})
+	name := "Renamed helper"
+	row, err := svc.UpdateAgent(context.Background(), "builtin", &name, nil, nil, nil, nil, nil, nil, nil)
+	if err != nil || row.Name != name || row.ProfileBindingState != models.ProfileBindingUnconfigured || row.AgentProfileID != "" {
+		t.Fatalf("metadata edit changed routing or failed: %+v, %v", row, err)
+	}
+}

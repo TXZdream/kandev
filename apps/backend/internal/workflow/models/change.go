@@ -19,6 +19,8 @@ type ChangeKind string
 
 const (
 	ChangeKindAgentMCP           ChangeKind = "agent.supports_mcp"
+	ChangeKindManagedMetadata    ChangeKind = "settings.metadata"
+	ChangeKindNotificationName   ChangeKind = "notification.name"
 	ChangeKindGitHubPresets      ChangeKind = "github.presets"
 	ChangeKindIntegrationDefault ChangeKind = "integration.default"
 	ChangeKindPreferences        ChangeKind = "user_settings.update"
@@ -128,10 +130,10 @@ func JournalDisabled(ctx context.Context) bool {
 	return disabled
 }
 
-// Preset contents are needed by the inverse but are never part of a public receipt.
+// Private snapshots are available to inverses but excluded from public receipts.
 func (c WorkspaceChange) MarshalJSON() ([]byte, error) {
 	type publicChange WorkspaceChange
-	if c.Kind == ChangeKindGitHubPresets {
+	if c.Kind == ChangeKindGitHubPresets || c.Kind == ChangeKindNotificationName {
 		c.Before = nil
 		c.After = nil
 	}

@@ -2,6 +2,8 @@ export type WorkspaceChangeKind =
   | "task_repository.base"
   | "integration.default"
   | "github.presets"
+  | "settings.metadata"
+  | "notification.name"
   | "user_settings.update"
   | "repository_set.update"
   | "workflow.update"

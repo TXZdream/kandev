@@ -18,6 +18,7 @@ import (
 	mcphandlers "github.com/kandev/kandev/internal/mcp/handlers"
 	"github.com/kandev/kandev/internal/notifications/dto"
 	"github.com/kandev/kandev/internal/settingscatalog"
+	"github.com/kandev/kandev/internal/settingscatalog/review"
 	storage "github.com/kandev/kandev/internal/system/storage"
 	taskmodels "github.com/kandev/kandev/internal/task/models"
 	"github.com/kandev/kandev/internal/task/repository/repoerrors"
@@ -108,6 +109,9 @@ func (s *settingsOperations) updateDomainSettings(ctx context.Context, target se
 	normalized, err := normalizeChangeMap(changes, target.ResourceType)
 	if err != nil {
 		return nil, err
+	}
+	if state, ok := review.FromContext(ctx); ok && review.Managed(target.ResourceType) {
+		return s.applyManagedPatch(ctx, state, target, normalized, options)
 	}
 	var updated any
 	switch target.ResourceType {

@@ -16,12 +16,15 @@ import type { WorkspaceChange } from "@/lib/types/workspace-change";
 
 /** Receipts beyond this count stay in the workspace history, not the chat. */
 const VISIBLE_RECEIPTS = 3;
+const METADATA_EDIT = "settings.metadata";
+const NOTIFICATION_EDIT = "notification.name";
 const PREFERENCE_EDIT = "user_settings.update";
 const SET_EDIT = "repository_set.update";
 const PROFILE_EDIT = "agent_profile.update";
 const WORKSPACE_EDIT = "workspace.defaults";
 const EDIT_KINDS = new Set<WorkspaceChange["kind"]>([
   "task.update",
+  METADATA_EDIT,
   PROFILE_EDIT,
   SET_EDIT,
   WORKSPACE_EDIT,
@@ -63,6 +66,11 @@ function useRepositoryBaseLabel() {
 
 function describeSettingsChange(change: WorkspaceChange, t: TFunction<"chat">) {
   if (change.kind === "github.presets") return t("changeReceiptGitHubPresets");
+  if (change.kind === NOTIFICATION_EDIT) return t("changeReceiptNotification");
+  if (change.kind === METADATA_EDIT)
+    return snapshotText(change.after, "kind") === "editor"
+      ? t("changeReceiptEditor")
+      : t("changeReceiptUtility");
   if (change.kind === PREFERENCE_EDIT) return t("changeReceiptPreferences");
   if (change.kind === SET_EDIT)
     return t("changeReceiptSetUpdated", { name: snapshotText(change.after, "set_name") });
@@ -196,6 +204,7 @@ function useEditLabels(kind: WorkspaceChange["kind"]): Record<string, string> {
       default_environment_id: t("chat:changeReceiptEnvironment"),
       default_executor_id: t("workspaces:defaultExecutor"),
     };
+  if (kind === METADATA_EDIT) return { name: t("settings:name"), description };
   if (kind === SET_EDIT) return { name: t("workspaces:repositorySetsNameLabel"), description };
   if (kind === "workflow.update")
     return {
@@ -274,6 +283,15 @@ const FEEDBACK_KEYS: Record<Exclude<UndoFeedback, null>, string> = {
   failed: "changeReceiptFailed",
 };
 
+function useCanUndo(change: WorkspaceChange) {
+  const { mode, user } = useAppStore((state) => state.auth);
+  const userId = mode === "disabled" ? "default-user" : user?.id;
+  if (change.kind === PREFERENCE_EDIT) return change.resource_id === "preferences:" + userId;
+  if (change.kind === NOTIFICATION_EDIT)
+    return mode === "disabled" || change.actor_user_id === userId;
+  return true;
+}
+
 /** One reversible change with its Undo; `onChange` receives the undone change. */
 export function ChangeReceipt({
   change,
@@ -285,10 +303,7 @@ export function ChangeReceipt({
   const { t } = useTranslation("chat");
   const summary = useReceiptSummary(change);
   const { undo, pending, feedback, blocking } = useUndoWorkspaceChange(change, onChange);
-  const userId = useAppStore((state) =>
-    state.auth.mode === "disabled" ? "default-user" : state.auth.user?.id,
-  );
-  const canUndo = change.kind !== PREFERENCE_EDIT || change.resource_id === "preferences:" + userId;
+  const canUndo = useCanUndo(change);
   const undone = change.status === "undone";
   const applyState = useApplyState(change);
   const StatusIcon = applyState === "applying" ? IconLoader2 : IconCheck;

@@ -237,18 +237,18 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 | Task thread has no IDE DOM; legacy params open cleanly | 003.5, 003.7 | `task-thread.spec.ts` (chromium) |
 | Overlay apply keeps route and draft; `/settings/...` link opens overlay | 004.1-004.3, 004.7 | `in-place-config.spec.ts` (chromium + mobile-chrome) |
 
-## Integration review (2026-12-15)
+## Integration review (2026-12-16)
 
 Work order results describe the implemented slices. Check the following
 cross-cutting requirements before closing the initiative.
 
-- **Receipts and confirmation (001.3–001.6).** The seventeen inverse operations
+- **Receipts and confirmation (001.3–001.6).** The nineteen inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, workflow settings, task fields, stage and workflow moves,
   task dependencies, repository comparison bases, repository set metadata,
   workspace settings, personal preferences, agent profile preferences,
-  profile MCP enablement, agent MCP support, provider defaults and GitHub
-  presets. Confirmation covers
+  profile MCP enablement, agent MCP support, provider defaults, GitHub presets,
+  utility agent and editor metadata, and private notification provider names. Confirmation covers
   task archival, six deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
@@ -286,10 +286,9 @@ cross-cutting requirements before closing the initiative.
 
 Counting writable fields in `settingscatalog.DefaultDomainDescriptors()`
 on 2026-12-15 yielded 316 fields across 33 resource types. Treat these as
-an inventory, not a pass count. Twenty-eight types (282 fields) have dedicated
-receipt or confirmation paths for at least some fields. Exercise mixed
-patches, cross-workspace attempts and later edits before sign-off.
-The remaining 5 types (34 fields) need field-level review.
+a coverage inventory. All 33 types have at least one dedicated receipt
+or confirmation path. Verify individual fields, mixed patches,
+cross-workspace attempts and later edits before sign-off.
 
 Review existing holds against the direct-apply decision too. For example,
 separate a display name edit from a patch that also enables dispatch.
@@ -297,14 +296,20 @@ Repository sets now separate metadata edits from member replacements.
 For an isolated reversible edit, require a receipt, a tested inverse and a conflict check. For changes with lasting
 effects, show the effect before approval and keep the patch atomic.
 
-| Settings group | Types | Fields | What to verify |
-| --- | ---: | ---: | --- |
-| Utility agents, editors and notification providers | 3 | 17 | Check global authority and keep commands, destinations and secrets private. |
-| Runtime overrides and storage maintenance | 2 | 17 | Check organization authority and disclose effects on other users and future cleanup. |
+### Action review
 
-| Entry point | Current behavior | Remaining acceptance check |
-| --- | --- | --- |
-| Registration | The action table checks that an effect is declared. | Exercise the actual mutation paths. Distinguish orchestration messages and lifecycle events from configuration writes. Require proof of restoration for reversible settings. |
+The 2026-12-16 registration inventory in `mcp/handlers/effect_class.go`
+contains 44 reads, 50 actions labeled reversible, 23 irreversible actions
+and six handlers that classify settings or plugin writes at runtime.
+Several tools share a single inverse. A registration count cannot measure
+how many actions a user can undo.
+
+| Entry point | Remaining acceptance check |
+| --- | --- |
+| Task messages, session stops and clarification answers | Separate conversation and lifecycle events from changes that promise an Undo button. |
+| Task plans, walkthroughs and documents | Establish which writes users can restore, where they see the receipt and what happens after a later edit. |
+| Settings and plugin tools | Check equivalent requests from Today, Board and Task Thread, including permission denial and mixed patches. |
+| Workflow stage agent and model edits | Preserve the existing transition from Applying to Applied when checking idle, busy and stopped sessions. |
 
 ## Risks
 

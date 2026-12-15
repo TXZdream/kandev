@@ -132,3 +132,11 @@ func defaultNameForType(providerType string) string {
 		return "Notifications"
 	}
 }
+
+func (c *Controller) ProviderForReview(ctx context.Context, id string) (dto.NotificationProviderDTO, error) {
+	provider, events, err := c.service.ProviderForReview(ctx, callerUserID(ctx), id)
+	if err != nil {
+		return dto.NotificationProviderDTO{}, err
+	}
+	return dto.FromProvider(provider, events), nil
+}

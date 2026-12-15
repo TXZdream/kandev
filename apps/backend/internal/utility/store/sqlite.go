@@ -12,6 +12,7 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	"github.com/kandev/kandev/internal/db"
+	"github.com/kandev/kandev/internal/settingscatalog/review"
 	"github.com/kandev/kandev/internal/utility/models"
 )
 
@@ -300,11 +301,11 @@ func (r *sqliteRepository) UpdateAgent(ctx context.Context, agent *models.Utilit
 		enabledInt = 1
 	}
 
-	_, err := r.db.ExecContext(ctx, r.db.Rebind(`
+	_, err := review.UpdateRow(ctx, r.db, r.db.Rebind, review.Utility, agent.ID, `
 		UPDATE utility_agents
 		SET name = ?, description = ?, prompt = ?, agent_id = ?, model = ?, agent_profile_id = ?, profile_binding_state = ?, enabled = ?, updated_at = ?
 		WHERE id = ?
-	`), agent.Name, agent.Description, agent.Prompt, agent.AgentID, agent.Model, agent.AgentProfileID, agent.ProfileBindingState, enabledInt, agent.UpdatedAt, agent.ID)
+	`, agent.Name, agent.Description, agent.Prompt, agent.AgentID, agent.Model, agent.AgentProfileID, agent.ProfileBindingState, enabledInt, agent.UpdatedAt, agent.ID)
 	return err
 }
 

@@ -7,6 +7,7 @@ import (
 
 	"github.com/jmoiron/sqlx"
 	"github.com/kandev/kandev/internal/db/dialect"
+	"github.com/kandev/kandev/internal/settingscatalog/review"
 )
 
 type SQLiteStore struct {
@@ -93,6 +94,9 @@ func (s *SQLiteStore) SetOverride(ctx context.Context, key string, value bool) e
 	if value {
 		intValue = 1
 	}
+	if state, ok := review.FromContext(ctx); ok {
+		return s.applyReviewedOverride(ctx, state, key, &intValue)
+	}
 	_, err := s.writer.ExecContext(ctx, s.writer.Rebind(`INSERT INTO runtime_flag_overrides (key, value, created_at, updated_at)
 		VALUES (?, ?, ?, ?)
 		ON CONFLICT(key) DO UPDATE SET value = excluded.value, updated_at = excluded.updated_at`),
@@ -104,8 +108,42 @@ func (s *SQLiteStore) SetOverride(ctx context.Context, key string, value bool) e
 }
 
 func (s *SQLiteStore) DeleteOverride(ctx context.Context, key string) error {
+	if state, ok := review.FromContext(ctx); ok {
+		return s.applyReviewedOverride(ctx, state, key, nil)
+	}
 	if _, err := s.writer.ExecContext(ctx, s.writer.Rebind(`DELETE FROM runtime_flag_overrides WHERE key = ?`), key); err != nil {
 		return fmt.Errorf("delete runtime flag override %q: %w", key, err)
 	}
 	return nil
+}
+
+func (s *SQLiteStore) applyReviewedOverride(ctx context.Context, state review.State, key string, next *int) error {
+	if state.Kind != review.Runtime || state.ID != key {
+		return review.ErrChanged
+	}
+	now := time.Now().UTC()
+	var query string
+	var args []any
+	switch {
+	case state.Override == nil && next == nil:
+		return nil
+	case state.Override == nil:
+		query = `INSERT INTO runtime_flag_overrides (key,value,created_at,updated_at) VALUES (?,?,?,?) ON CONFLICT(key) DO NOTHING`
+		args = []any{key, *next, now, now}
+	case next == nil:
+		query = `DELETE FROM runtime_flag_overrides WHERE key=? AND value=?`
+		args = []any{key, dialect.BoolToInt(*state.Override)}
+	default:
+		query = `UPDATE runtime_flag_overrides SET value=?,updated_at=? WHERE key=? AND value=?`
+		args = []any{*next, now, key, dialect.BoolToInt(*state.Override)}
+	}
+	result, err := s.writer.ExecContext(ctx, s.writer.Rebind(query), args...)
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err == nil && n != 1 {
+		return review.ErrChanged
+	}
+	return err
 }

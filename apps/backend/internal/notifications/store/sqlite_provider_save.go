@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/kandev/kandev/internal/db/dialect"
 	"github.com/kandev/kandev/internal/notifications/models"
+	"github.com/kandev/kandev/internal/settingscatalog/review"
 )
 
 type providerWriter interface {
@@ -78,11 +79,11 @@ func (r *sqliteRepository) updateProvider(ctx context.Context, writer providerWr
 	if err != nil {
 		return fmt.Errorf("failed to serialize provider config: %w", err)
 	}
-	result, err := writer.ExecContext(ctx, r.db.Rebind(`
+	result, err := review.UpdateRow(ctx, writer, r.db.Rebind, review.Notification, provider.ID, `
   UPDATE notification_providers
   SET name = ?, type = ?, config = ?, enabled = ?, updated_at = ?
   WHERE id = ? AND user_id = ?
- `), provider.Name, provider.Type, string(configJSON), dialect.BoolToInt(provider.Enabled), provider.UpdatedAt, provider.ID, provider.UserID)
+ `, provider.Name, provider.Type, string(configJSON), dialect.BoolToInt(provider.Enabled), provider.UpdatedAt, provider.ID, provider.UserID)
 	if err != nil {
 		return err
 	}

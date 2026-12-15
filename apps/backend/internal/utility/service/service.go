@@ -303,7 +303,10 @@ func (s *Service) UpdateAgent(ctx context.Context, id string, name, description,
 	if bindingState != nil {
 		agent.ProfileBindingState = strings.TrimSpace(*bindingState)
 	}
-	if s.profileResolver != nil {
+	// Metadata changes must preserve the binding even if its profile is unavailable.
+	metadataOnly := (name != nil || description != nil) && prompt == nil && agentID == nil &&
+		model == nil && profileID == nil && bindingState == nil && enabled == nil
+	if s.profileResolver != nil && !metadataOnly {
 		if agent.Builtin && agent.ProfileBindingState == models.ProfileBindingInherit {
 			agent.AgentProfileID = ""
 		} else if agent.AgentProfileID == "" {

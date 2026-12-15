@@ -273,3 +273,25 @@ it("shows GitHub access, scope and empty selections without showing preset data"
     "github.com, github:taskGitAccess github:inheritExecutorGitCredentials, workspaces:repositories acme/web, github:organizations ∅, task:presets",
   );
 });
+
+it("limits managed previews to safe labels, switches, and maintenance quantities", () => {
+  const t = (key: string) => key;
+  const preview = (kind: string, id: string, name: string) =>
+    holdAffectedNames(
+      {
+        action: updateSettings,
+        affected: [
+          { kind, id: "target" },
+          { kind: "managed_field", id, name },
+        ],
+      } as AssistantHold,
+      t,
+    );
+  expect(preview("notification_provider", "config", "private")).toBe("target, common:settings");
+  expect(preview("utility_agent", "prompt", "private")).toBe(
+    "target, settings:utilityAgentPromptTemplate",
+  );
+  expect(preview("runtime_flag", "override", "null")).toContain("system:featureToggleUseDefault");
+  expect(preview("storage_maintenance", "go_cache.max_bytes", "1234")).toContain("1234 B");
+  expect(preview("editor", "enabled", "false")).toContain("chat:holdAutomationOff");
+});

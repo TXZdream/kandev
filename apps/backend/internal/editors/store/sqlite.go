@@ -15,6 +15,7 @@ import (
 	"github.com/kandev/kandev/internal/db/dialect"
 	"github.com/kandev/kandev/internal/editors/discovery"
 	"github.com/kandev/kandev/internal/editors/models"
+	"github.com/kandev/kandev/internal/settingscatalog/review"
 )
 
 type sqliteRepository struct {
@@ -274,11 +275,11 @@ func (r *sqliteRepository) UpdateEditor(ctx context.Context, editor *models.Edit
 	if err != nil {
 		return err
 	}
-	_, err = r.db.ExecContext(ctx, r.db.Rebind(`
+	_, err = review.UpdateRow(ctx, r.db, r.db.Rebind, review.Editor, editor.ID, `
 		UPDATE editors
 		SET name = ?, kind = ?, command = ?, scheme = ?, config = ?, installed = ?, enabled = ?, updated_at = ?
 		WHERE id = ?
-	`), editor.Name, editor.Kind, editor.Command, editor.Scheme, configValue, dialect.BoolToInt(editor.Installed), dialect.BoolToInt(editor.Enabled), editor.UpdatedAt, editor.ID)
+	`, editor.Name, editor.Kind, editor.Command, editor.Scheme, configValue, dialect.BoolToInt(editor.Installed), dialect.BoolToInt(editor.Enabled), editor.UpdatedAt, editor.ID)
 	return err
 }
 

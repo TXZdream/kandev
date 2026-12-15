@@ -7,6 +7,7 @@ import (
 )
 
 type NotificationProviderDTO struct {
+	Version   time.Time              `json:"-"`
 	ID        string                 `json:"id"`
 	Name      string                 `json:"name"`
 	Type      string                 `json:"type"`
@@ -46,6 +47,7 @@ func FromProvider(provider *models.Provider, events []string) NotificationProvid
 		events = []string{}
 	}
 	return NotificationProviderDTO{
+		Version:   provider.UpdatedAt,
 		ID:        provider.ID,
 		Name:      provider.Name,
 		Type:      string(provider.Type),

@@ -11,6 +11,7 @@ import (
 	"github.com/kandev/kandev/internal/agent/settings/store"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/settingscatalog"
+	"github.com/kandev/kandev/internal/settingscatalog/review"
 	wfmodels "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
@@ -61,6 +62,9 @@ func (h *Handlers) canChangeMCP(ctx context.Context, request settingsUpdateReque
 }
 
 func (h *Handlers) prepareSettingsChange(ctx context.Context, msg *ws.Message, request settingsUpdateRequest) (preparedMCPChange, error) {
+	if review.Managed(request.Target.ResourceType) {
+		return h.prepareManagedEdit(ctx, msg, request)
+	}
 	if request.Target.ResourceType == githubSettingsKind {
 		prepared := preparedMCPChange{ctx: ctx, commit: func() {}}
 		response, err := h.holdGitHubSettings(ctx, msg, request)

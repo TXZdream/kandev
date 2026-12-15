@@ -67,6 +67,7 @@ func newSettingsOperations(
 	}
 	ops := &settingsOperations{registry: registry, profiles: profiles, user: user, userService: userService, deps: deps}
 	ops.registerProviderInverse()
+	ops.registerManagedInverse()
 	return ops
 }
 

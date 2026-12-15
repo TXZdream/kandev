@@ -15,6 +15,7 @@ import (
 const executorProfileKind = "executor_profile"
 
 type heldSettingsChange struct {
+	Review  *[32]byte `json:"review,omitempty"`
 	Request json.RawMessage
 	Version time.Time
 }

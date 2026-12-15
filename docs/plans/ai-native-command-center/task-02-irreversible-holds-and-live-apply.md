@@ -308,3 +308,24 @@ row checks. SQL guard and race-enabled store conformance passed. A mixed
 scope and preset patch stayed pending through reload until confirmed on
 desktop and mobile. All 30 task thread assistant parity cases passed with
 local test providers. No external provider configuration was changed.
+
+The final five settings families cover 34 fields. Hold utility routing and
+prompts, editor behavior, notification delivery, runtime overrides and
+maintenance changes as one patch per target. Redact private fields in the
+preview. Recheck permission and the reviewed state on confirmation, then
+compare row versions, the stored override or the locked storage policy
+at write time. Handler tests cover stale approvals, denial and replay.
+
+Desktop and mobile Chromium verified a utility rename, profile binding
+preservation and undo after reload. The same tests checked that the idle
+threshold stayed unchanged until confirmation and that the maintenance
+card explained permanent deletion. SQL guard and race-enabled store
+conformance passed on SQLite and an isolated PostgreSQL 16.2 instance.
+
+Live application review on 2026-12-16 verified idle and mid-turn model
+changes using the orchestrator tests. The error path still needs work.
+If step lookup or task enumeration fails, `applyStepSettingsToSessions`
+returns an empty wait list. The caller can then publish an effective
+event. At the turn boundary, the tracker also releases a session before
+the configuration call reports success. Verify failures separately from
+the case where no session needs an update.

@@ -111,6 +111,11 @@ export function ConfirmationCard({
 }
 
 const RESOURCE_EFFECTS: Record<string, string> = {
+  utility_agent: "chat:holdUtilityEffects",
+  editor: "chat:holdEditorEffects",
+  notification_provider: "chat:holdNotificationEffects",
+  storage_maintenance: "chat:holdMaintenanceEffects",
+  runtime_flag: "chat:holdRuntimeEffects",
   github_settings: "chat:holdGitHubEffects",
   repository_settings: "chat:holdRepositoryEffects",
   environment: "chat:holdEnvironmentEffects",

@@ -737,3 +737,25 @@ func containsEvent(events []string, target string) bool {
 	}
 	return false
 }
+
+// ProviderForReview reads an existing owned provider without seeding defaults.
+func (s *Service) ProviderForReview(ctx context.Context, userID, id string) (*models.Provider, []string, error) {
+	provider, err := s.ownedProvider(ctx, userID, id)
+	if err != nil {
+		return nil, nil, err
+	}
+	if s.providers[provider.Type] == nil {
+		return nil, nil, ErrProviderNotFound
+	}
+	subs, err := s.repo.ListSubscriptionsByProvider(ctx, id)
+	if err != nil {
+		return nil, nil, err
+	}
+	var events []string
+	for _, sub := range subs {
+		if sub.Enabled {
+			events = append(events, sub.EventType)
+		}
+	}
+	return provider, events, nil
+}

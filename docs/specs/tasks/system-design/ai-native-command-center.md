@@ -104,6 +104,9 @@ workspace_changes:
   recheck repository management, workspace and workflow. Restore only the
   selection. Refresh live maps and invalidate cached session bases even
   for a changed target on the same branch.
+- Version utility and editor metadata and private notification names on
+  undo. Hold behavior changes, runtime flags and maintenance. Recheck
+  owner, permissions and state before applying.
 - Conditionally restore provider defaults and GitHub presets. Redact preset
   receipts. Confirm GitHub scope and credential patches against row versions.
 - Journal workflow edits from both tools as `workflow.update` and set
