@@ -310,14 +310,14 @@ reversible. The last column records audit results and remaining checks.
 
 | Group | Actions | Acceptance evidence and remaining checks |
 | --- | ---: | --- |
-| Workflow and task edits | 10 | Verified task fields, edges, comparison bases, workflow settings, steps and moves at service or controller level. The deferred launch prompt in update_task still bypasses the field receipt. Cover mixed edits, launch races and private history. |
+| Workflow and task edits | 10 | Verified task fields, edges, comparison bases, workflow settings, steps and moves at service or controller level. Pending launch prompts share a private, version-checked field receipt. Check deferred stage moves at turn end. |
 | Task creation | 3 | Keep the goal-to-task handoff immediate. Both creation routes and the one-shot owner-session title claim passed handler tests. Later renames use the field receipt. Check creation side effects separately from initial naming. |
 | Content writes | 6 | Verified creation, replacement and conflict handling for plans, walkthroughs and handoff documents. Plan checks include exact edits, revision recovery, protected comments and Undo after reload. |
-| Session activity | 6 | Trace internal messages and lifecycle events separately from external effects. |
-| Permission and clarification replies | 6 | Verify caller identity, recipient and single-use decisions. |
-| Transfer and outcome reports | 4 | Distinguish reports from changes of ownership or external publication. |
-| Canvas and review tools | 8 | Identify stored edits, transient results and actions that affect another system. |
-| Coordinator proposals | 5 | Check proposal admission separately from the eventual command. |
+| Session activity | 6 | External follow-up and stop require trusted external transport, authenticated identity and session incarnation. Verify in-app messages, child stops, session launches and step completion separately. |
+| Permission and clarification replies | 6 | Permission resolution requires external MCP or automation and checks the exact decision identity. SQLite and PostgreSQL verified single-use clarification claims. Verify recipients across parent and user questions. |
+| Transfer and outcome reports | 4 | Transfer audits require trusted internal calls. Configuration sessions can transfer a task between workspaces. Require confirmation of the specific source and destination. Both outcome tools bind reports to the caller task and session. |
+| Canvas and review tools | 8 | Canvas calls bind execution identity and state writes accept an expected revision. Check saved state and publication. Distinguish agent findings from the four UI actions, including destructive review clearing. |
+| Coordinator proposals | 5 | All five proposal handlers require coordinator identity at dispatch. Verify downstream approval and automatic execution separately. |
 
 For settings and plugins, compare identical requests from Today, Board
 and Task Thread, including permission denial and mixed patches. Keep

@@ -246,6 +246,7 @@
   "holdMCPSet": "設定",
   "holdMCPRemove": "削除",
   "changeReceiptAgentProfile": "エージェントプロファイル「{{name}}」を更新しました",
+  "changeReceiptLaunchUpdated": "「{{task}}」の起動時プロンプトを更新しました",
   "changeReceiptTaskUpdated": "「{{task}}」を更新しました",
   "changeReceiptDependencyAdded": "{{task}} が {{predecessor}} に依存するようになりました",
   "changeReceiptDependencyRemoved": "{{task}} の {{predecessor}} への依存を解除しました",

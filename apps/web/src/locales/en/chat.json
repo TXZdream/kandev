@@ -246,6 +246,7 @@
   "holdMCPSet": "Set",
   "holdMCPRemove": "Remove",
   "changeReceiptAgentProfile": "Updated agent profile “{{name}}”",
+  "changeReceiptLaunchUpdated": "Updated the launch prompt for {{task}}",
   "changeReceiptTaskUpdated": "Updated {{task}}",
   "changeReceiptDependencyAdded": "{{task}} now depends on {{predecessor}}",
   "changeReceiptDependencyRemoved": "{{task}} no longer depends on {{predecessor}}",

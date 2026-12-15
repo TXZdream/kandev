@@ -185,9 +185,10 @@ workspace_changes:
   Snapshots retain display names. The write checks supplied fields.
   Undo restores all changed fields together after checking their current
   values and the workspace version.
-- `task.update` captures only changed title, description, priority and state
-  values from an assistant field write. Undo compares those fields, then
-  restores them with a task version check. Unrelated fields stay intact.
+- `task.update` commits title, description, priority, state and pending
+  launch prompt edits together. Hide prompt snapshots. Undo compares
+  changed fields and the task version. A prompt restore also requires
+  the same launch digest and no sessions. Preserve unrelated fields.
 - `task.stage` records an assistant move within a workflow using the
   committed source step. Undo requires the same workspace, workflow and
   destination step and uses a conditional human move.

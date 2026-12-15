@@ -8,6 +8,7 @@ import (
 
 	"github.com/kandev/kandev/internal/authz"
 	"github.com/kandev/kandev/internal/task/models"
+	"github.com/kandev/kandev/internal/task/repository/repoerrors"
 )
 
 // deferredLaunchPromptCASRetryBudget bounds the read-compare-write retry for
@@ -20,10 +21,10 @@ var (
 	// ErrNoPendingDeferredLaunch means the task carries no deferred launch
 	// record to edit. Either it never had one, or it has already been consumed
 	// by the gate that was waiting or by a direct start.
-	ErrNoPendingDeferredLaunch = errors.New("task has no pending deferred launch")
+	ErrNoPendingDeferredLaunch = repoerrors.ErrNoPendingDeferredLaunch
 	// ErrDeferredLaunchAlreadyStarted means the task already has an agent
 	// session, so its deferred launch prompt can no longer decide anything.
-	ErrDeferredLaunchAlreadyStarted = errors.New("task has already started")
+	ErrDeferredLaunchAlreadyStarted = repoerrors.ErrDeferredLaunchAlreadyStarted
 	// ErrDeferredLaunchPromptEmpty rejects a blank replacement prompt. Clearing
 	// the prompt would make the eventual launch fall back to the description,
 	// which is a different operation and never what an edit meant.

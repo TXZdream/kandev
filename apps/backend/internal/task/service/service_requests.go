@@ -218,10 +218,12 @@ type CreateTaskRequest struct {
 
 // UpdateTaskRequest contains the data for updating a task
 type UpdateTaskRequest struct {
-	AssistantEdit       bool                        `json:"-"`
-	OfficeEditScope     *models.OfficeTaskEditScope `json:"-"`
-	ExpectedWorkspaceID string                      `json:"-"`
-	ExpectedUpdatedAt   *time.Time                  `json:"-"`
+	DeferredLaunchPrompt *string `json:"-"`
+	restoreLaunch        *models.LaunchPromptEdit
+	AssistantEdit        bool                        `json:"-"`
+	OfficeEditScope      *models.OfficeTaskEditScope `json:"-"`
+	ExpectedWorkspaceID  string                      `json:"-"`
+	ExpectedUpdatedAt    *time.Time                  `json:"-"`
 
 	ExecutionGrade *string                `json:"execution_grade,omitempty"`
 	Title          *string                `json:"title,omitempty"`

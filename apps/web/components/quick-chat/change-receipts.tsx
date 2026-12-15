@@ -136,7 +136,11 @@ function describeTaskChange(change: WorkspaceChange, t: TFunction<"chat">) {
     });
   }
   if (change.kind === "task.update") {
-    return t("changeReceiptTaskUpdated", { task: snapshotText(change.after, "task_title") });
+    const task = snapshotText(change.after, "task_title");
+    const after = change.after as { launch_prompt_changed?: boolean } | null;
+    return after?.launch_prompt_changed
+      ? t("changeReceiptLaunchUpdated", { task })
+      : t("changeReceiptTaskUpdated", { task });
   }
   if (change.kind === "task.stage") {
     return t("changeReceiptTaskStage", {

@@ -140,6 +140,10 @@ func (c WorkspaceChange) MarshalJSON() ([]byte, error) {
 		c.Before = nil
 		c.After = nil
 	}
+	if c.Kind == ChangeKindTaskUpdate {
+		c.Before = publicTaskEdit(c.Before)
+		c.After = publicTaskEdit(c.After)
+	}
 	switch c.Kind {
 	case ChangeKindPlanWrite, ChangeKindWalkthroughWrite, ChangeKindDocumentWrite:
 		c.Before = nil
@@ -153,4 +157,19 @@ func (c WorkspaceChange) MarshalJSON() ([]byte, error) {
 		c.After, _ = json.Marshal(summary)
 	}
 	return json.Marshal(publicChange(c))
+}
+
+// Keep the private launch prompt and its version out of history and events.
+func publicTaskEdit(raw json.RawMessage) json.RawMessage {
+	var fields map[string]json.RawMessage
+	if json.Unmarshal(raw, &fields) != nil {
+		return nil
+	}
+	delete(fields, "prior_prompt")
+	if _, ok := fields["launch_version"]; ok {
+		delete(fields, "launch_version")
+		fields["launch_prompt_changed"] = json.RawMessage("true")
+	}
+	data, _ := json.Marshal(fields)
+	return data
 }

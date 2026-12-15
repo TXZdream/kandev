@@ -2335,22 +2335,17 @@ func (h *Handlers) handleUpdateTask(ctx context.Context, msg *ws.Message) (*ws.M
 		state = &normalized
 	}
 
-	// All handler-owned validation runs first. Keep this write before the
-	// ordinary update so a rejected prompt edit does not apply other fields.
-	if req.DeferredLaunchPrompt != nil {
-		if errResp := h.applyDeferredLaunchPromptUpdate(ctx, msg, req.TaskID, *req.DeferredLaunchPrompt); errResp != nil {
-			return errResp, nil
-		}
-	}
-
 	task, err := h.taskSvc.UpdateTask(ctx, req.TaskID, &service.UpdateTaskRequest{
-		AssistantEdit: true,
-		Title:         req.Title,
-		Description:   req.Description,
-		Priority:      req.Priority,
-		State:         state,
+		AssistantEdit: true, DeferredLaunchPrompt: req.DeferredLaunchPrompt,
+		Title:       req.Title,
+		Description: req.Description,
+		Priority:    req.Priority,
+		State:       state,
 	})
 	if err != nil {
+		if req.DeferredLaunchPrompt != nil {
+			return h.deferredLaunchError(msg, req.TaskID, err), nil
+		}
 		h.logger.Error("failed to update task", zap.Error(err))
 		if errors.Is(err, service.ErrTaskTitleTooLong) {
 			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)

@@ -246,6 +246,7 @@
   "holdMCPSet": "설정",
   "holdMCPRemove": "제거",
   "changeReceiptAgentProfile": "에이전트 프로필 “{{name}}” 업데이트됨",
+  "changeReceiptLaunchUpdated": "{{task}} 작업의 시작 프롬프트를 업데이트했습니다",
   "changeReceiptTaskUpdated": "{{task}} 작업을 업데이트했습니다",
   "changeReceiptDependencyAdded": "{{task}} 작업이 이제 {{predecessor}} 작업에 종속됩니다",
   "changeReceiptDependencyRemoved": "{{task}} 작업이 더 이상 {{predecessor}} 작업에 종속되지 않습니다",

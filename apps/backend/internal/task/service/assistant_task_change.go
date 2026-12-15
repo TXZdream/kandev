@@ -13,11 +13,13 @@ import (
 )
 
 type taskEditSnapshot struct {
-	TaskTitle   string        `json:"task_title"`
-	Title       *string       `json:"title,omitempty"`
-	Description *string       `json:"description,omitempty"`
-	Priority    *string       `json:"priority,omitempty"`
-	State       *v1.TaskState `json:"state,omitempty"`
+	PriorPrompt   *models.LaunchPromptSnapshot `json:"prior_prompt,omitempty"`
+	LaunchVersion string                       `json:"launch_version,omitempty"`
+	TaskTitle     string                       `json:"task_title"`
+	Title         *string                      `json:"title,omitempty"`
+	Description   *string                      `json:"description,omitempty"`
+	Priority      *string                      `json:"priority,omitempty"`
+	State         *v1.TaskState                `json:"state,omitempty"`
 }
 
 func changedValues[T comparable](prior, current T) (*T, *T) {
@@ -37,7 +39,11 @@ func (s *Service) journalTaskUpdate(ctx context.Context, r *models.TaskFieldUpda
 	before.Description, after.Description = changedValues(r.PriorDescription, task.Description)
 	before.Priority, after.Priority = changedValues(r.PriorPriority, task.Priority)
 	before.State, after.State = changedValues(r.PriorState, task.State)
-	if after.Title == nil && after.Description == nil && after.Priority == nil && after.State == nil {
+	if r.LaunchVersion != "" {
+		before.PriorPrompt = r.PriorPrompt
+		after.LaunchVersion = r.LaunchVersion
+	}
+	if after.LaunchVersion == "" && after.Title == nil && after.Description == nil && after.Priority == nil && after.State == nil {
 		return
 	}
 	s.workflowChangeJournal.RecordResourceChange(ctx, wfmodels.ResourceChange{
@@ -70,11 +76,18 @@ func (s *Service) UndoTaskUpdate(ctx context.Context, c *wfmodels.WorkspaceChang
 	if task.WorkspaceID != c.WorkspaceID || task.WorkflowID != c.ContainerID || !after.matches(task) {
 		return wfmodels.ErrChangeResourceChanged
 	}
-	_, err = s.UpdateTaskAsHuman(ctx, task.ID, &UpdateTaskRequest{
+	req := &UpdateTaskRequest{
 		ExpectedWorkspaceID: c.WorkspaceID, ExpectedUpdatedAt: &task.UpdatedAt,
 		Title: before.Title, Description: before.Description, Priority: before.Priority, State: before.State,
-	})
-	if errors.Is(err, repoerrors.ErrTaskVersionConflict) {
+	}
+	if after.LaunchVersion != "" {
+		if before.PriorPrompt == nil {
+			return wfmodels.ErrChangeNotFound
+		}
+		req.restoreLaunch = &models.LaunchPromptEdit{Restore: before.PriorPrompt, ExpectedVersion: after.LaunchVersion}
+	}
+	_, err = s.UpdateTaskAsHuman(ctx, task.ID, req)
+	if errors.Is(err, repoerrors.ErrTaskVersionConflict) || errors.Is(err, ErrNoPendingDeferredLaunch) || errors.Is(err, ErrDeferredLaunchAlreadyStarted) {
 		return wfmodels.ErrChangeResourceChanged
 	}
 	return err

@@ -48,6 +48,8 @@ If the workspace has no repository or workflow yet, the Assistant says so and cr
 
 When the Assistant edits a task or its configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover task titles, descriptions, priorities and states, moves between stages or workflows, stage additions, edits and reordering, and workspace settings. A single workspace edit can change the name, description, default task agent, configuration agent, executor and environment. Undo restores those changes together. A later edit to any of the changed fields blocks the whole undo.
 
+While a task waits for its dependencies, you can ask the Assistant to update its launch prompt. The receipt hides the prompt text. If you also changed the title in the same request, **Undo** restores both together. Once the task starts or the pending launch changes, the old receipt can no longer restore the prompt.
+
 You can undo a plan, walkthrough or handoff document written by the Assistant. Undo removes a newly created item or restores the previous content of an existing one. Plan and document history keep the restoration as a separate revision. The shared receipt shows the title and hides the body. If someone edits the item or adds plan feedback, review the latest version before making another change.
 
 A stage model change can be saved while a session is still replying. The receipt shows **Applying** until the session finishes its turn. If Kandev cannot confirm the change, check the affected tasks. A session that failed to switch tries the current settings again when it becomes ready.

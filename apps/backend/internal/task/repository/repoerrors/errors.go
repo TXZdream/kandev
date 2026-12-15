@@ -227,3 +227,8 @@ var ErrTaskHierarchyConflict = errors.New("task has children at final deletion; 
 
 // ErrChatTaskWriteScope reports that an Office chat no longer has write scope for a task.
 var ErrChatTaskWriteScope = errors.New("task out of scope")
+
+var (
+	ErrNoPendingDeferredLaunch      = errors.New("task has no pending deferred launch")
+	ErrDeferredLaunchAlreadyStarted = errors.New("task has already started")
+)

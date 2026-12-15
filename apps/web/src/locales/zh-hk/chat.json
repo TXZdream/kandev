@@ -246,6 +246,7 @@
   "holdMCPSet": "設定",
   "holdMCPRemove": "移除",
   "changeReceiptAgentProfile": "已更新代理程式設定檔「{{name}}」",
+  "changeReceiptLaunchUpdated": "已更新「{{task}}」的啟動提示詞",
   "changeReceiptTaskUpdated": "已更新任務「{{task}}」",
   "changeReceiptDependencyAdded": "{{task}} 現在依賴 {{predecessor}}",
   "changeReceiptDependencyRemoved": "{{task}} 不再依賴 {{predecessor}}",

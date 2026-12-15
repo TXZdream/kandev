@@ -1149,3 +1149,69 @@ test("plan receipts restore the previous content after reload without sharing th
   });
   await assertNoDocumentHorizontalOverflow(testPage);
 });
+
+test("a waiting task restores its title and launch prompt together", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(120_000);
+  const { workspaceId, workflowId, agentProfileId, repositoryId, startStepId } = seedData;
+  const options = {
+    workflow_id: workflowId,
+    workflow_step_id: startStepId,
+    repository_ids: [repositoryId],
+  };
+  const blocker = await apiClient.createTask(workspaceId, "Wait for approval", options);
+  const author = await apiClient.createTaskWithAgent(
+    workspaceId,
+    "Prepare follow-up",
+    agentProfileId,
+    {
+      ...options,
+      description: [
+        `e2e:mcp:kandev:create_task_kandev(${JSON.stringify({ title: "Waiting draft", workspace_id: workspaceId, workflow_id: workflowId, repository_id: repositoryId, agent_profile_id: agentProfileId, blocked_by: [blocker.id], start_agent: true, prompt: "private-initial" })})`,
+        'e2e:message("Follow-up queued")',
+      ].join("\n"),
+    },
+  );
+  await waitForAgentMessage(apiClient, author.session_id!, "Follow-up queued", 30_000);
+  const subject = (await apiClient.listTasks(workspaceId)).tasks.find(
+    (t) => t.title === "Waiting draft",
+  );
+  expect(subject).toBeDefined();
+  const editor = await apiClient.createTaskWithAgent(
+    workspaceId,
+    "Refresh the brief",
+    agentProfileId,
+    {
+      ...options,
+      description: [
+        `e2e:mcp:kandev:update_task_kandev(${JSON.stringify({ task_id: subject!.id, title: "Revised draft", deferred_launch_prompt: "private-edited" })})`,
+        'e2e:message("Follow-up revised")',
+      ].join("\n"),
+    },
+  );
+  await waitForAgentMessage(apiClient, editor.session_id!, "Follow-up revised", 30_000);
+  const history = await apiClient.rawRequest(
+    "GET",
+    `/api/v1/workspaces/${workspaceId}/changes?session_id=${editor.session_id}`,
+  );
+  expect(history.ok).toBe(true);
+  const body = await history.text();
+  expect(body).toContain("launch_prompt_changed");
+  expect(body).not.toContain("private-");
+  await testPage.goto(`/t/${editor.id}`);
+  const receipt = testPage
+    .getByTestId("task-thread")
+    .getByTestId("change-receipt")
+    .filter({ hasText: "Updated the launch prompt for Revised draft" });
+  await expect(receipt).toContainText("Waiting draft");
+  await testPage.reload();
+  await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(receipt).toHaveAttribute("data-status", "undone");
+  expect(
+    (await apiClient.listTasks(workspaceId)).tasks.find((t) => t.id === subject!.id)?.title,
+  ).toBe("Waiting draft");
+  await assertNoDocumentHorizontalOverflow(testPage);
+});

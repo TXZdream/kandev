@@ -276,3 +276,26 @@ Go and web lint, web type checks and SQL guard passed. SQLite and
 PostgreSQL 16.2 rejected stale writes and guarded deletion of changed
 plans and documents with a version conflict.
 The race-enabled store conformance suite passed on the final code.
+
+Pending launch prompts now use the same field transaction and receipt
+as assistant task edits. Read the launch under the task lock with exact
+JSON numbers. Restore the original top-level and nested prompt values
+only while the launch digest matches and no session exists. History
+exposes a prompt-change flag and excludes the prompt and digest.
+
+SQLite and PostgreSQL 16.2 verified an absent top-level prompt, a
+different nested prompt, exact large integers, rollback on conflict
+and a consumed launch. Handler tests cover prompt-only edits, a mixed
+rename, redaction and refusal after session creation. Desktop and mobile
+Chromium exercised a dependency-blocked task, a mixed edit, history
+redaction and Undo after reload.
+
+The final 24 focused Go tests include the external MCP viewer denial.
+SQL guard, race-enabled store conformance, six web store tests, Go
+and web lint, type checks and localization passed. Another 47 tests
+covered single-use clarification claims, external session controls,
+caller-bound permission decisions and outcome reports, transfer
+authorization and replay, review clearing and coordinator policy.
+The configuration transfer path accepts an authorized human actor
+but still lacks a confirmation card before changing workspaces.
+All 36 assistant parity cases passed on desktop and mobile Chromium.

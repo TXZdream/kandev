@@ -64,6 +64,9 @@ func (r *Repository) updateTaskFieldsWithParentAdmission(ctx context.Context, id
 			preserveWorkspaceIdentity(task, workspace, taskWorkspaceModeSharedGroup)
 		}
 	}
+	if err := r.editLaunchPrompt(ctx, fieldTx, result, update); err != nil {
+		return nil, err
+	}
 	updateCtx := context.WithValue(ctx, admittedTaskParentKey{}, task.ParentID)
 	updateCtx = context.WithValue(updateCtx, taskFieldMetadataOmittedKey{}, update.Metadata == nil)
 	updateCtx = context.WithValue(updateCtx, taskFieldExecutionGradeSuppliedKey{}, update.ExecutionGrade != nil)

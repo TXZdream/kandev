@@ -106,7 +106,7 @@ type pendingTaskTitleSetter interface {
 
 func isPriorityOnlyTaskUpdate(req *UpdateTaskRequest) bool {
 	return req != nil &&
-		req.Priority != nil && req.ExecutionGrade == nil &&
+		req.Priority != nil && req.ExecutionGrade == nil && req.DeferredLaunchPrompt == nil && req.restoreLaunch == nil &&
 		req.Title == nil &&
 		req.Description == nil && req.FlagNote == nil &&
 		req.State == nil &&
@@ -2346,6 +2346,13 @@ func (s *Service) writeTaskUpdateFields(
 		Title:               req.Title, Description: req.Description, Priority: req.Priority, ExecutionGrade: req.ExecutionGrade,
 		State: req.State, WorkflowStepID: req.WorkflowStepID, Position: req.Position,
 		ParentID: req.ParentID, Metadata: req.Metadata, FlagNote: req.FlagNote,
+	}
+	update.LaunchPrompt = req.restoreLaunch
+	if req.DeferredLaunchPrompt != nil {
+		if strings.TrimSpace(*req.DeferredLaunchPrompt) == "" {
+			return nil, ErrDeferredLaunchPromptEmpty
+		}
+		update.LaunchPrompt = &models.LaunchPromptEdit{Prompt: *req.DeferredLaunchPrompt}
 	}
 	if req.AssigneeUserID != nil {
 		update.AssigneeUserID = &assignee

@@ -2,15 +2,19 @@ package handlers
 
 import (
 	"context"
+	"encoding/json"
 	"strings"
 	"testing"
 
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/task/models"
 	sqliterepo "github.com/kandev/kandev/internal/task/repository/sqlite"
 	"github.com/kandev/kandev/internal/task/service"
+	wf "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
 
@@ -170,4 +174,49 @@ func TestHandleUpdateTask_WithoutTheFieldLeavesTheLaunchAlone(t *testing.T) {
 	require.Equal(t, ws.MessageTypeResponse, resp.Type)
 
 	assert.Equal(t, "stale brief", launchPrompt(t, repo))
+}
+
+func TestPendingPromptReceiptIsPrivateAndAtomic(t *testing.T) {
+	ctx := context.Background()
+	svc, repo := newTestTaskService(t)
+	seedPendingLaunchTask(t, repo)
+	f := newHoldFixture(t)
+	h := f.handlers
+	h.taskSvc = svc
+	svc.SetWorkflowChangeJournal(h.workflowSvc)
+	h.workflowSvc.RegisterChangeInverse(wf.ChangeKindTaskUpdate, svc.UndoTaskUpdate)
+	write := func(prompt, title string) *wf.WorkspaceChange {
+		t.Helper()
+		principal := mcpscope.Principal{WorkspaceID: "ws-1", CallerTaskID: "origin", CallerSessionID: "author", Surface: mcpprofile.SurfaceKanbanTask}
+		request := map[string]any{"task_id": pendingLaunchTaskID, "deferred_launch_prompt": prompt}
+		if title != "" {
+			request["title"] = title
+		}
+		resp, err := h.handleUpdateTask(mcpscope.WithPrincipal(ctx, principal), makeWSMessage(t, ws.ActionMCPUpdateTask, request))
+		require.NoError(t, err)
+		require.Equal(t, ws.MessageTypeResponse, resp.Type, string(resp.Payload))
+		list, err := h.workflowSvc.ListChanges(ctx, "ws-1", wf.ChangeListOptions{SessionID: "author"})
+		require.NoError(t, err)
+		require.NotEmpty(t, list)
+		b, err := json.Marshal(list[0])
+		require.NoError(t, err)
+		require.NotContains(t, string(b), "stale brief")
+		require.NotContains(t, string(b), "private-")
+		require.Contains(t, string(b), "launch_prompt_changed")
+		return list[0]
+	}
+	first := write("private-first", "Edited")
+	_, err := h.workflowCtrl.UndoChange(ctx, "ws-1", first.ID)
+	require.NoError(t, err)
+	require.Equal(t, "stale brief", launchPrompt(t, repo))
+	task, err := repo.GetTask(ctx, pendingLaunchTaskID)
+	require.NoError(t, err)
+	require.Equal(t, "Chain step", task.Title)
+	second := write("private-second", "")
+	require.NotEqual(t, first.ID, second.ID)
+	require.NoError(t, repo.CreateTaskSession(ctx, &models.TaskSession{ID: "started", TaskID: pendingLaunchTaskID, AgentProfileID: "profile-1", State: models.TaskSessionStateRunning, IsPrimary: true}))
+	_, err = h.workflowCtrl.UndoChange(ctx, "ws-1", second.ID)
+	var conflict *wf.ChangeConflictError
+	require.ErrorAs(t, err, &conflict)
+	require.Equal(t, "private-second", launchPrompt(t, repo))
 }

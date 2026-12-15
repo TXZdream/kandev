@@ -246,6 +246,7 @@
   "holdMCPSet": "设置",
   "holdMCPRemove": "移除",
   "changeReceiptAgentProfile": "已更新智能体配置“{{name}}”",
+  "changeReceiptLaunchUpdated": "已更新「{{task}}」的启动提示词",
   "changeReceiptTaskUpdated": "已更新任务「{{task}}」",
   "changeReceiptDependencyAdded": "{{task}} 现在依赖于 {{predecessor}}",
   "changeReceiptDependencyRemoved": "{{task}} 不再依赖于 {{predecessor}}",
