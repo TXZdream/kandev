@@ -283,7 +283,6 @@ test("applies a normal-task MCP template before its first process starts", async
       expected_revision: initial.preferences?.revision ?? 0,
       expected_workspace_policy_revision: initial.policy.revision,
       packages: {
-        configuration: "off",
         "rich-output": "off",
         walkthroughs: "off",
         diagnostics: "off",
@@ -293,7 +292,7 @@ test("applies a normal-task MCP template before its first process starts", async
   expect(edited.ok).toBe(true);
   const reused = await apiClient.triggerAutomationManual(automation.id);
   expect(reused.run_task_id).toBe(fired.run_task_id);
-  expect((await getChoices()).desired?.packages).toEqual(["core"]);
+  expect((await getChoices()).desired?.packages).toEqual(["core", "configuration"]);
 });
 
 test("keeps a running private binding until the next process starts", async ({
