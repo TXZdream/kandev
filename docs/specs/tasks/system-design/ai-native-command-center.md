@@ -145,6 +145,8 @@ workspace_changes:
   titles and creation flags. Check task, workspace, workflow, version,
   plan comments, write access and document relationships. Remove new
   heads or restore content. Append plan and document restorations.
+- `canvas.state` commits data and receipt together. Expose only the title.
+  Undo checks instance authority and the key revision under lock.
 - `task_review.publish` records an atomic batch. Share only task title
   and count. Restore displaced findings only when placement, runs and
   findings match. Require task write access. Reject MCP calls to the

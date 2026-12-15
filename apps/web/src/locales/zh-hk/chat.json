@@ -226,6 +226,7 @@
   "holdRuntimeEffects": "此變更影響所有用戶。部分變更需重新啟動才會生效。",
   "holdBuildCacheKeep": "保留的建置快取大小",
   "holdGoCacheMax": "Go 快取上限",
+  "changeReceiptCanvasState": "已更新畫布「{{title}}」的資料",
   "changeReceiptReviewPublished": "已發佈「{{title}}」的審查結果，共 {{total}} 項發現",
   "changeReceiptPlanCreated": "已建立計劃《{{title}}》",
   "changeReceiptPlanUpdated": "已更新計劃《{{title}}》",

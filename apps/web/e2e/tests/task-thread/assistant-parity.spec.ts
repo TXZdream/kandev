@@ -1,3 +1,4 @@
+import { createTaskCanvas, enableCanvasFeature } from "../canvas/canvas-fixture";
 import type { ApiClient } from "../../helpers/api-client";
 import { seedLinearWatcher } from "../integrations/watcher-delete-confirmation-flow";
 import { GITLAB_HOST, GITLAB_PROJECT, gitLabMR } from "../../helpers/gitlab";
@@ -1268,4 +1269,45 @@ test("review receipts restore an earlier finding after reload without sharing re
   expect(restored.findings).toMatchObject([{ body: "private-first" }]);
   expect(restored.runs).toHaveLength(1);
   await assertNoDocumentHorizontalOverflow(testPage);
+});
+
+test("canvas state receipts keep values private and undo after reload", async ({
+  testPage,
+  backend,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(120_000);
+  const release = await enableCanvasFeature(backend, apiClient, seedData.workspaceId);
+  try {
+    const { canvas, session, taskSessionId } = await createTaskCanvas(
+      testPage,
+      apiClient,
+      seedData,
+    );
+    const args = {
+      canvas_id: canvas.id,
+      key: "private-filter",
+      value: "private-selection",
+      expected_revision: 0,
+    };
+    await session.sendMessageViaButton(
+      `e2e:mcp:kandev:set_canvas_state_kandev(${JSON.stringify(args)})`,
+    );
+    const receipt = testPage.getByTestId("change-receipt").filter({ hasText: canvas.title });
+    await expect(receipt).toHaveAttribute("data-status", "applied", { timeout: 30_000 });
+    await testPage.reload();
+    await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(receipt).toHaveAttribute("data-status", "undone");
+    const history = await apiClient.rawRequest(
+      "GET",
+      `/api/v1/workspaces/${seedData.workspaceId}/changes?session_id=${taskSessionId}`,
+    );
+    const text = await history.text();
+    expect(text).toContain("canvas.state");
+    expect(text).not.toContain(args.key);
+    expect(text).not.toContain(args.value);
+  } finally {
+    await release();
+  }
 });

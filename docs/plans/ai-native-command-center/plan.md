@@ -242,14 +242,14 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 Work order results describe the implemented slices. Check the following
 cross-cutting requirements before closing the initiative.
 
-- **Receipts and confirmation (001.3–001.6).** The twenty-three inverse operations
+- **Receipts and confirmation (001.3–001.6).** The twenty-four inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, workflow settings, task fields, stage and workflow moves,
   task dependencies, repository comparison bases, repository set metadata,
   workspace settings, personal preferences, agent profile preferences,
   profile MCP enablement, agent MCP support, provider defaults, GitHub presets,
   utility agent and editor metadata, private notification provider names,
-  plans, walkthroughs, handoff documents and agent review findings. Confirmation covers
+  plans, walkthroughs, handoff documents, agent review findings and canvas data. Confirmation covers
   cross-workspace task transfers, task archival, eight deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
@@ -318,7 +318,7 @@ reversible. The last column records audit results and remaining checks.
 | Permission and clarification replies | 6 | Permission resolution requires external MCP or automation and checks the exact decision identity. SQLite and PostgreSQL verified single-use clarification claims. Verify recipients across parent and user questions. |
 | Transfer audits and outcome reports | 3 | Transfer audits require trusted internal calls. The actual transfer now requires confirmation in attended conversations. Both outcome tools bind reports to the caller task and session. |
 | Review publication | 1 | Undo restores displaced findings. Later review decisions block Undo. MCP callers cannot invoke the four operator controls. |
-| Canvas | 3 | 22 existing tests cover conditional state writes, tombstones, release authority and retained rollback candidates. Check private per-key Undo, first and later releases, and creation that also writes source files. |
+| Canvas | 3 | 22 existing tests cover conditional state writes, tombstones, release authority and retained rollback candidates. SQLite and PostgreSQL verify private per-key Undo and atomic receipts. Check first and later releases and creation that also writes source files. |
 | Coordinator proposals | 5 | All five proposal handlers require coordinator identity at dispatch. Verify downstream approval and automatic execution separately. |
 
 For settings and plugins, compare identical requests from Today, Board

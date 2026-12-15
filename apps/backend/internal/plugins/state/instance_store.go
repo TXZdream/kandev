@@ -154,6 +154,41 @@ func (s *InstanceStore) Set(
 	expectedRevision *int64,
 	writerKind string,
 ) (InstanceStateEntry, error) {
+	var entry InstanceStateEntry
+	err := s.WithTx(ctx, func(tx *sqlx.Tx) error {
+		var err error
+		entry, err = s.SetTx(ctx, tx, instanceID, key, value, expectedRevision, writerKind)
+		return err
+	})
+	if err != nil {
+		return InstanceStateEntry{}, err
+	}
+	return entry, nil
+}
+
+// WithTx serializes a state mutation with its authorization and receipt.
+func (s *InstanceStore) WithTx(ctx context.Context, fn func(*sqlx.Tx) error) error {
+	s.mu.Lock()
+	defer s.mu.Unlock()
+	tx, err := s.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+
+	if err := fn(tx); err != nil {
+		return err
+	}
+	return tx.Commit()
+}
+
+// GetTx returns the locked revision, including tombstones.
+func (s *InstanceStore) GetTx(ctx context.Context, tx *sqlx.Tx, instanceID, key string) (InstanceStateEntry, bool, error) {
+	return selectInstanceState(ctx, tx, s.db.DriverName(), instanceID, key)
+}
+
+// SetTx writes inside WithTx.
+func (s *InstanceStore) SetTx(ctx context.Context, tx *sqlx.Tx, instanceID, key string, value json.RawMessage, expectedRevision *int64, writerKind string) (InstanceStateEntry, error) {
 	if instanceID == "" || key == "" {
 		return InstanceStateEntry{}, errors.New("plugin instance state: instance id and key are required")
 	}
@@ -164,15 +199,7 @@ func (s *InstanceStore) Set(
 		writerKind = "unknown"
 	}
 
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	tx, err := s.db.BeginTxx(ctx, nil)
-	if err != nil {
-		return InstanceStateEntry{}, err
-	}
-	defer func() { _ = tx.Rollback() }()
-
-	current, found, err := selectInstanceState(ctx, tx, s.db.DriverName(), instanceID, key)
+	current, found, err := s.GetTx(ctx, tx, instanceID, key)
 	if err != nil {
 		return InstanceStateEntry{}, err
 	}
@@ -209,29 +236,33 @@ func (s *InstanceStore) Set(
 	if err != nil {
 		return InstanceStateEntry{}, err
 	}
-	if err := tx.Commit(); err != nil {
-		return InstanceStateEntry{}, err
-	}
 	return current, nil
 }
 
 // Delete removes the visible value and advances its revision. The tombstone
 // keeps the revision monotonic. Deleting an already-deleted key is idempotent.
 func (s *InstanceStore) Delete(ctx context.Context, instanceID, key string, expectedRevision *int64, writerKind string) (int64, error) {
+	var revision int64
+	err := s.WithTx(ctx, func(tx *sqlx.Tx) error {
+		var err error
+		revision, err = s.DeleteTx(ctx, tx, instanceID, key, expectedRevision, writerKind)
+		return err
+	})
+	if err != nil {
+		return 0, err
+	}
+	return revision, nil
+}
+
+// DeleteTx writes a tombstone inside WithTx.
+func (s *InstanceStore) DeleteTx(ctx context.Context, tx *sqlx.Tx, instanceID, key string, expectedRevision *int64, writerKind string) (int64, error) {
 	if instanceID == "" || key == "" {
 		return 0, errors.New("plugin instance state: instance id and key are required")
 	}
 	if writerKind == "" {
 		writerKind = "unknown"
 	}
-	s.mu.Lock()
-	defer s.mu.Unlock()
-	tx, err := s.db.BeginTxx(ctx, nil)
-	if err != nil {
-		return 0, err
-	}
-	defer func() { _ = tx.Rollback() }()
-	current, found, err := selectInstanceState(ctx, tx, s.db.DriverName(), instanceID, key)
+	current, found, err := s.GetTx(ctx, tx, instanceID, key)
 	if err != nil {
 		return 0, err
 	}
@@ -239,7 +270,7 @@ func (s *InstanceStore) Delete(ctx context.Context, instanceID, key string, expe
 		return 0, err
 	}
 	if found && current.Deleted {
-		return current.Revision, tx.Commit()
+		return current.Revision, nil
 	}
 	now := time.Now().UTC()
 	if !found {
@@ -251,9 +282,6 @@ func (s *InstanceStore) Delete(ctx context.Context, instanceID, key string, expe
 		if err != nil {
 			return 0, err
 		}
-		if err := tx.Commit(); err != nil {
-			return 0, err
-		}
 		return 1, nil
 	}
 	current.Revision++
@@ -263,9 +291,6 @@ func (s *InstanceStore) Delete(ctx context.Context, instanceID, key string, expe
 		WHERE plugin_instance_id = ? AND state_key = ?
 	`), current.Revision, writerKind, now.Format(time.RFC3339Nano), instanceID, key)
 	if err != nil {
-		return 0, err
-	}
-	if err := tx.Commit(); err != nil {
 		return 0, err
 	}
 	return current.Revision, nil

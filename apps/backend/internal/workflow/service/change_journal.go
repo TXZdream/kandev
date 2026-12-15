@@ -3,9 +3,11 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/jmoiron/sqlx"
 	"go.uber.org/zap"
 
 	"github.com/kandev/kandev/internal/auth/authn"
@@ -117,6 +119,26 @@ func (s *Service) ChangeInverse(kind models.ChangeKind) ChangeInverse {
 // for MCP callers, the conversation that produced it. It returns nil when
 // the journal is disabled or the record failed.
 func (s *Service) RecordResourceChange(ctx context.Context, rc models.ResourceChange) *models.WorkspaceChange {
+	change := newResourceChange(ctx, rc)
+	if change == nil || !s.RecordChange(ctx, change) {
+		return nil
+	}
+	return change
+}
+
+// InsertResourceChangeTx stages a receipt for publication only after commit.
+func (s *Service) InsertResourceChangeTx(ctx context.Context, tx *sqlx.Tx, rc models.ResourceChange) (func(), error) {
+	change := newResourceChange(ctx, rc)
+	if change == nil {
+		return nil, errors.New("cannot prepare workspace change")
+	}
+	if err := s.repo.InsertChangeTx(ctx, tx, change); err != nil {
+		return nil, err
+	}
+	return func() { s.publishChange(ctx, events.WorkspaceChangeApplied, change) }, nil
+}
+
+func newResourceChange(ctx context.Context, rc models.ResourceChange) *models.WorkspaceChange {
 	if models.JournalDisabled(ctx) {
 		return nil
 	}
@@ -136,9 +158,6 @@ func (s *Service) RecordResourceChange(ctx context.Context, rc models.ResourceCh
 	if principal, ok := mcpscope.PrincipalFromContext(ctx); ok {
 		change.Source = models.ChangeSourceAssistant
 		change.SessionID, change.TaskID = principal.CallerSessionID, principal.CallerTaskID
-	}
-	if !s.RecordChange(ctx, change) {
-		return nil
 	}
 	return change
 }

@@ -226,6 +226,7 @@
   "holdRuntimeEffects": "Esta alteração afeta todos os utilizadores. Algumas alterações exigem um reinício.",
   "holdBuildCacheKeep": "Cache de compilação a manter",
   "holdGoCacheMax": "Tamanho máximo da cache Go",
+  "changeReceiptCanvasState": "Dados atualizados na tela «{{title}}»",
   "changeReceiptReviewPublished": "Revisão publicada para {{title}} · Problemas encontrados: {{total}}",
   "changeReceiptPlanCreated": "Plano {{title}} criado",
   "changeReceiptPlanUpdated": "Plano {{title}} atualizado",

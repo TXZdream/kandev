@@ -8,6 +8,8 @@ import (
 	"fmt"
 	"time"
 
+	"github.com/jmoiron/sqlx"
+
 	"github.com/kandev/kandev/internal/workflow/models"
 )
 
@@ -68,8 +70,17 @@ func (r *Repository) initChangeJournalSchema() error {
 
 // InsertChange appends an applied change to the journal.
 func (r *Repository) InsertChange(ctx context.Context, change *models.WorkspaceChange) error {
+	return insertChange(ctx, r.db, change)
+}
+
+// InsertChangeTx commits the receipt in the owning resource's transaction.
+func (r *Repository) InsertChangeTx(ctx context.Context, tx *sqlx.Tx, change *models.WorkspaceChange) error {
+	return insertChange(ctx, tx, change)
+}
+
+func insertChange(ctx context.Context, db sqlx.ExtContext, change *models.WorkspaceChange) error {
 	change.Status = models.ChangeStatusApplied
-	_, err := r.db.ExecContext(ctx, r.db.Rebind(`INSERT INTO workspace_changes (`+changeColumns+`)
+	_, err := db.ExecContext(ctx, db.Rebind(`INSERT INTO workspace_changes (`+changeColumns+`)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`),
 		change.ID, change.WorkspaceID, change.ActorUserID, change.SessionID, change.TaskID, change.Source,
 		change.Kind, change.ContainerID, change.ResourceID, string(change.Before), string(change.After),

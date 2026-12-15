@@ -112,6 +112,8 @@ function describeContentChange(change: WorkspaceChange, t: TFunction<"chat">) {
   const title = snapshotText(change.after, "title");
   const created = (change.after as { created?: boolean } | null)?.created === true;
   switch (change.kind) {
+    case "canvas.state":
+      return t("changeReceiptCanvasState", { title });
     case "task_review.publish":
       return t("changeReceiptReviewPublished", {
         title,

@@ -535,12 +535,10 @@ export function writeCanvasSource(
   );
 }
 
-export async function seedTaskCanvas(
+export async function createTaskCanvas(
   page: Page,
   apiClient: ApiClient,
   seedData: SeedData,
-  useMobileSubmit = false,
-  sourceOptions?: CanvasSourceOptions,
 ): Promise<SeededCanvas> {
   const title = "E2E Plugin Canvas";
   const script = [
@@ -581,22 +579,19 @@ export async function seedTaskCanvas(
     45_000,
   );
 
-  const publishedCanvas = await publishTaskCanvas({
-    apiClient,
-    taskId: task.id,
-    taskSessionId: task.session_id,
-    session,
-    canvas,
-    useMobileSubmit,
-    sourceOptions,
-  });
+  return { taskId: task.id, taskSessionId: task.session_id, canvas, session };
+}
 
-  return {
-    taskId: task.id,
-    taskSessionId: task.session_id,
-    canvas: publishedCanvas,
-    session,
-  };
+export async function seedTaskCanvas(
+  page: Page,
+  apiClient: ApiClient,
+  seedData: SeedData,
+  useMobileSubmit = false,
+  sourceOptions?: CanvasSourceOptions,
+): Promise<SeededCanvas> {
+  const seeded = await createTaskCanvas(page, apiClient, seedData);
+  const canvas = await publishTaskCanvas({ apiClient, ...seeded, useMobileSubmit, sourceOptions });
+  return { ...seeded, canvas };
 }
 
 export function removeCanvasSource(workspacePath: string, canvasId: string): void {

@@ -24,6 +24,7 @@ import (
 	"github.com/kandev/kandev/internal/task/models"
 	taskservice "github.com/kandev/kandev/internal/task/service"
 	userstore "github.com/kandev/kandev/internal/user/store"
+	workflowservice "github.com/kandev/kandev/internal/workflow/service"
 	"go.uber.org/zap"
 )
 
@@ -54,6 +55,7 @@ type canvasEditSessionTarget struct {
 // handler and the canvas/domain services. It deliberately accepts the
 // execution context separately from all user-provided canvas fields.
 type canvasAuthoringService struct {
+	journal    *workflowservice.Service
 	canvases   *canvas.Service
 	plugins    *plugins.Service
 	tasks      *taskservice.Service
@@ -501,7 +503,7 @@ func (s *canvasAuthoringService) SetCanvasState(ctx context.Context, request mcp
 	if store == nil {
 		return nil, canvasOperationError("state_unavailable", "canvas state is unavailable", nil)
 	}
-	entry, err := store.Set(ctx, item.PluginInstanceID, request.Key, request.Value, request.ExpectedRevision, "agent")
+	entry, err := s.setState(ctx, store, task, item, request)
 	if err != nil {
 		var conflict *state.ConflictError
 		if errors.As(err, &conflict) {

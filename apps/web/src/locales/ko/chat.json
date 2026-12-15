@@ -226,6 +226,7 @@
   "holdRuntimeEffects": "모든 사용자에게 영향을 줍니다. 일부 변경 사항은 다시 시작해야 적용됩니다.",
   "holdBuildCacheKeep": "유지할 빌드 캐시 크기",
   "holdGoCacheMax": "최대 Go 캐시 크기",
+  "changeReceiptCanvasState": "캔버스 ‘{{title}}’의 데이터를 업데이트했습니다",
   "changeReceiptReviewPublished": "{{title}} 검토 게시 완료 · 지적 사항 {{total}}개",
   "changeReceiptPlanCreated": "계획 ‘{{title}}’ 생성됨",
   "changeReceiptPlanUpdated": "계획 ‘{{title}}’ 업데이트됨",

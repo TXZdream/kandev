@@ -316,3 +316,19 @@ The full MCP handler and server suites passed 1,419 top-level tests.
 SQL guard and race-enabled store conformance passed. All 38 desktop
 and mobile Chromium assistant parity cases passed, including review
 redaction and restoration after reload.
+
+Canvas state changes and receipts now commit in one transaction. Public
+history identifies the canvas by title and omits the key and data.
+Undo checks task and session placement, current write access, release
+and grant authority, and the individual key revision. A new key becomes
+a tombstone on Undo. A later write to another key remains intact.
+
+SQLite and PostgreSQL 16.2 verified rollback without a receipt, private
+history, creation, restoration and conflicts after a same-value save
+or archival. SQL guard passed, as did six web store and Undo tests
+and the localization checks.
+
+Desktop and mobile Chromium exercised a real task agent state write,
+a reload, Undo and history redaction. The plugin state and instance,
+workflow repository, service and model, and canvas package suites passed.
+Go lint, scoped web lint and the fast web type check passed.

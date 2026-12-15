@@ -2721,10 +2721,12 @@ func registerMCPAndDebugRoutes(
 	mcpHandlers.SetPluginService(p.services.Plugins)
 	mcpHandlers.SetPluginToolAuthEnabled(func() bool { return p.authSvc != nil && p.authSvc.Mode() != auth.ModeDisabled })
 	if p.features.Canvases && p.services != nil && p.services.Canvas != nil && p.services.Plugins != nil {
-		mcpHandlers.SetCanvasAuthoringService(newCanvasAuthoringService(
+		authoring := newCanvasAuthoringService(
 			p.services.Canvas, p.services.Plugins, p.taskSvc,
 			lifecycleCanvasExecutionResolver{manager: p.lifecycleMgr}, p.homeDir, p.log,
-		))
+		)
+		authoring.registerStateJournal(p.services.Workflow)
+		mcpHandlers.SetCanvasAuthoringService(authoring)
 	}
 	mcpHandlers.SetRemoteContributionService(newRemoteContributionCoordinator(p.services.GitHub, p.services.GitLab))
 	// Wire config-mode dependencies for agent-native configuration

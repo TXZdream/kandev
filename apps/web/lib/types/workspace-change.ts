@@ -1,4 +1,5 @@
 export type WorkspaceChangeKind =
+  | "canvas.state"
   | "task_review.publish"
   | "task_plan.write"
   | "walkthrough.write"

@@ -1504,6 +1504,18 @@ func (s *Store) CreateReleaseIfAuthorityTx(ctx context.Context, tx *sqlx.Tx, ins
 	if release.InstanceID != instanceID {
 		return ErrInvalidRelease
 	}
+	if err := LockCanvasAuthorityTx(ctx, tx, expected); err != nil {
+		return err
+	}
+	return s.CreateReleaseTx(ctx, tx, release)
+}
+
+// LockCanvasAuthorityTx serializes canvas writes with lifecycle and grant changes.
+func LockCanvasAuthorityTx(ctx context.Context, tx *sqlx.Tx, expected PublishAuthority) error {
+	instanceID := expected.InstanceID
+	if err := activationStateError(expected.Status); err != nil {
+		return err
+	}
 	result, err := tx.ExecContext(ctx, tx.Rebind(
 		`UPDATE plugin_instances SET updated_at = updated_at WHERE id = ? AND scope_kind = ? AND COALESCE(NULLIF(data_scope_kind, ''), scope_kind) = ? AND workspace_id = ? AND task_id = ? AND session_id = ? AND repository_id = ? AND status = ? AND active_release_id = ? AND grant_generation = ?`,
 	), instanceID, expected.ScopeKind, expected.DataScopeKind, expected.WorkspaceID, expected.TaskID, expected.SessionID, expected.RepositoryID, expected.Status, expected.ActiveReleaseID, expected.GrantGeneration)
@@ -1520,7 +1532,7 @@ func (s *Store) CreateReleaseIfAuthorityTx(ctx context.Context, tx *sqlx.Tx, ins
 		}
 		return ErrStaleCanvasPublish
 	}
-	return s.CreateReleaseTx(ctx, tx, release)
+	return nil
 }
 
 // PruneReleases keeps the active release, the newest non-active valid release,

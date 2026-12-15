@@ -226,6 +226,7 @@
   "holdRuntimeEffects": "全ユーザーに影響します。一部の変更には再起動が必要です。",
   "holdBuildCacheKeep": "保持するビルドキャッシュの容量",
   "holdGoCacheMax": "Go キャッシュの上限",
+  "changeReceiptCanvasState": "キャンバス「{{title}}」のデータを更新しました",
   "changeReceiptReviewPublished": "「{{title}}」のレビューを公開しました（指摘 {{total}} 件）",
   "changeReceiptPlanCreated": "計画「{{title}}」を作成しました",
   "changeReceiptPlanUpdated": "計画「{{title}}」を更新しました",
