@@ -623,6 +623,17 @@ func (s *Service) UpdateStepWithStartStepIntent(ctx context.Context, step *model
 	return demoted, nil
 }
 
+// RestoreStepUpdate restores the edited step and its former start selection together.
+func (s *Service) RestoreStepUpdate(ctx context.Context, step *models.WorkflowStep, expected time.Time, previousStartID string) error {
+	if err := s.authorizeExecutorMutation(ctx, step.WorkflowID); err != nil {
+		return err
+	}
+	if err := models.ValidateWorkflowStep(step); err != nil {
+		return err
+	}
+	return s.repo.RestoreStepUpdate(ctx, step, expected, previousStartID)
+}
+
 // UpdateStepWithStartStepUpdatesIfUnchanged updates a step only while its
 // workflow and step still have the versions observed by an exact Host command.
 func (s *Service) UpdateStepWithStartStepUpdatesIfUnchanged(

@@ -332,10 +332,7 @@ func (c *Controller) updateStep(
 	if err != nil {
 		return nil, err
 	}
-	before, err := json.Marshal(step)
-	if err != nil {
-		return nil, err
-	}
+	before := stepUpdateSnapshot{WorkflowStep: *step}
 	if err := applyStepUpdateFields(step, req); err != nil {
 		return nil, err
 	}
@@ -346,7 +343,10 @@ func (c *Controller) updateStep(
 	if err != nil {
 		return nil, err
 	}
-	change := c.recordStepChange(ctx, models.ChangeKindStepUpdate, step, json.RawMessage(before))
+	if len(demotedStartSteps) > 0 {
+		before.PreviousStartID = demotedStartSteps[0].ID
+	}
+	change := c.recordStepChange(ctx, models.ChangeKindStepUpdate, step, before)
 	return &GetStepResponse{Step: step, DemotedStartSteps: demotedStartSteps, Change: change}, nil
 }
 

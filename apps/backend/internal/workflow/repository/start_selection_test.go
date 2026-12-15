@@ -13,6 +13,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	"github.com/kandev/kandev/internal/db"
 	"github.com/kandev/kandev/internal/task/repository/repoerrors"
+	"github.com/kandev/kandev/internal/testutil"
 	"github.com/kandev/kandev/internal/workflow/models"
 	"github.com/stretchr/testify/require"
 )
@@ -195,4 +196,39 @@ func runSelectionLegacyAndExact(t *testing.T, repo *Repository) {
 	_, err = repo.UpdateStepWithDemotedStartStepsIfUnchanged(ctx, b, wfVersion, currentStepVersion)
 	require.NoError(t, err)
 	assertSelection(t, repo, "b")
+}
+
+func TestRestoreStepUpdate(t *testing.T) {
+	t.Run("sqlite", func(t *testing.T) { checkRestoreStep(t, setupTestRepo(t)) })
+	t.Run("postgres", func(t *testing.T) {
+		checkRestoreStep(t, setupPostgresDecisionTestRepo(t, testutil.PostgresDSNFromEnv(t), 2))
+	})
+}
+
+func checkRestoreStep(t *testing.T, repo *Repository) {
+	ctx := t.Context()
+	seedSelectionSteps(t, repo, "a")
+	load := func(id string) *models.WorkflowStep {
+		step, err := repo.GetStep(ctx, id)
+		require.NoError(t, err)
+		return step
+	}
+	before := load("b")
+	edited := *before
+	edited.IsStartStep = true
+	edited.Name = "Changed"
+	require.NoError(t, repo.UpdateStep(ctx, &edited))
+	version := load("b").UpdatedAt
+	require.ErrorIs(t, repo.RestoreStepUpdate(ctx, before, version, "missing"), models.ErrChangeResourceChanged)
+	assertSelection(t, repo, "b")
+	require.Equal(t, "Changed", load("b").Name)
+	a := load("a")
+	a.Name = "Keep me"
+	require.NoError(t, repo.UpdateStep(ctx, a))
+	require.NoError(t, repo.RestoreStepUpdate(ctx, before, version, "a"))
+	assertSelection(t, repo, "a")
+	require.Equal(t, "Keep me", load("a").Name)
+	require.Equal(t, "b", load("b").Name)
+	require.ErrorIs(t, repo.RestoreStepUpdate(ctx, &edited, version, ""), models.ErrChangeResourceChanged)
+	assertSelection(t, repo, "a")
 }

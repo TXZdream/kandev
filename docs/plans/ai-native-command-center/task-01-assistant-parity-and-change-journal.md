@@ -456,3 +456,24 @@ only stages the change and application checks for later edits. Automatic
 approval is restricted to eligible create-task proposals without agent
 start. Coverage includes a revoked authorizer, a policy downgrade, pause
 during the claim, competing decisions and the daily limit.
+
+### Generic task and workflow settings
+
+The generic settings adapter assigns the target step ID after decoding
+the patch. The step decoder replaces the request, including any ID set
+before decoding. Task edits enable the same journal path as the direct
+task tool. Resource checks resolve the stored workspace independently of
+the optional selector and compare it with the calling conversation.
+
+The SQLite adapter test covers all 29 task, workflow, step and workspace
+fields, receipt attribution and Undo. Cross-workspace attempts fail with
+an omitted selector, a conflicting selector or the caller's own selector.
+Two shuffled runs of 68 selected tests, SQL guard and scoped Go lint passed.
+
+When a step update displaces a start, retain its ID in the existing
+snapshot. Undo checks the edited row version and restores both steps in
+one transaction. A missing prior step rolls back the entire change.
+Only its start flag and modification time change, preserving unrelated
+edits. SQLite and PostgreSQL 16.16 covered successful restoration,
+rollback and stale versions. Older receipts lack the displaced ID.
+Verify creation of a new starting stage and its inverse separately.

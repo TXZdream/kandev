@@ -173,24 +173,29 @@ func (c *Controller) undoStepCreate(ctx context.Context, change *models.Workspac
 	return c.DeleteStep(ctx, change.ResourceID)
 }
 
+// Keep the step fields at the top level for existing receipts and live settings.
+type stepUpdateSnapshot struct {
+	models.WorkflowStep
+	PreviousStartID string `json:"previous_start_step_id,omitempty"`
+}
+
 func (c *Controller) undoStepUpdate(ctx context.Context, change *models.WorkspaceChange) error {
 	current, err := c.unchangedStep(ctx, change)
 	if err != nil {
 		return err
 	}
-	var restored models.WorkflowStep
+	var restored stepUpdateSnapshot
 	if err := json.Unmarshal(change.Before, &restored); err != nil {
 		return err
 	}
 	if err := c.svc.EnsureWorkflowMutable(ctx, current.WorkflowID); err != nil {
 		return err
 	}
-	if err := c.ValidateStepReferences(ctx, &restored); err != nil {
+	if err := c.ValidateStepReferences(ctx, &restored.WorkflowStep); err != nil {
 		return err
 	}
 	restored.Position = current.Position
-	_, err = c.svc.UpdateStepWithStartStepIntent(ctx, &restored, &restored.IsStartStep)
-	return err
+	return c.svc.RestoreStepUpdate(ctx, &restored.WorkflowStep, current.UpdatedAt, restored.PreviousStartID)
 }
 
 func (c *Controller) undoStepReorder(ctx context.Context, change *models.WorkspaceChange) error {

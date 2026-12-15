@@ -142,3 +142,19 @@ func TestDependencyUndoRejectsRecreatedPair(t *testing.T) {
 	}
 	require.Equal(t, 3, writes)
 }
+
+func TestUndoClearedStartDoesNotDisplaceNewSelection(t *testing.T) {
+	ctrl := journalController(t)
+	ctx := t.Context()
+	clear, selectOther := false, true
+	change, err := ctrl.UpdateStep(ctx, UpdateStepRequest{ID: "edited", IsStartStep: &clear})
+	require.NoError(t, err)
+	_, err = ctrl.UpdateStep(ctx, UpdateStepRequest{ID: "other", IsStartStep: &selectOther})
+	require.NoError(t, err)
+	_, err = ctrl.UndoChange(ctx, "ws", change.Change.ID)
+	var conflict *models.ChangeConflictError
+	require.ErrorAs(t, err, &conflict)
+	start, err := ctrl.svc.ResolveStartStep(ctx, "selection")
+	require.NoError(t, err)
+	require.Equal(t, "other", start.ID)
+}

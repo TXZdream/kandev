@@ -892,7 +892,7 @@ func (r *Repository) UpdateStepWithDemotedStartSteps(ctx context.Context, step *
 
 // UpdateStepWithDemotedStartStepsIntent preserves omitted start selection in the update transaction.
 func (r *Repository) UpdateStepWithDemotedStartStepsIntent(ctx context.Context, step *models.WorkflowStep, isStartStep *bool) ([]*models.WorkflowStep, error) {
-	return r.updateStepWithDemotedStartSteps(ctx, step, isStartStep, nil, nil)
+	return r.updateStepWithDemotedStartSteps(ctx, step, isStartStep, nil, nil, "")
 }
 
 // UpdateStepWithDemotedStartStepsIfUnchanged updates a step and any start-step
@@ -900,11 +900,38 @@ func (r *Repository) UpdateStepWithDemotedStartStepsIntent(ctx context.Context, 
 func (r *Repository) UpdateStepWithDemotedStartStepsIfUnchanged(
 	ctx context.Context, step *models.WorkflowStep, expectedWorkflow, expectedStep time.Time,
 ) ([]*models.WorkflowStep, error) {
-	return r.updateStepWithDemotedStartSteps(ctx, step, &step.IsStartStep, &expectedWorkflow, &expectedStep)
+	return r.updateStepWithDemotedStartSteps(ctx, step, &step.IsStartStep, &expectedWorkflow, &expectedStep, "")
+}
+
+// RestoreStepUpdate checks the version read by Undo and only restores the
+// displaced start flag. Other fields on that step may have changed since.
+func (r *Repository) RestoreStepUpdate(ctx context.Context, step *models.WorkflowStep, expected time.Time, previousStartID string) error {
+	_, err := r.updateStepWithDemotedStartSteps(ctx, step, &step.IsStartStep, nil, &expected, previousStartID)
+	if errors.Is(err, repoerrors.ErrTaskVersionConflict) {
+		return models.ErrChangeResourceChanged
+	}
+	return err
+}
+
+func restoreStartFlag(ctx context.Context, tx *sqlx.Tx, workflowID, id string, updatedAt time.Time) error {
+	result, err := tx.ExecContext(ctx, tx.Rebind(`UPDATE workflow_steps SET is_start_step = 1, updated_at = ?
+ WHERE workflow_id = ? AND id = ? AND is_start_step = 0
+ AND NOT EXISTS (SELECT 1 FROM workflow_steps WHERE workflow_id = ? AND is_start_step = 1)`), updatedAt, workflowID, id, workflowID)
+	if err != nil {
+		return err
+	}
+	n, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if n != 1 {
+		return models.ErrChangeResourceChanged
+	}
+	return nil
 }
 
 func (r *Repository) updateStepWithDemotedStartSteps(
-	ctx context.Context, step *models.WorkflowStep, isStartStep *bool, expectedWorkflow, expectedStep *time.Time,
+	ctx context.Context, step *models.WorkflowStep, isStartStep *bool, expectedWorkflow, expectedStep *time.Time, previousStartID string,
 ) ([]*models.WorkflowStep, error) {
 	step.UpdatedAt = time.Now().UTC()
 	step.ProfileSessionStartPolicy = taskmodels.NormalizeWorkflowProfileSessionStartPolicy(string(step.ProfileSessionStartPolicy))
@@ -940,9 +967,18 @@ func (r *Repository) updateStepWithDemotedStartSteps(
 		}
 	}
 
+	// Undo must not demote a start chosen after the recorded edit.
+	if expectedStep != nil && expectedWorkflow == nil && len(demoted) > 0 {
+		return nil, models.ErrChangeResourceChanged
+	}
 	savedFlag, err := r.writeStepUpdate(ctx, tx, step, isStartStep, expectedWorkflow, expectedStep, eventsJSON, sessionTargetJSON)
 	if err != nil {
 		return nil, err
+	}
+	if previousStartID != "" {
+		if err := restoreStartFlag(ctx, tx, step.WorkflowID, previousStartID, step.UpdatedAt); err != nil {
+			return nil, err
+		}
 	}
 	if err := tx.Commit(); err != nil {
 		return nil, err
@@ -969,7 +1005,10 @@ func (r *Repository) writeStepUpdate(
 	args := []interface{}{step.Name, step.Position, step.Color,
 		step.Prompt, string(eventsJSON),
 		dialect.BoolToInt(step.AllowManualMove), dialect.BoolToInt(isStartStep != nil), startValue, dialect.BoolToInt(step.ShowInCommandPanel), step.AutoArchiveAfterHours, step.AgentProfileID, taskmodels.NormalizeWorkflowProfileSessionStartPolicy(string(step.ProfileSessionStartPolicy)), taskmodels.NormalizeWorkflowProfileSessionEndPolicy(string(step.ProfileSessionEndPolicy)), dialect.BoolToInt(step.DisableUnclassifiedFallback), normalizeStageType(step.StageType), dialect.BoolToInt(step.AutoAdvanceRequiresSignal), dialect.BoolToInt(step.CancelTriggersTurnComplete), dialect.BoolToInt(step.CompleteTaskOnEnter), step.WIPLimit, step.PullFromStepID, sessionTargetJSON, step.UpdatedAt, step.ID}
-	if expectedWorkflow != nil && expectedStep != nil {
+	if expectedWorkflow == nil && expectedStep != nil {
+		query += ` AND workflow_id = ? AND updated_at = ?`
+		args = append(args, step.WorkflowID, *expectedStep)
+	} else if expectedWorkflow != nil && expectedStep != nil {
 		query += ` AND workflow_id = ? AND updated_at = ? AND EXISTS (SELECT 1 FROM workflows WHERE id = ? AND updated_at = ?)`
 		args = append(args, step.WorkflowID, *expectedStep, step.WorkflowID, *expectedWorkflow)
 	}
@@ -983,7 +1022,7 @@ func (r *Repository) writeStepUpdate(
 		return false, err
 	}
 	if rows == 0 {
-		if expectedWorkflow != nil && expectedStep != nil {
+		if expectedStep != nil {
 			return false, repoerrors.ErrTaskVersionConflict
 		}
 		return false, fmt.Errorf("%w: %s", models.ErrWorkflowStepNotFound, step.ID)

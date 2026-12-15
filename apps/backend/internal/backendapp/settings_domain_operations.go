@@ -16,6 +16,7 @@ import (
 	editormodels "github.com/kandev/kandev/internal/editors/models"
 	editorservice "github.com/kandev/kandev/internal/editors/service"
 	mcphandlers "github.com/kandev/kandev/internal/mcp/handlers"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/notifications/dto"
 	"github.com/kandev/kandev/internal/settingscatalog"
 	"github.com/kandev/kandev/internal/settingscatalog/review"
@@ -194,6 +195,7 @@ func (s *settingsOperations) updateDomainSettings(ctx context.Context, target se
 		if err := decodePatch(normalized, &request); err != nil {
 			return nil, err
 		}
+		request.AssistantEdit = true
 		updated, err = s.deps.task.UpdateTask(ctx, *target.ResourceID, &request)
 	case "prompt":
 		updated, err = s.updatePrompt(ctx, *target.ResourceID, normalized)
@@ -278,10 +280,11 @@ func decodePatch(changes map[string]json.RawMessage, target any) error {
 }
 
 func (s *settingsOperations) updateWorkflowStep(ctx context.Context, id string, changes map[string]json.RawMessage) (any, error) {
-	request := workflowcontroller.UpdateStepRequest{ID: id}
+	var request workflowcontroller.UpdateStepRequest
 	if err := decodePatch(changes, &request); err != nil {
 		return nil, err
 	}
+	request.ID = id
 	response, err := s.deps.workflowCtrl.UpdateStep(ctx, request)
 	if err != nil {
 		return nil, err
@@ -466,7 +469,7 @@ func (s *settingsOperations) requireDomainDependency(resourceType string) error 
 	case "workflow":
 		available = s.deps.task != nil
 	case "workflow_step":
-		available = s.deps.workflow != nil && s.deps.workflowCtrl != nil
+		available = s.deps.task != nil && s.deps.workflow != nil && s.deps.workflowCtrl != nil
 	case "workspace", "repository", "repository_script", "repository_set", "executor", "executor_profile", "environment", "task":
 		available = s.deps.task != nil
 	case "prompt":
@@ -492,95 +495,28 @@ func (s *settingsOperations) requireDomainDependency(resourceType string) error 
 	return nil
 }
 
-//nolint:cyclop,gocognit,funlen // Each resource type resolves its owning workspace through its domain service.
 func (s *settingsOperations) validateDomainWorkspace(ctx context.Context, target settingscatalog.ResourceTarget) error {
-	if target.WorkspaceID == nil || *target.WorkspaceID == "" {
+	expected := requireWorkspaceTarget(target)
+	switch target.ResourceType {
+	case "workspace", "task", "workflow", "workflow_step", "repository", "repository_script", "repository_set", "automation", "automation_trigger":
+		if caller, ok := mcpscope.PrincipalFromContext(ctx); ok {
+			if caller.WorkspaceID == "" || (expected != "" && expected != caller.WorkspaceID) {
+				return fmt.Errorf("resource is outside the conversation workspace")
+			}
+			expected = caller.WorkspaceID
+		}
+	}
+	if expected == "" {
 		return nil
 	}
-	if target.ResourceID == nil {
-		return fmt.Errorf("resource_id is required for %q", target.ResourceType)
+	// Resolve the stored owner independently of the caller's workspace hint.
+	target.WorkspaceID = nil
+	actual, err := s.settingsWorkspaceID(ctx, target)
+	if err != nil {
+		return err
 	}
-	workspaceID := ""
-	switch target.ResourceType {
-	case "workspace":
-		workspaceID = *target.ResourceID
-	case "workflow":
-		item, err := s.deps.task.GetWorkflow(ctx, *target.ResourceID)
-		if err != nil {
-			return err
-		}
-		workspaceID = item.WorkspaceID
-	case "workflow_step":
-		response, err := s.deps.workflowCtrl.GetStep(ctx, *target.ResourceID)
-		if err != nil {
-			return err
-		}
-		if response == nil || response.Step == nil {
-			return fmt.Errorf("workflow step lookup returned no step")
-		}
-		workflow, err := s.deps.task.GetWorkflow(ctx, response.Step.WorkflowID)
-		if err != nil {
-			return err
-		}
-		workspaceID = workflow.WorkspaceID
-	case "repository":
-		item, err := s.deps.task.GetRepository(ctx, *target.ResourceID)
-		if err != nil {
-			return err
-		}
-		workspaceID = item.WorkspaceID
-	case "repository_script":
-		item, err := s.deps.task.GetRepositoryScript(ctx, *target.ResourceID)
-		if err != nil {
-			return err
-		}
-		repository, err := s.deps.task.GetRepository(ctx, item.RepositoryID)
-		if err != nil {
-			return err
-		}
-		workspaceID = repository.WorkspaceID
-	case "repository_set":
-		item, err := s.deps.task.GetRepositorySet(ctx, *target.ResourceID)
-		if err != nil {
-			return err
-		}
-		workspaceID = item.WorkspaceID
-	case "task":
-		item, err := s.deps.task.GetTask(ctx, *target.ResourceID)
-		if err != nil {
-			return err
-		}
-		workspaceID = item.WorkspaceID
-	case "automation":
-		item, err := s.deps.automation.GetAutomation(ctx, *target.ResourceID)
-		if err != nil {
-			return err
-		}
-		if item == nil {
-			return fmt.Errorf("automation not found")
-		}
-		workspaceID = item.WorkspaceID
-	case "automation_trigger":
-		trigger, err := s.deps.automation.GetTrigger(ctx, *target.ResourceID)
-		if err != nil {
-			return err
-		}
-		if trigger == nil {
-			return fmt.Errorf("automation trigger not found")
-		}
-		automation, err := s.deps.automation.GetAutomation(ctx, trigger.AutomationID)
-		if err != nil {
-			return err
-		}
-		if automation == nil {
-			return fmt.Errorf("automation not found")
-		}
-		workspaceID = automation.WorkspaceID
-	default:
-		return fmt.Errorf("resource type %q does not support workspace targeting", target.ResourceType)
-	}
-	if workspaceID != *target.WorkspaceID {
-		return fmt.Errorf("resource %q is not in workspace %q", *target.ResourceID, *target.WorkspaceID)
+	if actual != expected {
+		return fmt.Errorf("resource %q is not in workspace %q", *target.ResourceID, expected)
 	}
 	return nil
 }
