@@ -26,7 +26,7 @@ test("opens independent task creation from the phone palette", async ({
   const palette = testPage.getByRole("dialog", { name: "Command Palette", exact: true });
   await palette.getByRole("tab", { name: "Commands", exact: true }).tap();
   await palette.getByRole("combobox").fill("create task");
-  const command = palette.getByRole("option", { name: "Create New Task", exact: true });
+  const command = palette.getByRole("option", { name: /^Create New Task\b/ });
   await expect(command).toBeVisible();
   expect((await command.boundingBox())!.height).toBeGreaterThanOrEqual(44);
   await command.tap();

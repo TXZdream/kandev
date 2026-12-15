@@ -267,6 +267,10 @@ test.describe("Sidebar — cross-workspace isolation", () => {
     await expect(kanban.taskCard(createdTaskId)).toBeVisible({ timeout: 10_000 });
     await testPage.getByTestId("sidebar-workspace-trigger").click();
     await testPage.getByTestId(`sidebar-workspace-item-${workspaceA.id}`).click();
+    await expect(testPage).toHaveURL(
+      (url) => url.searchParams.get("workspaceId") === workspaceA.id,
+    );
+    await kanban.openFromSidebar();
     await expect(kanban.taskCard(taskA.id)).toBeVisible({ timeout: 10_000 });
     await expect(kanban.taskCard(createdTaskId)).not.toBeVisible();
   });

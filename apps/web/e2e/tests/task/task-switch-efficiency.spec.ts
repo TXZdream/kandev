@@ -46,7 +46,7 @@ test.describe("progressive task navigation", () => {
       await expect(testPage).toHaveURL(new RegExp(`/t/${destination.id}(?:\\?|$)`));
       await heldRead.requestStarted;
 
-      await expect(testPage.locator('[aria-current="page"]')).toHaveText(destination.title);
+      await expect(testPage.getByTestId("task-thread-title")).toHaveText(destination.title);
       await expect(testPage.getByTestId("chat-input-area")).toBeVisible();
       expect(heldAgentRead.requestCount()).toBe(1);
       heldRead.release();
@@ -112,7 +112,7 @@ test.describe("progressive task navigation", () => {
       await session.sidebarTaskItem(destination.title).click();
       await expect(testPage).toHaveURL(new RegExp(`/t/${destination.id}(?:\\?|$)`));
       await heldFeedback.requestStarted;
-      await expect(testPage.locator('[aria-current="page"]')).toHaveText(destination.title);
+      await expect(testPage.getByTestId("task-thread-title")).toHaveText(destination.title);
       await expect(testPage.getByTestId("chat-input-area")).toBeVisible();
       expect(heldFeedback.requestCount()).toBe(1);
 
@@ -197,7 +197,7 @@ test.describe("progressive task navigation", () => {
       await session.sidebarTaskItem(destination.title).click();
       await expect(testPage).toHaveURL(new RegExp(`/t/${destination.id}(?:\\?|$)`));
       await heldSession.requestStarted;
-      await expect(testPage.locator('[aria-current="page"]')).toHaveText(destination.title);
+      await expect(testPage.getByTestId("task-thread-title")).toHaveText(destination.title);
       await expect(testPage.getByTestId("chat-input-area")).toBeVisible();
       expect(heldReads.map((read) => read.requestCount())).toEqual([1, 1, 1]);
 

@@ -416,9 +416,7 @@ test.describe("Mobile kanban view", () => {
 
     await expect(testPage).toHaveURL(
       (url) =>
-        url.pathname === "/" &&
-        url.searchParams.get("home") === "overview" &&
-        url.searchParams.get("workspaceId") === seedData.workspaceId,
+        url.pathname === "/board" && url.searchParams.get("workspaceId") === seedData.workspaceId,
     );
     await expect(testPage.getByTestId("mobile-kanban-layout")).toBeVisible();
     await expect

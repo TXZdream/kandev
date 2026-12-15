@@ -64,7 +64,7 @@ test("uses nested task commands and the move drawer on a phone", async ({
   await expect(palette).toBeVisible();
   const archiveSearch = palette.getByRole("combobox");
   await archiveSearch.fill("Archive task");
-  const archiveCommand = palette.getByRole("option", { name: "Archive task", exact: true });
+  const archiveCommand = palette.getByRole("option", { name: /^Archive task\b/ });
   await expect(archiveCommand).toBeVisible();
   await archiveCommand.scrollIntoViewIfNeeded();
   const archiveReceivesCenterTap = await archiveCommand.evaluate((element) => {

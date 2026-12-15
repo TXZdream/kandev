@@ -427,8 +427,7 @@ test.describe("Task creation", () => {
         workspace_id: workspaceB.id,
         workflow_filter_id: otherWorkflow.id,
       });
-      await testPage.reload();
-      await kanban.board.waitFor({ state: "visible" });
+      await kanban.goto();
       await kanban.createTaskButton.first().click();
       await expect(dialog).toBeVisible();
       await expect(dialog.getByTestId("workflow-selector-trigger")).toContainText("Support");
@@ -447,8 +446,7 @@ test.describe("Task creation", () => {
         workspace_id: seedData.workspaceId,
         workflow_filter_id: seedData.workflowId,
       });
-      await testPage.reload();
-      await kanban.board.waitFor({ state: "visible" });
+      await kanban.goto();
       await kanban.createTaskButton.first().click();
       await expect(dialog).toBeVisible();
       await expect(dialog.getByTestId("workflow-selector-trigger")).toContainText("Dev");

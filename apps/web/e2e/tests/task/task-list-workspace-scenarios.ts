@@ -49,11 +49,8 @@ export function taskListWorkspaceScenarios(touch: boolean) {
     await expect(testPage.getByTestId("tasks-list")).toHaveCount(0);
     await assertNoDocumentHorizontalOverflow(testPage);
     await activate(testPage.getByRole("button", { name: "Home", exact: true }), touch);
-    await expect(testPage).toHaveURL(`/tasks?workspace=${seedData.workspaceId}`);
-    await expect(testPage.getByTestId("tasks-list-archive-active")).toHaveAttribute(
-      "data-state",
-      "on",
-    );
+    await expect(testPage).toHaveURL((url) => url.pathname === "/");
+    await expect(testPage.getByTestId("today-inbox")).toBeVisible();
     await expect(testPage.getByRole("alert")).toHaveCount(0);
   });
 }

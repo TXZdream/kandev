@@ -74,7 +74,10 @@ test.describe("Mobile plan restore confirmation", () => {
     const inlineConfirmation = testPage.getByTestId("mobile-action-confirmation");
     await expect(inlineConfirmation).toBeVisible();
     await expect(session.revisionsPopover()).toBeHidden();
-    await expect(testPage.getByRole("dialog")).toHaveAttribute("data-slot", "drawer-content");
+    await expect(testPage.getByRole("dialog").filter({ has: inlineConfirmation })).toHaveAttribute(
+      "data-slot",
+      "drawer-content",
+    );
     await expect(inlineConfirmation).toContainText("v1");
     await expect(session.revertConfirmPopover()).toHaveCount(0);
 

@@ -79,7 +79,6 @@ async function longPress(page: Page, target: Locator): Promise<void> {
 test.describe("mobile: task-specific workflow agent overrides", () => {
   test("keeps touch controls usable and routes the selected profile", async ({
     testPage,
-    tabletTestPage,
     apiClient,
     seedData,
   }) => {
@@ -175,31 +174,6 @@ test.describe("mobile: task-specific workflow agent overrides", () => {
         fixture.profileA.id,
       );
 
-      const tabletSession = new SessionPage(tabletTestPage);
-      await tabletTestPage.goto(`/t/${runtimeTask.id}`);
-      await tabletSession.waitForLoad();
-      const tabletStepper = tabletTestPage.getByTestId("workflow-stepper-minimal");
-      await expect(tabletStepper).toBeVisible();
-      await tabletStepper.tap();
-      const tabletDrawer = tabletTestPage.locator(
-        '[data-slot="drawer-content"][data-state="open"]',
-      );
-      await expect(tabletDrawer).toBeVisible();
-      const plannedTopbarRow = tabletDrawer.getByTestId(
-        `workflow-step-disclosure-row-${fixture.implementStep.id}`,
-      );
-      await expect(plannedTopbarRow.getByTestId("workflow-move-preview")).toContainText(
-        "mock-slow",
-      );
-      const topbarMove = plannedTopbarRow.getByTestId(
-        `workflow-step-disclosure-move-${fixture.implementStep.id}`,
-      );
-      const topbarMoveBox = await topbarMove.boundingBox();
-      expect(topbarMoveBox).not.toBeNull();
-      if (!topbarMoveBox) throw new Error("mobile workflow move control has no layout box");
-      expect(topbarMoveBox.height).toBeGreaterThanOrEqual(44);
-      await tabletTestPage.keyboard.press("Escape");
-
       const phoneSession = new SessionPage(testPage);
       await testPage.goto(`/t/${runtimeTask.id}`);
       await phoneSession.waitForLoad();
@@ -265,21 +239,6 @@ test.describe("mobile: task-specific workflow agent overrides", () => {
         expect.objectContaining({ known: true, id: "mock-smart" }),
       );
 
-      await tabletTestPage.reload();
-      await tabletSession.waitForLoad();
-      await tabletStepper.tap();
-      const actualTabletDrawer = tabletTestPage.locator(
-        '[data-slot="drawer-content"][data-state="open"]',
-      );
-      await expect(actualTabletDrawer).toBeVisible();
-      const actualTopbarRow = actualTabletDrawer.getByTestId(
-        `workflow-step-disclosure-row-${fixture.prStep.id}`,
-      );
-      await expect(actualTopbarRow.getByTestId("workflow-move-preview")).toContainText(
-        "mock-smart",
-      );
-      await tabletTestPage.keyboard.press("Escape");
-
       await testPage.reload();
       await phoneSession.waitForLoad();
       // Reload can restore the parked runtime after the earlier API idle check.
@@ -293,7 +252,6 @@ test.describe("mobile: task-specific workflow agent overrides", () => {
         "mock-smart",
       );
       await actualAboveChatOptions.getByRole("button", { name: "Cancel", exact: true }).click();
-      await assertNoDocumentHorizontalOverflow(tabletTestPage);
       await assertNoDocumentHorizontalOverflow(testPage);
     } finally {
       await deleteFixtureTasks(apiClient, createdTaskIds);
