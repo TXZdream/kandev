@@ -1,34 +1,40 @@
-import { useCallback, useEffect, useState } from "react";
-import { listConfirmedAssistantHolds } from "@/lib/api/domains/assistant-hold-api";
-import { listWorkspaceChanges } from "@/lib/api/domains/workspace-change-api";
-import { mergeChangeHistory, type ChangeHistoryEntry } from "@/lib/today-inbox/change-history";
+import { useEffect, useState } from "react";
+import { listChangeHistory } from "@/lib/api/domains/workspace-change-api";
+import type { ChangeHistoryPage } from "@/lib/today-inbox/change-history";
 
-export type ChangeHistoryState =
-  | { status: "loading"; entries: ChangeHistoryEntry[] }
-  | { status: "ready"; entries: ChangeHistoryEntry[] }
-  | { status: "error"; entries: ChangeHistoryEntry[] };
+type ChangeHistoryState = ChangeHistoryPage & {
+  status: "loading" | "ready" | "error";
+};
 
-/** Loads the workspace's change history: journaled changes and confirmed actions. */
+/** WorkspaceHistory is keyed by workspace. A retry keeps the rows and the
+ * continuation from the last successful request together. */
 export function useChangeHistory(workspaceId: string | null | undefined) {
   const [state, setState] = useState<ChangeHistoryState>({ status: "loading", entries: [] });
-  const [attempt, setAttempt] = useState(0);
+  const [request, setRequest] = useState<{ before?: string }>({});
 
   useEffect(() => {
     if (!workspaceId) return;
     let cancelled = false;
-    setState((current) => ({ status: "loading", entries: current.entries }));
-    Promise.all([listWorkspaceChanges(workspaceId), listConfirmedAssistantHolds(workspaceId)])
-      .then(([changes, holds]) => {
-        if (!cancelled) setState({ status: "ready", entries: mergeChangeHistory(changes, holds) });
+    listChangeHistory(workspaceId, request.before)
+      .then((page) => {
+        if (cancelled) return;
+        setState((current) => ({
+          status: "ready",
+          entries: request.before ? [...current.entries, ...page.entries] : page.entries,
+          next: page.next,
+        }));
       })
       .catch(() => {
-        if (!cancelled) setState((current) => ({ status: "error", entries: current.entries }));
+        if (!cancelled) setState((current) => ({ ...current, status: "error" }));
       });
     return () => {
       cancelled = true;
     };
-  }, [workspaceId, attempt]);
+  }, [request, workspaceId]);
 
-  const retry = useCallback(() => setAttempt((value) => value + 1), []);
-  return { state, retry };
+  function load() {
+    setState((current) => ({ ...current, status: "loading" }));
+    setRequest({ before: state.next });
+  }
+  return { state, load };
 }

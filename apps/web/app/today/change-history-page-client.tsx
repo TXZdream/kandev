@@ -115,7 +115,7 @@ function HoldEntryRow({ hold, at }: { hold: AssistantHold; at: string }) {
 }
 
 function EntryRow({ entry }: { entry: ChangeHistoryEntry }) {
-  return entry.kind === "change" ? (
+  return "change" in entry ? (
     <ChangeEntryRow change={entry.change} />
   ) : (
     <HoldEntryRow hold={entry.hold} at={entry.at} />
@@ -129,21 +129,13 @@ export function ChangeHistoryPageClient() {
 }
 function WorkspaceHistory({ workspaceId }: { workspaceId?: string | null }) {
   const { t } = useTranslation();
-  const { state, retry } = useChangeHistory(workspaceId);
+  const { state, load } = useChangeHistory(workspaceId);
   return (
     <PageShell title={t("today:changeHistory")}>
       <div
         className="mx-auto flex w-full max-w-3xl flex-col gap-4 px-4 py-6 md:px-6"
         data-testid="change-history"
       >
-        {state.status === "error" && (
-          <div role="alert" className="flex items-center gap-3 text-sm text-muted-foreground">
-            {t("today:changeHistoryLoadFailed")}
-            <Button variant="outline" size="sm" className="cursor-pointer" onClick={retry}>
-              {t("today:retry")}
-            </Button>
-          </div>
-        )}
         {state.entries.length > 0 ? (
           <TodayRowList testId="change-history-list">
             {state.entries.map((entry) => (
@@ -154,6 +146,27 @@ function WorkspaceHistory({ workspaceId }: { workspaceId?: string | null }) {
           state.status === "ready" && (
             <TodayEmptyLine>{t("today:changeHistoryEmpty")}</TodayEmptyLine>
           )
+        )}
+        {state.status === "error" && (
+          <div role="alert" className="flex items-center gap-3 text-sm text-muted-foreground">
+            {t("today:changeHistoryLoadFailed")}
+            <Button variant="outline" size="sm" className="cursor-pointer" onClick={load}>
+              {t("today:retry")}
+            </Button>
+          </div>
+        )}
+        {state.next && state.status !== "error" && (
+          <Button
+            type="button"
+            variant="outline"
+            className="min-h-11 cursor-pointer self-center"
+            data-testid="change-history-more"
+            onClick={load}
+            disabled={state.status === "loading"}
+            aria-busy={state.status === "loading"}
+          >
+            {state.status === "loading" ? t("common:loading") : t("inboxHistory:loadMore")}
+          </Button>
         )}
       </div>
     </PageShell>

@@ -153,3 +153,14 @@ func (s *Service) MarkChangeUndone(ctx context.Context, id string) (*models.Work
 	s.publishChange(ctx, events.WorkspaceChangeUndone, change)
 	return change, nil
 }
+
+// ListHistory combines change receipts and confirmed actions for one workspace.
+func (s *Service) ListHistory(ctx context.Context, workspaceID, before string, limit int) (*models.HistoryPage, error) {
+	if err := s.AuthorizeWorkspace(ctx, workspaceID); err != nil {
+		return nil, err
+	}
+	if limit <= 0 || limit > maxChangeListLimit {
+		limit = 50
+	}
+	return s.repo.ListHistory(ctx, workspaceID, before, limit)
+}

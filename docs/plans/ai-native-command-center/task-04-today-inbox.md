@@ -166,5 +166,12 @@ verified single-repository creation and the ambiguous two-repository case.
 
 Change history now offers Undo for reversible changes and uses the source
 session to reopen a task or an Assistant chat. Chromium verified navigation
-from a workflow receipt to the exact task session. The history view still
-reads a bounded window of changes and confirmations.
+from a workflow receipt to the exact task session. The history view loads earlier changes and
+confirmed actions from the same server cursor. The HTTP test covers ties,
+actions confirmed long after creation, concurrent insertions and invalid
+cursors. Goal task cards stay visible between groups of tool calls.
+
+Chromium verified goal submission from Today through the mock assistant,
+a repository lookup followed by a visible task card and Board navigation,
+and a stage addition followed by Undo with Board open. The history test
+retried an interrupted second page and undid an older stage addition.

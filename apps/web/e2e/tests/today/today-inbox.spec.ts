@@ -74,3 +74,42 @@ test.describe("Today Inbox", () => {
     await expect(testPage).toHaveURL(new RegExp(task.id));
   });
 });
+
+test("history keeps the first page on retry and can undo an older change", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  const workflow = await apiClient.createWorkflow(seedData.workspaceId, "History test");
+  await apiClient.createWorkflowStep(workflow.id, "First history stage", 0);
+  await apiClient.createWorkflowStep(workflow.id, "Latest history stage", 1);
+  let failNext = true;
+  await testPage.route("**/workspaces/*/change-history*", async (route) => {
+    const url = new URL(route.request().url());
+    if (url.searchParams.has("before") && failNext) {
+      failNext = false;
+      await route.fulfill({ status: 500, json: { error: "History unavailable" } });
+      return;
+    }
+    url.searchParams.set("limit", "1");
+    const response = await route.fetch({ url: url.toString() });
+    await route.fulfill({ response });
+  });
+  await testPage.goto("/today/changes");
+  const history = testPage.getByTestId("change-history");
+  const rows = history.getByTestId("change-history-row");
+  await expect(rows).toHaveCount(1);
+  await expect(rows.first()).toContainText("Latest history stage");
+  await history.getByTestId("change-history-more").click();
+  const retry = history.getByRole("alert").getByRole("button");
+  await expect(retry).toBeVisible();
+  await expect(rows).toHaveCount(1);
+  await retry.click();
+  await expect(rows).toHaveCount(2);
+  await expect(rows.nth(1)).toContainText("First history stage");
+  await rows.nth(1).getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(rows.nth(1).getByTestId("change-receipt")).toHaveAttribute("data-status", "undone");
+  expect((await apiClient.listWorkflowSteps(workflow.id)).steps.map((step) => step.name)).toEqual([
+    "Latest history stage",
+  ]);
+});

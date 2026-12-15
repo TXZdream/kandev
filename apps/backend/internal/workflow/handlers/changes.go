@@ -17,6 +17,7 @@ import (
 
 func (h *Handlers) registerChangeRoutes(api *gin.RouterGroup) {
 	api.GET("/workspaces/:id/changes", h.httpListChanges)
+	api.GET("/workspaces/:id/change-history", h.httpListHistory)
 	api.POST("/workspaces/:id/changes/:changeId/undo", h.httpUndoChange)
 }
 
@@ -77,4 +78,18 @@ func (h *Handlers) publishUndoneResource(ctx context.Context, change *models.Wor
 			h.publishWorkflowStepEvents(ctx, events.WorkflowStepUpdated, resp.Steps)
 		}
 	}
+}
+
+func (h *Handlers) httpListHistory(c *gin.Context) {
+	limit, _ := strconv.Atoi(c.Query("limit"))
+	page, err := h.controller.ListHistory(c.Request.Context(), c.Param("id"), c.Query("before"), limit)
+	if errors.Is(err, models.ErrChangeNotFound) {
+		c.JSON(http.StatusNotFound, gin.H{"error": "History position not found"})
+		return
+	}
+	if err != nil {
+		h.writeStepMutationError(c, err)
+		return
+	}
+	c.JSON(http.StatusOK, page)
 }

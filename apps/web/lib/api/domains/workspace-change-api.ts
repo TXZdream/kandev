@@ -1,5 +1,14 @@
 import { ApiError, fetchJson } from "../client";
+import type { ChangeHistoryPage } from "@/lib/today-inbox/change-history";
 import type { WorkspaceChange } from "@/lib/types/workspace-change";
+
+/** The server orders both sources at database precision. */
+export function listChangeHistory(workspaceId: string, before?: string) {
+  const query = before ? `?before=${encodeURIComponent(before)}` : "";
+  return fetchJson<ChangeHistoryPage>(
+    `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/change-history${query}`,
+  );
+}
 
 /** Lists the workspace's journaled changes, newest first. */
 export async function listWorkspaceChanges(

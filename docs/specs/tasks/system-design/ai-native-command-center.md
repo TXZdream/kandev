@@ -81,9 +81,9 @@ workspace_changes:
   session_id     TEXT NOT NULL   -- conversation that produced the change, '' for direct edits
   task_id        TEXT NOT NULL
   source         TEXT NOT NULL   -- 'assistant' (MCP principal present) | 'user'
-  kind           TEXT NOT NULL   -- 'workflow_step.create' | 'workflow_step.update' | 'workflow_step.reorder'
-  container_id   TEXT NOT NULL   -- owning workflow
-  resource_id    TEXT NOT NULL   -- step id; the workflow id for reorder
+  kind           TEXT NOT NULL   -- operation with a registered inverse
+  container_id   TEXT NOT NULL   -- owning workflow or workspace
+  resource_id    TEXT NOT NULL   -- affected step, workflow, task or workspace
   before_json    TEXT NOT NULL   -- snapshot the inverse restores
   after_json     TEXT NOT NULL   -- stored snapshot after the mutation
   status         TEXT NOT NULL   -- 'applied' | 'undone'
@@ -122,6 +122,15 @@ workspace_changes:
   session access after workspace access and filters before the limit. Task
   Thread and Assistant load the latest three receipts on entry and reconnect.
   A late history read cannot clear a pending application or reverse an undo.
+- `GET /api/v1/workspaces/:id/change-history` lists receipts and confirmed
+  holds together. The service checks workspace access. The repository orders
+  entries by descending effective time and then descending key. A hold takes
+  effect on confirmation. The response includes `entries` and, when more
+  entries exist, `next`. The client sends that key as `before` on the next
+  request. The default page size is 50 and the maximum is 200. The server
+  resolves the key in the requested workspace and preserves timestamp
+  precision. The client appends pages in server order and keeps the last
+  successful page and cursor if a request fails.
 - The workflow service publishes `workspace.change.applied` and
   `workspace.change.undone` with a top-level `workspace_id`. The gateway
   delivers them to that workspace only.
@@ -134,8 +143,8 @@ workspace_changes:
   `resource_id` the task, and snapshots holding workflow, step, grouped agent
   choices, and the names a receipt shows. The task service registers its
   inverse on the workflow service: the task moves back to the recorded
-  workflow, step, and agent choices; it conflicts when the task is no longer in
-  the destination workflow. A move from a card the assistant rendered carries
+  workflow, step, and agent choices; it conflicts if the workflow, stage or
+  agent choices no longer match the destination snapshot. A move from a card the assistant rendered carries
   `workflow_change.origin_session_id`, which routes the receipt to that
   conversation when the session belongs to the workspace.
 - `workspace.defaults` journals a change of the workspace's default agent
@@ -143,8 +152,12 @@ workspace_changes:
   hold the workspace name, the profile ID, and the profile name. The task
   service registers the inverse: it restores the previous default and
   conflicts when the default has changed since.
-- Other task fields and task stage join the journal as further kinds, each
-  with its own inverse.
+- `task.update` captures only changed title, description, priority and state
+  values from an assistant field write. Undo compares those fields, then
+  restores them with a task version check. Unrelated fields stay intact.
+- `task.stage` records an assistant move within a workflow using the
+  committed source step. Undo requires the same workspace, workflow and
+  destination step and uses a conditional human move.
 
 ## Irreversible action hold
 
@@ -241,8 +254,8 @@ workspace_changes:
   (workspace default). It returns
   `ambiguous` with candidates instead of guessing when two or more
   repositories tie (AC-002.5).
-- The assistant renders the result as a task card in the thread with each
-  resolved choice as a chip. The workflow chip opens the change-workflow
+- The assistant keeps the task card outside collapsed tool groups and
+  renders each resolved choice as a chip. The workflow chip opens the change-workflow
   dialog and the change is journaled as `task.workflow`. The task starts its
   agent on creation, so the repository and agent chips are read-only: changing
   either after the agent has started cannot be undone cleanly (user decision,

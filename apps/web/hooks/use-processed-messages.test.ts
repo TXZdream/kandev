@@ -669,3 +669,19 @@ describe("buildTodoItems", () => {
     expect(buildTodoItems([malformed[4]])).toEqual([]);
   });
 });
+
+it("keeps a goal task card outside adjacent tool summaries", () => {
+  const goal = {
+    ...makeMessage("created", "tool_call", {
+      normalized: { generic: { name: "mcp__kandev__create_task_from_goal_kandev" } },
+    }),
+    turn_id: "turn-1",
+  };
+  const items = buildGroupedRenderItems(
+    [toolExecute("one"), toolExecute("two"), goal, toolExecute("three"), toolExecute("four")],
+    "s1",
+    { canAnchorPrepareProgress: false },
+  );
+  expect(items.map((item) => item.type)).toEqual(["turn_group", "message", "turn_group"]);
+  expect(items[1]).toMatchObject({ message: { id: "created" } });
+});

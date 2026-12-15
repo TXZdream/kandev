@@ -7,7 +7,7 @@ import {
   type MessageType,
   type TaskPendingAction,
 } from "@/lib/types/http";
-import { isContextCompactionMessage, isRichOutputMessage } from "@/components/task/chat/types";
+import { isContextCompactionMessage, kandevToolStemOf } from "@/components/task/chat/types";
 import type { ToolCallMetadata } from "@/components/task/chat/types";
 import {
   findPendingClarification,
@@ -279,6 +279,13 @@ export function isSubagentMessage(message: Message): boolean {
   return metadata?.normalized?.kind === "subagent_task";
 }
 
+// Actionable results remain visible when the surrounding tool calls collapse.
+function isStandaloneToolCard(message: Message) {
+  if (message.type !== "tool_call") return false;
+  const stem = kandevToolStemOf(message);
+  return stem === "show_rich_output" || stem === "create_task_from_goal";
+}
+
 function groupActivityMessages(allMessages: Message[]): RenderItem[] {
   const items: RenderItem[] = [];
   let currentGroup: Message[] = [];
@@ -305,7 +312,7 @@ function groupActivityMessages(allMessages: Message[]): RenderItem[] {
       ACTIVITY_MESSAGE_TYPES.has(message.type) &&
       !isSubagentMessage(message) &&
       !isContextCompactionMessage(message) &&
-      !isRichOutputMessage(message);
+      !isStandaloneToolCard(message);
     const messageTurnId = message.turn_id ?? null;
     if (isActivity && messageTurnId) {
       if (currentGroup.length > 0 && currentTurnId === messageTurnId) {

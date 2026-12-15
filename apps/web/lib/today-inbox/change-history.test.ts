@@ -1,25 +1,25 @@
-import { describe, expect, it } from "vitest";
-import type { AssistantHold } from "@/lib/types/assistant-hold";
-import type { WorkspaceChange } from "@/lib/types/workspace-change";
-import { mergeChangeHistory } from "./change-history";
+import { afterEach, expect, it, vi } from "vitest";
+import { listChangeHistory } from "@/lib/api/domains/workspace-change-api";
 
-const change = (id: string, at: string) => ({ id, created_at: at }) as WorkspaceChange;
-const hold = (id: string, created: string, resolved?: string) =>
-  ({ id, created_at: created, resolved_at: resolved }) as AssistantHold;
+afterEach(() => vi.unstubAllGlobals());
 
-describe("mergeChangeHistory", () => {
-  it("orders changes and confirmed actions newest first by when they took effect", () => {
-    const entries = mergeChangeHistory(
-      [change("c-old", "2026-12-10T08:00:00Z"), change("c-new", "2026-12-10T12:00:00Z")],
-      [hold("h", "2026-12-10T07:00:00Z", "2026-12-10T10:00:00Z")],
-    );
-    expect(entries.map((entry) => entry.key)).toEqual(["change:c-new", "hold:h", "change:c-old"]);
-    expect(entries[1].at).toBe("2026-12-10T10:00:00Z");
-  });
-
-  it("falls back to the hold time when the resolution time is missing", () => {
-    expect(mergeChangeHistory([], [hold("h", "2026-12-10T07:00:00Z")])[0].at).toBe(
-      "2026-12-10T07:00:00Z",
-    );
-  });
+it("keeps the server's order for changes and confirmations within one millisecond", async () => {
+  const page = {
+    entries: [
+      { key: "change:c", at: "2026-12-10T10:00:00.000300Z", change: { id: "c" } },
+      { key: "hold:h", at: "2026-12-10T10:00:00.000200Z", hold: { id: "h" } },
+    ],
+    next: "hold:h",
+  };
+  const fetchSpy = vi
+    .fn()
+    .mockResolvedValueOnce(Response.json(page))
+    .mockResolvedValueOnce(Response.json({ entries: [] }));
+  vi.stubGlobal("fetch", fetchSpy);
+  const first = await listChangeHistory("ws 1");
+  expect(first.entries.map((entry) => entry.key)).toEqual(["change:c", "hold:h"]);
+  await listChangeHistory("ws 1", first.next);
+  expect(String(fetchSpy.mock.calls[1][0])).toContain(
+    "/workspaces/ws%201/change-history?before=hold%3Ah",
+  );
 });

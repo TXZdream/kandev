@@ -209,3 +209,8 @@ func (c *Controller) stepIDs(ctx context.Context, workflowID string) ([]string, 
 	}
 	return ids, nil
 }
+
+// ListHistory returns an ordered page of workspace activity.
+func (c *Controller) ListHistory(ctx context.Context, workspaceID, before string, limit int) (*models.HistoryPage, error) {
+	return c.svc.ListHistory(ctx, workspaceID, before, limit)
+}

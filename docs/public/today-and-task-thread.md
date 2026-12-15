@@ -49,7 +49,7 @@ When the Assistant edits a task or its configuration, the conversation shows a r
 - If the same thing changed again afterwards, Undo is refused. Undo the newer change first.
 - Undone changes stay listed and are marked **Undone**.
 
-Select **Change history** in the Today header to see recent workspace changes, newest first. You can undo a reversible change directly from its row, even after it leaves the three most recent receipts. For changes made in a conversation, select **Open conversation** to return to that session.
+Select **Change history** in the Today header to see workspace changes, newest first. Select **Load more history** for earlier changes. If loading fails, retry without losing the rows already shown. You can undo a reversible change directly from its row, even after it leaves the three most recent receipts. For changes made in a conversation, select **Open conversation** to return to that session.
 
 ## Confirm actions that cannot be undone
 
