@@ -662,3 +662,15 @@ func validateConfigRequest(req *SetConfigRequest) error {
 	}
 	return nil
 }
+
+// SwapDefaultTeam updates only the selected field on the observed connection.
+func (s *Service) SwapDefaultTeam(ctx context.Context, prior *LinearConfig, next string) (bool, error) {
+	if err := s.authorizeWorkspaceAccess(ctx, prior.WorkspaceID); err != nil {
+		return false, err
+	}
+	changed, err := s.store.SwapDefaultTeam(ctx, prior, next)
+	if changed {
+		s.invalidateClient(prior.WorkspaceID)
+	}
+	return changed, err
+}

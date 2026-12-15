@@ -61,6 +61,12 @@ func (h *Handlers) canChangeMCP(ctx context.Context, request settingsUpdateReque
 }
 
 func (h *Handlers) prepareSettingsChange(ctx context.Context, msg *ws.Message, request settingsUpdateRequest) (preparedMCPChange, error) {
+	if request.Target.ResourceType == githubSettingsKind {
+		prepared := preparedMCPChange{ctx: ctx, commit: func() {}}
+		response, err := h.holdGitHubSettings(ctx, msg, request)
+		prepared.response = response
+		return prepared, err
+	}
 	if watchResource(request.Target.ResourceType) {
 		return h.prepareWatchEdit(ctx, msg, request)
 	}

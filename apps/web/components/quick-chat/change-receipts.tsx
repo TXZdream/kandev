@@ -61,6 +61,26 @@ function useRepositoryBaseLabel() {
   };
 }
 
+function describeSettingsChange(change: WorkspaceChange, t: TFunction<"chat">) {
+  if (change.kind === "github.presets") return t("changeReceiptGitHubPresets");
+  if (change.kind === PREFERENCE_EDIT) return t("changeReceiptPreferences");
+  if (change.kind === SET_EDIT)
+    return t("changeReceiptSetUpdated", { name: snapshotText(change.after, "set_name") });
+  if (change.kind === "integration.default") {
+    const from = snapshotText(change.before, "value") || "∅";
+    const to = snapshotText(change.after, "value") || "∅";
+    switch (snapshotText(change.after, "kind")) {
+      case "jira_settings":
+        return t("changeReceiptJiraProject", { from, to });
+      case "linear_settings":
+        return t("changeReceiptLinearTeam", { from, to });
+      case "sentry_instance":
+        return t("changeReceiptSentryName", { from, to });
+    }
+  }
+  return undefined;
+}
+
 function describeAgentChange(change: WorkspaceChange, t: TFunction<"chat">) {
   if (change.kind === "agent.supports_mcp") {
     const enabled = (change.after as { supports_mcp?: boolean } | null)?.supports_mcp;
@@ -118,10 +138,8 @@ export function useReceiptSummary(change: WorkspaceChange): string {
       to: baseLabel(change.after),
     });
   }
-  if (change.kind === PREFERENCE_EDIT) return t("changeReceiptPreferences");
-  if (change.kind === SET_EDIT) {
-    return t("changeReceiptSetUpdated", { name: snapshotText(change.after, "set_name") });
-  }
+  const settingsSummary = describeSettingsChange(change, t);
+  if (settingsSummary !== undefined) return settingsSummary;
   if (change.kind === "workflow.update") {
     return t("changeReceiptWorkflowUpdated", { name: snapshotText(change.after, "workflow_name") });
   }

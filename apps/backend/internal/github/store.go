@@ -5886,6 +5886,7 @@ func (s *Store) ResetIssueWatchState(ctx context.Context, watchID string) error 
 func defaultWorkspaceSettings(workspaceID string) *WorkspaceSettings {
 	now := time.Now().UTC()
 	return &WorkspaceSettings{
+		unsaved:                true,
 		WorkspaceID:            workspaceID,
 		TaskGitCredentialsMode: TaskGitCredentialsModeManaged,
 		RepoScopeMode:          RepoScopeModeAll,
@@ -6131,13 +6132,17 @@ func (s *Store) PatchWorkspaceSettings(ctx context.Context, req *UpdateWorkspace
 		return nil, err
 	}
 	defer func() { _ = tx.Rollback() }()
-	if _, err := tx.ExecContext(ctx, tx.Rebind(`
+	created, err := tx.ExecContext(ctx, tx.Rebind(`
 		INSERT INTO github_workspace_settings (
 			workspace_id, task_git_credentials_mode, repo_scope_mode, repo_scope_orgs, repo_scope_repos,
 			saved_presets, default_query_presets, created_at, updated_at
 		) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)
 		ON CONFLICT(workspace_id) DO NOTHING`),
-		workspaceID, TaskGitCredentialsModeManaged, RepoScopeModeAll, "[]", "[]", "[]", nil, now, now); err != nil {
+		workspaceID, TaskGitCredentialsModeManaged, RepoScopeModeAll, "[]", "[]", "[]", nil, now, now)
+	if err != nil {
+		return nil, err
+	}
+	if err := checkSettingsCreation(created, req.ExpectedVersion); err != nil {
 		return nil, err
 	}
 	var currentMode string
@@ -6162,10 +6167,7 @@ func (s *Store) PatchWorkspaceSettings(ctx context.Context, req *UpdateWorkspace
 		return nil, err
 	}
 	if len(patch.sets) > 0 {
-		patch.add("updated_at = ?", now)
-		patch.args = append(patch.args, workspaceID)
-		query := "UPDATE github_workspace_settings SET " + strings.Join(patch.sets, ", ") + " WHERE workspace_id = ?"
-		if _, err := tx.ExecContext(ctx, tx.Rebind(query), patch.args...); err != nil {
+		if err := patch.write(ctx, tx, workspaceID, now, req.ExpectedVersion); err != nil {
 			return nil, err
 		}
 	}

@@ -26,6 +26,7 @@ import (
 	utilityservice "github.com/kandev/kandev/internal/utility/service"
 	workflowcontroller "github.com/kandev/kandev/internal/workflow/controller"
 	workflowmodels "github.com/kandev/kandev/internal/workflow/models"
+	workflowservice "github.com/kandev/kandev/internal/workflow/service"
 )
 
 type settingsTaskService interface {
@@ -61,6 +62,8 @@ type settingsTaskService interface {
 }
 
 type settingsWorkflowService interface {
+	RecordResourceChange(context.Context, workflowmodels.ResourceChange) *workflowmodels.WorkspaceChange
+	RegisterChangeInverse(workflowmodels.ChangeKind, workflowservice.ChangeInverse)
 	ListStepsByWorkflow(context.Context, string) ([]*workflowmodels.WorkflowStep, error)
 	ListStepsByWorkspaceID(context.Context, string) ([]*workflowmodels.WorkflowStep, error)
 }
@@ -118,7 +121,7 @@ type settingsAgentService interface {
 
 type settingsJiraService interface {
 	GetConfigForWorkspace(context.Context, string) (*jira.JiraConfig, error)
-	SetConfigForWorkspace(context.Context, string, *jira.SetConfigRequest) (*jira.JiraConfig, error)
+	SwapDefaultProject(context.Context, *jira.JiraConfig, string) (bool, error)
 	GetIssueWatch(context.Context, string) (*jira.IssueWatch, error)
 	ListIssueWatches(context.Context, string) ([]*jira.IssueWatch, error)
 	UpdateIssueWatch(context.Context, string, *jira.UpdateIssueWatchRequest) (*jira.IssueWatch, error)
@@ -126,7 +129,7 @@ type settingsJiraService interface {
 
 type settingsLinearService interface {
 	GetConfigForWorkspace(context.Context, string) (*linear.LinearConfig, error)
-	SetConfigForWorkspace(context.Context, string, *linear.SetConfigRequest) (*linear.LinearConfig, error)
+	SwapDefaultTeam(context.Context, *linear.LinearConfig, string) (bool, error)
 	GetIssueWatch(context.Context, string) (*linear.IssueWatch, error)
 	ListIssueWatches(context.Context, string) ([]*linear.IssueWatch, error)
 	UpdateIssueWatch(context.Context, string, *linear.UpdateIssueWatchRequest) (*linear.IssueWatch, error)
@@ -135,7 +138,7 @@ type settingsLinearService interface {
 type settingsSentryService interface {
 	GetInstance(context.Context, string, string) (*sentry.SentryConfig, error)
 	ListInstances(context.Context, string) ([]*sentry.SentryConfig, error)
-	UpdateInstance(context.Context, string, string, *sentry.UpdateConfigRequest) (*sentry.SentryConfig, error)
+	SwapInstanceName(context.Context, *sentry.SentryConfig, string) (bool, error)
 	GetIssueWatch(context.Context, string) (*sentry.IssueWatch, error)
 	ListIssueWatches(context.Context, string) ([]*sentry.IssueWatch, error)
 	UpdateIssueWatch(context.Context, string, *sentry.UpdateIssueWatchRequest) (*sentry.IssueWatch, error)

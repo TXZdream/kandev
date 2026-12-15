@@ -578,3 +578,15 @@ func (s *Store) resolveWorkspaceID(workspaceID string) (string, error) {
 	}
 	return s.defaultWorkspaceID()
 }
+
+func (s *Store) SwapDefaultTeam(ctx context.Context, prior *LinearConfig, next string) (bool, error) {
+	result, err := s.db.ExecContext(ctx, s.db.Rebind(`UPDATE linear_configs SET default_team_key=?,updated_at=?
+ WHERE workspace_id=? AND created_at=? AND updated_at=? AND default_team_key=?`),
+		next, time.Now().UTC(), prior.WorkspaceID, prior.CreatedAt, prior.UpdatedAt, prior.DefaultTeamKey)
+
+	if err != nil {
+		return false, err
+	}
+	n, err := result.RowsAffected()
+	return n == 1, err
+}

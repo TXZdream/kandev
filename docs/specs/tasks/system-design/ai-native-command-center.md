@@ -98,15 +98,14 @@ workspace_changes:
 - `user_settings.update` references a private account inverse. Match
   account, workspace and changed values. Restore and consume atomically.
   Keep preference values out of shared receipts.
-- Assistant base edits use `task_repository.base` keyed by attachment ID.
-  Keep the target task ID separate from the conversation task. Record only
-  repository identity, checkout, branch, selection source, manual override
-  and validated provider comparison target. Compare the same fields under
-  the task and attachment locks on edit and undo. Restore the original
-  selection without overwriting unrelated attachment metadata. Recheck
-  repository management access and task workspace and workflow on undo.
-  A changed comparison invalidates cached session bases and refreshes live
-  branch and comparison maps even if the branch name stays the same.
+- `task_repository.base` keys by attachment. Distinguish target and caller
+  tasks. Compare repository, checkout, branch, source, manual override and
+  validated comparison target under task and attachment locks. On undo,
+  recheck repository management, workspace and workflow. Restore only the
+  selection. Refresh live maps and invalidate cached session bases even
+  for a changed target on the same branch.
+- Conditionally restore provider defaults and GitHub presets. Redact preset
+  receipts. Confirm GitHub scope and credential patches against row versions.
 - Journal workflow edits from both tools as `workflow.update` and set
   name or description edits as `repository_set.update`. Include the label
   and changed fields, even empty strings. Use conditional writes. Undo

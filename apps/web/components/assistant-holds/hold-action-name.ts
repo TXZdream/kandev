@@ -29,6 +29,7 @@ const ACTION_KEYS: Record<string, string> = {
 
 const ISSUE_WATCH_LABEL = "github:editIssueWatch";
 const SETTINGS_KEYS: Record<string, string> = {
+  github_settings: "chat:holdGitHubAccess",
   jira_issue_watch: ISSUE_WATCH_LABEL,
   linear_issue_watch: ISSUE_WATCH_LABEL,
   sentry_issue_watch: ISSUE_WATCH_LABEL,
@@ -114,7 +115,8 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
   const kind = hold.affected[0]?.kind;
-  if (isWatchKind(kind)) return watchNames(hold, t);
+  const integration = integrationNames(hold, t);
+  if (integration) return integration;
   if (EXECUTION_FIELDS[kind]) return repositoryNames(hold, t);
   if (hold.action === "mcp.import_workflow")
     return hold.affected
@@ -363,6 +365,34 @@ function watchNames(hold: AssistantHold, t: (key: string) => string) {
   return [[provider, target.id].join(" "), ...fields].join(", ");
 }
 
-function isWatchKind(kind?: string) {
-  return kind?.endsWith("_watch");
+const GITHUB_MODES: Record<string, string> = {
+  all: "github:allRepositories",
+  selected: "github:selectedRepositories",
+  orgs: "github:organizations",
+  repos: "workspaces:repositories",
+  managed: "github:managedWorkspaceCredentials",
+  executor: "github:inheritExecutorGitCredentials",
+};
+const GITHUB_FIELDS: Record<string, string> = {
+  task_git_credentials_mode: "github:taskGitAccess",
+  repo_scope_mode: "github:repositoryScope",
+  repo_scope_orgs: "github:organizations",
+  repo_scope_repos: "workspaces:repositories",
+  saved_presets: "task:presets",
+  default_query_presets: "github:defaultQueries",
+};
+
+function integrationNames(hold: AssistantHold, t: (key: string) => string) {
+  const [target, ...fields] = hold.affected;
+  if (target?.kind?.endsWith("_watch")) return watchNames(hold, t);
+  if (target?.kind !== "github_settings") return undefined;
+  return [
+    target.name || target.id,
+    ...fields.map(({ id, name }) => {
+      const label = t(GITHUB_FIELDS[id]);
+      if (id.endsWith("_presets")) return label;
+      if (id.endsWith("_mode") && name) return [label, t(GITHUB_MODES[name])].join(" ");
+      return [label, name || "∅"].join(" ");
+    }),
+  ].join(", ");
 }

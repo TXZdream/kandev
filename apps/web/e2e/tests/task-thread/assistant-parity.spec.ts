@@ -925,3 +925,104 @@ test("personal preferences apply without exposing values and undo after reload",
     await apiClient.saveUserSettings(original);
   }
 });
+
+test("integration defaults and GitHub presets undo separately from GitHub scope approval", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(150_000);
+  const { workspaceId, repositoryId, agentProfileId } = seedData;
+  const setting = async (resource_type: string, changes: Record<string, unknown>) => {
+    const args = { target: { resource_type, workspace_id: workspaceId }, changes };
+    const task = await apiClient.createTaskWithAgent(
+      workspaceId,
+      "Update integration preferences",
+      agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify(args)})`,
+          'e2e:message("Integration request finished")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Integration request finished", 30_000);
+    await testPage.goto(`/t/${task.id}`);
+    return task.session_id;
+  };
+  const read = async (path: string) => {
+    const res = await apiClient.rawRequest("GET", `/api/v1/${path}?workspace_id=${workspaceId}`);
+    expect(res.ok).toBe(true);
+    return res.json();
+  };
+  const undo = async (text: string) => {
+    const receipt = testPage
+      .getByTestId("task-thread")
+      .getByTestId("change-receipt")
+      .filter({ hasText: text });
+    await expect(receipt).toHaveAttribute("data-status", "applied");
+    await testPage.reload();
+    await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(receipt).toHaveAttribute("data-status", "undone");
+  };
+  await apiClient.setLinearConfig({
+    workspaceId,
+    secret: "lin_api_linear_edit",
+    defaultTeamKey: "ENG",
+  });
+  await apiClient.waitForIntegrationAuthHealthy("linear", { workspaceId });
+  await setting("linear_settings", { defaultTeamKey: "OPS" });
+  expect(await read("linear/config")).toMatchObject({ defaultTeamKey: "OPS", hasSecret: true });
+  await undo("ENG → OPS");
+  expect(await read("linear/config")).toMatchObject({ defaultTeamKey: "ENG", hasSecret: true });
+  const path = "github/workspace-settings";
+  const baseline = await read(path);
+  const presets = [{ id: "one", kind: "pr", label: "Discussion", customQuery: "private-filter" }];
+  try {
+    const id = await setting("github_settings", {
+      saved_presets: presets,
+      default_query_presets: { pr: [], issue: [] },
+    });
+    expect((await read(path)).saved_presets).toEqual(presets);
+    const history = await apiClient.rawRequest(
+      "GET",
+      `/api/v1/workspaces/${workspaceId}/changes?session_id=${id}`,
+    );
+    expect(history.ok).toBe(true);
+    expect(await history.text()).not.toContain("private-filter");
+    await undo("Updated GitHub presets");
+    expect((await read(path)).saved_presets).toEqual(baseline.saved_presets);
+    await setting("github_settings", {
+      repo_scope_mode: "selected",
+      repo_scope_orgs: ["acme"],
+      saved_presets: presets,
+    });
+    const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+    await expect(card).toContainText("acme");
+    await expect(card).not.toContainText("private-filter");
+    await assertNoDocumentHorizontalOverflow(testPage);
+    expect((await read(path)).saved_presets).toEqual(baseline.saved_presets);
+    await testPage.reload();
+    await card.getByTestId("hold-confirm").click();
+    await expect
+      .poll(() => read(path))
+      .toMatchObject({
+        repo_scope_mode: "selected",
+        repo_scope_orgs: ["acme"],
+        saved_presets: presets,
+      });
+  } finally {
+    const restore = await apiClient.rawRequest("PUT", "/api/v1/github/workspace-settings", {
+      workspace_id: workspaceId,
+      repo_scope_mode: baseline.repo_scope_mode,
+      repo_scope_orgs: baseline.repo_scope_orgs,
+      repo_scope_repos: baseline.repo_scope_repos,
+      saved_presets: baseline.saved_presets,
+      default_query_presets: baseline.default_query_presets ?? null,
+    });
+    expect(restore.ok).toBe(true);
+  }
+});

@@ -42,8 +42,8 @@ func (s *settingsOperations) readIntegrationSettings(ctx context.Context, target
 	}, nil
 }
 
-// ReadWatchForConfirmation supplies the private configuration and current write version.
-func (s *settingsOperations) ReadWatchForConfirmation(ctx context.Context, target settingscatalog.ResourceTarget) (any, error) {
+// ReadIntegrationForConfirmation supplies the private configuration and current write version.
+func (s *settingsOperations) ReadIntegrationForConfirmation(ctx context.Context, target settingscatalog.ResourceTarget) (any, error) {
 	return s.integrationSettingsValue(ctx, target)
 }
 
@@ -123,12 +123,8 @@ func (s *settingsOperations) updateIntegrationSettings(ctx context.Context, targ
 	}
 	var updated any
 	switch target.ResourceType {
-	case "jira_settings":
-		updated, err = s.updateJiraSettings(ctx, target, normalized)
-	case "linear_settings":
-		updated, err = s.updateLinearSettings(ctx, target, normalized)
-	case "sentry_instance":
-		updated, err = s.updateSentryInstance(ctx, target, normalized)
+	case "jira_settings", "linear_settings", "sentry_instance":
+		return s.updateProviderDefault(ctx, target, normalized)
 	case "jira_issue_watch":
 		updated, err = s.updateJiraIssueWatch(ctx, target, normalized)
 	case "linear_issue_watch":
@@ -154,72 +150,6 @@ func (s *settingsOperations) updateIntegrationSettings(ctx context.Context, targ
 		return nil, err
 	}
 	return map[string]any{"target": target, "accepted_fields": changePaths(changes), "settings": s.sanitizeSettingsValue(target.ResourceType, updated), "source": target.ResourceType}, nil
-}
-
-func (s *settingsOperations) updateJiraSettings(ctx context.Context, target settingscatalog.ResourceTarget, changes map[string]json.RawMessage) (any, error) {
-	workspaceID := requireWorkspaceTarget(target)
-	current, err := s.deps.jira.GetConfigForWorkspace(ctx, workspaceID)
-	if err != nil {
-		return nil, err
-	}
-	if current == nil {
-		return nil, fmt.Errorf("jira settings are not configured")
-	}
-	request := &jira.SetConfigRequest{
-		SiteURL: current.SiteURL, Email: current.Email, AuthMethod: current.AuthMethod,
-		InstanceType: current.InstanceType, DefaultProjectKey: current.DefaultProjectKey, ClientID: current.ClientID,
-	}
-	if err := decodeOptionalChange(changes, "defaultProjectKey", &request.DefaultProjectKey); err != nil {
-		return nil, err
-	}
-	for key := range changes {
-		if key != "defaultProjectKey" {
-			return nil, fmt.Errorf("setting %q is not writable", key)
-		}
-	}
-	return s.deps.jira.SetConfigForWorkspace(ctx, workspaceID, request)
-}
-
-func (s *settingsOperations) updateLinearSettings(ctx context.Context, target settingscatalog.ResourceTarget, changes map[string]json.RawMessage) (any, error) {
-	workspaceID := requireWorkspaceTarget(target)
-	current, err := s.deps.linear.GetConfigForWorkspace(ctx, workspaceID)
-	if err != nil {
-		return nil, err
-	}
-	if current == nil {
-		return nil, fmt.Errorf("linear settings are not configured")
-	}
-	request := &linear.SetConfigRequest{AuthMethod: current.AuthMethod, DefaultTeamKey: current.DefaultTeamKey}
-	if err := decodeOptionalChange(changes, "defaultTeamKey", &request.DefaultTeamKey); err != nil {
-		return nil, err
-	}
-	for key := range changes {
-		if key != "defaultTeamKey" {
-			return nil, fmt.Errorf("setting %q is not writable", key)
-		}
-	}
-	return s.deps.linear.SetConfigForWorkspace(ctx, workspaceID, request)
-}
-
-func (s *settingsOperations) updateSentryInstance(ctx context.Context, target settingscatalog.ResourceTarget, changes map[string]json.RawMessage) (any, error) {
-	workspaceID, instanceID := requireWorkspaceTarget(target), requireResourceTarget(target)
-	current, err := s.deps.sentry.GetInstance(ctx, workspaceID, instanceID)
-	if err != nil {
-		return nil, err
-	}
-	if current == nil {
-		return nil, fmt.Errorf("sentry instance is not configured")
-	}
-	request := &sentry.UpdateConfigRequest{Name: current.Name, AuthMethod: current.AuthMethod, URL: current.URL}
-	if err := decodeOptionalChange(changes, "name", &request.Name); err != nil {
-		return nil, err
-	}
-	for key := range changes {
-		if key != "name" {
-			return nil, fmt.Errorf("setting %q is not writable", key)
-		}
-	}
-	return s.deps.sentry.UpdateInstance(ctx, workspaceID, instanceID, request)
 }
 
 func (s *settingsOperations) updateJiraIssueWatch(ctx context.Context, target settingscatalog.ResourceTarget, changes map[string]json.RawMessage) (any, error) {
@@ -297,7 +227,7 @@ func (s *settingsOperations) updateGitHubSettings(ctx context.Context, target se
 			return current, nil
 		}
 	}
-	return s.deps.github.UpdateWorkspaceSettings(ctx, request)
+	return s.saveGitHubPatch(ctx, current, request)
 }
 
 func decodeGitHubRawChange(changes map[string]json.RawMessage, key string, target **json.RawMessage, set *bool) error {

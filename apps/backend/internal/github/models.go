@@ -1554,6 +1554,7 @@ const (
 // Authentication is stored separately and is intentionally not copied with
 // these operational settings.
 type WorkspaceSettings struct {
+	unsaved                bool
 	GitHubHost             string          `json:"github_host" db:"github_host"`
 	WorkspaceID            string          `json:"workspace_id" db:"workspace_id"`
 	TaskGitCredentialsMode string          `json:"task_git_credentials_mode" db:"task_git_credentials_mode"`
@@ -1568,10 +1569,19 @@ type WorkspaceSettings struct {
 	UpdatedAt              time.Time       `json:"updated_at" db:"updated_at"`
 }
 
+// ChangeVersion distinguishes an unwritten default from a persisted row.
+func (s *WorkspaceSettings) ChangeVersion() time.Time {
+	if s.unsaved {
+		return time.Time{}
+	}
+	return s.UpdatedAt
+}
+
 // UpdateWorkspaceSettingsRequest replaces the workspace GitHub scope and/or
 // preference blobs. Nil blobs leave values unchanged; explicit JSON null clears
 // default query presets back to built-ins.
 type UpdateWorkspaceSettingsRequest struct {
+	ExpectedVersion        *time.Time       `json:"-"`
 	WorkspaceID            string           `json:"workspace_id"`
 	TaskGitCredentialsMode *string          `json:"task_git_credentials_mode,omitempty"`
 	RepoScopeMode          *string          `json:"repo_scope_mode,omitempty"`

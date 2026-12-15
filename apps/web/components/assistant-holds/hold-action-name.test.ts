@@ -255,3 +255,21 @@ it("shows the watch provider, state and cleanup choice without exposing queries"
     "GitLab watch, chat:holdAutomationOn, gitlab:cleanupPolicy github:cleanupPolicyAlways, github:customQuery, common:step",
   );
 });
+
+it("shows GitHub access, scope and empty selections without showing preset data", () => {
+  const hold = {
+    action: updateSettings,
+    affected: [
+      { kind: "github_settings", id: "ws", name: "github.com" },
+      { kind: "github_field", id: "task_git_credentials_mode", name: "executor" },
+      { kind: "github_field", id: "repo_scope_repos", name: "acme/web" },
+      { kind: "github_field", id: "repo_scope_orgs" },
+      { kind: "github_field", id: "saved_presets", name: "private" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("chat:holdGitHubAccess");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "github.com, github:taskGitAccess github:inheritExecutorGitCredentials, workspaces:repositories acme/web, github:organizations ∅, task:presets",
+  );
+});

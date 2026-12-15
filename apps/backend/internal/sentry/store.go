@@ -965,3 +965,17 @@ func isUniqueViolation(err error) bool {
 func isForeignKeyViolation(err error) bool {
 	return dbutil.IsForeignKeyViolation(err)
 }
+
+func (s *Store) SwapInstanceName(ctx context.Context, prior *SentryConfig, next string) (bool, error) {
+	result, err := s.db.ExecContext(ctx, s.db.Rebind(`UPDATE sentry_configs SET name=?,updated_at=?
+ WHERE workspace_id=? AND created_at=? AND updated_at=? AND name=? AND id=?`),
+		next, time.Now().UTC(), prior.WorkspaceID, prior.CreatedAt, prior.UpdatedAt, prior.Name, prior.ID)
+	if isUniqueViolation(err) {
+		return false, ErrDuplicateInstanceName
+	}
+	if err != nil {
+		return false, err
+	}
+	n, err := result.RowsAffected()
+	return n == 1, err
+}

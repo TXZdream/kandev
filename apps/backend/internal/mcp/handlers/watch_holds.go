@@ -15,8 +15,8 @@ import (
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
 
-type watchSettingsReader interface {
-	ReadWatchForConfirmation(context.Context, settingscatalog.ResourceTarget) (any, error)
+type integrationSettingsReader interface {
+	ReadIntegrationForConfirmation(context.Context, settingscatalog.ResourceTarget) (any, error)
 }
 
 type heldWatch struct {
@@ -83,7 +83,7 @@ func (h *Handlers) prepareWatchEdit(ctx context.Context, msg *ws.Message, req se
 func (h *Handlers) watchState(ctx context.Context, workspace string, req settingsUpdateRequest) (watchguard.Version, [32]byte, error) {
 	var version watchguard.Version
 	var digest [32]byte
-	reader, ok := h.settingsOperations.(watchSettingsReader)
+	reader, ok := h.settingsOperations.(integrationSettingsReader)
 	target := req.Target
 	if !ok || workspace == "" || target.WorkspaceID == nil || *target.WorkspaceID != workspace || target.ResourceID == nil || len(req.Options) != 0 {
 		return version, digest, watchguard.ErrWatchChanged
@@ -91,7 +91,7 @@ func (h *Handlers) watchState(ctx context.Context, workspace string, req setting
 	if err := h.settingsOperations.AuthorizeSettingsMutation(ctx, target, req.Changes); err != nil {
 		return version, digest, err
 	}
-	value, err := reader.ReadWatchForConfirmation(ctx, target)
+	value, err := reader.ReadIntegrationForConfirmation(ctx, target)
 	if err != nil {
 		return version, digest, err
 	}

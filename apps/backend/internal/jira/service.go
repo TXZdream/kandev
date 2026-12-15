@@ -943,3 +943,15 @@ func applyIssueWatchPatch(w *IssueWatch, req *UpdateIssueWatchRequest) {
 		w.MaxInflightTasks = req.MaxInflightTasks.Value
 	}
 }
+
+// SwapDefaultProject updates only the selected field on the observed connection.
+func (s *Service) SwapDefaultProject(ctx context.Context, prior *JiraConfig, next string) (bool, error) {
+	if err := s.authorizeWorkspaceAccess(ctx, prior.WorkspaceID); err != nil {
+		return false, err
+	}
+	changed, err := s.store.SwapDefaultProject(ctx, prior, next)
+	if changed {
+		s.invalidateClient(prior.WorkspaceID)
+	}
+	return changed, err
+}

@@ -18,19 +18,21 @@ type ChangeListOptions struct {
 type ChangeKind string
 
 const (
-	ChangeKindAgentMCP       ChangeKind = "agent.supports_mcp"
-	ChangeKindPreferences    ChangeKind = "user_settings.update"
-	ChangeKindRepositorySet  ChangeKind = "repository_set.update"
-	ChangeKindRepositoryBase ChangeKind = "task_repository.base"
-	ChangeKindWorkflowUpdate ChangeKind = "workflow.update"
-	ChangeKindStepCreate     ChangeKind = "workflow_step.create"
-	ChangeKindStepUpdate     ChangeKind = "workflow_step.update"
-	ChangeKindStepReorder    ChangeKind = "workflow_step.reorder"
-	ChangeKindMCPEnabled     ChangeKind = "agent_profile_mcp.enabled"
-	ChangeKindAgentProfile   ChangeKind = "agent_profile.update"
-	ChangeKindTaskDependency ChangeKind = "task.dependency"
-	ChangeKindTaskUpdate     ChangeKind = "task.update"
-	ChangeKindTaskStage      ChangeKind = "task.stage"
+	ChangeKindAgentMCP           ChangeKind = "agent.supports_mcp"
+	ChangeKindGitHubPresets      ChangeKind = "github.presets"
+	ChangeKindIntegrationDefault ChangeKind = "integration.default"
+	ChangeKindPreferences        ChangeKind = "user_settings.update"
+	ChangeKindRepositorySet      ChangeKind = "repository_set.update"
+	ChangeKindRepositoryBase     ChangeKind = "task_repository.base"
+	ChangeKindWorkflowUpdate     ChangeKind = "workflow.update"
+	ChangeKindStepCreate         ChangeKind = "workflow_step.create"
+	ChangeKindStepUpdate         ChangeKind = "workflow_step.update"
+	ChangeKindStepReorder        ChangeKind = "workflow_step.reorder"
+	ChangeKindMCPEnabled         ChangeKind = "agent_profile_mcp.enabled"
+	ChangeKindAgentProfile       ChangeKind = "agent_profile.update"
+	ChangeKindTaskDependency     ChangeKind = "task.dependency"
+	ChangeKindTaskUpdate         ChangeKind = "task.update"
+	ChangeKindTaskStage          ChangeKind = "task.stage"
 	// ChangeKindTaskWorkflow moves a task to another workflow. The task
 	// service applies its inverse.
 	ChangeKindTaskWorkflow ChangeKind = "task.workflow"
@@ -124,4 +126,14 @@ func WithoutJournal(ctx context.Context) context.Context {
 func JournalDisabled(ctx context.Context) bool {
 	disabled, _ := ctx.Value(journalContextKey{}).(bool)
 	return disabled
+}
+
+// Preset contents are needed by the inverse but are never part of a public receipt.
+func (c WorkspaceChange) MarshalJSON() ([]byte, error) {
+	type publicChange WorkspaceChange
+	if c.Kind == ChangeKindGitHubPresets {
+		c.Before = nil
+		c.After = nil
+	}
+	return json.Marshal(publicChange(c))
 }

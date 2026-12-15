@@ -224,3 +224,18 @@ tests with race detection. Three concurrent PostgreSQL runs each
 consumed the inverse once across two connections. SQL guard and the
 race-enabled store conformance suite passed. Web and Go lint, type
 checks, localization and documentation checks passed.
+
+Integration defaults use conditional single-column writes. Bind Jira
+project and Linear team edits to their workspace connection, and Sentry
+renames to their instance. Recheck management permission, connection
+identity and the current value before undo. No connection secret or URL
+is part of the receipt. GitHub preset-only edits restore changed preset
+collections independently of scope. Keep the inverse in the journal and
+omit both preset snapshots from public JSON. Saved presets accept an
+array, and null clears the default queries.
+SQLite and isolated PostgreSQL 16.2 passed the three provider default
+tests, including workspace checks, undo and later edits. Desktop and
+mobile Chromium verified Linear team edits with credentials retained and
+GitHub preset undo with query contents absent from history. The settings
+catalog generator check, web and Go lint, type checks, locales and docs
+validation passed.

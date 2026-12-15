@@ -19,7 +19,7 @@ type watchSettingsStub struct {
 	current map[string]any
 }
 
-func (s *watchSettingsStub) ReadWatchForConfirmation(context.Context, settingscatalog.ResourceTarget) (any, error) {
+func (s *watchSettingsStub) ReadIntegrationForConfirmation(context.Context, settingscatalog.ResourceTarget) (any, error) {
 	return s.current, nil
 }
 

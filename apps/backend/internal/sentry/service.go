@@ -736,3 +736,15 @@ func validateSentryURL(raw string) error {
 	}
 	return nil
 }
+
+// SwapInstanceName updates only the selected field on the observed connection.
+func (s *Service) SwapInstanceName(ctx context.Context, prior *SentryConfig, next string) (bool, error) {
+	if strings.TrimSpace(next) == "" {
+		return false, ErrInvalidConfig
+	}
+	changed, err := s.store.SwapInstanceName(ctx, prior, next)
+	if changed {
+		s.invalidateClient(prior.ID)
+	}
+	return changed, err
+}

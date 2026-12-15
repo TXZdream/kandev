@@ -807,3 +807,15 @@ func (s *Store) ResetIssueWatchState(ctx context.Context, watchID string) error 
 	}
 	return tx.Commit()
 }
+
+func (s *Store) SwapDefaultProject(ctx context.Context, prior *JiraConfig, next string) (bool, error) {
+	result, err := s.db.ExecContext(ctx, s.db.Rebind(`UPDATE jira_configs SET default_project_key=?,updated_at=?
+ WHERE workspace_id=? AND created_at=? AND updated_at=? AND default_project_key=?`),
+		next, time.Now().UTC(), prior.WorkspaceID, prior.CreatedAt, prior.UpdatedAt, prior.DefaultProjectKey)
+
+	if err != nil {
+		return false, err
+	}
+	n, err := result.RowsAffected()
+	return n == 1, err
+}

@@ -296,3 +296,15 @@ run encountered a full temporary volume in five SQLite sync scenarios.
 All twelve scenarios in the affected workflow and prompt suites passed
 on targeted rerun. Frontend lint, type checks, localization, 13 label
 tests and backend lint passed.
+
+GitHub discovery scope and task credential mode have effects outside
+the settings document. Hold the entire patch in attended sessions,
+including any preset changes. Display the proposed scope and credential
+selection without preset contents. Check the workspace and permissions
+again before applying. The transaction distinguishes missing defaults
+from a saved row and rejects stale or deleted configurations.
+Both databases passed GitHub first-write, conflicting version and deleted
+row checks. SQL guard and race-enabled store conformance passed. A mixed
+scope and preset patch stayed pending through reload until confirmed on
+desktop and mobile. All 30 task thread assistant parity cases passed with
+local test providers. No external provider configuration was changed.

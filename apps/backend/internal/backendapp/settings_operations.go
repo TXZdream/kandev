@@ -65,7 +65,9 @@ func newSettingsOperations(
 	if userService != nil {
 		user = usercontroller.NewController(userService)
 	}
-	return &settingsOperations{registry: registry, profiles: profiles, user: user, userService: userService, deps: deps}
+	ops := &settingsOperations{registry: registry, profiles: profiles, user: user, userService: userService, deps: deps}
+	ops.registerProviderInverse()
+	return ops
 }
 
 // AuthorizeSettingsMutation checks the caller before a confirmation is
