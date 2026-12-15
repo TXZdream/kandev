@@ -48,6 +48,8 @@ If the workspace has no repository or workflow yet, the Assistant says so and cr
 
 When the Assistant edits a task or its configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover task titles, descriptions, priorities and states, moves between stages or workflows, stage additions, edits and reordering, and the workspace default agent.
 
+When the Assistant edits a workflow, its receipt shows the old and new values of the changed fields. You can undo the name, description, workflow prompt or default agent profile. For example, undoing a rename leaves a later prompt edit intact.
+
 For an agent profile, a receipt shows the previous and new values of the preferences it covers. These include the profile name, model, fallback settings, availability and automatic approval. Undo applies only to the fields shown. It leaves later edits to other fields intact. You need permission to manage agent settings to undo a profile edit.
 
 If you ask the Assistant to turn MCP on or off for an agent profile, use **Undo** to restore the previous switch value. The server list stays intact.

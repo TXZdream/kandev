@@ -209,6 +209,7 @@
   "unpinQueuedMessages": "取消固定消息队列",
   "changeReceiptLabel": "本次对话中的更改",
   "changeReceiptStepCreated": "已添加阶段“{{name}}”",
+  "changeReceiptWorkflowUpdated": "已更新工作流“{{name}}”",
   "changeReceiptStepUpdated": "已更新阶段“{{name}}”",
   "changeReceiptMCPEnabled": "已为 {{name}} 启用 MCP",
   "changeReceiptMCPDisabled": "已为 {{name}} 停用 MCP",

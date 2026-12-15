@@ -851,6 +851,10 @@ func (s *Service) UpdateWorkflow(ctx context.Context, id string, req *UpdateWork
 	if err != nil {
 		return nil, err
 	}
+	req, record, err := s.prepareWorkflowMetadata(ctx, workflow, req)
+	if err != nil {
+		return nil, err
+	}
 	previousAutoApproveForkCI := workflow.AutoApproveForkCI
 	if err := s.AuthorizeWorkflowExecutorMutation(ctx, id); err != nil {
 		return nil, err
@@ -897,6 +901,7 @@ func (s *Service) UpdateWorkflow(ctx context.Context, id string, req *UpdateWork
 	s.publishWorkflowEventWithPreviousPolicy(
 		ctx, events.WorkflowUpdated, workflow, &previousAutoApproveForkCI,
 	)
+	record(workflow)
 	s.logger.Info("workflow updated", zap.String("workflow_id", workflow.ID))
 	return workflow, nil
 }

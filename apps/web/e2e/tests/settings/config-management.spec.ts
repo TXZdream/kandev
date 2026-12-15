@@ -149,15 +149,6 @@ test("workflow CRUD and cross-resource setup preserve every config tool result",
             description: "Created by E2E test",
           },
         ],
-        [
-          "kandev-configuration",
-          "update_workflow_kandev",
-          {
-            workflow_id: renamed.id,
-            name: "After Update",
-            description: "Updated description",
-          },
-        ],
         ["kandev-configuration", "delete_workflow_kandev", { workflow_id: deleted.id }],
         [
           "kandev-configuration",
@@ -202,6 +193,27 @@ test("workflow CRUD and cross-resource setup preserve every config tool result",
             servers: { "ci-tools": { command: "npx", args: ["-y", "@ci/tools"] } },
           },
         ],
+        [
+          "kandev-configuration",
+          "update_workflow_kandev",
+          {
+            workflow_id: renamed.id,
+            name: "After Update",
+            description: "Updated description",
+          },
+        ],
+        [
+          "kandev-configuration",
+          "update_settings_kandev",
+          {
+            target: {
+              resource_type: "workflow",
+              resource_id: renamed.id,
+              workspace_id: seedData.workspaceId,
+            },
+            changes: { prompt: "Check the release notes" },
+          },
+        ],
       ],
       "Workflow operations complete",
     );
@@ -232,6 +244,32 @@ test("workflow CRUD and cross-resource setup preserve every config tool result",
       const updated = workflows.find((w) => w.id === renamed.id);
       expect(updated?.name).toBe("After Update");
       expect(updated?.description).toBe("Updated description");
+      await testPage.reload();
+      const receipt = testPage.getByTestId("change-receipt").filter({ hasText: "Before Update" });
+      const promptEdit = testPage
+        .getByTestId("change-receipt")
+        .filter({ hasText: "Check the release notes" });
+      await expect(promptEdit).toContainText("Updated workflow");
+      await expect(receipt).toContainText("Before Update");
+      await expect(receipt).toContainText("After Update");
+      await expect(receipt).toContainText("Updated description");
+      await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+      const undone = testPage
+        .locator('[data-testid="change-receipt"][data-status="undone"]')
+        .filter({ hasText: "Updated workflow" });
+      await expect(undone).toHaveCount(1);
+      const restored = (await apiClient.listWorkflows(seedData.workspaceId)).workflows.find(
+        (w) => w.id === renamed.id,
+      );
+      expect(restored?.name).toBe("Before Update");
+      expect(restored?.description ?? "").toBe("");
+      expect(restored).toMatchObject({ prompt: "Check the release notes" });
+      await promptEdit.getByRole("button", { name: "Undo", exact: true }).click();
+      await expect(undone).toHaveCount(2);
+      const finalWorkflow = (await apiClient.listWorkflows(seedData.workspaceId)).workflows.find(
+        (w) => w.id === renamed.id,
+      );
+      expect(finalWorkflow?.prompt ?? "").toBe("");
     });
     await test.step("agent can delete a workflow", async () => {
       await confirmAssistantHolds(apiClient, seedData.workspaceId);

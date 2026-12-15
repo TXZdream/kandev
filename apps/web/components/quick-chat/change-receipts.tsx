@@ -32,6 +32,9 @@ function snapshotText(snapshot: unknown, field: string): string {
 /** One-line localized summary of a journaled change. */
 export function useReceiptSummary(change: WorkspaceChange): string {
   const { t } = useTranslation("chat");
+  if (change.kind === "workflow.update") {
+    return t("changeReceiptWorkflowUpdated", { name: snapshotText(change.after, "workflow_name") });
+  }
   if (change.kind === "workflow_step.create") {
     return t("changeReceiptStepCreated", { name: stepName(change) });
   }
@@ -73,9 +76,16 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   return t("changeReceiptStepReordered");
 }
 
-function useEditLabels(profile: boolean): Record<string, string> {
+function useEditLabels(kind: WorkspaceChange["kind"]): Record<string, string> {
   const { t } = useTranslation();
-  if (profile) return profileFieldLabels(t);
+  if (kind === "workflow.update")
+    return {
+      name: t("workflows:workflowName"),
+      description: t("task:description"),
+      prompt: t("workflows:workflowPrompt"),
+      agent_profile_id: t("workflows:agentProfile"),
+    };
+  if (kind === "agent_profile.update") return profileFieldLabels(t);
   return {
     title: t("common:title"),
     description: t("task:description"),
@@ -87,7 +97,7 @@ function useEditLabels(profile: boolean): Record<string, string> {
 function EditDetails({ change }: { change: WorkspaceChange }) {
   const { t } = useTranslation();
   const profile = change.kind === "agent_profile.update";
-  const labels = useEditLabels(profile);
+  const labels = useEditLabels(change.kind);
   function display(snapshot: unknown, field: string) {
     if (!profile) return snapshotText(snapshot, field);
     const value = (snapshot as { fields?: Record<string, unknown> } | null)?.fields?.[field];
@@ -197,9 +207,10 @@ export function ChangeReceipt({
           </Button>
         )}
       </div>
-      {(change.kind === "task.update" || change.kind === "agent_profile.update") && !undone && (
-        <EditDetails change={change} />
-      )}
+      {(change.kind === "task.update" ||
+        change.kind === "agent_profile.update" ||
+        change.kind === "workflow.update") &&
+        !undone && <EditDetails change={change} />}
       {applyState ? (
         <p role="status" className="pl-6 text-xs text-muted-foreground">
           {applyState === "applying"

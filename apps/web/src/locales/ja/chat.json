@@ -209,6 +209,7 @@
   "unpinQueuedMessages": "メッセージキューの固定を解除",
   "changeReceiptLabel": "このチャットで行った変更",
   "changeReceiptStepCreated": "ステージ「{{name}}」を追加しました",
+  "changeReceiptWorkflowUpdated": "ワークフロー「{{name}}」を更新しました",
   "changeReceiptStepUpdated": "ステージ「{{name}}」を更新しました",
   "changeReceiptMCPEnabled": "{{name}} の MCP を有効化しました",
   "changeReceiptMCPDisabled": "{{name}} の MCP を無効化しました",

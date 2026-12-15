@@ -209,6 +209,7 @@
   "unpinQueuedMessages": "Unpin message queue",
   "changeReceiptLabel": "Changes made in this chat",
   "changeReceiptStepCreated": "Added stage \"{{name}}\"",
+  "changeReceiptWorkflowUpdated": "Updated workflow “{{name}}”",
   "changeReceiptStepUpdated": "Updated stage \"{{name}}\"",
   "changeReceiptMCPEnabled": "Enabled MCP for {{name}}",
   "changeReceiptMCPDisabled": "Disabled MCP for {{name}}",

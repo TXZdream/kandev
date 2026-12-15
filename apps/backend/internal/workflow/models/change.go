@@ -18,13 +18,14 @@ type ChangeListOptions struct {
 type ChangeKind string
 
 const (
-	ChangeKindStepCreate   ChangeKind = "workflow_step.create"
-	ChangeKindStepUpdate   ChangeKind = "workflow_step.update"
-	ChangeKindStepReorder  ChangeKind = "workflow_step.reorder"
-	ChangeKindMCPEnabled   ChangeKind = "agent_profile_mcp.enabled"
-	ChangeKindAgentProfile ChangeKind = "agent_profile.update"
-	ChangeKindTaskUpdate   ChangeKind = "task.update"
-	ChangeKindTaskStage    ChangeKind = "task.stage"
+	ChangeKindWorkflowUpdate ChangeKind = "workflow.update"
+	ChangeKindStepCreate     ChangeKind = "workflow_step.create"
+	ChangeKindStepUpdate     ChangeKind = "workflow_step.update"
+	ChangeKindStepReorder    ChangeKind = "workflow_step.reorder"
+	ChangeKindMCPEnabled     ChangeKind = "agent_profile_mcp.enabled"
+	ChangeKindAgentProfile   ChangeKind = "agent_profile.update"
+	ChangeKindTaskUpdate     ChangeKind = "task.update"
+	ChangeKindTaskStage      ChangeKind = "task.stage"
 	// ChangeKindTaskWorkflow moves a task to another workflow. The task
 	// service applies its inverse.
 	ChangeKindTaskWorkflow ChangeKind = "task.workflow"

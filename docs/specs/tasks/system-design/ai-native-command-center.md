@@ -98,6 +98,12 @@ workspace_changes:
   and leaves that change without undo; it never fails the mutation.
 - The after snapshot is the step as read back from the store, so it carries
   store-filled defaults.
+- The task service records assistant edits to workflow metadata as
+  `workflow.update`. Both workflow tools use a conditional write against
+  the observed workflow revision. Store changed fields only, including
+  explicit empty strings. The workflow name identifies the receipt.
+  Undo requires workspace management permission, checks the changed fields
+  and uses the latest matching revision to preserve other edits.
 - Both settings tools route attended agent profile edits through the profile
   controller. A receipt for `agent_profile.update` contains the display name
   and changed scalar preferences only. These include model, fallback policy,

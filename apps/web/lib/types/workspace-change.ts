@@ -1,4 +1,5 @@
 export type WorkspaceChangeKind =
+  | "workflow.update"
   | "workflow_step.create"
   | "workflow_step.update"
   | "workflow_step.reorder"

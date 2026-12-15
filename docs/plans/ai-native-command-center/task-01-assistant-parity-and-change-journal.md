@@ -138,7 +138,17 @@ variables and arbitrary configuration maps are outside this receipt format.
 
 MCP switch-only edits preserve the server document on undo. Chromium
 verified that a settings catalog edit could be undone after a reload.
-Workflow name and description changes and task repository base branch
-changes have no registered inverse. A base branch edit also clears the
+Workflow metadata changes use a versioned write. The receipt includes only
+the name, description, prompt and agent profile fields that changed. Undo
+checks workspace authority and refuses to overwrite a later edit to those
+fields. Unrelated edits survive.
+
+Task repository base branch changes have no registered inverse. A base branch edit also clears the
 comparison target and updates live sessions. Restoring only the branch
 string would leave the comparison state inconsistent.
+
+Chromium verified a workflow rename and description change through the
+workflow tool followed by a prompt edit through the settings catalog.
+Both receipts survived a reload. Undoing the first preserved the later
+prompt. Undoing the second restored the empty prompt. Service tests also
+covered no-op updates, stale undo and cross-workspace refusal.
