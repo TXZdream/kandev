@@ -40,11 +40,16 @@ concurrent run. The `normal_task` target requires a workflow. A
 `managed_conversation` target delivers the prompt to an existing retained plugin
 conversation selected in the workspace; it does not create an automation task.
 
-The result includes the saved automation ID and triggers, plus the webhook
-secret revealed on creation. Later reads redact that secret. You can inspect
-or edit saved automations with the existing settings tools or automation editor.
-Creation is not idempotent, so inspect saved automations before retrying an
-uncertain result. This creation tool is available to configuration chat only.
+In the Assistant and Task Thread, review the automation name and trigger
+states before you confirm. You can cancel without creating anything. The
+confirmation result includes the ID and name. Open the automation editor
+to reveal the webhook secret. Check for a saved automation before retrying
+an interrupted request to avoid duplicates.
+
+Changes to an automation or trigger through settings tools also require
+confirmation. Disabling an automation stops active runs and cancels retries.
+If someone changes the automation or the selected trigger while you review
+it, ask for a new request.
 
 ## Task creation boundaries
 

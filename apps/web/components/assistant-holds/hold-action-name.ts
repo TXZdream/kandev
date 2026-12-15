@@ -2,6 +2,7 @@ import type { AssistantHold } from "@/lib/types/assistant-hold";
 
 /** Localized action names; unknown actions fall back to the backend summary. */
 const ACTION_KEYS: Record<string, string> = {
+  "mcp.create_automation": "automations:newAutomation",
   "mcp.create_shared_prompt": "chat:holdPromptCreate",
   "mcp.update_shared_prompt": "chat:holdPromptEdit",
   "mcp.create_agent_profile": "agents:createProfile",
@@ -21,6 +22,16 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.delete_task_plan": "chat:holdActionDeleteTaskPlan",
 };
 
+const SETTINGS_KEYS: Record<string, string> = {
+  automation: "chat:holdAutomationEdit",
+  automation_trigger: "chat:holdTriggerEdit",
+  shared_prompt: "chat:holdPromptEdit",
+  agent_profile: "agents:editProfile",
+  agent_profile_mcp: "chat:holdMCPReplace",
+  executor: "chat:holdActionUpdateExecutor",
+  executor_profile: "chat:holdActionUpdateExecutorProfile",
+};
+
 export function holdActionName(hold: AssistantHold, t: (key: string) => string): string {
   const reviewKey = reviewActionKey(hold);
   if (reviewKey) return t(reviewKey);
@@ -35,13 +46,8 @@ export function holdActionName(hold: AssistantHold, t: (key: string) => string):
         : "chat:holdAgentPathSet",
     );
   }
-  if (hold.action === "mcp.update_settings") {
-    if (target === "shared_prompt") return t("chat:holdPromptEdit");
-    if (target === "agent_profile") return t("agents:editProfile");
-    if (target === "agent_profile_mcp") return t("chat:holdMCPReplace");
-    if (target === "executor") return t("chat:holdActionUpdateExecutor");
-    if (target === "executor_profile") return t("chat:holdActionUpdateExecutorProfile");
-  }
+  if (hold.action === "mcp.update_settings" && target && SETTINGS_KEYS[target])
+    return t(SETTINGS_KEYS[target]);
   const key = ACTION_KEYS[hold.action];
   return key ? t(key) : hold.summary;
 }
@@ -90,6 +96,7 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 };
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
+  if (isAutomationHold(hold)) return automationNames(hold, t);
   if (hold.affected[0]?.kind === "shared_prompt")
     return hold.affected
       .map((item) => {
@@ -169,4 +176,42 @@ export function reviewActionKey(hold: AssistantHold) {
     default:
       return undefined;
   }
+}
+
+export function isAutomationHold(hold: AssistantHold) {
+  const kind = hold.affected[0]?.kind;
+  return kind === "automation" || kind === "automation_trigger";
+}
+
+const AUTOMATION_FIELDS: Record<string, string> = {
+  name: "automations:nameLabel",
+  description: "task:description",
+  workflow_id: "automations:workflowLabel",
+  workflow_step_id: "common:step",
+  agent_profile_id: "automations:agentProfileLabel",
+  executor_profile_id: "automations:executorProfileLabel",
+  repositories: "automations:repositoryLabel",
+  prompt: "automations:instructionsLabel",
+  task_title_template: "automations:taskTitleLabel",
+  max_concurrent_runs: "automations:maxConcurrentRuns",
+  continuation_policy: "automations:contextBetweenRunsTitle",
+  task_mode: "automations:taskModeTitle",
+  repository_mode: "automations:repositoryModeTitle",
+  config: "common:settings",
+};
+
+function automationNames(hold: AssistantHold, t: (key: string) => string) {
+  const state = (value?: string) =>
+    t(value === "enabled" ? "chat:holdAutomationOn" : "chat:holdAutomationOff");
+  return hold.affected
+    .map((item) => {
+      if (item.kind === "automation_state") return state(item.id);
+      if (item.kind === "trigger_state") return [item.name, state(item.id)].join(" ");
+      if (item.kind === "trigger") return [item.name, item.id].join(" ");
+      if (item.kind !== "automation_field") return item.name || item.id;
+      if (item.id === "enabled") return state(item.name);
+      const key = AUTOMATION_FIELDS[item.id];
+      return [key ? t(key) : item.id, item.name].filter(Boolean).join(" ");
+    })
+    .join(", ");
 }

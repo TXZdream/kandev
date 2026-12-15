@@ -42,7 +42,7 @@ const createAutomationSchema = `{
 
 func (s *Server) registerConfigAutomationTools() {
 	tool := mcp.NewToolWithRawSchema("create_automation_kandev",
-		"Create an enabled workspace automation and optional initial triggers. Discover resource IDs first. Each trigger is disabled unless enabled is true. Creation does not manually run it, but enabled triggers can fire normally. Returns the saved automation and triggers, plus the webhook secret once. Non-idempotent: inspect saved automations before retrying an uncertain result.",
+		"Create an enabled workspace automation and optional initial triggers. Discover resource IDs first. Each trigger is disabled unless enabled is true. Creation does not manually run it, but enabled triggers can fire normally. In conversations, wait for user confirmation. The result includes ID and name only. Use automation settings to reveal the webhook secret. Non-idempotent: inspect saved automations before retrying an uncertain result.",
 		json.RawMessage(createAutomationSchema))
 	mcp.WithReadOnlyHintAnnotation(false)(&tool)
 	mcp.WithDestructiveHintAnnotation(false)(&tool)

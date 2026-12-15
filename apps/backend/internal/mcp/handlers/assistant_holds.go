@@ -53,6 +53,9 @@ func holdsInteractiveSurface(surface mcpprofile.Surface) bool {
 // and answers the agent that the user must confirm it. It returns nil when
 // the call runs now.
 func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+	if msg.Action == ws.ActionMCPCreateAutomation {
+		return h.holdAutomationCreation(ctx, msg)
+	}
 	if isReviewLinkAction(msg.Action) {
 		return h.holdReviewLink(ctx, msg)
 	}
@@ -246,28 +249,13 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		return nil, nil
 	}
 	if response.Type == ws.MessageTypeError {
-		if isReviewLinkAction(hold.Action) {
-			return nil, errors.New("review link change failed, check the task’s current links before retrying")
-		}
-		if isSourceAction(hold.Action) {
-			return nil, errors.New("workspace sources could not be attached, check the target and access before retrying")
-		}
-		if isProfileHold(hold) || isPromptHold(hold) {
-			return nil, errors.New("configuration change failed, check your permissions and the latest configuration")
-		}
-		var payload struct {
-			Message string `json:"message"`
-		}
-		if json.Unmarshal(response.Payload, &payload) != nil || payload.Message == "" {
-			payload.Message = "the action failed"
-		}
-		return nil, errors.New(payload.Message)
+		return nil, holdFailure(hold, response)
 	}
 	switch hold.Action {
 	case ws.ActionMCPCreateSharedPrompt, ws.ActionMCPUpdateSharedPrompt, ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateSettings, ws.ActionMCPUpdateMcpConfig, ws.ActionMCPUpdateAgentProfile, ws.ActionMCPUpdateAgent:
 		return nil, nil
-	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPCreateAgentProfile:
-		// The profile DTO can contain scripts and environment values.
+	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPCreateAgentProfile, ws.ActionMCPCreateAutomation:
+		// Configuration responses can include scripts, prompts and secrets.
 		var result struct {
 			ID   string `json:"id"`
 			Name string `json:"name"`
@@ -354,4 +342,23 @@ func (h *Handlers) archiveTaskInScope(ctx context.Context, taskID string) (*serv
 		}
 		return nil
 	})
+}
+
+func holdFailure(hold *workflowmodels.AssistantHold, response *ws.Message) error {
+	if isReviewLinkAction(hold.Action) {
+		return errors.New("review link change failed, check the task’s current links before retrying")
+	}
+	if isSourceAction(hold.Action) {
+		return errors.New("workspace sources could not be attached, check the target and access before retrying")
+	}
+	if isProfileHold(hold) || isPromptHold(hold) || isAutomationHold(hold) {
+		return errors.New("configuration change failed, check your permissions and the latest configuration")
+	}
+	var payload struct {
+		Message string `json:"message"`
+	}
+	if json.Unmarshal(response.Payload, &payload) != nil || payload.Message == "" {
+		payload.Message = "the action failed"
+	}
+	return errors.New(payload.Message)
 }

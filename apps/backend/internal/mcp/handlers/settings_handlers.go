@@ -17,6 +17,8 @@ const (
 	maxSettingsPayloadBytes = 256 * 1024
 	jsonNull                = "null"
 	settingsReadOperation   = "read"
+	settingsNameField       = "name"
+	settingsEnabledField    = "enabled"
 )
 
 // SettingsOperations is the domain-owned execution boundary for compact
@@ -497,6 +499,9 @@ func (h *Handlers) handleUpdateSettings(ctx context.Context, msg *ws.Message) (*
 	}
 	if err := validateSettingsOptions(h.settingsRegistry, request.Target, request.Changes, request.Options); err != nil {
 		return h.settingsOperationError(msg, err)
+	}
+	if held, err := h.holdAutomationSettings(ctx, msg, request); held != nil || err != nil {
+		return held, err
 	}
 	if held, err := h.holdPromptSettings(ctx, msg, request); held != nil || err != nil {
 		return held, err

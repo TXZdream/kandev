@@ -8,7 +8,12 @@ import {
   useResolveAssistantHold,
 } from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import type { AssistantHold, AssistantHoldStatus } from "@/lib/types/assistant-hold";
-import { holdActionName, holdAffectedNames, reviewActionKey } from "./hold-action-name";
+import {
+  isAutomationHold,
+  holdActionName,
+  holdAffectedNames,
+  reviewActionKey,
+} from "./hold-action-name";
 
 const OUTCOME_KEYS: Record<Exclude<AssistantHoldStatus, "held">, string> = {
   executing: "chat:holdExecuting",
@@ -111,6 +116,7 @@ export function ConfirmationCard({
 }
 
 function impactKey(hold: AssistantHold) {
+  if (isAutomationHold(hold)) return "chat:holdAutomationEffects";
   if (hold.affected[0]?.kind === "shared_prompt") return "chat:holdPromptEffects";
   if (reviewActionKey(hold)) return "chat:holdReviewEffects";
   const { action } = hold;

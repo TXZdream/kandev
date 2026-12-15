@@ -31,7 +31,7 @@ func decodeMCPChange(fields map[string]json.RawMessage) (mcpChange, error) {
 	var patch mcpChange
 	for key, value := range fields {
 		switch strings.TrimPrefix(key, mcpResource+".") {
-		case "enabled":
+		case settingsEnabledField:
 			if patch.enabled != nil || json.Unmarshal(value, &patch.enabled) != nil || patch.enabled == nil {
 				return patch, errors.New("invalid MCP enabled setting")
 			}

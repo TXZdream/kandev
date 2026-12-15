@@ -254,7 +254,9 @@ cross-cutting requirements before closing the initiative.
   fields share one receipt and inverse. Comparison base changes support
   Undo. Adding sources and branch worktrees requires confirmation.
   Manual PR and MR link changes from conversations require confirmation.
-  Shared prompt changes require confirmation. Audit automation writes next.
+  Shared prompt, automation and trigger writes require confirmation.
+  Audit PR/MR auto-merge and auto-fix, workflow creation and import,
+  and remaining writable settings domains for missing inverses or holds.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
 - **Visual coverage (005).** Desktop and phone checks covered deletion,
@@ -271,6 +273,15 @@ cross-cutting requirements before closing the initiative.
   SQL guard and the race-enabled store conformance suite passed with
   SQLite and an isolated PostgreSQL 16.16 instance. Fork CI is unverified.
 
+### Outstanding write coverage
+
+| Entry point | Current behavior | Remaining acceptance check |
+| --- | --- | --- |
+| PR and MR automation | The provider-specific and common change-request tools are marked reversible. They call the provider settings services without a journal inverse for automatic merge or repair. | Check the exact linked reviews, permissions and current options at confirmation. Cover both providers and both tool paths. |
+| Workflow creation and YAML import | Both actions are marked reversible. The workflow inverse restores edits to an existing workflow. | Add an inverse safe against later steps and tasks, or hold until one exists. Keep document contents private. |
+| Other settings | The catalog also routes repository configuration, scripts, sets, environments, utility agents, editors, notifications, personal settings, integrations, runtime overrides and storage policy to domain services. | Verify each writable field against its receipt or confirmation path. Preserve read-only validation and redact sensitive values. |
+| Registration | The action table checks that an effect is declared. | Exercise the actual mutation paths. Distinguish orchestration messages and lifecycle events from configuration writes. Require proof of restoration for reversible settings. |
+
 ## Risks
 
 - **Task agents hold configuration tools.** Untrusted repository text can
@@ -279,7 +290,7 @@ cross-cutting requirements before closing the initiative.
   before work order 01 merges.
 - **Undo coverage.** Only registered resource kinds are reversible. A
   mutating tool without a snapshot reader must be classed `irreversible`
-  until one exists; the registration check enforces this.
+  until one exists. The registration check alone does not prove coverage.
 - **E2E churn.** Workbench specs are retired in work order 05; replacement
   coverage must land in the same PR.
 - **Visual world risk.** Keep the implemented shell and `DESIGN.md` aligned.

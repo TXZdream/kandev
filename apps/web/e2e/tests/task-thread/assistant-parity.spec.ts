@@ -360,3 +360,95 @@ test("shared prompt approval covers both tools and rejects a stale edit", async 
     if (current) await apiClient.deletePrompt(current.id);
   }
 });
+
+test("automation and trigger changes wait for approval in the task thread", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(120_000);
+  const workspace_id = seedData.workspaceId;
+  const name = "Report-" + workspace_id;
+  type Rule = {
+    id: string;
+    name: string;
+    enabled: boolean;
+    triggers: { id: string; enabled: boolean }[];
+  };
+  const saved = async () =>
+    ((await apiClient.wsRequest<Rule[]>("automation.list", { workspace_id })) ?? []).find(
+      (item) => item.name === name,
+    );
+  const request = async (tool: string, args: Record<string, unknown>) => {
+    const task = await apiClient.createTaskWithAgent(
+      workspace_id,
+      "Prepare reports",
+      seedData.agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [seedData.repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:${tool}(${JSON.stringify(args)})`,
+          'e2e:message("Automation request finished")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Automation request finished", 30_000);
+    await testPage.goto(`/t/${task.id}`);
+    const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+    await expect(card).toContainText(name);
+    await expect(card).toContainText("Enabled triggers");
+    await expect(card).not.toContainText("Private instructions");
+    return card;
+  };
+  try {
+    const create = await request("create_automation_kandev", {
+      workspace_id,
+      name,
+      agent_profile_id: seedData.agentProfileId,
+      task_mode: "automation_run",
+      repository_mode: "none",
+      prompt: "Private instructions",
+      triggers: [{ type: "webhook", enabled: false, config: {} }],
+    });
+    await expect(create).toContainText("webhook Disabled");
+    expect(await saved()).toBeUndefined();
+    await create.getByTestId("hold-confirm").click();
+    await expect.poll(async () => (await saved())?.enabled).toBe(true);
+    const id = (await saved())!.id;
+    const current = () => apiClient.wsRequest<Rule>("automation.get", { id });
+    const trigger = (await current()).triggers[0];
+    expect(trigger.enabled).toBe(false);
+    const patch = {
+      target: { resource_type: "automation_trigger", workspace_id, resource_id: trigger.id },
+      changes: { enabled: true },
+    };
+    const stale = await request("update_settings_kandev", patch);
+    await apiClient.wsRequest("automation.update", { id, description: "Manual revision" });
+    await stale.getByTestId("hold-confirm").click();
+    await expect(
+      testPage.getByText(/The action failed. Check the conversation/).first(),
+    ).toBeVisible();
+    expect((await current()).triggers[0].enabled).toBe(false);
+    const edit = await request("update_settings_kandev", patch);
+    await testPage.reload();
+    await edit.getByTestId("hold-confirm").click();
+    await expect.poll(async () => (await current()).triggers[0].enabled).toBe(true);
+    const disable = await request("update_settings_kandev", {
+      target: { resource_type: "automation", workspace_id, resource_id: id },
+      changes: { enabled: false },
+    });
+    await expect(disable).toContainText("Disabled");
+    expect((await current()).enabled).toBe(true);
+    await disable.getByTestId("hold-confirm").click();
+    await expect.poll(async () => (await current()).enabled).toBe(false);
+    expect(
+      (await apiClient.wsRequest("automation.runs.list", { automation_id: id })) ?? [],
+    ).toHaveLength(0);
+    await assertNoDocumentHorizontalOverflow(testPage);
+  } finally {
+    const rule = await saved();
+    if (rule) await apiClient.wsRequest("automation.delete", { id: rule.id });
+  }
+});

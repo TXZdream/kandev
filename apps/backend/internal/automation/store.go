@@ -1468,6 +1468,9 @@ func (s *Store) updateAutomationReturningFromSnapshot(
 	if a == nil || a.ID != id {
 		return nil, ErrAutomationNotFound
 	}
+	if edit, ok := ReviewedEditFromContext(ctx); ok && (edit.TriggerID != "" || edit.AutomationID != id || edit.WorkspaceID != a.WorkspaceID || edit.ResourceRevision != a.ResourceRevision) {
+		return nil, ErrAutomationSettingsConflict
+	}
 	condition := automationUpdateCondition{
 		resourceRevision: a.ResourceRevision,
 		mcpRevision:      a.MCPSelectionRevision,
@@ -2292,7 +2295,23 @@ func (s *Store) UpdateTrigger(ctx context.Context, id string, req *UpdateTrigger
 		query = `UPDATE automation_triggers SET config = ?, enabled = ?, trigger_revision = trigger_revision + 1, updated_at = ?, last_evaluated_at = ? WHERE id = ?`
 		args = []any{t.ConfigJSON, t.Enabled, editAt, editAt, id}
 	}
-	_, err = s.db.ExecContext(ctx, s.db.Rebind(query), args...)
+	edit, reviewed := ReviewedEditFromContext(ctx)
+	if reviewed {
+		if edit.TriggerID != id || edit.AutomationID != t.AutomationID || edit.TriggerRevision != t.TriggerRevision {
+			return ErrAutomationSettingsConflict
+		}
+		query += ` AND automation_id = ? AND trigger_revision = ? AND EXISTS
+ (SELECT 1 FROM automations WHERE id = ? AND workspace_id = ? AND resource_revision = ?)`
+		args = append(args, edit.AutomationID, edit.TriggerRevision, edit.AutomationID, edit.WorkspaceID, edit.ResourceRevision)
+	}
+	result, err := s.db.ExecContext(ctx, s.db.Rebind(query), args...)
+	if err != nil || !reviewed {
+		return err
+	}
+	count, err := result.RowsAffected()
+	if err == nil && count != 1 {
+		return ErrAutomationSettingsConflict
+	}
 	return err
 }
 

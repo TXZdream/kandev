@@ -102,7 +102,7 @@ func (h *Handlers) promptPatch(req settingsUpdateRequest) (sharedPromptWrite, bo
 			return patch, false
 		}
 		switch field.FieldPath {
-		case "name":
+		case settingsNameField:
 			if patch.Name != "" || len(text) > promptservice.MaxPromptNameBytes {
 				return patch, false
 			}

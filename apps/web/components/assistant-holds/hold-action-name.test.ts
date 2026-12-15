@@ -141,3 +141,27 @@ it("describes shared prompt renames and hidden content edits through either tool
     "chat:holdPromptCreate",
   );
 });
+
+it("distinguishes a disabled trigger from its enabled automation", () => {
+  const hold = {
+    action: "mcp.create_automation",
+    affected: [
+      { kind: "automation", name: "Daily", id: "ws" },
+      { kind: "automation_state", id: "enabled" },
+      { kind: "trigger_state", name: "webhook", id: "disabled" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("automations:newAutomation");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Daily, chat:holdAutomationOn, webhook chat:holdAutomationOff",
+  );
+  hold.action = updateSettings;
+  hold.affected = [
+    { kind: "automation_trigger", name: "Daily", id: "a" },
+    { kind: "trigger", id: "t", name: "webhook" },
+    { kind: "automation_field", id: "enabled", name: "enabled" },
+  ];
+  expect(holdActionName(hold, t)).toBe("chat:holdTriggerEdit");
+  expect(holdAffectedNames(hold, t)).toBe("Daily, webhook t, chat:holdAutomationOn");
+});

@@ -162,14 +162,10 @@ workspace_changes:
   Thread and Assistant load the latest three receipts on entry and reconnect.
   A late history read cannot clear a pending application or reverse an undo.
 - `GET /api/v1/workspaces/:id/change-history` lists receipts and confirmed
-  holds together. The service checks workspace access. The repository orders
-  entries by descending effective time and then descending key. A hold takes
-  effect on confirmation. The response includes `entries` and, when more
-  entries exist, `next`. The client sends that key as `before` on the next
-  request. The default page size is 50 and the maximum is 200. The server
-  resolves the key in the requested workspace and preserves timestamp
-  precision. The client appends pages in server order and keeps the last
-  successful page and cursor if a request fails.
+  holds after workspace authorization, newest effective time and key first.
+  A hold takes effect on confirmation. Page through `entries` with the
+  workspace-scoped `next` key as `before` (default 50, maximum 200). Preserve
+  timestamp precision, server order and the last page and cursor on failure.
 - The workflow service publishes `workspace.change.applied` and
   `workspace.change.undone` with a top-level `workspace_id`. The gateway
   delivers them to that workspace only.
@@ -213,6 +209,9 @@ workspace_changes:
   Shared prompt writes require organization authority on preview and
   replay. Both tools hide content and bind edits to the observed prompt
   ID and revision.
+  Automation creation and edits require workspace authority. Bind edits
+  to the automation and selected trigger revisions at write time. Show
+  names, fields and enablement. Omit prompts, config and webhook secrets.
   Executor profile creation and updates show the target and field names.
   Capture the observed executor or profile version privately and verify it
   on replay. Use conditional writes for profile updates and return only

@@ -213,3 +213,17 @@ edit refused after a manual save, and a fresh confirmation after reload.
 External MCP tests verified direct writes and preserved editor drafts.
 The prompt service also rejected a different prompt with a reused name
 and matching timestamp.
+
+Automation creation and settings changes in attended conversations wait
+for confirmation. The card shows the name, trigger type, requested state
+and edited field names. The private call keeps the original instructions
+and trigger configuration. The creation result returns only ID and name
+to the conversation. The settings path rechecks authority, workspace,
+parent and trigger versions. Conditional writes enforce those revisions
+even if a second edit arrives after the confirmation check. Handler and
+store tests cover cancellation, duplicate approval, revoked permissions,
+cross-workspace rejection, conflicting edits and redaction.
+Desktop and mobile Chromium passed all 14 Task Thread parity cases. The
+automation scenario exercised creation, a stale trigger rejected after a
+manual parent edit, approval after reload, disabling the rule and zero runs.
+The automation, MCP handler and MCP server packages passed in full.
