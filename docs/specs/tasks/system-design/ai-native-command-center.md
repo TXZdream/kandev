@@ -325,12 +325,12 @@ workspace_changes:
 
 ## Goal-to-task resolution
 
-- A `create_task_from_goal` Core tool resolves repository (explicit mention,
-  else last used in workspace, else the single connected repository), workflow
-  (most recently used visible workflow, then the first), and agent profile
-  (workspace default). It returns
-  `ambiguous` with candidates instead of guessing when two or more
-  repositories tie (AC-002.5).
+- `create_task_from_goal` checks assistant session and workspace write
+  access before listing choices and again on creation. Use the specified
+  repository, otherwise the last used or sole repository. Return
+  `ambiguous` for ties or a missing explicit choice with alternatives.
+  Use the last used visible workflow or first visible one and the
+  workspace default agent (AC-002.5).
 - The assistant keeps the task card outside collapsed tool groups and
   renders each resolved choice as a chip. The workflow chip opens the change-workflow
   dialog and the change is journaled as `task.workflow`. The task starts its

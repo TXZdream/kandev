@@ -176,3 +176,20 @@ Chromium verified goal submission from Today through the mock assistant,
 a repository lookup followed by a visible task card and Board navigation,
 and a stage addition followed by Undo with Board open. The history test
 retried an interrupted second page and undid an older stage addition.
+
+### Goal creation and launch review
+
+Both advertised assistant surfaces check the caller's ephemeral task,
+session, workspace and write permission before returning candidates or
+defaults. Repeat admission when creating the task. A disconnected
+explicit choice returns the available alternatives even when recent use
+or a single repository would resolve an unspecified goal. For a sole
+alternative the tool instructs the assistant to offer cancellation.
+
+Desktop and mobile Chromium sent a stale selection followed by a valid
+goal. The workspace contained one matching task with one session using
+the default profile. The mock agent replied to the goal and the Board
+showed the same task without reloading. Both projects also exercised
+workflow stage creation and Undo. Desktop verified the live board column
+and both checked the final workflow via the API. The 118 focused MCP
+tests included ordinary creation rollback and external-ID retry behavior.

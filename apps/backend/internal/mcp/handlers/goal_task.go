@@ -7,6 +7,7 @@ import (
 
 	"go.uber.org/zap"
 
+	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/task/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
@@ -91,8 +92,12 @@ func pickGoalRepository(in goalTaskInputs) (*GoalTaskChoice, []GoalTaskChoice) {
 	for _, repo := range in.repositories {
 		byID[repo.ID] = repo
 	}
-	if repo := byID[strings.TrimSpace(in.repositoryID)]; repo != nil {
-		return goalChoice(repo.ID, repo.Name, goalChoiceExplicit), nil
+	if id := strings.TrimSpace(in.repositoryID); id != "" {
+		if repo := byID[id]; repo != nil {
+			return goalChoice(repo.ID, repo.Name, goalChoiceExplicit), nil
+		}
+		// An explicit choice may disappear between the question and the reply.
+		return nil, goalRepositoryCandidates(in.repositories)
 	}
 	for _, task := range in.recent {
 		for _, taskRepo := range task.Repositories {
@@ -105,11 +110,15 @@ func pickGoalRepository(in goalTaskInputs) (*GoalTaskChoice, []GoalTaskChoice) {
 		repo := in.repositories[0]
 		return goalChoice(repo.ID, repo.Name, goalChoiceOnly), nil
 	}
-	candidates := make([]GoalTaskChoice, 0, len(in.repositories))
-	for _, repo := range in.repositories {
+	return nil, goalRepositoryCandidates(in.repositories)
+}
+
+func goalRepositoryCandidates(repos []*models.Repository) []GoalTaskChoice {
+	candidates := make([]GoalTaskChoice, 0, len(repos))
+	for _, repo := range repos {
 		candidates = append(candidates, GoalTaskChoice{ID: repo.ID, Name: repo.Name})
 	}
-	return nil, candidates
+	return candidates
 }
 
 func pickGoalWorkflow(in goalTaskInputs) *GoalTaskChoice {
@@ -163,13 +172,16 @@ func (h *Handlers) handleCreateTaskFromGoal(ctx context.Context, msg *ws.Message
 	if err := json.Unmarshal(msg.Payload, &req); err != nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "Invalid payload: "+err.Error(), nil)
 	}
-	if principal, ok := mcpscope.PrincipalFromContext(ctx); ok && principal.CallerTaskID != "" {
-		req.SourceTaskID = principal.CallerTaskID
+	if strings.TrimSpace(req.Title) == "" || strings.TrimSpace(req.Goal) == "" {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "title and goal are required", nil)
 	}
-	if req.SourceTaskID == "" || strings.TrimSpace(req.Title) == "" || strings.TrimSpace(req.Goal) == "" {
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "source_task_id, title, and goal are required", nil)
+	// Candidate names and workspace defaults require the same admission as creation.
+	source := mcpCreateTaskRequest{SourceSessionID: req.SourceSessionID}
+	if _, err := h.admitMCPCreateTask(ctx, &source, ws.ActionMCPCreateTaskFromGoal); err != nil {
+		return ws.NewError(msg.ID, msg.Action, mcpCreateTaskAdmissionErrorCode(err), mcpCreateTaskAdmissionErrorMessage(err), nil)
 	}
-	inputs, err := h.loadGoalTaskInputs(ctx, req)
+	req.SourceTaskID, req.SourceSessionID = source.SourceTaskID, source.SourceSessionID
+	inputs, err := h.loadGoalTaskInputs(ctx, source.WorkspaceID, req.RepositoryID)
 	if err != nil {
 		h.logger.Warn("failed to resolve task goal", zap.String("source_task_id", req.SourceTaskID), zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "the assistant's workspace could not be read", nil)
@@ -179,12 +191,9 @@ func (h *Handlers) handleCreateTaskFromGoal(ctx context.Context, msg *ws.Message
 		return ws.NewResponse(msg.ID, msg.Action, GoalTaskResult{GoalTaskResolution: resolution})
 	}
 	created, err := h.handleCreateTask(ctx, &ws.Message{
-		ID: msg.ID, Action: ws.ActionMCPCreateTask, Payload: goalCreatePayload(req, resolution),
+		ID: msg.ID, Action: ws.ActionMCPCreateTaskFromGoal, Payload: goalCreatePayload(req, resolution),
 	})
 	if err != nil || created == nil || created.Type == ws.MessageTypeError {
-		if created != nil {
-			created.Action = msg.Action
-		}
 		return created, err
 	}
 	return ws.NewResponse(msg.ID, msg.Action, GoalTaskResult{GoalTaskResolution: resolution, Task: created.Payload})
@@ -210,12 +219,19 @@ func goalCreatePayload(req createTaskFromGoalRequest, resolution GoalTaskResolut
 	return data
 }
 
-func (h *Handlers) loadGoalTaskInputs(ctx context.Context, req createTaskFromGoalRequest) (goalTaskInputs, error) {
-	source, err := h.taskSvc.GetTask(ctx, req.SourceTaskID)
-	if err != nil {
-		return goalTaskInputs{}, err
+func (h *Handlers) admitAssistantGoal(ctx context.Context, principal mcpscope.Principal, req *mcpCreateTaskRequest) (mcpCreateTaskAdmission, error) {
+	if principal.Surface != mcpprofile.SurfaceKanbanTask && principal.Surface != mcpprofile.SurfaceConfiguration {
+		return mcpCreateTaskAdmission{}, denyMCPCreateTask(ws.ErrorCodeForbidden, "Goal creation requires a workspace assistant conversation")
 	}
-	workspace, err := h.taskSvc.GetWorkspace(ctx, source.WorkspaceID)
+	if err := h.validateMCPKanbanPrincipal(ctx, principal, req, true); err != nil {
+		return mcpCreateTaskAdmission{}, err
+	}
+	req.WorkspaceID = principal.WorkspaceID
+	return h.admitMCPDestination(ctx, req, principal.WorkspaceID, true)
+}
+
+func (h *Handlers) loadGoalTaskInputs(ctx context.Context, workspaceID, repositoryID string) (goalTaskInputs, error) {
+	workspace, err := h.taskSvc.GetWorkspace(ctx, workspaceID)
 	if err != nil {
 		return goalTaskInputs{}, err
 	}
@@ -235,7 +251,7 @@ func (h *Handlers) loadGoalTaskInputs(ctx context.Context, req createTaskFromGoa
 	}
 	return goalTaskInputs{
 		workspace:    workspace,
-		repositoryID: req.RepositoryID,
+		repositoryID: repositoryID,
 		repositories: repos,
 		workflows:    workflows,
 		recent:       recent,

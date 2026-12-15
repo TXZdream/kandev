@@ -962,7 +962,7 @@ func (h *Handlers) handleCreateTask(ctx context.Context, msg *ws.Message) (*ws.M
 	if req.ParentID != "" && req.Description == "" && startAgent {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "description is required for subtasks: it is the task agent's initial prompt and the only context it receives to start working", nil)
 	}
-	admission, err := h.admitMCPCreateTask(ctx, &req)
+	admission, err := h.admitMCPCreateTask(ctx, &req, msg.Action)
 	if err != nil {
 		code := mcpCreateTaskAdmissionErrorCode(err)
 		message := mcpCreateTaskAdmissionErrorMessage(err)

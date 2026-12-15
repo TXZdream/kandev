@@ -59,7 +59,7 @@ func denyMCPCreateTask(code, message string) error {
 
 func (h *Handlers) admitMCPCreateTask(
 	ctx context.Context,
-	req *mcpCreateTaskRequest,
+	req *mcpCreateTaskRequest, action string,
 ) (mcpCreateTaskAdmission, error) {
 	principal, hasPrincipal := mcpscope.PrincipalFromContext(ctx)
 	trustedExternal := mcporigin.IsTrustedExternalTransport(ctx)
@@ -88,6 +88,9 @@ func (h *Handlers) admitMCPCreateTask(
 		)
 	}
 
+	if action == ws.ActionMCPCreateTaskFromGoal {
+		return h.admitAssistantGoal(ctx, principal, req)
+	}
 	if trustedExternal {
 		return h.admitExternalMCPCreateTask(ctx, req)
 	}
@@ -102,7 +105,7 @@ func (h *Handlers) admitMCPCreateTask(
 			"Office sessions create tasks through their skills and runtime CLI; task-creation MCP is not available",
 		)
 	}
-	if err := h.validateMCPKanbanPrincipal(ctx, principal, req); err != nil {
+	if err := h.validateMCPKanbanPrincipal(ctx, principal, req, false); err != nil {
 		return mcpCreateTaskAdmission{}, err
 	}
 	parentResolution, err := h.resolveMCPCreateTaskSelfPlacement(ctx, principal, req)
@@ -133,7 +136,7 @@ func (h *Handlers) admitExternalMCPCreateTask(
 func (h *Handlers) validateMCPKanbanPrincipal(
 	ctx context.Context,
 	principal mcpscope.Principal,
-	req *mcpCreateTaskRequest,
+	req *mcpCreateTaskRequest, assistantOnly bool,
 ) error {
 	sourceTask, err := h.taskSvc.GetTask(ctx, principal.CallerTaskID)
 	if err != nil || sourceTask == nil {
@@ -141,6 +144,9 @@ func (h *Handlers) validateMCPKanbanPrincipal(
 			ws.ErrorCodeUnauthorized,
 			"the session caller identity could not be verified",
 		)
+	}
+	if assistantOnly && !sourceTask.IsEphemeral {
+		return denyMCPCreateTask(ws.ErrorCodeForbidden, "Goal creation requires a workspace assistant conversation")
 	}
 	if err := h.validateMCPPrincipalSession(ctx, principal, sourceTask); err != nil {
 		return err

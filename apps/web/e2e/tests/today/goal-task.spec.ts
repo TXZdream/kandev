@@ -18,15 +18,18 @@ test("Today creates a task card after a lookup and the Board reflects the task",
   testPage,
   apiClient,
   seedData,
+  isMobile,
 }) => {
   test.setTimeout(90_000);
   await apiClient.updateWorkspace(seedData.workspaceId, {
     default_agent_profile_id: seedData.agentProfileId,
   });
   const title = "Publish the health report";
-  const args = { goal: "Produce a health report for this repository", title };
+  const args = { goal: 'e2e:message("Health report delivered")', title };
+  const stale = { ...args, repository_id: "disconnected-repository" };
   const prompt = [
     `e2e:mcp:kandev:list_tasks_kandev(${JSON.stringify({ workflow_id: seedData.workflowId })})`,
+    `e2e:mcp:kandev:create_task_from_goal_kandev(${JSON.stringify(stale)})`,
     `e2e:mcp:kandev:create_task_from_goal_kandev(${JSON.stringify(args)})`,
     'e2e:message("Goal request finished")',
   ].join("\n");
@@ -40,15 +43,38 @@ test("Today creates a task card after a lookup and the Board reflects the task",
   const matching = tasks.filter((task) => task.title === title);
   expect(matching).toHaveLength(1);
   const task = matching[0];
+  await expect
+    .poll(
+      async () => {
+        const { sessions } = await apiClient.listTaskSessions(task.id);
+        if (sessions.length !== 1) return false;
+        const [session] = sessions;
+        if (session.agent_profile_id !== seedData.agentProfileId) return false;
+        const { messages } = await apiClient.listSessionMessages(session.id);
+        return messages.some((message) => message.content === "Health report delivered");
+      },
+      { timeout: 30000 },
+    )
+    .toBe(true);
   await expect(card.getByRole("link", { name: title })).toHaveAttribute("href", `/t/${task.id}`);
-  await new KanbanPage(testPage).openFromSidebar();
+  if (isMobile) {
+    await panel.getByTestId("quick-chat-close").tap();
+    await testPage.getByTestId("app-nav-trigger").tap();
+    await testPage
+      .getByTestId("app-nav-sheet")
+      .getByRole("link", { name: "Board", exact: true })
+      .tap();
+  } else {
+    await new KanbanPage(testPage).openFromSidebar();
+  }
   await expect(testPage.getByTestId(`task-card-${task.id}`)).toBeVisible();
 });
 
-test("Today changes a workflow and undoes the new stage while Board is open", async ({
+test("Today changes a workflow and undoes the new stage from the assistant", async ({
   testPage,
   apiClient,
   seedData,
+  isMobile,
 }) => {
   test.setTimeout(90_000);
   const args = {
@@ -69,12 +95,14 @@ test("Today changes a workflow and undoes the new stage while Board is open", as
   const stage = steps.find((step) => step.name === args.name);
   expect(stage).toBeDefined();
   const board = new KanbanPage(testPage);
-  await board.openFromSidebar();
   const column = board.columnByStepId(stage!.id);
-  await expect(column).toContainText(args.name);
+  if (!isMobile) {
+    await board.openFromSidebar();
+    await expect(column).toContainText(args.name);
+  }
   await receipt.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(receipt).toHaveAttribute("data-status", "undone");
-  await expect(column).toHaveCount(0);
+  if (!isMobile) await expect(column).toHaveCount(0);
   expect(
     (await apiClient.listWorkflowSteps(seedData.workflowId)).steps.some(
       (step) => step.id === stage!.id,

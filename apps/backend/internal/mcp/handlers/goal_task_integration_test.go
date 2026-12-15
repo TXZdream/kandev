@@ -7,14 +7,19 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/kandev/kandev/internal/auth/authn"
+	"github.com/kandev/kandev/internal/authz"
+	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/task/models"
+	taskrepo "github.com/kandev/kandev/internal/task/repository/sqlite"
 	"github.com/kandev/kandev/internal/task/service"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
 
 type goalTaskFixture struct {
 	h         *Handlers
-	svc       *service.Service
+	repo      *taskrepo.Repository
 	workspace *models.Workspace
 	ctx       context.Context
 }
@@ -42,7 +47,7 @@ func newGoalTaskFixture(t *testing.T, repoNames ...string) goalTaskFixture {
 	}))
 	h := NewHandlers(svc, nil, nil, nil, nil, repo, repo, nil, nil, nil, nil, nil, testLogger(t))
 	return goalTaskFixture{
-		h: h, svc: svc, workspace: workspace,
+		h: h, repo: repo, workspace: workspace,
 		ctx: mcpTestKanbanContext(ctx, workspace.ID, assistant.Task.ID, "assistant-session"),
 	}
 }
@@ -95,8 +100,55 @@ func TestCreateTaskFromGoal_TwoRepositoriesAskThenReuseLastUsed(t *testing.T) {
 	require.Equal(t, GoalTaskResolved, answered.Status)
 	require.Equal(t, "repo-web", answered.Repository.ID)
 
+	stale := f.call(t, "repo-disconnected")
+	require.Equal(t, GoalTaskAmbiguous, stale.Status)
+	require.Len(t, stale.Candidates, 2)
 	next := f.call(t, "")
 	require.Equal(t, GoalTaskResolved, next.Status)
 	require.Equal(t, "repo-web", next.Repository.ID)
 	require.Equal(t, goalChoiceRecent, next.Repository.Reason)
+}
+
+func TestCreateTaskFromGoalChecksCallerBeforeReturningCandidates(t *testing.T) {
+	f := newGoalTaskFixture(t, "api", "web")
+	caller, ok := mcpscope.PrincipalFromContext(f.ctx)
+	require.True(t, ok)
+	task := &models.Task{ID: "ordinary", Title: "Ordinary", WorkspaceID: caller.WorkspaceID, WorkflowID: "goal-workflow"}
+	require.NoError(t, f.repo.CreateTask(t.Context(), task))
+	require.NoError(t, f.repo.CreateTaskSession(t.Context(), &models.TaskSession{ID: "task-session", TaskID: task.ID, State: models.TaskSessionStateRunning}))
+	_, err := f.repo.DB().ExecContext(t.Context(), "UPDATE workspaces SET owner_id = ? WHERE id = ?", "owner", caller.WorkspaceID)
+	require.NoError(t, err)
+	require.NoError(t, f.repo.UpsertWorkspaceMember(t.Context(), &models.WorkspaceMember{WorkspaceID: caller.WorkspaceID, UserID: "reader", Role: string(authz.WorkspaceRoleViewer)}))
+	viewer := authn.WithIdentity(f.ctx, authn.Identity{UserID: "reader", Role: authn.RoleMember})
+	for _, tc := range []struct {
+		name    string
+		ctx     context.Context
+		session string
+	}{
+		{"missing caller", t.Context(), ""},
+		{"viewer", viewer, ""},
+		{"ordinary task", mcpTestKanbanContext(t.Context(), caller.WorkspaceID, task.ID, "task-session"), ""},
+		{"foreign session", f.ctx, "other-session"},
+		{"wrong workspace", mcpTestKanbanContext(t.Context(), "other", caller.CallerTaskID, caller.CallerSessionID), ""},
+		{"no matching session", mcpTestKanbanContext(t.Context(), caller.WorkspaceID, caller.CallerTaskID, "gone"), ""},
+	} {
+		t.Run(tc.name, func(t *testing.T) {
+			resp, err := f.h.handleCreateTaskFromGoal(tc.ctx, makeWSMessage(t, ws.ActionMCPCreateTaskFromGoal, map[string]any{
+				"source_task_id": caller.CallerTaskID, "source_session_id": tc.session, "title": "Health check", "goal": "Check health",
+			}))
+			require.NoError(t, err)
+			require.Equal(t, ws.MessageTypeError, resp.Type)
+			require.NotContains(t, string(resp.Payload), "repo-api")
+			require.NotContains(t, string(resp.Payload), "profile-default")
+		})
+	}
+}
+
+func TestCreateTaskFromGoalConfigurationConversation(t *testing.T) {
+	f := newGoalTaskFixture(t, "api")
+	caller, ok := mcpscope.PrincipalFromContext(f.ctx)
+	require.True(t, ok)
+	caller.Surface = mcpprofile.SurfaceConfiguration
+	f.ctx = mcpscope.WithPrincipal(t.Context(), caller)
+	require.Equal(t, GoalTaskResolved, f.call(t, "repo-api").Status)
 }

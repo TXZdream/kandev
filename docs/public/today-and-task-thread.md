@@ -36,7 +36,7 @@ Type what you want built or changed in the composer, then send it. The **Assista
 
 The Assistant creates the task from your words. It chooses:
 
-- **Repository:** the one you named, otherwise the one this workspace used most recently, otherwise the only one. When several repositories qualify and none was used recently, it asks you which one and creates nothing until you answer.
+- **Repository:** the one you named, otherwise the one this workspace used most recently, otherwise the only one. If the repository you named is unavailable, the Assistant asks before using another one. It also asks when several repositories qualify and none was used recently.
 - **Workflow:** the most recently used one, otherwise the first.
 - **Agent:** the workspace default agent.
 
