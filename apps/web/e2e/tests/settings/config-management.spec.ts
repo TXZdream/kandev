@@ -529,7 +529,13 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
   const targetStep = seedData.steps.find((s) => s.id !== seedData.startStepId);
   expect(targetStep).toBeTruthy();
   const taskOptions = { workflow_id: seedData.workflowId, workflow_step_id: seedData.startStepId };
-  await apiClient.createTask(seedData.workspaceId, "Listable Task", taskOptions);
+  const listed = await apiClient.createTask(seedData.workspaceId, "Listable Task", {
+    ...taskOptions,
+    repositories: [{ repository_id: seedData.repositoryId, base_branch: "main" }],
+  });
+  const readAttachment = async () => (await apiClient.getTask(listed.id)).repositories?.[0];
+  const attachment = await readAttachment();
+  if (!attachment) throw new Error("Missing task repository");
   const moved = await apiClient.createTask(seedData.workspaceId, "Movable Task", taskOptions);
   const archived = await apiClient.createTask(seedData.workspaceId, "Archivable Task", taskOptions);
   const deleted = await apiClient.createTask(seedData.workspaceId, "Deletable Task", taskOptions);
@@ -540,6 +546,15 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
         "kandev",
         "move_task_kandev",
         { task_id: moved.id, workflow_id: seedData.workflowId, workflow_step_id: targetStep!.id },
+      ],
+      [
+        "kandev",
+        "update_repository_base_branch_kandev",
+        {
+          task_id: listed.id,
+          task_repository_id: attachment.id,
+          base_branch: "release/comparison",
+        },
       ],
       ["kandev", "archive_task_kandev", { task_id: archived.id }],
       ["kandev", "delete_task_kandev", { task_id: deleted.id }],
@@ -563,6 +578,17 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
     expect(restored.tasks.find((task) => task.id === moved.id)?.workflow_step_id).toBe(
       seedData.startStepId,
     );
+  });
+  await test.step("undo the exact repository base from the conversation", async () => {
+    expect((await readAttachment())?.base_branch).toBe("release/comparison");
+    await testPage.reload();
+    const receipt = testPage
+      .getByTestId("change-receipt")
+      .filter({ hasText: "release/comparison" });
+    await expect(receipt).toContainText("main");
+    await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(receipt).toHaveAttribute("data-status", "undone");
+    expect(await readAttachment()).toMatchObject({ id: attachment.id, base_branch: "main" });
   });
   await test.step("agent can archive a task", async () => {
     const { tasks } = await apiClient.listTasks(seedData.workspaceId);

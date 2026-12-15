@@ -29,9 +29,37 @@ function snapshotText(snapshot: unknown, field: string): string {
   return typeof value === "string" ? value : "";
 }
 
+function useRepositoryBaseLabel() {
+  const { t } = useTranslation();
+  return (snapshot: unknown) => {
+    const base = snapshot as {
+      target?: { target_repository: { path: string }; target_branch: string };
+      manual?: boolean;
+      selection?: { source: string };
+      base_branch?: string;
+    };
+    if (base?.target) return `${base.target.target_repository.path}:${base.target.target_branch}`;
+    const branch = base?.base_branch || t("task:baseBranchNotSet");
+    if (base?.manual) return `${branch} (${t("task:manual")})`;
+    if (base?.selection?.source === "inherited")
+      return `${branch} (${t("settings:mcpInheritedBadge")})`;
+    if (base?.selection?.source === "repository_default")
+      return `${branch} (${t("common:defaultBadge")})`;
+    return branch;
+  };
+}
+
 /** One-line localized summary of a journaled change. */
 export function useReceiptSummary(change: WorkspaceChange): string {
   const { t } = useTranslation("chat");
+  const baseLabel = useRepositoryBaseLabel();
+  if (change.kind === "task_repository.base") {
+    return t("changeReceiptRepositoryBase", {
+      name: snapshotText(change.after, "repository_name"),
+      from: baseLabel(change.before),
+      to: baseLabel(change.after),
+    });
+  }
   if (change.kind === "workflow.update") {
     return t("changeReceiptWorkflowUpdated", { name: snapshotText(change.after, "workflow_name") });
   }

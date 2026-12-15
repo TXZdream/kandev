@@ -50,7 +50,7 @@ See the requirement document's exclusions.
 | --- | --- | --- | --- | --- |
 | 01 | 1 | none | [task-01-assistant-parity-and-change-journal.md](task-01-assistant-parity-and-change-journal.md) | Every entry point has configuration tools; reversible changes journaled with undo; receipts render in existing chat |
 | 03 | 1 | none | [task-03-visual-world-and-shell.md](task-03-visual-world-and-shell.md) | Direction round run, tokens replaced, slim rail, single assistant host |
-| 02 | 2 | 01 | [task-02-irreversible-holds-and-live-apply.md](task-02-irreversible-holds-and-live-apply.md) | Effect classes on tools, holds with confirm cards, restart flow removed |
+| 02 | 2 | 01 | [task-02-irreversible-holds-and-live-apply.md](task-02-irreversible-holds-and-live-apply.md) | Effect classes on tools, confirmation cards, live stage settings and recovery restart |
 | 05 | 2 | 03 | [task-05-task-thread-and-workbench-removal.md](task-05-task-thread-and-workbench-removal.md) | Task Thread replaces Dockview; IDE surfaces deleted |
 | 04 | 3 | 01, 02, 03 | [task-04-today-inbox.md](task-04-today-inbox.md) | Today Inbox at `/`, board at `/board`, goal-to-task, assistant panel |
 | 06 | 3 | 01, 03 | [task-06-in-place-config-and-system-setup.md](task-06-in-place-config-and-system-setup.md) | Overlays on objects, `/system-setup`, preserved settings links |
@@ -242,15 +242,15 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 Work order results describe the implemented slices. Check the following
 cross-cutting requirements before closing the initiative.
 
-- **Receipts and confirmation (001.3–001.6).** The ten inverse operations
+- **Receipts and confirmation (001.3–001.6).** The eleven inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
-  reorder, workflow settings, task fields, stage and workflow moves, the workspace default
-  agent, agent profile preferences and the MCP switch. Confirmation covers
+  reorder, workflow settings, task fields, stage and workflow moves,
+  repository comparison bases, the workspace default agent, agent profile
+  preferences and the MCP switch. Confirmation covers
   six deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
-  attended plugin writes. Work orders 01 and 02 remain open. Repository
-  base branch and comparison target, agent MCP paths
-  and profile creation still need exact undo or confirmation. Audit
+  attended plugin writes. Work orders 01 and 02 remain open. Agent MCP
+  paths and profile creation still need exact undo or confirmation. Audit
   other settings writes against their actual effects. Registration alone
   cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.

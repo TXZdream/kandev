@@ -395,6 +395,8 @@ type TaskRepoRepository interface {
 	// provider-owned comparison target on one exact attachment. When target is
 	// nil, expected limits removal to the same provider change when supplied.
 	UpdateTaskRepositoryComparisonTarget(ctx context.Context, id string, target *models.ComparisonTarget, expected *models.ComparisonTarget, clearManualOverride bool) (*models.TaskRepository, bool, error)
+	// SwapTaskRepositoryBase compares and changes only the base selection under the attachment lock.
+	SwapTaskRepositoryBase(ctx context.Context, id string, expected, desired models.TaskRepositoryBase) (*models.TaskRepository, error)
 	// UpdateTaskRepositoryBaseBranchAndClearComparisonTarget updates the base
 	// branch and clears provider-owned target metadata in one write. A manual
 	// selection also records that launch-time PR refresh must preserve it.

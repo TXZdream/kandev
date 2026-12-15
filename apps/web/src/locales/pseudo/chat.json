@@ -209,6 +209,7 @@
   "unpinQueuedMessages": "Ũńƥĩń ḿēśśàĝē qũēũē",
   "changeReceiptLabel": "Ćĥàńĝēś ḿàďē ĩń ţĥĩś ćĥàţ",
   "changeReceiptStepCreated": "Àďďēď śţàĝē \"{{name}}\"",
+  "changeReceiptRepositoryBase": "Ćĥàńĝēď ţĥē ćōḿƥàŕĩśōń ƀàśē ƒōŕ {{name}} ƒŕōḿ {{from}} ţō {{to}}",
   "changeReceiptWorkflowUpdated": "Ũƥďàţēď ŵōŕķƒĺōŵ “{{name}}”",
   "changeReceiptStepUpdated": "Ũƥďàţēď śţàĝē \"{{name}}\"",
   "changeReceiptMCPEnabled": "Ēńàƀĺēď ḾĆƤ ƒōŕ {{name}}",

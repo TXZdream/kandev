@@ -1994,7 +1994,7 @@ func (s *Server) addBranchToTaskHandler() server.ToolHandlerFunc {
 func (s *Server) registerUpdateRepositoryBaseBranchTool() {
 	s.mcpServer.AddTool(
 		mcp.NewTool("update_repository_base_branch_kandev",
-			mcp.WithDescription(`Change the base branch used for task diff statistics and the Changes panel. This updates BaseCommit, Ahead, Behind, and cumulative diff immediately without restarting the session. It does not change a pull request's target branch; pass the same base_branch when creating the PR if both must change.`),
+			mcp.WithDescription(`Change the comparison base for one task repository. A manual selection replaces any provider comparison target. The running session receives the new comparison base and the conversation gets an Undo receipt. It does not change a pull request's target branch; pass the same base_branch when creating the PR if both must change.`),
 			mcp.WithString("task_id", mcp.Description("The task whose repository to update. Defaults to the current task when omitted.")),
 			mcp.WithString("task_repository_id", mcp.Description("UUID of the task_repositories row to update. Required — disambiguates multi-repo tasks. Find it via list_tasks_kandev's repositories[] field.")),
 			mcp.WithString("base_branch", mcp.Description("New base branch name (e.g. 'staging', 'release/v2.4'). Required.")),

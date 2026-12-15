@@ -94,10 +94,10 @@ point has fewer powers than another.
   Irreversible Action, the system shall hold it, show a Confirmation Card with
   a plain-language summary, the affected objects, and `Confirm` and `Cancel`,
   and execute only the exact previewed action after `Confirm`.
-- **AC-TASKS-COMMAND-CENTER-001.7:** When a confirmed change affects running
-  agent sessions, the system shall make the change effective without asking
-  the user to restart a session, and the receipt shall show `Applied` only
-  after the change is in effect.
+- **AC-TASKS-COMMAND-CENTER-001.7:** Changes affecting running sessions shall
+  take effect without a restart. Show `Applied` only once effective. Stage
+  agent or model edits show `Applying` until the current turn ends and take
+  effect before the next turn. Keep Restart session for recovery.
 - **AC-TASKS-COMMAND-CENTER-001.8:** The system shall list every Change Receipt
   and confirmed Irreversible Action for the workspace in one change history
   reachable from the Today Inbox, newest first, each linking to the
@@ -128,7 +128,9 @@ AI what to do next, so that I always know where to start.
 - **AC-TASKS-COMMAND-CENTER-002.4:** When the user types a goal into the
   composer, the Workspace Assistant shall resolve repository, workflow, and
   agent from workspace defaults and recent use, create the task, and reply
-  with a task card showing those choices, each changeable from the card.
+  with a task card. The agent starts immediately. The workflow chip shall
+  allow journaled changes. Repository and agent chips show read-only launch
+  choices (user decision, 2026-12-11).
 - **AC-TASKS-COMMAND-CENTER-002.5:** When the assistant cannot resolve a
   required choice (for example, several repositories match equally), it shall
   ask one question with the candidates as options instead of creating the

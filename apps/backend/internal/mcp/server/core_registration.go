@@ -39,7 +39,7 @@ func (s *Server) registerCoreTools() {
 		{kanban, (*Server).registerReviewTools},
 		{kanban, (*Server).registerAddBranchToTaskTool},
 		{kanban, (*Server).registerAddWorkspaceSourcesTool},
-		{kanban, (*Server).registerUpdateRepositoryBaseBranchTool},
+		{[]mcpprofile.Surface{mcpprofile.SurfaceKanbanTask, mcpprofile.SurfaceConfiguration}, (*Server).registerUpdateRepositoryBaseBranchTool},
 		{tasks, (*Server).registerPlanTools},
 		{tasks, (*Server).registerRelatedTasksTool},
 		{tasks, (*Server).registerStepCompleteTool},

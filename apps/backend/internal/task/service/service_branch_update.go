@@ -11,6 +11,7 @@ import (
 	"github.com/kandev/kandev/internal/authz"
 	"github.com/kandev/kandev/internal/common/securityutil"
 	"github.com/kandev/kandev/internal/events"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/task/models"
 	"github.com/kandev/kandev/internal/worktree"
 )
@@ -73,6 +74,9 @@ func (s *Service) updateRepositoryBaseBranch(
 	taskRepo, err := s.loadTaskRepositoryForUpdate(ctx, req.TaskID, req.TaskRepositoryID)
 	if err != nil {
 		return nil, err
+	}
+	if principal, ok := mcpscope.PrincipalFromContext(ctx); ok && manualSelection && s.workflowChangeJournal != nil {
+		return s.editAssistantBase(ctx, principal.WorkspaceID, taskRepo, baseBranch)
 	}
 	previousBaseBranch := taskRepo.BaseBranch
 	_, hadComparisonTarget, targetErr := models.LoadComparisonTarget(taskRepo.Metadata)

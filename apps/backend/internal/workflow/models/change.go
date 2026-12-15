@@ -18,6 +18,7 @@ type ChangeListOptions struct {
 type ChangeKind string
 
 const (
+	ChangeKindRepositoryBase ChangeKind = "task_repository.base"
 	ChangeKindWorkflowUpdate ChangeKind = "workflow.update"
 	ChangeKindStepCreate     ChangeKind = "workflow_step.create"
 	ChangeKindStepUpdate     ChangeKind = "workflow_step.update"

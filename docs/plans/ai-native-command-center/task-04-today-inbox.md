@@ -45,7 +45,8 @@ defaults. The kanban board moves to `/board`.
   `GET /workspaces/:id/changes`.
 - Empty-workspace starter prompts.
 - `create_task_from_goal` Core tool with `ambiguous` result; task card with
-  changeable choice chips (journaled).
+  a changeable workflow chip (journaled) and read-only repository and agent
+  chips for the started task.
 - Kanban view moved to `/board` with live updates; assistant can open it.
 - Phone composition per UI-02M; `mobile-today-inbox.spec.ts`.
 

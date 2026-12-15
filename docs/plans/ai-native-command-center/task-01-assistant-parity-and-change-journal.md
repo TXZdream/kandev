@@ -143,12 +143,17 @@ the name, description, prompt and agent profile fields that changed. Undo
 checks workspace authority and refuses to overwrite a later edit to those
 fields. Unrelated edits survive.
 
-Task repository base branch changes have no registered inverse. A base branch edit also clears the
-comparison target and updates live sessions. Restoring only the branch
-string would leave the comparison state inconsistent.
+The configuration and task surfaces expose the same repository comparison
+base tool. Service tests verified same-branch removal and restoration of a
+provider target, the manual override flag, preservation of unrelated
+metadata, rejection of stale undo and a second push to the live tracker.
 
 Chromium verified a workflow rename and description change through the
 workflow tool followed by a prompt edit through the settings catalog.
 Both receipts survived a reload. Undoing the first preserved the later
 prompt. Undoing the second restored the empty prompt. Service tests also
 covered no-op updates, stale undo and cross-workspace refusal.
+
+Chromium changed the comparison base from main to release/comparison
+through the configuration conversation. After a reload, Undo restored
+main on the same attachment, verified through the task API.

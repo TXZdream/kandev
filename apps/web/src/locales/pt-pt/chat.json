@@ -209,6 +209,7 @@
   "unpinQueuedMessages": "Desafixar fila de mensagens",
   "changeReceiptLabel": "Alterações feitas nesta conversa",
   "changeReceiptStepCreated": "Etapa \"{{name}}\" adicionada",
+  "changeReceiptRepositoryBase": "Base de comparação de {{name}} alterada de {{from}} para {{to}}",
   "changeReceiptWorkflowUpdated": "Fluxo de trabalho “{{name}}” atualizado",
   "changeReceiptStepUpdated": "Etapa \"{{name}}\" atualizada",
   "changeReceiptMCPEnabled": "MCP ativado para {{name}}",

@@ -209,6 +209,7 @@
   "unpinQueuedMessages": "取消固定訊息佇列",
   "changeReceiptLabel": "本次對話中的更改",
   "changeReceiptStepCreated": "已添加階段「{{name}}」",
+  "changeReceiptRepositoryBase": "已將 {{name}} 的比較基準從 {{from}} 改為 {{to}}",
   "changeReceiptWorkflowUpdated": "已更新工作流程「{{name}}」",
   "changeReceiptStepUpdated": "已更新階段「{{name}}」",
   "changeReceiptMCPEnabled": "已為 {{name}} 啓用 MCP",

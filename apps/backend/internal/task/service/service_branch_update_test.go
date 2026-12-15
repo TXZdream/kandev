@@ -6,6 +6,11 @@ import (
 	"sync"
 	"testing"
 
+	"github.com/stretchr/testify/require"
+
+	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
+
 	"github.com/kandev/kandev/internal/events"
 	"github.com/kandev/kandev/internal/task/models"
 	wfmodels "github.com/kandev/kandev/internal/workflow/models"
@@ -265,8 +270,11 @@ func TestUpdateRepositoryBaseBranch_SameBranchClearsComparisonTarget(t *testing.
 		t.Fatalf("seed comparison target: changed=%v err=%v", changed, err)
 	}
 	bus.ClearEvents()
+	journal := &recordingChangeJournal{}
+	svc.SetWorkflowChangeJournal(journal)
+	caller := mcpscope.WithPrincipal(ctx, mcpscope.Principal{WorkspaceID: "ws-1", CallerTaskID: taskResult.Task.ID, CallerSessionID: "agent", Surface: mcpprofile.SurfaceKanbanTask})
 
-	updated, err := svc.UpdateRepositoryBaseBranch(ctx, UpdateRepositoryBaseBranchRequest{
+	updated, err := svc.UpdateRepositoryBaseBranch(caller, UpdateRepositoryBaseBranchRequest{
 		TaskID: taskResult.Task.ID, TaskRepositoryID: rows[0].ID, BaseBranch: "main",
 	})
 	if err != nil {
@@ -284,6 +292,24 @@ func TestUpdateRepositoryBaseBranch_SameBranchClearsComparisonTarget(t *testing.
 	if len(pusher.snapshot()) != 1 {
 		t.Fatalf("same-branch target removal should push live base map once, got %d", len(pusher.snapshot()))
 	}
+	change := journal.only(t)
+	require.Equal(t, "task_repository.base", string(change.Kind))
+	require.Contains(t, string(change.Before), "upstream/frontend")
+	require.NotContains(t, string(change.After), "upstream/frontend")
+	updated.Metadata["unrelated"] = "retained"
+	require.NoError(t, repo.UpdateTaskRepository(ctx, updated))
+	require.NoError(t, svc.UndoRepositoryBase(ctx, change))
+	restored, err := repo.GetTaskRepository(ctx, rows[0].ID)
+	require.NoError(t, err)
+	got, present, err := models.LoadComparisonTarget(restored.Metadata)
+	require.NoError(t, err)
+	require.True(t, present)
+	require.Equal(t, target, got)
+	require.False(t, models.HasManualBaseBranchOverride(restored.Metadata))
+	require.Equal(t, "retained", restored.Metadata["unrelated"])
+	require.Len(t, pusher.snapshot(), 2)
+	require.ErrorIs(t, svc.UndoRepositoryBase(ctx, change), wfmodels.ErrChangeResourceChanged)
+	require.Len(t, pusher.snapshot(), 2)
 }
 
 // TestUpdateRepositoryBaseBranch_RejectsUnsafeRefs ensures unsafe ref

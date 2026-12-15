@@ -98,6 +98,15 @@ workspace_changes:
   and leaves that change without undo; it never fails the mutation.
 - The after snapshot is the step as read back from the store, so it carries
   store-filled defaults.
+- Assistant base edits use `task_repository.base` keyed by attachment ID.
+  Keep the target task ID separate from the conversation task. Record only
+  repository identity, checkout, branch, selection source, manual override
+  and validated provider comparison target. Compare the same fields under
+  the task and attachment locks on edit and undo. Restore the original
+  selection without overwriting unrelated attachment metadata. Recheck
+  repository management access and task workspace and workflow on undo.
+  A changed comparison invalidates cached session bases and refreshes live
+  branch and comparison maps even if the branch name stays the same.
 - The task service records assistant edits to workflow metadata as
   `workflow.update`. Both workflow tools use a conditional write against
   the observed workflow revision. Store changed fields only, including
@@ -259,8 +268,9 @@ workspace_changes:
 - Assistant tools read current workspace state on every call, so a change is
   in effect for the conversation that made it as soon as it commits. Of the
   journaled kinds, only a `workflow_step.update` that changes the step's
-  `configure_session` on-enter action alters a session that is already
-  running: the original session of each task in that step.
+  `configure_session` on-enter action needs a turn-boundary acknowledgement.
+  It affects the original session of each task in that step. Comparison base
+  changes use the repository tracker refresh path independently.
 - When it records such a change, the workflow service marks the
   `workspace.change.applied` payload `applying: true`. The flag is not stored;
   a change read back later is already in effect.

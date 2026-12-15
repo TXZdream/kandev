@@ -13,6 +13,7 @@ import (
 	kandevdb "github.com/kandev/kandev/internal/db"
 	"github.com/kandev/kandev/internal/db/dialect"
 	"github.com/kandev/kandev/internal/task/models"
+	"github.com/kandev/kandev/internal/task/repository/repoerrors"
 )
 
 // UpdateTaskRepositoryComparisonTarget atomically persists a provider-owned
@@ -297,4 +298,32 @@ func updateTaskRepositoryMetadata(ctx context.Context, tx *sqlx.Tx, taskRepo *mo
 		return fmt.Errorf("task repository not found: %s", taskRepo.ID)
 	}
 	return nil
+}
+
+// SwapTaskRepositoryBase checks the selection in the transaction that replaces it.
+func (r *Repository) SwapTaskRepositoryBase(ctx context.Context, id string, expected, desired models.TaskRepositoryBase) (*models.TaskRepository, error) {
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return nil, err
+	}
+	defer func() { _ = tx.Rollback() }()
+	row, err := r.lockTaskThenGetTaskRepository(ctx, tx, id)
+	if err != nil {
+		return nil, err
+	}
+	current, err := row.ComparisonBase()
+	if err != nil || !current.Equal(expected) {
+		return nil, repoerrors.ErrTaskVersionConflict
+	}
+	if err := desired.ApplyTo(row); err != nil {
+		return nil, err
+	}
+	row.UpdatedAt = r.nowUTC()
+	if err := updateTaskRepositoryMetadata(ctx, tx, row); err != nil {
+		return nil, err
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, err
+	}
+	return row, nil
 }

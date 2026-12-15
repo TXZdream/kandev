@@ -152,6 +152,11 @@ func TestBuiltinDefaultUnionParity(t *testing.T) {
 			split := NewWithProfile(backend, "session", "task", 10005, log, "", false, ctx)
 			t.Cleanup(func() { require.NoError(t, split.Close(context.Background())) })
 			actual := split.mcpServer.ListTools()
+			if surface == mcpprofile.SurfaceOfficeTask {
+				require.NotContains(t, actual, "update_repository_base_branch_kandev")
+			} else {
+				require.Contains(t, actual, "update_repository_base_branch_kandev")
+			}
 			for _, view := range split.builtinPackages {
 				for name, tool := range view.registry.ListTools() {
 					require.NotContains(t, actual, name)
@@ -315,7 +320,7 @@ func TestBuiltinConfigurationMembership(t *testing.T) {
 	require.ElementsMatch(t, []string{
 		"list_workspaces_kandev", "list_workflows_kandev", "list_workflow_steps_kandev", "list_repositories_kandev", "list_agents_kandev", "list_executor_profiles_kandev",
 		"list_tasks_kandev", "move_task_kandev", "delete_task_kandev", "archive_task_kandev", "update_task_state_kandev", "get_task_conversation_kandev",
-		"transfer_task_kandev", "ask_user_question_kandev", "list_task_sessions_kandev", "list_executors_kandev",
+		"transfer_task_kandev", "ask_user_question_kandev", "list_task_sessions_kandev", "list_executors_kandev", "update_repository_base_branch_kandev",
 	}, s.BuiltinCatalog()[mcpprofile.PackageCore], "new configuration definitions must have reviewed package ownership")
 	require.Len(t, s.BuiltinCatalog()[mcpprofile.PackageConfiguration], 29)
 }

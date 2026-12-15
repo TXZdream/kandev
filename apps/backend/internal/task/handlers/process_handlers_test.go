@@ -259,6 +259,10 @@ func (m *mockRepository) UpdateTaskRepositoryComparisonTarget(
 ) (*models.TaskRepository, bool, error) {
 	return nil, false, nil
 }
+func (m *mockRepository) SwapTaskRepositoryBase(context.Context, string, models.TaskRepositoryBase, models.TaskRepositoryBase) (*models.TaskRepository, error) {
+	panic("unexpected base edit")
+}
+
 func (m *mockRepository) UpdateTaskRepositoryBaseBranchAndClearComparisonTarget(
 	context.Context,
 	string,
