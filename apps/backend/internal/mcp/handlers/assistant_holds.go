@@ -26,12 +26,10 @@ type holdTarget struct {
 }
 
 var holdTargets = map[string]holdTarget{
-	ws.ActionMCPDeleteTask:            {field: "task_id", kind: "task"},
 	ws.ActionMCPDeleteWorkflow:        {field: "workflow_id", kind: "workflow"},
 	ws.ActionMCPDeleteWorkflowStep:    {field: "step_id", kind: "workflow_step"},
 	ws.ActionMCPDeleteAgentProfile:    {field: "profile_id", kind: "agent_profile"},
 	ws.ActionMCPDeleteExecutorProfile: {field: "profile_id", kind: "executor_profile"},
-	ws.ActionMCPDeleteTaskPlan:        {field: "task_id", kind: "task_plan"},
 }
 
 // maxHoldResultBytes bounds the tool result echoed back to the agent.
@@ -53,9 +51,9 @@ func holdsInteractiveSurface(surface mcpprofile.Surface) bool {
 // and answers the agent that the user must confirm it. It returns nil when
 // the call runs now.
 func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
-	// Workflow creation needs the decoded, validated import selection.
+	// These handlers build previews after validating their typed requests.
 	switch msg.Action {
-	case ws.ActionMCPCreateWorkflow, ws.ActionMCPImportWorkflow:
+	case ws.ActionMCPCreateWorkflow, ws.ActionMCPImportWorkflow, ws.ActionMCPDeleteTask:
 		return nil, nil
 	}
 	if isReviewAutomation(msg.Action) {
@@ -76,6 +74,9 @@ func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.M
 	principal, ok := mcpscope.PrincipalFromContext(ctx)
 	if !ok || !holdsInteractiveSurface(principal.Surface) {
 		return nil, nil
+	}
+	if taskArtifactDeletion(msg.Action) {
+		return h.holdTaskArtifactDelete(ctx, msg, principal)
 	}
 	if msg.Action == ws.ActionMCPCreateSharedPrompt || msg.Action == ws.ActionMCPUpdateSharedPrompt {
 		return h.holdSharedPrompt(ctx, msg, principal)
@@ -141,12 +142,6 @@ func (h *Handlers) holdAffected(ctx context.Context, msg *ws.Message) []workflow
 // failure leaves the name empty; the card then shows the ID.
 func (h *Handlers) holdObjectName(ctx context.Context, kind, id string) string {
 	switch kind {
-	case "task", "task_plan":
-		if h.taskSvc != nil {
-			if task, err := h.taskSvc.GetTask(ctx, id); err == nil && task != nil {
-				return task.Title
-			}
-		}
 	case "executor_profile":
 		if h.taskSvc != nil {
 			if p, err := h.taskSvc.GetExecutorProfile(ctx, id); err == nil && p != nil {

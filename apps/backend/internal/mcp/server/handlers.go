@@ -1501,6 +1501,17 @@ func planModeArg(req mcp.CallToolRequest) (value string, present, wrongType bool
 	return s, true, false
 }
 
+func deletionResult(result map[string]any, success string) *mcp.CallToolResult {
+	if result["status"] == "awaiting_user_confirmation" {
+		notice, _ := result["message"].(string)
+		if notice == "" {
+			notice = "Wait for the user to confirm this deletion."
+		}
+		return mcp.NewToolResultText(notice)
+	}
+	return mcp.NewToolResultText(success)
+}
+
 func (s *Server) deleteTaskPlanHandler() server.ToolHandlerFunc {
 	return func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
 		taskID, err := s.resolveTaskID(req)
@@ -1513,7 +1524,7 @@ func (s *Server) deleteTaskPlanHandler() server.ToolHandlerFunc {
 		if err := s.backend.RequestPayload(ctx, ws.ActionMCPDeleteTaskPlan, payload, &result); err != nil {
 			return mcp.NewToolResultError(err.Error()), nil
 		}
-		return mcp.NewToolResultText("Plan deleted successfully."), nil
+		return deletionResult(result, "Plan deleted successfully."), nil
 	}
 }
 
@@ -1601,6 +1612,6 @@ func (s *Server) deleteWalkthroughHandler() server.ToolHandlerFunc {
 		if err := s.backend.RequestPayload(ctx, ws.ActionMCPDeleteWalkthrough, payload, &result); err != nil {
 			return mcp.NewToolResultError(err.Error()), nil
 		}
-		return mcp.NewToolResultText("Walkthrough deleted successfully."), nil
+		return deletionResult(result, "Walkthrough deleted successfully."), nil
 	}
 }

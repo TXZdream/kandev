@@ -157,6 +157,9 @@ func restoreHeldCall(ctx context.Context, hold *workflowmodels.AssistantHold) (c
 	if isPromptHold(hold) {
 		return restorePromptCall(ctx, hold)
 	}
+	if taskArtifactDeletion(hold.Action) {
+		return restoreTaskArtifactDelete(ctx, hold)
+	}
 	if isProfileHold(hold) {
 		return restoreProfileCall(ctx, hold)
 	}

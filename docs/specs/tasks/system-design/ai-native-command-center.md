@@ -199,8 +199,16 @@ workspace_changes:
 - Each backend MCP action declares an effect class (`read`, `reversible`,
   `irreversible`, `settings`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
   Guard raw WebSocket calls too. Fail registration for unclassified actions.
-- `irreversible` covers deleting tasks, workflows, steps, profiles and
-  task plans. Archive binds the task to its workspace because it can
+- `irreversible` covers deleting tasks, workflows, steps, profiles,
+  task plans and walkthroughs. Bind plan and walkthrough deletion to task,
+  workspace, item ID and version in the delete statement. Match the plan
+  write token and comment revision too. Both tools relay pending
+  confirmation to the agent.
+  Validate cleanup options before previewing task deletion. Show retention,
+  clean removal, discard and any consent to proceed without a clean check.
+  Match task title and cleanup choices on replay. Fence deletion and
+  reparenting to the reviewed workspace.
+  Archive binds the task to its workspace because it can
   stop sessions and release worktrees. Workspace source and branch
   attachment can grant file access and create worktrees. Confirm against
   the current caller, target, permissions, resolved paths and branches.

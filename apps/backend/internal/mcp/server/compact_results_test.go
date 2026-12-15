@@ -199,3 +199,14 @@ func TestUpdateTask_StateOnlyMove_StillOmitsStoredDescription(t *testing.T) {
 	assert.NotContains(t, text.Text, "prose the caller never sent")
 	assert.Contains(t, text.Text, "DONE")
 }
+
+func TestDeletionReportsPendingConfirmation(t *testing.T) {
+	for _, tool := range []string{"delete_task_plan_kandev", "delete_walkthrough_kandev"} {
+		t.Run(tool, func(t *testing.T) {
+			const notice = "Wait for the user to confirm."
+			backend := &testBackend{response: map[string]any{"status": "awaiting_user_confirmation", "hold_id": "h", "message": notice}}
+			server := newTaskModeServer(t, backend, "task-A")
+			require.Equal(t, notice, planText(t, callTool(t, server, tool, map[string]any{})))
+		})
+	}
+}

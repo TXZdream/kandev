@@ -295,3 +295,16 @@ it("limits managed previews to safe labels, switches, and maintenance quantities
   expect(preview("storage_maintenance", "go_cache.max_bytes", "1234")).toContain("1234 B");
   expect(preview("editor", "enabled", "false")).toContain("chat:holdAutomationOff");
 });
+
+it("shows both forms of consent when deleting a task with unchecked local changes", () => {
+  const hold = {
+    action: "mcp.delete_task",
+    affected: [
+      { kind: "task", id: "task", name: "Billing" },
+      { kind: "task_cleanup", id: "unverified" },
+    ],
+  } as AssistantHold;
+  expect(holdAffectedNames(hold, (key) => key)).toBe(
+    "Billing, task:discardWorktreeChanges, task:deleteUnverifiedWorkspaceOption",
+  );
+});

@@ -249,7 +249,7 @@ cross-cutting requirements before closing the initiative.
   workspace settings, personal preferences, agent profile preferences,
   profile MCP enablement, agent MCP support, provider defaults, GitHub presets,
   utility agent and editor metadata, and private notification provider names. Confirmation covers
-  task archival, six deletion actions, executor profile creation and updates, executor
+  task archival, eight deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
   Work orders 01 and 02 remain open. All six workspace catalog
@@ -299,17 +299,29 @@ effects, show the effect before approval and keep the patch atomic.
 ### Action review
 
 The 2026-12-16 registration inventory in `mcp/handlers/effect_class.go`
-contains 44 reads, 50 actions labeled reversible, 23 irreversible actions
+contains 44 reads, 48 actions labeled reversible, 25 irreversible actions
 and six handlers that classify settings or plugin writes at runtime.
 Several tools share a single inverse. A registration count cannot measure
 how many actions a user can undo.
 
-| Entry point | Remaining acceptance check |
-| --- | --- |
-| Task messages, session stops and clarification answers | Separate conversation and lifecycle events from changes that promise an Undo button. |
-| Task plans, walkthroughs and documents | Establish which writes users can restore, where they see the receipt and what happens after a later edit. |
-| Settings and plugin tools | Check equivalent requests from Today, Board and Task Thread, including permission denial and mixed patches. |
-| Workflow stage agent and model edits | Preserve the existing transition from Applying to Applied when checking idle, busy and stopped sessions. |
+The following groups account for all 48 actions currently marked
+reversible. The last column lists checks still needed to close the audit.
+
+| Group | Actions | Remaining acceptance check |
+| --- | ---: | --- |
+| Workflow and task edits | 10 | Verify field, edge, base, step and move receipts against their registered inverses. |
+| Task creation | 3 | Keep the goal-to-task handoff immediate. Check initial title ownership separately from a later rename. |
+| Content writes | 6 | Check restoration of the previous head, comments and dependencies. A revision log alone does not supply inline undo. |
+| Session activity | 6 | Trace internal messages and lifecycle events separately from external effects. |
+| Permission and clarification replies | 6 | Verify caller identity, recipient and single-use decisions. |
+| Transfer and outcome reports | 4 | Distinguish reports from changes of ownership or external publication. |
+| Canvas and review tools | 8 | Identify stored edits, transient results and actions that affect another system. |
+| Coordinator proposals | 5 | Check proposal admission separately from the eventual command. |
+
+For settings and plugins, compare identical requests from Today, Board
+and Task Thread, including permission denial and mixed patches. Keep
+workflow session changes pending until acknowledged. Verify the same
+behavior after a stopped session launches.
 
 ## Risks
 

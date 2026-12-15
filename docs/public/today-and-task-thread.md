@@ -77,7 +77,9 @@ Select **Change history** in the Today header to see workspace changes, newest f
 
 ## Confirm actions that cannot be undone
 
-Deleting a task, workflow, workflow step, agent profile, executor profile, or task plan cannot be undone. When the Assistant wants to do one of these, it stops and shows a card marked **Needs confirmation** instead.
+Deleting a task, workflow, workflow step, agent profile, executor profile, task plan, or walkthrough cannot be undone. When the Assistant wants to do one of these, it stops and shows a card marked **Needs confirmation**. For a plan or walkthrough, check the task and item titles. If someone changes the item or adds a plan comment before you confirm, the deletion fails. Review the latest version before asking again.
+
+Before deleting a task, check what happens to its files. The card shows whether to keep them, remove a clean worktree or discard local changes. Deleting when changes cannot be checked carries a separate warning. Cancel if you need to inspect or save the files first.
 
 Archiving a task can stop its sessions and remove a managed workspace. Restoring the task cannot bring back that work. In a conversation, the Assistant asks before archiving the named task. Its subtasks stay where they are.
 

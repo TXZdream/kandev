@@ -28,6 +28,8 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.delete_workflow_step": "chat:holdActionDeleteWorkflowStep",
   "mcp.delete_agent_profile": "chat:holdActionDeleteAgentProfile",
   "mcp.delete_executor_profile": "chat:holdActionDeleteExecutorProfile",
+  "mcp.delete_walkthrough": "chat:holdActionDeleteWalkthrough",
+  "task.walkthrough.delete": "chat:holdActionDeleteWalkthrough",
   "mcp.delete_task_plan": "chat:holdActionDeleteTaskPlan",
 };
 
@@ -389,8 +391,19 @@ const GITHUB_FIELDS: Record<string, string> = {
   default_query_presets: "github:defaultQueries",
 };
 
+const CLEANUP_CONSENT: Record<string, string[]> = {
+  retain: ["task:deleteKeepFilesOption"],
+  delete: ["chat:holdCleanWorktree"],
+  discard: ["task:discardWorktreeChanges"],
+  unverified: ["task:discardWorktreeChanges", "task:deleteUnverifiedWorkspaceOption"],
+};
+
 function specializedNames(hold: AssistantHold, t: (key: string) => string) {
   const [target, ...fields] = hold.affected;
+  if (fields[0]?.kind === "task_cleanup") {
+    const keys = CLEANUP_CONSENT[fields[0].id] ?? [];
+    return [target.name || target.id, ...keys.map((key) => t(key))].join(", ");
+  }
   if (fields[0]?.kind === "managed_field" || fields[0]?.kind === "managed_option")
     return managedNames(hold, t);
   if (target?.kind?.endsWith("_watch")) return watchNames(hold, t);

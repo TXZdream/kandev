@@ -651,17 +651,25 @@ func (h *Handlers) handleDeleteTask(ctx context.Context, msg *ws.Message) (*ws.M
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "Invalid workspace cleanup consent", nil)
 	}
 	options := service.DeleteTaskOptions{WorkspaceCleanup: models.WorkspaceCleanupMode(mode), DiscardWorktreeChanges: request.Discard, AllowUnverifiedWorkspaceChanges: request.Unverified}
+	if response, err := h.reviewTaskCleanup(ctx, msg, taskID, options); response != nil || err != nil {
+		return response, err
+	}
+	return h.executeTaskDeletion(ctx, msg, taskID, options)
+}
+
+func (h *Handlers) executeTaskDeletion(ctx context.Context, msg *ws.Message, taskID string, options service.DeleteTaskOptions) (*ws.Message, error) {
+	mode := options.WorkspaceCleanup
 	// Keep MCP task lifecycle mutations on the same HandoffService path as
 	// HTTP/WS when it is wired. This releases workspace-group membership and
 	// preserves shared-environment ownership before the task row is removed.
 	if h.handoffSvc != nil {
-		if _, err := h.handoffSvc.DeleteTaskTreeWithOptions(ctx, taskID, false, options); err != nil {
+		if err := h.deleteTaskInScope(ctx, taskID, options); err != nil {
 			var postCommitErr *service.CascadePostCommitError
 			if !errors.As(err, &postCommitErr) {
 				h.logger.Error("failed to delete task", zap.Error(err))
 				return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to delete task", nil)
 			}
-			if models.WorkspaceCleanupMode(mode) == models.WorkspaceCleanupRetain || options.AllowUnverifiedWorkspaceChanges {
+			if mode == models.WorkspaceCleanupRetain || options.AllowUnverifiedWorkspaceChanges {
 				result := h.taskSvc.CommittedTaskDeletionResult(ctx, []string{taskID}, options)
 				return ws.NewResponse(msg.ID, msg.Action, result)
 			}
@@ -673,7 +681,7 @@ func (h *Handlers) handleDeleteTask(ctx context.Context, msg *ws.Message) (*ws.M
 				keyTaskID:  taskID,
 			})
 		}
-		if models.WorkspaceCleanupMode(mode) == models.WorkspaceCleanupRetain || options.AllowUnverifiedWorkspaceChanges {
+		if mode == models.WorkspaceCleanupRetain || options.AllowUnverifiedWorkspaceChanges {
 			return ws.NewResponse(msg.ID, msg.Action, h.taskSvc.CommittedTaskDeletionResult(ctx, []string{taskID}, options))
 		}
 		return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{keySuccess: true})
@@ -682,7 +690,7 @@ func (h *Handlers) handleDeleteTask(ctx context.Context, msg *ws.Message) (*ws.M
 		h.logger.Error("failed to delete task", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to delete task", nil)
 	}
-	if models.WorkspaceCleanupMode(mode) == models.WorkspaceCleanupRetain || options.AllowUnverifiedWorkspaceChanges {
+	if mode == models.WorkspaceCleanupRetain || options.AllowUnverifiedWorkspaceChanges {
 		return ws.NewResponse(msg.ID, msg.Action, h.taskSvc.CommittedTaskDeletionResult(ctx, []string{taskID}, options))
 	}
 	return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{keySuccess: true})

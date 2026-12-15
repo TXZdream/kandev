@@ -44,6 +44,8 @@ var irreversibleActions = map[string]string{
 	ws.ActionMCPCreateExecutorProfile:             "Create executor profile",
 	ws.ActionMCPUpdateExecutorProfile:             "Update executor profile",
 	ws.ActionMCPDeleteExecutorProfile:             "Delete executor profile",
+	ws.ActionMCPDeleteWalkthrough:                 "Delete walkthrough",
+	ws.ActionTaskWalkthroughDelete:                "Delete walkthrough",
 	ws.ActionMCPDeleteTaskPlan:                    "Delete task plan",
 }
 
@@ -73,8 +75,8 @@ var reversibleActions = []string{
 	ws.ActionMCPUpdateRepositoryBaseBranch, ws.ActionMCPStepComplete,
 	ws.ActionMCPMessageTask, ws.ActionMCPStopTask, ws.ActionMCPSendTaskMessage, ws.ActionMCPStopTaskSession,
 	ws.ActionMCPSpawnSession, ws.ActionMCPCreateTaskPlan, ws.ActionMCPUpdateTaskPlan, ws.ActionMCPEditTaskPlan,
-	ws.ActionMCPRestoreTaskPlanRevision, ws.ActionMCPShowWalkthrough, ws.ActionMCPDeleteWalkthrough,
-	ws.ActionTaskWalkthroughDelete, ws.ActionMCPAskUserQuestion, ws.ActionMCPAskParentQuestion,
+	ws.ActionMCPRestoreTaskPlanRevision, ws.ActionMCPShowWalkthrough,
+	ws.ActionMCPAskUserQuestion, ws.ActionMCPAskParentQuestion,
 	ws.ActionMCPClarificationTimeout, ws.ActionMCPCancelNativeClarification, ws.ActionMCPAnswerQuestion,
 	ws.ActionMCPUpdateWorkflow,
 	ws.ActionMCPCreateWorkflowStep, ws.ActionMCPUpdateWorkflowStep, ws.ActionMCPReorderWorkflowStep,

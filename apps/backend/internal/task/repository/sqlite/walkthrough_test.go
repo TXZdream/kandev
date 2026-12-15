@@ -5,6 +5,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/kandev/kandev/internal/task/contract"
 	"github.com/kandev/kandev/internal/task/models"
 )
 
@@ -96,21 +97,44 @@ func TestWalkthroughRepo_GetMissing(t *testing.T) {
 }
 
 func TestWalkthroughRepo_Delete(t *testing.T) {
-	repo := newRepoForSessionTests(t)
+	t.Run("sqlite", func(t *testing.T) { checkWalkthroughDelete(t, newRepoForSessionTests(t)) })
+	t.Run("postgres", func(t *testing.T) { checkWalkthroughDelete(t, openPostgresRepo(t)) })
+}
+
+func checkWalkthroughDelete(t *testing.T, repo *Repository) {
+	t.Helper()
 	ctx := context.Background()
 	seedWalkthroughTask(t, ctx, repo, "task-1")
 
-	if err := repo.CreateTaskWalkthrough(ctx, &models.TaskWalkthrough{TaskID: "task-1", Steps: []models.WalkthroughStep{{File: "a.go", Line: 1, Text: "x"}}}); err != nil {
-		t.Fatalf("create: %v", err)
+	wt := &models.TaskWalkthrough{TaskID: "task-1", Steps: []models.WalkthroughStep{{File: "a.go", Line: 1, Text: "x"}}}
+	if err := repo.CreateTaskWalkthrough(ctx, wt); err != nil {
+		t.Fatal(err)
 	}
-	if err := repo.DeleteTaskWalkthrough(ctx, "task-1"); err != nil {
-		t.Fatalf("delete: %v", err)
+	remove := func(row *models.TaskWalkthrough, workspace string) error {
+		reviewed := contract.WithReviewedTaskDeletion(ctx, contract.ReviewedTaskDeletion{ID: row.ID, TaskID: row.TaskID, WorkspaceID: workspace, UpdatedAt: row.UpdatedAt})
+		return repo.DeleteTaskWalkthrough(reviewed, row.TaskID)
+	}
+	old := *wt
+	wt.Title = "New version"
+	if err := repo.CreateTaskWalkthrough(ctx, wt); err != nil {
+		t.Fatal(err)
+	}
+	for _, tc := range []struct {
+		wt        *models.TaskWalkthrough
+		workspace string
+	}{{&old, "ws-wt"}, {wt, "other"}} {
+		if err := remove(tc.wt, tc.workspace); !errors.Is(err, models.ErrTaskWalkthroughNotFound) {
+			t.Fatalf("unexpected delete result: %v", err)
+		}
+	}
+	if err := remove(wt, "ws-wt"); err != nil {
+		t.Fatal(err)
 	}
 	got, _ := repo.GetTaskWalkthrough(ctx, "task-1")
 	if got != nil {
 		t.Fatalf("expected nil after delete, got %+v", got)
 	}
-	if err := repo.DeleteTaskWalkthrough(ctx, "task-1"); !errors.Is(err, models.ErrTaskWalkthroughNotFound) {
+	if err := remove(wt, "ws-wt"); !errors.Is(err, models.ErrTaskWalkthroughNotFound) {
 		t.Fatalf("expected ErrTaskWalkthroughNotFound deleting missing walkthrough, got %v", err)
 	}
 }

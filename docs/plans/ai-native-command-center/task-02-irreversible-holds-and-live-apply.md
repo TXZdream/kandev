@@ -335,3 +335,22 @@ The focused Go run passed 50 tests, including list failure, missing step,
 failed switches, retry and overlapping changes. Race-enabled journal
 tests covered history reads and late failure events. Six web store tests,
 type checks, localization, web lint and documentation validation passed.
+
+Task deletion previews validate the cleanup mode and show whether to
+retain files, remove a clean worktree, discard changes or proceed even
+when changes cannot be checked. Confirmation rechecks the task title and
+workspace and uses the workspace admission path for affected rows. Desktop
+and mobile Chromium verified the task title and clean-worktree choice in
+both Task Thread and Today, the intact task before approval and its removal
+afterward. Dispatcher tests covered the other consent modes, cancellation,
+invalid options, workspace mismatch and a renamed task.
+
+Both walkthrough deletion actions and task plan deletion now require
+approval of the current version. The stored request excludes content and
+steps. The delete statement checks task ownership and the reviewed item,
+including write and comment versions for plans. Old unversioned cards
+require a fresh request. Both agent tools report pending approval until
+the user decides. SQLite and PostgreSQL 16.2 verified stale walkthrough
+and new-comment protection. SQL guard, race-enabled store conformance,
+Go and web lint, type checks, all 16 preview label tests, localization
+and documentation validation passed.

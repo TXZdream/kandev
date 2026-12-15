@@ -126,7 +126,8 @@ func (r *Repository) DeleteTaskPlan(ctx context.Context, taskID string) error {
 	}
 	defer release()
 	defer func() { _ = tx.Rollback() }()
-	result, err := tx.ExecContext(ctx, tx.Rebind(`DELETE FROM task_plans WHERE task_id = ?`), taskID)
+	query, args := taskArtifactDeleteSQL(ctx, `DELETE FROM task_plans WHERE task_id = ?`, taskID, true)
+	result, err := tx.ExecContext(ctx, tx.Rebind(query), args...)
 	if err != nil {
 		return fmt.Errorf("failed to delete task plan: %w", err)
 	}

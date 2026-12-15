@@ -84,7 +84,8 @@ func (r *Repository) GetTaskWalkthrough(ctx context.Context, taskID string) (*mo
 
 // DeleteTaskWalkthrough deletes a walkthrough by task ID.
 func (r *Repository) DeleteTaskWalkthrough(ctx context.Context, taskID string) error {
-	result, err := r.db.ExecContext(ctx, r.db.Rebind(`DELETE FROM task_walkthroughs WHERE task_id = ?`), taskID)
+	query, args := taskArtifactDeleteSQL(ctx, `DELETE FROM task_walkthroughs WHERE task_id = ?`, taskID, false)
+	result, err := r.db.ExecContext(ctx, r.db.Rebind(query), args...)
 	if err != nil {
 		return fmt.Errorf("failed to delete task walkthrough: %w", err)
 	}
