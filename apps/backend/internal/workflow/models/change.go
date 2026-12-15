@@ -19,6 +19,7 @@ type ChangeKind string
 
 const (
 	ChangeKindAgentMCP       ChangeKind = "agent.supports_mcp"
+	ChangeKindPreferences    ChangeKind = "user_settings.update"
 	ChangeKindRepositorySet  ChangeKind = "repository_set.update"
 	ChangeKindRepositoryBase ChangeKind = "task_repository.base"
 	ChangeKindWorkflowUpdate ChangeKind = "workflow.update"

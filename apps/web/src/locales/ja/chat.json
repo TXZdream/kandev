@@ -210,6 +210,7 @@
   "changeReceiptLabel": "このチャットで行った変更",
   "changeReceiptStepCreated": "ステージ「{{name}}」を追加しました",
   "changeReceiptRepositoryBase": "{{name}} の比較基準を {{from}} から {{to}} に変更しました",
+  "changeReceiptPreferences": "個人設定を更新しました",
   "changeReceiptSetUpdated": "リポジトリセット「{{name}}」を更新しました",
   "changeReceiptWorkflowUpdated": "ワークフロー「{{name}}」を更新しました",
   "changeReceiptStepUpdated": "ステージ「{{name}}」を更新しました",

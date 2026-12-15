@@ -242,11 +242,12 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 Work order results describe the implemented slices. Check the following
 cross-cutting requirements before closing the initiative.
 
-- **Receipts and confirmation (001.3–001.6).** The fourteen inverse operations
+- **Receipts and confirmation (001.3–001.6).** The fifteen inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, workflow settings, task fields, stage and workflow moves,
   task dependencies, repository comparison bases, repository set metadata,
-  workspace settings, agent profile preferences, profile MCP enablement and agent MCP support. Confirmation covers
+  workspace settings, personal preferences, agent profile preferences,
+  profile MCP enablement and agent MCP support. Confirmation covers
   task archival, six deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
@@ -283,10 +284,10 @@ cross-cutting requirements before closing the initiative.
 
 Counting writable fields in `settingscatalog.DefaultDomainDescriptors()`
 on 2026-12-15 yielded 316 fields across 33 resource types. Treat these as
-an inventory, not a pass count. Twenty-three types (192 fields) have dedicated
+an inventory, not a pass count. Twenty-four types (273 fields) have dedicated
 receipt or confirmation paths for at least some fields. Exercise mixed
 patches, cross-workspace attempts and later edits before sign-off.
-The remaining 10 types (124 fields) need field-level review.
+The remaining 9 types (43 fields) need field-level review.
 
 Review existing holds against the direct-apply decision too. For example,
 separate a display name edit from a patch that also enables dispatch.
@@ -297,7 +298,6 @@ effects, show the effect before approval and keep the patch atomic.
 | Settings group | Types | Fields | What to verify |
 | --- | ---: | ---: | --- |
 | Provider settings | 4 | 9 | Verify workspace authority for Jira, Linear, Sentry and GitHub defaults. |
-| User settings | 1 | 81 | Bind personal preferences to the actor. Avoid putting private preference values into workspace history. |
 | Utility agents, editors and notification providers | 3 | 17 | Check global authority and keep commands, destinations and secrets private. |
 | Runtime overrides and storage maintenance | 2 | 17 | Check organization authority and disclose effects on other users and future cleanup. |
 

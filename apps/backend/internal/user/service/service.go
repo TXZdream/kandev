@@ -37,6 +37,7 @@ const (
 )
 
 type Service struct {
+	preferenceJournal      preferenceJournal
 	sidebarWorkspaceAccess func(context.Context) ([]string, error)
 	repo                   store.Repository
 	recentUseRepo          store.AgentProfileRecentUseRepository
@@ -262,6 +263,9 @@ func (s *Service) UpdateUserSettings(ctx context.Context, req *UpdateUserSetting
 		return nil, err
 	}
 	req = scopedReq
+	if err := validatePreferenceWorkspace(ctx, req); err != nil {
+		return nil, err
+	}
 	var sidebarWorkspaceIDs []string
 	if s.sidebarWorkspaceAccess != nil {
 		sidebarWorkspaceIDs, err = s.sidebarWorkspaceAccess(ctx)
@@ -335,7 +339,7 @@ func (s *Service) UpdateUserSettings(ctx context.Context, req *UpdateUserSetting
 			return false, fmt.Errorf("%w: %s", ErrValidation, err.Error())
 		}
 		return !reflect.DeepEqual(*settings, before), nil
-	}, taskCreatePatch, &sidebarWorkspaceIDs)
+	}, taskCreatePatch, &sidebarWorkspaceIDs, s.savePreferencePatch)
 	if err != nil {
 		return nil, err
 	}
@@ -386,6 +390,7 @@ func (s *Service) updateUserSettingsCAS(
 	apply func(*models.UserSettings) (bool, error),
 	taskCreatePatch *models.TaskCreateLastUsed,
 	sidebarWorkspaceIDs *[]string,
+	save preferenceWriter,
 ) (*models.UserSettings, error) {
 	userID := s.settingsUserID(ctx)
 	var lastErr error
@@ -394,6 +399,7 @@ func (s *Service) updateUserSettingsCAS(
 		if err != nil {
 			return nil, err
 		}
+		prior := *settings
 		applied, err := apply(settings)
 		if err != nil {
 			return nil, err
@@ -403,7 +409,7 @@ func (s *Service) updateUserSettingsCAS(
 			// publish nothing.
 			return settings, nil
 		}
-		updated, err := s.repo.UpsertUserSettingsPreservingTaskCreateLastUsed(ctx, settings, taskCreatePatch, settings.Revision)
+		updated, err := save(ctx, &prior, settings, taskCreatePatch)
 		if err == nil {
 			if sidebarWorkspaceIDs != nil {
 				s.publishUserSettingsEvent(ctx, updated, *sidebarWorkspaceIDs)
@@ -1420,6 +1426,6 @@ func (s *Service) ClearDefaultEditorID(ctx context.Context, editorID string) err
 		}
 		settings.DefaultEditorID = ""
 		return true, nil
-	}, nil, nil)
+	}, nil, nil, s.saveSettings)
 	return err
 }

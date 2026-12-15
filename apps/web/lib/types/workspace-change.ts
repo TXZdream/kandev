@@ -1,5 +1,6 @@
 export type WorkspaceChangeKind =
   | "task_repository.base"
+  | "user_settings.update"
   | "repository_set.update"
   | "workflow.update"
   | "workflow_step.create"

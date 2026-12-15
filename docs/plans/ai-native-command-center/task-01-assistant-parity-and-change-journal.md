@@ -200,3 +200,27 @@ mixed edit after a conflict. Desktop and mobile Chromium verified both
 paths, including reload and undo with a saved base branch. All 26 cases
 in the task thread assistant parity suite passed. Targeted Go tests,
 Go and web lint, type checks, localization and docs validation passed.
+
+Personal preference updates use the existing caller-scoped settings
+validator and revision checks. Each successful assistant edit stores
+only changed prior values and a digest of the corresponding new values
+in the account store. The inverse is committed with the write, consumed
+with the restore and removed on account deletion. The shared receipt
+references an opaque edit ID. The update tool returns accepted keys and
+the timestamp without returning unrelated preferences.
+
+The 81 writable preference descriptors were checked against the update
+DTO and persisted JSON. The color patch maps to the stored task colors.
+The sidebar layout operation and its discovery path both accept one
+workspace patch. Reject duplicate aliases. Compare the target workspace
+layout separately and advance its revision on restoration. Other nested
+collections use a whole-field conflict check. The field inventory check
+does not constitute individual browser tests for all 81 preferences.
+All 28 desktop and mobile task thread parity cases passed. A mixed
+preference edit took effect without confirmation. History omitted its
+private value, and undo worked after reload. SQLite and isolated
+PostgreSQL 16.2 passed replay, conflict, layout isolation and restore
+tests with race detection. Three concurrent PostgreSQL runs each
+consumed the inverse once across two connections. SQL guard and the
+race-enabled store conformance suite passed. Web and Go lint, type
+checks, localization and documentation checks passed.

@@ -546,7 +546,7 @@ func (s *settingsOperations) UpdateSettings(ctx context.Context, target settings
 		if err != nil {
 			return nil, err
 		}
-		return map[string]any{"target": target, "accepted_fields": changePaths(changes), "settings": s.sanitizeSettingsValue(target.ResourceType, response.Settings), "source": "user_settings", "updated_at": response.Settings.UpdatedAt}, nil
+		return map[string]any{"target": target, "accepted_fields": changePaths(changes), "source": "user_settings", "updated_at": response.Settings.UpdatedAt}, nil
 	default:
 		return s.updateDomainSettings(ctx, target, changes, options)
 	}
@@ -740,7 +740,17 @@ func decodeUserSettingsUpdate(changes map[string]json.RawMessage) (userdto.Updat
 	if err != nil {
 		return userdto.UpdateUserSettingsRequest{}, err
 	}
+	if raw, ok := normalized["sidebar_layouts_by_workspace"]; ok {
+		if _, dup := normalized["sidebar_layout_state"]; dup {
+			return userdto.UpdateUserSettingsRequest{}, fmt.Errorf("duplicate sidebar layout patch")
+		}
+		delete(normalized, "sidebar_layouts_by_workspace")
+		normalized["sidebar_layout_state"] = raw
+	}
 	if raw, ok := normalized["sidebar_task_colors"]; ok {
+		if _, dup := normalized["sidebar_task_color_patch"]; dup {
+			return userdto.UpdateUserSettingsRequest{}, fmt.Errorf("duplicate sidebar color patch")
+		}
 		if string(raw) == "null" {
 			return userdto.UpdateUserSettingsRequest{}, fmt.Errorf("sidebar_task_colors must be an object")
 		}

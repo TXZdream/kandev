@@ -230,3 +230,19 @@ func TestAgentProfileCollectionsRedactEmbeddedEnvironmentValues(t *testing.T) {
 		t.Fatalf("embedded environment value was not safely redacted: %#v", entry)
 	}
 }
+
+func TestUserSettingsPatchAliases(t *testing.T) {
+	patch := json.RawMessage(`{"workspace_id":"ws","expected_revision":7,"layout":null}`)
+	req, err := decodeUserSettingsUpdate(map[string]json.RawMessage{"sidebar_layouts_by_workspace": patch})
+	if err != nil || req.SidebarLayoutState == nil || req.SidebarLayoutState.ExpectedRevision != 7 {
+		t.Fatalf("layout patch = %+v, %v", req.SidebarLayoutState, err)
+	}
+	for _, values := range []map[string]json.RawMessage{
+		{"sidebar_layouts_by_workspace": patch, "user_settings.sidebar_layout_state": patch},
+		{"sidebar_task_colors": json.RawMessage(`{}`), "sidebar_task_color_patch": json.RawMessage(`{"colors":{}}`)},
+	} {
+		if _, err := decodeUserSettingsUpdate(values); err == nil {
+			t.Fatal("duplicate preference operation accepted")
+		}
+	}
+}

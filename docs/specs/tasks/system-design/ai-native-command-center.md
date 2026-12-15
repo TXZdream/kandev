@@ -91,13 +91,13 @@ workspace_changes:
   undone_at      TIMESTAMP NULL
 ```
 
-- The workflow controller journals step create, update, and reorder. REST,
-  WebSocket, and MCP all call the controller, so every entry point journals
-  identically (AC-004.2). Step delete is irreversible and is not journaled.
-- The mutation commits first; the record follows. A failed record is logged
-  and leaves that change without undo; it never fails the mutation.
-- The after snapshot is the step as read back from the store, so it carries
-  store-filled defaults.
+- REST, WebSocket and MCP use the workflow controller to journal step
+  creation, update and reorder (AC-004.2). Deletion is irreversible.
+  Read back saved defaults. Log journal failures after commit. The edit
+  stands without undo if recording fails.
+- `user_settings.update` references a private account inverse. Match
+  account, workspace and changed values. Restore and consume atomically.
+  Keep preference values out of shared receipts.
 - Assistant base edits use `task_repository.base` keyed by attachment ID.
   Keep the target task ID separate from the conversation task. Record only
   repository identity, checkout, branch, selection source, manual override

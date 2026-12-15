@@ -88,7 +88,7 @@ func (s *Service) migrateSidebarWorkspaces(ctx context.Context, ids []string) (*
 		settings.SidebarViewsByWorkspace = entries
 		settings.SidebarWorkspaceVersion = 1
 		return true, nil
-	}, nil, &ids)
+	}, nil, &ids, s.saveSettings)
 }
 
 func projectSidebarWorkspaces(settings *models.UserSettings, ids []string) *models.UserSettings {

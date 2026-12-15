@@ -16,6 +16,7 @@ import type { WorkspaceChange } from "@/lib/types/workspace-change";
 
 /** Receipts beyond this count stay in the workspace history, not the chat. */
 const VISIBLE_RECEIPTS = 3;
+const PREFERENCE_EDIT = "user_settings.update";
 const SET_EDIT = "repository_set.update";
 const PROFILE_EDIT = "agent_profile.update";
 const WORKSPACE_EDIT = "workspace.defaults";
@@ -117,6 +118,7 @@ export function useReceiptSummary(change: WorkspaceChange): string {
       to: baseLabel(change.after),
     });
   }
+  if (change.kind === PREFERENCE_EDIT) return t("changeReceiptPreferences");
   if (change.kind === SET_EDIT) {
     return t("changeReceiptSetUpdated", { name: snapshotText(change.after, "set_name") });
   }
@@ -265,6 +267,10 @@ export function ChangeReceipt({
   const { t } = useTranslation("chat");
   const summary = useReceiptSummary(change);
   const { undo, pending, feedback, blocking } = useUndoWorkspaceChange(change, onChange);
+  const userId = useAppStore((state) =>
+    state.auth.mode === "disabled" ? "default-user" : state.auth.user?.id,
+  );
+  const canUndo = change.kind !== PREFERENCE_EDIT || change.resource_id === "preferences:" + userId;
   const undone = change.status === "undone";
   const applyState = useApplyState(change);
   const StatusIcon = applyState === "applying" ? IconLoader2 : IconCheck;
@@ -303,7 +309,7 @@ export function ChangeReceipt({
             variant="ghost"
             size="sm"
             className="h-7 shrink-0 cursor-pointer gap-1 px-2 max-md:min-h-11 pointer-coarse:min-h-11"
-            disabled={pending}
+            disabled={pending || !canUndo}
             onClick={() => void undo()}
           >
             <IconArrowBackUp aria-hidden className="size-4" />

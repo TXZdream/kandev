@@ -865,3 +865,63 @@ async function readSet(apiClient: ApiClient, workspaceId: string, id: string) {
     (item) => item.id === id,
   );
 }
+
+test("personal preferences apply without exposing values and undo after reload", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const { workspaceId, repositoryId, agentProfileId } = seedData;
+  const read = async () => (await apiClient.getUserSettings()).settings;
+  const initial = await read();
+  const original = {
+    terminal_font_family: initial.terminal_font_family ?? "",
+    tasks_list_show_details: initial.tasks_list_show_details ?? false,
+  };
+  const changes = {
+    terminal_font_family: "private-font-receipt",
+    tasks_list_show_details: !original.tasks_list_show_details,
+  };
+  const args = { target: { resource_type: "user_settings" }, changes };
+  try {
+    const task = await apiClient.createTaskWithAgent(
+      workspaceId,
+      "Change my personal preferences",
+      agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify(args)})`,
+          'e2e:message("Personal settings updated")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Personal settings updated", 30_000);
+    expect(await read()).toMatchObject(changes);
+    const history = await apiClient.rawRequest(
+      "GET",
+      `/api/v1/workspaces/${workspaceId}/changes?session_id=${task.session_id}`,
+    );
+    expect(history.ok).toBe(true);
+    const data = await history.text();
+    expect(data).toContain("user_settings.update");
+    expect(data).not.toContain(changes.terminal_font_family);
+    await testPage.goto(`/t/${task.id}`);
+    const receipt = testPage
+      .getByTestId("task-thread")
+      .getByTestId("change-receipt")
+      .filter({ hasText: "Updated personal preferences" });
+    await expect(receipt).toHaveAttribute("data-status", "applied");
+    await expect(receipt).not.toContainText(changes.terminal_font_family);
+    await assertNoDocumentHorizontalOverflow(testPage);
+    await testPage.reload();
+    await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(receipt).toHaveAttribute("data-status", "undone");
+    await expect.poll(read).toMatchObject(original);
+  } finally {
+    await apiClient.saveUserSettings(original);
+  }
+});

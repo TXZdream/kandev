@@ -75,7 +75,14 @@ func (r *sqliteRepository) initSchema() error {
 		created_at TIMESTAMP NOT NULL,
 		updated_at TIMESTAMP NOT NULL
 	);
-	CREATE TABLE IF NOT EXISTS user_agent_profile_recent_use (
+	CREATE TABLE IF NOT EXISTS user_preference_undo (
+        id TEXT PRIMARY KEY,
+        user_id TEXT NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+        workspace_id TEXT NOT NULL,
+        before_json TEXT NOT NULL,
+        after_hash TEXT NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS user_agent_profile_recent_use (
 		user_id TEXT NOT NULL,
 		context TEXT NOT NULL,
 		profile_ids TEXT NOT NULL DEFAULT '[]',
@@ -315,16 +322,26 @@ func (r *sqliteRepository) UpsertUserSettingsPreservingTaskCreateLastUsed(
 	patch *models.TaskCreateLastUsed,
 	expectedRevision int64,
 ) (*models.UserSettings, error) {
+	query, args, err := r.settingsStatement(settings, patch, expectedRevision)
+	if err != nil {
+		return nil, err
+	}
+	return r.scanConditionalSettingsUpdate(ctx, r.db.QueryRowContext(ctx, r.db.Rebind(query), args...), settings.UserID)
+}
+
+func (r *sqliteRepository) settingsStatement(settings *models.UserSettings, patch *models.TaskCreateLastUsed, expectedRevision int64) (string, []any, error) {
 	settings.UpdatedAt = time.Now().UTC()
 	if settings.CreatedAt.IsZero() {
 		settings.CreatedAt = settings.UpdatedAt
 	}
 	settingsPayload, err := marshalUserSettingsPayload(settings)
 	if err != nil {
-		return nil, err
+		return "", nil, err
 	}
 	if dialect.IsPostgres(r.db.DriverName()) {
-		return r.upsertUserSettingsPreservingTaskCreateLastUsedPostgres(ctx, settings, settingsPayload, patch, expectedRevision)
+		query, patchArgs := buildPostgresUserSettingsPreservingTaskCreateLastUsedUpdate(patch)
+		args := append([]any{string(settingsPayload)}, patchArgs...)
+		return query, append(args, settings.UpdatedAt, settings.UserID, expectedRevision), nil
 	}
 	settingsExpr := `json_set(
 		json(?),
@@ -350,29 +367,7 @@ func (r *sqliteRepository) UpsertUserSettingsPreservingTaskCreateLastUsed(
 		RETURNING settings, updated_at, settings_revision
 	`, settingsExpr)
 	args = append(args, settings.UpdatedAt, settings.UserID, expectedRevision)
-	return r.scanConditionalSettingsUpdate(
-		ctx,
-		r.db.QueryRowContext(ctx, r.db.Rebind(query), args...),
-		settings.UserID,
-	)
-}
-
-// upsertUserSettingsPreservingTaskCreateLastUsedPostgres writes the settings via a Postgres jsonb_set UPDATE that merges the task_create_last_used patch.
-func (r *sqliteRepository) upsertUserSettingsPreservingTaskCreateLastUsedPostgres(
-	ctx context.Context,
-	settings *models.UserSettings,
-	settingsPayload []byte,
-	patch *models.TaskCreateLastUsed,
-	expectedRevision int64,
-) (*models.UserSettings, error) {
-	query, patchArgs := buildPostgresUserSettingsPreservingTaskCreateLastUsedUpdate(patch)
-	args := append([]any{string(settingsPayload)}, patchArgs...)
-	args = append(args, settings.UpdatedAt, settings.UserID, expectedRevision)
-	return r.scanConditionalSettingsUpdate(
-		ctx,
-		r.db.QueryRowContext(ctx, r.db.Rebind(query), args...),
-		settings.UserID,
-	)
+	return query, args, nil
 }
 
 // UpdateTaskCreateLastUsed merges the last task-creation choices into the

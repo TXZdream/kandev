@@ -48,6 +48,8 @@ If the workspace has no repository or workflow yet, the Assistant says so and cr
 
 When the Assistant edits a task or its configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover task titles, descriptions, priorities and states, moves between stages or workflows, stage additions, edits and reordering, and workspace settings. A single workspace edit can change the name, description, default task agent, configuration agent, executor and environment. Undo restores those changes together. A later edit to any of the changed fields blocks the whole undo.
 
+When you change personal preferences through the Assistant, the change takes effect immediately. Only your account can undo it. The shared receipt omits preference values. A later edit to the same setting blocks undo. For a collection, such as saved views, a change to another item in that collection can also block undo.
+
 When the Assistant edits a workflow, its receipt shows the old and new values of the changed fields. You can undo the name, description, workflow prompt or default agent profile. For example, undoing a rename leaves a later prompt edit intact.
 
 When the task agent adds or removes a dependency, the receipt names both tasks. **Undo** affects only that dependency. If restoring it would create a cycle, Kandev leaves the tasks unchanged.
