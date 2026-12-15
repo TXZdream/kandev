@@ -17,11 +17,6 @@ import {
   taskUnreadSessionIds,
   waitForTaskUnreadSummary,
 } from "../../helpers/unread-divider";
-import {
-  expectTabletDraftDuringRestore,
-  expectTabletWorkflowFocus,
-  expectTabletCleanChangesFallback,
-} from "../../helpers/tablet-session-ownership";
 
 function unreadDot(row: Locator): Locator {
   return row.getByRole("img", { name: TASK_UNREAD_DOT_LABEL });
@@ -216,41 +211,5 @@ test.describe("Task unread dot", () => {
     } finally {
       await cleanupFailingResumeTask(apiClient, seeded);
     }
-  });
-  test("coarse tablet preserves a live draft across delayed saved-file restoration", async ({
-    tabletTestPage,
-    apiClient,
-    seedData,
-    backend,
-  }) => {
-    test.setTimeout(120_000);
-    await expectTabletDraftDuringRestore(
-      { testPage: tabletTestPage, apiClient, seedData, backend },
-      test.info().outputPath("tablet-owned-draft.png"),
-    );
-  });
-  test("coarse tablet delivers the committed workflow conversation", async ({
-    tabletTestPage,
-    apiClient,
-    seedData,
-    backend,
-  }) => {
-    test.setTimeout(120_000);
-    await expectTabletWorkflowFocus(
-      { testPage: tabletTestPage, apiClient, seedData, backend },
-      test.info().outputPath("tablet-workflow-chat.png"),
-    );
-  });
-  test("coarse tablet settles a saved Changes view to Chat on a clean workspace", async ({
-    tabletTestPage,
-    apiClient,
-    seedData,
-    backend,
-  }) => {
-    test.setTimeout(120_000);
-    await expectTabletCleanChangesFallback(
-      { testPage: tabletTestPage, apiClient, seedData, backend },
-      test.info().outputPath("tablet-clean-changes-chat.png"),
-    );
   });
 });

@@ -11,7 +11,9 @@ test.describe("Configuration Chat on mobile", () => {
 
     const dialog = testPage.getByRole("dialog", { name: "Assistant" });
     await expect(dialog.getByTestId("quick-chat-setup")).toBeVisible({ timeout: 10_000 });
-    await expect(dialog.getByRole("switch", { name: "Configuration chat" })).toBeChecked();
+    await expect(dialog.getByTestId("quick-chat-setup").getByRole("status")).toHaveText(
+      "Configuration chat",
+    );
     const viewport = testPage.viewportSize()!;
     const panelBox = (await testPage.getByTestId("assistant-panel").boundingBox())!;
     expect(panelBox.x).toBe(0);
