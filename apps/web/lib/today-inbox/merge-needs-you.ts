@@ -68,12 +68,7 @@ export function mergeNeedsYou(sources: NeedsYouSources): NeedsYouItem[] {
       task,
     })),
   ];
-  const represented = new Set([
-    ...sources.bundles.map((bundle) => bundle.task_id),
-    ...sources.holds.map((hold) => hold.task_id),
-    ...sources.failedRows.map((row) => row.task_id),
-    ...sources.prTasks.map((task) => task.task_id),
-  ]);
+  const represented = representedTaskIds(sources);
   for (const task of sources.tasks ?? []) {
     if (task.is_ephemeral || represented.has(task.id)) continue;
     const action = task.task_pending_action ?? task.primary_session_pending_action;
@@ -86,4 +81,23 @@ export function mergeNeedsYou(sources: NeedsYouSources): NeedsYouItem[] {
     .map((item, index) => ({ item, index, ms: sinceMs(item.at) }))
     .sort((a, b) => a.ms - b.ms || a.index - b.index)
     .map(({ item }) => item);
+}
+
+function representedTaskIds(sources: NeedsYouSources) {
+  return new Set([
+    ...sources.bundles.map((bundle) => bundle.task_id),
+    ...sources.holds.map((hold) => hold.task_id),
+    ...sources.failedRows.map((row) => row.task_id),
+    ...sources.prTasks.map((task) => task.task_id),
+  ]);
+}
+
+export function todayBadgeCount(attention: number, sources: NeedsYouSources, ids: string[]) {
+  const represented = representedTaskIds(sources);
+  return (
+    attention +
+    sources.failedRows.length +
+    sources.holds.length +
+    ids.filter((id) => !represented.has(id)).length
+  );
 }

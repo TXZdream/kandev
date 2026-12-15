@@ -599,12 +599,15 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
     const pinned = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
     await expect(pinned).toHaveAttribute("data-status", "held");
     await expect(pinned).toContainText("Delete task");
+    const todayBadge = testPage.getByTestId("sidebar-today");
+    await expect(todayBadge).toContainText("1");
     await testPage.goto("/");
     const card = testPage
       .getByTestId("today-inbox")
       .getByTestId("confirmation-card")
       .filter({ hasText: "Delete task" });
     await expect(card).toHaveAttribute("data-status", "held");
+    await expect(todayBadge).toContainText("1");
     const before = await apiClient.listTasks(seedData.workspaceId);
     expect(before.tasks.some((task) => task.id === deleted.id)).toBe(true);
     const confirmed = testPage.waitForResponse(
@@ -616,6 +619,7 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
     await card.getByTestId("hold-confirm").click();
     expect((await confirmed).status()).toBe(200);
     await expect(card).toHaveCount(0);
+    await expect(todayBadge).not.toContainText("1");
     const { tasks } = await apiClient.listTasks(seedData.workspaceId);
     expect(tasks.find((t) => t.id === deleted.id)).toBeUndefined();
   });

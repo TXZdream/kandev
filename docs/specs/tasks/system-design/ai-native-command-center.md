@@ -297,16 +297,17 @@ workspace_changes:
 
 - `apps/web/src/today-inbox-route.tsx` owns Home. The board lives at
   `/board`. Explicit board selections on legacy root links still open Board.
-- `Needs you` composes existing sources rather than adding a backend: the
-  needs-you inbox store behind `NeedsYouInboxBridge`
-  (`apps/web/components/needs-you-inbox/`), clarification requests, PR
-  attention rows (`pr-attention-section.tsx`), failed inbox rows, and the new
-  assistant holds. A selector merges them into one oldest-first list with a
-  typed `resolve` action per kind (AC-002.2, AC-002.3).
-- Today reads workspace tasks in pages of 100, deduplicates by ID and
-  coalesces live invalidations during a read. Blocked tasks and permission
-  requests link to their task when no dedicated attention row represents
-  them. Clarification visibility remains owned by the inbox.
+- `Needs you` merges clarifications, PR attention, failed tasks, assistant
+  holds and task links oldest first (AC-002.2, AC-002.3). Today reads
+  workspace tasks in pages of 100 and deduplicates by ID.
+- The shell loads workspace holds and refreshes failures when the dedicated
+  Inbox is absent. For the Today badge, `GET /api/v1/workspaces/:id/tasks/attention`
+  checks workspace access and returns blocked and permission task IDs.
+  It excludes archived, ephemeral and non-board tasks and reads pending
+  actions only for input-capable sessions. Both views skip tasks represented
+  by a dedicated row and defer clarification visibility to the Inbox.
+  Both coalesce invalidations during reads. The separate Inbox badge
+  counts only clarification and PR attention.
 - The 24-hour Done window uses the task update timestamp and refreshes every
   30 seconds. Rows approaching the viewport load the newest agent reply from
   the latest 20 messages. The task description supplies the fallback.

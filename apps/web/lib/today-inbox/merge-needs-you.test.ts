@@ -4,7 +4,7 @@ import type { AssistantHold } from "@/lib/types/assistant-hold";
 import type { ClarificationInboxBundle } from "@/lib/types/clarification-inbox";
 import type { FailedInboxRow } from "@/lib/types/failed-inbox";
 import type { PRAttentionTask } from "@/lib/types/pr-attention";
-import { mergeNeedsYou } from "./merge-needs-you";
+import { mergeNeedsYou, todayBadgeCount } from "./merge-needs-you";
 
 const bundle = (id: string, at: string) =>
   ({ pending_id: id, created_at: at }) as ClarificationInboxBundle;
@@ -50,6 +50,25 @@ describe("mergeNeedsYou", () => {
       prTasks: [pr("c", [])],
     });
     expect(items.map((item) => item.key)).toEqual(["pr:c", "task:a", "task:b"]);
+    expect(
+      todayBadgeCount(1, { bundles: [], holds: [], failedRows: [], prTasks: [pr("c", [])] }, [
+        "a",
+        "b",
+        "c",
+      ]),
+    ).toBe(items.length);
+    expect(
+      todayBadgeCount(
+        4,
+        {
+          bundles: [],
+          holds: [{ ...hold("h", ""), task_id: "a" }],
+          failedRows: [failed("b")],
+          prTasks: [pr("c", [])],
+        },
+        ["a", "b", "c"],
+      ),
+    ).toBe(6);
   });
 
   it("returns an empty list when nothing waits", () => {

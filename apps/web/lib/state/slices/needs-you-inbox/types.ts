@@ -34,7 +34,7 @@ export type NeedsYouInboxWorkspaceState = {
 
 export type NeedsYouInboxSliceState = {
   needsYouInbox: {
-    // The visible Today list also counts holds, failures and blocked tasks.
+    // The Today badge includes holds, failures, blocked tasks and permission requests across routes.
     today?: { workspaceId: string; count: number };
     byWorkspaceId: Record<string, NeedsYouInboxWorkspaceState>;
     // Latest generation ISSUED per workspace (bumped once per read this

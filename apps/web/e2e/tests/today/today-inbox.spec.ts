@@ -50,7 +50,11 @@ test.describe("Today Inbox", () => {
       "data-state",
       "needs_you",
     );
+    await expect(today).toContainText("1");
+    await testPage.reload();
+    await expect(today).toContainText("1");
     await apiClient.updateTaskState(task.task_id, "IN_PROGRESS");
+    await expect(today).not.toContainText("1");
     await testPage.getByTestId("task-thread-back").click();
     await expect(testPage.getByTestId("today-group-running")).toContainText("Waiting for access");
     await expect(row).toHaveCount(0);

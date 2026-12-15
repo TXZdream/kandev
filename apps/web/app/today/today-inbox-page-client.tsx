@@ -19,10 +19,7 @@ import { TodayStarters } from "@/components/today-inbox/today-starters";
 import { TodayTaskRow } from "@/components/today-inbox/today-task-row";
 import { useTodayTasks } from "@/hooks/domains/today-inbox/use-today-tasks";
 import { useNow } from "@/hooks/use-now";
-import {
-  useLoadOpenAssistantHolds,
-  useOpenAssistantHolds,
-} from "@/hooks/domains/assistant-holds/use-assistant-holds";
+import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import { selectAttentionCount } from "@/lib/needs-you-inbox/attention-count";
 import { groupTodayTasks } from "@/lib/today-inbox/group-today-tasks";
 import type { Task } from "@/lib/types/http";
@@ -125,7 +122,6 @@ export function TodayInboxPageClient() {
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
   const [goal, setGoal] = useTodayDraft(workspaceId);
   const attentionCount = useAppStore(selectAttentionCount);
-  useLoadOpenAssistantHolds(workspaceId);
   const openHolds = useOpenAssistantHolds(workspaceId).length;
   const { state, retry } = useTodayTasks(workspaceId);
   const now = useNow(30_000);

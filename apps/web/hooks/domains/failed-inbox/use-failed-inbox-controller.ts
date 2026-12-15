@@ -9,16 +9,9 @@ import type { InboxTab } from "@/lib/failed-inbox/inbox-tab";
 // residual catch-all for an exit that emits no event.
 const PERIODIC_REFRESH_MS = 60_000;
 
-/**
- * Owns every Failed-bucket refresh trigger (design-01#Control-flow): Inbox
- * mount, tab selection changing, active workspace changing, the browser tab
- * returning to visible, and a 60s periodic re-read while visible. Every
- * trigger fires regardless of which tab is currently selected. Deliberately
- * NOT app-wide and NOT WS-subscribed: mounted only with the Inbox page,
- * because nothing outside the Inbox renders this bucket's count, and it must
- * not share the Needs-you slice's WS-triggered refresh machinery
- * (design-01#Control-flow, "why it does not stop when Needs you is
- * selected").
+/** The dedicated Inbox owns refreshes while open. The Today badge
+ * keeps the same failed-task bucket current on the other kanban routes.
+ * Failures retain their foreground and periodic refresh policy.
  */
 export function useFailedInboxController(selectedTab: InboxTab) {
   const enabled = useFeature("needsYouInbox");

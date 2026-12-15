@@ -1,5 +1,6 @@
 "use client";
 
+import { useAppStore } from "@/components/state-provider";
 import { TaskCommands } from "@/components/task-commands";
 import { useCallback, useMemo, useState } from "react";
 import { ForkReviewTaskStart } from "@/components/task/fork-review-task-start";
@@ -28,7 +29,8 @@ import { useLiveTask } from "./use-live-task";
 import { useTaskThreadSession, type TaskThreadSession } from "./use-task-thread-session";
 
 function useTaskHolds(task: Task): AssistantHold[] {
-  useLoadOpenAssistantHolds(task.workspace_id);
+  const active = useAppStore((s) => s.workspaces.activeId);
+  useLoadOpenAssistantHolds(active === task.workspace_id ? null : task.workspace_id);
   const holds = useOpenAssistantHolds(task.workspace_id);
   return useMemo(() => holds.filter((hold) => hold.task_id === task.id), [holds, task.id]);
 }

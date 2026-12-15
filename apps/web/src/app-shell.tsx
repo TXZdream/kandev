@@ -25,6 +25,7 @@ import { ToastProvider } from "@/components/toast-provider";
 import { WorkspaceScopeProvider } from "@/components/workspace-scope-provider";
 import { IntegratedControlProvider } from "@/components/integrated-control/integrated-control-provider";
 import { WebSocketConnector } from "@/components/ws-connector";
+import { TodayBadgeBridge } from "@/components/today-inbox/today-badge-bridge";
 import { NeedsYouInboxBridge } from "@/components/needs-you-inbox/needs-you-inbox-bridge";
 import { useWindowControlsOverlay } from "@/hooks/use-window-controls-overlay";
 import { useTaskColorMigration } from "@/hooks/use-task-color-migration";
@@ -94,6 +95,7 @@ export function AppShell({ children }: AppShellProps) {
                       the active workspace, and Office-vs-kanban chrome comes
                       from it rather than from the URL. */}
                 <WorkspaceScopeProvider>
+                  <TodayBadgeBridge />
                   <IntegratedControlProvider>
                     <SettingsNavigationProvider>
                       <div

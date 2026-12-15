@@ -19,10 +19,10 @@ This guide is for anyone who directs agents rather than reading their code. It s
 Today has three lists for the current workspace:
 
 - **Needs you:** clarification questions, actions waiting for your confirmation, blocked tasks, permission requests, failed tasks, and pull requests that need attention. It is one list, oldest first, so the longest wait is at the top. Answering a question or resolving an action removes its row in place.
-- **Running:** tasks with an agent at work.
 - **Done:** tasks finished in the last 24 hours, with a summary from the latest agent reply when available. Otherwise the row shows the start of the task description. Select **Show earlier** for older ones.
+- **Running:** tasks with an agent at work.
 
-The number beside **Today** shows requests for your attention, including pull requests. Use the inbox icon in the Today header for the full **Inbox**, including the Failed tab.
+The number beside **Today** follows **Needs you** while you work on the board or in a task. A blocked task with a pending question counts once for that question. Use the inbox icon in the Today header for the full **Inbox**, including the Failed tab.
 
 On desktop, right-click a navigation item to show **Inbox**, **Coordinators**, **Automations** or **Canvases** in the rail. **Integrations** starts collapsed. Your saved choices take precedence over these defaults. The phone menu keeps the full set of available tools until you customize it.
 

@@ -23,6 +23,7 @@ vi.mock("@/components/config-chat/config-chat-provider", () => ({
 vi.mock("@/components/desktop-command-host", () => ({ DesktopCommandHost: () => null }));
 vi.mock("@/components/global-commands", () => ({ GlobalCommands: () => null }));
 vi.mock("@/components/log-buffer-bridge", () => ({ LogBufferBridge: () => null }));
+vi.mock("@/components/today-inbox/today-badge-bridge", () => ({ TodayBadgeBridge: () => null }));
 vi.mock("@/components/needs-you-inbox/needs-you-inbox-bridge", () => ({
   NeedsYouInboxBridge: () => null,
 }));

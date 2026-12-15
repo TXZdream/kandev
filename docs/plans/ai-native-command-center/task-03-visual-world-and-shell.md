@@ -114,8 +114,15 @@ cards and receipt stamps. The available content width determines when the
 single ordered list preserves time order and space for inline answers.
 
 At 1440px and 390px, light and dark Chromium checks found no document
-overflow. The desktop sidebar reflects the merged count while Today is
-mounted and reverts to the shared Inbox sources on other routes. The
-blocked-task test verified the badge and its removal after the task resumed.
+overflow. The desktop Today badge now follows the active workspace across
+routes. A compact task ID lookup supplies blocked and permission candidates.
+The badge excludes tasks already represented by a dedicated attention row.
 The five mobile journeys passed. Full status contrast and reduced-motion
 coverage across all decision types remain open.
+
+Desktop Chromium verified that the Today count survived navigation to a
+blocked task and a full reload. It cleared while still in the thread when
+the task resumed. A pending deletion counted once in the thread and on
+Today, then disappeared on confirmation. The phone Today and Task Thread
+checks passed. Backend tests covered workspace denial, hidden tasks,
+clarification-only tasks and competing permission requests.

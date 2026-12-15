@@ -255,8 +255,8 @@ cross-cutting requirements before closing the initiative.
   cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
 - **Visual coverage (005).** Verify the complete decision flow across
-  themes and narrow layouts. Distinguish the dedicated Inbox count from
-  the merged Today count. Keep the collapsed Integrations entry for
+  themes and narrow layouts. The dedicated Inbox retains its separate
+  count. The Today badge follows the active workspace across routes. Keep the collapsed Integrations entry for
   provider and plugin pages.
 - **Delivery (003.6).** Local pushes and simulated provider association
   exercise discovery. Chromium opened a simulated pull request from the

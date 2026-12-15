@@ -179,6 +179,12 @@ func TestWorkspaceScopingTasksAndWorkflows(t *testing.T) {
 	if _, _, err := svc.ListTasksByWorkspace(ctxAs("user-a"), "ws-b", "", "", "", 1, 10, "", false, false, false, false); !errors.Is(err, repoerrors.ErrWorkspaceNotFound) {
 		t.Fatalf("list foreign workspace tasks: %v", err)
 	}
+	if _, err := svc.ListTodayAttentionTaskIDs(ctxAs("user-a"), "ws-b"); !errors.Is(err, repoerrors.ErrWorkspaceNotFound) {
+		t.Fatalf("list foreign attention tasks: %v", err)
+	}
+	if _, err := svc.ListTodayAttentionTaskIDs(ctxAs("user-b"), "ws-b"); err != nil {
+		t.Fatalf("owner list attention tasks: %v", err)
+	}
 	if _, err := svc.ListWorkflows(ctxAs("user-a"), "ws-b", false); !errors.Is(err, repoerrors.ErrWorkspaceNotFound) {
 		t.Fatalf("list foreign workflows: %v", err)
 	}

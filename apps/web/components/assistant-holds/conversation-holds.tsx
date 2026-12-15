@@ -2,7 +2,6 @@
 
 import { useMemo } from "react";
 import { useAppStore } from "@/components/state-provider";
-import { useLoadOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 import { ConfirmationCard } from "./confirmation-card";
 
@@ -11,8 +10,6 @@ const VISIBLE_HOLDS = 3;
 
 /** This conversation's held actions, open ones with Confirm and Cancel. */
 export function ConversationHolds({ sessionId }: { sessionId: string }) {
-  const workspaceId = useAppStore((state) => state.workspaces.activeId);
-  useLoadOpenAssistantHolds(workspaceId);
   const holdsById = useAppStore((state) => state.workspaceChanges.holdsById);
   const holds = useMemo(
     () =>

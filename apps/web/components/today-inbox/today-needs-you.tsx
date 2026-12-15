@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useMemo, type RefObject } from "react";
+import { useMemo, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/components/state-provider";
 import type { Task } from "@/lib/types/http";
@@ -10,7 +10,6 @@ import { PRAttentionStatusBlock } from "@/components/needs-you-inbox/pr-attentio
 import { PRAttentionRow } from "@/components/needs-you-inbox/pr-attention-row";
 import { FailedInboxRow } from "@/components/needs-you-inbox/failed-inbox-row";
 import { NeedsYouInboxRowWithLateAnswer } from "@/components/needs-you-inbox/needs-you-inbox-row-with-late-answer";
-import { useFailedInboxController } from "@/hooks/domains/failed-inbox/use-failed-inbox-controller";
 import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import { selectAttentionCount, selectPRAttention } from "@/lib/needs-you-inbox/attention-count";
 import { selectNeedsYouInboxBundles } from "@/lib/state/slices/needs-you-inbox/selectors";
@@ -49,7 +48,6 @@ function NeedsYouRow({
 }
 
 function useNeedsYouItems(workspaceId: string | null, tasks: Task[]) {
-  useFailedInboxController("failed");
   const bundles = useAppStore(selectNeedsYouInboxBundles);
   const failedRows = useAppStore(selectFailedInboxRows);
   const prTasks = useAppStore((state) => selectPRAttention(state).tasks);
@@ -83,13 +81,6 @@ export function TodayNeedsYou({
   const { t } = useTranslation();
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
   const { items, count } = useNeedsYouItems(workspaceId, tasks);
-  const setTodayCount = useAppStore((state) => state.setTodayCount);
-  useEffect(() => {
-    if (!workspaceId) return;
-    setTodayCount(workspaceId, count);
-    return () => setTodayCount(workspaceId, null);
-  }, [workspaceId, count, setTodayCount]);
-
   return (
     <TodayGroup id="needs-you" title={t("today:needsYou")} count={count}>
       <PRAttentionStatusBlock>
