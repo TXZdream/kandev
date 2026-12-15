@@ -26,6 +26,7 @@ const (
 	ChangeKindStepReorder    ChangeKind = "workflow_step.reorder"
 	ChangeKindMCPEnabled     ChangeKind = "agent_profile_mcp.enabled"
 	ChangeKindAgentProfile   ChangeKind = "agent_profile.update"
+	ChangeKindTaskDependency ChangeKind = "task.dependency"
 	ChangeKindTaskUpdate     ChangeKind = "task.update"
 	ChangeKindTaskStage      ChangeKind = "task.stage"
 	// ChangeKindTaskWorkflow moves a task to another workflow. The task

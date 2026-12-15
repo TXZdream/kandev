@@ -119,6 +119,7 @@ func provideServices(ctx context.Context, cfg *config.Config, log *logger.Logger
 	taskSvc.SetWorkflowChangeJournal(workflowSvc)
 	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindRepositoryBase, taskSvc.UndoRepositoryBase)
 	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindWorkflowUpdate, taskSvc.UndoWorkflowMetadata)
+	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindTaskDependency, taskSvc.UndoTaskDependency)
 	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindTaskUpdate, taskSvc.UndoTaskUpdate)
 	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindTaskStage, taskSvc.UndoTaskStage)
 	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindTaskWorkflow, taskSvc.UndoWorkflowChange)

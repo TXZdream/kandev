@@ -8,6 +8,7 @@ export type WorkspaceChangeKind =
   | "agent_profile_mcp.enabled"
   | "agent_profile.update"
   | "task.update"
+  | "task.dependency"
   | "task.stage"
   | "task.workflow"
   | "workspace.defaults";

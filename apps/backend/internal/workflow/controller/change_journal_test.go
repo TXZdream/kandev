@@ -109,3 +109,36 @@ func TestStepCreateAndReorderUndo(t *testing.T) {
 		require.Equal(t, models.ChangeStatusUndone, change.Status)
 	}
 }
+
+// @covers AC-TASKS-COMMAND-CENTER-001.5
+func TestDependencyUndoRejectsRecreatedPair(t *testing.T) {
+	ctrl := journalController(t)
+	ctx := context.Background()
+	writes := 0
+	ctrl.svc.RegisterChangeInverse(models.ChangeKindTaskDependency, func(context.Context, *models.WorkspaceChange) error {
+		writes++
+		return nil
+	})
+	record := func(present bool) *models.WorkspaceChange {
+		change := ctrl.svc.RecordResourceChange(ctx, models.ResourceChange{
+			WorkspaceID: "ws", ContainerID: "selection", ResourceID: "task.dependency:1:a:b", Kind: models.ChangeKindTaskDependency,
+			Before: map[string]bool{"present": !present}, After: map[string]bool{"present": present},
+		})
+		require.NotNil(t, change)
+		return change
+	}
+	first := record(true)
+	removed := record(false)
+	recreated := record(true)
+	_, err := ctrl.UndoChange(ctx, "ws", first.ID)
+	var conflict *models.ChangeConflictError
+	require.ErrorAs(t, err, &conflict)
+	require.NotNil(t, conflict.Blocking)
+	require.Equal(t, recreated.ID, conflict.Blocking.ID)
+	require.Zero(t, writes)
+	for _, change := range []*models.WorkspaceChange{recreated, removed, first} {
+		_, err = ctrl.UndoChange(ctx, "ws", change.ID)
+		require.NoError(t, err)
+	}
+	require.Equal(t, 3, writes)
+}

@@ -176,16 +176,15 @@ workspace_changes:
 - Step REST responses keep their existing shape. MCP step tool results carry
   `change`, and the web client learns of changes through the events, keyed by
   `session_id`.
-- `task.workflow` journals a move of a task to another workflow (a move
-  request carrying `workflow_change`). The task service records it through
-  `RecordResourceChange` with `container_id` the destination workflow,
-  `resource_id` the task, and snapshots holding workflow, step, grouped agent
-  choices, and the names a receipt shows. The task service registers its
-  inverse on the workflow service: the task moves back to the recorded
-  workflow, step, and agent choices; it conflicts if the workflow, stage or
-  agent choices no longer match the destination snapshot. A move from a card the assistant rendered carries
-  `workflow_change.origin_session_id`, which routes the receipt to that
-  conversation when the session belongs to the workspace.
+- `task.workflow` journals moves with `workflow_change` through
+  `RecordResourceChange`. The destination workflow owns the receipt for
+  the task. Undo restores the previous workflow, step and grouped agent
+  choices if all three match the destination snapshot. Snapshots include
+  display names. A card’s `workflow_change.origin_session_id` routes the
+  receipt to the originating session in that workspace.
+- `task.dependency` tracks one directed pair. Repeated requests are
+  no-ops. Undo checks both tasks, permissions, cycles and later changes
+  to that pair. Other dependencies stay intact.
 - `workspace.defaults` records changed names, descriptions, task and
   configuration agents, executors and environments from PATCH or MCP.
   Snapshots retain display names. The write checks supplied fields.

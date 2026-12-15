@@ -223,6 +223,8 @@
   "holdMCPRemove": "Ŕēḿōvē",
   "changeReceiptAgentProfile": "Ũƥďàţēď àĝēńţ ƥŕōƒĩĺē “{{name}}”",
   "changeReceiptTaskUpdated": "Ũƥďàţēď {{task}}",
+  "changeReceiptDependencyAdded": "{{task}} ńōŵ ďēƥēńďś ōń {{predecessor}}",
+  "changeReceiptDependencyRemoved": "{{task}} ńō ĺōńĝēŕ ďēƥēńďś ōń {{predecessor}}",
   "changeReceiptTaskStage": "Ḿōvēď {{task}} ƒŕōḿ {{from}} ţō {{to}}",
   "changeReceiptTaskWorkflow": "Ḿōvēď {{task}} ţō {{workflow}}",
   "changeReceiptStepReordered": "Ŕēōŕďēŕēď śţàĝēś",

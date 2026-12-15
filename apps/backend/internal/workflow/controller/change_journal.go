@@ -86,6 +86,16 @@ func (c *Controller) UndoChange(ctx context.Context, workspaceID, changeID strin
 			return nil, err
 		}
 	}
+	// A later remove and add can recreate the same pair with a different owner.
+	if change.Kind == models.ChangeKindTaskDependency {
+		later, err := c.svc.LatestChangeAfter(ctx, change)
+		if err != nil {
+			return nil, err
+		}
+		if later != nil {
+			return nil, &models.ChangeConflictError{Blocking: later}
+		}
+	}
 	if err := c.applyInverse(models.WithoutJournal(ctx), change); err != nil {
 		return nil, c.explainConflict(ctx, change, err)
 	}

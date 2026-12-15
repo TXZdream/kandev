@@ -223,6 +223,8 @@
   "holdMCPRemove": "移除",
   "changeReceiptAgentProfile": "已更新智能体配置“{{name}}”",
   "changeReceiptTaskUpdated": "已更新任务「{{task}}」",
+  "changeReceiptDependencyAdded": "{{task}} 现在依赖于 {{predecessor}}",
+  "changeReceiptDependencyRemoved": "{{task}} 不再依赖于 {{predecessor}}",
   "changeReceiptTaskStage": "已将「{{task}}」从「{{from}}」移至「{{to}}」",
   "changeReceiptTaskWorkflow": "已将 {{task}} 移至 {{workflow}}",
   "changeReceiptStepReordered": "已调整阶段顺序",

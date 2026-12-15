@@ -50,6 +50,8 @@ When the Assistant edits a task or its configuration, the conversation shows a r
 
 When the Assistant edits a workflow, its receipt shows the old and new values of the changed fields. You can undo the name, description, workflow prompt or default agent profile. For example, undoing a rename leaves a later prompt edit intact.
 
+When the task agent adds or removes a dependency, the receipt names both tasks. **Undo** affects only that dependency. If restoring it would create a cycle, Kandev leaves the tasks unchanged.
+
 From Today or a task conversation, ask the Assistant to change the comparison base for a specific task repository. The receipt shows the previous and new bases. **Undo** restores the original branch and any linked comparison target, provided the selection still matches the receipt. This changes how Kandev compares your work. The pull request on the code host keeps its own target branch.
 
 For an agent profile, a receipt shows the previous and new values of the preferences it covers. These include the profile name, model, fallback settings, availability and automatic approval. Undo applies only to the fields shown. It leaves later edits to other fields intact. You need permission to manage agent settings to undo a profile edit.

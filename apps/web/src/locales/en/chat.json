@@ -223,6 +223,8 @@
   "holdMCPRemove": "Remove",
   "changeReceiptAgentProfile": "Updated agent profile “{{name}}”",
   "changeReceiptTaskUpdated": "Updated {{task}}",
+  "changeReceiptDependencyAdded": "{{task}} now depends on {{predecessor}}",
+  "changeReceiptDependencyRemoved": "{{task}} no longer depends on {{predecessor}}",
   "changeReceiptTaskStage": "Moved {{task}} from {{from}} to {{to}}",
   "changeReceiptTaskWorkflow": "Moved {{task}} to {{workflow}}",
   "changeReceiptStepReordered": "Reordered stages",

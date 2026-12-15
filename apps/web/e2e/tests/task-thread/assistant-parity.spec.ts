@@ -245,3 +245,51 @@ test("review replacement keeps the old MR until the user confirms", async ({
   await testPage.goto(`/t/${target.id}`);
   await expect(chip).toHaveAttribute("data-mr-iid", "42");
 });
+
+test("dependency receipts undo one edge at a time and identify a newer change", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const options = { workflow_id: seedData.workflowId, workflow_step_id: seedData.startStepId };
+  const review = await apiClient.createTask(seedData.workspaceId, "Copy review", options);
+  const approval = await apiClient.createTask(seedData.workspaceId, "Legal approval", options);
+  const args = JSON.stringify({ depends_on_task_id: review.id });
+  const add = `e2e:mcp:kandev:add_task_dependency_kandev(${args})`;
+  const remove = `e2e:mcp:kandev:remove_task_dependency_kandev(${args})`;
+  const task = await apiClient.createTaskWithAgent(
+    seedData.workspaceId,
+    "Publish notes",
+    seedData.agentProfileId,
+    {
+      ...options,
+      repository_ids: [seedData.repositoryId],
+      description: [add, add, remove, remove, 'e2e:message("Dependencies updated")'].join("\n"),
+    },
+  );
+  await waitForAgentMessage(apiClient, task.session_id!, "Dependencies updated", 30_000);
+  const dependencies = async () =>
+    (await apiClient.getTaskDependencies(task.id)).depends_on?.map((row) => row.id).sort() ?? [];
+  expect(await dependencies()).toEqual([]);
+  await apiClient.addTaskDependency(task.id, approval.id);
+  await testPage.goto(`/t/${task.id}`);
+  const receipts = testPage.getByTestId("task-thread").getByTestId("change-receipt");
+  await expect(receipts).toHaveCount(2, { timeout: 15_000 });
+  const added = receipts.filter({ hasText: "Publish notes now depends on Copy review" });
+  const removed = receipts.filter({
+    hasText: "Publish notes no longer depends on Copy review",
+    hasNotText: "Publish notes now depends on Copy review",
+  });
+  const undo = { name: "Undo", exact: true };
+  await added.getByRole("button", undo).click();
+  await expect(added.getByRole("status")).toContainText("no longer depends on Copy review");
+  await removed.getByRole("button", undo).click();
+  await expect(removed).toHaveAttribute("data-status", "undone");
+  expect(await dependencies()).toEqual([review.id, approval.id].sort());
+  await testPage.reload();
+  await added.getByRole("button", undo).click();
+  await expect(added).toHaveAttribute("data-status", "undone");
+  expect(await dependencies()).toEqual([approval.id]);
+  await assertNoDocumentHorizontalOverflow(testPage);
+});

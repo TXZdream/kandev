@@ -77,6 +77,33 @@ function describeAgentChange(change: WorkspaceChange, t: TFunction<"chat">) {
   return undefined;
 }
 
+function describeTaskChange(change: WorkspaceChange, t: TFunction<"chat">) {
+  if (change.kind === "task.dependency") {
+    const after = change.after as { present: boolean };
+    return t(after.present ? "changeReceiptDependencyAdded" : "changeReceiptDependencyRemoved", {
+      task: snapshotText(change.after, "task_title"),
+      predecessor: snapshotText(change.after, "predecessor_title"),
+    });
+  }
+  if (change.kind === "task.update") {
+    return t("changeReceiptTaskUpdated", { task: snapshotText(change.after, "task_title") });
+  }
+  if (change.kind === "task.stage") {
+    return t("changeReceiptTaskStage", {
+      task: snapshotText(change.after, "task_title"),
+      from: snapshotText(change.before, "step_name") || snapshotText(change.before, "step_id"),
+      to: snapshotText(change.after, "step_name"),
+    });
+  }
+  if (change.kind === "task.workflow") {
+    return t("changeReceiptTaskWorkflow", {
+      task: snapshotText(change.after, "task_title"),
+      workflow: snapshotText(change.after, "workflow_name"),
+    });
+  }
+  return undefined;
+}
+
 /** One-line localized summary of a journaled change. */
 export function useReceiptSummary(change: WorkspaceChange): string {
   const { t } = useTranslation("chat");
@@ -96,22 +123,8 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   }
   const agentSummary = describeAgentChange(change, t);
   if (agentSummary !== undefined) return agentSummary;
-  if (change.kind === "task.update") {
-    return t("changeReceiptTaskUpdated", { task: snapshotText(change.after, "task_title") });
-  }
-  if (change.kind === "task.stage") {
-    return t("changeReceiptTaskStage", {
-      task: snapshotText(change.after, "task_title"),
-      from: snapshotText(change.before, "step_name") || snapshotText(change.before, "step_id"),
-      to: snapshotText(change.after, "step_name"),
-    });
-  }
-  if (change.kind === "task.workflow") {
-    return t("changeReceiptTaskWorkflow", {
-      task: snapshotText(change.after, "task_title"),
-      workflow: snapshotText(change.after, "workflow_name"),
-    });
-  }
+  const taskSummary = describeTaskChange(change, t);
+  if (taskSummary !== undefined) return taskSummary;
   if (change.kind === WORKSPACE_EDIT) {
     const workspace = snapshotText(change.after, "workspace_name");
     if (!isAgentOnlyEdit(change.after)) return t("changeReceiptWorkspaceUpdated", { workspace });

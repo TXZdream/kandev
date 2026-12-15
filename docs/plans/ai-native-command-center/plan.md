@@ -242,10 +242,10 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 Work order results describe the implemented slices. Check the following
 cross-cutting requirements before closing the initiative.
 
-- **Receipts and confirmation (001.3–001.6).** The twelve inverse operations
+- **Receipts and confirmation (001.3–001.6).** The thirteen inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, workflow settings, task fields, stage and workflow moves,
-  repository comparison bases, workspace settings, agent profile
+  task dependencies, repository comparison bases, workspace settings, agent profile
   preferences, profile MCP enablement and agent MCP support. Confirmation covers
   task archival, six deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
@@ -254,7 +254,7 @@ cross-cutting requirements before closing the initiative.
   fields share one receipt and inverse. Comparison base changes support
   Undo. Adding sources and branch worktrees requires confirmation.
   Manual PR and MR link changes from conversations require confirmation.
-  Audit task dependencies, shared prompts and automation writes next.
+  Audit shared prompts and automation writes next.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
 - **Visual coverage (005).** Desktop and phone checks covered deletion,

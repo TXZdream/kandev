@@ -260,8 +260,9 @@ func (s *Service) AddTaskRelationExact(ctx context.Context, request ExactTaskRel
 		unlock()
 		return false, cycle
 	}
+	var already bool
 	if exactRepository, ok := s.blockers.(exactTaskBlockerRepository); ok {
-		_, err = exactRepository.AddTaskBlockerExact(
+		already, err = exactRepository.AddTaskBlockerExact(
 			ctx, request.TaskID, request.RelatedTaskID, request.WorkspaceID,
 			request.ExpectedTaskResourceVersion, request.ExpectedRelatedResourceVersion, request.ClaimFence,
 		)
@@ -271,6 +272,9 @@ func (s *Service) AddTaskRelationExact(ctx context.Context, request ExactTaskRel
 	unlock()
 	if err != nil {
 		return false, err
+	}
+	if already {
+		return true, nil
 	}
 	s.publishDependencyChange(ctx, request.TaskID, request.RelatedTaskID)
 	return false, nil
@@ -469,8 +473,9 @@ func (s *Service) RemoveTaskRelationExact(ctx context.Context, request ExactTask
 		unlock()
 		return true, nil
 	}
+	var already bool
 	if exactRepository, ok := s.blockers.(exactTaskBlockerRepository); ok {
-		_, err = exactRepository.RemoveTaskBlockerExact(
+		already, err = exactRepository.RemoveTaskBlockerExact(
 			ctx, request.TaskID, request.RelatedTaskID, request.WorkspaceID,
 			request.ExpectedTaskResourceVersion, request.ExpectedRelatedResourceVersion, request.ClaimFence,
 		)
@@ -480,6 +485,9 @@ func (s *Service) RemoveTaskRelationExact(ctx context.Context, request ExactTask
 	unlock()
 	if err != nil {
 		return false, err
+	}
+	if already {
+		return true, nil
 	}
 	s.publishDependencyChange(ctx, request.TaskID, request.RelatedTaskID)
 	return false, nil

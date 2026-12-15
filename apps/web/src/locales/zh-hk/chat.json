@@ -223,6 +223,8 @@
   "holdMCPRemove": "移除",
   "changeReceiptAgentProfile": "已更新代理程式設定檔「{{name}}」",
   "changeReceiptTaskUpdated": "已更新任務「{{task}}」",
+  "changeReceiptDependencyAdded": "{{task}} 現在依賴 {{predecessor}}",
+  "changeReceiptDependencyRemoved": "{{task}} 不再依賴 {{predecessor}}",
   "changeReceiptTaskStage": "已將「{{task}}」從「{{from}}」移至「{{to}}」",
   "changeReceiptTaskWorkflow": "已將 {{task}} 移至 {{workflow}}",
   "changeReceiptStepReordered": "已調整階段順序",

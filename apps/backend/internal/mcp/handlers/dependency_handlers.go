@@ -23,7 +23,7 @@ func (h *Handlers) handleAddTaskDependency(ctx context.Context, msg *ws.Message)
 	if errMsg != nil {
 		return errMsg, nil
 	}
-	err := h.taskSvc.AddDependency(ctx, req.TaskID, req.DependsOnTaskID)
+	err := h.taskSvc.EditAssistantDependency(ctx, req.TaskID, req.DependsOnTaskID, true)
 	if err != nil {
 		var cycle *service.CycleError
 		if errors.As(err, &cycle) {
@@ -42,7 +42,7 @@ func (h *Handlers) handleRemoveTaskDependency(ctx context.Context, msg *ws.Messa
 	if errMsg != nil {
 		return errMsg, nil
 	}
-	if err := h.taskSvc.RemoveDependency(ctx, req.TaskID, req.DependsOnTaskID); err != nil {
+	if err := h.taskSvc.EditAssistantDependency(ctx, req.TaskID, req.DependsOnTaskID, false); err != nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)
 	}
 	return h.dependencyResult(ctx, msg, req.TaskID)

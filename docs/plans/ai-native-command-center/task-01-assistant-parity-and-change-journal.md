@@ -177,3 +177,14 @@ clearing several defaults together, preserving a later edit to an unchanged
 field and refusing an entire undo when one changed field conflicts.
 Chromium verified a mixed settings request, both saved and displayed values,
 a reload and one Undo restoring the three original settings.
+
+An assistant dependency add or removal records the directed task pair
+and both titles. The exact relation commands guard both task versions
+and skip duplicates. The inverse requires access to both tasks, checks
+the workflow, retains other predecessors and refuses a new cycle.
+A newer applied change to the same pair blocks an earlier undo.
+Desktop and mobile Chromium verified add and removal retries, the newer
+receipt in conflict feedback, and undo in reverse order across reload.
+An unrelated manual dependency survived both operations. The full MCP
+handler suite verified that initial blockers on new child tasks still use
+the creation path without the explicit dependency tool's self-task rule.

@@ -223,6 +223,8 @@
   "holdMCPRemove": "削除",
   "changeReceiptAgentProfile": "エージェントプロファイル「{{name}}」を更新しました",
   "changeReceiptTaskUpdated": "「{{task}}」を更新しました",
+  "changeReceiptDependencyAdded": "{{task}} が {{predecessor}} に依存するようになりました",
+  "changeReceiptDependencyRemoved": "{{task}} の {{predecessor}} への依存を解除しました",
   "changeReceiptTaskStage": "「{{task}}」を「{{from}}」から「{{to}}」に移動しました",
   "changeReceiptTaskWorkflow": "{{task}} を {{workflow}} に移動しました",
   "changeReceiptStepReordered": "ステージの順序を変更しました",
