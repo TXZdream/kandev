@@ -49,7 +49,9 @@ separate [replacement behavior](configuration-chat-restart.md).
   browser shall prevent duplicate restarts for that session across its mounted
   menus. Stop, Resume, and Delete for that target shall be unavailable during
   the sequence. Other sessions shall remain usable. Progress and the final
-  request outcome shall be visible and accessible after the menu closes.
+  request outcome shall be visible and accessible after the menu closes. The
+  Sessions list shall close when the sequence settles, so the outcome in the
+  thread is not covered.
 - **AC-TASKS-SESSION-TAB-RESTART-001.5:** Desktop and phone shall share action
   eligibility, ordering, and failure behavior. Labels and feedback shall be
   localized. Keyboard activation and focus return shall follow the existing

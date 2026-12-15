@@ -512,7 +512,8 @@ describe("MobileSessionsPicker session delete confirmation", () => {
 
 // @covers AC-TASKS-SESSION-TAB-RESTART-001.1, AC-TASKS-SESSION-TAB-RESTART-001.4
 describe("Mobile session restart", () => {
-  it("restarts the chosen row without selecting it", () => {
+  it("restarts the chosen row without selecting it and closes the list once it settles", async () => {
+    mocks.restartSession.mockResolvedValue(undefined);
     render(<MobileSessionsPicker taskId={TASK_ID} fullWidth />);
     fireEvent.click(screen.getByTestId(PILL_TESTID));
     const row = screen.getByTestId(SESSION_B_ROW);
@@ -522,6 +523,9 @@ describe("Mobile session restart", () => {
     });
     fireEvent.click(screen.getByRole("menuitem", { name: "Restart session" }));
     expect(mocks.restartSession).toHaveBeenCalledWith("session-b");
+    await vi.waitFor(() =>
+      expect(screen.getByTestId(PILL_TESTID).getAttribute("aria-expanded")).toBe("false"),
+    );
     expect(mocks.setActiveSession).not.toHaveBeenCalled();
   });
 

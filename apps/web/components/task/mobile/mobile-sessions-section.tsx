@@ -275,6 +275,7 @@ function SessionRowTrailingActions({
   onAskDelete,
   onCancelDelete,
   onHandoffProfile,
+  onRestarted,
   actions,
 }: {
   row: SessionRow;
@@ -284,6 +285,7 @@ function SessionRowTrailingActions({
   onAskDelete: () => void;
   onCancelDelete: () => void;
   onHandoffProfile: (profileId: string) => void;
+  onRestarted: () => void;
   actions: ReturnType<typeof useSessionActions>;
 }) {
   const { isMobile } = useResponsiveBreakpoint();
@@ -310,7 +312,7 @@ function SessionRowTrailingActions({
           onSetPrimary={() => void actions.setPrimary()}
           onStop={() => void actions.stop()}
           onResume={() => void actions.resume()}
-          onRestart={() => void actions.restart()}
+          onRestart={() => void actions.restart().finally(onRestarted)}
           isRestarting={actions.isRestarting}
           onAskDelete={onAskDelete}
           onHandoffProfile={onHandoffProfile}
@@ -329,6 +331,7 @@ function SessionRowItem({
   onAskDelete,
   onCancelDelete,
   onSelect,
+  onRestarted,
 }: {
   row: SessionRow;
   taskId: string;
@@ -338,6 +341,8 @@ function SessionRowItem({
   onAskDelete: () => void;
   onCancelDelete: () => void;
   onSelect: (sessionId: string) => void;
+  /** Closes the list once Restart settles, so its outcome shows in the thread. */
+  onRestarted: () => void;
 }) {
   const [handoffOpen, setHandoffOpen] = useState(false);
   const [handoffPreset, setHandoffPreset] = useState<HandoffPreset | null>(null);
@@ -394,6 +399,7 @@ function SessionRowItem({
           onAskDelete={onAskDelete}
           onCancelDelete={onCancelDelete}
           onHandoffProfile={handleHandoffProfile}
+          onRestarted={onRestarted}
           actions={actions}
         />
       </div>
@@ -524,6 +530,7 @@ const MobileSessionsList = memo(function MobileSessionsList({
             onAskDelete={() => setConfirmDeleteSessionId(row.id)}
             onCancelDelete={() => setConfirmDeleteSessionId(null)}
             onSelect={handleSelect}
+            onRestarted={onClose}
           />
         ))}
       </div>
