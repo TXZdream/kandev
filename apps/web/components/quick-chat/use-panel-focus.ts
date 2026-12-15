@@ -1,5 +1,13 @@
 import { useEffect } from "react";
 
+const FOCUSABLE_FIELD = [
+  "textarea:not(:disabled)",
+  "[contenteditable='true']",
+  "input:not(:disabled):not([type='file']):not([type='hidden']):not([tabindex='-1'])",
+]
+  .map((selector) => `${selector}:not([hidden]):not([hidden] *)`)
+  .join(", ");
+
 /**
  * Keeps keyboard focus in the panel: focuses its first input when it opens,
  * and again when swapping the panel's content removes the focused element and
@@ -9,8 +17,9 @@ export function usePanelFocus(frame: HTMLElement | null) {
   useEffect(() => {
     if (!frame) return;
     const focusInside = () => {
-      const target = frame.querySelector<HTMLElement>("textarea, [contenteditable='true'], input");
-      (target ?? frame).focus({ preventScroll: true });
+      const target = frame.querySelector<HTMLElement>(FOCUSABLE_FIELD);
+      target?.focus({ preventScroll: true });
+      if (!frame.contains(document.activeElement)) frame.focus({ preventScroll: true });
     };
     if (!frame.contains(document.activeElement)) focusInside();
     let ownsFocus = true;

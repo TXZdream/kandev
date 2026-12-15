@@ -16,10 +16,26 @@ function Panel({ step }: { step: "setup" | "chat" }) {
   );
 }
 
+function PanelWithFileInput() {
+  const [frame, setFrame] = useState<HTMLElement | null>(null);
+  usePanelFocus(frame);
+  return (
+    <section ref={setFrame} tabIndex={-1}>
+      <input type="file" className="hidden" tabIndex={-1} aria-label="attach" />
+      <textarea aria-label="chat" />
+    </section>
+  );
+}
+
 const settle = () => act(() => new Promise((resolve) => setTimeout(resolve, 0)));
 
 describe("usePanelFocus", () => {
   afterEach(cleanup);
+
+  it("skips a hidden file input and focuses the composer", () => {
+    render(<PanelWithFileInput />);
+    expect(document.activeElement).toBe(screen.getByLabelText("chat"));
+  });
 
   it("moves focus to the new input when the focused content is replaced", async () => {
     const { rerender } = render(<Panel step="setup" />);
