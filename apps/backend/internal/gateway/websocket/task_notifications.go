@@ -54,6 +54,7 @@ func RegisterTaskNotifications(ctx context.Context, eventBus bus.EventBus, hub *
 	b.subscribe(eventBus, events.WorkspaceChangeApplied, ws.ActionWorkspaceChangeApplied)
 	b.subscribe(eventBus, events.WorkspaceChangeUndone, ws.ActionWorkspaceChangeUndone)
 	b.subscribe(eventBus, events.WorkspaceChangeEffective, ws.ActionWorkspaceChangeEffective)
+	b.subscribe(eventBus, events.WorkspaceChangeApplyFailed, ws.ActionWorkspaceChangeApplyFailed)
 	b.subscribe(eventBus, events.AssistantHoldCreated, ws.ActionAssistantHoldCreated)
 	b.subscribe(eventBus, events.AssistantHoldUpdated, ws.ActionAssistantHoldUpdated)
 	b.subscribe(eventBus, events.PromptsChanged, ws.ActionPromptsChanged)

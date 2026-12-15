@@ -16,6 +16,10 @@ export type WorkspaceChangeBackendMessageMap = {
     "workspace.change.effective",
     WorkspaceChangeEffectivePayload
   >;
+  "workspace.change.apply_failed": BackendMessage<
+    "workspace.change.apply_failed",
+    WorkspaceChangeEffectivePayload
+  >;
   "assistant.hold.created": BackendMessage<"assistant.hold.created", AssistantHoldEventPayload>;
   "assistant.hold.updated": BackendMessage<"assistant.hold.updated", AssistantHoldEventPayload>;
 };

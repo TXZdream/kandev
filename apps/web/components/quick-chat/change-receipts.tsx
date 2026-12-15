@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IconArrowBackUp, IconCheck, IconLoader2 } from "@tabler/icons-react";
+import { IconAlertTriangle, IconArrowBackUp, IconCheck, IconLoader2 } from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
@@ -262,7 +262,17 @@ function BlockingChange({ change }: { change: WorkspaceChange }) {
   return <span className="block break-words">{summary}</span>;
 }
 
-type ApplyState = "applying" | "late" | null;
+type ApplyState = "applying" | "late" | "failed" | null;
+const APPLY_MESSAGE = {
+  applying: "changeReceiptApplying",
+  late: "changeReceiptAppliesNextReply",
+  failed: "changeReceiptApplyFailed",
+} as const;
+
+function receiptIcon(state: ApplyState) {
+  if (state === "failed") return IconAlertTriangle;
+  return state ? IconLoader2 : IconCheck;
+}
 
 /** Whether running sessions are still picking up the change. */
 function useApplyState(change: WorkspaceChange): ApplyState {
@@ -273,6 +283,7 @@ function useApplyState(change: WorkspaceChange): ApplyState {
     const timer = window.setTimeout(() => setLate(true), APPLY_ACK_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
   }, [applying]);
+  if (change.apply_failed && change.status === "applied") return "failed";
   if (!applying) return null;
   return late ? "late" : "applying";
 }
@@ -306,7 +317,7 @@ export function ChangeReceipt({
   const canUndo = useCanUndo(change);
   const undone = change.status === "undone";
   const applyState = useApplyState(change);
-  const StatusIcon = applyState === "applying" ? IconLoader2 : IconCheck;
+  const StatusIcon = receiptIcon(applyState);
   return (
     <li
       className="flex flex-col gap-0.5 py-1"
@@ -353,9 +364,7 @@ export function ChangeReceipt({
       {EDIT_KINDS.has(change.kind) && !undone && <EditDetails change={change} />}
       {applyState ? (
         <p role="status" className="pl-6 text-xs text-muted-foreground">
-          {applyState === "applying"
-            ? t("changeReceiptApplying")
-            : t("changeReceiptAppliesNextReply")}
+          {t(APPLY_MESSAGE[applyState])}
         </p>
       ) : null}
       {feedback ? (

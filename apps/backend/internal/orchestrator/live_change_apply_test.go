@@ -146,3 +146,78 @@ func TestLiveChangeWaitsForRunningSessionTurnBoundary(t *testing.T) {
 		t.Fatal("tracker kept state after the change took effect")
 	}
 }
+
+type unavailableStepTasks struct{ sessionExecutorStore }
+
+func (unavailableStepTasks) ListTasksByWorkflowStep(context.Context, string) ([]*models.Task, error) {
+	return nil, context.Canceled
+}
+
+func TestLiveChangeFailuresNeverAnnounceEffective(t *testing.T) {
+	for _, mode := range []string{"missing-step", "list-error", "model", "turn-boundary"} {
+		t.Run(mode, func(t *testing.T) {
+			var ready atomic.Bool
+			state := models.TaskSessionStateWaitingForInput
+			if mode == "turn-boundary" {
+				state = models.TaskSessionStateRunning
+			} else {
+				ready.Store(true)
+			}
+			f := newLiveChangeFixture(t, state, &ready)
+			switch mode {
+			case "list-error":
+				f.svc.repo = unavailableStepTasks{f.svc.repo}
+			case "missing-step":
+				delete(f.svc.workflowStepGetter.(*mockStepGetter).steps, liveStepID)
+			default:
+				f.agent.setSessionModelErr = context.Canceled
+			}
+			failed := make(chan struct{}, 2)
+			_, err := f.svc.eventBus.Subscribe(events.WorkspaceChangeApplyFailed, func(_ context.Context, event *bus.Event) error {
+				if data, ok := event.Data.(map[string]interface{}); ok && data["change_id"] == liveChangeID && data["workspace_id"] == "ws1" {
+					failed <- struct{}{}
+				}
+				return nil
+			})
+			if err != nil {
+				t.Fatal(err)
+			}
+			ctx := context.Background()
+			if err := f.svc.handleLiveChangeEvent(ctx, liveStepUpdateEvent(t)); err != nil {
+				t.Fatal(err)
+			}
+			if mode == "turn-boundary" {
+				ready.Store(true)
+				f.svc.applyWaitingLiveChanges(ctx, liveTaskID, liveSessionID)
+			}
+			select {
+			case <-f.effective:
+				t.Fatal("reported effective after a failed application")
+			case <-failed:
+			case <-time.After(2 * time.Second):
+				t.Fatal("missing failure event")
+			}
+			if mode == "turn-boundary" {
+				f.agent.setSessionModelErr = nil
+				f.svc.applyWaitingLiveChanges(ctx, liveTaskID, liveSessionID)
+				expectEffective(t, f.effective)
+			}
+		})
+	}
+}
+
+func TestLiveChangeAcknowledgesOnlyTheAttemptedSettings(t *testing.T) {
+	var tracker liveChangeTracker
+	tracker.wait("first", "ws", []string{"one", "two"})
+	attempt := tracker.pending("one")
+	tracker.wait("second", "ws", []string{"one"})
+	if done := tracker.release("one", attempt); len(done) != 0 {
+		t.Fatalf("premature acknowledgement: %v", done)
+	}
+	if done := tracker.release("two", tracker.pending("two")); len(done) != 1 || done["first"] != "ws" {
+		t.Fatalf("first acknowledgement: %v", done)
+	}
+	if done := tracker.release("one", tracker.pending("one")); len(done) != 1 || done["second"] != "ws" {
+		t.Fatalf("second acknowledgement: %v", done)
+	}
+}

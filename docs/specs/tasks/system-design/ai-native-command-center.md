@@ -275,29 +275,21 @@ workspace_changes:
 
 ## Live application of changes
 
-- Assistant tools read current workspace state on every call, so a change is
-  in effect for the conversation that made it as soon as it commits. Of the
-  journaled kinds, only a `workflow_step.update` that changes the step's
-  `configure_session` on-enter action needs a turn-boundary acknowledgement.
-  It affects the original session of each task in that step. Comparison base
-  changes use the repository tracker refresh path independently.
-- When it records such a change, the workflow service marks the
-  `workspace.change.applied` payload `applying: true`. The flag is not stored;
-  a change read back later is already in effect.
-- The orchestrator subscribes to `workspace.change.applied` and
-  `workspace.change.undone`. For a step update whose session settings changed,
-  it applies the step's current settings through the existing
-  `configure_session` path (`applyWorkflowSessionConfig`): an idle session
-  changes at once, a stopped session stores them for its next start, and a
-  session mid-turn takes them at its next `agent.ready` turn boundary, before
-  any queued prompt.
-- Once no affected session is still mid-turn, the orchestrator publishes
-  `workspace.change.effective` with `workspace_id` and `change_id`. Sessions
-  that wait are tracked in process; after a backend restart, launch applies
-  the stored settings.
-- The receipt shows `Applying` until `workspace.change.effective` arrives,
-  then the ordinary applied state (AC-001.7). An effective event that arrives
-  before the applied event is remembered, so the receipt never sticks.
+- Tools read live state. Only edits to a step's `configure_session` action
+  need acknowledgement from the original session of each task in that step.
+  Comparison bases use the repository tracker.
+- The journal sends `workspace.change.applied` with `applying: true` and
+  retains pending or failed status in process for history reads. After a
+  backend restart, launch uses the saved settings.
+- The orchestrator handles step edits and undo. Idle sessions switch now,
+  stopped sessions store overrides for launch, and busy sessions switch
+  at `agent.ready` before queued prompts.
+- A failed lookup, switch or save emits `workspace.change.apply_failed`.
+  Outstanding sessions retry current settings at the next ready event.
+  Only successful application across all affected sessions emits
+  `workspace.change.effective`. Both events carry `workspace_id` and
+  `change_id`. Receipts distinguish pending, unconfirmed and effective
+  changes, including results delivered before the receipt (AC-001.7).
 - The configuration conversation keeps its Restart session control as the
   recovery tool for a stuck conversation
   ([configuration chat restart](../requirements/configuration-chat-restart.md));
@@ -525,8 +517,8 @@ still advances on reset so stale writes cannot overwrite a newer choice.
   the result is posted to the thread as a system message.
 - Assistant unavailable: inbox, board, overlays, and Task Thread headers keep
   working from stores; the composer shows a retry state.
-- No `workspace.change.effective` within 30 seconds: the receipt says running
-  sessions pick the change up after their current reply.
+- No `workspace.change.effective` within 30 seconds: the receipt shows the saved
+  settings are still waiting unless a failure was reported.
 
 ## Security
 

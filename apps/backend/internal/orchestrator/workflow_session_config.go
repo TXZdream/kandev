@@ -56,14 +56,14 @@ func (s *Service) applyWorkflowSessionConfig(
 	session *models.TaskSession,
 	step *wfmodels.WorkflowStep,
 	preferLive bool,
-) {
+) bool {
 	if session == nil || step == nil || s.repo == nil {
-		return
+		return false
 	}
 	session = s.latestSession(ctx, session)
-	target, ok := s.resolveWorkflowSessionConfigTarget(ctx, taskID, session, step)
-	if !ok {
-		return
+	target, decision := s.resolveWorkflowSessionConfigTarget(ctx, taskID, session, step)
+	if decision != configRequired {
+		return decision == configUnchanged
 	}
 
 	// A launch path has no ready ACP session. Persisting the target is enough;
@@ -71,8 +71,7 @@ func (s *Service) applyWorkflowSessionConfig(
 	// prefer the live ACP session, but fall back to the same durable layer when
 	// the process is still booting or has been stopped.
 	if !preferLive || !s.agentManager.IsAgentReadyForPrompt(ctx, session.ID) {
-		s.persistWorkflowSessionConfigBeforeStart(ctx, taskID, session, step, target)
-		return
+		return s.persistWorkflowSessionConfigBeforeStart(ctx, taskID, session, step, target)
 	}
 
 	failed := s.applyLiveWorkflowSessionConfig(ctx, session.ID, target)
@@ -80,7 +79,16 @@ func (s *Service) applyWorkflowSessionConfig(
 		s.warnWorkflowSessionConfig(ctx, taskID, session.ID, step.ID,
 			fmt.Sprintf("Some session settings could not be applied: %s.", strings.Join(failed, ", ")))
 	}
+	return len(failed) == 0
 }
+
+type configDecision int
+
+const (
+	configUnavailable configDecision = iota
+	configUnchanged
+	configRequired
+)
 
 func (s *Service) latestSession(ctx context.Context, session *models.TaskSession) *models.TaskSession {
 	if session == nil || s.repo == nil {
@@ -98,41 +106,41 @@ func (s *Service) resolveWorkflowSessionConfigTarget(
 	taskID string,
 	session *models.TaskSession,
 	step *wfmodels.WorkflowStep,
-) (sessionConfigurationTarget, bool) {
+) (sessionConfigurationTarget, configDecision) {
 	action, ok := configureSessionAction(step)
 	if !ok {
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnchanged
 	}
 	rules, err := wfmodels.ParseConfigureSessionRules(action)
 	if err != nil {
 		s.logger.Warn("skipping invalid configure_session action",
 			zap.String("task_id", taskID), zap.String("step_id", step.ID), zap.Error(err))
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnavailable
 	}
 	original, err := s.originalTaskSession(ctx, taskID)
 	if err != nil {
 		s.logger.Warn("failed to resolve original task session for configure_session",
 			zap.String("task_id", taskID), zap.Error(err))
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnavailable
 	}
 	if original == nil {
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnavailable
 	}
 	if original.ID != session.ID {
 		s.warnWorkflowSessionConfig(ctx, taskID, session.ID, step.ID,
 			"This step's session settings were not applied because workflow routing is using a different session tab.")
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnavailable
 	}
 	if session.IsPassthrough {
 		s.warnWorkflowSessionConfig(ctx, taskID, session.ID, step.ID,
 			"This step's ACP session settings were not applied because the original agent uses passthrough mode.")
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnavailable
 	}
 	agentName := sessionAgentFamily(session)
 	if agentName == "" {
 		s.warnWorkflowSessionConfig(ctx, taskID, session.ID, step.ID,
 			"This step's session settings were not applied because the original agent family is unknown.")
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnavailable
 	}
 	selection := s.selectConfigureSessionRule(rules, agentName)
 	if selection.rule == nil {
@@ -142,19 +150,20 @@ func (s *Service) resolveWorkflowSessionConfigTarget(
 		// selection fail unnoticed.
 		if selection.warning != "" {
 			s.warnWorkflowSessionConfig(ctx, taskID, session.ID, step.ID, selection.warning)
+			return sessionConfigurationTarget{}, configUnavailable
 		}
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnchanged
 	}
 	if selection.rule.Operation == wfmodels.ConfigureSessionKeep {
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnchanged
 	}
 	target, ok := sessionConfigurationTargetForRule(session, *selection.rule)
 	if !ok {
 		s.warnWorkflowSessionConfig(ctx, taskID, session.ID, step.ID,
 			"This step requested restoring the original session settings, but no immutable original configuration is available.")
-		return sessionConfigurationTarget{}, false
+		return sessionConfigurationTarget{}, configUnavailable
 	}
-	return target, true
+	return target, configRequired
 }
 
 // configureSessionRuleSelection is the outcome of choosing the rule that governs
@@ -347,11 +356,13 @@ func (s *Service) persistWorkflowSessionConfigBeforeStart(
 	session *models.TaskSession,
 	step *wfmodels.WorkflowStep,
 	target sessionConfigurationTarget,
-) {
+) bool {
 	if err := s.persistWorkflowSessionConfigOverride(ctx, session.ID, target); err != nil {
 		s.warnWorkflowSessionConfig(ctx, taskID, session.ID, step.ID,
 			"The requested session settings could not be saved for the next agent start.")
+		return false
 	}
+	return true
 }
 
 func (s *Service) applyLiveWorkflowSessionConfig(

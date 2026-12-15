@@ -13,6 +13,9 @@ export function registerWorkspaceChangesHandlers(store: StoreApi<AppState>): WsH
     "workspace.change.effective": (message) => {
       store.getState().markWorkspaceChangeEffective(message.payload.change_id);
     },
+    "workspace.change.apply_failed": (message) => {
+      store.getState().markWorkspaceChangeApplyFailed(message.payload.change_id);
+    },
     "assistant.hold.created": (message) => {
       store.getState().upsertAssistantHold(message.payload.hold);
     },

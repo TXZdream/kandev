@@ -87,10 +87,10 @@ type WorkspaceChange struct {
 	Status      ChangeStatus    `json:"status" db:"status"`
 	CreatedAt   time.Time       `json:"created_at" db:"created_at"`
 	UndoneAt    *time.Time      `json:"undone_at,omitempty" db:"undone_at"`
-	// Applying is set on the applied event of a change that running sessions
-	// must pick up; workspace.change.effective follows once they have. It is
-	// not stored: a change read back later is already in effect.
-	Applying bool `json:"applying,omitempty" db:"-"`
+	// Session application follows the current runtime. A new runtime starts
+	// sessions from persisted workflow settings.
+	Applying    bool `json:"applying,omitempty" db:"-"`
+	ApplyFailed bool `json:"apply_failed,omitempty" db:"-"`
 }
 
 // ChangeConflictError reports an undo blocked by a later change to the same

@@ -21,6 +21,44 @@ const changeEventSource = "workflow-change-journal"
 // SetChangeEventBus wires the bus that announces applied and undone changes.
 func (s *Service) SetChangeEventBus(eventBus bus.EventBus) {
 	s.changeEvents = eventBus
+	if eventBus == nil {
+		return
+	}
+	for _, subject := range []string{events.WorkspaceChangeEffective, events.WorkspaceChangeApplyFailed} {
+		if _, err := eventBus.Subscribe(subject, s.observeChangeApplication); err != nil {
+			s.logger.Error("failed to observe workspace change results", zap.Error(err))
+		}
+	}
+}
+
+type liveApplication struct {
+	workspaceID string
+	failed      bool
+}
+
+func (s *Service) observeChangeApplication(_ context.Context, event *bus.Event) error {
+	data, _ := event.Data.(map[string]interface{})
+	id, _ := data["change_id"].(string)
+	workspace, _ := data["workspace_id"].(string)
+	pending := liveApplication{workspaceID: workspace}
+	failed := liveApplication{workspaceID: workspace, failed: true}
+	if event.Type == events.WorkspaceChangeApplyFailed {
+		s.changeApplications.CompareAndSwap(id, pending, failed)
+	} else if !s.changeApplications.CompareAndDelete(id, pending) {
+		s.changeApplications.CompareAndDelete(id, failed)
+	}
+	return nil
+}
+
+func (s *Service) addApplicationState(change *models.WorkspaceChange) {
+	if change == nil || change.Status != models.ChangeStatusApplied {
+		return
+	}
+	if value, ok := s.changeApplications.Load(change.ID); ok {
+		state := value.(liveApplication)
+		change.Applying = !state.failed
+		change.ApplyFailed = state.failed
+	}
 }
 
 // publishChange announces a change to its workspace. The payload carries
@@ -49,6 +87,9 @@ func (s *Service) RecordChange(ctx context.Context, change *models.WorkspaceChan
 	}
 	change.Applying = change.Kind == models.ChangeKindStepUpdate &&
 		models.StepSessionSettingsChanged(change.Before, change.After)
+	if change.Applying && s.changeEvents != nil {
+		s.changeApplications.Store(change.ID, liveApplication{workspaceID: change.WorkspaceID})
+	}
 	s.publishChange(ctx, events.WorkspaceChangeApplied, change)
 	return true
 }
@@ -111,6 +152,7 @@ func (s *Service) GetChange(ctx context.Context, id string) (*models.WorkspaceCh
 	if err := s.AuthorizeWorkspace(ctx, change.WorkspaceID); err != nil {
 		return nil, models.ErrChangeNotFound
 	}
+	s.addApplicationState(change)
 	return change, nil
 }
 
@@ -127,7 +169,11 @@ func (s *Service) ListChanges(ctx context.Context, workspaceID string, opts mode
 	if opts.Limit <= 0 || opts.Limit > maxChangeListLimit {
 		opts.Limit = maxChangeListLimit
 	}
-	return s.repo.ListChanges(ctx, workspaceID, opts)
+	changes, err := s.repo.ListChanges(ctx, workspaceID, opts)
+	for _, change := range changes {
+		s.addApplicationState(change)
+	}
+	return changes, err
 }
 
 // LatestChangeAfter names the newest change that touched the same resource
@@ -150,6 +196,7 @@ func (s *Service) MarkChangeUndone(ctx context.Context, id string) (*models.Work
 	if err != nil {
 		return nil, err
 	}
+	s.changeApplications.Delete(id)
 	s.publishChange(ctx, events.WorkspaceChangeUndone, change)
 	return change, nil
 }
@@ -162,5 +209,11 @@ func (s *Service) ListHistory(ctx context.Context, workspaceID, before string, l
 	if limit <= 0 || limit > maxChangeListLimit {
 		limit = 50
 	}
-	return s.repo.ListHistory(ctx, workspaceID, before, limit)
+	page, err := s.repo.ListHistory(ctx, workspaceID, before, limit)
+	if page != nil {
+		for _, entry := range page.Entries {
+			s.addApplicationState(entry.Change)
+		}
+	}
+	return page, err
 }

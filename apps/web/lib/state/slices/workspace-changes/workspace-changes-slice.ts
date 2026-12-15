@@ -1,14 +1,35 @@
 import type { StateCreator } from "zustand";
+import type { WorkspaceChange } from "@/lib/types/workspace-change";
 import type { AppState } from "../../app-state-types";
 import type { WorkspaceChangesSlice, WorkspaceChangesSliceState } from "./types";
 
 export const defaultWorkspaceChangesState: WorkspaceChangesSliceState = {
-  workspaceChanges: { bySession: {}, effectiveIds: {}, holdsById: {} },
+  workspaceChanges: { bySession: {}, applicationResults: {}, holdsById: {} },
 };
 
 type ImmerSet = Parameters<
   StateCreator<AppState, [["zustand/immer", never]], [], WorkspaceChangesSlice>
 >[0];
+
+function withApplicationResult(change: WorkspaceChange, result?: "effective" | "failed") {
+  if (change.status === "undone" || !result) return change;
+  return { ...change, applying: false, apply_failed: result === "failed" };
+}
+
+function recordApplication(set: ImmerSet, id: string, result: "effective" | "failed") {
+  set((draft) => {
+    const { applicationResults, bySession } = draft.workspaceChanges;
+    if (applicationResults[id] === "effective") return;
+    applicationResults[id] = result;
+    for (const list of Object.values(bySession)) {
+      const change = list?.find((item) => item.id === id);
+      if (change && change.status !== "undone") {
+        change.applying = false;
+        change.apply_failed = result === "failed";
+      }
+    }
+  });
+}
 
 export const createWorkspaceChangesSlice = (set: ImmerSet): WorkspaceChangesSlice => ({
   ...defaultWorkspaceChangesState,
@@ -21,9 +42,9 @@ export const createWorkspaceChangesSlice = (set: ImmerSet): WorkspaceChangesSlic
       const index = list.findIndex((item) => item.id === change.id);
       // An undone change never returns to applied.
       if (index >= 0 && list[index].status === "undone") return;
-      const next = draft.workspaceChanges.effectiveIds[change.id]
-        ? { ...change, applying: false }
-        : change;
+      const results = draft.workspaceChanges.applicationResults;
+      if (change.apply_failed && !results[change.id]) results[change.id] = "failed";
+      const next = withApplicationResult(change, results[change.id]);
       if (index >= 0) {
         if (list[index].applying && next.status === "applied" && next.applying === undefined)
           return;
@@ -37,14 +58,8 @@ export const createWorkspaceChangesSlice = (set: ImmerSet): WorkspaceChangesSlic
       draft.workspaceChanges.bySession[sessionId] = list;
     }),
 
-  markWorkspaceChangeEffective: (changeId) =>
-    set((draft) => {
-      draft.workspaceChanges.effectiveIds[changeId] = true;
-      for (const list of Object.values(draft.workspaceChanges.bySession)) {
-        const change = list?.find((item) => item.id === changeId);
-        if (change) change.applying = false;
-      }
-    }),
+  markWorkspaceChangeEffective: (id) => recordApplication(set, id, "effective"),
+  markWorkspaceChangeApplyFailed: (id) => recordApplication(set, id, "failed"),
 
   upsertAssistantHold: (hold) =>
     set((draft) => {

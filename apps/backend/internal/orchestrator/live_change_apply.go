@@ -15,9 +15,8 @@ import (
 
 const liveChangeEventSource = "orchestrator-live-change"
 
-// liveChangeTracker holds the sessions that were mid-turn when a step's
-// session settings changed. Each gets the step's current settings at its next
-// turn boundary; a change is effective once none of its sessions wait.
+// liveChangeTracker tracks outstanding session updates. Busy and failed
+// sessions retry with current settings at their next turn boundary.
 // Process-local: after a restart, launch applies the persisted settings.
 type liveChangeTracker struct {
 	mu sync.Mutex
@@ -39,6 +38,9 @@ func (t *liveChangeTracker) wait(changeID, workspaceID string, sessionIDs []stri
 	}
 	t.mu.Lock()
 	defer t.mu.Unlock()
+	if _, exists := t.waiting[changeID]; exists {
+		return true
+	}
 	if t.waiting == nil {
 		t.waiting = map[string]*liveChangeWait{}
 		t.bySession = map[string][]string{}
@@ -52,30 +54,50 @@ func (t *liveChangeTracker) wait(changeID, workspaceID string, sessionIDs []stri
 	return true
 }
 
-// release removes a session from every change waiting for it and returns
-// whether it was waited on, plus the changes that no longer wait for anything
-// (change ID to workspace ID).
-func (t *liveChangeTracker) release(sessionID string) (bool, map[string]string) {
+// pending snapshots only the changes known before a session update starts.
+func (t *liveChangeTracker) pending(sessionID string) map[string]string {
 	t.mu.Lock()
 	defer t.mu.Unlock()
-	changeIDs, ok := t.bySession[sessionID]
-	if !ok {
-		return false, nil
+	if len(t.bySession[sessionID]) == 0 {
+		return nil
 	}
-	delete(t.bySession, sessionID)
+	pending := make(map[string]string)
+	for _, id := range t.bySession[sessionID] {
+		if entry := t.waiting[id]; entry != nil {
+			pending[id] = entry.workspaceID
+		}
+	}
+	return pending
+}
+
+// release acknowledges only the settings included in this successful attempt.
+func (t *liveChangeTracker) release(sessionID string, applied map[string]string) map[string]string {
+	t.mu.Lock()
+	defer t.mu.Unlock()
+	ids := t.bySession[sessionID]
+	keep := ids[:0]
 	done := map[string]string{}
-	for _, changeID := range changeIDs {
-		entry := t.waiting[changeID]
+	for _, id := range ids {
+		if _, ok := applied[id]; !ok {
+			keep = append(keep, id)
+			continue
+		}
+		entry := t.waiting[id]
 		if entry == nil {
 			continue
 		}
 		delete(entry.sessions, sessionID)
 		if len(entry.sessions) == 0 {
-			delete(t.waiting, changeID)
-			done[changeID] = entry.workspaceID
+			delete(t.waiting, id)
+			done[id] = entry.workspaceID
 		}
 	}
-	return true, done
+	if len(keep) == 0 {
+		delete(t.bySession, sessionID)
+	} else {
+		t.bySession[sessionID] = keep
+	}
+	return done
 }
 
 func (s *Service) subscribeLiveChangeEvents() {
@@ -102,109 +124,127 @@ func (s *Service) handleLiveChangeEvent(ctx context.Context, event *bus.Event) e
 	if !wfmodels.StepSessionSettingsChanged(change.Before, change.After) {
 		return nil
 	}
-	waiting := s.applyStepSettingsToSessions(ctx, change.ResourceID)
-	if !change.Applying {
+	step, sessions, ok := s.liveStepSessions(ctx, change.ResourceID)
+	if !ok {
+		if change.Applying {
+			s.publishApplyResult(ctx, change.ID, change.WorkspaceID, false)
+		}
 		return nil
 	}
-	if !s.liveChanges.wait(change.ID, change.WorkspaceID, waiting) {
-		s.publishChangeEffective(ctx, change.ID, change.WorkspaceID)
+	if change.Applying {
+		ids := make([]string, 0, len(sessions))
+		for _, session := range sessions {
+			ids = append(ids, session.ID)
+		}
+		if !s.liveChanges.wait(change.ID, change.WorkspaceID, ids) {
+			s.publishApplyResult(ctx, change.ID, change.WorkspaceID, true)
+			return nil
+		}
+	}
+	for _, session := range sessions {
+		busy := session.State == models.TaskSessionStateRunning
+		saved := s.applyWorkflowSessionConfig(ctx, session.TaskID, session, step, !busy)
+		if change.Applying && (!busy || !saved) {
+			s.finishLiveAttempt(ctx, session.ID, map[string]string{change.ID: change.WorkspaceID}, saved)
+		}
 	}
 	return nil
 }
 
-// applyStepSettingsToSessions applies the step's current session settings to
-// the original session of every task in the step and returns the sessions
-// that are mid-turn and must take them at their next turn boundary.
-func (s *Service) applyStepSettingsToSessions(ctx context.Context, stepID string) []string {
-	if s.workflowStepGetter == nil || s.repo == nil {
-		return nil
-	}
+// A failed lookup cannot establish that a step has no affected sessions.
+func (s *Service) liveStepSessions(ctx context.Context, stepID string) (*wfmodels.WorkflowStep, []*models.TaskSession, bool) {
 	lister, ok := s.repo.(workflowStepTaskLister)
-	if !ok {
-		return nil
+	if !ok || s.workflowStepGetter == nil {
+		return nil, nil, false
 	}
 	step, err := s.workflowStepGetter.GetStep(ctx, stepID)
 	if err != nil || step == nil {
-		return nil
+		return nil, nil, false
 	}
 	tasks, err := lister.ListTasksByWorkflowStep(ctx, stepID)
 	if err != nil {
-		s.logger.Warn("failed to list tasks for live step settings",
-			zap.String("step_id", stepID), zap.Error(err))
-		return nil
+		s.logger.Warn("failed to list tasks for live step settings", zap.String("step_id", stepID), zap.Error(err))
+		return nil, nil, false
 	}
-	var waiting []string
+	var sessions []*models.TaskSession
 	for _, task := range tasks {
-		session := s.liveSettingsSession(ctx, task)
-		if session == nil {
-			continue
+		if task == nil {
+			return nil, nil, false
 		}
-		if session.State == models.TaskSessionStateRunning {
-			waiting = append(waiting, session.ID)
+		session, err := s.liveSettingsSession(ctx, task.ID)
+		if err != nil {
+			return nil, nil, false
 		}
-		s.applyWorkflowSessionConfig(ctx, task.ID, session, step, true)
+		if session != nil {
+			sessions = append(sessions, session)
+		}
 	}
-	return waiting
+	return step, sessions, true
 }
 
-// liveSettingsSession returns the task's original session when it can still
-// run, or nil.
-func (s *Service) liveSettingsSession(ctx context.Context, task *models.Task) *models.TaskSession {
-	if task == nil {
-		return nil
-	}
-	session, err := s.originalTaskSession(ctx, task.ID)
+func (s *Service) liveSettingsSession(ctx context.Context, taskID string) (*models.TaskSession, error) {
+	session, err := s.originalTaskSession(ctx, taskID)
 	if err != nil || session == nil {
-		return nil
+		return nil, err
 	}
 	switch session.State {
 	case models.TaskSessionStateCompleted, models.TaskSessionStateFailed, models.TaskSessionStateCancelled:
-		return nil
+		return nil, nil
 	}
-	return session
+	return session, nil
 }
 
-// applyWaitingLiveChanges runs at a turn boundary. A session that changes
-// were waiting for takes its step's current settings before the next prompt.
 func (s *Service) applyWaitingLiveChanges(ctx context.Context, taskID, sessionID string) {
-	waited, done := s.liveChanges.release(sessionID)
-	if !waited {
+	pending := s.liveChanges.pending(sessionID)
+	if len(pending) == 0 {
 		return
 	}
-	s.applyCurrentStepSettings(ctx, taskID, sessionID)
-	for changeID, workspaceID := range done {
-		s.publishChangeEffective(ctx, changeID, workspaceID)
+	applied := s.applyCurrentStepSettings(ctx, taskID, sessionID)
+	s.finishLiveAttempt(ctx, sessionID, pending, applied)
+}
+
+func (s *Service) finishLiveAttempt(ctx context.Context, sessionID string, pending map[string]string, applied bool) {
+	if applied {
+		pending = s.liveChanges.release(sessionID, pending)
+	}
+	for changeID, workspaceID := range pending {
+		s.publishApplyResult(ctx, changeID, workspaceID, applied)
 	}
 }
 
-func (s *Service) applyCurrentStepSettings(ctx context.Context, taskID, sessionID string) {
+func (s *Service) applyCurrentStepSettings(ctx context.Context, taskID, sessionID string) bool {
 	if s.repo == nil || s.workflowStepGetter == nil {
-		return
+		return false
 	}
 	task, err := s.repo.GetTask(ctx, taskID)
-	if err != nil || task == nil || task.WorkflowStepID == "" {
-		return
+	if err != nil || task == nil {
+		return false
 	}
-	session := s.liveSettingsSession(ctx, task)
-	if session == nil || session.ID != sessionID {
-		return
+	session, err := s.liveSettingsSession(ctx, task.ID)
+	if err != nil {
+		return false
+	}
+	if session == nil || session.ID != sessionID || task.WorkflowStepID == "" {
+		return true
 	}
 	step, err := s.workflowStepGetter.GetStep(ctx, task.WorkflowStepID)
 	if err != nil || step == nil {
-		return
+		return false
 	}
-	s.applyWorkflowSessionConfig(ctx, task.ID, session, step, true)
+	return s.applyWorkflowSessionConfig(ctx, task.ID, session, step, true)
 }
 
-func (s *Service) publishChangeEffective(ctx context.Context, changeID, workspaceID string) {
+func (s *Service) publishApplyResult(ctx context.Context, changeID, workspaceID string, applied bool) {
 	if s.eventBus == nil {
 		return
 	}
+	eventType := events.WorkspaceChangeEffective
+	if !applied {
+		eventType = events.WorkspaceChangeApplyFailed
+	}
 	data := map[string]interface{}{"workspace_id": workspaceID, "change_id": changeID}
-	if err := s.eventBus.Publish(ctx, events.WorkspaceChangeEffective,
-		bus.NewEvent(events.WorkspaceChangeEffective, liveChangeEventSource, data)); err != nil {
-		s.logger.Warn("failed to publish workspace change effective event",
-			zap.String("change_id", changeID), zap.Error(err))
+	if err := s.eventBus.Publish(ctx, eventType, bus.NewEvent(eventType, liveChangeEventSource, data)); err != nil {
+		s.logger.Warn("failed to publish workspace change result", zap.String("change_id", changeID), zap.Error(err))
 	}
 }
 

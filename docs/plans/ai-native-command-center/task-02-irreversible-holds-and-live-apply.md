@@ -322,10 +322,16 @@ threshold stayed unchanged until confirmation and that the maintenance
 card explained permanent deletion. SQL guard and race-enabled store
 conformance passed on SQLite and an isolated PostgreSQL 16.2 instance.
 
-Live application review on 2026-12-16 verified idle and mid-turn model
-changes using the orchestrator tests. The error path still needs work.
-If step lookup or task enumeration fails, `applyStepSettingsToSessions`
-returns an empty wait list. The caller can then publish an effective
-event. At the turn boundary, the tracker also releases a session before
-the configuration call reports success. Verify failures separately from
-the case where no session needs an update.
+The 2026-12-16 live application review reproduced false acknowledgements
+on a missing step, a failed idle model switch and a failed turn-boundary
+switch. The orchestrator now distinguishes lookup errors from empty lists
+and tracks each session until its own application succeeds. A failed
+switch retries on the next ready event. An acknowledgement only releases
+changes present at the start of the attempt. The workflow service retains
+pending and failed results for history reads during the backend process.
+The receipt displays an unconfirmed state even when a failure arrives first.
+
+The focused Go run passed 50 tests, including list failure, missing step,
+failed switches, retry and overlapping changes. Race-enabled journal
+tests covered history reads and late failure events. Six web store tests,
+type checks, localization, web lint and documentation validation passed.

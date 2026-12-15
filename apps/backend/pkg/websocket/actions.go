@@ -274,6 +274,7 @@ const (
 	ActionWorkspaceChangeApplied        = "workspace.change.applied"
 	ActionWorkspaceChangeUndone         = "workspace.change.undone"
 	ActionWorkspaceChangeEffective      = "workspace.change.effective"
+	ActionWorkspaceChangeApplyFailed    = "workspace.change.apply_failed"
 	ActionAssistantHoldCreated          = "assistant.hold.created"
 	ActionAssistantHoldUpdated          = "assistant.hold.updated"
 	ActionSessionMessageAdded           = "session.message.added"

@@ -70,3 +70,18 @@ describe("workspace changes slice", () => {
     ]);
   });
 });
+
+it("preserves a failed application across late receipts until a successful retry", () => {
+  const store = makeStore();
+  const state = store.getState;
+  state().markWorkspaceChangeApplyFailed("c1");
+  state().upsertWorkspaceChange(change({ applying: true }));
+  const receipt = () => state().workspaceChanges.bySession.s1?.[0];
+  expect(receipt()).toMatchObject({ apply_failed: true, applying: false });
+  state().markWorkspaceChangeEffective("c1");
+  state().markWorkspaceChangeApplyFailed("c1");
+  state().upsertWorkspaceChange(change({ apply_failed: true }));
+  expect(receipt()).toMatchObject({ apply_failed: false, applying: false });
+  state().upsertWorkspaceChange(change({ status: "undone" }));
+  expect(receipt()?.status).toBe("undone");
+});
