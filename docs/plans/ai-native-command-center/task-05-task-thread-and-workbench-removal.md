@@ -169,3 +169,9 @@ The targeted CreatePR and PRCreate tests passed in the agentctl process and
 agent handler packages. They exercise provider requests, retries and
 association callbacks independently of the browser. No external request
 was published during validation.
+
+Chromium followed a task through automatic completion, opened its thread
+from the Done column and clicked the external review link in the header
+chip. The new tab loaded the expected intercepted GitHub URL and the
+thread remained available after closing it. The fixture supplied the PR
+association, so this test does not exercise provider creation.

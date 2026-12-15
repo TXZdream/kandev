@@ -826,6 +826,20 @@ test.describe("PR status badge", () => {
     const session = new SessionPage(testPage);
     await session.waitForLoad();
     await expectTopbarReadyState(testPage, session, "true");
+
+    const reviewUrl = "https://github.com/testorg/testrepo/pull/102";
+    await testPage
+      .context()
+      .route(reviewUrl, (route) =>
+        route.fulfill({ contentType: "text/html", body: "<title>Review 102</title>" }),
+      );
+    await session.threadPRChip().hover();
+    const link = session.prChipPopover().getByTestId("pr-popover-pr-link");
+    await expect(link).toHaveAttribute("href", reviewUrl);
+    const [review] = await Promise.all([testPage.waitForEvent("popup"), link.click()]);
+    await expect(review).toHaveTitle("Review 102");
+    await review.close();
+    await expect(session.threadPRChip()).toBeVisible();
   });
 
   /**

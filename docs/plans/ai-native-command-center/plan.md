@@ -259,8 +259,9 @@ cross-cutting requirements before closing the initiative.
   the merged Today count. Keep the collapsed Integrations entry for
   provider and plugin pages.
 - **Delivery (003.6).** Local pushes and simulated provider association
-  exercise discovery. Verify creation and opening of a new pull request
-  from a completed task separately.
+  exercise discovery. Chromium opened a simulated pull request from the
+  completed task and kept the thread available. Verify creation through
+  the provider and subsequent association in one continuous journey.
 - **Release evidence.** The assistant parity ADR is still proposed.
   PostgreSQL conformance and fork CI results remain unverified locally.
 
