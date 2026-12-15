@@ -209,6 +209,7 @@ export type SidebarLayoutNodeApi = {
 };
 
 export type SidebarLayoutApi = {
+  use_default_visibility?: boolean;
   navigation_height?: number;
   navigation_expanded?: boolean;
   version: number;

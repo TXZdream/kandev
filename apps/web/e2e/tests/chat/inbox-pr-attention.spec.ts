@@ -33,9 +33,10 @@ test("keeps grouped PR work current across heads, restart and sibling closure", 
   const task = await seedInboxPRAttention(apiClient, seedData);
   const originalLinks = await apiClient.listTaskPRs(task.id);
   await testPage.goto("/tasks");
-  const sidebar = testPage.getByTestId("sidebar-needs-you-inbox");
+  const sidebar = testPage.getByTestId("sidebar-today");
   await expect(sidebar).toContainText("1");
   await sidebar.click();
+  await testPage.getByTestId("today-inbox-link").click();
   const row = testPage.getByTestId("pr-attention-row").filter({ hasText: task.title });
   const firstPR = row.getByRole("link", { name: /#21$/ });
   await expect(row).toHaveCount(1);

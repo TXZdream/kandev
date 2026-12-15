@@ -17,12 +17,15 @@ const (
 // Resource names, icons, and actions are resolved from the live catalog; only
 // stable identities and the user's ordering choices are persisted.
 type SidebarLayout struct {
-	NavigationHeight   *int                `json:"navigation_height,omitempty"`
-	NavigationExpanded bool                `json:"navigation_expanded,omitempty"`
-	Version            int                 `json:"version"`
-	Revision           int64               `json:"revision"`
-	Nodes              []SidebarLayoutNode `json:"nodes"`
-	UnsupportedVersion bool                `json:"unsupported_version,omitempty"`
+	// UseDefaultVisibility lets each surface present its default navigation
+	// until the user explicitly saves a layout for this workspace.
+	UseDefaultVisibility bool                `json:"use_default_visibility,omitempty"`
+	NavigationHeight     *int                `json:"navigation_height,omitempty"`
+	NavigationExpanded   bool                `json:"navigation_expanded,omitempty"`
+	Version              int                 `json:"version"`
+	Revision             int64               `json:"revision"`
+	Nodes                []SidebarLayoutNode `json:"nodes"`
+	UnsupportedVersion   bool                `json:"unsupported_version,omitempty"`
 }
 
 type SidebarLayoutNode struct {
@@ -57,8 +60,9 @@ type SidebarLayoutPatch struct {
 // can safely edit it before persisting.
 func DefaultSidebarLayout() SidebarLayout {
 	return SidebarLayout{
-		Version:  SidebarLayoutVersion,
-		Revision: 0,
+		UseDefaultVisibility: true,
+		Version:              SidebarLayoutVersion,
+		Revision:             0,
 		Nodes: []SidebarLayoutNode{
 			{ID: "new-task", Kind: SidebarLayoutNodeBuiltin, Visible: true, DestinationID: "new_task"},
 			{ID: "home", Kind: SidebarLayoutNodeBuiltin, Visible: true, DestinationID: "home"},

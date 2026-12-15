@@ -192,3 +192,29 @@ it("keeps newer sidebar events authoritative when an editor response arrives lat
   expect(savedRef.current.revision).toBe(3);
   expect(savedRef.current.navigationHeight).toBe(120);
 });
+
+it.each([true, false])(
+  "submits a full phone menu with explicit reset %s",
+  async (resetRequested) => {
+    const { createDefaultUserSettings } = await import("@/lib/ssr/user-settings");
+    const draft = { ...defaultSidebarLayout(true), resetRequested };
+    const saved = defaultSidebarLayout();
+    mocks.updateUserSettings.mockResolvedValue({ settings: { revision: 1 } });
+    await submitSidebarLayout({
+      fullMenu: true,
+      catalog: [],
+      acknowledge: vi.fn(),
+      setUserSettings: vi.fn(),
+      store: { getState: () => ({ userSettings: createDefaultUserSettings() }) },
+      draftRef: { current: draft },
+      savedRef: { current: saved },
+      workspaceRef: { current: WORKSPACE_ID },
+      generationsRef: { current: new Map() },
+      requestGenerationsRef: { current: new Map() },
+      onOperationError: vi.fn(),
+    });
+    expect(mocks.updateUserSettings.mock.lastCall?.[0].sidebar_layout_state.layout).toEqual(
+      resetRequested ? null : toApiSidebarLayout(draft),
+    );
+  },
+);

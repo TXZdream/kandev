@@ -11,6 +11,7 @@ import {
   renameShortcutSection,
   validateSidebarLayout,
 } from "@/lib/sidebar/layout-operations";
+import { useSidebarMenuMode } from "@/hooks/domains/sidebar/use-sidebar-menu-mode";
 import { defaultSidebarLayout, type SidebarLayout } from "@/lib/sidebar/layout-types";
 import {
   projectSidebarLayout,
@@ -209,11 +210,13 @@ export function SidebarLayoutEditor({ embedded = false }: { embedded?: boolean }
   const { t } = useTranslation();
   const { isMobile } = useResponsiveBreakpoint();
   const catalogState = useSidebarShortcutCatalog();
-  const draftState = useSidebarDraft(catalogState.catalog);
+  const { fullMenu } = useSidebarMenuMode(isMobile);
+  const draftState = useSidebarDraft(catalogState.catalog, fullMenu);
   const builtinContext = useSidebarBuiltinContext(draftState.workspaceId ?? undefined);
   const actions = useSidebarLayoutActions(draftState);
   const validation = validateSidebarLayout(draftState.draft);
   const save = useSidebarLayoutSave({
+    fullMenu,
     workspaceId: draftState.workspaceId,
     draft: draftState.draft,
     dirty: draftState.dirty,
@@ -257,8 +260,12 @@ export function SidebarLayoutEditor({ embedded = false }: { embedded?: boolean }
   );
   const onReset = useCallback(
     () =>
-      applyDraftOperation((current) => ({ ...defaultSidebarLayout(), revision: current.revision })),
-    [applyDraftOperation],
+      applyDraftOperation((current) => ({
+        ...defaultSidebarLayout(fullMenu),
+        resetRequested: true,
+        revision: current.revision,
+      })),
+    [applyDraftOperation, fullMenu],
   );
   const projected = useSidebarLayoutProjection(
     draftState.draft,

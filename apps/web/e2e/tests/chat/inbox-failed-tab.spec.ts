@@ -32,7 +32,7 @@ test.describe("Inbox Failed tab", () => {
     // The sidebar's "someone is blocked on you" count must never move when a
     // failed task exists (AC .14) -- captured before the Failed tab is ever
     // selected, so an accidental read into the shared count would show here.
-    const sidebarInbox = testPage.getByTestId("sidebar-needs-you-inbox");
+    const sidebarInbox = testPage.getByTestId("sidebar-today");
     await expect(sidebarInbox).toBeVisible();
     const sidebarTextBeforeFailedTabSelected = await sidebarInbox.textContent();
 
@@ -95,7 +95,7 @@ test.describe("Inbox Failed tab", () => {
     await testPage.getByTestId("sidebar-workspace-trigger").click();
     await testPage.getByTestId(`sidebar-workspace-item-${workspaceB.id}`).click();
     await expect(testPage).toHaveURL((url) => url.pathname === "/");
-    await testPage.getByTestId("sidebar-needs-you-inbox").click();
+    await testPage.getByTestId("today-inbox-link").click();
     await expect(testPage).toHaveURL(/\/needs-you-inbox$/);
     // Anchor the absence check to a point after the tab strip has actually
     // rendered -- checking `toHaveCount(0)` immediately after the URL change
@@ -128,7 +128,7 @@ test.describe("Inbox Failed tab", () => {
     await testPage.getByTestId(`sidebar-workspace-item-${seedData.workspaceId}`).click();
     await expect(testPage).toHaveURL((url) => url.pathname === "/");
 
-    await testPage.getByTestId("sidebar-needs-you-inbox").click();
+    await testPage.getByTestId("today-inbox-link").click();
     await expect(testPage).toHaveURL(/\/needs-you-inbox$/);
     // Anchored the same way as the switch-to-B assertion above.
     await expect(testPage.getByRole("tab", { name: /Failed/ })).toBeVisible();
@@ -221,7 +221,7 @@ test.describe("Inbox Failed tab", () => {
     await expect(itemA).toHaveCount(0);
     await expect(workspaceTrigger).toHaveAttribute("aria-expanded", "false");
 
-    await testPage.getByTestId("sidebar-needs-you-inbox").click();
+    await testPage.getByTestId("today-inbox-link").click();
     await expect(testPage).toHaveURL(/\/needs-you-inbox$/);
     await expect(testPage.getByRole("tab", { name: /Failed/ })).toBeVisible();
 

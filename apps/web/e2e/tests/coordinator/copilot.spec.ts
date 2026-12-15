@@ -1,5 +1,6 @@
 // AC-COORDINATOR-COPILOT-002.4, -003.9, -004.x, -005.x: the coordinator
 // copilot launcher and popover (docs/plans/workspace-coordinator/task-06-copilot-wired.md).
+import { saveClassicSidebarLayout } from "../../helpers/sidebar-layout";
 import { type Locator, type Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test-base";
 import { waitForSessionState } from "../../helpers/session";
@@ -283,6 +284,7 @@ test.describe("Coordinator copilot", () => {
     apiClient,
     seedData,
   }) => {
+    await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
     await testPage.setViewportSize({ width: 1200, height: 800 });
     const coordinator = await apiClient.createCoordinator(seedData.workspaceId, {
       name: "Layout Coordinator",

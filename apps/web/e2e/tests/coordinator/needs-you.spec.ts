@@ -2,6 +2,7 @@
 // question renders as a Decide-now Needs you item with working actions, and
 // Queue groups tasks by their real PR aggregate state while the count strip
 // stays in agreement with the lists (docs/specs/coordinator/requirements/needs-you.md).
+import { saveClassicSidebarLayout } from "../../helpers/sidebar-layout";
 import { test, expect } from "../../fixtures/test-base";
 import { waitForSessionState } from "../../helpers/session";
 import { waitForHttp } from "../../helpers/causal-waits";
@@ -18,6 +19,7 @@ test.describe("Coordinator Needs you and Queue", () => {
     seedData,
   }) => {
     test.setTimeout(90_000);
+    await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
     await testPage.setViewportSize({ width: 1280, height: 1200 });
     const coordinator = await apiClient.createCoordinator(seedData.workspaceId, {
       name: "Planner",

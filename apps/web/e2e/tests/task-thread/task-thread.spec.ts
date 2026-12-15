@@ -1,4 +1,5 @@
 import { test, expect } from "../../fixtures/test-base";
+import { assertThreadWithoutWorkbench } from "../../helpers/layout-assertions";
 import { closeTaskPanel, openTaskPanel } from "../../helpers/task-panels";
 
 test.describe("Task Thread", () => {
@@ -13,7 +14,7 @@ test.describe("Task Thread", () => {
       workflow_step_id: seedData.startStepId,
     });
 
-    await testPage.goto(`/t/${task.id}?mode=agent&simple=1`);
+    await testPage.goto(`/t/${task.id}?mode=agent&simple=1&layout=workbench&panel=files`);
     const thread = testPage.getByTestId("task-thread");
     await expect(thread).toBeVisible();
     await expect(testPage.getByTestId("task-thread-title")).toHaveText("Task thread check");
@@ -22,6 +23,7 @@ test.describe("Task Thread", () => {
     await expect(outcome.locator('svg[aria-hidden="true"]')).toBeVisible();
     await expect(testPage.getByTestId("task-thread-stage")).toBeVisible();
 
+    await assertThreadWithoutWorkbench(thread);
     await openTaskPanel(testPage, "plan");
     // The panel docks beside the thread, so the conversation stays usable.
     await thread.locator(".tiptap.ProseMirror").click();

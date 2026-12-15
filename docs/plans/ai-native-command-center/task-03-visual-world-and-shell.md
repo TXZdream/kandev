@@ -100,3 +100,11 @@ as recorded above. The six Task Thread outcomes now pair an icon with a label. C
 measurements against the built theme background ranged from 5.54 to 9.41
 in light mode and 5.26 to 10.41 in dark mode. This check covers the thread
 header. The default rail still includes the integrations disclosure.
+
+The user service distinguishes default and explicitly saved layouts. The
+default desktop rail shows the Today attention badge, Board, the collapsed
+Integrations group, tasks and System Setup. The separate Inbox opens from
+Today's header. Optional rows remain available through customization.
+Desktop Chromium verified the default rail, saved coordinator visibility
+and the Assistant across navigation. Mobile Chrome verified the full menu,
+first customization and saving the same layout in Settings.

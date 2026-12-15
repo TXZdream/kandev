@@ -1,5 +1,8 @@
 import { test, expect } from "../../fixtures/test-base";
-import { assertNoDocumentHorizontalOverflow } from "../../helpers/layout-assertions";
+import {
+  assertNoDocumentHorizontalOverflow,
+  assertThreadWithoutWorkbench,
+} from "../../helpers/layout-assertions";
 
 const MIN_TOUCH_TARGET_PX = 44;
 
@@ -16,6 +19,7 @@ test.describe("Task Thread on a phone", () => {
     });
     await testPage.goto(`/t/${task.id}`);
     await expect(testPage.getByTestId("task-thread")).toBeVisible();
+    await assertThreadWithoutWorkbench(testPage.getByTestId("task-thread"));
     for (const id of ["task-thread-back", "task-thread-panels"]) {
       const box = await testPage.getByTestId(id).boundingBox();
       expect(box?.height ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);

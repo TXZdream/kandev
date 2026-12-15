@@ -38,18 +38,27 @@ export type SidebarLayout = {
   revision: number;
   nodes: SidebarLayoutNode[];
   unsupportedVersion?: boolean;
+  /** Only an explicit reset restores surface-specific defaults. */
+  resetRequested?: boolean;
 };
 
 export type SidebarBuiltinNodeId = BuiltinLayoutNodeId;
 
-export function defaultSidebarLayout(): SidebarLayout {
+const OPTIONAL_DESKTOP_SECTIONS = new Set([
+  "needs_you_inbox",
+  "coordinators",
+  "automations",
+  "canvases",
+]);
+
+export function defaultSidebarLayout(fullMenu = false): SidebarLayout {
   return {
     version: SIDEBAR_LAYOUT_VERSION,
     revision: 0,
     nodes: BUILTIN_LAYOUT_NODES.map(({ id, destinationId }) => ({
       id,
       kind: "builtin",
-      visible: true,
+      visible: fullMenu || !OPTIONAL_DESKTOP_SECTIONS.has(destinationId),
       destinationId,
     })),
   };
@@ -59,14 +68,20 @@ export function targetKey(target: SidebarShortcutTarget): string {
   return `${target.kind}:${target.id}`;
 }
 
-export function fromApiSidebarLayout(value: SidebarLayoutApi | null | undefined): SidebarLayout {
-  if (!value) return defaultSidebarLayout();
+export function fromApiSidebarLayout(
+  value: SidebarLayoutApi | null | undefined,
+  fullMenu = false,
+): SidebarLayout {
+  if (!value) return defaultSidebarLayout(fullMenu);
   if (value.version !== SIDEBAR_LAYOUT_VERSION) {
     return {
-      ...defaultSidebarLayout(),
+      ...defaultSidebarLayout(fullMenu),
       revision: Math.max(0, value.revision),
       unsupportedVersion: true,
     };
+  }
+  if (value.use_default_visibility) {
+    return { ...defaultSidebarLayout(fullMenu), revision: Math.max(0, value.revision) };
   }
   return {
     version: value.version,

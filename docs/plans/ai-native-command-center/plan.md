@@ -229,10 +229,10 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 
 | Flow | Criteria | Spec (project) |
 | --- | --- | --- |
-| From Home, ask to add a workflow stage; receipt appears; board shows it; undo removes it | 001.1, 001.3, 001.4, 002.8 | `assistant-parity.spec.ts` (chromium) |
+| From Home, ask to add a workflow stage; receipt appears; board shows it; undo removes it | 001.1, 001.3, 001.4, 002.8 | `goal-task.spec.ts` (chromium) |
 | Same request from a task thread succeeds | 001.1 | `assistant-parity.spec.ts` |
 | Task deletion is held and confirmed in Today | 001.6, 002.3 | `config-management.spec.ts` (chromium), `assistant_holds_test.go` (repeat confirmation) |
-| Empty workspace starter prompt to created task card | 002.4, 002.6 | `today-inbox.spec.ts` (chromium) |
+| Empty workspace starter prompt to created task card | 002.4, 002.6 | `today-inbox.spec.ts` and `goal-task.spec.ts` (chromium) |
 | Inbox, assistant sheet, task thread on phone; 44px targets; no overflow | 002.7, 003.1, 005.5 | `mobile-today-inbox.spec.ts`, `mobile-task-thread.spec.ts` (mobile-chrome) |
 | Task thread has no IDE DOM; legacy params open cleanly | 003.5, 003.7 | `task-thread.spec.ts` (chromium) |
 | Overlay apply keeps route and draft; `/settings/...` link opens overlay | 004.1-004.3, 004.7 | `in-place-config.spec.ts` (chromium + mobile-chrome) |

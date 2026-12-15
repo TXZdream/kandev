@@ -17,6 +17,7 @@ import type { ShortcutCatalogEntry } from "@/lib/sidebar/shortcut-catalog";
 import type { UserSettingsState } from "@/lib/state/slices/settings/types";
 
 type SaveContext = {
+  fullMenu?: boolean;
   catalog: ShortcutCatalogEntry[];
   acknowledge: (workspaceId: string, nextSaved: SidebarLayout, applyDraft: boolean) => void;
   setUserSettings: (settings: UserSettingsState) => void;
@@ -30,6 +31,7 @@ type SaveContext = {
 };
 
 export async function submitSidebarLayout({
+  fullMenu = false,
   catalog,
   acknowledge,
   setUserSettings,
@@ -53,14 +55,14 @@ export async function submitSidebarLayout({
     sidebar_layout_state: {
       workspace_id: submittedWorkspaceId,
       expected_revision: submittedRevision,
-      layout: toApiSidebarLayout(submitted),
+      layout: submitted.resetRequested ? null : toApiSidebarLayout(submitted),
     },
   });
   const accepted = mapLatestUserSettingsResponse(response, store.getState().userSettings);
   const latest = accepted.sidebarLayoutsByWorkspace?.[submittedWorkspaceId];
   const next = latest
-    ? fromApiSidebarLayout(latest)
-    : { ...submitted, revision: submittedRevision + 1 };
+    ? fromApiSidebarLayout(latest, fullMenu)
+    : { ...submitted, resetRequested: false, revision: submittedRevision + 1 };
   if (requestGenerationsRef.current.get(submittedWorkspaceId) !== submittedRequestGeneration) {
     return;
   }
@@ -83,6 +85,7 @@ export async function submitSidebarLayout({
 }
 
 function useLatestSidebarLayout({
+  fullMenu = false,
   workspaceId,
   catalog,
   acknowledge,
@@ -93,6 +96,7 @@ function useLatestSidebarLayout({
   draftRef,
   setStatus,
 }: {
+  fullMenu?: boolean;
   workspaceId: string | null;
   catalog: ShortcutCatalogEntry[];
   acknowledge: (workspaceId: string, nextSaved: SidebarLayout, applyDraft: boolean) => void;
@@ -120,7 +124,7 @@ function useLatestSidebarLayout({
       const response = await fetchUserSettings({ cache: "no-store" });
       const accepted = mapLatestUserSettingsResponse(response, store.getState().userSettings);
       const latest = accepted.sidebarLayoutsByWorkspace?.[requestedWorkspaceId];
-      const next = latest ? fromApiSidebarLayout(latest) : defaultSidebarLayout();
+      const next = latest ? fromApiSidebarLayout(latest, fullMenu) : defaultSidebarLayout(fullMenu);
       if (latestAttemptRef.current !== requestedAttempt) return;
       const recoverUnsupportedDraft =
         draftRef.current.unsupportedVersion === true && next.unsupportedVersion !== true;
@@ -158,6 +162,7 @@ function useLatestSidebarLayout({
     acknowledge,
     catalog,
     draftRef,
+    fullMenu,
     savedRef,
     setStatus,
     setUserSettings,
@@ -205,6 +210,7 @@ function discardSidebarLayout({
 }
 
 type SidebarLayoutSaveProps = {
+  fullMenu?: boolean;
   workspaceId: string | null;
   draft: SidebarLayout;
   dirty: boolean;
@@ -224,6 +230,7 @@ type SidebarLayoutSaveProps = {
 };
 
 export function useSidebarLayoutSave({
+  fullMenu = false,
   workspaceId,
   draft,
   dirty,
@@ -251,6 +258,7 @@ export function useSidebarLayoutSave({
     setSaveError(null);
   }, [workspaceId]);
   const { latestLoading, loadLatest } = useLatestSidebarLayout({
+    fullMenu,
     workspaceId,
     catalog,
     acknowledge,
@@ -273,6 +281,7 @@ export function useSidebarLayoutSave({
       const requestedAttempt = ++saveAttemptRef.current;
       try {
         await submitSidebarLayout({
+          fullMenu,
           catalog,
           acknowledge,
           setUserSettings,

@@ -22,6 +22,10 @@ Today has three lists for the current workspace:
 - **Running:** tasks with an agent at work.
 - **Done:** tasks finished in the last 24 hours, with a summary from the latest agent reply when available. Otherwise the row shows the start of the task description. Select **Show earlier** for older ones.
 
+The number beside **Today** shows requests for your attention, including pull requests. Use the inbox icon in the Today header for the full **Inbox**, including the Failed tab.
+
+On desktop, right-click a navigation item to show **Inbox**, **Coordinators**, **Automations** or **Canvases** in the rail. **Integrations** starts collapsed. Your saved choices take precedence over these defaults. The phone menu keeps the full set of available tools until you customize it.
+
 **Board** in the rail opens the workflow board when you want to see every task by stage. Links that select a board item open the board.
 
 An empty workspace shows starter goals named after its first repository. Selecting one fills the composer.

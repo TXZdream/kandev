@@ -256,6 +256,7 @@ describe("AppSidebarPrimaryNav — Needs-you Inbox nav entry", () => {
 
     const link = screen.getByRole("link", { name: "Inbox" });
     expect(link.textContent).toContain("3");
+    expect(screen.getByTestId("sidebar-today").textContent).toContain("3");
   });
 
   it("presents the count as capped when the list is truncated (AC .14)", () => {

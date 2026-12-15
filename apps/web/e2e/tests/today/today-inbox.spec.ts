@@ -4,6 +4,13 @@ import { KanbanPage } from "../../pages/kanban-page";
 test.describe("Today Inbox", () => {
   test("keeps a starter goal in the Assistant while navigating to Board", async ({ testPage }) => {
     await testPage.goto("/");
+    const sidebar = testPage.getByTestId("app-sidebar");
+    await expect(sidebar.getByTestId("sidebar-today")).toBeVisible();
+    await expect(sidebar.getByTestId("sidebar-node-integrations")).toBeVisible();
+    for (const section of ["needs-you-inbox", "coordinators", "automations", "canvases"]) {
+      await expect(sidebar.getByTestId(`sidebar-node-${section}`)).toHaveCount(0);
+    }
+    await expect(testPage.getByTestId("today-inbox-link")).toBeVisible();
     const starter = testPage.getByTestId("today-starter").first();
     await expect(starter).toBeVisible();
     const goal = await starter.innerText();

@@ -3,7 +3,7 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useFeature } from "@/hooks/domains/features/use-feature";
-import { useOfficeModeState } from "@/hooks/use-in-office";
+import { useSidebarMenuMode } from "./use-sidebar-menu-mode";
 import { useAppStore } from "@/components/state-provider";
 import { useSidebarShortcutCatalog } from "./use-sidebar-shortcut-catalog";
 import { useShortcutActivity } from "./use-shortcut-activity";
@@ -22,9 +22,12 @@ export function useHasSavedSidebarLayout(): boolean {
   });
 }
 
-export function useSidebarLayoutNavigation({ active = true }: { active?: boolean } = {}) {
+export function useSidebarLayoutNavigation({
+  active = true,
+  mobile = false,
+}: { active?: boolean; mobile?: boolean } = {}) {
   const { t } = useTranslation();
-  const inOffice = useOfficeModeState() === "office";
+  const { inOffice, fullMenu } = useSidebarMenuMode(mobile);
   const needsYouInbox = useFeature("needsYouInbox");
   const canvasesEnabled = useFeature("canvases");
   const coordinatorEnabled = useFeature("coordinator");
@@ -36,7 +39,10 @@ export function useSidebarLayoutNavigation({ active = true }: { active?: boolean
       : undefined;
   });
   const catalog = useSidebarShortcutCatalog({ active });
-  const layout = useMemo(() => fromApiSidebarLayout(savedLayout), [savedLayout]);
+  const layout = useMemo(
+    () => fromApiSidebarLayout(savedLayout, fullMenu),
+    [savedLayout, fullMenu],
+  );
   const builtinContext = useMemo<BuiltinLayoutContext>(
     () => ({
       hasWorkspace: Boolean(workspaceId),

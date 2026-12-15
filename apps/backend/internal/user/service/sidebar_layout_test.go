@@ -23,7 +23,7 @@ func TestSidebarLayoutDefaultsAreProjectedPerWorkspace(t *testing.T) {
 		if !ok {
 			t.Fatalf("workspace %q has no sidebar layout", workspaceID)
 		}
-		if layout.Version != models.SidebarLayoutVersion || layout.Revision != 0 {
+		if !layout.UseDefaultVisibility || layout.Version != models.SidebarLayoutVersion || layout.Revision != 0 {
 			t.Fatalf("workspace %q layout = %+v, want version %d revision 0", workspaceID, layout, models.SidebarLayoutVersion)
 		}
 	}
@@ -41,12 +41,16 @@ func TestSidebarLayoutPatchIsScopedAndRevisionChecked(t *testing.T) {
 			"expected_revision": 0,
 			"layout": {
 				"version": 1,
+				"use_default_visibility": true,
 				"nodes": [{"id":"home","kind":"builtin","visible":false,"destination_id":"home"}]
 			}
 		}
 	}`))
 	if err != nil {
 		t.Fatal(err)
+	}
+	if got.SidebarLayoutsByWorkspace["a"].UseDefaultVisibility {
+		t.Fatal("customization did not override default visibility")
 	}
 	if got.SidebarLayoutsByWorkspace["a"].Revision != 1 || got.SidebarLayoutsByWorkspace["a"].Nodes[0].Visible {
 		t.Fatalf("workspace a layout = %+v, want hidden home at revision 1", got.SidebarLayoutsByWorkspace["a"])
@@ -78,6 +82,9 @@ func TestSidebarLayoutPatchIsScopedAndRevisionChecked(t *testing.T) {
 		t.Fatal(err)
 	}
 	resetLayout := reset.SidebarLayoutsByWorkspace["a"]
+	if !resetLayout.UseDefaultVisibility {
+		t.Fatal("reset did not restore default visibility")
+	}
 	if resetLayout.Revision != 2 {
 		t.Fatalf("reset revision = %d, want 2", resetLayout.Revision)
 	}

@@ -39,7 +39,7 @@ export function MobileSidebarCustomization({
   const { t } = useTranslation();
   const router = useRouter();
   const [open, setOpen] = useState(false);
-  const { mutate, preferences, enabled, status } = useSidebarCustomization(catalog);
+  const { mutate, preferences, enabled, status } = useSidebarCustomization(catalog, true);
   const fast = useAppStore((s) => s.userSettings.sidebarFastActionsEnabled);
   const style = useAppStore((s) => s.userSettings.sidebarNewTaskStyle);
   const busy = status === "saving";

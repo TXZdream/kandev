@@ -386,6 +386,20 @@ workspace_changes:
   color + icon + label, 72ch prose measure, monospace limited to branch, commit,
   and PR identifiers.
 
+## Default navigation
+
+The default desktop kanban rail shows Today with its attention count,
+Board, active tasks and System Setup. New Task and Assistant are actions.
+Integrations remains collapsed by default for access to provider and plugin
+destinations. The Today header links to the full Inbox.
+
+The user service marks a new or reset workspace layout with
+`use_default_visibility`. The desktop projection hides the separate Inbox,
+Coordinators, Automations and Canvases rows, while Office, the phone menu
+and a selected Threads home keep their existing navigation. A saved layout
+clears the marker and uses explicit visibility on all surfaces. The revision
+still advances on reset so stale writes cannot overwrite a newer choice.
+
 ## Assistant panel
 
 - `AssistantHost` (`apps/web/components/assistant/`) replaces

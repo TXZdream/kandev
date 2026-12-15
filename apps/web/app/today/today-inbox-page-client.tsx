@@ -2,7 +2,9 @@
 
 import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
-import { IconHistory } from "@tabler/icons-react";
+import { useFeature } from "@/hooks/domains/features/use-feature";
+import { NEEDS_YOU_INBOX_HREF } from "@/lib/navigation/needs-you-inbox-destination";
+import { IconInbox, IconHistory } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import Link from "@/components/routing/app-link";
 import { CHANGE_HISTORY_HREF } from "@/lib/links";
@@ -73,6 +75,22 @@ function TodayRunningGroup({ tasks }: { tasks: Task[] }) {
   );
 }
 
+function InboxLink() {
+  const { t } = useTranslation();
+  if (!useFeature("needsYouInbox")) return null;
+  return (
+    <Link
+      href={NEEDS_YOU_INBOX_HREF}
+      data-testid="today-inbox-link"
+      title={t("sidebar:inbox")}
+      aria-label={t("sidebar:inbox")}
+      className="inline-flex size-8 items-center justify-center rounded-md text-muted-foreground hover:bg-accent hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 max-md:size-11 pointer-coarse:size-11"
+    >
+      <IconInbox className="size-4" aria-hidden="true" />
+    </Link>
+  );
+}
+
 function ChangeHistoryLink() {
   const { t } = useTranslation();
   return (
@@ -126,6 +144,7 @@ export function TodayInboxPageClient() {
       scroll="none"
       actions={
         <>
+          <InboxLink />
           <WorkspaceDefaultsButton />
           <ChangeHistoryLink />
         </>

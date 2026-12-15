@@ -1,5 +1,25 @@
 import { expect, type Locator } from "@playwright/test";
 
+/** Standard task sessions have no embedded development workspace. */
+export async function assertThreadWithoutWorkbench(thread: Locator) {
+  await expect(
+    thread.locator(
+      [
+        ".dockview-theme-dark",
+        ".dockview-theme-light",
+        ".dv-dockview",
+        ".monaco-editor",
+        ".xterm",
+        '[data-testid="file-tree"]',
+        '[data-testid="diff-viewer"]',
+        '[data-testid="quick-terminal"]',
+        '[data-testid="open-in-editor"]',
+        'iframe[src*="vscode"]',
+      ].join(","),
+    ),
+  ).toHaveCount(0);
+}
+
 export type ElementBox = { x: number; y: number; width: number; height: number };
 
 export async function requireBox(locator: Locator, label: string): Promise<ElementBox> {

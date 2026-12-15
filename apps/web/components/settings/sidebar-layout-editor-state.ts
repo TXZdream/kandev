@@ -16,7 +16,12 @@ import {
 import type { DraftOperation } from "./sidebar-layout-editor-types";
 
 export function layoutValue(layout: SidebarLayout): string {
-  return JSON.stringify([layout.nodes, layout.navigationHeight, layout.navigationExpanded]);
+  return JSON.stringify([
+    layout.nodes,
+    layout.navigationHeight,
+    layout.navigationExpanded,
+    Boolean(layout.resetRequested),
+  ]);
 }
 
 export function validationCopy(code: string, t: (key: string) => string): string {
@@ -41,13 +46,14 @@ export function operationCode(error: unknown): string {
 function sameScopeLayout(
   layouts: Record<string, Parameters<typeof fromApiSidebarLayout>[0]> | undefined,
   workspaceId: string,
+  fullMenu: boolean,
 ): SidebarLayout {
-  return fromApiSidebarLayout(layouts?.[workspaceId]);
+  return fromApiSidebarLayout(layouts?.[workspaceId], fullMenu);
 }
 
 type ScopedDraft = { saved: SidebarLayout; draft: SidebarLayout };
 
-export function useSidebarDraft(catalog: ShortcutCatalogEntry[]) {
+export function useSidebarDraft(catalog: ShortcutCatalogEntry[], fullMenu = false) {
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
   const layouts = useAppStore((state) => state.userSettings.sidebarLayoutsByWorkspace);
   const setUserSettings = useAppStore((state) => state.setUserSettings);
@@ -56,10 +62,12 @@ export function useSidebarDraft(catalog: ShortcutCatalogEntry[]) {
   const fallback = useMemo(
     () =>
       materializeSidebarPluginNodes(
-        workspaceId ? sameScopeLayout(layouts, workspaceId) : defaultSidebarLayout(),
+        workspaceId
+          ? sameScopeLayout(layouts, workspaceId, fullMenu)
+          : defaultSidebarLayout(fullMenu),
         catalog,
       ),
-    [catalog, layouts, workspaceId],
+    [catalog, fullMenu, layouts, workspaceId],
   );
   const [scopes, setScopes] = useState<Record<string, ScopedDraft>>({});
   const stored = scopes[scopeKey];
@@ -111,9 +119,12 @@ export function useSidebarDraft(catalog: ShortcutCatalogEntry[]) {
   useEffect(() => {
     if (!workspaceId || !stored || stored.saved.revision === authoritativeRevision) return;
     if (layoutValue(stored.draft) !== layoutValue(stored.saved)) return;
-    const next = materializeSidebarPluginNodes(sameScopeLayout(layouts, workspaceId), catalog);
+    const next = materializeSidebarPluginNodes(
+      sameScopeLayout(layouts, workspaceId, fullMenu),
+      catalog,
+    );
     updateScope({ saved: next, draft: next });
-  }, [authoritativeRevision, catalog, layouts, stored, updateScope, workspaceId]);
+  }, [authoritativeRevision, catalog, fullMenu, layouts, stored, updateScope, workspaceId]);
 
   return {
     workspaceId,
@@ -150,7 +161,10 @@ export function useSidebarLayoutActions({
     (operation: DraftOperation): boolean => {
       if (draftRef.current.unsupportedVersion) return false;
       try {
-        const next = operation(draftRef.current);
+        const current = draftRef.current;
+        const next = operation(
+          current.resetRequested ? { ...current, resetRequested: false } : current,
+        );
         draftRef.current = next;
         generationsRef.current.set(scopeKey, (generationsRef.current.get(scopeKey) ?? 0) + 1);
         setDraft(next);

@@ -13,7 +13,7 @@ import (
 
 const createTaskFromGoalDescription = `Create a Kandev task from a goal the user typed. Kandev picks the repository (the one you pass, else the one most recently used in this workspace, else the only one), the workflow, and the workspace's default agent, then starts the task.
 Results by status:
-- created: show the user the task title and the chosen repository, workflow, and agent. They can change any of them.
+- resolved: show the task title, repository, workflow, and agent. The task has started. Its card lets the user change the workflow.
 - ambiguous: create nothing. Ask the user which repository with ask_user_question_kandev, offering candidates as options, then call again with repository_id.
 - no_repository or no_workflow: create nothing. Tell the user the workspace needs a repository or workflow first.`
 

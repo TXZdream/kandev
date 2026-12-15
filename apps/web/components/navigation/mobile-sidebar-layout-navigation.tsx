@@ -411,6 +411,7 @@ export function MobileSidebarLayoutNavigation({
 }: MobileSidebarLayoutNavigationProps) {
   const { workspaceId, catalog, projection, activity } = useSidebarLayoutNavigation({
     active: true,
+    mobile: true,
   });
   const workspaceMode = useOfficeModeState();
   const openQuickChat = useQuickChatLauncher(workspaceId);

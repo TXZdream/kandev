@@ -1,4 +1,5 @@
 "use client";
+import { useSidebarMenuMode } from "./use-sidebar-menu-mode";
 import { useCallback, useEffect, useRef, useState } from "react";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
 import { fetchUserSettings, updateUserSettings } from "@/lib/api/domains/settings-api";
@@ -39,8 +40,11 @@ function writerFor(store: Store) {
   let writer = writers.get(store);
   if (!writer) {
     writer = createSidebarWriter({
-      read: (workspaceId) =>
-        fromApiSidebarLayout(store.getState().userSettings.sidebarLayoutsByWorkspace[workspaceId]),
+      read: (workspaceId, fullMenu) =>
+        fromApiSidebarLayout(
+          store.getState().userSettings.sidebarLayoutsByWorkspace[workspaceId],
+          fullMenu,
+        ),
       write: async (workspaceId, layout) => {
         if (layout.unsupportedVersion)
           throw new ApiError("settings:sidebarLayoutInvalidError", 400, null);
@@ -58,7 +62,8 @@ function writerFor(store: Store) {
   return writer;
 }
 
-export function useSidebarCustomization(catalog: ShortcutCatalogEntry[] = []) {
+export function useSidebarCustomization(catalog: ShortcutCatalogEntry[] = [], mobile = false) {
+  const { fullMenu } = useSidebarMenuMode(mobile);
   const store = useAppStoreApi();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
   const unsupported = useAppStore((s) =>
@@ -90,14 +95,18 @@ export function useSidebarCustomization(catalog: ShortcutCatalogEntry[] = []) {
     (operation: SidebarMutation) => {
       if (!workspaceId || unsupported) return Promise.resolve();
       return run(() =>
-        writerFor(store)(workspaceId, (current) => {
-          const editable = materializeSidebarPluginNodes(current, catalog);
-          const next = operation(editable);
-          return next === editable ? current : next;
-        }),
+        writerFor(store)(
+          workspaceId,
+          (current) => {
+            const editable = materializeSidebarPluginNodes(current, catalog);
+            const next = operation(editable);
+            return next === editable ? current : next;
+          },
+          fullMenu,
+        ),
       );
     },
-    [catalog, run, store, unsupported, workspaceId],
+    [catalog, fullMenu, run, store, unsupported, workspaceId],
   );
   const preferences = useCallback(
     (patch: UserSettingsUpdatePayload) =>

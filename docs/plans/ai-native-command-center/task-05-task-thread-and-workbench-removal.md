@@ -148,3 +148,12 @@ Pending clarification forms sit above the transcript in a Task Thread.
 Desktop Chromium verified choice submission, resizing, expansion and
 restoration. Mobile Chrome verified choice submission, resizing with a
 draft and draft retention across task navigation.
+
+Chromium and mobile Chrome checked that a standard task does not mount the
+old editor, file tree, terminal or diff surfaces. The desktop run included
+legacy layout, panel and mode parameters. A scan of 505 built web assets
+found no Dockview, Monaco, VS Code webview or Pierre Diffs package markers.
+Local Git pushes against the test server triggered GitHub PR and GitLab MR
+association and survived reloads. Separate tests verified ready-to-merge
+and merged status. These tests use simulated provider data and do not
+verify creating a pull request on a live provider.

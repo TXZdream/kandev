@@ -1,6 +1,11 @@
 import { describe, expect, it } from "vitest";
 import { CoordinatorIcon } from "@/lib/coordinator/icon";
-import { defaultSidebarLayout, type SidebarLayout } from "./layout-types";
+import {
+  defaultSidebarLayout,
+  fromApiSidebarLayout,
+  toApiSidebarLayout,
+  type SidebarLayout,
+} from "./layout-types";
 import { materializeSidebarPluginNodes, projectSidebarLayout } from "./layout-projection";
 
 const SLACK_ID = "plugin:p:slack";
@@ -41,6 +46,26 @@ const EXPECTED_NODE_LABELS = [
 ];
 
 describe("sidebar layout projection", () => {
+  it("keeps the desktop rail compact after reset and honors explicit layouts", () => {
+    const visible = (layout: SidebarLayout) =>
+      layout.nodes.filter((node) => node.visible).map((node) => node.id);
+    const full = toApiSidebarLayout({
+      ...defaultSidebarLayout(),
+      revision: 2,
+      nodes: defaultSidebarLayout().nodes.map((node) => ({ ...node, visible: true })),
+    });
+    const reset = { ...full, use_default_visibility: true };
+    expect(visible(fromApiSidebarLayout(reset))).toEqual([
+      "new-task",
+      "home",
+      "inbox",
+      "integrations",
+    ]);
+    expect(visible(fromApiSidebarLayout(reset, true))).toContain("automations");
+    expect(visible(fromApiSidebarLayout(full))).toContain("coordinators");
+    expect(visible(fromApiSidebarLayout(undefined))).toEqual(visible(fromApiSidebarLayout(reset)));
+  });
+
   it("keeps protected defaults and appends newly registered plugin entries", () => {
     const projected = projectSidebarLayout(defaultSidebarLayout(), catalog, {
       builtinLabels: {

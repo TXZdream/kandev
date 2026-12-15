@@ -1,6 +1,7 @@
 // AC-COORDINATOR-NEEDS-YOU-006.4, -007.1..007.5: the coordinator route's
 // missing/empty/failure states (docs/specs/coordinator/requirements/needs-you.md,
 // #routes-and-sidebar, #failure-and-recovery).
+import { saveClassicSidebarLayout } from "../../helpers/sidebar-layout";
 import { test, expect } from "../../fixtures/test-base";
 import { waitForHttp, watchWs } from "../../helpers/causal-waits";
 import { linkToCoordinator, linkToCoordinatorNeedsYou } from "../../../lib/coordinator/links";
@@ -37,6 +38,7 @@ test.describe("Coordinator missing/empty/failure states", () => {
       await apiClient.saveUserSettings({ sidebar_fast_actions_enabled: fastActions });
       const workspace = await apiClient.createWorkspace(`Coordinator Empty Sidebar ${Date.now()}`);
       try {
+        await saveClassicSidebarLayout(apiClient, workspace.id);
         await testPage.goto("/board");
         await testPage.getByTestId("sidebar-workspace-trigger").click();
         await testPage.getByTestId(`sidebar-workspace-item-${workspace.id}`).click();

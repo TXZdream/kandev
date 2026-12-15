@@ -33,6 +33,9 @@ export function AppSidebarHomeItem({ collapsed }: { collapsed: boolean }) {
   const mode = useOfficeModeState();
   const pathname = usePathname();
   const inOffice = mode === "office";
+  const today = mode === "kanban" && startupPage !== "threads";
+  const count = useAppStore(selectAttentionCount);
+  const capped = useAppStore(selectAttentionTruncated);
   const homeHref =
     mode === "unknown" ? undefined : homeDestinationHref({ workspaceId, inOffice, startupPage });
 
@@ -40,6 +43,9 @@ export function AppSidebarHomeItem({ collapsed }: { collapsed: boolean }) {
     <>
       <AppSidebarNavItem
         icon={IconHome}
+        testId={today ? "sidebar-today" : undefined}
+        badge={today ? count : undefined}
+        badgeSuffix={today && capped ? "+" : undefined}
         label={t(homeDestinationLabelKey({ inOffice: mode !== "kanban", startupPage }))}
         // The same rule the brand link resolves through, so the two "home"
         // affordances in this header can never point at different URLs.

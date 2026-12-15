@@ -7,6 +7,7 @@ import { ApiError } from "@/lib/api/client";
 
 const mocks = vi.hoisted(() => ({ update: vi.fn(), fetch: vi.fn() }));
 let state = {
+  features: { office: false },
   workspaces: { activeId: "a" },
   userSettings: createDefaultUserSettings(),
   setUserSettings: (next: ReturnType<typeof createDefaultUserSettings>) => {
@@ -127,4 +128,27 @@ it("retains acknowledged preferences and reports the original error if refresh a
   expect(mocks.fetch).toHaveBeenCalledOnce();
   expect(result.current.status).toBe("error");
   expect(state.userSettings.sidebarFastActionsEnabled).toBe(false);
+});
+
+it("preserves other phone tools when the first edit hides Coordinators", async () => {
+  const initial = {
+    ...toApiSidebarLayout(defaultSidebarLayout(true)),
+    revision: 4,
+    use_default_visibility: true,
+  };
+  state.userSettings.sidebarLayoutsByWorkspace = { a: initial };
+  mocks.update.mockResolvedValue({ settings: { revision: 5 } });
+  const { result } = renderHook(() => useSidebarCustomization([], true));
+  await act(async () => {
+    await result.current.mutate((layout) => toggleNodeVisibility(layout, "coordinators", false));
+  });
+  const patch = mocks.update.mock.calls[0][0].sidebar_layout_state;
+  expect(patch.expected_revision).toBe(4);
+  expect(patch.layout.nodes).toEqual(
+    expect.arrayContaining([
+      expect.objectContaining({ id: "coordinators", visible: false }),
+      expect.objectContaining({ id: "automations", visible: true }),
+      expect.objectContaining({ id: "canvases", visible: true }),
+    ]),
+  );
 });

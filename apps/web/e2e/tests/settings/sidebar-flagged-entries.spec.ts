@@ -1,3 +1,4 @@
+import { saveClassicSidebarLayout } from "../../helpers/sidebar-layout";
 import { expect, test } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
 import {
@@ -50,6 +51,7 @@ test("customizes Coordinator independently and retains its choice while the feat
 
   try {
     await resetSidebar(apiClient, seedData.workspaceId);
+    await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
     await page.goto("/tasks");
     const sidebar = page.getByTestId("app-sidebar");
     const coordinatorNode = sidebar.getByTestId("sidebar-node-coordinators");

@@ -925,6 +925,8 @@ func (s *Service) MoveTaskWithOptions(
 		EntryOptions:             entryOptions,
 	}
 
+	s.journalAssistantStage(ctx, result, resultFromWorkflowID, targetStep, opts.StepHistoryActor)
+
 	// An optioned move (moveID != "") always changed step at read time —
 	// ValidateEntryOptions rejects a position-only optioned move — so a
 	// committed write with no transition means the task already occupied
@@ -934,7 +936,6 @@ func (s *Service) MoveTaskWithOptions(
 	// task.moved, so the marker would strand and the override silently never
 	// apply. Clear it and report the conflict instead of returning a MoveID and
 	// EntryOptions the orchestrator will never consume.
-	s.journalAssistantStage(ctx, result, resultFromWorkflowID, targetStep, opts.StepHistoryActor)
 	if moveID != "" && !resultTransitioned {
 		return s.rejectStrandedOptionedMove(ctx, task, resultFromWorkflowID)
 	}

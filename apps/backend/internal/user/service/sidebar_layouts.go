@@ -227,6 +227,7 @@ func applySidebarLayoutPatch(settings *models.UserSettings, req *UpdateUserSetti
 	next := models.DefaultSidebarLayout()
 	if patch.Layout != nil {
 		next = *patch.Layout
+		next.UseDefaultVisibility = false
 	}
 	next.Version = models.SidebarLayoutVersion
 	next.Revision = patch.ExpectedRevision + 1
