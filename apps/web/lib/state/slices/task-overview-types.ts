@@ -14,6 +14,7 @@ export type TaskOverviewRead = {
   scope: string;
   changes: Record<string, TaskOverviewPatch | null>;
   bytes: number;
+  count: number;
 };
 
 export type TaskOverviewState = {

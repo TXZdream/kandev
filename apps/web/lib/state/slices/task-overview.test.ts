@@ -218,6 +218,15 @@ it("reconciles real task updates across an older read without restoring deleted 
 it("rejects expired read protection after overflow or a context change", () => {
   const store = sharedStore();
   const read = store.getState().beginTaskOverviewRead();
+  for (const title of ["One", "Two"]) {
+    store.setState((state) => ({
+      taskOverview: recordTaskOverviewChange(state.taskOverview, "deleted-0", {
+        id: "deleted-0",
+        title,
+      }),
+    }));
+  }
+  expect(store.getState().taskOverview.reads[read].count).toBe(1);
   for (let index = 0; index <= 1000; index++) {
     store.setState((state) => ({
       taskOverview: recordTaskOverviewChange(state.taskOverview, `deleted-${index}`, null),

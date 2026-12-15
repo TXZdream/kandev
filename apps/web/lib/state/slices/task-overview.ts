@@ -37,6 +37,7 @@ export const createTaskOverviewSlice: StateCreator<AppState, [], [], TaskOvervie
             scope: state.taskOverview.scope,
             changes: {},
             bytes: 0,
+            count: 0,
           },
         },
       },

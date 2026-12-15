@@ -64,6 +64,8 @@ function equalOverviewValue(left: unknown, right: unknown): boolean {
   );
 }
 
+const journalEncoder = new TextEncoder();
+
 /** A bounded journal protects in-flight reads, including rows not yet resident. */
 export function recordTaskOverviewChange(
   state: TaskOverviewState,
@@ -85,22 +87,28 @@ export function recordTaskOverviewChange(
     if (summary) statusSummariesById[taskId] = summary;
   }
   let overflow = false;
-  const encoder = new TextEncoder();
   for (const [id, read] of Object.entries(reads)) {
-    const previous = read.changes[taskId];
-    const change =
-      patch === null || previous === null ? null : mergeTaskOverviewPatch(previous, patch);
-    const changes = { ...read.changes, [taskId]: change };
-    const previousBytes = Object.hasOwn(read.changes, taskId)
-      ? encoder.encode(JSON.stringify([taskId, previous])).byteLength
-      : 0;
+    const previous = Object.hasOwn(read.changes, taskId) ? read.changes[taskId] : undefined;
+    if (previous === null) continue;
+    const change = patch === null ? null : mergeTaskOverviewPatch(previous, patch);
+    const previousBytes =
+      previous === undefined
+        ? 0
+        : journalEncoder.encode(JSON.stringify([taskId, previous])).byteLength;
     const bytes =
-      read.bytes - previousBytes + encoder.encode(JSON.stringify([taskId, change])).byteLength;
-    if (Object.keys(changes).length > 1000 || bytes > 1024 * 1024) {
+      read.bytes -
+      previousBytes +
+      journalEncoder.encode(JSON.stringify([taskId, change])).byteLength;
+    const count = read.count + Number(previous === undefined);
+    if (bytes > 1024 * 1024 || count > 1000) {
       delete reads[id];
       overflow = true;
     } else {
-      reads[id] = { ...read, changes, bytes };
+      // Keep arbitrary task IDs in a dictionary without constructing a new
+      // object shape for every distinct prefix of an in-flight read.
+      const changes: TaskOverviewRead["changes"] = Object.assign(Object.create(null), read.changes);
+      changes[taskId] = change;
+      reads[id] = { ...read, changes, bytes, count };
     }
   }
   return {
