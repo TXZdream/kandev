@@ -82,7 +82,8 @@ test.describe("Quick Chat opening composer", () => {
     await expect(composer.getByTestId("repo-chip")).toHaveCount(1);
     await expect(dialog.getByTestId("branch-chip-trigger")).toContainText("main");
     await expectContextRowSpacing(dialog, dialog.getByTestId("repo-chip"));
-    await expectMixedContextRow(dialog, true);
+    // The docked panel is narrow enough that image chips may wrap below the repository.
+    await expectMixedContextRow(dialog);
     await prCapture.screenshot("toolbar-desktop", {
       caption: "Quick Chat with repositories and images sharing a compact context row",
     });

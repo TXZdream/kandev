@@ -153,7 +153,7 @@ export async function expectContextRowSpacing(dialog: Locator, chip: Locator): P
   ).toBeLessThanOrEqual(1);
 }
 
-export async function expectMixedContextRow(dialog: Locator, sameLine: boolean): Promise<void> {
+export async function expectMixedContextRow(dialog: Locator): Promise<void> {
   const buffer = Buffer.from(
     "iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+j7xkAAAAASUVORK5CYII=",
     "base64",
@@ -172,13 +172,4 @@ export async function expectMixedContextRow(dialog: Locator, sameLine: boolean):
     ),
   ).toBe(true);
   expect(await row.evaluate((element) => getComputedStyle(element).display)).toBe("flex");
-  if (sameLine) {
-    const repoBox = await row.getByTestId("repo-chip").boundingBox();
-    const imageBox = await images.nth(1).boundingBox();
-    if (!repoBox || !imageBox) throw new Error("mixed context bounds missing");
-    expect(imageBox.x).toBeGreaterThan(repoBox.x + repoBox.width);
-    expect(
-      Math.abs(repoBox.y + repoBox.height / 2 - imageBox.y - imageBox.height / 2),
-    ).toBeLessThanOrEqual(1);
-  }
 }

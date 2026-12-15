@@ -145,7 +145,7 @@ test.describe("GitLab MR badge on the sidebar", () => {
 
     const iid = nextMRIID();
     await seedMR(apiClient, seedData.workspaceId, iid, { state: "merged" });
-    const task = await seedBoardTask(apiClient, seedData, "Sidebar PR and MR badge task");
+    const task = await seedBoardTask(apiClient, seedData, "PR and MR badges");
     await linkMR(apiClient, seedData, task.id, iid);
     await apiClient.mockGitHubAssociateTaskPR({
       task_id: task.id,
@@ -197,7 +197,7 @@ test.describe("GitLab MR badge on the sidebar", () => {
         titleTop: titleBox.top,
         prTop: prBox.top,
       };
-    }, "Sidebar PR and MR badge task");
+    }, "PR and MR badges");
     expect(spacing.found).toBe(true);
     expect(Math.abs(spacing.titleTop - spacing.prTop)).toBeLessThan(4);
     expect(spacing.gap).toBeGreaterThanOrEqual(0);

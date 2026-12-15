@@ -99,7 +99,7 @@ test("opens the phone picker and delivers the opening prompt", async ({
     await expectTouchTarget(branch);
     await expect(branch).toContainText("main");
     await expectContextRowSpacing(dialog, dialog.getByTestId("repo-chip"));
-    await expectMixedContextRow(dialog, false);
+    await expectMixedContextRow(dialog);
     await expectNoHorizontalOverflow(testPage);
     await prCapture.screenshot("toolbar-phone", {
       caption: "Phone Quick Chat with repositories and images in one wrapping context row",
