@@ -1266,6 +1266,7 @@ func TestDeferMoveTask_AcceptsValidStep(t *testing.T) {
 		"sender_session_id": "sess-caller3",
 	})
 
+	ctx = mcpscope.WithPrincipal(ctx, mcpscope.Principal{WorkspaceID: "ws-defer3", CallerSessionID: "sess-caller3", CallerTaskID: "task-caller3"})
 	resp, err := h.handleMoveTask(ctx, msg)
 	require.NoError(t, err)
 	assert.NotEqual(t, ws.MessageTypeError, resp.Type, "valid deferred move must succeed")

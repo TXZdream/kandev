@@ -311,7 +311,7 @@ reversible. The last column records audit results and remaining checks.
 
 | Group | Actions | Acceptance evidence and remaining checks |
 | --- | ---: | --- |
-| Workflow and task edits | 10 | Verified task fields, edges, comparison bases, workflow settings, steps and moves at service or controller level. Pending launch prompts share a private, version-checked field receipt. Check deferred stage moves at turn end. |
+| Workflow and task edits | 10 | Verified task fields, edges, comparison bases, workflow settings, steps and moves at service or controller level. Pending launch prompts share a private, version-checked field receipt. Desktop and mobile verified a single receipt after a turn-end move. Undo checks the committed arrival, including a return to the same step. |
 | Task creation | 3 | Keep the goal-to-task handoff immediate. Both creation routes and the one-shot owner-session title claim passed handler tests. Later renames use the field receipt. Check creation side effects separately from initial naming. |
 | Content writes | 6 | Verified creation, replacement and conflict handling for plans, walkthroughs and handoff documents. Plan checks include exact edits, revision recovery, protected comments and Undo after reload. |
 | Session activity | 6 | External follow-up and stop require trusted external transport, authenticated identity and session incarnation. Verify in-app messages, child stops, session launches and step completion separately. |

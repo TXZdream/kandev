@@ -9,6 +9,7 @@ import (
 	"github.com/stretchr/testify/assert"
 	"github.com/stretchr/testify/require"
 
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	workflowmodels "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
@@ -45,9 +46,10 @@ func TestDeferMoveTask_RecordsSourceStepAndTransition(t *testing.T) {
 		"workflow_id":       "wf-defer-src",
 		"workflow_step_id":  "dst-step-src",
 		"position":          0,
-		"sender_session_id": "sess-defer-src",
+		"sender_session_id": "untrusted-session",
 	})
 
+	ctx = mcpscope.WithPrincipal(ctx, mcpscope.Principal{WorkspaceID: "ws-defer-src", CallerSessionID: "sess-defer-src", CallerTaskID: "task-defer-src"})
 	resp, err := h.handleMoveTask(ctx, msg)
 	require.NoError(t, err)
 	require.NotEqual(t, ws.MessageTypeError, resp.Type, "valid deferred move must succeed")
@@ -58,6 +60,7 @@ func TestDeferMoveTask_RecordsSourceStepAndTransition(t *testing.T) {
 	require.NoError(t, err)
 	var stored map[string]interface{}
 	require.NoError(t, json.Unmarshal(encoded, &stored))
+	assert.Equal(t, "sess-defer-src", stored["sender_session_id"])
 	assert.Equal(t, "src-step-src", stored["from_step_id"])
 	assert.EqualValues(t, sourceTransitionID, stored["from_transition_id"])
 }

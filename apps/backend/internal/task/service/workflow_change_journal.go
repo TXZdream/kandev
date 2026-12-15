@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
 	"maps"
 
 	"github.com/kandev/kandev/internal/task/models"
@@ -23,6 +24,7 @@ func (s *Service) SetWorkflowChangeJournal(journal WorkflowChangeJournal) {
 // taskWorkflowSnapshot is one side of a task.workflow change. Names are kept
 // so the receipt renders without further reads.
 type taskWorkflowSnapshot struct {
+	TransitionID   int64             `json:"transition_id,omitempty"`
 	TaskTitle      string            `json:"task_title"`
 	WorkflowID     string            `json:"workflow_id"`
 	WorkflowName   string            `json:"workflow_name"`
@@ -56,16 +58,22 @@ func (s *Service) MoveTaskJournaled(
 	before := s.workflowChangeJournalSubject(ctx, id, opts)
 	result, err := s.MoveTaskWithOptions(ctx, id, workflowID, workflowStepID, position, opts)
 	if err == nil && before != nil && result != nil && !result.AlreadyApplied {
-		s.journalWorkflowChange(ctx, before, opts.WorkflowChange.OriginSessionID)
+		s.journalWorkflowChange(ctx, before, opts.WorkflowChange.OriginSessionID, result.transitionID)
 	}
 	return result, err
 }
 
-func (s *Service) journalWorkflowChange(ctx context.Context, before *models.Task, originSessionID string) {
+func (s *Service) journalWorkflowChange(ctx context.Context, before *models.Task, originSessionID string, transitionID int64) {
 	after, err := s.tasks.GetTask(ctx, before.ID)
 	if err != nil || after.WorkflowID == before.WorkflowID {
 		return
 	}
+	s.recordWorkflowChange(ctx, before, after, originSessionID, transitionID)
+}
+
+func (s *Service) recordWorkflowChange(ctx context.Context, before, after *models.Task, originSessionID string, transitionID int64) {
+	snapshot := s.taskWorkflowSnapshot(ctx, after)
+	snapshot.TransitionID = transitionID
 	s.workflowChangeJournal.RecordResourceChange(ctx, wfmodels.ResourceChange{
 		WorkspaceID: before.WorkspaceID,
 		Kind:        wfmodels.ChangeKindTaskWorkflow,
@@ -73,7 +81,7 @@ func (s *Service) journalWorkflowChange(ctx context.Context, before *models.Task
 		ResourceID:  before.ID,
 		SessionID:   s.workspaceSessionID(ctx, before.WorkspaceID, originSessionID),
 		Before:      s.taskWorkflowSnapshot(ctx, before),
-		After:       s.taskWorkflowSnapshot(ctx, after),
+		After:       snapshot,
 	})
 }
 
@@ -133,6 +141,9 @@ func (s *Service) UndoWorkflowChange(ctx context.Context, change *wfmodels.Works
 		task.WorkflowStepID != after.WorkflowStepID || !maps.Equal(agentOverrideChoices(task.WorkflowAgentOverrides, task.WorkflowID), after.AgentOverrides) {
 		return wfmodels.ErrChangeResourceChanged
 	}
+	if after.TransitionID > 0 {
+		ctx = models.WithWorkflowStepTransitionGuard(ctx, task.ID, after.WorkflowStepID, after.TransitionID)
+	}
 	overrides := before.AgentOverrides
 	if overrides == nil {
 		overrides = map[string]string{}
@@ -146,5 +157,8 @@ func (s *Service) UndoWorkflowChange(ctx context.Context, change *wfmodels.Works
 			ExpectedUpdatedAt: task.UpdatedAt, AgentOverrides: overrides,
 		},
 	})
+	if errors.Is(err, ErrWorkflowChangeConflict) {
+		return wfmodels.ErrChangeResourceChanged
+	}
 	return err
 }

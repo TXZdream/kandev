@@ -186,9 +186,10 @@ workspace_changes:
   launch prompt edits together. Hide prompt snapshots. Undo compares
   changed fields and the task version. A prompt restore also requires
   the same launch digest and no sessions. Preserve unrelated fields.
-- `task.stage` records an assistant move within a workflow using the
-  committed source step. Undo requires the same workspace, workflow and
-  destination step and uses a conditional human move.
+- Record stage and workflow moves after commit in the caller's chat,
+  including deferred moves at turn end. Undo checks workspace, workflow,
+  destination and the committed transition ID under lock. Leaving and
+  returning to that step invalidates the receipt.
 
 ## Irreversible action hold
 

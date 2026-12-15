@@ -455,6 +455,7 @@ func (s *Service) UpdateTaskMetadata(ctx context.Context, id string, metadata ma
 
 // MoveTaskResult contains the result of a MoveTask operation.
 type MoveTaskResult struct {
+	transitionID   int64
 	Task           *models.Task
 	WorkflowStep   *wfmodels.WorkflowStep
 	AlreadyApplied bool
@@ -914,6 +915,7 @@ func (s *Service) MoveTaskWithOptions(
 	}
 	alreadyApplied := opts.AlreadyApplied != nil && *opts.AlreadyApplied
 	result := &MoveTaskResult{
+		transitionID:             task.WorkflowStepTransitionID,
 		Task:                     task,
 		Committed:                true,
 		AlreadyApplied:           alreadyApplied,
@@ -925,7 +927,9 @@ func (s *Service) MoveTaskWithOptions(
 		EntryOptions:             entryOptions,
 	}
 
-	s.journalAssistantStage(ctx, result, resultFromWorkflowID, targetStep, opts.StepHistoryActor)
+	if opts.WorkflowChange == nil {
+		s.journalAssistantStage(ctx, result, resultFromWorkflowID, targetStep, opts.StepHistoryActor)
+	}
 
 	// An optioned move (moveID != "") always changed step at read time —
 	// ValidateEntryOptions rejects a position-only optioned move — so a

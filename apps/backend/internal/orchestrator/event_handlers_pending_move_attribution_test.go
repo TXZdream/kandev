@@ -8,6 +8,7 @@ import (
 	"github.com/kandev/kandev/internal/orchestrator/messagequeue"
 	"github.com/kandev/kandev/internal/steptelemetry"
 	"github.com/kandev/kandev/internal/task/models"
+	wfmodels "github.com/kandev/kandev/internal/workflow/models"
 	v1 "github.com/kandev/kandev/pkg/api/v1"
 )
 
@@ -32,6 +33,13 @@ func TestApplyPendingMove_UsesSenderSessionForLedgerAttribution(t *testing.T) {
 	}); err != nil {
 		t.Fatalf("create caller session: %v", err)
 	}
+	var receiptID int64
+	sc.svc.SetDeferredMoveJournal(func(_ context.Context, before *models.Task, target *wfmodels.WorkflowStep, sender string, transitionID int64) {
+		if before.WorkflowStepID != stepInReviewID || target.ID != stepInProgressID || sender != senderSessionID || receiptID != 0 {
+			t.Fatalf("unexpected receipt: %s to %s from %s", before.WorkflowStepID, target.ID, sender)
+		}
+		receiptID = transitionID
+	})
 	sc.svc.applyPendingMove(sc.ctx, "task-1", sc.reviewSessionID, session, &messagequeue.PendingMove{
 		TaskID:          "task-1",
 		WorkflowID:      "wf1",
@@ -39,6 +47,10 @@ func TestApplyPendingMove_UsesSenderSessionForLedgerAttribution(t *testing.T) {
 		SenderSessionID: senderSessionID,
 	})
 
+	latest, err := sc.repo.GetLatestTaskStepTransitionID(sc.ctx, "task-1")
+	if err != nil || receiptID <= 0 || latest != receiptID {
+		t.Fatalf("journaled arrival %d, committed %d: %v", receiptID, latest, err)
+	}
 	rows := stepTransitionRowsForTaskOrchestrator(t, sc.repo, "task-1")
 	if len(rows) == 0 {
 		t.Fatal("expected a ledger row for the deferred move")

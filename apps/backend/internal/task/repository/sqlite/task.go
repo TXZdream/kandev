@@ -2277,6 +2277,15 @@ func (r *Repository) updateTaskWithWorkflowStepAdmissionAttempt(
 		}
 		return false, false, &admissionSourceChangedError{stepID: actualSourceStepID}
 	}
+	// Strict-source moves keep the caller's lifecycle fields and bypass the CAS rebase.
+	if expectedStepID == "" {
+		if matches, err := r.taskStepTransitionGuardMatches(ctx, tx, task.ID, actualSourceStepID); !matches {
+			if err == nil && workflowChangeSource != nil {
+				err = repoerrors.ErrWorkflowChangeConflict
+			}
+			return false, false, err
+		}
+	}
 	// A completion-owned move may commit only while the accepted signal still
 	// owns the pending bag for this exact entry. The bag is read under the task
 	// lock that also serializes signal replacement.

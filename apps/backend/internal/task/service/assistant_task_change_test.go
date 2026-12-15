@@ -69,8 +69,37 @@ func TestAssistantTaskStageUndo(t *testing.T) {
 	if err != nil || got.WorkflowStepID != "target-analysis" {
 		t.Fatalf("restored %+v, %v", got, err)
 	}
+	if _, err := f.svc.MoveTaskWithOptions(context.Background(), f.task.ID, "workflow-target", "target-implement", 0, MoveTaskOptions{AllowActivePrimarySession: true}); err != nil {
+		t.Fatal(err)
+	}
 	if err := f.svc.UndoTaskStage(context.Background(), change); !errors.Is(err, wfmodels.ErrChangeResourceChanged) {
 		t.Fatal(err)
 	}
 	j.only(t)
+}
+
+func TestAssistantTaskStageDeferredWorkflow(t *testing.T) {
+	f := newWorkflowChangeFixture(t)
+	before := *f.task
+	moveToTarget(t, f)
+	j := &recordingChangeJournal{}
+	f.svc.SetWorkflowChangeJournal(j)
+	ctx := t.Context()
+	target, err := f.svc.GetWorkflowStep(ctx, "target-analysis")
+	if err != nil || target == nil {
+		t.Fatalf("target: %v", err)
+	}
+	id, err := f.repo.GetLatestTaskStepTransitionID(ctx, f.task.ID)
+	if err != nil || id <= 0 {
+		t.Fatalf("transition: %d %v", id, err)
+	}
+	f.svc.RecordDeferredMove(ctx, &before, target, "missing", id)
+	foreign := before
+	foreign.WorkspaceID = "other"
+	f.svc.RecordDeferredMove(ctx, &foreign, target, "session-workflow-change", id)
+	f.svc.RecordDeferredMove(ctx, &before, target, "session-workflow-change", id)
+	change := j.only(t)
+	if change.Kind != wfmodels.ChangeKindTaskWorkflow || change.SessionID != "session-workflow-change" {
+		t.Fatalf("unexpected receipt: %+v", change)
+	}
 }

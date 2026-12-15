@@ -19,7 +19,7 @@ func TestPostgresStepCompletionEntry(t *testing.T) {
 }
 
 func TestPostgresStepCompletionEntryConcurrentMove(t *testing.T) {
-	for _, stage := range []string{"claim", "transition"} {
+	for _, stage := range []string{"claim", "transition", "stage-undo"} {
 		t.Run(stage, func(t *testing.T) { exercisePostgresCompletionMove(t, stage) })
 	}
 }
@@ -52,10 +52,14 @@ func exercisePostgresCompletionMove(t *testing.T, stage string) {
 	var applied bool
 	go func() {
 		defer close(done)
-		if stage == "transition" {
+		switch stage {
+		case "stage-undo":
+			guarded := models.WithWorkflowStepTransitionGuard(ctx, "task", "step-a", oldEntry)
+			_, applied, claimErr = repo.UpdateTaskWithWorkflowStepAdmissionAndStateIfAtStep(guarded, task, "step-b", 0, nil, true, "step-a", "wf-turn-stamp", nil)
+		case "transition":
 			guarded := models.WithWorkflowStepTransitionGuard(ctx, "task", "step-a", oldEntry)
 			applied, claimErr = repo.UpdateTaskWithWorkflowStepAdmissionIfAtStep(guarded, task, "step-a", "step-b", 0)
-		} else {
+		default:
 			_, _, claimErr = repo.ClaimStepCompletionSignal(ctx, "task", "session", models.PendingStepCompletionSignal{StepID: "step-a", WorkflowStepTransitionID: &oldEntry, Summary: "stale"})
 		}
 	}()
@@ -72,7 +76,7 @@ func exercisePostgresCompletionMove(t *testing.T, stage string) {
 	}
 	require.NoError(t, tx.Commit())
 	<-done
-	if stage == "transition" {
+	if stage != "claim" {
 		require.NoError(t, claimErr)
 		require.False(t, applied, "a same-step revisit must invalidate the final move")
 	} else {

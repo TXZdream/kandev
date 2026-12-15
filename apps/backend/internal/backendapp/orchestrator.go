@@ -372,6 +372,7 @@ func provideOrchestrator(
 		// orchestrator.StepHistoryRecorder structurally, so no adapter is
 		// needed.
 		orchestratorSvc.SetStepHistoryRecorder(workflowSvc)
+		orchestratorSvc.SetDeferredMoveJournal(taskSvc.RecordDeferredMove)
 		orchestratorSvc.SetWorkflowStepGetter(&orchestratorWorkflowStepGetterAdapter{svc: workflowSvc})
 	}
 

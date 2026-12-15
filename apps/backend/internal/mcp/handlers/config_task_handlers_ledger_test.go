@@ -12,6 +12,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/steptelemetry"
 	"github.com/kandev/kandev/internal/task/models"
 	sqliterepo "github.com/kandev/kandev/internal/task/repository/sqlite"
@@ -135,12 +136,8 @@ func TestHandleMoveTaskImmediateTargetSessionAloneDoesNotAttributeToIt(t *testin
 	}
 }
 
-// TestHandleMoveTaskImmediateUsesSenderSessionNotTargetSession proves the fix
-// end-to-end: when the caller supplies sender_session_id — as moveTaskHandler
-// now always does, injected server-side from the MCP server's own bound
-// session — the ledger row attributes to THAT session, even though the
-// target task has a different idle session of its own that must not be
-// confused for the actor.
+// A cross-task move belongs to the calling conversation even if the payload
+// names the idle session on the destination task.
 func TestHandleMoveTaskImmediateUsesSenderSessionNotTargetSession(t *testing.T) {
 	svc, repo := newTestTaskService(t)
 	ctx := context.Background()
@@ -172,9 +169,10 @@ func TestHandleMoveTaskImmediateUsesSenderSessionNotTargetSession(t *testing.T) 
 	h := &Handlers{taskSvc: svc, logger: testLogger(t).WithFields()}
 	msg := makeWSMessage(t, ws.ActionMCPMoveTask, map[string]interface{}{
 		"task_id": "task-mcp-target", "workflow_id": "wf-mcp-sender", "workflow_step_id": "step-done", "position": 0,
-		"sender_session_id": "sess-mcp-caller",
+		"sender_session_id": "sess-mcp-target-idle",
 	})
 
+	ctx = mcpscope.WithPrincipal(ctx, mcpscope.Principal{WorkspaceID: "ws-mcp-sender", CallerSessionID: "sess-mcp-caller", CallerTaskID: "task-mcp-caller"})
 	resp, err := h.handleMoveTask(ctx, msg)
 	require.NoError(t, err)
 	require.NotEqual(t, ws.MessageTypeError, resp.Type)

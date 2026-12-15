@@ -48,6 +48,8 @@ If the workspace has no repository or workflow yet, the Assistant says so and cr
 
 When the Assistant edits a task or its configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover task titles, descriptions, priorities and states, moves between stages or workflows, stage additions, edits and reordering, and workspace settings. A single workspace edit can change the name, description, default task agent, configuration agent, executor and environment. Undo restores those changes together. A later edit to any of the changed fields blocks the whole undo.
 
+If the Assistant moves a task while its agent is working, the move waits until the turn ends. The receipt appears in the conversation that requested the move once it takes effect. A later move blocks **Undo**, even if the task returns to the same stage.
+
 While a task waits for its dependencies, you can ask the Assistant to update its launch prompt. The receipt hides the prompt text. If you also changed the title in the same request, **Undo** restores both together. Once the task starts or the pending launch changes, the old receipt can no longer restore the prompt.
 
 If your workspace uses canvases, the Assistant asks before creating source files or publishing a release. Check the version and permissions before publishing. A release can run immediately. If the source changes while you decide, ask for a fresh preview.

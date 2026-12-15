@@ -1366,3 +1366,64 @@ test("changed canvas source invalidates a pending release", async ({
     await release();
   }
 });
+
+test("a turn-end move produces a single stage receipt in the requesting conversation", async ({
+  apiClient,
+  testPage,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const { workspaceId, workflowId, startStepId, repositoryId, agentProfileId } = seedData;
+  const target = await apiClient.createWorkflowStep(
+    workflowId,
+    "Awaiting handoff",
+    seedData.steps.length,
+  );
+  const task = await apiClient.createTask(workspaceId, "Check the handoff", {
+    workflow_id: workflowId,
+    workflow_step_id: startStepId,
+    repository_ids: [repositoryId],
+  });
+  const args = { task_id: task.id, workflow_id: workflowId, workflow_step_id: target.id };
+  const { session_id: sessionId } = await apiClient.launchSession({
+    task_id: task.id,
+    agent_profile_id: agentProfileId,
+    workflow_step_id: startStepId,
+    prompt: [
+      `e2e:mcp:kandev:move_task_kandev(${JSON.stringify(args)})`,
+      'e2e:message("Move scheduled")',
+      "e2e:delay(4000)",
+    ].join("\n"),
+  });
+  const stage = async () => (await apiClient.getTask(task.id)).workflow_step_id;
+  const changes = async () => {
+    const response = await apiClient.rawRequest(
+      "GET",
+      `/api/v1/workspaces/${workspaceId}/changes?session_id=${sessionId}`,
+    );
+    expect(response.ok).toBe(true);
+    const body = (await response.json()) as {
+      changes: { kind: string; task_id: string; resource_id: string; status: string }[] | null;
+    };
+    return (body.changes ?? []).filter((change) => change.kind === "task.stage");
+  };
+  await waitForAgentMessage(apiClient, sessionId, "Move scheduled", 30_000);
+  const source = await stage();
+  expect(source).not.toBe(target.id);
+  expect(await changes()).toHaveLength(0);
+  await expect.poll(stage, { timeout: 30_000 }).toBe(target.id);
+  await testPage.goto(`/t/${task.id}?sessionId=${sessionId}`);
+  const receipt = testPage
+    .getByTestId("task-thread")
+    .getByTestId("change-receipt")
+    .filter({ hasText: "Awaiting handoff" });
+  await expect(receipt).toHaveAttribute("data-status", "applied");
+  expect(await changes()).toEqual([
+    expect.objectContaining({ task_id: task.id, resource_id: task.id, status: "applied" }),
+  ]);
+  await testPage.reload();
+  await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(receipt).toHaveAttribute("data-status", "undone");
+  expect(await stage()).toBe(source);
+  expect(await changes()).toEqual([expect.objectContaining({ status: "undone" })]);
+});

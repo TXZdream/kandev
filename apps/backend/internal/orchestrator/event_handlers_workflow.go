@@ -5525,6 +5525,9 @@ func (s *Service) applyPendingMove(ctx context.Context, taskID, sessionID string
 	if move.Actor != "" {
 		actor = wfmodels.StepTransitionActor(move.Actor)
 	}
+	if s.deferredMoveJournal != nil && actor == wfmodels.StepTransitionActorAgent && transitionID > 0 && move.SenderSessionID != "" {
+		s.deferredMoveJournal(deferredMoveCtx, task, targetStep, move.SenderSessionID, transitionID)
+	}
 	identity := messagequeue.QueueSessionIdentity{
 		TaskID: taskID, SessionID: sessionID, SessionIncarnationID: move.SessionIncarnationID,
 	}

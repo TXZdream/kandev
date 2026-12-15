@@ -332,3 +332,23 @@ Desktop and mobile Chromium exercised a real task agent state write,
 a reload, Undo and history redaction. The plugin state and instance,
 workflow repository, service and model, and canvas package suites passed.
 Go lint, scoped web lint and the fast web type check passed.
+
+Record deferred agent moves in the initiating conversation once the
+destination commits. Resolve the sender from the trusted MCP principal
+at dispatch. Check the sender's workspace again at turn end. Reuse
+the stage and workflow receipts and guard new inverses with the exact
+transition ID under the task lock. Older receipts without that ID
+retain their placement check.
+
+Desktop and mobile Chromium verified that a running agent can schedule
+its own move, that no receipt appears while the turn is open, and that
+one receipt survives reload and restores the original stage. The
+cross-task attribution test compared the recorded ID to the committed
+transition and checked the caller session. PostgreSQL also exercised
+a concurrent departure and return while Undo waited on the task lock.
+
+The three focused Go suites passed 55 tests. The storage run passed
+22 tests, SQL guard and race-enabled store conformance with SQLite
+and isolated PostgreSQL 16.2. All 44 desktop and mobile assistant parity
+tests passed. Go lint, scoped web lint, fast type checking, specification
+and public documentation validation passed.

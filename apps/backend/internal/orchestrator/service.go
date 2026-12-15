@@ -1015,6 +1015,7 @@ type Service struct {
 	// the deferred move_task_kandev path (StepTransitionTriggerManual).
 	// Optional.
 	stepHistoryRecorder StepHistoryRecorder
+	deferredMoveJournal func(context.Context, *models.Task, *wfmodels.WorkflowStep, string, int64)
 
 	// Reads task dependency state for the auto-start gate and the
 	// dependency-resolution reaction. Nil-safe: when unset, no task has
