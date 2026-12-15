@@ -306,8 +306,11 @@ handlers required confirmation for each mixed rename and routing patch.
 The direct handler persisted all six qualified fields after approval.
 The public compatibility tool accepts only name, model and auto-approval
 edits. Use the generic settings tool for routing. Desktop and mobile
-verified its MCP selection through the API after approval. Verify a
-subsequent launch using the approved provider and grade separately.
+verified its MCP selection through the API after approval. The same
+runtime manager resolved the new model and MCP selection after approval.
+Admission resolved the new logical grade. A fresh local launch reached
+the executor with the approved gateway and fixture credential. A missing
+credential prevented executor creation.
 
 The following compatibility fields remain readable. They are excluded
 from assistant writes and have explicit recovery instructions.
@@ -349,7 +352,7 @@ reversible. The last column records audit results and remaining checks.
 | Transfer audits and outcome reports | 3 | Transfer audits require trusted internal calls. The actual transfer now requires confirmation in attended conversations. Both outcome tools bind reports to the caller task and session. |
 | Review publication | 1 | Undo restores displaced findings. Later review decisions block Undo. MCP callers cannot invoke the four operator controls. |
 | Canvas data | 1 | 22 existing tests cover conditional state writes, tombstones, release authority and retained rollback candidates. SQLite and PostgreSQL verify private per-key Undo and atomic receipts. Creation and publication require confirmation before writing source files or publishing runnable code. |
-| Coordinator proposals | 5 | All five proposal handlers require coordinator identity at dispatch. Verify downstream approval and automatic execution separately. |
+| Coordinator proposals | 5 | All five require coordinator identity. Only eligible non-starting task creation supports automatic approval. Resume, message and move require manager approval and recheck the target. Approving an improvement stages a separate change. SQLite and PostgreSQL covered claim races, pause, limits and concurrent application. |
 
 For settings and plugins, compare identical requests from Today, Board
 and Task Thread, including permission denial and mixed patches. Keep

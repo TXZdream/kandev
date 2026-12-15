@@ -210,6 +210,7 @@ func TestAssistantProfileQualifiedRoutingReplay(t *testing.T) {
 	require.Equal(t, ws.MessageTypeError, send(map[string]any{"agent_profile.name": "Other"}).Type)
 	require.Equal(t, ws.MessageTypeError, send(map[string]any{"agent_profile.execution_grade": nil}).Type)
 	id := holdIDFrom(t, send(map[string]any{
+		"agent_profile.model":                      "approved-model",
 		"agent_profile.execution_grade":            "fast",
 		"agent_profile.provider_kind":              models.ProviderKindOpenAICompatible,
 		"agent_profile.provider_base_url":          "https://private.example/v1",
@@ -220,6 +221,7 @@ func TestAssistantProfileQualifiedRoutingReplay(t *testing.T) {
 	before, err := repo.GetAgentProfile(ctx, p.ID)
 	require.NoError(t, err)
 	require.Equal(t, "Reviewer", before.Name)
+	verifyLaunch := verifyProfileLaunchAfterApproval(t, h, repo, p.ID)
 	result, err := h.ConfirmHold(t.Context(), "ws-parity", id)
 	require.NoError(t, err)
 	require.Equal(t, wfmodels.HoldStatusConfirmed, result.Status)
@@ -232,6 +234,7 @@ func TestAssistantProfileQualifiedRoutingReplay(t *testing.T) {
 	require.Equal(t, "private-key", after.ProviderAPIKeySecretID)
 	require.Equal(t, "selected", after.MCPSelectionMode)
 	require.Equal(t, []string{"private-server"}, after.MCPSelectedServers)
+	verifyLaunch()
 	for _, call := range f.queue.calls {
 		require.NotContains(t, call.Content, "private-")
 	}

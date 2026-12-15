@@ -435,3 +435,24 @@ selection. The mobile run used a temporary mobile test filename because
 the default mobile project excludes the configuration suite. The 316
 profile and provider tests and 15 lifecycle tests passed. These checks
 do not launch an external provider with the newly approved profile.
+
+### Approval through launch and coordinator decisions
+
+The qualified profile replay case now keeps one lifecycle manager alive
+across confirmation. It resolves the old settings before approval and the
+new model and MCP selection afterward. The logical grade resolver reads
+the approved grade from the same SQLite store. Without a secret store,
+launch fails before executor creation. With a fixture secret, a second
+session reaches the standalone executor with the expected profile,
+gateway address, authorization header and key environment variable.
+Capture stops at CreateInstance, before starting a process or contacting
+an external provider.
+
+The coordinator suite passed 1,132 top-level tests without skips with
+SQLite and an isolated PostgreSQL 16.16 instance. Manager approval checks
+workspace management and policy. Resume and message revalidate their
+targets. Move rejects an unapproved agent start. Improvement approval
+only stages the change and application checks for later edits. Automatic
+approval is restricted to eligible create-task proposals without agent
+start. Coverage includes a revoked authorizer, a policy downgrade, pause
+during the claim, competing decisions and the daily limit.
