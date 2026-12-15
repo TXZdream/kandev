@@ -50,6 +50,11 @@ export function createSettingsTargetRegistry(
   const targets = new Map<string, HTMLElement>();
   const actions = new Map<string, () => void>();
   let pendingTargetId: string | null = null;
+  let revealed: { targetId: string; at: number } | null = null;
+  const revealTarget = (targetId: string, element: HTMLElement) => {
+    revealed = { targetId, at: Date.now() };
+    reveal(element);
+  };
 
   const isHidden = (element: HTMLElement) =>
     element.hidden ||
@@ -62,7 +67,14 @@ export function createSettingsTargetRegistry(
       element.setAttribute(SETTINGS_TARGET_ATTRIBUTE, targetId);
       if (pendingTargetId === targetId && !isHidden(element)) {
         pendingTargetId = null;
-        reveal(element);
+        revealTarget(targetId, element);
+      } else if (
+        revealed?.targetId === targetId &&
+        Date.now() - revealed.at < DEFAULT_SETTLE_DURATION_MS &&
+        document.activeElement === document.body
+      ) {
+        // The revealed target remounted and took focus with it.
+        focusTargetWithin(element);
       }
       return () => {
         if (targets.get(targetId) === element) targets.delete(targetId);
@@ -98,7 +110,7 @@ export function createSettingsTargetRegistry(
         return false;
       }
       pendingTargetId = null;
-      reveal(element);
+      revealTarget(targetId, element);
       return true;
     },
   };

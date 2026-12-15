@@ -101,6 +101,24 @@ describe("settings target registry", () => {
     expect(activate).toHaveBeenCalledOnce();
   });
 
+  it("refocuses a revealed target that remounts while focus is on the body", () => {
+    const registry = createSettingsTargetRegistry(vi.fn());
+    const first = document.createElement("div");
+    document.body.appendChild(first);
+    registry.register("queue", first);
+    registry.request("queue");
+    first.remove();
+
+    const second = document.createElement("div");
+    const input = document.createElement("input");
+    second.appendChild(input);
+    document.body.appendChild(second);
+    registry.register("queue", second);
+
+    expect(document.activeElement).toBe(input);
+    second.remove();
+  });
+
   it("keeps element targets unchanged when actions share the registry", () => {
     vi.useFakeTimers();
     const reveal = vi.fn();
