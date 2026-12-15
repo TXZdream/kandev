@@ -888,6 +888,11 @@ func projectJSON(value any, registry *settingscatalog.Registry, resourceType str
 		return payload
 	}
 	_ = json.Unmarshal(encoded, &payload)
+	if resourceType == "executor" || resourceType == "executor_profile" {
+		if _, owned := payload["owner_user_id"]; !owned {
+			payload["owner_user_id"] = nil
+		}
+	}
 	if resourceType == "repository_set" {
 		projectRepositoryMembers(payload)
 	}
@@ -1003,6 +1008,11 @@ func redactAgentProfileCollections(values map[string]any) {
 }
 
 func redactSettingsValues(values map[string]any, registry *settingscatalog.Registry, resourceType string) {
+	if resourceType == "executor_profile" {
+		if config, ok := values["config"].(map[string]any); ok {
+			mcphandlers.FilterAssistantProfileConfig(config)
+		}
+	}
 	domain, ok := registry.Domain(resourceType)
 	if !ok {
 		return

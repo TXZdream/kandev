@@ -183,11 +183,25 @@ export function holdAffectedNames(hold: AssistantHold, t: (key: string) => strin
       if (item.kind === "mcp_set") return `${t("chat:holdMCPSet")} ${item.id}`;
       if (item.kind === "mcp_remove") return `${t("chat:holdMCPRemove")} ${item.id}`;
       if (item.kind !== "executor_field") return item.name || item.id;
-      const key = executorLabel(hold, item.id);
-      return key ? t(key) : item.name || item.id;
+      return executorFieldName(hold, item.id, item.name, t);
     })
     .filter(Boolean)
     .join(", ");
+}
+
+function executorFieldName(
+  hold: AssistantHold,
+  id: string,
+  value: string | undefined,
+  t: (key: string) => string,
+) {
+  const key = executorLabel(hold, id);
+  if (!key) return value || id;
+  if (id === "owner_user_id" && value === "shared")
+    return [t(key), t("executors:ownershipShared")].join(" ");
+  if (id === "owner_user_id" && value === "private")
+    return [t(key), t("workspaces:teamAccess.visibilityPrivate")].join(" ");
+  return t(key);
 }
 
 function executorLabel(hold: AssistantHold, id: string) {

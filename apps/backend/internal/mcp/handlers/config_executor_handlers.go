@@ -5,12 +5,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	"github.com/kandev/kandev/internal/task/repository/repoerrors"
+	"slices"
 	"strings"
 	"time"
 
 	"github.com/kandev/kandev/internal/task/dto"
 	"github.com/kandev/kandev/internal/task/models"
+	"github.com/kandev/kandev/internal/task/repository/repoerrors"
 	"github.com/kandev/kandev/internal/task/service"
 	ws "github.com/kandev/kandev/pkg/websocket"
 	"go.uber.org/zap"
@@ -76,6 +77,44 @@ func preserveOperatorConfigKeys(config, current map[string]string) map[string]st
 	return preserved
 }
 
+// PrepareExecutorProfileConfig binds a replacement to the snapshot that
+// supplied its operator-managed settings.
+func PrepareExecutorProfileConfig(request *service.UpdateExecutorProfileRequest, current *models.ExecutorProfile) error {
+	if err := rejectOperatorConfigKeys(request.Config); err != nil {
+		return err
+	}
+	request.Config = preserveOperatorConfigKeys(request.Config, current.Config)
+	if request.ExpectedUpdatedAt == nil {
+		request.ExpectedUpdatedAt = &current.UpdatedAt
+	}
+	return nil
+}
+
+// FilterAssistantProfileConfig removes operator-managed keys and internal
+// vault references from a decoded settings response.
+func FilterAssistantProfileConfig(config map[string]any) {
+	for key, value := range config {
+		text, _ := value.(string)
+		if _, secret := models.ExecutorProfileSecretID(text); secret || slices.Contains(operatorOnlyConfigKeys, key) {
+			delete(config, key)
+		}
+	}
+}
+
+func assistantExecutorProfile(profile *models.ExecutorProfile) dto.ExecutorProfileDTO {
+	projected := dto.FromExecutorProfile(profile)
+	for _, key := range operatorOnlyConfigKeys {
+		delete(projected.Config, key)
+	}
+	projected.EnvVars = slices.Clone(projected.EnvVars)
+	for i := range projected.EnvVars {
+		if projected.EnvVars[i].Value != "" {
+			projected.EnvVars[i].Value = "[redacted]"
+		}
+	}
+	return projected
+}
+
 func (h *Handlers) handleListExecutors(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 	executors, err := h.taskSvc.ListExecutors(ctx)
 	if err != nil {
@@ -90,12 +129,13 @@ func (h *Handlers) handleListExecutors(ctx context.Context, msg *ws.Message) (*w
 	}
 	profilesByExecutor := make(map[string][]dto.ExecutorProfileDTO, len(executors))
 	for _, profile := range profiles {
-		profilesByExecutor[profile.ExecutorID] = append(profilesByExecutor[profile.ExecutorID], dto.FromExecutorProfile(profile))
+		profilesByExecutor[profile.ExecutorID] = append(profilesByExecutor[profile.ExecutorID], assistantExecutorProfile(profile))
 	}
 
 	dtos := make([]dto.ExecutorDTO, 0, len(executors))
 	for _, executor := range executors {
 		executorDTO := dto.FromExecutor(executor)
+		executorDTO.Config = nil
 		executorDTO.Profiles = profilesByExecutor[executor.ID]
 		dtos = append(dtos, executorDTO)
 	}
@@ -112,7 +152,7 @@ func (h *Handlers) handleListExecutorProfiles(ctx context.Context, msg *ws.Messa
 			}
 			dtos := make([]dto.ExecutorProfileDTO, 0, len(profiles))
 			for _, p := range profiles {
-				dtos = append(dtos, dto.FromExecutorProfile(p))
+				dtos = append(dtos, assistantExecutorProfile(p))
 			}
 			return dto.ListExecutorProfilesResponse{Profiles: dtos, Total: len(dtos)}, nil
 		})
@@ -166,7 +206,7 @@ func (h *Handlers) handleCreateExecutorProfile(ctx context.Context, msg *ws.Mess
 		h.logger.Error("failed to create executor profile", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to create executor profile: "+err.Error(), nil)
 	}
-	return ws.NewResponse(msg.ID, msg.Action, dto.FromExecutorProfile(profile))
+	return ws.NewResponse(msg.ID, msg.Action, assistantExecutorProfile(profile))
 }
 
 func (h *Handlers) handleUpdateExecutorProfile(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
@@ -226,7 +266,7 @@ func (h *Handlers) handleUpdateExecutorProfile(ctx context.Context, msg *ws.Mess
 		h.logger.Error("failed to update executor profile", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to update executor profile: "+err.Error(), nil)
 	}
-	return ws.NewResponse(msg.ID, msg.Action, dto.FromExecutorProfile(profile))
+	return ws.NewResponse(msg.ID, msg.Action, assistantExecutorProfile(profile))
 }
 
 func (h *Handlers) handleDeleteExecutorProfile(ctx context.Context, msg *ws.Message) (*ws.Message, error) {

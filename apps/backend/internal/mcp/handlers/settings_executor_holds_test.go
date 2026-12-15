@@ -49,7 +49,7 @@ func TestExecutorProfileHoldGenericSettings(t *testing.T) {
 	profile, err := h.taskSvc.CreateExecutorProfile(ctx, &service.CreateExecutorProfileRequest{ExecutorID: ex.ID, Name: "Builder"})
 	require.NoError(t, err)
 	for _, target := range []struct{ kind, id string }{{"executor", ex.ID}, {"executor_profile", profile.ID}} {
-		msg := makeWSMessage(t, ws.ActionMCPUpdateSettings, map[string]any{"target": map[string]string{"resource_type": target.kind, "resource_id": target.id}, "changes": map[string]string{target.kind + ".name": "Updated"}})
+		msg := makeWSMessage(t, ws.ActionMCPUpdateSettings, map[string]any{"target": map[string]string{"resource_type": target.kind, "resource_id": target.id}, "changes": map[string]any{target.kind + ".name": "Updated", target.kind + ".owner_user_id": nil}})
 		stub.denied = true
 		response, err := d.Dispatch(ctx, msg)
 		require.NoError(t, err)
@@ -66,5 +66,6 @@ func TestExecutorProfileHoldGenericSettings(t *testing.T) {
 		require.Equal(t, before+1, stub.writes)
 		require.Equal(t, target.kind, result.Affected[0].Kind)
 		require.Equal(t, "Updated", result.Affected[1].Name)
+		require.Contains(t, result.Affected, workflowmodels.HoldObject{Kind: "executor_field", ID: "owner_user_id", Name: "shared"})
 	}
 }

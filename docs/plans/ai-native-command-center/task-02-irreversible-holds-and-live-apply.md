@@ -127,7 +127,14 @@ The generic settings adapter validates and authorizes both executor
 resource types before creating a hold. Repository tests verified stale
 executor updates cannot replace newer writes. Chromium verified the generic
 settings tool left the old profile name intact until the user approved the
-new name in Today. The plugin RPC test exercised a read-only tool, an unannotated
+new name in Today. Access changes show the requested visibility without
+the owner ID. A shared owner reads back as null. Configuration edits keep
+operator-managed settings and reject direct changes to them. The generic
+adapter checks the version that supplied those settings when the caller
+has no reviewed version. The dedicated list and profile tools hide literal
+environment values and omit operator settings from the profile response.
+
+The plugin RPC test exercised a read-only tool, an unannotated
 write, rejection after a policy change and replay of the original arguments.
 The backend tests check that scripts and plugin arguments stay out of public
 hold representations. The workflow database retains the private request while the

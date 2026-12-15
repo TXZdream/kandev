@@ -132,14 +132,25 @@ func (h *Handlers) executorTarget(ctx context.Context, req executorPreview) (wor
 	return workflowmodels.HoldObject{Kind: executorProfileKind, ID: profile.ID, Name: profile.Name}, profile.UpdatedAt, nil
 }
 
-// Only field labels are public. Script bodies, credentials and environment
-// values stay in the private request.
+// Preview the access level without disclosing user IDs or configuration values.
 func executorChangeFields(raw map[string]json.RawMessage) []workflowmodels.HoldObject {
 	var fields []workflowmodels.HoldObject
 	for _, key := range []string{"type", "status", "resumable", "owner_user_id", "mcp_policy", "config", "prepare_script", "cleanup_script", "env_vars"} {
-		if _, ok := raw[key]; ok {
-			fields = append(fields, workflowmodels.HoldObject{Kind: "executor_field", ID: key})
+		value, ok := raw[key]
+		if !ok {
+			continue
 		}
+		field := workflowmodels.HoldObject{Kind: "executor_field", ID: key}
+		if key == "owner_user_id" {
+			var owner string
+			if json.Unmarshal(value, &owner) == nil {
+				field.Name = "shared"
+				if owner != "" {
+					field.Name = "private"
+				}
+			}
+		}
+		fields = append(fields, field)
 	}
 	return fields
 }

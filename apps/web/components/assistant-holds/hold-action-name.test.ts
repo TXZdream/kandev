@@ -26,6 +26,14 @@ it("localizes executor changes while keeping names and plugin IDs as data", () =
   };
   expect(holdActionName(executor, t)).toBe("chat:holdActionUpdateExecutor");
   expect(holdAffectedNames(executor, t)).toBe("Local, executors:ownershipExecutor");
+  executor.affected[1].name = "shared";
+  expect(holdAffectedNames(executor, t)).toBe(
+    "Local, executors:ownershipExecutor executors:ownershipShared",
+  );
+  executor.affected[1].name = "private";
+  expect(holdAffectedNames(executor, t)).toBe(
+    "Local, executors:ownershipExecutor workspaces:teamAccess.visibilityPrivate",
+  );
   const plugin = {
     ...hold,
     action: "mcp.invoke_plugin_tool",

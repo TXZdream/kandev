@@ -2,11 +2,11 @@ package handlers
 
 import (
 	"context"
-	"github.com/kandev/kandev/internal/auth/authn"
 	"sync"
 	"testing"
 	"time"
 
+	"github.com/kandev/kandev/internal/auth/authn"
 	"github.com/kandev/kandev/internal/task/models"
 	"github.com/kandev/kandev/internal/task/repository"
 	"github.com/kandev/kandev/internal/task/service"
@@ -148,15 +148,17 @@ func TestHandleUpdateExecutorProfilePreservesOperatorConfigDuringOrdinaryConfigU
 	ctx := context.Background()
 	svc, _ := newTestTaskService(t)
 	executor, err := svc.CreateExecutor(ctx, &service.CreateExecutorRequest{
-		Name: "Docker", Type: models.ExecutorTypeLocalDocker, Status: models.ExecutorStatusActive, Resumable: true,
+		Name: "Docker", Config: map[string]string{"token": "private-executor"}, Type: models.ExecutorTypeLocalDocker, Status: models.ExecutorStatusActive, Resumable: true,
 	})
 	require.NoError(t, err)
 	profile, err := svc.CreateExecutorProfile(ctx, &service.CreateExecutorProfileRequest{
 		ExecutorID: executor.ID,
 		Name:       "Operator",
+		EnvVars:    []models.ProfileEnvVar{{Key: "TOKEN", Value: "private-env"}},
+
 		Config: map[string]string{
-			allowUserNamespacesProfileConfigKey: "true",
-			"image_tag":                         "kandev-agent:old",
+			allowUserNamespacesProfileConfigKey: "true", dockerNetworkProfileConfigKey: "private-network",
+			"image_tag": "kandev-agent:old",
 		},
 	})
 	require.NoError(t, err)
@@ -170,8 +172,19 @@ func TestHandleUpdateExecutorProfilePreservesOperatorConfigDuringOrdinaryConfigU
 	))
 	require.NoError(t, err)
 	assert.Equal(t, ws.MessageTypeResponse, response.Type)
+	list, err := h.handleListExecutors(ctx, makeWSMessage(t, ws.ActionMCPListExecutors, map[string]any{}))
+	require.NoError(t, err)
+	profiles, err := h.handleListExecutorProfiles(ctx, makeWSMessage(t, ws.ActionMCPListExecutorProfiles, map[string]any{"executor_id": executor.ID}))
+	require.NoError(t, err)
+	for _, result := range []*ws.Message{response, list, profiles} {
+		require.Contains(t, string(result.Payload), "kandev-agent:new")
+		require.Contains(t, string(result.Payload), "TOKEN")
+		require.NotContains(t, string(result.Payload), "private-")
+	}
 	stored, err := svc.GetExecutorProfile(ctx, profile.ID)
 	require.NoError(t, err)
+	require.Equal(t, "private-env", stored.EnvVars[0].Value)
+	require.Equal(t, "private-network", stored.Config[dockerNetworkProfileConfigKey])
 	assert.Equal(t, "true", stored.Config[allowUserNamespacesProfileConfigKey])
 	assert.Equal(t, "kandev-agent:new", stored.Config["image_tag"])
 }

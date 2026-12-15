@@ -109,7 +109,7 @@ When the Assistant requests a move to another workspace, check the task title an
 
 Archiving a task can stop its sessions and remove a managed workspace. Restoring the task cannot bring back that work. In a conversation, the Assistant asks before archiving the named task. Its subtasks stay where they are.
 
-The Assistant also asks before changing an executor or creating or updating an executor profile, including changes made through general settings. Check the executor or profile name and the list of settings involved. The card hides scripts and environment values. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.
+The Assistant also asks before changing an executor or creating or updating an executor profile, including changes made through general settings. Check the executor or profile name and the list of settings involved. If access changes, check whether the request makes the resource private or shared. A shared profile on a private executor still requires access to that executor. The card hides scripts and environment values. The Assistant preserves administrator-only container settings when you edit a profile. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.
 
 The Assistant asks before creating or importing workflows. An import card lists the workflows to add and the duplicate names it will skip. Check the source document before confirming. Imported stages can run instructions when tasks reach them. If someone changes which workflows already exist while the card is open, request a fresh preview. If every name already exists, the Assistant skips the import.
 

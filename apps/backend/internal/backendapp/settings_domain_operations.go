@@ -184,7 +184,7 @@ func (s *settingsOperations) updateDomainSettings(ctx context.Context, target se
 			return nil, err
 		}
 		request.ExpectedUpdatedAt = mcphandlers.ConfirmedSettingsVersion(ctx)
-		updated, err = s.deps.task.UpdateExecutorProfile(ctx, *target.ResourceID, &request)
+		updated, err = s.updateExecutorProfileSettings(ctx, *target.ResourceID, &request)
 	case "environment":
 		var request taskservice.UpdateEnvironmentRequest
 		if err := decodePatch(normalized, &request); err != nil {
@@ -225,6 +225,19 @@ func (s *settingsOperations) updateDomainSettings(ctx context.Context, target se
 		return nil, err
 	}
 	return map[string]any{"target": target, "accepted_fields": changePaths(changes), "settings": s.sanitizeSettingsValue(target.ResourceType, updated), "source": target.ResourceType}, nil
+}
+
+func (s *settingsOperations) updateExecutorProfileSettings(ctx context.Context, id string, request *taskservice.UpdateExecutorProfileRequest) (*taskmodels.ExecutorProfile, error) {
+	if request.Config != nil {
+		current, err := s.deps.task.GetExecutorProfile(ctx, id)
+		if err != nil {
+			return nil, err
+		}
+		if err := mcphandlers.PrepareExecutorProfileConfig(request, current); err != nil {
+			return nil, err
+		}
+	}
+	return s.deps.task.UpdateExecutorProfile(ctx, id, request)
 }
 
 func repositoryValidateOnlyOption(options map[string]json.RawMessage) (bool, error) {

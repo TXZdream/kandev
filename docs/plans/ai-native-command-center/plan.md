@@ -309,10 +309,10 @@ repository set members with branches brings the composed registry to
 | Automation definitions, triggers and shared prompts | 23 | `TestAutomationSettingsWrites` checks qualified updates, readback and stale writes on both databases. It checks trigger filters in storage, redacted reads and prompt sync ownership. `TestAutomationHoldPolicies` checks the private patch against the single confirmed call. |
 | Repositories | 19 | `TestRepositorySettingsParityFields` saves 18 fields together in SQLite and checks qualified reads and secret references. `TestRepositoryRemoteURLGuardedMCP` covers remote URL changes separately, including preview and provider identity. |
 | Repository sets, scripts and environments | 12 | `TestRepositorySettingsParity` checks ordered branches, legacy resets, script and environment edits and stale replay in SQLite and PostgreSQL. `TestExecutionSettingsHold` checks authority and rejects contradictory or invalid selections. |
+| Executors and executor profiles | 13 | `TestExecutorSettingsParity` checks the six executor fields and seven profile fields on SQLite and PostgreSQL. It covers foreign access, sharing, retained operator settings, redacted values and concurrent saves. |
 
-Reconcile the remaining 41 fields with existing results. These cover
-agents, profiles and MCP paths (28) and executors and their profiles (13). Some already have
-tests. Confirm equivalent access and outcomes across conversational
+Reconcile the remaining 28 agent, agent profile and profile MCP fields
+with existing results. Some already have tests. Confirm equivalent access and outcomes across conversational
 entry points separately from the adapter checks.
 
 The six routing fields cover execution grade, provider kind, base URL,
