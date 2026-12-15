@@ -1,8 +1,9 @@
 "use client";
 
-import { memo, useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { memo, useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { usePanelFocus } from "./use-panel-focus";
 import { useAppStore } from "@/components/state-provider";
 import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
 import { ConfigChatSessionBar } from "@/components/config-chat/config-chat-session-bar";
@@ -247,11 +248,7 @@ function QuickChatPanelFrame({
 }) {
   const { t } = useTranslation();
   const [frame, setFrame] = useState<HTMLElement | null>(null);
-  useEffect(() => {
-    if (!frame || frame.contains(document.activeElement)) return;
-    const target = frame.querySelector<HTMLElement>("textarea, [contenteditable='true'], input");
-    (target ?? frame).focus({ preventScroll: true });
-  }, [frame]);
+  usePanelFocus(frame);
   const { onEscapeKeyDown: _escape, ...ariaProps } = contentProps;
   return (
     <section

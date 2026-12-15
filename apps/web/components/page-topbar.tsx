@@ -131,7 +131,11 @@ function BackLink({
     );
   }
   return (
-    <Link href={href} className="flex items-center gap-1.5 cursor-pointer">
+    <Link
+      href={href}
+      className="flex items-center gap-1.5 cursor-pointer"
+      data-testid="page-back-link"
+    >
       <IconArrowLeft className="h-3.5 w-3.5" />
       {label}
     </Link>
