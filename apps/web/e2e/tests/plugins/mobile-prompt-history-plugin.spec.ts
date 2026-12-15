@@ -51,6 +51,7 @@ test.describe("Mobile prompt-history fixture", () => {
     await panelsButton.tap();
     const option = testPage.getByTestId(PANEL_OPTION);
     await expect(option).toBeVisible({ timeout: 10_000 });
+    await waitForFiniteAnimations(testPage.getByRole("menu"));
     expect((await option.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     await option.tap();
 

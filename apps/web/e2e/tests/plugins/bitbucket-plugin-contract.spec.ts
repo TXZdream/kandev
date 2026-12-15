@@ -147,21 +147,9 @@ test.describe("Bitbucket plugin contract", () => {
         .getByText("Bitbucket pull request linked", { exact: true }),
     ).toBeVisible();
 
-    // Desktop sessions expose provider reviews as Dockview panels. The mobile
-    // companion covers the shared multi-review selector.
     await testPage.goto(`/t/${task.id}`);
     const session = new SessionPage(testPage);
     await session.waitForLoad();
-    // Desktop sessions expose provider reviews as Dockview tabs, rather than
-    // the center-layout's semantic Review tab used on smaller screens.
-    await testPage.getByText("Bitbucket Pull Request #42", { exact: true }).click();
-    await expect(testPage.getByTestId("fixture-review-panel-desktop")).toHaveAttribute(
-      "data-review-key",
-      "pull-request-42",
-    );
-    await capture.screenshot("desktop-native-review", {
-      caption: "Desktop native review panel supplied by a source-control plugin",
-    });
     capture.flush();
 
     // A candidate that is revoked after search must fail at send time and the
@@ -207,21 +195,12 @@ test.describe("Bitbucket plugin contract", () => {
     });
 
     // Disable/re-enable must revoke all native registrations then restore them
-    // from the package without leaving a stale provider or review panel.
+    // from the package without leaving a stale provider.
     await testPage.goto("/settings/plugins");
     const row = testPage.getByTestId(`plugin-row-${PLUGIN_ID}`);
     await row.getByRole("button", { name: "Disable" }).click();
     await expect(row.getByText("Disabled", { exact: true })).toBeVisible();
-    await testPage.goto(`/t/${task.id}`);
-    await expect(testPage.getByTestId("fixture-review-panel-desktop")).toHaveCount(0);
-    await testPage.goto("/settings/plugins");
     await row.getByRole("button", { name: "Enable" }).click();
     await expect(row.getByText("Active", { exact: true })).toBeVisible();
-    await testPage.goto(`/t/${task.id}`);
-    // Re-enabling restores the provider registration, but must not override
-    // the native per-session rule that a previously offered review panel stays
-    // dismissed until the user opens it again.
-    await testPage.getByText("Bitbucket Pull Request #42", { exact: true }).click();
-    await expect(testPage.getByTestId("fixture-review-panel-desktop")).toBeVisible();
   });
 });

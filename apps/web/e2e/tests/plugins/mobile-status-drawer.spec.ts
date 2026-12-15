@@ -192,7 +192,8 @@ test.describe("Mobile Status drawer", () => {
       workflow_step_id: seedData.startStepId,
     });
     await testPage.goto(`/t/${task.id}`);
-    await testPage.getByRole("button", { name: "Status", exact: true }).click();
+    await testPage.getByTestId("app-nav-trigger").click();
+    await testPage.getByTestId("mobile-home-status-button").click();
     await expect(testPage.locator("#hello-status-left")).toContainText(`mobile-drawer ${task.id}`);
     await testPage.keyboard.press("Escape");
 

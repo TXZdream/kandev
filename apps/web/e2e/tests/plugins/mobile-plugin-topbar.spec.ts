@@ -65,7 +65,7 @@ test.describe("Mobile plugin menu actions", () => {
     test.setTimeout(120_000);
     await installFixture(testPage);
     for (const [route, pluginPage] of [
-      ["/?home=overview", "kanban"],
+      ["/board", "kanban"],
       ["/tasks", "tasks"],
       ["/threads", "kanban"],
     ]) {
