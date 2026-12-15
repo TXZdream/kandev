@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { IconArrowBackUp, IconCheck, IconLoader2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
+import { profileFieldLabels } from "@/components/assistant-holds/hold-action-name";
 import { useConversationReceipts } from "@/hooks/domains/workspace/use-conversation-receipts";
 import { useAppStore } from "@/components/state-provider";
 import {
@@ -74,20 +75,7 @@ export function useReceiptSummary(change: WorkspaceChange): string {
 
 function useEditLabels(profile: boolean): Record<string, string> {
   const { t } = useTranslation();
-  if (profile)
-    return {
-      name: t("agents:profileName"),
-      model: t("agents:model"),
-      fallback_model: t("settings:agentFallback"),
-      auto_fallback: t("settings:autoFallbackHelpTitle"),
-      require_exact_model: t("settings:requireExactModel"),
-      allow_indexing: t("common:allowIndexing"),
-      auto_approve: t("settings:autoApprove"),
-      cli_passthrough: t("common:cliPassthrough"),
-      enabled: t("agents:enabled"),
-      cursor_mcp_auth_enabled: t("agents:cursorMcpAuthLabel"),
-      cursor_plugins_mcp_enabled: t("agents:cursorPluginsMcpLabel"),
-    };
+  if (profile) return profileFieldLabels(t);
   return {
     title: t("common:title"),
     description: t("task:description"),

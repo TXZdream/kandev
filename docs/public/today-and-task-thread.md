@@ -65,6 +65,8 @@ Deleting a task, workflow, workflow step, agent profile, executor profile, or ta
 
 The Assistant also asks before changing an executor or creating or updating an executor profile, including changes made through general settings. Check the executor or profile name and the list of settings involved. The card hides scripts and environment values. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.
 
+If a profile edit includes a command prefix, CLI flags, environment variables, dynamic routing or other settings without Undo, the Assistant waits for you to approve the whole request. For example, if you ask for a new name and a command prefix together, the name stays unchanged until you confirm. The card shows the affected fields and hides their values. Cancel and ask for a separate change if you only want part of the request.
+
 Replacing the MCP server list requires confirmation. The card shows the profile, any change to the MCP switch, and the names of servers to set or remove. Commands, environment variables and headers stay hidden. If the configuration changed after the request, ask the Assistant to prepare a new one.
 
 In task conversations, plugin tools that can write data or have no read-only declaration also wait for confirmation. Check the plugin and tool names. The card hides tool arguments. If the intended destination or changes are unclear, cancel and ask for details. Changing the plugin installation or its policy invalidates a pending confirmation.

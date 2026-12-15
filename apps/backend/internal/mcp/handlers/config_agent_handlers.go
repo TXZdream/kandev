@@ -207,7 +207,20 @@ func (h *Handlers) handleUpdateAgentProfile(ctx context.Context, msg *ws.Message
 	if err := req.Validate(); err != nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)
 	}
-	ctx, commitReceipt := h.observeProfileEdit(ctx, profileTarget(req.ID))
+	return h.applyAgentProfileUpdate(ctx, msg, req, settings)
+}
+
+func (h *Handlers) applyAgentProfileUpdate(ctx context.Context, msg *ws.Message, req agentsettingsdto.ProfileUpdateRequest, settings map[string]json.RawMessage) (*ws.Message, error) {
+	delete(settings, "id")
+	request := settingsUpdateRequest{Target: profileTarget(req.ID), Changes: settings}
+	if force, ok := settings["force"]; ok {
+		request.Options = map[string]json.RawMessage{"force": force}
+		delete(settings, "force")
+	}
+	if held, err := h.holdProfileSettings(ctx, msg, request); held != nil || err != nil {
+		return held, err
+	}
+	ctx, commitReceipt := h.observeProfileEdit(ctx, request.Target)
 	profile, err := h.agentSettingsCtrl.UpdateProfile(ctx, agentsettingscontroller.UpdateProfileRequestFromDTO(req))
 	if err != nil {
 		h.logger.Error("failed to update agent profile", zap.Error(err))

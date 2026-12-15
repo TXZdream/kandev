@@ -2,6 +2,7 @@ import type { AssistantHold } from "@/lib/types/assistant-hold";
 
 /** Localized action names; unknown actions fall back to the backend summary. */
 const ACTION_KEYS: Record<string, string> = {
+  "mcp.update_agent_profile": "agents:editProfile",
   "mcp.update_mcp_config": "chat:holdMCPReplace",
   "mcp.invoke_plugin_tool": "chat:holdActionRunPluginTool",
   "mcp.create_executor_profile": "chat:holdActionCreateExecutorProfile",
@@ -16,6 +17,7 @@ const ACTION_KEYS: Record<string, string> = {
 
 export function holdActionName(hold: AssistantHold, t: (key: string) => string): string {
   if (hold.action === "mcp.update_settings") {
+    if (hold.affected[0]?.kind === "agent_profile") return t("agents:editProfile");
     if (hold.affected[0]?.kind === "agent_profile_mcp") return t("chat:holdMCPReplace");
     if (hold.affected[0]?.kind === "executor") return t("chat:holdActionUpdateExecutor");
     if (hold.affected[0]?.kind === "executor_profile")
@@ -23,6 +25,30 @@ export function holdActionName(hold: AssistantHold, t: (key: string) => string):
   }
   const key = ACTION_KEYS[hold.action];
   return key ? t(key) : hold.summary;
+}
+
+export function profileFieldLabels(t: (key: string) => string): Record<string, string> {
+  return {
+    name: t("agents:profileName"),
+    model: t("agents:model"),
+    fallback_model: t("settings:agentFallback"),
+    auto_fallback: t("settings:autoFallbackHelpTitle"),
+    require_exact_model: t("settings:requireExactModel"),
+    allow_indexing: t("common:allowIndexing"),
+    auto_approve: t("settings:autoApprove"),
+    cli_passthrough: t("common:cliPassthrough"),
+    enabled: t("agents:enabled"),
+    cursor_mcp_auth_enabled: t("agents:cursorMcpAuthLabel"),
+    cursor_plugins_mcp_enabled: t("agents:cursorPluginsMcpLabel"),
+    mode: t("common:mode"),
+    config_options: t("agents:providerOptionsHeading"),
+    cli_flags: t("agents:agentCliFlags"),
+    env_vars: t("executors:environmentVariables"),
+    command_prefix: t("agents:commandPrefix"),
+    copilot_selected_plugins: t("agents:copilotPluginsTitle"),
+    dynamic: t("agents:dynamicProfileSettings"),
+    force: t("agents:disableProfileAnyway"),
+  };
 }
 
 const EXECUTOR_FIELDS: Record<string, string> = {
@@ -38,8 +64,10 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 };
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
+  const profile = hold.affected[0]?.kind === "agent_profile" ? profileFieldLabels(t) : undefined;
   return hold.affected
     .map((item) => {
+      if (item.kind === "profile_field") return profile?.[item.id] ?? item.id;
       if (item.kind === "mcp_enabled")
         return t(item.id === "on" ? "settings:mcpEnabled" : "settings:mcpDisabled");
       if (item.kind === "mcp_set") return `${t("chat:holdMCPSet")} ${item.id}`;

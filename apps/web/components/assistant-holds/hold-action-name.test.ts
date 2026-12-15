@@ -51,3 +51,19 @@ it("identifies replacements and removals through both MCP settings tools", () =>
     );
   }
 });
+
+it("names every part of a mixed profile request through both tools", () => {
+  const t = (key: string) => key;
+  for (const action of ["mcp.update_settings", "mcp.update_agent_profile"]) {
+    const hold = {
+      action,
+      affected: [
+        { kind: "agent_profile", id: "p", name: "Builder" },
+        { kind: "profile_field", id: "model" },
+        { kind: "profile_field", id: "command_prefix" },
+      ],
+    } as AssistantHold;
+    expect(holdActionName(hold, t)).toBe("agents:editProfile");
+    expect(holdAffectedNames(hold, t)).toBe("Builder, agents:model, agents:commandPrefix");
+  }
+});

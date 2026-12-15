@@ -2,6 +2,7 @@ package controller
 
 import (
 	"context"
+	"time"
 
 	"github.com/kandev/kandev/internal/agent/settings/dto"
 	"github.com/kandev/kandev/internal/agent/settings/models"
@@ -22,6 +23,21 @@ func profileDefaults(p *dto.AgentProfileDTO) ProfileDefaults {
 		"cli_passthrough": p.CLIPassthrough, "enabled": p.Enabled,
 		"cursor_mcp_auth_enabled": p.CursorMCPAuthEnabled, "cursor_plugins_mcp_enabled": p.CursorPluginsMCPEnabled,
 	}}
+}
+
+// ProfileReceiptField reports whether undo can restore this preference.
+func ProfileReceiptField(field string) bool {
+	_, ok := profileDefaults(&dto.AgentProfileDTO{}).Fields[field]
+	return ok
+}
+
+// ProfilePreview returns only the identity and revision needed for approval.
+func (c *Controller) ProfilePreview(ctx context.Context, workspaceID, id string) (string, time.Time, error) {
+	profile, err := c.repo.GetAgentProfile(ctx, id)
+	if err != nil || profile == nil || (profile.WorkspaceID != "" && profile.WorkspaceID != workspaceID) {
+		return "", time.Time{}, ErrAgentProfileNotFound
+	}
+	return profile.Name, profile.UpdatedAt, nil
 }
 
 type profileEditKey struct{}

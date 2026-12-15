@@ -66,7 +66,7 @@ var reversibleActions = []string{
 	ws.ActionMCPCreateAutomation, ws.ActionMCPCreateSharedPrompt, ws.ActionMCPUpdateSharedPrompt,
 	ws.ActionMCPCreateWorkflow, ws.ActionMCPUpdateWorkflow, ws.ActionMCPImportWorkflow,
 	ws.ActionMCPCreateWorkflowStep, ws.ActionMCPUpdateWorkflowStep, ws.ActionMCPReorderWorkflowStep,
-	ws.ActionMCPUpdateAgent, ws.ActionMCPCreateAgentProfile, ws.ActionMCPUpdateAgentProfile,
+	ws.ActionMCPUpdateAgent, ws.ActionMCPCreateAgentProfile,
 	ws.ActionMCPWriteTaskDocument, ws.ActionMCPMoveTask,
 	ws.ActionMCPArchiveTask, ws.ActionMCPUpdateTaskState, ws.ActionMCPTransferTask,
 	ws.ActionMCPAuditTaskTransferAttempt, ws.ActionMCPCreateCanvas, ws.ActionMCPSetCanvasState,
@@ -81,6 +81,7 @@ var actionEffects = buildActionEffects()
 func buildActionEffects() map[string]EffectClass {
 	effects := make(map[string]EffectClass, len(readActions)+len(reversibleActions)+len(irreversibleActions))
 	effects[ws.ActionMCPUpdateSettings] = EffectSettings
+	effects[ws.ActionMCPUpdateAgentProfile] = EffectSettings
 	effects[ws.ActionMCPUpdateMcpConfig] = EffectSettings
 	effects[ws.ActionMCPInvokePluginTool] = EffectPluginTool
 	for _, action := range readActions {

@@ -247,10 +247,10 @@ cross-cutting requirements before closing the initiative.
   reorder, task fields, stage and workflow moves, the workspace default
   agent, agent profile preferences and the MCP switch. Confirmation covers
   six deletion actions, executor profile creation and updates, executor
-  settings changes, MCP server replacement and attended plugin writes.
-  Work orders 01 and 02 remain open. Workflow metadata, repository
-  base branch and comparison target, agent MCP paths and mixed profile
-  edits still need exact undo or confirmation before execution. Audit
+  settings changes, mixed profile updates, MCP server replacement and
+  attended plugin writes. Work orders 01 and 02 remain open. Workflow
+  metadata, repository base branch and comparison target, agent MCP paths
+  and profile creation still need exact undo or confirmation. Audit
   other settings writes against their actual effects. Registration alone
   cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.

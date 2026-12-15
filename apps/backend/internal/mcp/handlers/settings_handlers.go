@@ -501,6 +501,9 @@ func (h *Handlers) handleUpdateSettings(ctx context.Context, msg *ws.Message) (*
 	if held, err := h.holdExecutorSettings(ctx, msg, request); held != nil || err != nil {
 		return held, err
 	}
+	if held, err := h.holdProfileSettings(ctx, msg, request); held != nil || err != nil {
+		return held, err
+	}
 	prepared, err := h.prepareMCPChange(ctx, msg, request)
 	if err != nil || prepared.response != nil {
 		return prepared.response, err

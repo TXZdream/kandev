@@ -104,6 +104,14 @@ workspace_changes:
   indexing, approval, CLI passthrough, availability and Cursor MCP switches.
   Do not include command text, environment values or provider secrets in
   workspace history. Repeating a saved value creates no receipt.
+- In attended conversations both profile update handlers authorize the
+  requested fields against the settings catalog. Reject unregistered fields.
+  Hold the whole request if any field lacks an inverse or the caller forces
+  a disable. Show the profile name and sorted field labels. Keep values and
+  the observed revision private. Confirmation checks permission and revision
+  again and conditions the write on that revision. Return no profile payload
+  to the originating conversation on replay. A confirmed mixed edit appears
+  once in history without a partial preference receipt.
 - Undo of a profile edit requires the current caller's organization
   configuration permission in addition to workspace access. It checks the
   changed fields against the recorded result, then reuses profile validation

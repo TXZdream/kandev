@@ -73,3 +73,76 @@ func TestAssistantProfileReceiptKeepsLaterFieldsAndRechecksPermissions(t *testin
 	require.Equal(t, name, stored.Name)
 	require.Equal(t, "private-prefix", stored.CommandPrefix)
 }
+
+func TestAssistantProfileHoldMixedRequest(t *testing.T) {
+	h, d, ctx, id, ops, queue := mcpChangeFixture(t)
+	const wsID = "ws-parity"
+	const private = "launcher-private"
+	send := func(action string, payload map[string]any) *ws.Message {
+		response, err := d.Dispatch(ctx, makeWSMessage(t, action, payload))
+		require.NoError(t, err)
+		return response
+	}
+	fields := map[string]any{"command_prefix": private, "name": "Renamed"}
+	direct := func() *ws.Message {
+		return send(ws.ActionMCPUpdateAgentProfile, map[string]any{"profile_id": id, "settings": fields})
+	}
+	generic := func() *ws.Message {
+		return send(ws.ActionMCPUpdateSettings, map[string]any{
+			"target":  map[string]string{"resource_type": "agent_profile", "resource_id": id},
+			"changes": map[string]any{"agent_profile.command_prefix": private, "name": "Renamed"},
+		})
+	}
+	ops.denied = true
+	require.Equal(t, ws.MessageTypeError, direct().Type)
+	ops.denied = false
+	first := holdIDFrom(t, direct())
+	second := holdIDFrom(t, generic())
+	third := holdIDFrom(t, generic())
+	require.Zero(t, ops.writes)
+	held, err := h.workflowSvc.GetHold(ctx, first)
+	require.NoError(t, err)
+	public, err := json.Marshal(held)
+	require.NoError(t, err)
+	require.Contains(t, string(public), "Reviewer")
+	require.Contains(t, string(public), "command_prefix")
+	require.NotContains(t, string(public), private)
+	confirm := func(key string) wfmodels.HoldStatus {
+		result, err := h.ConfirmHold(context.Background(), wsID, key)
+		require.NoError(t, err)
+		return result.Status
+	}
+	ops.denied = true
+	require.Equal(t, wfmodels.HoldStatusFailed, confirm(third))
+	ops.denied = false
+	require.Equal(t, wfmodels.HoldStatusConfirmed, confirm(first))
+	require.Equal(t, wfmodels.HoldStatusFailed, confirm(second))
+	require.Zero(t, ops.writes)
+	for _, call := range queue.calls {
+		require.NotContains(t, call.Content, private)
+	}
+	receipts, err := h.workflowSvc.ListChanges(ctx, wsID, wfmodels.ChangeListOptions{})
+	require.NoError(t, err)
+	require.Empty(t, receipts)
+	current, err := h.workflowSvc.GetHold(ctx, holdIDFrom(t, direct()))
+	require.NoError(t, err)
+	require.Equal(t, "Renamed", current.Affected[0].Name)
+}
+
+func TestAssistantProfileHoldForcedDisable(t *testing.T) {
+	h, d, ctx, id, ops, _ := mcpChangeFixture(t)
+	request := func(enabled bool) *ws.Message {
+		response, err := d.Dispatch(ctx, makeWSMessage(t, ws.ActionMCPUpdateSettings, map[string]any{
+			"target":  map[string]string{"resource_type": "agent_profile", "resource_id": id},
+			"changes": map[string]any{"agent_profile.enabled": enabled}, "options": map[string]bool{"force": true},
+		}))
+		require.NoError(t, err)
+		return response
+	}
+	held, err := h.workflowSvc.GetHold(ctx, holdIDFrom(t, request(false)))
+	require.NoError(t, err)
+	require.Contains(t, held.Affected, wfmodels.HoldObject{Kind: "profile_field", ID: "force"})
+	require.Zero(t, ops.writes)
+	require.Equal(t, ws.MessageTypeResponse, request(true).Type)
+	require.Equal(t, 1, ops.writes)
+}

@@ -6,7 +6,6 @@ import (
 	"errors"
 	"sort"
 	"strings"
-	"time"
 
 	"github.com/kandev/kandev/internal/agent/mcpconfig"
 	"github.com/kandev/kandev/internal/agent/settings/store"
@@ -26,30 +25,6 @@ type mcpChange struct {
 type mcpToggleSnapshot struct {
 	ProfileName string `json:"profile_name"`
 	Enabled     bool   `json:"enabled"`
-}
-
-type heldMCPCall struct {
-	Request   json.RawMessage
-	Version   time.Time
-	ProfileID string
-}
-
-func (call heldMCPCall) matches(config *mcpconfig.ProfileConfig) bool {
-	return call.ProfileID == config.ProfileID && call.Version.Equal(config.UpdatedAt)
-}
-
-type confirmedMCPKey struct{}
-
-func isMCPConfigHold(hold *wfmodels.AssistantHold) bool {
-	return hold.Action == ws.ActionMCPUpdateMcpConfig || (hold.Action == ws.ActionMCPUpdateSettings && len(hold.Affected) > 0 && hold.Affected[0].Kind == mcpResource)
-}
-
-func restoreMCPCall(ctx context.Context, hold *wfmodels.AssistantHold) (context.Context, json.RawMessage, error) {
-	var call heldMCPCall
-	if json.Unmarshal(hold.Payload, &call) != nil || len(call.Request) == 0 || len(hold.Affected) == 0 || call.ProfileID != hold.Affected[0].ID {
-		return ctx, nil, errors.New("invalid MCP confirmation")
-	}
-	return context.WithValue(ctx, confirmedMCPKey{}, call), call.Request, nil
 }
 
 func decodeMCPChange(fields map[string]json.RawMessage) (mcpChange, error) {
@@ -106,8 +81,8 @@ func (h *Handlers) prepareMCPChange(ctx context.Context, msg *ws.Message, reques
 	if err != nil || (config.WorkspaceID != "" && config.WorkspaceID != principal.WorkspaceID) {
 		return deny(ws.ErrorCodeNotFound, "MCP configuration unavailable")
 	}
-	confirmed, approved := ctx.Value(confirmedMCPKey{}).(heldMCPCall)
-	if approved && !confirmed.matches(config) {
+	confirmed, approved := ctx.Value(confirmedProfileKey{}).(heldProfileCall)
+	if approved && !confirmed.matches(config.ProfileID, config.UpdatedAt) {
 		return deny(ws.ErrorCodeValidation, "MCP configuration changed before confirmation")
 	}
 	if patch.servers != nil && !approved {
@@ -122,7 +97,7 @@ func (h *Handlers) prepareMCPChange(ctx context.Context, msg *ws.Message, reques
 }
 
 func (h *Handlers) holdMCPServers(ctx context.Context, msg *ws.Message, principal mcpscope.Principal, config *mcpconfig.ProfileConfig, patch mcpChange) (*ws.Message, error) {
-	payload, err := json.Marshal(heldMCPCall{Request: msg.Payload, Version: config.UpdatedAt, ProfileID: config.ProfileID})
+	payload, err := json.Marshal(heldProfileCall{Request: msg.Payload, Version: config.UpdatedAt, ProfileID: config.ProfileID})
 	if err != nil {
 		return nil, err
 	}

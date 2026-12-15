@@ -139,7 +139,15 @@ switch intent. Confirmation rejects stale documents, including concurrent
 creation of a previously absent configuration. Switch-only edits support
 undo without storing the server document in the journal.
 
-The profile update tool and settings catalog can combine preferences
-with provider credentials, environment variables or a command prefix.
-The preference receipt does not reverse those effects. Review the entire
-request before execution and avoid partially applying mixed requests.
+Profile updates through either handler require catalog authorization.
+The dedicated MCP tool forwards name, model and automatic approval.
+The general settings tool can combine preferences with a command prefix,
+CLI flags or environment variables. Such edits wait for approval as one
+request. Backend tests exercise permission loss, stale confirmation,
+private arguments and the absence of partial preference receipts.
+Provider credentials are outside the current profile settings catalog.
+
+Chromium verified that a catalog edit combining a name and command prefix
+left the name unchanged before confirmation. The card listed both fields
+without the command. After confirmation, both saved values matched the
+request and no partial preference receipt appeared.

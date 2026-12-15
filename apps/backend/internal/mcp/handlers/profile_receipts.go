@@ -26,6 +26,9 @@ func (h *Handlers) registerProfileInverse() {
 }
 
 func (h *Handlers) observeProfileEdit(ctx context.Context, target settingscatalog.ResourceTarget) (context.Context, func()) {
+	if confirmed, ok := ctx.Value(confirmedProfileKey{}).(heldProfileCall); ok && target.ResourceType == agentProfileResource {
+		return store.WithProfileVersion(ctx, confirmed.Version), func() {}
+	}
 	principal, ok := mcpscope.PrincipalFromContext(ctx)
 	if !ok || !holdsInteractiveSurface(principal.Surface) || principal.WorkspaceID == "" ||
 		h.workflowSvc == nil || target.ResourceType != agentProfileResource || target.ResourceID == nil {

@@ -233,6 +233,9 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		return nil, nil
 	}
 	if response.Type == ws.MessageTypeError {
+		if isProfileHold(hold) {
+			return nil, errors.New("profile update failed, check your permissions and the latest configuration")
+		}
 		var payload struct {
 			Message string `json:"message"`
 		}
@@ -241,7 +244,7 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		}
 		return nil, errors.New(payload.Message)
 	}
-	if hold.Action == ws.ActionMCPUpdateSettings || hold.Action == ws.ActionMCPUpdateMcpConfig {
+	if hold.Action == ws.ActionMCPUpdateSettings || hold.Action == ws.ActionMCPUpdateMcpConfig || hold.Action == ws.ActionMCPUpdateAgentProfile {
 		return nil, nil
 	}
 	if hold.Action == ws.ActionMCPCreateExecutorProfile || hold.Action == ws.ActionMCPUpdateExecutorProfile {
