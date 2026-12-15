@@ -9,6 +9,7 @@ import type { TaskNavigationReadRecovery } from "@/components/task/task-navigati
 import { useWorkflowStepsById } from "@/hooks/domains/kanban/use-workflow-steps-by-id";
 import { TaskChatPanel } from "@/components/task/task-chat-panel";
 import { ClarificationDraftProvider } from "@/components/task/chat/clarification-draft-context";
+import { TaskPanelLayoutProvider } from "@/components/task/task-panel-context";
 import { PassthroughToolbar } from "@/components/task/passthrough-toolbar";
 import { ConfirmationCard } from "@/components/assistant-holds/confirmation-card";
 import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
@@ -117,37 +118,45 @@ export function TaskThread({
           automaticRecoveryOwnerSessionId: session.recoveryOwnedByChat ? sessionId : null,
         }}
       >
-        <ClarificationDraftProvider taskId={task.id}>
-          <TaskThreadPanelHost taskId={task.id} sessionId={sessionId} isPassthrough={isPassthrough}>
-            <div
-              className="flex h-full min-h-0 w-full flex-col bg-background"
-              data-testid="task-thread"
+        <TaskPanelLayoutProvider taskId={task.id} workspaceId={task.workspace_id}>
+          <ClarificationDraftProvider taskId={task.id}>
+            <TaskThreadPanelHost
+              taskId={task.id}
+              sessionId={sessionId}
+              isPassthrough={isPassthrough}
             >
-              <TaskCommands task={task} />
-              {!isArchived && <TaskThreadSessionCommands taskId={task.id} sessionId={sessionId} />}
-              <TaskThreadHeader
-                task={task}
-                sessionId={sessionId}
-                outcome={outcome}
-                isPassthrough={isPassthrough}
-                onMoveStart={moveError.clear}
-                onMoveError={moveError.report}
-              />
-              <TaskThreadFeedback
-                workspaceId={task.workspace_id}
-                session={session}
-                moveError={moveError.error}
-                readRecovery={readRecovery}
-              />
-              <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-2 md:px-6">
-                <PinnedDecisions holds={holds} />
-                <div className="flex min-h-0 flex-1 flex-col pb-2" data-testid="task-thread-body">
-                  <TaskThreadBody task={task} session={session} />
+              <div
+                className="flex h-full min-h-0 w-full flex-col bg-background"
+                data-testid="task-thread"
+              >
+                <TaskCommands task={task} />
+                {!isArchived && (
+                  <TaskThreadSessionCommands taskId={task.id} sessionId={sessionId} />
+                )}
+                <TaskThreadHeader
+                  task={task}
+                  sessionId={sessionId}
+                  outcome={outcome}
+                  isPassthrough={isPassthrough}
+                  onMoveStart={moveError.clear}
+                  onMoveError={moveError.report}
+                />
+                <TaskThreadFeedback
+                  workspaceId={task.workspace_id}
+                  session={session}
+                  moveError={moveError.error}
+                  readRecovery={readRecovery}
+                />
+                <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-2 md:px-6">
+                  <PinnedDecisions holds={holds} />
+                  <div className="flex min-h-0 flex-1 flex-col pb-2" data-testid="task-thread-body">
+                    <TaskThreadBody task={task} session={session} />
+                  </div>
                 </div>
               </div>
-            </div>
-          </TaskThreadPanelHost>
-        </ClarificationDraftProvider>
+            </TaskThreadPanelHost>
+          </ClarificationDraftProvider>
+        </TaskPanelLayoutProvider>
       </TaskLaunchErrorProvider>
     </TaskArchivedProvider>
   );
