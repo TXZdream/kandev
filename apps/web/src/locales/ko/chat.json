@@ -210,6 +210,7 @@
   "changeReceiptLabel": "이 채팅에서 한 변경",
   "changeReceiptStepCreated": "단계 \"{{name}}\"을(를) 추가했습니다",
   "changeReceiptRepositoryBase": "{{name}}의 비교 기준을 {{from}}에서 {{to}}로 변경했습니다",
+  "changeReceiptSetUpdated": "저장소 세트 “{{name}}”을(를) 업데이트했습니다",
   "changeReceiptWorkflowUpdated": "워크플로 “{{name}}”을(를) 업데이트했습니다",
   "changeReceiptStepUpdated": "단계 \"{{name}}\"을(를) 업데이트했습니다",
   "holdAgentPathSet": "에이전트 MCP 구성 경로 설정",

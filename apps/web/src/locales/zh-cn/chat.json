@@ -210,6 +210,7 @@
   "changeReceiptLabel": "本次对话中的更改",
   "changeReceiptStepCreated": "已添加阶段“{{name}}”",
   "changeReceiptRepositoryBase": "已将 {{name}} 的比较基准从 {{from}} 改为 {{to}}",
+  "changeReceiptSetUpdated": "已更新仓库集合“{{name}}”",
   "changeReceiptWorkflowUpdated": "已更新工作流“{{name}}”",
   "changeReceiptStepUpdated": "已更新阶段“{{name}}”",
   "holdAgentPathSet": "设置智能体的 MCP 配置路径",

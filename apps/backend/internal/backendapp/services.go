@@ -117,6 +117,7 @@ func provideServices(ctx context.Context, cfg *config.Config, log *logger.Logger
 	wireTaskWorkflowCrossReferences(taskSvc, workflowSvc, core.editorSvc, userSecretStore, repos, log)
 	workflowSvc.SetChangeEventBus(eventBus)
 	taskSvc.SetWorkflowChangeJournal(workflowSvc)
+	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindRepositorySet, taskSvc.UndoRepositorySetMetadata)
 	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindRepositoryBase, taskSvc.UndoRepositoryBase)
 	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindWorkflowUpdate, taskSvc.UndoWorkflowMetadata)
 	workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindTaskDependency, taskSvc.UndoTaskDependency)

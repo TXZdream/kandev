@@ -1,3 +1,4 @@
+import type { ApiClient } from "../../helpers/api-client";
 import { seedLinearWatcher } from "../integrations/watcher-delete-confirmation-flow";
 import { GITLAB_HOST, GITLAB_PROJECT, gitLabMR } from "../../helpers/gitlab";
 import { mkdtempSync } from "node:fs";
@@ -710,10 +711,7 @@ test("execution settings wait for review before writing scripts, sets and enviro
     { repositoryId, baseBranch: "main" },
   ]);
   try {
-    const saved = async () =>
-      (await apiClient.listRepositorySets(workspaceId)).repository_sets.find(
-        (item) => item.id === set.id,
-      );
+    const saved = () => readSet(apiClient, workspaceId, set.id);
     const card = await request("repository_set", set.id, {
       repository_ids: [repositoryId],
       description: "private-preview",
@@ -800,3 +798,70 @@ test("watch settings wait for confirmation after reload", async ({
     );
   }
 });
+
+test("repository set metadata applies immediately and undo preserves branches", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const { workspaceId, repositoryId, agentProfileId } = seedData;
+  const set = await apiClient.createRepositorySet(
+    workspaceId,
+    "Original group",
+    [{ repositoryId, baseBranch: "main" }],
+    "Old notes",
+  );
+  try {
+    const saved = () => readSet(apiClient, workspaceId, set.id);
+    const args = {
+      target: { resource_type: "repository_set", resource_id: set.id },
+      changes: { "repository_set.name": "Release group", description: "New notes" },
+    };
+    const task = await apiClient.createTaskWithAgent(
+      workspaceId,
+      "Rename repository group",
+      agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify(args)})`,
+          'e2e:message("Group updated")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Group updated", 30_000);
+    expect(await saved()).toMatchObject({
+      name: "Release group",
+      description: "New notes",
+      repositories: [{ base_branch: "main" }],
+    });
+    await testPage.goto(`/t/${task.id}`);
+    const receipt = testPage
+      .getByTestId("task-thread")
+      .getByTestId("change-receipt")
+      .filter({ hasText: "Updated repository set" });
+    await expect(receipt).toContainText("Original group → Release group");
+    await expect(receipt).toContainText("Old notes → New notes");
+    await expect(testPage.getByTestId("confirmation-card")).toHaveCount(0);
+    await assertNoDocumentHorizontalOverflow(testPage);
+    await testPage.reload();
+    await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(receipt).toHaveAttribute("data-status", "undone");
+    expect(await saved()).toMatchObject({
+      name: set.name,
+      description: "Old notes",
+      repositories: [{ base_branch: "main" }],
+    });
+  } finally {
+    await apiClient.deleteRepositorySet(set.id);
+  }
+});
+
+async function readSet(apiClient: ApiClient, workspaceId: string, id: string) {
+  return (await apiClient.listRepositorySets(workspaceId)).repository_sets.find(
+    (item) => item.id === id,
+  );
+}

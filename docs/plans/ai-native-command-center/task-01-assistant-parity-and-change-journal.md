@@ -188,3 +188,15 @@ receipt in conflict feedback, and undo in reverse order across reload.
 An unrelated manual dependency survived both operations. The full MCP
 handler suite verified that initial blockers on new child tasks still use
 the creation path without the explicit dependency tool's self-task rule.
+
+Repository set name and description edits now apply directly with one
+receipt for the normalized changes. Undo checks workspace management,
+compares the edited fields and writes against the observed row version.
+It preserves unrelated edits and saved branch selections. Requests that
+replace members still require one confirmation for the entire patch.
+Service tests verified no-op suppression, foreign workspace rejection,
+preservation of independent changes, and refusal to partially restore a
+mixed edit after a conflict. Desktop and mobile Chromium verified both
+paths, including reload and undo with a saved base branch. All 26 cases
+in the task thread assistant parity suite passed. Targeted Go tests,
+Go and web lint, type checks, localization and docs validation passed.

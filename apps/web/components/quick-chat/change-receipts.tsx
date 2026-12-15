@@ -16,11 +16,13 @@ import type { WorkspaceChange } from "@/lib/types/workspace-change";
 
 /** Receipts beyond this count stay in the workspace history, not the chat. */
 const VISIBLE_RECEIPTS = 3;
+const SET_EDIT = "repository_set.update";
 const PROFILE_EDIT = "agent_profile.update";
 const WORKSPACE_EDIT = "workspace.defaults";
 const EDIT_KINDS = new Set<WorkspaceChange["kind"]>([
   "task.update",
   PROFILE_EDIT,
+  SET_EDIT,
   WORKSPACE_EDIT,
   "workflow.update",
 ]);
@@ -115,6 +117,9 @@ export function useReceiptSummary(change: WorkspaceChange): string {
       to: baseLabel(change.after),
     });
   }
+  if (change.kind === SET_EDIT) {
+    return t("changeReceiptSetUpdated", { name: snapshotText(change.after, "set_name") });
+  }
   if (change.kind === "workflow.update") {
     return t("changeReceiptWorkflowUpdated", { name: snapshotText(change.after, "workflow_name") });
   }
@@ -161,26 +166,28 @@ function workspaceValue(snapshot: unknown, field: string) {
 
 function useEditLabels(kind: WorkspaceChange["kind"]): Record<string, string> {
   const { t } = useTranslation();
+  const description = t("task:description");
   if (kind === WORKSPACE_EDIT)
     return {
       name: t("workspaces:workspaceName"),
-      description: t("task:description"),
+      description,
       default_agent_profile_id: t("workspaces:defaultAgentProfile"),
       default_config_agent_profile_id: t("chat:changeReceiptConfigAgent"),
       default_environment_id: t("chat:changeReceiptEnvironment"),
       default_executor_id: t("workspaces:defaultExecutor"),
     };
+  if (kind === SET_EDIT) return { name: t("workspaces:repositorySetsNameLabel"), description };
   if (kind === "workflow.update")
     return {
       name: t("workflows:workflowName"),
-      description: t("task:description"),
+      description,
       prompt: t("workflows:workflowPrompt"),
       agent_profile_id: t("workflows:agentProfile"),
     };
   if (kind === PROFILE_EDIT) return profileFieldLabels(t);
   return {
     title: t("common:title"),
-    description: t("task:description"),
+    description,
     priority: t("task:priority"),
     state: t("common:status"),
   };

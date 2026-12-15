@@ -210,6 +210,7 @@
   "changeReceiptLabel": "Changes made in this chat",
   "changeReceiptStepCreated": "Added stage \"{{name}}\"",
   "changeReceiptRepositoryBase": "Changed the comparison base for {{name}} from {{from}} to {{to}}",
+  "changeReceiptSetUpdated": "Updated repository set “{{name}}”",
   "changeReceiptWorkflowUpdated": "Updated workflow “{{name}}”",
   "changeReceiptStepUpdated": "Updated stage \"{{name}}\"",
   "holdAgentPathSet": "Set agent MCP configuration path",

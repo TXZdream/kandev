@@ -133,6 +133,7 @@ func (s *Service) UpdateRepositorySet(
 	if err != nil {
 		return nil, err
 	}
+	prior := *set
 	if err := s.prepareRepositorySetUpdate(ctx, set, req); err != nil {
 		return nil, err
 	}
@@ -148,7 +149,7 @@ func (s *Service) UpdateRepositorySet(
 	if req.Repositories != nil || req.RepositoryIDs != nil {
 		patch.Items = &set.Items
 	}
-	if err := s.repositorySets.PatchRepositorySet(ctx, set.ID, patch); err != nil {
+	if err := s.patchSetWithReceipt(ctx, &prior, set, patch); err != nil {
 		return nil, err
 	}
 	updated, err := s.repositorySets.GetRepositorySet(ctx, set.ID)

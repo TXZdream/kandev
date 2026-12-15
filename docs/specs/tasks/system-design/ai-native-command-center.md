@@ -107,12 +107,11 @@ workspace_changes:
   repository management access and task workspace and workflow on undo.
   A changed comparison invalidates cached session bases and refreshes live
   branch and comparison maps even if the branch name stays the same.
-- The task service records assistant edits to workflow metadata as
-  `workflow.update`. Both workflow tools use a conditional write against
-  the observed workflow revision. Store changed fields only, including
-  explicit empty strings. The workflow name identifies the receipt.
-  Undo requires workspace management permission, checks the changed fields
-  and uses the latest matching revision to preserve other edits.
+- Journal workflow edits from both tools as `workflow.update` and set
+  name or description edits as `repository_set.update`. Include the label
+  and changed fields, even empty strings. Use conditional writes. Undo
+  requires workspace management, matches edited fields and binds the latest
+  version to preserve other edits.
 - Both settings tools route attended agent profile edits through the profile
   controller. A receipt for `agent_profile.update` contains the display name
   and changed scalar preferences only. These include model, fallback policy,
@@ -204,7 +203,7 @@ workspace_changes:
   attachment can grant file access and create worktrees. Confirm against
   the current caller, target, permissions, resolved paths and branches.
   Confirm workflow creation and reject changed import selections.
-  Confirm versioned repository, script, set and environment edits.
+  Confirm versioned repository, script, set membership and environment edits.
   Bind watch edits to configuration and fresh row versions.
   Show ordered set members. Exempt URL validation.
   Recheck review links and task permissions. PR/MR automation checks

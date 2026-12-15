@@ -210,6 +210,7 @@
   "changeReceiptLabel": "本次對話中的變更",
   "changeReceiptStepCreated": "已新增階段「{{name}}」",
   "changeReceiptRepositoryBase": "已將 {{name}} 的比較基準從 {{from}} 改為 {{to}}",
+  "changeReceiptSetUpdated": "已更新儲存庫集合「{{name}}」",
   "changeReceiptWorkflowUpdated": "已更新工作流程「{{name}}」",
   "changeReceiptStepUpdated": "已更新階段「{{name}}」",
   "holdAgentPathSet": "設定代理程式的 MCP 設定路徑",

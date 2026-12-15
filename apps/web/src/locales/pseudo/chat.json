@@ -210,6 +210,7 @@
   "changeReceiptLabel": "Ćĥàńĝēś ḿàďē ĩń ţĥĩś ćĥàţ",
   "changeReceiptStepCreated": "Àďďēď śţàĝē \"{{name}}\"",
   "changeReceiptRepositoryBase": "Ćĥàńĝēď ţĥē ćōḿƥàŕĩśōń ƀàśē ƒōŕ {{name}} ƒŕōḿ {{from}} ţō {{to}}",
+  "changeReceiptSetUpdated": "Ũƥďàţēď ŕēƥōśĩţōŕŷ śēţ “{{name}}”",
   "changeReceiptWorkflowUpdated": "Ũƥďàţēď ŵōŕķƒĺōŵ “{{name}}”",
   "changeReceiptStepUpdated": "Ũƥďàţēď śţàĝē \"{{name}}\"",
   "holdAgentPathSet": "Śēţ àĝēńţ ḾĆƤ ćōńƒĩĝũŕàţĩōń ƥàţĥ",

@@ -62,7 +62,19 @@ func (h *Handlers) holdRepositorySettings(ctx context.Context, msg *ws.Message, 
 	if !valid || !h.resolveSettingFields(ctx, p.WorkspaceID, &preview, fields, req) {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid settings or repository selection", nil)
 	}
+	if kind == contract.RepositorySetSetting && metadataOnly(fields) {
+		return nil, nil
+	}
 	return h.reviewSettingsPreview(ctx, msg, p, preview, fields)
+}
+
+func metadataOnly(fields []wf.HoldObject) bool {
+	for _, field := range fields {
+		if field.ID != "name" && field.ID != "description" {
+			return false
+		}
+	}
+	return len(fields) > 0
 }
 
 func (h *Handlers) reviewSettingsPreview(ctx context.Context, msg *ws.Message, p mcpscope.Principal, preview settingsPreview, fields []wf.HoldObject) (*ws.Message, error) {

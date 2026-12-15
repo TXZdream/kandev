@@ -242,11 +242,11 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 Work order results describe the implemented slices. Check the following
 cross-cutting requirements before closing the initiative.
 
-- **Receipts and confirmation (001.3–001.6).** The thirteen inverse operations
+- **Receipts and confirmation (001.3–001.6).** The fourteen inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, workflow settings, task fields, stage and workflow moves,
-  task dependencies, repository comparison bases, workspace settings, agent profile
-  preferences, profile MCP enablement and agent MCP support. Confirmation covers
+  task dependencies, repository comparison bases, repository set metadata,
+  workspace settings, agent profile preferences, profile MCP enablement and agent MCP support. Confirmation covers
   task archival, six deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
@@ -258,7 +258,7 @@ cross-cutting requirements before closing the initiative.
   PR and MR automation changes require confirmation across all three tools.
   Workflow creation and import require confirmation. Repository settings
   use conditional writes after confirmation. Remote URL validation alone
-  does not write. Custom scripts, repository sets and environments also
+  does not write. Custom scripts, set membership and environments also
   require approval and a matching stored version. Issue and review watches
   check configuration independently of polling timestamps, then bind
   the write to the latest reviewed row. Audit remaining
@@ -289,9 +289,9 @@ patches, cross-workspace attempts and later edits before sign-off.
 The remaining 10 types (124 fields) need field-level review.
 
 Review existing holds against the direct-apply decision too. For example,
-separate a display name edit from a patch that also enables dispatch or
-resets saved base branches. For an isolated reversible edit, require a
-receipt, a tested inverse and a conflict check. For changes with lasting
+separate a display name edit from a patch that also enables dispatch.
+Repository sets now separate metadata edits from member replacements.
+For an isolated reversible edit, require a receipt, a tested inverse and a conflict check. For changes with lasting
 effects, show the effect before approval and keep the patch atomic.
 
 | Settings group | Types | Fields | What to verify |
