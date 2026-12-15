@@ -238,6 +238,8 @@
   "holdActionDeleteAgentProfile": "刪除代理設定檔",
   "holdActionRunPluginTool": "執行外掛工具",
   "holdActionCreateExecutorProfile": "建立執行器設定檔",
+  "holdActionUpdateExecutor": "更新執行器",
+  "holdExecutorResumable": "工作階段恢復",
   "holdActionUpdateExecutorProfile": "更新執行器設定檔",
   "holdExecutorConfig": "執行器引數",
   "holdActionDeleteExecutorProfile": "刪除執行器設定檔",

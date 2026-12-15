@@ -24,6 +24,7 @@ const (
 // metadata and limits, while implementations retain authorization, reference
 // checks, persistence atomicity, and event publication.
 type SettingsOperations interface {
+	AuthorizeSettingsMutation(context.Context, settingscatalog.ResourceTarget, map[string]json.RawMessage) error
 	ReadSettings(context.Context, settingscatalog.ResourceTarget, []string) (any, error)
 	UpdateSettings(context.Context, settingscatalog.ResourceTarget, map[string]json.RawMessage, map[string]json.RawMessage) (any, error)
 	ListSettingsResources(context.Context, string, *string, string, int, string) (any, error)
@@ -496,6 +497,9 @@ func (h *Handlers) handleUpdateSettings(ctx context.Context, msg *ws.Message) (*
 	}
 	if err := validateSettingsOptions(h.settingsRegistry, request.Target, request.Changes, request.Options); err != nil {
 		return h.settingsOperationError(msg, err)
+	}
+	if held, err := h.holdExecutorSettings(ctx, msg, request); held != nil || err != nil {
+		return held, err
 	}
 	result, err := h.settingsOperations.UpdateSettings(ctx, request.Target, request.Changes, request.Options)
 	if err != nil {

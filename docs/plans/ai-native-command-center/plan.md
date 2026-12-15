@@ -246,7 +246,7 @@ cross-cutting requirements before closing the initiative.
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, task fields, stage and workflow moves, and the workspace default
   agent. Confirmation covers six deletion actions, executor profile creation
-  and updates, and attended plugin writes. Agent profile updates and
+  and updates, executor settings changes and attended plugin writes. Agent profile updates and
   settings writes remain classified as reversible. Audit those operations
   for actual snapshots, exact undo or confirmation of
   irreversible effects. A registration check alone cannot verify that

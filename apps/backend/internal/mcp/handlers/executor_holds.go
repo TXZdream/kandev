@@ -11,6 +11,8 @@ import (
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
 
+const executorProfileKind = "executor_profile"
+
 type heldExecutorChange struct {
 	Request json.RawMessage
 	Version time.Time
@@ -19,58 +21,120 @@ type heldExecutorChange struct {
 type confirmedExecutorVersionKey struct{}
 
 func (h *Handlers) holdExecutorChange(ctx context.Context, msg *ws.Message, principal mcpscope.Principal) (*ws.Message, error) {
-	var req struct {
-		Name       string            `json:"name"`
-		ExecutorID string            `json:"executor_id"`
-		ProfileID  string            `json:"profile_id"`
-		Config     map[string]string `json:"config"`
+	var fields map[string]json.RawMessage
+	if msg.ParsePayload(&fields) != nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid executor request", nil)
 	}
-	if msg.ParsePayload(&req) != nil || rejectOperatorConfigKeys(req.Config) != nil {
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid executor profile change", nil)
+	create := msg.Action == ws.ActionMCPCreateExecutorProfile
+	idField := "profile_id"
+	if create {
+		idField = "executor_id"
 	}
-	var target workflowmodels.HoldObject
-	var version time.Time
-	if msg.Action == ws.ActionMCPCreateExecutorProfile {
-		if req.Name == "" || req.ExecutorID == "" {
-			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "executor_id and name are required", nil)
+	id, _ := unmarshalStringField(msg.Payload, idField)
+	return h.previewExecutorChange(ctx, msg, principal, executorPreview{executor: create, id: id, fields: fields, summary: irreversibleActions[msg.Action]})
+}
+
+type executorPreview struct {
+	executor bool
+	id       string
+	fields   map[string]json.RawMessage
+	summary  string
+}
+
+func (h *Handlers) holdExecutorSettings(ctx context.Context, msg *ws.Message, req settingsUpdateRequest) (*ws.Message, error) {
+	kind := req.Target.ResourceType
+	if (kind != "executor" && kind != executorProfileKind) || ctx.Value(holdConfirmedKey{}) != nil {
+		return nil, nil
+	}
+	principal, ok := mcpscope.PrincipalFromContext(ctx)
+	if !ok || !holdsInteractiveSurface(principal.Surface) {
+		return nil, nil
+	}
+	if err := h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes); err != nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "executor settings change is not authorized", nil)
+	}
+	if req.Target.ResourceID == nil || h.taskSvc == nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "executor target unavailable", nil)
+	}
+	fields := make(map[string]json.RawMessage, len(req.Changes))
+	for key, value := range req.Changes {
+		field, _, found := findTargetField(h.settingsRegistry, kind, key)
+		if _, duplicate := fields[field.FieldPath]; !found || duplicate {
+			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid executor setting", nil)
 		}
-		executor, err := h.taskSvc.GetExecutor(ctx, req.ExecutorID)
-		if err != nil {
-			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "executor unavailable", nil)
+		fields[field.FieldPath] = value
+	}
+	summary := "Update executor"
+	if kind == executorProfileKind {
+		summary = irreversibleActions[ws.ActionMCPUpdateExecutorProfile]
+	}
+	return h.previewExecutorChange(ctx, msg, principal, executorPreview{executor: kind == "executor", id: *req.Target.ResourceID, fields: fields, summary: summary})
+}
+
+// ConfirmedExecutorVersion is available only during server-side replay of
+// the stored request. The settings adapter uses it for a conditional write.
+func ConfirmedExecutorVersion(ctx context.Context) *time.Time {
+	version, ok := ctx.Value(confirmedExecutorVersionKey{}).(time.Time)
+	if !ok {
+		return nil
+	}
+	return &version
+}
+
+func (h *Handlers) previewExecutorChange(ctx context.Context, msg *ws.Message, principal mcpscope.Principal, req executorPreview) (*ws.Message, error) {
+	var name string
+	if raw, ok := req.fields["name"]; ok {
+		if json.Unmarshal(raw, &name) != nil || name == "" {
+			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid name", nil)
 		}
-		target = workflowmodels.HoldObject{Kind: "executor", ID: executor.ID, Name: executor.Name}
-		version = executor.UpdatedAt
-	} else {
-		profile, err := h.taskSvc.GetExecutorProfile(ctx, req.ProfileID)
-		if err != nil {
-			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "executor profile unavailable", nil)
+	}
+	if msg.Action == ws.ActionMCPCreateExecutorProfile && name == "" {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "name is required", nil)
+	}
+	if raw, ok := req.fields["config"]; ok && (!req.executor || msg.Action == ws.ActionMCPCreateExecutorProfile) {
+		var config map[string]string
+		if json.Unmarshal(raw, &config) != nil || rejectOperatorConfigKeys(config) != nil {
+			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid executor profile configuration", nil)
 		}
-		target = workflowmodels.HoldObject{Kind: "executor_profile", ID: profile.ID, Name: profile.Name}
-		version = profile.UpdatedAt
+	}
+	target, version, err := h.executorTarget(ctx, req)
+	if err != nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "executor target unavailable", nil)
 	}
 	objects := []workflowmodels.HoldObject{target}
-	if req.Name != "" {
-		objects = append(objects, workflowmodels.HoldObject{Kind: "profile_name", ID: req.Name, Name: req.Name})
+	if name != "" {
+		objects = append(objects, workflowmodels.HoldObject{Kind: "profile_name", ID: name, Name: name})
 	}
-	objects = append(objects, executorChangeFields(msg.Payload)...)
+	objects = append(objects, executorChangeFields(req.fields)...)
 	payload, err := json.Marshal(heldExecutorChange{Request: msg.Payload, Version: version})
 	if err != nil {
 		return nil, err
 	}
 	stored := *msg
 	stored.Payload = payload
-	return h.storeAssistantHold(ctx, &stored, principal, irreversibleActions[msg.Action], objects)
+	return h.storeAssistantHold(ctx, &stored, principal, req.summary, objects)
+}
+
+func (h *Handlers) executorTarget(ctx context.Context, req executorPreview) (workflowmodels.HoldObject, time.Time, error) {
+	if req.executor {
+		ex, err := h.taskSvc.GetExecutor(ctx, req.id)
+		if err != nil {
+			return workflowmodels.HoldObject{}, time.Time{}, err
+		}
+		return workflowmodels.HoldObject{Kind: "executor", ID: ex.ID, Name: ex.Name}, ex.UpdatedAt, nil
+	}
+	profile, err := h.taskSvc.GetExecutorProfile(ctx, req.id)
+	if err != nil {
+		return workflowmodels.HoldObject{}, time.Time{}, err
+	}
+	return workflowmodels.HoldObject{Kind: executorProfileKind, ID: profile.ID, Name: profile.Name}, profile.UpdatedAt, nil
 }
 
 // Only field labels are public. Script bodies, credentials and environment
 // values stay in the private request.
-func executorChangeFields(payload json.RawMessage) []workflowmodels.HoldObject {
-	var raw map[string]json.RawMessage
-	if json.Unmarshal(payload, &raw) != nil {
-		return nil
-	}
+func executorChangeFields(raw map[string]json.RawMessage) []workflowmodels.HoldObject {
 	var fields []workflowmodels.HoldObject
-	for _, key := range []string{"owner_user_id", "mcp_policy", "config", "prepare_script", "cleanup_script", "env_vars"} {
+	for _, key := range []string{"type", "status", "resumable", "owner_user_id", "mcp_policy", "config", "prepare_script", "cleanup_script", "env_vars"} {
 		if _, ok := raw[key]; ok {
 			fields = append(fields, workflowmodels.HoldObject{Kind: "executor_field", ID: key})
 		}
@@ -82,7 +146,7 @@ func restoreHeldCall(ctx context.Context, hold *workflowmodels.AssistantHold) (c
 	switch hold.Action {
 	case ws.ActionMCPInvokePluginTool:
 		return restorePluginCall(ctx, hold)
-	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile:
+	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPUpdateSettings:
 		var change heldExecutorChange
 		if json.Unmarshal(hold.Payload, &change) != nil || len(change.Request) == 0 {
 			return ctx, nil, errors.New("invalid executor confirmation")

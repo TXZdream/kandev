@@ -238,6 +238,8 @@
   "holdActionDeleteAgentProfile": "删除智能体配置",
   "holdActionRunPluginTool": "运行插件工具",
   "holdActionCreateExecutorProfile": "创建执行器配置",
+  "holdActionUpdateExecutor": "更新执行器",
+  "holdExecutorResumable": "会话恢复",
   "holdActionUpdateExecutorProfile": "更新执行器配置",
   "holdExecutorConfig": "执行器参数",
   "holdActionDeleteExecutorProfile": "删除执行器配置",

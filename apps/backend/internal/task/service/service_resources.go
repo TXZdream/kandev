@@ -2123,12 +2123,25 @@ func (s *Service) UpdateExecutor(ctx context.Context, id string, req *UpdateExec
 	before := *executor
 	applyExecutorUpdates(executor, req)
 	executor.UpdatedAt = time.Now().UTC()
-	if err := s.executors.UpdateExecutor(ctx, executor); err != nil {
+	if err := s.persistExecutorUpdate(ctx, executor, req.ExpectedUpdatedAt); err != nil {
 		return nil, err
 	}
 	s.publishExecutorEvent(ctx, events.ExecutorUpdated, executor)
 	s.notifyExecutorSaved(ctx, &before, executor)
 	return executor, nil
+}
+
+func (s *Service) persistExecutorUpdate(ctx context.Context, executor *models.Executor, expected *time.Time) error {
+	if expected == nil {
+		return s.executors.UpdateExecutor(ctx, executor)
+	}
+	updater, ok := s.executors.(interface {
+		UpdateExecutorIfUnmodified(context.Context, *models.Executor, time.Time) error
+	})
+	if !ok {
+		return errors.New("conditional executor updates are unavailable")
+	}
+	return updater.UpdateExecutorIfUnmodified(ctx, executor, *expected)
 }
 
 // validateExecutorUpdateRequest validates config and system executor constraints.

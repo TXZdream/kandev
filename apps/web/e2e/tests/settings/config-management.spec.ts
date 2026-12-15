@@ -510,12 +510,37 @@ test("executor listing and profile lifecycle use config-mode MCP", async ({
     await card.getByTestId("hold-confirm").click();
     await expect(card).toHaveCount(0);
   });
-  await test.step("agent can create and delete an executor profile", async () => {
+  await test.step("generic settings wait for approval before renaming a profile", async () => {
     const { executors: afterCreate } = await apiClient.listExecutors();
     const profile = afterCreate
       .find((e) => e.id === executor.id)
       ?.profiles?.find((p) => p.name === "E2E Profile");
     expect(profile).toBeTruthy();
+    await runConfig(
+      [
+        [
+          "kandev-configuration",
+          "update_settings_kandev",
+          {
+            target: { resource_type: "executor_profile", resource_id: profile!.id },
+            changes: { name: "Updated E2E Profile" },
+          },
+        ],
+      ],
+      "Profile rename requested",
+    );
+    const profileName = async () =>
+      (await apiClient.listExecutors()).executors
+        .find((e) => e.id === executor.id)
+        ?.profiles?.find((p) => p.id === profile!.id)?.name;
+    expect(await profileName()).toBe("E2E Profile");
+    await testPage.goto("/");
+    const card = testPage
+      .getByTestId("confirmation-card")
+      .filter({ hasText: "Updated E2E Profile" });
+    await expect(card).toContainText("Update executor profile");
+    await card.getByTestId("hold-confirm").click();
+    await expect.poll(profileName).toBe("Updated E2E Profile");
     await runConfig(
       [["kandev-configuration", "delete_executor_profile_kandev", { profile_id: profile!.id }]],
       "Executor profile deleted",

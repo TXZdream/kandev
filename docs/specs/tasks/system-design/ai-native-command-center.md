@@ -162,7 +162,7 @@ workspace_changes:
 ## Irreversible action hold
 
 - Each backend MCP action declares an effect class (`read`, `reversible`,
-  `irreversible`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
+  `irreversible`, `settings`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
   The guarded MCP dispatcher is the execution boundary every tool call passes
   through, including raw WebSocket actions, so the class lives there rather
   than on the agentctl tool registration. Registering an unclassed action
@@ -174,6 +174,12 @@ workspace_changes:
   the observed executor or profile version. Confirmation checks that version
   before applying the change. Profile updates also use the existing
   conditional write. Return only the profile ID and name to the session.
+- `settings` uses the validated resource target and field paths. Executor
+  and executor profile changes use the same confirmation cards as the
+  dedicated tools. The settings adapter authorizes before the preview and
+  again when applying the stored request. The server passes the observed
+  timestamp to the conditional executor or profile database update. The
+  original settings response stays out of the conversation.
 - `plugin_tool` resolves the effect after validating the input against the
   active declaration under the plugin dispatch lease. In attended task
   conversations, only explicitly read-only tools without a destructive

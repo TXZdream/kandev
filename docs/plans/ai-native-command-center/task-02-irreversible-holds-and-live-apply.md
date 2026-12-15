@@ -123,8 +123,11 @@ repeat confirmation, cancellation and cross-workspace denial.
 Dedicated executor profile creation and update tools now wait for confirmation
 and check the previewed version. Chromium verified that the profile did not
 exist until confirmation in Today and that deletion still required approval.
-The generic settings adapter also exposes executor writes and needs its own
-coverage. The plugin RPC test exercised a read-only tool, an unannotated
+The generic settings adapter validates and authorizes both executor
+resource types before creating a hold. Repository tests verified stale
+executor updates cannot replace newer writes. Chromium verified the generic
+settings tool left the old profile name intact until the user approved the
+new name in Today. The plugin RPC test exercised a read-only tool, an unannotated
 write, rejection after a policy change and replay of the original arguments.
 The backend tests check that scripts and plugin arguments stay out of public
 hold representations. The private payload remains in the workflow database.

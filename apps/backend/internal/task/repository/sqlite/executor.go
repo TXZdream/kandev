@@ -79,6 +79,14 @@ func (r *Repository) GetExecutor(ctx context.Context, id string) (*models.Execut
 }
 
 func (r *Repository) UpdateExecutor(ctx context.Context, executor *models.Executor) error {
+	return r.updateExecutor(ctx, executor, nil)
+}
+
+func (r *Repository) UpdateExecutorIfUnmodified(ctx context.Context, executor *models.Executor, expected time.Time) error {
+	return r.updateExecutor(ctx, executor, &expected)
+}
+
+func (r *Repository) updateExecutor(ctx context.Context, executor *models.Executor, expected *time.Time) error {
 	executor.UpdatedAt = time.Now().UTC()
 
 	configJSON, err := json.Marshal(executor.Config)
@@ -95,15 +103,24 @@ func (r *Repository) UpdateExecutor(ctx context.Context, executor *models.Execut
 	if err != nil {
 		return err
 	}
-	result, err := tx.ExecContext(ctx, tx.Rebind(`
+	query := `
 		UPDATE executors SET name = ?, type = ?, status = ?, is_system = ?, resumable = ?, config = ?, updated_at = ?, owner_user_id = NULLIF(?, '')
 		WHERE id = ? AND deleted_at IS NULL
-	`), executor.Name, executor.Type, executor.Status, dialect.BoolToInt(executor.IsSystem), dialect.BoolToInt(executor.Resumable), string(configJSON), executor.UpdatedAt, owner, executor.ID)
+ `
+	args := []any{executor.Name, executor.Type, executor.Status, dialect.BoolToInt(executor.IsSystem), dialect.BoolToInt(executor.Resumable), string(configJSON), executor.UpdatedAt, owner, executor.ID}
+	if expected != nil {
+		query += " AND updated_at = ?"
+		args = append(args, *expected)
+	}
+	result, err := tx.ExecContext(ctx, tx.Rebind(query), args...)
 	if err != nil {
 		return err
 	}
 	rows, _ := result.RowsAffected()
 	if rows == 0 {
+		if expected != nil {
+			return errors.New("executor changed before confirmation")
+		}
 		return fmt.Errorf("executor not found: %s", executor.ID)
 	}
 	if err := tx.Commit(); err != nil {

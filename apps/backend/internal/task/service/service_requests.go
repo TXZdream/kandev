@@ -397,12 +397,13 @@ type CreateExecutorRequest struct {
 
 // UpdateExecutorRequest contains the data for updating an executor
 type UpdateExecutorRequest struct {
-	OwnerUserID models.OptionalOwner   `json:"owner_user_id,omitzero"`
-	Name        *string                `json:"name,omitempty"`
-	Type        *models.ExecutorType   `json:"type,omitempty"`
-	Status      *models.ExecutorStatus `json:"status,omitempty"`
-	Resumable   *bool                  `json:"resumable,omitempty"`
-	Config      map[string]string      `json:"config,omitempty"`
+	ExpectedUpdatedAt *time.Time             `json:"-"`
+	OwnerUserID       models.OptionalOwner   `json:"owner_user_id,omitzero"`
+	Name              *string                `json:"name,omitempty"`
+	Type              *models.ExecutorType   `json:"type,omitempty"`
+	Status            *models.ExecutorStatus `json:"status,omitempty"`
+	Resumable         *bool                  `json:"resumable,omitempty"`
+	Config            map[string]string      `json:"config,omitempty"`
 }
 
 // CreateExecutorProfileRequest contains the data for creating an executor profile

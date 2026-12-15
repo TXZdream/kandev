@@ -238,6 +238,8 @@
   "holdActionDeleteAgentProfile": "エージェントプロファイルを削除",
   "holdActionRunPluginTool": "プラグインツールを実行",
   "holdActionCreateExecutorProfile": "エグゼキュータープロファイルを作成",
+  "holdActionUpdateExecutor": "エグゼキューターを更新",
+  "holdExecutorResumable": "セッションの再開",
   "holdActionUpdateExecutorProfile": "エグゼキュータープロファイルを更新",
   "holdExecutorConfig": "エグゼキューター設定",
   "holdActionDeleteExecutorProfile": "エグゼキュータープロファイルを削除",

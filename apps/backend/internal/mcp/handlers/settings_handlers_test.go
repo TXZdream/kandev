@@ -308,6 +308,10 @@ func TestDescribeSettingResolvesTargetContextChoicesThroughHandler(t *testing.T)
 
 type settingsResourceListStub struct{}
 
+func (settingsResourceListStub) AuthorizeSettingsMutation(context.Context, settingscatalog.ResourceTarget, map[string]json.RawMessage) error {
+	return nil
+}
+
 func (settingsResourceListStub) ReadSettings(context.Context, settingscatalog.ResourceTarget, []string) (any, error) {
 	return map[string]any{}, nil
 }

@@ -169,12 +169,14 @@ func (s *settingsOperations) updateDomainSettings(ctx context.Context, target se
 		if err := decodePatch(normalized, &request); err != nil {
 			return nil, err
 		}
+		request.ExpectedUpdatedAt = mcphandlers.ConfirmedExecutorVersion(ctx)
 		updated, err = s.deps.task.UpdateExecutor(ctx, *target.ResourceID, &request)
 	case "executor_profile":
 		var request taskservice.UpdateExecutorProfileRequest
 		if err := decodePatch(normalized, &request); err != nil {
 			return nil, err
 		}
+		request.ExpectedUpdatedAt = mcphandlers.ConfirmedExecutorVersion(ctx)
 		updated, err = s.deps.task.UpdateExecutorProfile(ctx, *target.ResourceID, &request)
 	case "environment":
 		var request taskservice.UpdateEnvironmentRequest

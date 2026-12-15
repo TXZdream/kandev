@@ -238,6 +238,8 @@
   "holdActionDeleteAgentProfile": "Eliminar perfil de agente",
   "holdActionRunPluginTool": "Executar ferramenta do plugin",
   "holdActionCreateExecutorProfile": "Criar perfil de executor",
+  "holdActionUpdateExecutor": "Atualizar executor",
+  "holdExecutorResumable": "Retoma da sessão",
   "holdActionUpdateExecutorProfile": "Atualizar perfil de executor",
   "holdExecutorConfig": "Configuração do executor",
   "holdActionDeleteExecutorProfile": "Eliminar perfil de executor",

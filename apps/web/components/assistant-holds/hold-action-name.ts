@@ -14,11 +14,19 @@ const ACTION_KEYS: Record<string, string> = {
 };
 
 export function holdActionName(hold: AssistantHold, t: (key: string) => string): string {
+  if (hold.action === "mcp.update_settings") {
+    if (hold.affected[0]?.kind === "executor") return t("chat:holdActionUpdateExecutor");
+    if (hold.affected[0]?.kind === "executor_profile")
+      return t("chat:holdActionUpdateExecutorProfile");
+  }
   const key = ACTION_KEYS[hold.action];
   return key ? t(key) : hold.summary;
 }
 
 const EXECUTOR_FIELDS: Record<string, string> = {
+  type: "executors:executorType",
+  status: "executors:status",
+  resumable: "chat:holdExecutorResumable",
   owner_user_id: "executors:ownershipProfile",
   mcp_policy: "executors:mcpPolicy",
   config: "chat:holdExecutorConfig",
@@ -30,6 +38,13 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
   return hold.affected
     .map((item) => {
+      if (
+        item.kind === "executor_field" &&
+        item.id === "owner_user_id" &&
+        hold.action === "mcp.update_settings" &&
+        hold.affected[0]?.kind === "executor"
+      )
+        return t("executors:ownershipExecutor");
       const key = item.kind === "executor_field" ? EXECUTOR_FIELDS[item.id] : undefined;
       return key ? t(key) : item.name || item.id;
     })

@@ -238,6 +238,8 @@
   "holdActionDeleteAgentProfile": "에이전트 프로필 삭제",
   "holdActionRunPluginTool": "플러그인 도구 실행",
   "holdActionCreateExecutorProfile": "실행기 프로필 만들기",
+  "holdActionUpdateExecutor": "실행기 업데이트",
+  "holdExecutorResumable": "세션 재개",
   "holdActionUpdateExecutorProfile": "실행기 프로필 업데이트",
   "holdExecutorConfig": "실행기 설정",
   "holdActionDeleteExecutorProfile": "실행기 프로필 삭제",

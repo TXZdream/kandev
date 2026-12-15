@@ -241,6 +241,9 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		}
 		return nil, errors.New(payload.Message)
 	}
+	if hold.Action == ws.ActionMCPUpdateSettings {
+		return nil, nil
+	}
 	if hold.Action == ws.ActionMCPCreateExecutorProfile || hold.Action == ws.ActionMCPUpdateExecutorProfile {
 		// The profile DTO can contain scripts and environment values.
 		var result struct {

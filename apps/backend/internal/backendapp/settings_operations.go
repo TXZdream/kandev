@@ -68,6 +68,12 @@ func newSettingsOperations(
 	return &settingsOperations{registry: registry, profiles: profiles, user: user, userService: userService, deps: deps}
 }
 
+// AuthorizeSettingsMutation checks the caller before a confirmation is
+// recorded. UpdateSettings repeats authorization when the call executes.
+func (s *settingsOperations) AuthorizeSettingsMutation(ctx context.Context, target settingscatalog.ResourceTarget, changes map[string]json.RawMessage) error {
+	return s.authorizeSettingsMutation(ctx, target, changes)
+}
+
 //nolint:cyclop,gocognit // Authorization combines caller mode, field authority, and workspace ownership rules.
 func (s *settingsOperations) authorizeSettingsMutation(ctx context.Context, target settingscatalog.ResourceTarget, changes map[string]json.RawMessage) error {
 	identity, ok := authn.IdentityFromContext(ctx)
