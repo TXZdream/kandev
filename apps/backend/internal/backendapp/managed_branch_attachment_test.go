@@ -56,7 +56,9 @@ func testManagedBranchPrelaunch(t *testing.T) {
 	materializer.SetHostRepositoryCloner(exc)
 	svc.SetBranchMaterializer(materializer.branches)
 	ctx = authn.WithIdentity(ctx, authn.Identity{UserID: "owner", Role: authn.RoleMember})
-	ctx = mcps.WithPrincipal(ctx, mcps.Principal{WorkspaceID: "ws", CallerTaskID: "caller", CallerSessionID: "caller-session", Surface: mcpp.SurfaceKanbanTask})
+	// The external MCP surface returns the provider result directly. Attended
+	// conversations receive a confirmation card before the mutation runs.
+	ctx = mcps.WithPrincipal(ctx, mcps.Principal{WorkspaceID: "ws", CallerTaskID: "caller", CallerSessionID: "caller-session", Surface: mcpp.SurfaceExternal})
 	dispatcher := ws.NewDispatcher()
 	mcph.NewHandlers(svc, nil, nil, nil, nil, repo, repo, eventBus, nil, nil, nil, nil, log).RegisterHandlers(dispatcher)
 	msg, err := ws.NewRequest("prelaunch", ws.ActionMCPAddBranchToTask, map[string]any{"task_id": "prelaunch", "repository_id": "remote", "base_branch": "main"})

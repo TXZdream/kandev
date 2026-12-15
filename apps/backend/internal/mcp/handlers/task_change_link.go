@@ -71,6 +71,7 @@ type taskChangeRequestPayload struct {
 // TaskChangeLinkService owns provider dispatch and returns the resulting
 // active links after each mutation.
 type TaskChangeLinkService interface {
+	ListTaskChanges(context.Context, string) ([]TaskChangeLink, error)
 	LinkTaskChange(context.Context, TaskChangeLinkRequest) ([]TaskChangeLink, error)
 	UnlinkTaskChange(context.Context, TaskChangeLinkRequest) ([]TaskChangeLink, error)
 	ReplaceTaskChange(context.Context, TaskChangeLinkRequest) ([]TaskChangeLink, error)
@@ -117,18 +118,7 @@ func (h *Handlers) handleManageTaskChangeRequest(ctx context.Context, msg *ws.Me
 	if h.taskChangeLinks == nil {
 		return taskChangeLinksUnavailable(msg)
 	}
-	request := TaskChangeLinkRequest{
-		Operation: payload.Operation,
-		TaskID:    payload.TaskID,
-		Link: TaskChangeLink{
-			Provider: payload.Provider, RepositoryID: payload.RepositoryID, Number: payload.Number,
-		},
-	}
-	if payload.Operation == taskChangeOperationReplace {
-		request.Old = &TaskChangeLink{
-			Provider: payload.OldProvider, RepositoryID: payload.OldRepositoryID, Number: payload.OldNumber,
-		}
-	}
+	request := payload.request()
 	if mutationService, ok := h.taskChangeLinks.(TaskChangeLinkMutationService); ok {
 		result, err := mutationService.ManageTaskChangeRequest(ctx, request)
 		if err != nil {
@@ -373,4 +363,20 @@ func validateTaskChangeLink(provider, repositoryID string, number int) (TaskChan
 		return TaskChangeLink{}, errors.New("invalid task change identity")
 	}
 	return TaskChangeLink{Provider: provider, RepositoryID: repositoryID, Number: number}, nil
+}
+
+func (payload taskChangeRequestPayload) request() TaskChangeLinkRequest {
+	request := TaskChangeLinkRequest{
+		Operation: payload.Operation,
+		TaskID:    payload.TaskID,
+		Link: TaskChangeLink{
+			Provider: payload.Provider, RepositoryID: payload.RepositoryID, Number: payload.Number,
+		},
+	}
+	if payload.Operation == taskChangeOperationReplace {
+		request.Old = &TaskChangeLink{
+			Provider: payload.OldProvider, RepositoryID: payload.OldRepositoryID, Number: payload.OldNumber,
+		}
+	}
+	return request
 }

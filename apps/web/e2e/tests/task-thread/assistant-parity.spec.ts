@@ -1,3 +1,4 @@
+import { GITLAB_HOST, GITLAB_PROJECT, gitLabMR } from "../../helpers/gitlab";
 import { mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { assertNoDocumentHorizontalOverflow } from "../../helpers/layout-assertions";
@@ -155,4 +156,92 @@ test("source access waits for a decision in the task thread", async ({
     "Manuals",
   ]);
   expect((await apiClient.getTask(task.id)).repositories).toHaveLength(1);
+});
+
+test("review replacement keeps the old MR until the user confirms", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const { workspaceId, repositoryId, agentProfileId } = seedData;
+  await apiClient.configureGitLab(workspaceId, GITLAB_HOST);
+  await apiClient.updateRepository(repositoryId, {
+    provider: "gitlab",
+    provider_host: GITLAB_HOST,
+    provider_owner: "platform",
+    provider_name: "kandev",
+    pull_before_worktree: false,
+  });
+  await apiClient.mockGitLabAddMRs(workspaceId, GITLAB_PROJECT, [
+    gitLabMR(41, "Original review", { state: "open", head_branch: "first" }),
+    gitLabMR(42, "Updated review", { state: "open", head_branch: "second" }),
+  ]);
+  const options = {
+    workflow_id: seedData.workflowId,
+    workflow_step_id: seedData.startStepId,
+    repository_ids: [repositoryId],
+  };
+  const target = await apiClient.createTask(workspaceId, "Review delivery", options);
+  await apiClient.linkTaskGitLabMR(workspaceId, {
+    task_id: target.id,
+    repository_id: repositoryId,
+    mr_url: `${GITLAB_HOST}/${GITLAB_PROJECT}/-/merge_requests/41`,
+  });
+  const args = {
+    operation: "replace",
+    task_id: target.id,
+    provider: "gitlab",
+    repository_id: repositoryId,
+    number: 42,
+    old_provider: "gitlab",
+    old_repository_id: repositoryId,
+    old_number: 41,
+  };
+  const requestReviewChange = async (change: Record<string, unknown>) => {
+    const caller = await apiClient.createTaskWithAgent(
+      workspaceId,
+      "Update review link",
+      agentProfileId,
+      {
+        ...options,
+        description: [
+          `e2e:mcp:kandev:manage_task_change_request_kandev(${JSON.stringify(change)})`,
+          'e2e:message("Review request finished")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, caller.session_id!, "Review request finished", 30_000);
+
+    return caller.id;
+  };
+  const callerID = await requestReviewChange(args);
+  await testPage.goto(`/t/${target.id}`);
+  const chip = testPage.getByTestId("task-thread-header").getByTestId("mr-status-chip");
+  await expect(chip).toHaveAttribute("data-mr-iid", "41");
+  await testPage.goto(`/t/${callerID}`);
+  const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+  await expect(card).toContainText("Replace the task’s review link");
+  await expect(card).toContainText("Review delivery");
+  await expect(card).toContainText("Current GitLab !41");
+  await expect(card).toContainText(/Replacement .*GitLab !42/);
+  await assertNoDocumentHorizontalOverflow(testPage);
+  await card.getByTestId("hold-confirm").click();
+  await expect(card).toHaveCount(0);
+  await testPage.goto(`/t/${target.id}`);
+  await expect(chip).toHaveAttribute("data-mr-iid", "42");
+  const unlinkID = await requestReviewChange({
+    operation: "unlink",
+    task_id: target.id,
+    provider: "gitlab",
+    repository_id: repositoryId,
+    number: 42,
+  });
+  await testPage.goto(`/t/${unlinkID}`);
+  await expect(card).toContainText("Unlink a review from the task");
+  await apiClient.updateTaskTitle(target.id, "Renamed delivery");
+  await card.getByTestId("hold-confirm").click();
+  await expect(testPage.getByText(/Could not change the review link/).first()).toBeVisible();
+  await testPage.goto(`/t/${target.id}`);
+  await expect(chip).toHaveAttribute("data-mr-iid", "42");
 });

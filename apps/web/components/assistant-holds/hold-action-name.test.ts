@@ -103,3 +103,22 @@ it("keeps source identities visible alongside labels and distinguishes both bran
     "Manuals (/docs/internal), App (repo-a), task:baseBranch main, task:branch feature/docs",
   );
 });
+
+it("distinguishes review actions and preserves the order of same-number fork links", () => {
+  const t = (key: string) => key;
+  const task = { kind: "task", id: "t", name: "Delivery" };
+  const current = { kind: "review_old", id: "fork", name: "GitHub #7 (fork)" };
+  const next = { kind: "review_link", id: "upstream", name: "GitHub #7 (upstream)" };
+  const hold = {
+    action: "mcp.manage_task_change_request",
+    affected: [task, current, next],
+  } as AssistantHold;
+  expect(holdActionName(hold, t)).toBe("chat:holdReviewReplace");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Delivery, chat:holdReviewCurrent GitHub #7 (fork), chat:holdReviewNew GitHub #7 (upstream)",
+  );
+  expect(holdActionName({ ...hold, affected: [task, next] }, t)).toBe("chat:holdReviewLink");
+  expect(
+    holdActionName({ ...hold, affected: [task, { ...current, kind: "review_unlink" }] }, t),
+  ).toBe("chat:holdReviewUnlink");
+});

@@ -36,20 +36,20 @@ func (h *Handlers) holdWorkspaceSources(ctx context.Context, msg *ws.Message) (*
 	if branch != nil {
 		source, valid := h.branchSource(ctx, *branch)
 		if !valid {
-			return newWorkspaceSourceError(msg, ws.ErrorCodeValidation, "specify one available repository or worktree"), nil
+			return taskRequestError(msg, ws.ErrorCodeValidation, "specify one available repository or worktree"), nil
 		}
 		sources = []service.WorkspaceSourceInput{source}
 	}
 	for _, source := range sources {
 		objects, valid := h.sourceObjects(ctx, p.WorkspaceID, source)
 		if !valid {
-			return newWorkspaceSourceError(msg, ws.ErrorCodeValidation, "invalid or unavailable workspace source"), nil
+			return taskRequestError(msg, ws.ErrorCodeValidation, "invalid or unavailable workspace source"), nil
 		}
 		affected = append(affected, objects...)
 	}
 	if confirmed, ok := ctx.Value(holdConfirmedKey{}).(*wf.AssistantHold); ok {
 		if !slices.Equal(confirmed.Affected, affected) {
-			return newWorkspaceSourceError(msg, ws.ErrorCodeConflict, "workspace sources changed"), nil
+			return taskRequestError(msg, ws.ErrorCodeConflict, "workspace sources changed"), nil
 		}
 		return nil, nil
 	}
@@ -65,7 +65,7 @@ func sourceHoldRequest(msg *ws.Message, p mcpscope.Principal) (addWorkspaceSourc
 			}
 			locations := boolCount(s.RepositoryID != "", s.LocalPath != "", s.GitHubURL != "" || s.RemoteURL != "")
 			if locations != 1 || (s.GitHubURL != "" && s.RemoteURL != "" && s.GitHubURL != s.RemoteURL) {
-				return req, nil, nil, newWorkspaceSourceError(msg, ws.ErrorCodeValidation, "specify exactly one repository location")
+				return req, nil, nil, taskRequestError(msg, ws.ErrorCodeValidation, "specify exactly one repository location")
 			}
 		}
 		return req, sources, nil, response
@@ -73,7 +73,7 @@ func sourceHoldRequest(msg *ws.Message, p mcpscope.Principal) (addWorkspaceSourc
 	var b addBranchRequest
 	req := addWorkspaceSourcesRequest{TaskID: p.CallerTaskID, CallerTaskID: p.CallerTaskID, CallerSessionID: p.CallerSessionID}
 	if json.Unmarshal(msg.Payload, &b) != nil || b.TaskID != p.CallerTaskID {
-		return req, nil, nil, newWorkspaceSourceError(msg, ws.ErrorCodeForbidden, "branches can only be attached to the calling task")
+		return req, nil, nil, taskRequestError(msg, ws.ErrorCodeForbidden, "branches can only be attached to the calling task")
 	}
 	return req, nil, &b, nil
 }
@@ -171,9 +171,9 @@ func safeSourceRemote(raw string) bool {
 
 func (h *Handlers) sourceHoldTarget(ctx context.Context, msg *ws.Message, p mcpscope.Principal, req addWorkspaceSourcesRequest) (wf.HoldObject, *ws.Message) {
 	if req.CallerTaskID != p.CallerTaskID || req.CallerSessionID != p.CallerSessionID {
-		return wf.HoldObject{}, newWorkspaceSourceError(msg, ws.ErrorCodeForbidden, "invalid source caller")
+		return wf.HoldObject{}, taskRequestError(msg, ws.ErrorCodeForbidden, "invalid source caller")
 	}
-	caller, response := h.verifyWorkspaceSourceCaller(ctx, msg, req)
+	caller, response := h.verifyTaskCaller(ctx, msg, req.CallerTaskID, req.CallerSessionID)
 	if response != nil {
 		return wf.HoldObject{}, response
 	}
@@ -182,7 +182,7 @@ func (h *Handlers) sourceHoldTarget(ctx context.Context, msg *ws.Message, p mcps
 		return wf.HoldObject{}, response
 	}
 	if target.WorkspaceID != p.WorkspaceID || h.taskSvc.AuthorizeTaskScope(ctx, target.ID, authz.ScopeRepositoryManage) != nil {
-		return wf.HoldObject{}, newWorkspaceSourceError(msg, ws.ErrorCodeForbidden, "cannot manage workspace sources")
+		return wf.HoldObject{}, taskRequestError(msg, ws.ErrorCodeForbidden, "cannot manage workspace sources")
 	}
 	return wf.HoldObject{Kind: "task", ID: target.ID, Name: target.Title}, nil
 }

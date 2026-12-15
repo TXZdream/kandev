@@ -20,6 +20,8 @@ const ACTION_KEYS: Record<string, string> = {
 };
 
 export function holdActionName(hold: AssistantHold, t: (key: string) => string): string {
+  const reviewKey = reviewActionKey(hold);
+  if (reviewKey) return t(reviewKey);
   const target = hold.affected[0]?.kind;
   if (
     hold.action === "mcp.update_agent" ||
@@ -87,6 +89,14 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
   if (hold.action === "mcp.add_branch_to_task" || hold.action === "mcp.add_workspace_sources")
     return sourceNames(hold, t);
+  if (hold.affected[1]?.kind === "review_old") {
+    const [task, current, next] = hold.affected;
+    return [
+      task.name || task.id,
+      [t("chat:holdReviewCurrent"), current.name].join(" "),
+      [t("chat:holdReviewNew"), next?.name].join(" "),
+    ].join(", ");
+  }
   const profile = hold.affected.some((item) => item.kind === "profile_field")
     ? profileFieldLabels(t)
     : undefined;
@@ -134,4 +144,18 @@ function sourceNames(hold: AssistantHold, t: (key: string) => string) {
       return item.name || item.id;
     })
     .join(", ");
+}
+
+export function reviewActionKey(hold: AssistantHold) {
+  switch (hold.affected[1]?.kind) {
+    case "review_old":
+      return "chat:holdReviewReplace";
+    case "review_unlink":
+      return "chat:holdReviewUnlink";
+    case "review_link":
+    case "review_link_existing":
+      return "chat:holdReviewLink";
+    default:
+      return undefined;
+  }
 }

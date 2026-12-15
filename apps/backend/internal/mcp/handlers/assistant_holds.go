@@ -53,6 +53,9 @@ func holdsInteractiveSurface(surface mcpprofile.Surface) bool {
 // and answers the agent that the user must confirm it. It returns nil when
 // the call runs now.
 func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+	if isReviewLinkAction(msg.Action) {
+		return h.holdReviewLink(ctx, msg)
+	}
 	if isSourceAction(msg.Action) {
 		return h.holdWorkspaceSources(ctx, msg)
 	}
@@ -240,6 +243,9 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		return nil, nil
 	}
 	if response.Type == ws.MessageTypeError {
+		if isReviewLinkAction(hold.Action) {
+			return nil, errors.New("review link change failed, check the task’s current links before retrying")
+		}
 		if isSourceAction(hold.Action) {
 			return nil, errors.New("workspace sources could not be attached, check the target and access before retrying")
 		}

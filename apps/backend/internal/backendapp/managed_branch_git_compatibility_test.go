@@ -95,7 +95,9 @@ func setupBranchGitCompatibility(t *testing.T) *branchGitCompatibilityFixture {
 		t.Fatal(err)
 	}
 	ctx = authn.WithIdentity(ctx, authn.Identity{UserID: "probe-owner", Role: authn.RoleMember})
-	ctx = mcps.WithPrincipal(ctx, mcps.Principal{WorkspaceID: "ws-1", CallerTaskID: "task-1", CallerSessionID: "session-1", Surface: mcpp.SurfaceKanbanTask})
+	// The external MCP surface returns the provider result directly. Attended
+	// conversations receive a confirmation card before the mutation runs.
+	ctx = mcps.WithPrincipal(ctx, mcps.Principal{WorkspaceID: "ws-1", CallerTaskID: "task-1", CallerSessionID: "session-1", Surface: mcpp.SurfaceExternal})
 	log := newTestLogger()
 	eventBus := bus.NewMemoryEventBus(log)
 	t.Cleanup(eventBus.Close)

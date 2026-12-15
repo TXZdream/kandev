@@ -63,8 +63,10 @@ export function useResolveAssistantHold(hold: AssistantHold) {
       try {
         const resolved = await resolveAssistantHold(hold.workspace_id, hold.id, decision);
         store.getState().upsertAssistantHold(resolved);
+        return resolved;
       } catch {
         setFailed(true);
+        return null;
       } finally {
         setPending(null);
       }

@@ -185,3 +185,20 @@ and exposed the new folder only after approval. An earlier run with an
 unspecified executor failed to attach the folder. The materializer requires
 a supported executor, so this check does not establish support for an
 unspecified executor.
+
+The provider-neutral review link tool and all three legacy actions use
+the same confirmation boundary in attended conversations. Recheck the
+caller session, task write scope, incoming repository and the specific
+old and new links on replay. Existing links can still be removed after
+the repository leaves the task. Automatic discovery is unchanged.
+The external MCP tests exercise direct provider responses, including
+compensation failures. The attended tests exercise deferred mutation,
+cancellation and stale link rejection.
+
+Desktop and mobile Chromium verified that the target kept GitLab !41
+until the user confirmed the replacement from another task. The header
+then showed !42. Renaming the target invalidated a subsequent unlink.
+Both devices showed a warning after the card disappeared and retained !42.
+An attended coordinator test also forced removal and rollback failures.
+Both links remained visible to the provider and private error details
+stayed out of the confirmation outcome.

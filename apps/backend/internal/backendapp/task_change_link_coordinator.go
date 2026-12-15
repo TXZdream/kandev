@@ -97,14 +97,14 @@ func (c taskChangeLinkCoordinator) LinkTaskChange(ctx context.Context, req mcp.T
 	if err := c.link(ctx, req.TaskID, req.Link); err != nil {
 		return nil, err
 	}
-	return c.list(ctx, req.TaskID)
+	return c.ListTaskChanges(ctx, req.TaskID)
 }
 
 func (c taskChangeLinkCoordinator) UnlinkTaskChange(ctx context.Context, req mcp.TaskChangeLinkRequest) ([]mcp.TaskChangeLink, error) {
 	if err := c.unlink(ctx, req.TaskID, req.Link); err != nil {
 		return nil, err
 	}
-	return c.list(ctx, req.TaskID)
+	return c.ListTaskChanges(ctx, req.TaskID)
 }
 
 func (c taskChangeLinkCoordinator) ReplaceTaskChange(ctx context.Context, req mcp.TaskChangeLinkRequest) ([]mcp.TaskChangeLink, error) {
@@ -122,7 +122,7 @@ func (c taskChangeLinkCoordinator) replaceTaskChangeResult(
 	// Replacing an association with the exact same identity is already the
 	// requested final state. Do not detach it after the idempotent link.
 	if req.Link == *req.Old {
-		links, err := c.list(ctx, req.TaskID)
+		links, err := c.ListTaskChanges(ctx, req.TaskID)
 		if err != nil {
 			return c.taskChangeMutationFailure(req.TaskID, err)
 		}
@@ -132,7 +132,7 @@ func (c taskChangeLinkCoordinator) replaceTaskChangeResult(
 	if req.Link.Provider != req.Old.Provider {
 		return c.taskChangeMutationFailure(req.TaskID, fmt.Errorf("cross-provider task change replacement is not supported"))
 	}
-	before, err := c.list(ctx, req.TaskID)
+	before, err := c.ListTaskChanges(ctx, req.TaskID)
 	if err != nil {
 		return c.taskChangeMutationFailure(req.TaskID, err)
 	}
@@ -151,7 +151,7 @@ func (c taskChangeLinkCoordinator) replaceTaskChangeResult(
 		}
 		return c.rollbackReplacementResult(ctx, req, result, err)
 	}
-	links, listErr := c.list(ctx, req.TaskID)
+	links, listErr := c.ListTaskChanges(ctx, req.TaskID)
 	if listErr != nil {
 		c.logMutationError(req.TaskID, "replacement readback", listErr)
 		result.OperationError = taskChangeMutationReadbackError
@@ -166,7 +166,7 @@ func (c taskChangeLinkCoordinator) replaceTaskChangeResult(
 func (c taskChangeLinkCoordinator) readReplacementFailureState(
 	ctx context.Context, result mcp.TaskChangeLinkMutationResult, operationErr error,
 ) (mcp.TaskChangeLinkMutationResult, error) {
-	links, stateErr := c.list(ctx, result.TaskID)
+	links, stateErr := c.ListTaskChanges(ctx, result.TaskID)
 	c.logMutationError(result.TaskID, "replacement operation", operationErr)
 	result.OperationError = taskChangeMutationOperationError
 	if stateErr != nil {
@@ -189,7 +189,7 @@ func (c taskChangeLinkCoordinator) rollbackReplacementResult(
 	c.logMutationError(req.TaskID, "replacement operation", operationErr)
 	result.OperationError = taskChangeMutationOperationError
 	if rollbackErr == nil {
-		links, stateErr := c.list(ctx, req.TaskID)
+		links, stateErr := c.ListTaskChanges(ctx, req.TaskID)
 		if stateErr != nil {
 			c.logMutationError(req.TaskID, "rollback readback", stateErr)
 			result.OperationError = taskChangeMutationReadbackError
@@ -202,7 +202,7 @@ func (c taskChangeLinkCoordinator) rollbackReplacementResult(
 	}
 	c.logMutationError(req.TaskID, "replacement rollback", rollbackErr)
 	result.RollbackError = taskChangeMutationRollbackError
-	activeLinks, stateErr := c.list(ctx, req.TaskID)
+	activeLinks, stateErr := c.ListTaskChanges(ctx, req.TaskID)
 	if stateErr != nil {
 		c.logMutationError(req.TaskID, "rollback readback", stateErr)
 		result.StateKnown = false
@@ -335,7 +335,8 @@ func (c taskChangeLinkCoordinator) unlink(ctx context.Context, taskID string, li
 	}
 }
 
-func (c taskChangeLinkCoordinator) list(ctx context.Context, taskID string) ([]mcp.TaskChangeLink, error) {
+// ListTaskChanges returns the persisted identities used for link previews and mutation readback.
+func (c taskChangeLinkCoordinator) ListTaskChanges(ctx context.Context, taskID string) ([]mcp.TaskChangeLink, error) {
 	task, _, err := c.taskRepository(ctx, taskID, "")
 	if err != nil {
 		return nil, err

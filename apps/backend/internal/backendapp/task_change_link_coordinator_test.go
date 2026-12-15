@@ -23,6 +23,8 @@ import (
 	"github.com/kandev/kandev/internal/task/repository"
 	sqliterepo "github.com/kandev/kandev/internal/task/repository/sqlite"
 	taskservice "github.com/kandev/kandev/internal/task/service"
+	workflowrepo "github.com/kandev/kandev/internal/workflow/repository"
+	workflowsvc "github.com/kandev/kandev/internal/workflow/service"
 	"github.com/kandev/kandev/internal/worktree"
 	v1 "github.com/kandev/kandev/pkg/api/v1"
 	ws "github.com/kandev/kandev/pkg/websocket"
@@ -505,7 +507,7 @@ func TestTaskChangeCoordinatorListsUnresolvedGitLabRowsWithoutBlocking(t *testin
 	}}
 	coordinator := taskChangeLinkCoordinator{tasks: taskSvc, gitlab: gitlabLinks}
 
-	links, err := coordinator.list(context.Background(), "task-1")
+	links, err := coordinator.ListTaskChanges(context.Background(), "task-1")
 	require.NoError(t, err)
 	assert.Equal(t, []mcphandlers.TaskChangeLink{
 		{Provider: "gitlab", RepositoryID: "", Number: 7},
@@ -576,9 +578,11 @@ func dispatchTaskChangeManagement(
 	h.SetTaskChangeLinkService(coordinator)
 	dispatcher := ws.NewDispatcher()
 	h.RegisterHandlers(dispatcher)
+	// The external MCP surface returns the provider result directly. Attended
+	// conversations receive a confirmation card before the mutation runs.
 	ctx := mcpscope.WithPrincipal(context.Background(), mcpscope.Principal{
 		WorkspaceID: "ws-1", CallerTaskID: "task-caller", CallerSessionID: "session-1",
-		Surface: mcpprofile.SurfaceKanbanTask,
+		Surface: mcpprofile.SurfaceExternal,
 	})
 	msg, err := ws.NewRequest("management-test", ws.ActionMCPManageTaskChangeRequest, payload)
 	require.NoError(t, err)
@@ -622,4 +626,49 @@ func TestTaskChangeCoordinatorRejectsTaskRepositoryFromAnotherWorkspace(t *testi
 	if err == nil {
 		t.Fatal("LinkTaskChange accepted a repository from another workspace")
 	}
+}
+
+func TestTaskChangeAttendedReplacementFailsWithoutLeakingProviderErrors(t *testing.T) {
+	ctx := context.Background()
+	svc, repo := newTaskChangeCoordinatorHarness(t)
+	seedTaskChangeCoordinatorTask(t, repo, "ws-1", "task-1", "repo-1", "https://gitlab.example.test", "group", "project")
+	require.NoError(t, repo.CreateTaskSession(ctx, &models.TaskSession{ID: "session-1", TaskID: "task-1"}))
+	log := newTestLogger()
+	database := sqlx.NewDb(repo.DB(), "sqlite3")
+	wr, err := workflowrepo.NewWithDB(database, database, nil)
+	require.NoError(t, err)
+	workflows := workflowsvc.NewService(wr, log)
+	t.Cleanup(func() { _ = workflows.Close() })
+	provider := &fakeGitLabChangeLinks{
+		mrs:       []*gitlab.TaskMR{{ID: "legacy", TaskID: "task-1", Host: "https://gitlab.example.test", ProjectPath: "group/project", MRIID: 7}},
+		unlinkErr: map[string]error{"legacy": errors.New("private provider details"), "linked-new": errors.New("private rollback details")},
+	}
+	h := mcphandlers.NewHandlers(svc, nil, nil, nil, nil, repo, repo, nil, nil, nil, nil, nil, log)
+	h.SetConfigDeps(workflows, nil, nil)
+	h.SetTaskChangeLinkService(taskChangeLinkCoordinator{tasks: svc, gitlab: provider})
+	dispatcher := ws.NewDispatcher()
+	h.RegisterHandlers(dispatcher)
+	principal := mcpscope.Principal{WorkspaceID: "ws-1", CallerTaskID: "task-1", CallerSessionID: "session-1", Surface: mcpprofile.SurfaceKanbanTask}
+	msg, err := ws.NewRequest("review", ws.ActionMCPManageTaskChangeRequest, map[string]any{
+		"operation": "replace", "caller_task_id": "task-1", "task_id": "task-1",
+		"provider": "gitlab", "repository_id": "repo-1", "number": 42,
+		"old_provider": "gitlab", "old_repository_id": "repo-1", "old_number": 7,
+	})
+	require.NoError(t, err)
+	resp, err := dispatcher.Dispatch(mcpscope.WithPrincipal(ctx, principal), msg)
+	require.NoError(t, err)
+	var pending struct {
+		ID string `json:"hold_id"`
+	}
+	require.NoError(t, json.Unmarshal(resp.Payload, &pending))
+	require.NotEmpty(t, pending.ID, string(resp.Payload))
+	require.Empty(t, provider.linkedURL)
+	require.Empty(t, provider.unlinked)
+	done, err := h.ConfirmHold(ctx, principal.WorkspaceID, pending.ID)
+	require.NoError(t, err)
+	require.Equal(t, "failed", string(done.Status))
+	require.NotContains(t, done.Error, "private")
+	require.Contains(t, done.Error, "check")
+	require.Len(t, provider.mrs, 2)
+	require.Equal(t, []string{"legacy", "linked-new"}, provider.unlinked)
 }

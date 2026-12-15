@@ -209,6 +209,8 @@ workspace_changes:
   stop sessions and release worktrees. Workspace source and branch
   attachment can grant file access and create worktrees. Confirm against
   the current caller, target, permissions, resolved paths and branches.
+  Review link changes verify task write access, repository identity and
+  the affected PR or MR links again at confirmation.
   Executor profile creation and updates show the target and field names.
   Capture the observed executor or profile version privately and verify it
   on replay. Use conditional writes for profile updates and return only

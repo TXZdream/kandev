@@ -1,13 +1,14 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { toast } from "@/lib/toast/sonner";
 import { Button } from "@kandev/ui/button";
 import {
   useAssistantHold,
   useResolveAssistantHold,
 } from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import type { AssistantHold, AssistantHoldStatus } from "@/lib/types/assistant-hold";
-import { holdActionName, holdAffectedNames } from "./hold-action-name";
+import { holdActionName, holdAffectedNames, reviewActionKey } from "./hold-action-name";
 
 const OUTCOME_KEYS: Record<Exclude<AssistantHoldStatus, "held">, string> = {
   executing: "chat:holdExecuting",
@@ -19,6 +20,13 @@ const OUTCOME_KEYS: Record<Exclude<AssistantHoldStatus, "held">, string> = {
 function HoldActions({ hold }: { hold: AssistantHold }) {
   const { t } = useTranslation();
   const { resolve, pending, failed } = useResolveAssistantHold(hold);
+  async function decide(decision: "confirm" | "cancel") {
+    const result = await resolve(decision);
+    if (result?.status === "failed")
+      toast.warning(
+        reviewActionKey(result) ? t("chat:holdReviewFailed") : t("chat:holdActionFailed"),
+      );
+  }
   return (
     <>
       <div className="mt-3 flex items-center justify-end gap-2">
@@ -28,7 +36,7 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
           size="sm"
           className="h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
           disabled={pending !== null}
-          onClick={() => void resolve("cancel")}
+          onClick={() => void decide("cancel")}
         >
           {t("chat:holdCancel")}
         </Button>
@@ -38,7 +46,7 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
           size="sm"
           className="dark:text-red-300 h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
           disabled={pending !== null}
-          onClick={() => void resolve("confirm")}
+          onClick={() => void decide("confirm")}
           data-testid="hold-confirm"
         >
           {pending === "confirm" ? t("chat:holdExecuting") : t("chat:holdConfirm")}
@@ -85,20 +93,26 @@ export function ConfirmationCard({
       {names && <p className="mt-1 break-words text-sm text-muted-foreground">{names}</p>}
       {outcomeKey === null ? (
         <>
-          <p className="mt-1 text-xs text-muted-foreground">{t(impactKey(hold.action))}</p>
+          <p className="mt-1 text-xs text-muted-foreground">{t(impactKey(hold))}</p>
           <HoldActions hold={hold} />
         </>
       ) : (
         <p role="status" className="mt-2 text-xs text-muted-foreground">
-          {t(outcomeKey)}
-          {hold.status === "failed" && hold.error ? `: ${hold.error}` : ""}
+          {hold.status === "failed" && reviewActionKey(hold)
+            ? t("chat:holdReviewFailed")
+            : t(outcomeKey)}
+          {hold.status === "failed" && hold.error && !reviewActionKey(hold)
+            ? `: ${hold.error}`
+            : ""}
         </p>
       )}
     </section>
   );
 }
 
-function impactKey(action: string) {
+function impactKey(hold: AssistantHold) {
+  if (reviewActionKey(hold)) return "chat:holdReviewEffects";
+  const { action } = hold;
   if (action === "mcp.archive_task") return "chat:holdArchiveEffects";
   if (action === "mcp.add_branch_to_task" || action === "mcp.add_workspace_sources")
     return "chat:holdSourceEffects";

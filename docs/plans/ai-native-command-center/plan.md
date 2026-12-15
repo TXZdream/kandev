@@ -253,7 +253,8 @@ cross-cutting requirements before closing the initiative.
   Work orders 01 and 02 remain open. All six workspace catalog
   fields share one receipt and inverse. Comparison base changes support
   Undo. Adding sources and branch worktrees requires confirmation.
-  Audit remaining actions including pull request association changes.
+  Manual PR and MR link changes from conversations require confirmation.
+  Audit task dependencies, shared prompts and automation writes next.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
 - **Visual coverage (005).** Desktop and phone checks covered deletion,

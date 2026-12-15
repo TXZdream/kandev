@@ -71,6 +71,8 @@ Archiving a task can stop its sessions and remove a managed workspace. Restoring
 
 The Assistant also asks before changing an executor or creating or updating an executor profile, including changes made through general settings. Check the executor or profile name and the list of settings involved. The card hides scripts and environment values. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.
 
+When the Assistant links, unlinks or replaces a pull request or merge request, check the task, repository and review number. A replacement shows the current and proposed links. Confirming changes the task association without merging or closing the review. If a replacement fails, check the task header before retrying. Both links can remain if the code host cannot finish the change or roll it back.
+
 Before the Assistant attaches a folder, repository or branch worktree, check the task, paths and branches on the confirmation card. The agent can read attached files. Removing access later cannot take back what it read or clean up branches and worktrees. Cancel if the location is unfamiliar. Changing the comparison base of an existing repository still supports **Undo**.
 
 Creating an agent profile requires confirmation. Check the agent, the new profile name and the automatic approval choice before confirming. You can also cancel to keep the existing profiles.

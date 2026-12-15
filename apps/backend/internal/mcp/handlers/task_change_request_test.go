@@ -17,6 +17,7 @@ import (
 )
 
 type taskChangeRequestRecorder struct {
+	links     []TaskChangeLink
 	operation string
 	request   TaskChangeLinkRequest
 	err       error
@@ -61,41 +62,76 @@ func (r *taskChangeRequestRecorder) ReplaceTaskChange(_ context.Context, req Tas
 	return []TaskChangeLink{req.Link}, nil
 }
 
-func TestManageTaskChangeRequestDispatchesWithTrustedCaller(t *testing.T) {
-	svc, repo := newTestTaskService(t)
-	now := time.Now().UTC()
-	require.NoError(t, repo.CreateWorkspace(context.Background(), &models.Workspace{
-		ID: "workspace-1", Name: "Workspace", CreatedAt: now, UpdatedAt: now,
-	}))
-	for _, task := range []*models.Task{
-		{ID: "task-target", WorkspaceID: "workspace-1", Title: "Target", State: v1.TaskStateTODO, CreatedAt: now, UpdatedAt: now},
-		{ID: "task-caller", WorkspaceID: "workspace-1", Title: "Caller", State: v1.TaskStateTODO, CreatedAt: now, UpdatedAt: now},
-	} {
-		require.NoError(t, repo.CreateTask(context.Background(), task))
-	}
-	recorder := &taskChangeRequestRecorder{}
-	h := NewHandlers(svc, nil, nil, nil, nil, repo, repo, nil, nil, nil, nil, nil, testLogger(t))
-	h.SetTaskChangeLinkService(recorder)
-	ctx := mcpscope.WithPrincipal(context.Background(), mcpscope.Principal{
-		WorkspaceID: "workspace-1", CallerTaskID: "task-caller", CallerSessionID: "session-1",
-		Surface: mcpprofile.SurfaceKanbanTask,
-	})
-	msg := makeWSMessage(t, ws.ActionMCPManageTaskChangeRequest, map[string]interface{}{
-		"operation": "link", "task_id": "task-target", "caller_task_id": "task-caller",
-		"provider": "gitlab", "repository_id": "repo-1", "number": 42,
-	})
+func (r *taskChangeRequestRecorder) ListTaskChanges(context.Context, string) ([]TaskChangeLink, error) {
+	return r.links, nil
+}
 
-	dispatcher := ws.NewDispatcher()
-	h.RegisterHandlers(dispatcher)
-	response, err := dispatcher.Dispatch(ctx, msg)
-	require.NoError(t, err)
-	require.NotNil(t, response)
-	assert.Equal(t, ws.MessageTypeResponse, response.Type)
-	assert.Equal(t, "link", recorder.operation)
-	assert.Equal(t, "task-target", recorder.request.TaskID)
-	assert.Equal(t, "gitlab", recorder.request.Link.Provider)
-	assert.Equal(t, "repo-1", recorder.request.Link.RepositoryID)
-	assert.Equal(t, 42, recorder.request.Link.Number)
+func TestManageTaskChangeRequestDispatchesWithTrustedCaller(t *testing.T) {
+	for _, tc := range []struct{ action, op string }{
+		{ws.ActionMCPManageTaskChangeRequest, "link"},
+		{ws.ActionMCPManageTaskChangeRequest, "unlink"},
+		{ws.ActionMCPManageTaskChangeRequest, "replace"},
+		{ws.ActionMCPLinkTaskPR, "link"},
+		{ws.ActionMCPUnlinkTaskPR, "unlink"},
+		{ws.ActionMCPReplaceTaskPR, "replace"},
+	} {
+		t.Run(tc.action+"/"+tc.op, func(t *testing.T) {
+			svc, repo, caller, target := newWorkspaceSourceAuthorizationFixture(t)
+			ctx := context.Background()
+			require.NoError(t, repo.CreateTaskSession(ctx, &models.TaskSession{ID: "link-session", TaskID: caller.ID}))
+			p := mcpscope.Principal{WorkspaceID: caller.WorkspaceID, CallerTaskID: caller.ID, CallerSessionID: "link-session", Surface: mcpprofile.SurfaceKanbanTask}
+			f := newHoldFixture(t)
+			f.handlers.taskSvc = svc
+			f.handlers.sessionRepo = repo
+			recorder := &taskChangeRequestRecorder{}
+			f.handlers.SetTaskChangeLinkService(recorder)
+			link := TaskChangeLink{Provider: "gitlab", RepositoryID: "repository-sources", Number: 42}
+			args := map[string]any{"task_id": target.ID, "caller_task_id": caller.ID, "provider": link.Provider, "repository_id": link.RepositoryID, "number": link.Number}
+			if tc.action == ws.ActionMCPManageTaskChangeRequest {
+				args["operation"] = tc.op
+			}
+			old := TaskChangeLink{Provider: "gitlab", RepositoryID: "detached-repo", Number: 41}
+			switch tc.op {
+			case taskChangeOperationReplace:
+				args["old_provider"], args["old_repository_id"], args["old_number"] = old.Provider, old.RepositoryID, old.Number
+				recorder.links = []TaskChangeLink{old}
+			case taskChangeOperationUnlink:
+				recorder.links = []TaskChangeLink{link}
+			}
+			send := func() *ws.Message {
+				resp, err := f.dispatcher.Dispatch(mcpscope.WithPrincipal(ctx, p), makeWSMessage(t, tc.action, args))
+				require.NoError(t, err)
+				return resp
+			}
+			id := holdIDFrom(t, send())
+			require.Empty(t, recorder.operation)
+			held, err := f.handlers.workflowSvc.GetHold(ctx, id)
+			require.NoError(t, err)
+			require.Equal(t, target.ID, held.Affected[0].ID)
+			require.Contains(t, held.Affected[len(held.Affected)-1].Name, "!42")
+			if tc.op == "replace" {
+				require.Contains(t, held.Affected[1].Name, "!41")
+				recorder.links = nil
+				stale, err := f.handlers.ConfirmHold(ctx, p.WorkspaceID, id)
+				require.NoError(t, err)
+				require.Equal(t, "failed", string(stale.Status))
+				recorder.links = []TaskChangeLink{old}
+			} else {
+				_, err = f.handlers.CancelHold(ctx, p.WorkspaceID, id)
+				require.NoError(t, err)
+			}
+			require.Empty(t, recorder.operation)
+			done, err := f.handlers.ConfirmHold(ctx, p.WorkspaceID, holdIDFrom(t, send()))
+			require.NoError(t, err)
+			require.Equal(t, "confirmed", string(done.Status))
+			require.Equal(t, tc.op, recorder.operation)
+			require.Equal(t, target.ID, recorder.request.TaskID)
+			require.Equal(t, link, recorder.request.Link)
+			if tc.op == "replace" {
+				require.Equal(t, &old, recorder.request.Old)
+			}
+		})
+	}
 }
 
 func TestManageTaskChangeRequestCarriesFailureState(t *testing.T) {

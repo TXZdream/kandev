@@ -22,17 +22,21 @@ const (
 
 // irreversibleActions can have effects that Kandev cannot restore.
 var irreversibleActions = map[string]string{
-	ws.ActionMCPAddBranchToTask:       "Attach branch worktree",
-	ws.ActionMCPAddWorkspaceSources:   "Attach workspace sources",
-	ws.ActionMCPArchiveTask:           "Archive task",
-	ws.ActionMCPDeleteTask:            "Delete task",
-	ws.ActionMCPDeleteWorkflow:        "Delete workflow",
-	ws.ActionMCPDeleteWorkflowStep:    "Delete workflow step",
-	ws.ActionMCPDeleteAgentProfile:    "Delete agent profile",
-	ws.ActionMCPCreateExecutorProfile: "Create executor profile",
-	ws.ActionMCPUpdateExecutorProfile: "Update executor profile",
-	ws.ActionMCPDeleteExecutorProfile: "Delete executor profile",
-	ws.ActionMCPDeleteTaskPlan:        "Delete task plan",
+	ws.ActionMCPLinkTaskPR:              "Link a review",
+	ws.ActionMCPUnlinkTaskPR:            "Unlink a review",
+	ws.ActionMCPReplaceTaskPR:           "Replace a review link",
+	ws.ActionMCPManageTaskChangeRequest: "Change review links",
+	ws.ActionMCPAddBranchToTask:         "Attach branch worktree",
+	ws.ActionMCPAddWorkspaceSources:     "Attach workspace sources",
+	ws.ActionMCPArchiveTask:             "Archive task",
+	ws.ActionMCPDeleteTask:              "Delete task",
+	ws.ActionMCPDeleteWorkflow:          "Delete workflow",
+	ws.ActionMCPDeleteWorkflowStep:      "Delete workflow step",
+	ws.ActionMCPDeleteAgentProfile:      "Delete agent profile",
+	ws.ActionMCPCreateExecutorProfile:   "Create executor profile",
+	ws.ActionMCPUpdateExecutorProfile:   "Update executor profile",
+	ws.ActionMCPDeleteExecutorProfile:   "Delete executor profile",
+	ws.ActionMCPDeleteTaskPlan:          "Delete task plan",
 }
 
 var readActions = []string{
@@ -57,8 +61,7 @@ var reversibleActions = []string{
 	ws.ActionMCPUpdateTaskChangeRequestAutomation, ws.ActionMCPUpdateTaskPRAutomation,
 	ws.ActionMCPReportPRAutoFixOutcome, ws.ActionMCPReportTaskChangeRequestAutoFixOutcome,
 	ws.ActionMCPUpdateTaskMRAutomation, ws.ActionMCPResolveAgentPermission,
-	ws.ActionMCPCreateTask, ws.ActionMCPCreateTaskFromGoal, ws.ActionMCPUpdateTask, ws.ActionMCPSetTaskTitle, ws.ActionMCPLinkTaskPR,
-	ws.ActionMCPUnlinkTaskPR, ws.ActionMCPReplaceTaskPR, ws.ActionMCPManageTaskChangeRequest,
+	ws.ActionMCPCreateTask, ws.ActionMCPCreateTaskFromGoal, ws.ActionMCPUpdateTask, ws.ActionMCPSetTaskTitle,
 	ws.ActionMCPAddTaskDependency, ws.ActionMCPRemoveTaskDependency,
 	ws.ActionMCPUpdateRepositoryBaseBranch, ws.ActionMCPStepComplete,
 	ws.ActionMCPMessageTask, ws.ActionMCPStopTask, ws.ActionMCPSendTaskMessage, ws.ActionMCPStopTaskSession,

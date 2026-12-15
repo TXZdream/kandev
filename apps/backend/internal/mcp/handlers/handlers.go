@@ -2539,7 +2539,7 @@ func (h *Handlers) handleAddWorkspaceSources(ctx context.Context, msg *ws.Messag
 	if response != nil {
 		return response, nil
 	}
-	caller, response := h.verifyWorkspaceSourceCaller(ctx, msg, req)
+	caller, response := h.verifyTaskCaller(ctx, msg, req.CallerTaskID, req.CallerSessionID)
 	if response != nil {
 		return response, nil
 	}
@@ -2576,41 +2576,41 @@ type addWorkspaceSourcesRequest struct {
 func parseAddWorkspaceSourcesRequest(msg *ws.Message) (addWorkspaceSourcesRequest, []service.WorkspaceSourceInput, *ws.Message) {
 	var req addWorkspaceSourcesRequest
 	if err := json.Unmarshal(msg.Payload, &req); err != nil {
-		return req, nil, newWorkspaceSourceError(msg, ws.ErrorCodeBadRequest, "Invalid payload: "+err.Error())
+		return req, nil, taskRequestError(msg, ws.ErrorCodeBadRequest, "Invalid payload: "+err.Error())
 	}
 	if req.TaskID == "" || req.CallerTaskID == "" || req.CallerSessionID == "" || len(req.Sources) == 0 {
-		return req, nil, newWorkspaceSourceError(msg, ws.ErrorCodeValidation, "task_id, caller provenance, and at least one source are required")
+		return req, nil, taskRequestError(msg, ws.ErrorCodeValidation, "task_id, caller provenance, and at least one source are required")
 	}
 	sources, err := parseWorkspaceSources(req.Sources)
 	if err != nil {
-		return req, nil, newWorkspaceSourceError(msg, ws.ErrorCodeValidation, err.Error())
+		return req, nil, taskRequestError(msg, ws.ErrorCodeValidation, err.Error())
 	}
 	return req, sources, nil
 }
 
-func (h *Handlers) verifyWorkspaceSourceCaller(ctx context.Context, msg *ws.Message, req addWorkspaceSourcesRequest) (*models.Task, *ws.Message) {
+func (h *Handlers) verifyTaskCaller(ctx context.Context, msg *ws.Message, callerTaskID, callerSessionID string) (*models.Task, *ws.Message) {
 	if h.sessionRepo == nil || h.taskSvc == nil {
-		return nil, newWorkspaceSourceError(msg, ws.ErrorCodeInternalError, "workspace source authorization is not configured")
+		return nil, taskRequestError(msg, ws.ErrorCodeInternalError, "task caller authorization is not configured")
 	}
-	callerSession, err := h.sessionRepo.GetTaskSession(ctx, req.CallerSessionID)
+	callerSession, err := h.sessionRepo.GetTaskSession(ctx, callerSessionID)
 	if err != nil {
 		if errors.Is(err, models.ErrTaskSessionNotFound) {
-			return nil, newWorkspaceSourceError(msg, ws.ErrorCodeForbidden, "caller session is not authorized for the calling task")
+			return nil, taskRequestError(msg, ws.ErrorCodeForbidden, "caller session is not authorized for the calling task")
 		}
-		return nil, newWorkspaceSourceError(msg, ws.ErrorCodeInternalError, "failed to verify caller session")
+		return nil, taskRequestError(msg, ws.ErrorCodeInternalError, "failed to verify caller session")
 	}
-	if callerSession == nil || callerSession.TaskID != req.CallerTaskID {
-		return nil, newWorkspaceSourceError(msg, ws.ErrorCodeForbidden, "caller session is not authorized for the calling task")
+	if callerSession == nil || callerSession.TaskID != callerTaskID {
+		return nil, taskRequestError(msg, ws.ErrorCodeForbidden, "caller session is not authorized for the calling task")
 	}
-	caller, err := h.taskSvc.GetTask(ctx, req.CallerTaskID)
+	caller, err := h.taskSvc.GetTask(ctx, callerTaskID)
 	if err != nil {
 		if errors.Is(err, taskrepository.ErrTaskNotFound) {
-			return nil, newWorkspaceSourceError(msg, ws.ErrorCodeForbidden, "caller task is not authorized")
+			return nil, taskRequestError(msg, ws.ErrorCodeForbidden, "caller task is not authorized")
 		}
-		return nil, newWorkspaceSourceError(msg, ws.ErrorCodeInternalError, "failed to verify caller task")
+		return nil, taskRequestError(msg, ws.ErrorCodeInternalError, "failed to verify caller task")
 	}
 	if caller == nil {
-		return nil, newWorkspaceSourceError(msg, ws.ErrorCodeForbidden, "caller task is not authorized")
+		return nil, taskRequestError(msg, ws.ErrorCodeForbidden, "caller task is not authorized")
 	}
 	return caller, nil
 }
@@ -2619,21 +2619,21 @@ func (h *Handlers) authorizeWorkspaceSourceTarget(ctx context.Context, msg *ws.M
 	target, err := h.taskSvc.GetTask(ctx, req.TaskID)
 	if err != nil {
 		if errors.Is(err, taskrepository.ErrTaskNotFound) {
-			return nil, false, newWorkspaceSourceError(msg, ws.ErrorCodeNotFound, "target task not found")
+			return nil, false, taskRequestError(msg, ws.ErrorCodeNotFound, "target task not found")
 		}
-		return nil, false, newWorkspaceSourceError(msg, ws.ErrorCodeInternalError, "failed to load target task")
+		return nil, false, taskRequestError(msg, ws.ErrorCodeInternalError, "failed to load target task")
 	}
 	if target == nil {
-		return nil, false, newWorkspaceSourceError(msg, ws.ErrorCodeNotFound, "target task not found")
+		return nil, false, taskRequestError(msg, ws.ErrorCodeNotFound, "target task not found")
 	}
 	isChildTarget := req.TaskID != req.CallerTaskID
 	if isChildTarget && !canDirectParentAccess(caller, target) {
-		return nil, false, newWorkspaceSourceError(msg, ws.ErrorCodeForbidden, "only a task's direct parent in the same workspace can attach its sources")
+		return nil, false, taskRequestError(msg, ws.ErrorCodeForbidden, "only a task's direct parent in the same workspace can attach its sources")
 	}
 	return target, isChildTarget, nil
 }
 
-func newWorkspaceSourceError(msg *ws.Message, code, message string) *ws.Message {
+func taskRequestError(msg *ws.Message, code, message string) *ws.Message {
 	response, _ := ws.NewError(msg.ID, msg.Action, code, message, nil)
 	return response
 }
