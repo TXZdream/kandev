@@ -2311,12 +2311,7 @@ html[data-rendering-engine="webkit"] [data-webkit-safe-motion="true"][data-state
   }
 }
 
-/* A read-only prompt editor sits on a muted surface without a cursor, inside a
-   dashed frame, so it reads as read-only next to an editable one. */
-.settings-prompt-editor[data-read-only="true"] .cm-editor {
-  background-color: var(--muted);
-}
-
+/* A read-only prompt editor has no cursor; its surface comes from the editor theme. */
 .settings-prompt-editor[data-read-only="true"] .cm-cursorLayer {
   display: none;
 }

@@ -68,6 +68,12 @@ const BASE_THEME = EditorView.theme({
   "&.cm-focused": { outline: "none" },
 });
 
+// Read-only editors sit one step off the theme's editor background, keeping its text contrast.
+const READ_ONLY_THEMES = {
+  dark: EditorView.theme({ "&": { backgroundColor: "#2a2a2a" } }, { dark: true }),
+  light: EditorView.theme({ "&": { backgroundColor: "#f3f3f3" } }),
+};
+
 function useScriptEditorExtensions({
   language,
   completionSource,
@@ -112,7 +118,7 @@ export function ScriptEditor({
 }: ScriptEditorProps) {
   const { theme, systemTheme } = useTheme();
   const effectiveTheme = theme === "system" ? systemTheme : theme;
-  const extensions = useScriptEditorExtensions({
+  const baseExtensions = useScriptEditorExtensions({
     language,
     completionSource,
     placeholders,
@@ -120,6 +126,13 @@ export function ScriptEditor({
     mentionPrompts,
     ariaLabel,
   });
+  const extensions = useMemo(
+    () =>
+      readOnly
+        ? [...baseExtensions, READ_ONLY_THEMES[effectiveTheme === "dark" ? "dark" : "light"]]
+        : baseExtensions,
+    [baseExtensions, readOnly, effectiveTheme],
+  );
   return (
     <div data-testid={testId} className="h-full w-full">
       <CodeMirror
