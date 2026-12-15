@@ -293,9 +293,9 @@ Use the composed runtime registry and the checked discovery snapshot
 for this audit. The default registry alone counted 316 writable fields
 and missed six agent profile routing fields. The composed registry had
 322. Retiring eight workbench preferences, adding four GitLab watch
-binding fields and exposing two storage policies and five automation
-fields brings the composed registry to 325 writable fields across 33 resource types as
-of 2026-12-16.
+binding fields, two storage policies, five automation fields and ordered
+repository set members with branches brings the composed registry to
+326 writable fields across 33 resource types as of 2026-12-16.
 
 | Resources reconciled with the catalog | Fields | Evidence |
 | --- | ---: | --- |
@@ -307,10 +307,11 @@ of 2026-12-16.
 | Utility agents, custom editors and notification providers | 17 | `TestManagedSettingsWrites` checks mixed updates and stale approvals, notification secrets in storage and redaction on read. Separate name edits exercise Undo. |
 | Runtime overrides and storage maintenance | 19 | `TestManagedSettingsWrites` checks override set, reset and stale states. All 18 policy fields round-trip together. Docker changes need explicit acknowledgement. `TestManagedSettingsHold` exercises denial, preview and stale confirmation. |
 | Automation definitions, triggers and shared prompts | 23 | `TestAutomationSettingsWrites` checks qualified updates, readback and stale writes on both databases. It checks trigger filters in storage, redacted reads and prompt sync ownership. `TestAutomationHoldPolicies` checks the private patch against the single confirmed call. |
+| Repositories | 19 | `TestRepositorySettingsParityFields` saves 18 fields together in SQLite and checks qualified reads and secret references. `TestRepositoryRemoteURLGuardedMCP` covers remote URL changes separately, including preview and provider identity. |
+| Repository sets, scripts and environments | 12 | `TestRepositorySettingsParity` checks ordered branches, legacy resets, script and environment edits and stale replay in SQLite and PostgreSQL. `TestExecutionSettingsHold` checks authority and rejects contradictory or invalid selections. |
 
-Reconcile the remaining 71 fields with existing results. These cover
-agents, profiles and MCP paths (28), repositories, scripts and sets (24),
-environments (6), executors and their profiles (13). Some already have
+Reconcile the remaining 41 fields with existing results. These cover
+agents, profiles and MCP paths (28) and executors and their profiles (13). Some already have
 tests. Confirm equivalent access and outcomes across conversational
 entry points separately from the adapter checks.
 

@@ -3399,10 +3399,24 @@
           "settings_href": "/settings"
         },
         {
+          "key": "repository_set.repositories",
+          "field_path": "repositories",
+          "label": "Repositories and branches",
+          "description": "Replace the ordered list with repository_id and optional base_branch for each member. Omitted or empty branches use task defaults. Do not combine with repository_ids.",
+          "json_type": "array",
+          "support": "supported",
+          "classification": "writable",
+          "owner": "workspace",
+          "writable": true,
+          "validator": "workspace.repository_set",
+          "authority": "workspace.manage",
+          "settings_href": "/settings"
+        },
+        {
           "key": "repository_set.repository_ids",
           "field_path": "repository_ids",
-          "label": "Repositories",
-          "description": "Ordered repository membership.",
+          "label": "Repository IDs",
+          "description": "Replace membership and reset all saved base branches. Use repositories to specify branches.",
           "json_type": "array",
           "support": "supported",
           "classification": "writable",

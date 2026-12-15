@@ -339,6 +339,7 @@
   "holdScriptEdit": "Editar script do repositório",
   "holdEnvironmentEdit": "Editar ambiente de execução",
   "holdScriptEffects": "Verifique o comando antes de confirmar. O cartão oculta o conteúdo.",
+  "holdSetBranchEffects": "Esta ação substitui a lista de repositórios e os ramos de base guardados. Verifique a ordem e o ramo de cada repositório.",
   "holdSetEffects": "Substituir a lista de repositórios repõe os ramos de base guardados. Verifique a ordem antes de confirmar.",
   "holdEnvironmentEffects": "Estas definições podem afetar outros espaços de trabalho que usam este ambiente. O conteúdo da compilação e os caminhos ficam ocultos.",
   "holdWorktreeRoot": "Raiz da árvore de trabalho",

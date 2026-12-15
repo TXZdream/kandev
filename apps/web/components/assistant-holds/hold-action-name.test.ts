@@ -251,6 +251,18 @@ it("keeps repository set members in order and omits private setting values", () 
     "Delivery, workspaces:repositorySetsMembersLabel, Web, API",
   );
   hold.affected = [
+    { kind: "repository_set", id: "set", name: "Delivery" },
+    { kind: "repository_field", id: "repositories" },
+    { kind: "set_member", id: "z", name: "Web" },
+    { kind: "set_base_branch", id: "z", name: "release/v2" },
+    { kind: "set_member", id: "a", name: "API" },
+    { kind: "set_base_branch", id: "a" },
+  ];
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Delivery, workspaces:repositorySetsMembersLabel, Web, workspaces:repositorySetsBaseBranchLabel release/v2, " +
+      "API, workspaces:repositorySetsBaseBranchLabel workspaces:repositorySetsTaskDefaultNoBranch",
+  );
+  hold.affected = [
     { kind: "environment", id: "env", name: "Build" },
     { kind: "repository_field", id: "dockerfile", name: "private-file" },
   ];

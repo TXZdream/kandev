@@ -339,6 +339,7 @@
   "holdScriptEdit": "リポジトリのスクリプトを編集",
   "holdEnvironmentEdit": "実行環境を編集",
   "holdScriptEffects": "承認前にコマンドを確認してください。カードには内容が表示されません。",
+  "holdSetBranchEffects": "リポジトリ一覧と保存済みのベースブランチを置き換えます。順序と各リポジトリのブランチを確認してください。",
   "holdSetEffects": "リポジトリ一覧を置き換えると保存したベースブランチがリセットされます。順序を確認してください。",
   "holdEnvironmentEffects": "この環境を使う他のワークスペースにも影響する場合があります。ビルド内容とパスは表示されません。",
   "holdWorktreeRoot": "ワークツリーのルート",

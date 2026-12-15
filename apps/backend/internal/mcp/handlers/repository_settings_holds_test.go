@@ -102,6 +102,7 @@ func TestExecutionSettingsHold(t *testing.T) {
 	}{
 		{"repository_script", script.ID, script.Name, map[string]any{"command": "private-command"}, func() error { script.Command = "echo later"; return store.UpdateRepositoryScript(ctx, script) }},
 		{"repository_set", set.ID, set.Name, map[string]any{"repository_ids": []string{script.RepositoryID}, "description": "private-notes"}, func() error { set.Description = "Manual"; return store.UpdateRepositorySet(ctx, set, nil) }},
+		{"repository_set", set.ID, set.Name, map[string]any{"repository_set.repositories": []any{map[string]string{"repository_id": script.RepositoryID, "base_branch": "release/v2"}}}, func() error { set.Description = "New"; return store.UpdateRepositorySet(ctx, set, nil) }},
 		{"environment", env.ID, env.Name, map[string]any{"dockerfile": "private-dockerfile", "build_config": map[string]string{"key": "private-option"}}, func() error { env.ImageTag = "new"; return store.UpdateEnvironment(ctx, env) }},
 	} {
 		t.Run(tc.kind, func(t *testing.T) {
@@ -119,6 +120,16 @@ func TestExecutionSettingsHold(t *testing.T) {
 			stub.denied = true
 			assertWSError(t, send(), ws.ErrorCodeForbidden)
 			stub.denied = false
+			if members, ok := tc.changes["repository_set.repositories"]; ok {
+				tc.changes["repository_ids"] = []string{script.RepositoryID}
+				assertWSError(t, send(), ws.ErrorCodeValidation)
+				delete(tc.changes, "repository_ids")
+				for _, item := range []map[string]string{{"repository_id": "unknown"}, {"repository_id": script.RepositoryID, "base_branch": "a//b"}, {"repository_id": script.RepositoryID, "branch": "main"}} {
+					tc.changes["repository_set.repositories"] = []any{item}
+					assertWSError(t, send(), ws.ErrorCodeValidation)
+				}
+				tc.changes["repository_set.repositories"] = members
+			}
 			id := holdIDFrom(t, send())
 			require.Equal(t, before, stub.writes)
 			held, err := f.handlers.workflowSvc.GetHold(ctx, id)
@@ -126,6 +137,9 @@ func TestExecutionSettingsHold(t *testing.T) {
 			raw, err := json.Marshal(held)
 			require.NoError(t, err)
 			require.Contains(t, string(raw), tc.name)
+			if _, ok := tc.changes["repository_set.repositories"]; ok {
+				require.Contains(t, held.Affected, wf.HoldObject{Kind: "set_base_branch", ID: script.RepositoryID, Name: "release/v2"})
+			}
 			require.NotContains(t, string(raw), "private-")
 			if tc.kind == "repository_script" || tc.kind == "repository_set" {
 				require.Contains(t, string(raw), "app")

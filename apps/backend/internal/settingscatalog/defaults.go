@@ -416,7 +416,8 @@ func repositorySetDomain() DomainDescriptor {
 	return supportedDomain("workspaces", "repository_set", "Repository sets", "Reusable repository selections.", owner, ScopeResource, targetRulesResourceWorkspace(),
 		domainWritable("repository_set", "name", "Name", "Repository set name.", "string", owner, "workspace.manage"),
 		domainWritable("repository_set", "description", "Description", "Repository set description.", "string", owner, "workspace.manage"),
-		domainWritable("repository_set", "repository_ids", "Repositories", "Ordered repository membership.", "array", owner, "workspace.manage"),
+		domainWritable("repository_set", "repositories", "Repositories and branches", "Replace the ordered list with repository_id and optional base_branch for each member. Omitted or empty branches use task defaults. Do not combine with repository_ids.", "array", owner, "workspace.manage"),
+		domainWritable("repository_set", "repository_ids", "Repository IDs", "Replace membership and reset all saved base branches. Use repositories to specify branches.", "array", owner, "workspace.manage"),
 	)
 }
 

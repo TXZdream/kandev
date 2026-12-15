@@ -123,7 +123,9 @@ Before editing an issue or review watch, check the provider, watch ID, and any c
 
 For Jira, Linear and Sentry issue watches and GitLab issue and review watches, you can ask the Assistant to bind a repository in the workspace and choose a base branch for new tasks. If you specify a branch without a repository, the entire edit is rejected. Clearing the branch selects the repository default. Removing the repository clears the branch too. Ask to remove the concurrent task limit to let the watch create tasks without a cap.
 
-For a custom script, check the parent repository and script name. Review the command with the Assistant before confirming. Repository set name and description edits apply immediately with **Undo**. If the same request also changes membership, review the entire change and the new order before confirming. Replacing the list through settings clears saved base branches. Environment changes can affect other workspaces. The card hides commands, paths, Dockerfiles and build values.
+For a custom script, check the parent repository and script name. Review the command with the Assistant before confirming. Environment changes can affect other workspaces. The card hides commands, paths, Dockerfiles and build values.
+
+Repository set name and description edits apply immediately with **Undo**. When you change membership or reorder repositories, check the order and each saved base branch before confirming. **Task default** clears the saved branch for that repository. If the card warns that all saved branches will reset, ask the Assistant to include the branches you want to keep.
 
 Before the Assistant attaches a folder, repository or branch worktree, check the task, paths and branches on the confirmation card. The agent can read attached files. Removing access later cannot take back what it read or clean up branches and worktrees. Cancel if the location is unfamiliar. Changing the comparison base of an existing repository still supports **Undo**.
 

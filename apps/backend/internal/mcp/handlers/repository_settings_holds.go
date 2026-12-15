@@ -1,6 +1,7 @@
 package handlers
 
 import (
+	"bytes"
 	"context"
 	"encoding/json"
 	"errors"
@@ -9,8 +10,10 @@ import (
 	"time"
 
 	"github.com/kandev/kandev/internal/authz"
+	"github.com/kandev/kandev/internal/common/securityutil"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/task/contract"
+	"github.com/kandev/kandev/internal/task/service"
 	wf "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
@@ -151,19 +154,31 @@ func (h *Handlers) resolveSettingFields(ctx context.Context, workspace string, p
 	if preview.target.Kind != contract.RepositorySetSetting {
 		return true
 	}
+	var members []service.RepositorySetMemberInput
+	withBranches := false
 	for key, raw := range req.Changes {
 		field, _, _ := findTargetField(h.settingsRegistry, req.Target.ResourceType, key)
-		if field.FieldPath != "repository_ids" {
-			continue
+		switch field.FieldPath {
+		case "repository_ids":
+			var ids []string
+			if members != nil || json.Unmarshal(raw, &ids) != nil || len(ids) == 0 {
+				return false
+			}
+			for _, id := range ids {
+				members = append(members, service.RepositorySetMemberInput{RepositoryID: id})
+			}
+		case "repositories":
+			dec := json.NewDecoder(bytes.NewReader(raw))
+			dec.DisallowUnknownFields()
+			if members != nil || dec.Decode(&members) != nil || len(members) == 0 {
+				return false
+			}
+			withBranches = true
 		}
-		var ids []string
-		if json.Unmarshal(raw, &ids) != nil || len(ids) == 0 {
-			return false
-		}
-		return h.previewSetMembers(ctx, workspace, preview, ids)
 	}
-	return true
+	return members == nil || h.previewSetMembers(ctx, workspace, preview, members, withBranches)
 }
+
 func (h *Handlers) repositorySettingsFields(req settingsUpdateRequest) ([]wf.HoldObject, bool) {
 	fields := make([]wf.HoldObject, 0, len(req.Changes))
 	seen := map[string]bool{}
@@ -193,7 +208,7 @@ func (h *Handlers) scriptSettingsPreview(ctx context.Context, workspace string, 
 	return preview, nil
 }
 
-func (h *Handlers) previewSetMembers(ctx context.Context, workspace string, preview *settingsPreview, ids []string) bool {
+func (h *Handlers) previewSetMembers(ctx context.Context, workspace string, preview *settingsPreview, members []service.RepositorySetMemberInput, withBranches bool) bool {
 	repos, err := h.taskSvc.ListRepositories(ctx, workspace)
 	if err != nil {
 		return false
@@ -204,13 +219,20 @@ func (h *Handlers) previewSetMembers(ctx context.Context, workspace string, prev
 			available[repo.ID] = repo.Name
 		}
 	}
-	for _, id := range ids {
+	for _, member := range members {
+		id := member.RepositoryID
+		if member.BaseBranch != "" && !securityutil.IsValidBaseBranchRef(member.BaseBranch) {
+			return false
+		}
 		name, ok := available[id]
 		if !ok {
 			return false
 		}
 		delete(available, id)
 		preview.related = append(preview.related, wf.HoldObject{Kind: "set_member", ID: id, Name: name})
+		if withBranches {
+			preview.related = append(preview.related, wf.HoldObject{Kind: "set_base_branch", ID: id, Name: member.BaseBranch})
+		}
 	}
 	return true
 }

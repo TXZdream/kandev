@@ -339,6 +339,7 @@
   "holdScriptEdit": "修改仓库脚本",
   "holdEnvironmentEdit": "修改运行环境",
   "holdScriptEffects": "确认前请核对命令，卡片会隐藏命令内容。",
+  "holdSetBranchEffects": "这会替换仓库列表和已保存的基准分支。请核对仓库顺序和每个仓库的分支。",
   "holdSetEffects": "替换仓库列表会重置已保存的基准分支。请先核对仓库顺序。",
   "holdEnvironmentEffects": "这些设置可能影响使用此环境的其他工作区。卡片会隐藏构建内容和路径。",
   "holdWorktreeRoot": "工作树根目录",

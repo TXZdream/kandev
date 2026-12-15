@@ -124,18 +124,24 @@ const RESOURCE_EFFECTS: Record<string, string> = {
   shared_prompt: "chat:holdPromptEffects",
 };
 
+const ACTION_EFFECTS: Record<string, string> = {
+  "mcp.message_task": "chat:holdInterruptEffects",
+  "mcp.stop_task": "chat:holdStopChildEffects",
+  "mcp.spawn_session": "chat:holdSpawnEffects",
+  "mcp.create_canvas": "chat:holdCreateCanvasEffects",
+  "mcp.publish_canvas": "chat:holdPublishCanvasEffects",
+  "mcp.transfer_task": "chat:holdTransferEffects",
+};
+
 function impactKey(hold: AssistantHold) {
-  if (hold.action === "mcp.message_task") return "chat:holdInterruptEffects";
-  if (hold.action === "mcp.stop_task") return "chat:holdStopChildEffects";
-  if (hold.action === "mcp.spawn_session") return "chat:holdSpawnEffects";
-  if (hold.action === "mcp.create_canvas") return "chat:holdCreateCanvasEffects";
-  if (hold.action === "mcp.publish_canvas") return "chat:holdPublishCanvasEffects";
-  if (hold.action === "mcp.transfer_task") return "chat:holdTransferEffects";
+  if (ACTION_EFFECTS[hold.action]) return ACTION_EFFECTS[hold.action];
   const kind = hold.affected[0]?.kind;
   if (kind?.endsWith("_watch")) return "chat:holdWatchEffects";
   if (RESOURCE_EFFECTS[kind]) return RESOURCE_EFFECTS[kind];
-  if (kind === "repository_set" && hold.affected.some((item) => item.kind === "set_member"))
-    return "chat:holdSetEffects";
+  if (kind === "repository_set")
+    return hold.affected.some((item) => item.kind === "set_base_branch")
+      ? "chat:holdSetBranchEffects"
+      : "chat:holdSetEffects";
   if (hold.action === "mcp.import_workflow") return "chat:holdWorkflowImportEffects";
   if (isAutomationHold(hold)) return "chat:holdAutomationEffects";
   if (reviewActionKey(hold)) return "chat:holdReviewEffects";

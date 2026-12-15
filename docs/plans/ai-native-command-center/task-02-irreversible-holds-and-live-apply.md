@@ -282,8 +282,13 @@ an isolated PostgreSQL 16.2 instance.
 Custom repository scripts, repository sets and execution environments
 use the versioned settings confirmation. The script preview identifies
 its parent, and the set preview checks workspace membership and preserves
-the proposed order. The card explains when replacing the list clears saved
-base branches. Only the worktree root is editable on a system environment.
+the proposed order. The Assistant can read and replace ordered
+`repositories` with a base branch per member. A missing or empty branch
+uses the task default. The compatibility `repository_ids` format clears
+all saved branches. Preview distinguishes these effects and rejects mixed
+formats, unknown members and invalid branches. Desktop and mobile
+Chromium verified the legacy reset warning, the proposed branch after
+reload and the saved branch only after approval. Only the worktree root is editable on a system environment.
 The write predicate checks the approved resource and timestamp before
 changing a row or replacing any set members.
 Direct conditional write tests passed on SQLite and isolated PostgreSQL

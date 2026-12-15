@@ -881,7 +881,6 @@ func (s *settingsOperations) broadcastProfileMCPConfigUpdated(profileID, workspa
 	s.deps.broadcaster.Broadcast(notification)
 }
 
-//nolint:nestif // The repository-set projection needs its nested stored-resource fallback.
 func projectJSON(value any, registry *settingscatalog.Registry, resourceType string, keys []string) map[string]any {
 	payload := map[string]any{}
 	encoded, err := json.Marshal(value)
@@ -889,6 +888,9 @@ func projectJSON(value any, registry *settingscatalog.Registry, resourceType str
 		return payload
 	}
 	_ = json.Unmarshal(encoded, &payload)
+	if resourceType == "repository_set" {
+		projectRepositoryMembers(payload)
+	}
 	result := make(map[string]any, len(keys))
 	for _, key := range keys {
 		field, ok := settingsField(registry, resourceType, key)
@@ -897,23 +899,32 @@ func projectJSON(value any, registry *settingscatalog.Registry, resourceType str
 		}
 		if current, exists := lookupJSONPath(payload, field.FieldPath); exists {
 			result[field.FieldPath] = current
-			continue
-		}
-		if resourceType == "repository_set" && field.FieldPath == "repository_ids" {
-			if items, ok := payload["repositories"].([]any); ok {
-				ids := make([]any, 0, len(items))
-				for _, item := range items {
-					if object, ok := item.(map[string]any); ok {
-						if id, exists := object["repository_id"]; exists {
-							ids = append(ids, id)
-						}
-					}
-				}
-				result[field.FieldPath] = ids
-			}
 		}
 	}
 	return result
+}
+
+// Project the two replacement formats without database row IDs or timestamps.
+func projectRepositoryMembers(payload map[string]any) {
+	items, ok := payload["repositories"].([]any)
+	if !ok {
+		return
+	}
+	ids := make([]any, 0, len(items))
+	members := make([]any, 0, len(items))
+	for _, item := range items {
+		object, ok := item.(map[string]any)
+		if !ok {
+			continue
+		}
+		id, ok := object["repository_id"].(string)
+		if !ok {
+			continue
+		}
+		ids = append(ids, id)
+		members = append(members, map[string]any{"repository_id": id, "base_branch": object["base_branch"]})
+	}
+	payload["repository_ids"], payload["repositories"] = ids, members
 }
 
 func lookupJSONPath(payload map[string]any, path string) (any, bool) {

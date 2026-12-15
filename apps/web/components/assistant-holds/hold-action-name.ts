@@ -330,6 +330,7 @@ const EXECUTION_FIELDS: Record<string, Record<string, string>> = {
     name: "workspaces:repositorySetsNameLabel",
     description: "task:description",
     repository_ids: "workspaces:repositorySetsMembersLabel",
+    repositories: "workspaces:repositorySetsMembersLabel",
   },
   environment: {
     name: "executors:name",
@@ -346,6 +347,11 @@ function repositoryNames(hold: AssistantHold, t: (key: string) => string) {
   const labels = new Set<string>();
   const related: string[] = [];
   for (const item of items) {
+    if (item.kind === "set_base_branch") {
+      const branch = item.name || t("workspaces:repositorySetsTaskDefaultNoBranch");
+      related.push([t("workspaces:repositorySetsBaseBranchLabel"), branch].join(" "));
+      continue;
+    }
     if (item.kind === "set_member" || item.kind === "parent_repository") {
       related.push(item.name || item.id);
       continue;

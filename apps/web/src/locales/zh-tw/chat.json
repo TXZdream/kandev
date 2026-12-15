@@ -339,6 +339,7 @@
   "holdScriptEdit": "修改儲存庫指令碼",
   "holdEnvironmentEdit": "修改執行環境",
   "holdScriptEffects": "確認前請核對指令，卡片會隱藏指令內容。",
+  "holdSetBranchEffects": "這會取代儲存庫清單和已儲存的基準分支。請核對儲存庫順序和各儲存庫的分支。",
   "holdSetEffects": "取代儲存庫清單會重設已儲存的基準分支。請先核對儲存庫順序。",
   "holdEnvironmentEffects": "這些設定可能影響使用此環境的其他工作區。卡片會隱藏建置內容和路徑。",
   "holdWorktreeRoot": "工作樹根目錄",

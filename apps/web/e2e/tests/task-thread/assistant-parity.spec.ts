@@ -732,6 +732,16 @@ test("execution settings wait for review before writing scripts, sets and enviro
     await card.getByTestId("hold-confirm").click();
     await expect.poll(async () => (await saved())?.description).toBe("private-preview");
     expect((await saved())?.repositories[0].base_branch || "").toBe("");
+    const branches = await request("repository_set", set.id, {
+      "repository_set.repositories": [{ repository_id: repositoryId, base_branch: "release/v2" }],
+    });
+    await testPage.reload();
+    await expect(branches).toContainText("release/v2");
+    await expect(branches).not.toContainText("resets saved base branches");
+    await assertNoDocumentHorizontalOverflow(testPage);
+    expect((await saved())?.repositories[0].base_branch || "").toBe("");
+    await branches.getByTestId("hold-confirm").click();
+    await expect.poll(async () => (await saved())?.repositories[0].base_branch).toBe("release/v2");
   } finally {
     await apiClient.deleteRepositorySet(set.id);
   }
