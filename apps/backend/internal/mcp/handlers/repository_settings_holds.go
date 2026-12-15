@@ -3,12 +3,14 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"slices"
 	"sort"
 	"time"
 
 	"github.com/kandev/kandev/internal/authz"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
-	"github.com/kandev/kandev/internal/task/models"
+	"github.com/kandev/kandev/internal/task/contract"
 	wf "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
@@ -16,55 +18,140 @@ import (
 const repositoryResource = "repository"
 const repositorySettingsKind = "repository_settings"
 
+type settingsPreview struct {
+	target  wf.HoldObject
+	version time.Time
+	summary string
+	system  bool
+	related []wf.HoldObject
+}
+
+func executionSetting(kind string) bool {
+	switch kind {
+	case contract.EnvironmentSetting, contract.RepositorySetSetting, contract.RepositoryScriptSetting:
+		return true
+	}
+	return false
+}
+
 func isRepositorySettingsHold(hold *wf.AssistantHold) bool {
-	return hold.Action == ws.ActionMCPUpdateSettings && len(hold.Affected) > 0 && hold.Affected[0].Kind == repositorySettingsKind
+	if hold.Action != ws.ActionMCPUpdateSettings || len(hold.Affected) == 0 {
+		return false
+	}
+	kind := hold.Affected[0].Kind
+	return kind == repositorySettingsKind || executionSetting(kind)
 }
 
 func (h *Handlers) holdRepositorySettings(ctx context.Context, msg *ws.Message, req settingsUpdateRequest) (*ws.Message, error) {
 	p, ok := mcpscope.PrincipalFromContext(ctx)
-	if req.Target.ResourceType != repositoryResource || !ok || !holdsInteractiveSurface(p.Surface) {
+	kind := req.Target.ResourceType
+	if !ok || !holdsInteractiveSurface(p.Surface) || (kind != repositoryResource && !executionSetting(kind)) {
 		return nil, nil
 	}
 	if !h.canEditRepositorySettings(ctx, p, req) {
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "you need permission to manage repositories in this workspace", nil)
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "you need permission to manage the selected resource", nil)
 	}
-	repo, err := h.taskSvc.GetRepository(ctx, *req.Target.ResourceID)
-	if err != nil || repo == nil || repo.WorkspaceID != p.WorkspaceID || repo.ID != *req.Target.ResourceID {
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "repository unavailable in this workspace", nil)
+	preview, err := h.settingsTargetPreview(ctx, p.WorkspaceID, kind, *req.Target.ResourceID)
+	if err != nil || preview.version.IsZero() {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "settings target unavailable", nil)
 	}
-	if string(req.Options["validate_only"]) == "true" {
-		return nil, nil
-	}
-	if confirmed, ok := ctx.Value(holdConfirmedKey{}).(*wf.AssistantHold); ok {
-		expected := ConfirmedSettingsVersion(ctx)
-		if !matchesRepositoryApproval(confirmed, repo, expected) {
-			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeConflict, "repository changed since preview", nil)
-		}
+	if kind == repositoryResource && string(req.Options["validate_only"]) == "true" {
 		return nil, nil
 	}
 	fields, valid := h.repositorySettingsFields(req)
-	if !valid || repo.UpdatedAt.IsZero() {
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid repository settings", nil)
+	if !valid || !h.resolveSettingFields(ctx, p.WorkspaceID, &preview, fields, req) {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid settings or repository selection", nil)
+	}
+	return h.reviewSettingsPreview(ctx, msg, p, preview, fields)
+}
+
+func (h *Handlers) reviewSettingsPreview(ctx context.Context, msg *ws.Message, p mcpscope.Principal, preview settingsPreview, fields []wf.HoldObject) (*ws.Message, error) {
+	objects := append([]wf.HoldObject{preview.target}, fields...)
+	objects = append(objects, preview.related...)
+	if confirmed, ok := ctx.Value(holdConfirmedKey{}).(*wf.AssistantHold); ok {
+		expected := ConfirmedSettingsVersion(ctx)
+		if expected == nil || !preview.version.Equal(*expected) || !slices.Equal(objects, confirmed.Affected) {
+			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeConflict, "settings changed since preview", nil)
+		}
+		return nil, nil
 	}
 	stored := *msg
-	stored.Payload, err = json.Marshal(heldSettingsChange{Request: msg.Payload, Version: repo.UpdatedAt})
+	var err error
+	stored.Payload, err = json.Marshal(heldSettingsChange{Request: msg.Payload, Version: preview.version})
 	if err != nil {
 		return nil, err
 	}
-	target := wf.HoldObject{Kind: repositorySettingsKind, ID: repo.ID, Name: repo.Name}
-	return h.storeAssistantHold(ctx, &stored, p, "Update repository settings", append([]wf.HoldObject{target}, fields...))
-}
-
-func matchesRepositoryApproval(hold *wf.AssistantHold, repo *models.Repository, expected *time.Time) bool {
-	return isRepositorySettingsHold(hold) && hold.Affected[0].ID == repo.ID && expected != nil && repo.UpdatedAt.Equal(*expected)
+	return h.storeAssistantHold(ctx, &stored, p, preview.summary, objects)
 }
 
 func (h *Handlers) canEditRepositorySettings(ctx context.Context, p mcpscope.Principal, req settingsUpdateRequest) bool {
-	return p.WorkspaceID != "" && req.Target.ResourceID != nil && (req.Target.WorkspaceID == nil || *req.Target.WorkspaceID == p.WorkspaceID) &&
-		h.taskSvc != nil && h.taskSvc.AuthorizeWorkspaceScope(ctx, p.WorkspaceID, authz.ScopeRepositoryManage) == nil &&
-		h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes) == nil
+	if p.WorkspaceID == "" || req.Target.ResourceID == nil || h.taskSvc == nil || (req.Target.WorkspaceID != nil && *req.Target.WorkspaceID != p.WorkspaceID) {
+		return false
+	}
+	if h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes) != nil {
+		return false
+	}
+	switch req.Target.ResourceType {
+	case repositoryResource, contract.RepositoryScriptSetting:
+		return h.taskSvc.AuthorizeWorkspaceScope(ctx, p.WorkspaceID, authz.ScopeRepositoryManage) == nil
+	case contract.RepositorySetSetting:
+		return h.taskSvc.AuthorizeWorkspaceScope(ctx, p.WorkspaceID, authz.ScopeWorkspaceManage) == nil
+	default:
+		return req.Target.ResourceType == contract.EnvironmentSetting
+	}
 }
 
+var errSettingsTarget = errors.New("settings target unavailable")
+
+func (h *Handlers) settingsTargetPreview(ctx context.Context, workspace, kind, id string) (settingsPreview, error) {
+	preview := settingsPreview{target: wf.HoldObject{Kind: kind, ID: id}}
+	switch kind {
+	case contract.RepositoryScriptSetting:
+		return h.scriptSettingsPreview(ctx, workspace, preview)
+	case contract.RepositorySetSetting:
+		set, err := h.taskSvc.GetRepositorySet(ctx, id)
+		if err != nil || set == nil || set.WorkspaceID != workspace {
+			return preview, errSettingsTarget
+		}
+		preview.target.Name, preview.version, preview.summary = set.Name, set.UpdatedAt, "Update repository set"
+	case contract.EnvironmentSetting:
+		env, err := h.taskSvc.GetEnvironment(ctx, id)
+		if err != nil || env == nil {
+			return preview, errSettingsTarget
+		}
+		preview.target.Name, preview.version, preview.summary = env.Name, env.UpdatedAt, "Update execution environment"
+		preview.system = env.IsSystem
+	default:
+		repo, err := h.taskSvc.GetRepository(ctx, id)
+		if err != nil || repo == nil || repo.WorkspaceID != workspace {
+			return preview, errSettingsTarget
+		}
+		preview.target.Kind = repositorySettingsKind
+		preview.target.Name, preview.version, preview.summary = repo.Name, repo.UpdatedAt, "Update repository settings"
+	}
+	return preview, nil
+}
+
+func (h *Handlers) resolveSettingFields(ctx context.Context, workspace string, preview *settingsPreview, fields []wf.HoldObject, req settingsUpdateRequest) bool {
+	if preview.system {
+		return len(fields) == 1 && fields[0].ID == "worktree_root"
+	}
+	if preview.target.Kind != contract.RepositorySetSetting {
+		return true
+	}
+	for key, raw := range req.Changes {
+		field, _, _ := findTargetField(h.settingsRegistry, req.Target.ResourceType, key)
+		if field.FieldPath != "repository_ids" {
+			continue
+		}
+		var ids []string
+		if json.Unmarshal(raw, &ids) != nil || len(ids) == 0 {
+			return false
+		}
+		return h.previewSetMembers(ctx, workspace, preview, ids)
+	}
+	return true
+}
 func (h *Handlers) repositorySettingsFields(req settingsUpdateRequest) ([]wf.HoldObject, bool) {
 	fields := make([]wf.HoldObject, 0, len(req.Changes))
 	seen := map[string]bool{}
@@ -78,4 +165,40 @@ func (h *Handlers) repositorySettingsFields(req settingsUpdateRequest) ([]wf.Hol
 	}
 	sort.Slice(fields, func(i, j int) bool { return fields[i].ID < fields[j].ID })
 	return fields, true
+}
+
+func (h *Handlers) scriptSettingsPreview(ctx context.Context, workspace string, preview settingsPreview) (settingsPreview, error) {
+	script, err := h.taskSvc.GetRepositoryScript(ctx, preview.target.ID)
+	if err != nil || script == nil {
+		return preview, errSettingsTarget
+	}
+	repo, err := h.taskSvc.GetRepository(ctx, script.RepositoryID)
+	if err != nil || repo == nil || repo.WorkspaceID != workspace {
+		return preview, errSettingsTarget
+	}
+	preview.related = []wf.HoldObject{{Kind: "parent_repository", ID: repo.ID, Name: repo.Name}}
+	preview.target.Name, preview.version, preview.summary = script.Name, script.UpdatedAt, "Update repository script"
+	return preview, nil
+}
+
+func (h *Handlers) previewSetMembers(ctx context.Context, workspace string, preview *settingsPreview, ids []string) bool {
+	repos, err := h.taskSvc.ListRepositories(ctx, workspace)
+	if err != nil {
+		return false
+	}
+	available := make(map[string]string, len(repos))
+	for _, repo := range repos {
+		if repo != nil && repo.WorkspaceID == workspace {
+			available[repo.ID] = repo.Name
+		}
+	}
+	for _, id := range ids {
+		name, ok := available[id]
+		if !ok {
+			return false
+		}
+		delete(available, id)
+		preview.related = append(preview.related, wf.HoldObject{Kind: "set_member", ID: id, Name: name})
+	}
+	return true
 }

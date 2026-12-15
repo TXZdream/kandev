@@ -269,3 +269,15 @@ per device and all 20 cases in the final desktop and mobile run passed.
 The original timeout was not reproduced. The complete MCP handler suite,
 SQL guard and race-enabled store conformance suite passed with SQLite and
 an isolated PostgreSQL 16.2 instance.
+
+Custom repository scripts, repository sets and execution environments
+use the versioned settings confirmation. The script preview identifies
+its parent, and the set preview checks workspace membership and preserves
+the proposed order. The card explains when replacing the list clears saved
+base branches. Only the worktree root is editable on a system environment.
+The write predicate checks the approved resource and timestamp before
+changing a row or replacing any set members.
+Direct conditional write tests passed on SQLite and isolated PostgreSQL
+16.2. Desktop and mobile browser tests verified that no changes were
+applied before confirmation, private values stayed hidden, and approval
+survived a reload. All 12 action label tests and full web lint passed.

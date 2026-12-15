@@ -105,6 +105,7 @@ func newTestTaskServiceWithEventBus(t *testing.T) (*service.Service, *sqliterepo
 		Sessions:         repo,
 		GitSnapshots:     repo,
 		RepoEntities:     repo,
+		RepositorySets:   repo,
 		Executors:        repo,
 		Environments:     repo,
 		TaskEnvironments: repo,

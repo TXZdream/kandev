@@ -111,11 +111,16 @@ export function ConfirmationCard({
 }
 
 function impactKey(hold: AssistantHold) {
-  if (hold.affected[0]?.kind === "repository_settings") return "chat:holdRepositoryEffects";
+  const kind = hold.affected[0]?.kind;
+  if (kind === "repository_settings") return "chat:holdRepositoryEffects";
+  if (kind === "environment") return "chat:holdEnvironmentEffects";
+  if (kind === "repository_script") return "chat:holdScriptEffects";
+  if (kind === "repository_set" && hold.affected.some((item) => item.kind === "set_member"))
+    return "chat:holdSetEffects";
   if (hold.action === "mcp.import_workflow") return "chat:holdWorkflowImportEffects";
-  if (hold.affected[0]?.kind === "review_automation") return "chat:holdReviewAutomationEffects";
+  if (kind === "review_automation") return "chat:holdReviewAutomationEffects";
   if (isAutomationHold(hold)) return "chat:holdAutomationEffects";
-  if (hold.affected[0]?.kind === "shared_prompt") return "chat:holdPromptEffects";
+  if (kind === "shared_prompt") return "chat:holdPromptEffects";
   if (reviewActionKey(hold)) return "chat:holdReviewEffects";
   const { action } = hold;
   if (action === "mcp.archive_task") return "chat:holdArchiveEffects";

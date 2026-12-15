@@ -215,3 +215,25 @@ it("labels repository scripts and secret bindings without displaying their conte
     "Delivery, workspaces:setupScript, workspaces:environmentSecrets, chat:holdRepositoryProvider",
   );
 });
+
+it("keeps repository set members in order and omits private setting values", () => {
+  const hold = {
+    action: updateSettings,
+    affected: [
+      { kind: "repository_set", id: "set", name: "Delivery" },
+      { kind: "repository_field", id: "repository_ids" },
+      { kind: "set_member", id: "z", name: "Web" },
+      { kind: "set_member", id: "a", name: "API" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("workspaces:repositorySetsEditTitle");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Delivery, workspaces:repositorySetsMembersLabel, Web, API",
+  );
+  hold.affected = [
+    { kind: "environment", id: "env", name: "Build" },
+    { kind: "repository_field", id: "dockerfile", name: "private-file" },
+  ];
+  expect(holdAffectedNames(hold, t)).toBe("Build, executors:dockerfile");
+});

@@ -12,6 +12,7 @@ import (
 	"github.com/jmoiron/sqlx"
 
 	"github.com/kandev/kandev/internal/db/dialect"
+	"github.com/kandev/kandev/internal/task/contract"
 	"github.com/kandev/kandev/internal/task/models"
 	"github.com/kandev/kandev/internal/task/repository/repoerrors"
 )
@@ -723,13 +724,12 @@ func (r *Repository) GetRepositoryScript(ctx context.Context, id string) (*model
 // UpdateRepositoryScript updates an existing repository script
 func (r *Repository) UpdateRepositoryScript(ctx context.Context, script *models.RepositoryScript) error {
 	script.UpdatedAt = time.Now().UTC()
-	result, err := r.db.ExecContext(ctx, r.db.Rebind(`
+	rows, err := updateSettingRow(ctx, r.db, contract.RepositoryScriptSetting, script.ID, `
 		UPDATE repository_scripts SET name = ?, command = ?, position = ?, updated_at = ? WHERE id = ?
-	`), script.Name, script.Command, script.Position, script.UpdatedAt, script.ID)
+	`, script.Name, script.Command, script.Position, script.UpdatedAt, script.ID)
 	if err != nil {
 		return err
 	}
-	rows, _ := result.RowsAffected()
 	if rows == 0 {
 		return fmt.Errorf("repository script not found: %s", script.ID)
 	}

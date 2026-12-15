@@ -29,6 +29,9 @@ const ACTION_KEYS: Record<string, string> = {
 
 const SETTINGS_KEYS: Record<string, string> = {
   repository_settings: "chat:holdRepositoryEdit",
+  repository_script: "chat:holdScriptEdit",
+  repository_set: "workspaces:repositorySetsEditTitle",
+  environment: "chat:holdEnvironmentEdit",
   automation: "chat:holdAutomationEdit",
   automation_trigger: "chat:holdTriggerEdit",
   shared_prompt: "chat:holdPromptEdit",
@@ -103,7 +106,7 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
   const kind = hold.affected[0]?.kind;
-  if (kind === "repository_settings") return repositoryNames(hold, t);
+  if (EXECUTION_FIELDS[kind]) return repositoryNames(hold, t);
   if (hold.action === "mcp.import_workflow")
     return hold.affected
       .map((item) =>
@@ -270,10 +273,37 @@ const REPOSITORY_FIELDS: Record<string, string> = {
   secret_bindings: "workspaces:environmentSecrets",
 };
 
+const EXECUTION_FIELDS: Record<string, Record<string, string>> = {
+  repository_settings: REPOSITORY_FIELDS,
+  repository_script: { name: "workspaces:scriptName", command: "settings:command" },
+  repository_set: {
+    name: "workspaces:repositorySetsNameLabel",
+    description: "task:description",
+    repository_ids: "workspaces:repositorySetsMembersLabel",
+  },
+  environment: {
+    name: "executors:name",
+    kind: "chat:holdEnvironmentKind",
+    worktree_root: "chat:holdWorktreeRoot",
+    image_tag: "executors:imageTag",
+    dockerfile: "executors:dockerfile",
+    build_config: "chat:holdBuildConfig",
+  },
+};
+
 function repositoryNames(hold: AssistantHold, t: (key: string) => string) {
-  const [target, ...fields] = hold.affected;
-  const labels = fields.map(({ id }) =>
-    id.startsWith("provider") ? t("chat:holdRepositoryProvider") : t(REPOSITORY_FIELDS[id]),
-  );
-  return [target.name || target.id, ...new Set(labels)].join(", ");
+  const [target, ...items] = hold.affected;
+  const labels = new Set<string>();
+  const related: string[] = [];
+  for (const item of items) {
+    if (item.kind === "set_member" || item.kind === "parent_repository") {
+      related.push(item.name || item.id);
+      continue;
+    }
+    const key = item.id.startsWith("provider")
+      ? "chat:holdRepositoryProvider"
+      : EXECUTION_FIELDS[target.kind][item.id];
+    labels.add(key ? t(key) : item.id);
+  }
+  return [target.name || target.id, ...labels, ...related].join(", ");
 }

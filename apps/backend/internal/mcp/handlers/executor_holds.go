@@ -7,6 +7,7 @@ import (
 	"time"
 
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
+	"github.com/kandev/kandev/internal/task/contract"
 	workflowmodels "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
@@ -162,6 +163,10 @@ func restoreHeldCall(ctx context.Context, hold *workflowmodels.AssistantHold) (c
 		var change heldSettingsChange
 		if json.Unmarshal(hold.Payload, &change) != nil || len(change.Request) == 0 {
 			return ctx, nil, errors.New("invalid settings confirmation")
+		}
+		if isRepositorySettingsHold(hold) && executionSetting(hold.Affected[0].Kind) {
+			target := hold.Affected[0]
+			ctx = contract.WithReviewedSetting(ctx, contract.ReviewedSetting{Kind: target.Kind, ID: target.ID, Version: change.Version})
 		}
 		return context.WithValue(ctx, confirmedSettingsVersionKey{}, change.Version), change.Request, nil
 	default:

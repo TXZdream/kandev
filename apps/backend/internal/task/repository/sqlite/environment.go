@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 
 	"github.com/kandev/kandev/internal/db/dialect"
+	"github.com/kandev/kandev/internal/task/contract"
 	"github.com/kandev/kandev/internal/task/models"
 )
 
@@ -72,14 +73,13 @@ func (r *Repository) UpdateEnvironment(ctx context.Context, environment *models.
 		return fmt.Errorf("failed to serialize environment build config: %w", err)
 	}
 
-	result, err := r.db.ExecContext(ctx, r.db.Rebind(`
+	rows, err := updateSettingRow(ctx, r.db, contract.EnvironmentSetting, environment.ID, `
 		UPDATE environments SET name = ?, kind = ?, is_system = ?, worktree_root = ?, image_tag = ?, dockerfile = ?, build_config = ?, updated_at = ?
 		WHERE id = ? AND deleted_at IS NULL
-	`), environment.Name, environment.Kind, dialect.BoolToInt(environment.IsSystem), environment.WorktreeRoot, environment.ImageTag, environment.Dockerfile, string(buildConfigJSON), environment.UpdatedAt, environment.ID)
+	`, environment.Name, environment.Kind, dialect.BoolToInt(environment.IsSystem), environment.WorktreeRoot, environment.ImageTag, environment.Dockerfile, string(buildConfigJSON), environment.UpdatedAt, environment.ID)
 	if err != nil {
 		return err
 	}
-	rows, _ := result.RowsAffected()
 	if rows == 0 {
 		return fmt.Errorf("environment not found: %s", environment.ID)
 	}

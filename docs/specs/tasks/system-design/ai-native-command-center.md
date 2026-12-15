@@ -204,7 +204,8 @@ workspace_changes:
   attachment can grant file access and create worktrees. Confirm against
   the current caller, target, permissions, resolved paths and branches.
   Confirm workflow creation and reject changed import selections.
-  Confirm repository settings with a versioned write. Exempt URL validation.
+  Confirm versioned repository, script, set and environment edits.
+  Show ordered set members. Exempt URL validation.
   Recheck review links and task permissions. PR/MR automation checks
   targets, heads, switches and prompt hashes per provider transaction.
   Earlier providers may succeed if a later one fails.

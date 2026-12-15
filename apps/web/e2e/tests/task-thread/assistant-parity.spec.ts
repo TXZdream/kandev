@@ -646,3 +646,103 @@ test("repository settings approval protects a later manual script edit", async (
     await apiClient.updateRepository(repositoryId, { dev_script: before.dev_script });
   }
 });
+
+test("execution settings wait for review before writing scripts, sets and environments", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(150_000);
+  const { workspaceId, repositoryId, agentProfileId } = seedData;
+  const repo = await apiClient.getRepository(repositoryId);
+  const read = async (path: string) => {
+    const response = await apiClient.rawRequest("GET", "/api/v1/" + path);
+    expect(response.ok).toBe(true);
+    return response.json() as Promise<Record<string, string>>;
+  };
+  const request = async (
+    resource_type: string,
+    resource_id: string,
+    changes: Record<string, unknown>,
+  ) => {
+    const args = { target: { resource_type, resource_id }, changes };
+    const task = await apiClient.createTaskWithAgent(
+      workspaceId,
+      "Review execution settings",
+      agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify(args)})`,
+          'e2e:message("Execution settings requested")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Execution settings requested", 30_000);
+    await testPage.goto(`/t/${task.id}`);
+    const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+    await expect(card).toBeVisible();
+    await expect(card).not.toContainText("private-preview");
+    await assertNoDocumentHorizontalOverflow(testPage);
+    return card;
+  };
+  const script = await apiClient.createRepositoryScript(
+    repositoryId,
+    "Preview script",
+    "echo original",
+  );
+  try {
+    const card = await request("repository_script", script.id, { command: "echo private-preview" });
+    await expect(card).toContainText(repo.name);
+    await expect(card).toContainText(script.name);
+    expect((await read("scripts/" + script.id)).command).toBe(script.command);
+    await card.getByTestId("hold-confirm").click();
+    await expect
+      .poll(async () => (await read("scripts/" + script.id)).command)
+      .toBe("echo private-preview");
+  } finally {
+    await apiClient.rawRequest("DELETE", "/api/v1/scripts/" + script.id);
+  }
+  const set = await apiClient.createRepositorySet(workspaceId, "Preview group", [
+    { repositoryId, baseBranch: "main" },
+  ]);
+  try {
+    const saved = async () =>
+      (await apiClient.listRepositorySets(workspaceId)).repository_sets.find(
+        (item) => item.id === set.id,
+      );
+    const card = await request("repository_set", set.id, {
+      repository_ids: [repositoryId],
+      description: "private-preview",
+    });
+    await expect(card).toContainText("resets saved base branches");
+    await expect(card).toContainText(repo.name);
+    expect((await saved())?.repositories[0].base_branch).toBe("main");
+    await card.getByTestId("hold-confirm").click();
+    await expect.poll(async () => (await saved())?.description).toBe("private-preview");
+    expect((await saved())?.repositories[0].base_branch || "").toBe("");
+  } finally {
+    await apiClient.deleteRepositorySet(set.id);
+  }
+  const response = await apiClient.rawRequest("POST", "/api/v1/environments", {
+    name: "Build " + workspaceId,
+    kind: "docker_image",
+    image_tag: "original",
+  });
+  expect(response.ok).toBe(true);
+  const env = (await response.json()) as { id: string };
+  try {
+    const card = await request("environment", env.id, { image_tag: "private-preview" });
+    await expect(card).toContainText("other workspaces");
+    expect((await read("environments/" + env.id)).image_tag).toBe("original");
+    await testPage.reload();
+    await card.getByTestId("hold-confirm").click();
+    await expect
+      .poll(async () => (await read("environments/" + env.id)).image_tag)
+      .toBe("private-preview");
+  } finally {
+    await apiClient.rawRequest("DELETE", "/api/v1/environments/" + env.id);
+  }
+});

@@ -10,6 +10,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
 
+	"github.com/kandev/kandev/internal/task/contract"
 	"github.com/kandev/kandev/internal/task/models"
 	"github.com/kandev/kandev/internal/task/repository/repoerrors"
 )
@@ -292,17 +293,10 @@ func (r *Repository) patchRepositorySet(
 		args = append(args, *patch.Description)
 	}
 	args = append(args, id)
-	result, err := tx.ExecContext(ctx, r.db.Rebind(
-		`UPDATE repository_sets SET `+strings.Join(assignments, ", ")+` WHERE id = ?`), args...)
+	affected, err := updateSettingRow(ctx, tx, contract.RepositorySetSetting, id, `UPDATE repository_sets SET `+strings.Join(assignments, ", ")+` WHERE id = ?`, args...)
 	if err != nil {
 		return err
 	}
-	affected, err := result.RowsAffected()
-	if err != nil {
-		return err
-	}
-	// A set deleted between the service's read and this write must not be
-	// resurrected, nor reported as updated.
 	if affected == 0 {
 		return repoerrors.ErrRepositorySetNotFound
 	}
