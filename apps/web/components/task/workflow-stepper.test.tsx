@@ -329,8 +329,8 @@ describe("WorkflowStepper progress disclosure", () => {
     );
   });
 
-  it("renders the planned replacement model after a touch disclosure tap", async () => {
-    collapsedMock.mockReturnValue(true);
+  it("opens the touch drawer with a replacement model even when all stages fit", async () => {
+    collapsedMock.mockReturnValue(false);
     mocks.touchDrawer = true;
     previewWorkflowMoveMock.mockResolvedValue(replacementModelPreview());
 

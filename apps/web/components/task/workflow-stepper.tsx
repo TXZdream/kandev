@@ -24,6 +24,7 @@ import {
   workflowMoveOptionsPayload,
 } from "./workflow-move-options";
 import { StepCapabilityIcons } from "@/components/step-capability-icons";
+import { useTouchDrawer } from "@/hooks/use-compact-task-chrome";
 import { useToolbarCollapsed } from "@/hooks/use-toolbar-collapsed";
 import {
   usePresentationToken,
@@ -106,6 +107,7 @@ const WorkflowStepper = memo(function WorkflowStepper({
   // Collapse to a minimal view when the full stepper can't fit (w-full keeps the measurement track-driven).
   const containerRef = useRef<HTMLDivElement>(null);
   const isCollapsed = useToolbarCollapsed(containerRef);
+  const usesTouchDrawer = useTouchDrawer();
 
   if (sortedSteps.length === 0) return null;
 
@@ -115,7 +117,7 @@ const WorkflowStepper = memo(function WorkflowStepper({
       data-testid="workflow-stepper"
       className="flex w-full min-w-0 items-center justify-center gap-0 overflow-hidden"
     >
-      {isCollapsed ? (
+      {isCollapsed || usesTouchDrawer ? (
         <MinimalWorkflowStepper
           sortedSteps={sortedSteps}
           currentIndex={currentIndex}

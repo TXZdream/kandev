@@ -92,10 +92,12 @@ Opening a task shows its thread: one column with the task's state, decisions wai
 The header shows:
 
 - the task's state and a one-sentence outcome from the agent's latest reply;
-- links to pull requests and merge requests, with check and review status on hover;
+- links to pull requests and merge requests, with check and review status on hover or tap;
 - a branch link for a single repository when Kandev can match the branch to its upstream on GitHub or GitLab;
 - **Code host unavailable** with the branch name when the task's GitHub or GitLab repository has no signed-in connection;
 - the session picker, task actions, and the workflow stage bar with **Edit stages**.
+
+On a touch screen, tap the current stage to see all stages in a bottom sheet. Select **Move here** beside an available destination to move the task. Tap a review status in the header to open its details and follow the link to GitHub or GitLab.
 
 Questions that need your answer stay above the conversation. You can collapse a question while you read the thread. On desktop, drag the lower edge of the question down to give it more space. After you answer, the thread keeps a record of your reply.
 

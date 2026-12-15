@@ -255,15 +255,16 @@ cross-cutting requirements before closing the initiative.
   source attachment.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
-- **Visual coverage (005).** Deletion confirmations, clarification questions and
-  permission controls passed desktop and phone checks in both themes
-  with reduced motion. Verify review and failure rows next. The dedicated Inbox retains its separate
-  count. The Today badge follows the active workspace across routes. Keep the collapsed Integrations entry for
-  provider and plugin pages.
-- **Delivery (003.6).** Local pushes and simulated provider association
-  exercise discovery. Chromium opened a simulated pull request from the
-  completed task and kept the thread available. Verify creation through
-  the provider and subsequent association in one continuous journey.
+- **Visual coverage (005).** Desktop and phone checks covered deletion,
+  clarification, permissions, review requests and failed tasks in both
+  themes with reduced motion. The dedicated Inbox retains its separate
+  count. The Today badge follows the active workspace across routes.
+  Integrations stays collapsed until opened.
+- **Delivery (003.6).** The local GitLab journey exercises worktree
+  execution, runtime draft creation against the test provider, automatic
+  association, completion, reopening from Today and external navigation.
+  Independent pushes cover GitHub and GitLab discovery. No live provider
+  publication was attempted.
 - **Release evidence.** The assistant parity ADR is still proposed.
   SQL guard and the race-enabled store conformance suite passed with
   SQLite and an isolated PostgreSQL 16.16 instance. Fork CI is unverified.

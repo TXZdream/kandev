@@ -175,3 +175,12 @@ from the Done column and clicked the external review link in the header
 chip. The new tab loaded the expected intercepted GitHub URL and the
 thread remained available after closing it. The fixture supplied the PR
 association, so this test does not exercise provider creation.
+
+Desktop and mobile Chromium followed a worktree task through a commit,
+push and draft creation using the runtime WebSocket action and local
+GitLab test provider. The test obtained the MR number from the provider
+response and observed automatic association without seeding a task link.
+It moved the task into a completion stage, reopened it from Done, reloaded
+and followed the MR link in a new tab. The final destination was intercepted.
+Touch devices use the stage drawer even when all stage names fit.
+This verifies the runtime workflow locally. It does not publish a live MR.

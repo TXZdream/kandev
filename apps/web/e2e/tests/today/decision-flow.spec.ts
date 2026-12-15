@@ -1,3 +1,7 @@
+import {
+  seedInboxPRAttention,
+  refreshAndWaitForInboxPRAttention,
+} from "../../helpers/inbox-pr-attention";
 import AxeBuilder from "@axe-core/playwright";
 import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test-base";
@@ -193,3 +197,76 @@ test.describe("Permission decisions", () => {
     });
   }
 });
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`opens review and failure rows from Today in ${colorScheme} mode`, async ({
+    testPage,
+    apiClient,
+    seedData,
+    isMobile,
+  }) => {
+    test.setTimeout(120_000);
+    await testPage.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const review = await seedInboxPRAttention(apiClient, seedData);
+    const reason = "Could not finish the deployment because a required input is missing.";
+    const failed = await apiClient.seedTask(seedData.workspaceId, "Deploy to staging", {
+      workflow_id: seedData.workflowId,
+      workflow_step_id: seedData.startStepId,
+    });
+    await apiClient.seedTaskSession(failed.task_id, {
+      state: "FAILED",
+      completedAt: new Date().toISOString(),
+      errorMessage: reason,
+    });
+    await apiClient.updateTaskState(failed.task_id, "FAILED");
+    await testPage.goto("/");
+    await expect(testPage.locator("html")).toHaveClass(new RegExp(`\\b${colorScheme}\\b`));
+    const list = testPage.getByTestId("today-needs-you-list");
+    const prRow = list.getByTestId("pr-attention-row").filter({ hasText: review.title });
+    const failure = list.getByTestId("failed-inbox-row").filter({ hasText: "Deploy to staging" });
+    await expect(failure).toContainText(reason, { timeout: 30_000 });
+    await expect(prRow).toContainText("Review requested");
+    const links = prRow.getByRole("link", { name: /#2[12]$/ });
+    await expect(links).toHaveCount(2);
+    await assertNoDocumentHorizontalOverflow(testPage, "Today reviews and failures");
+    for (const id of ["pr-attention-row", "failed-inbox-row"]) {
+      await checkAccessibility(
+        testPage,
+        `[data-testid="today-needs-you-list"] [data-testid="${id}"]`,
+      );
+    }
+    if (isMobile) {
+      for (const link of await links.all())
+        expect((await link.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(44);
+      expect(
+        await failure.getByText(reason).evaluate((el) => el.scrollWidth <= el.clientWidth),
+      ).toBe(true);
+    }
+    await choose(prRow.getByRole("link", { name: "Open task" }), isMobile);
+    await expect(testPage).toHaveURL(new RegExp(`/t/${review.id}`));
+    await expect(testPage.getByTestId("task-thread")).toBeVisible();
+    const chip = new SessionPage(testPage).threadPRChip();
+    await expect(chip).toHaveAttribute("data-pr-count", "2");
+    if (isMobile) {
+      const box = await chip.boundingBox();
+      expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+      expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+    }
+    await testPage.goto("/");
+    await expect(prRow).toBeVisible();
+    await apiClient.mockGitHubAddPRs(review.prFixtures.map((pr) => ({ ...pr, state: "closed" })));
+    await refreshAndWaitForInboxPRAttention(
+      apiClient,
+      seedData.workspaceId,
+      (page) => !page.tasks.some((entry) => entry.task_id === review.id),
+      "Closing both reviews should clear attention",
+    );
+    await expect(prRow).toHaveCount(0);
+    await choose(failure.getByTestId("failed-inbox-open-task"), isMobile);
+    await expect(testPage).toHaveURL(new RegExp(`/t/${failed.task_id}`));
+    await expect(testPage.getByTestId("task-thread-outcome")).toHaveAttribute(
+      "data-state",
+      "failed",
+    );
+  });
+}

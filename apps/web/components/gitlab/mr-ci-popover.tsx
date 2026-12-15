@@ -9,6 +9,7 @@ import {
   IconPlus,
   IconUnlink,
 } from "@tabler/icons-react";
+import { controlSizingClassName } from "@kandev/ui/control-sizing";
 import { Button } from "@kandev/ui/button";
 import { useTranslation } from "react-i18next";
 import { formatCompactDuration } from "@/lib/i18n/formats";
@@ -79,7 +80,10 @@ function MRPopoverHeader({
           href={mr.mr_url}
           target="_blank"
           rel="noopener noreferrer"
-          className="flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer"
+          className={controlSizingClassName(
+            "icon",
+            "flex h-6 w-6 items-center justify-center rounded text-muted-foreground hover:bg-muted hover:text-foreground cursor-pointer",
+          )}
           aria-label={t("gitlab:mrPopoverOpenInGitlab", { mriid: mr.mr_iid })}
           onClick={(e) => e.stopPropagation()}
         >
@@ -89,7 +93,10 @@ function MRPopoverHeader({
           type="button"
           variant="ghost"
           size="icon"
-          className="h-6 w-6 shrink-0 cursor-pointer text-muted-foreground hover:text-destructive"
+          className={controlSizingClassName(
+            "icon",
+            "h-6 w-6 shrink-0 cursor-pointer text-muted-foreground hover:text-destructive",
+          )}
           aria-label={t("gitlab:mrPopoverUnlink", { mriid: mr.mr_iid })}
           onClick={(e) => {
             e.stopPropagation();

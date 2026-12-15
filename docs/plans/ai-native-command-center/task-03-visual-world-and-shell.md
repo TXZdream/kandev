@@ -141,3 +141,18 @@ had no effective transitions. Phone actions measured at least 44px in
 both dimensions. Axe reported no WCAG 2.1 A/AA violations in the tested
 question panels, Today rows or permission controls after the contrast
 fixes. This coverage excludes review and failure rows.
+
+Today review and failure rows passed desktop and mobile Chromium checks
+in light and dark themes. With reduced motion enabled the task links
+had no active transition. Scoped axe scans found no WCAG 2.1 A/AA
+violations. The grouped review linked both pull requests, opened the
+correct thread and disappeared after both requests closed. The failure
+reason wrapped on phones and its link opened the failed thread.
+
+The final web lint run reported zero warnings and errors across 9,495 files.
+The WSL host lacks the glibc version required by the default tsrs launcher.
+The rich output catalog check and the installed static musl build of the
+same tsrs version passed with the package's no-emit and fast options.
+Two Playwright runs passed all 29 delivery, decision, configuration and
+thread cases and all 12 Today and in-place configuration cases. The phone
+stage editor test measures Apply and Undo after the sheet transition.

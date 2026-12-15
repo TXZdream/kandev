@@ -9,14 +9,12 @@ import {
   IconPointFilled,
 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
+import { CHANGE_REQUEST_STATUS_CHIP_CLASS } from "@/components/integrations/change-request-status-chrome";
 import { cn } from "@/lib/utils";
 import { isMRReadyToMerge, mrChipStatus } from "./mr-task-icon";
 import type { MRChipStatus } from "./mr-task-icon";
 import type { ChipAutomation } from "./mr-status-chip-selection";
 import type { TaskMR } from "@/lib/types/gitlab";
-
-export const MR_CHIP_TRIGGER_CLASS =
-  "cursor-pointer inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-xs";
 
 const STATUS_LABEL_KEY: Record<MRChipStatus, string> = {
   merged: "gitlab:mrChipStatusMerged",
@@ -55,7 +53,10 @@ export function MRStatusChipGlyph({ status }: { status: MRChipStatus }) {
       return (
         <IconLoader2
           {...testProps}
-          className={cn(cls, "text-yellow-500 animate-spin [animation-duration:3s]")}
+          className={cn(
+            cls,
+            "text-yellow-500 animate-spin motion-reduce:animate-none [animation-duration:3s]",
+          )}
           aria-hidden="true"
         />
       );
@@ -119,7 +120,7 @@ export function useMRChipTriggerAttrs({
     "data-mr-ready-to-merge": isMRReadyToMerge(actedOnMR) ? "true" : "false",
     "data-selection-frozen": frozen ? "true" : "false",
     "aria-label": useMRChipAriaLabel(openCount, actedOnMR),
-    className: MR_CHIP_TRIGGER_CLASS,
+    className: CHANGE_REQUEST_STATUS_CHIP_CLASS,
   };
 }
 

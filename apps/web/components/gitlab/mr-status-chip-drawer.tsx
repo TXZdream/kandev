@@ -88,7 +88,7 @@ export function MRStatusChipDrawer({
               variant="ghost"
               size="icon-sm"
               aria-label={t("gitlab:mrChipDrawerClose")}
-              className="cursor-pointer"
+              className="min-h-[44px] min-w-[44px] cursor-pointer"
             >
               <IconX className="h-4 w-4" />
             </Button>

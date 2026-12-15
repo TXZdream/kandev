@@ -45,7 +45,7 @@ export function FailedInboxRow({ row }: { row: FailedInboxRowData }) {
       <div className="flex min-w-0 flex-1 flex-col md:contents">
         <span className="min-w-0 flex-1">
           <span className="block truncate text-sm font-medium">{row.title}</span>
-          <span className="block truncate text-xs text-muted-foreground">
+          <span className="block text-xs text-muted-foreground max-md:[overflow-wrap:anywhere] md:truncate">
             {!hasResolvableFailedInboxReason(row.reason) ? (
               <span data-testid="failed-inbox-reason-fallback">{reasonText}</span>
             ) : (
@@ -79,7 +79,7 @@ export function FailedInboxRow({ row }: { row: FailedInboxRowData }) {
         asChild
         variant="outline"
         size="sm"
-        className="shrink-0 cursor-pointer max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
+        className="shrink-0 cursor-pointer motion-reduce:transition-none max-md:min-h-[44px] [@media(any-pointer:coarse)]:min-h-[44px]"
       >
         <InboxOpenTaskLink taskId={row.task_id} data-testid="failed-inbox-open-task">
           {t("failedInbox:openTask")}

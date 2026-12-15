@@ -13,7 +13,10 @@ export function PRAttentionRow({ task }: { task: PRAttentionTask }) {
         <Button
           asChild
           variant="outline"
-          className={controlSizingClassName("standard", "cursor-pointer")}
+          className={controlSizingClassName(
+            "standard",
+            "cursor-pointer motion-reduce:transition-none",
+          )}
         >
           <InboxOpenTaskLink taskId={task.task_id}>
             {t("needsYouInbox:pr.openTask")}
@@ -27,7 +30,7 @@ export function PRAttentionRow({ task }: { task: PRAttentionTask }) {
               href={pr.url}
               target="_blank"
               rel="noopener noreferrer"
-              className="cursor-pointer break-all underline underline-offset-4 max-md:py-3 [@media(pointer:coarse)]:py-3"
+              className="inline-flex min-w-0 cursor-pointer items-center break-all underline underline-offset-4 max-md:min-h-[44px] [@media(any-pointer:coarse)]:min-h-[44px]"
             >
               {pr.owner}/{pr.repo} #{pr.number}
             </a>

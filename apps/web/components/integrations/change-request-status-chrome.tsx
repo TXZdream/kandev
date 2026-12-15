@@ -20,7 +20,7 @@ import { cn } from "@kandev/ui/lib/utils";
 import { t } from "@/lib/i18n";
 
 export const CHANGE_REQUEST_STATUS_CHIP_CLASS =
-  "cursor-pointer inline-flex items-center gap-1 rounded-md px-1 py-0.5 text-xs";
+  "cursor-pointer inline-flex items-center justify-center gap-1 rounded-md px-1 py-0.5 text-xs max-md:min-h-[44px] max-md:min-w-[44px] [@media(any-pointer:coarse)]:min-h-[44px] [@media(any-pointer:coarse)]:min-w-[44px]";
 
 export const ChangeRequestStatusChip = forwardRef<
   HTMLButtonElement,

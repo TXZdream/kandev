@@ -123,6 +123,7 @@ export default defineConfig({
       testMatch: [
         /mobile-.*\.spec\.ts/,
         /layout\/usage-history-toggle\.spec\.ts/,
+        /gitlab\/gitlab-mr-creation\.spec\.ts/,
         /today\/decision-flow\.spec\.ts/,
       ],
       testIgnore: [
