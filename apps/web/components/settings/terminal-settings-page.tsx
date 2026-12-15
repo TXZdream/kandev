@@ -15,7 +15,9 @@ export function TerminalSettingsPage() {
         description={t("settings:configureTerminalAppearanceAndBehavior")}
       />
       <Separator />
-      <TerminalSettings />
+      <div className="min-w-0" data-settings-page-content="true">
+        <TerminalSettings />
+      </div>
     </div>
   );
 }
