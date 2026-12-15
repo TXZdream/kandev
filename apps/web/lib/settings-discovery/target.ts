@@ -172,15 +172,40 @@ function keepTargetCentered(element: HTMLElement, durationMs: number): void {
   cancelActiveSettle = cancel;
 }
 
+const ENABLED_FOCUSABLE = `input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not([data-settings-info]), a[href], [tabindex]:not([tabindex="-1"]):not([data-settings-info])`;
+const DISABLED_FIELD = "input[disabled], textarea[disabled], select[disabled]";
+
 function focusTargetWithin(element: HTMLElement): void {
   const focusTarget =
     element.querySelector<HTMLElement>(`[${SETTINGS_TARGET_FOCUS_ATTRIBUTE}]`) ??
-    element.querySelector<HTMLElement>(
-      `input:not([disabled]), textarea:not([disabled]), select:not([disabled]), button:not([disabled]):not([data-settings-info]), a[href], [tabindex]:not([tabindex="-1"]):not([data-settings-info])`,
-    );
+    element.querySelector<HTMLElement>(ENABLED_FOCUSABLE);
   const target = focusTarget ?? element;
   if (!focusTarget && !element.hasAttribute("tabindex")) element.tabIndex = -1;
   target.focus({ preventScroll: true });
+  const pendingField = element.querySelector<HTMLElement>(DISABLED_FIELD);
+  if (pendingField && precedes(pendingField, focusTarget)) focusWhenEnabled(element, target);
+}
+
+function precedes(field: HTMLElement, other: HTMLElement | null): boolean {
+  return !other || Boolean(field.compareDocumentPosition(other) & Node.DOCUMENT_POSITION_FOLLOWING);
+}
+
+/**
+ * A field can still be disabled while its permissions load. Move focus to the
+ * first field that becomes enabled, unless focus has left the placeholder.
+ */
+function focusWhenEnabled(element: HTMLElement, placeholder: HTMLElement): void {
+  const observer = new MutationObserver(() => {
+    if (document.activeElement !== placeholder) return observer.disconnect();
+    const field = element.querySelector<HTMLElement>(
+      "input:not([disabled]), textarea:not([disabled]), select:not([disabled])",
+    );
+    if (!field) return;
+    observer.disconnect();
+    field.focus({ preventScroll: true });
+  });
+  observer.observe(element, { attributes: true, attributeFilter: ["disabled"], subtree: true });
+  window.setTimeout(() => observer.disconnect(), DEFAULT_SETTLE_DURATION_MS);
 }
 
 function restartTargetHighlight(element: HTMLElement, durationMs: number): void {

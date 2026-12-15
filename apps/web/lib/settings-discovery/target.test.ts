@@ -135,6 +135,23 @@ describe("revealSettingsTarget", () => {
     expect(target.hasAttribute(SETTINGS_TARGET_HIGHLIGHT_ATTRIBUTE)).toBe(false);
   });
 
+  it("moves focus to a field that is enabled after the reveal", async () => {
+    const target = document.createElement("div");
+    const input = document.createElement("input");
+    input.disabled = true;
+    target.appendChild(input);
+    target.scrollIntoView = vi.fn();
+    document.body.appendChild(target);
+
+    revealSettingsTarget(target, { reducedMotion: true });
+    expect(document.activeElement).toBe(target);
+
+    input.disabled = false;
+    await Promise.resolve();
+    expect(document.activeElement).toBe(input);
+    target.remove();
+  });
+
   it("honors an explicit focus marker and reduced motion", () => {
     const target = document.createElement("div");
     const first = document.createElement("button");
