@@ -91,6 +91,10 @@ Select **Change history** in the Today header to see workspace changes, newest f
 
 Deleting a task, workflow, workflow step, agent profile, executor profile, task plan, or walkthrough cannot be undone. When the Assistant wants to do one of these, it stops and shows a card marked **Needs confirmation**. For a plan or walkthrough, check the task and item titles. If someone changes the item or adds a plan comment before you confirm, the deletion fails. Review the latest version before asking again.
 
+Before stopping a child task, check the task and the list of active sessions. If another session starts or the work changes, ask for a fresh confirmation. Stopping a child task leaves the parent running.
+
+Before starting another session, check the target task, agent profile and optional session name. The confirmation card leaves out the prompt. If the agent profile changes, review a new request before starting the session.
+
 Before deleting a task, check what happens to its files. The card shows whether to keep them, remove a clean worktree or discard local changes. Deleting when changes cannot be checked carries a separate warning. Cancel if you need to inspect or save the files first.
 
 When the Assistant requests a move to another workspace, check the task title and both locations on the confirmation card. The task keeps its conversation and history, which people with access in the destination may be able to read. Choose **Cancel** to leave it in place. If the task or destination changes while you decide, ask for a fresh preview.

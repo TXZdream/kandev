@@ -253,6 +253,8 @@ cross-cutting requirements before closing the initiative.
   cross-workspace task transfers, task archival, eight deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
+  Confirm stopping a child task or launching an additional session.
+  Recheck the running sessions or resolved agent profile before acting.
   Work orders 01 and 02 remain open. All six workspace catalog
   fields share one receipt and inverse. Comparison base changes support
   Undo. Adding sources and branch worktrees requires confirmation.
@@ -291,6 +293,12 @@ a coverage inventory. All 33 types have at least one dedicated receipt
 or confirmation path. Verify individual fields, mixed patches,
 cross-workspace attempts and later edits before sign-off.
 
+Check retired workbench preferences during this audit. The generated
+settings discovery contract still advertises `changes_panel_layout`,
+`saved_layouts` and `agent_tab_close_behavior` as writable. The web app
+has no matching UI consumers. Separate compatibility reads for existing
+profiles from settings an assistant can usefully change.
+
 Review existing holds against the direct-apply decision too. For example,
 separate a display name edit from a patch that also enables dispatch.
 Repository sets now separate metadata edits from member replacements.
@@ -300,13 +308,13 @@ effects, show the effect before approval and keep the patch atomic.
 ### Action review
 
 The 2026-12-16 registration inventory in `mcp/handlers/effect_class.go`
-contains 44 reads, 41 actions labeled reversible, 28 irreversible actions,
+contains 44 reads, 39 actions labeled reversible, 30 irreversible actions,
 four operator-only review commands
 and six handlers that classify settings or plugin writes at runtime.
 Several tools share a single inverse. A registration count cannot measure
 how many actions a user can undo.
 
-The following groups account for all 41 actions currently marked
+The following groups account for all 39 actions currently marked
 reversible. The last column records audit results and remaining checks.
 
 | Group | Actions | Acceptance evidence and remaining checks |
@@ -314,7 +322,7 @@ reversible. The last column records audit results and remaining checks.
 | Workflow and task edits | 10 | Verified task fields, edges, comparison bases, workflow settings, steps and moves at service or controller level. Pending launch prompts share a private, version-checked field receipt. Desktop and mobile verified a single receipt after a turn-end move. Undo checks the committed arrival, including a return to the same step. |
 | Task creation | 3 | Keep the goal-to-task handoff immediate. Both creation routes and the one-shot owner-session title claim passed handler tests. Later renames use the field receipt. Check creation side effects separately from initial naming. |
 | Content writes | 6 | Verified creation, replacement and conflict handling for plans, walkthroughs and handoff documents. Plan checks include exact edits, revision recovery, protected comments and Undo after reload. |
-| Session activity | 6 | External follow-up and stop require trusted external transport, authenticated identity and session incarnation. Step completion requires the bound task, session, workspace and task write access. Verify in-app messages, child stops, session launches and downstream completion effects. |
+| Session activity | 4 | External follow-up and stop require trusted external transport, authenticated identity and session incarnation. Step completion requires the bound task, session, workspace and task write access. In-app messages verify sender identity. Check interrupt delivery and downstream completion effects. |
 | Permission and clarification replies | 6 | Permission resolution requires external MCP or automation and checks the exact decision identity. SQLite and PostgreSQL verified single-use clarification claims. Verify recipients across parent and user questions. |
 | Transfer audits and outcome reports | 3 | Transfer audits require trusted internal calls. The actual transfer now requires confirmation in attended conversations. Both outcome tools bind reports to the caller task and session. |
 | Review publication | 1 | Undo restores displaced findings. Later review decisions block Undo. MCP callers cannot invoke the four operator controls. |

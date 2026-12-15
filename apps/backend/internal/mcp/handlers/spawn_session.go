@@ -41,7 +41,10 @@ func (h *Handlers) handleSpawnSession(ctx context.Context, msg *ws.Message) (*ws
 	}
 
 	spawner := h.resolveSpawnerSession(ctx, &req)
-	profileID := h.resolveSpawnAgentProfile(ctx, &req, spawner)
+	profileID, held, err := h.reviewSpawn(ctx, msg, req, spawner, h.resolveSpawnAgentProfile(ctx, &req, spawner))
+	if held != nil || err != nil {
+		return held, err
+	}
 
 	resp, err := h.sessionLauncher.LaunchSession(ctx, &orchestrator.LaunchSessionRequest{
 		TaskID:         req.TaskID,

@@ -344,3 +344,26 @@ it("labels the release permissions without translating the reviewed origin", () 
     "Board · canvases:permissionExternalOrigins https://example.org · canvases:permissionSharedState",
   );
 });
+
+it("identifies session actions without exposing internal session IDs", () => {
+  const t = (key: string) => key;
+  const task = { kind: "task", id: "t", name: "Release checks" };
+  const stop = {
+    action: "mcp.stop_task",
+    affected: [
+      task,
+      { kind: "task_session", id: "private-id" },
+      { kind: "task_session", id: "s", name: "QA" },
+    ],
+  } as AssistantHold;
+  expect(holdActionName(stop, t)).toBe("chat:holdStopChild");
+  expect(holdAffectedNames(stop, t)).toBe(
+    "Release checks · executors:session 1 · executors:session QA",
+  );
+  const spawn = {
+    action: "mcp.spawn_session",
+    affected: [task, { kind: "agent_profile", id: "p", name: "Reviewer" }],
+  } as AssistantHold;
+  expect(holdActionName(spawn, t)).toBe("chat:holdSpawn");
+  expect(holdAffectedNames(spawn, t)).toBe("Release checks · chat:agentProfile Reviewer");
+});

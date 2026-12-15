@@ -62,7 +62,14 @@ func (h *Handlers) handleStopTask(ctx context.Context, msg *ws.Message) (*ws.Mes
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "task stop is not configured", nil)
 	}
 
-	result, err := h.taskStopper.StopTaskForCoordinator(ctx, target.ID)
+	if automationCaller {
+		return h.stopChild(ctx, msg, target.ID)
+	}
+	return h.reviewChildStop(ctx, msg, req, target)
+}
+
+func (h *Handlers) stopChild(ctx context.Context, msg *ws.Message, taskID string) (*ws.Message, error) {
+	result, err := h.taskStopper.StopTaskForCoordinator(ctx, taskID)
 	if err != nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "failed to stop target task", nil)
 	}
@@ -72,7 +79,7 @@ func (h *Handlers) handleStopTask(ctx context.Context, msg *ws.Message) (*ws.Mes
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "task stop returned an invalid status", nil)
 	}
 	return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{
-		keyTaskID:         target.ID,
+		keyTaskID:         taskID,
 		stopTaskStatusKey: result.Status,
 	})
 }

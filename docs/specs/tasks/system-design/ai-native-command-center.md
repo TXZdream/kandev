@@ -13,25 +13,9 @@ requirements:
 
 ## Context and boundaries
 
-This design changes how users reach and steer existing capabilities. The
-orchestrator, workflow engine, worktree isolation, executors, and agent
-transports keep their contracts. Three boundaries change:
-
-- **Tool capability resolution.** Today `ResolveBuiltinPackages`
-  (`apps/backend/internal/agent/mcpconfig/builtin_policy.go`) adds
-  `PackageConfiguration` as `required` only for `SurfaceConfiguration`. On
-  `SurfaceKanbanTask` the package is `available` and off unless a per-task
-  preference enables it. That is the source of "different permissions per
-  entry point".
-- **Change safety.** Configuration tool handlers
-  (`apps/backend/internal/mcp/handlers/config_*_handlers.go`) write directly.
-  There is no record of the prior state and no undo. A step's session
-  settings reach a session only when its task enters the step.
-- **Web shell.** `apps/web/src/app-shell.tsx` mounts three separate assistant
-  hosts (`ConfigChatProvider`, `QuickChatProvider`, `WorkspaceCopilotHost`).
-  Task detail renders `DockviewDesktopLayout`
-  (`apps/web/components/task/dockview-desktop-layout.tsx`). Home is
-  `apps/web/src/kanban-route.tsx`.
+Preserve the orchestrator, workflow engine, worktree, executor and
+transport contracts. Unify the shell and conversational capabilities.
+Route mutations through permission checks, receipts and confirmation.
 
 ## Requirement mapping
 
@@ -196,6 +180,12 @@ workspace_changes:
 - Each backend MCP action declares an effect class (`read`, `reversible`,
   `irreversible`, `review_control`, `settings`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
   Guard raw WebSocket calls too. Fail registration for unclassified actions.
+- Bind peer messages, child stops and extra launches to the authenticated
+  conversation. Confirm a child stop against the direct parent, workspace
+  and active session set. Recheck incarnation, execution, state and turn
+  inside the cancellation guard. Confirm extra launches against the target,
+  workflow, caller incarnation and resolved profile version. Keep the launch
+  prompt private. A stage transition alone leaves an explicit spawn valid.
 - Confirm canvas creation before writing files. Confirm publication with
   version and permissions. Recheck execution, target and owner. Match
   release authority, pending release and package digest before storage.

@@ -23,6 +23,8 @@ const (
 
 // irreversibleActions can have effects that Kandev cannot restore.
 var irreversibleActions = map[string]string{
+	ws.ActionMCPSpawnSession: "Start another session",
+	ws.ActionMCPStopTask:     "Stop child task",
 	ws.ActionMCPCreateCanvas: "Create canvas", ws.ActionMCPPublishCanvas: "Publish canvas",
 	ws.ActionMCPCreateWorkflow:                    "Create workflow",
 	ws.ActionMCPImportWorkflow:                    "Import workflows",
@@ -76,8 +78,8 @@ var reversibleActions = []string{
 	ws.ActionMCPCreateTask, ws.ActionMCPCreateTaskFromGoal, ws.ActionMCPUpdateTask, ws.ActionMCPSetTaskTitle,
 	ws.ActionMCPAddTaskDependency, ws.ActionMCPRemoveTaskDependency,
 	ws.ActionMCPUpdateRepositoryBaseBranch, ws.ActionMCPStepComplete,
-	ws.ActionMCPMessageTask, ws.ActionMCPStopTask, ws.ActionMCPSendTaskMessage, ws.ActionMCPStopTaskSession,
-	ws.ActionMCPSpawnSession, ws.ActionMCPCreateTaskPlan, ws.ActionMCPUpdateTaskPlan, ws.ActionMCPEditTaskPlan,
+	ws.ActionMCPMessageTask, ws.ActionMCPSendTaskMessage, ws.ActionMCPStopTaskSession,
+	ws.ActionMCPCreateTaskPlan, ws.ActionMCPUpdateTaskPlan, ws.ActionMCPEditTaskPlan,
 	ws.ActionMCPRestoreTaskPlanRevision, ws.ActionMCPShowWalkthrough,
 	ws.ActionMCPAskUserQuestion, ws.ActionMCPAskParentQuestion,
 	ws.ActionMCPClarificationTimeout, ws.ActionMCPCancelNativeClarification, ws.ActionMCPAnswerQuestion,

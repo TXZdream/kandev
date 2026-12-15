@@ -9,6 +9,8 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.update_task_pr_automation": "chat:holdReviewAutomation",
   "mcp.update_task_mr_automation": "chat:holdReviewAutomation",
   "mcp.update_task_change_request_automation": "chat:holdReviewAutomation",
+  "mcp.stop_task": "chat:holdStopChild",
+  "mcp.spawn_session": "chat:holdSpawn",
   "mcp.create_canvas": "canvases:createCanvas",
   "mcp.publish_canvas": "chat:holdPublishCanvas",
   "mcp.create_workflow": "chat:holdWorkflowCreate",
@@ -419,7 +421,20 @@ function canvasNames(hold: AssistantHold, t: (key: string) => string) {
     .join(" · ");
 }
 
+function sessionNames(hold: AssistantHold, t: (key: string) => string) {
+  return hold.affected
+    .map(({ kind, id, name }, index) => {
+      if (kind === "task_session" || kind === "session_name")
+        return [t("executors:session"), name || index].join(" ");
+      if (kind === "agent_profile") return [t("chat:agentProfile"), name || id].join(" ");
+      return name || id;
+    })
+    .join(" · ");
+}
+
 function specializedNames(hold: AssistantHold, t: (key: string) => string) {
+  if (hold.action === "mcp.stop_task" || hold.action === "mcp.spawn_session")
+    return sessionNames(hold, t);
   if (hold.affected[0]?.kind === "canvas") return canvasNames(hold, t);
   if (hold.action === "mcp.transfer_task" && hold.affected.length === 7) {
     const [task, ...path] = hold.affected.map((item) => item.name || item.id);

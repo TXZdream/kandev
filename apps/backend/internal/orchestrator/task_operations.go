@@ -5926,6 +5926,9 @@ func (s *Service) StopTaskForCoordinator(ctx context.Context, taskID string) (Co
 		return CoordinatorTaskStopResult{}, fmt.Errorf("coordinator stop: list active sessions for task %q: %w", taskID, err)
 	}
 
+	if err := s.checkStopSelection(ctx, taskID, sessions); err != nil {
+		return CoordinatorTaskStopResult{}, err
+	}
 	// Repository ordering is launch-oriented. Coordinator control uses stable
 	// identity ordering so partial failures and retries are deterministic.
 	sort.SliceStable(sessions, func(i, j int) bool {
@@ -5965,13 +5968,6 @@ func (s *Service) StopTaskForCoordinator(ctx context.Context, taskID string) (Co
 		return CoordinatorTaskStopResult{Status: CoordinatorTaskStopStatusNotRunning}, nil
 	}
 	return CoordinatorTaskStopResult{Status: CoordinatorTaskStopStatusStopped}, nil
-}
-
-func coordinatorStopSessionID(session *models.TaskSession) string {
-	if session == nil {
-		return ""
-	}
-	return session.ID
 }
 
 func (s *Service) stopTaskSessionForCoordinator(ctx context.Context, taskID, sessionID string) (bool, error) {
@@ -6027,6 +6023,9 @@ func (s *Service) stopTaskSessionForCoordinatorLocked(
 	if session.TaskID != taskID {
 		return executor.SessionStopResult{}, false, fmt.Errorf("coordinator stop: session %q belongs to task %q, not %q", sessionID, session.TaskID, taskID)
 	}
+	if err := s.checkStopSession(ctx, session); err != nil {
+		return executor.SessionStopResult{}, false, err
+	}
 	if !isCoordinatorStoppableSessionState(session.State) {
 		return executor.SessionStopResult{FinalState: session.State}, false, nil
 	}
@@ -6057,15 +6056,7 @@ func (s *Service) stopTaskSessionForCoordinatorLocked(
 }
 
 func isCoordinatorStoppableSessionState(state models.TaskSessionState) bool {
-	switch state {
-	case models.TaskSessionStateCreated,
-		models.TaskSessionStateStarting,
-		models.TaskSessionStateRunning,
-		models.TaskSessionStateWaitingForInput:
-		return true
-	default:
-		return false
-	}
+	return models.IsTaskLookupActiveSessionState(state)
 }
 
 // CancelTaskExecution stops active sessions for a task without mutating task state.

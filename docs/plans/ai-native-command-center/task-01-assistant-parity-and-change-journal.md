@@ -360,3 +360,12 @@ rejection without a principal, with an unrelated task, session or
 workspace, and with viewer access. Rejections leave no signal or event.
 The full MCP handler and server suites passed 1,421 top-level tests.
 Scoped Go lint passed.
+
+### Session sender checks
+
+Peer messages, additional sessions and child stops verify the sender
+against the principal at dispatch. A task session must still belong to
+the caller task in its workspace. The four desktop message attribution
+cases passed, including cross-task delivery, self-send rejection,
+unknown targets and preservation of literal system tags. Interrupt
+delivery needs a separate check because it can end a running turn.

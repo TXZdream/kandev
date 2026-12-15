@@ -125,6 +125,8 @@ const RESOURCE_EFFECTS: Record<string, string> = {
 };
 
 function impactKey(hold: AssistantHold) {
+  if (hold.action === "mcp.stop_task") return "chat:holdStopChildEffects";
+  if (hold.action === "mcp.spawn_session") return "chat:holdSpawnEffects";
   if (hold.action === "mcp.create_canvas") return "chat:holdCreateCanvasEffects";
   if (hold.action === "mcp.publish_canvas") return "chat:holdPublishCanvasEffects";
   if (hold.action === "mcp.transfer_task") return "chat:holdTransferEffects";
@@ -144,6 +146,8 @@ function impactKey(hold: AssistantHold) {
 }
 
 function holdFailureKey(hold: AssistantHold) {
+  if (hold.action === "mcp.stop_task") return "chat:holdStopChildFailed";
+  if (hold.action === "mcp.spawn_session") return "chat:holdSpawnFailed";
   if (hold.action === "mcp.transfer_task") return "chat:holdTransferFailed";
   if (hold.affected[0]?.kind === "review_automation") return "chat:holdReviewAutomationFailed";
   return reviewActionKey(hold) ? "chat:holdReviewFailed" : null;

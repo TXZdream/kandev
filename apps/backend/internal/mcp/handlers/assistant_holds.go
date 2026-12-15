@@ -55,7 +55,7 @@ func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.M
 	switch msg.Action {
 	case ws.ActionMCPTransferTask:
 		return h.holdTransfer(ctx, msg)
-	case ws.ActionMCPCreateCanvas, ws.ActionMCPPublishCanvas, ws.ActionMCPCreateWorkflow, ws.ActionMCPImportWorkflow, ws.ActionMCPDeleteTask:
+	case ws.ActionMCPSpawnSession, ws.ActionMCPStopTask, ws.ActionMCPCreateCanvas, ws.ActionMCPPublishCanvas, ws.ActionMCPCreateWorkflow, ws.ActionMCPImportWorkflow, ws.ActionMCPDeleteTask:
 		return nil, nil
 	}
 	if isReviewAutomation(msg.Action) {
@@ -358,6 +358,9 @@ func (h *Handlers) archiveTaskInScope(ctx context.Context, taskID string) (*serv
 }
 
 func holdFailure(hold *workflowmodels.AssistantHold, response *ws.Message) error {
+	if hold.Action == ws.ActionMCPSpawnSession {
+		return errors.New("session launch failed, check the task and agent profile before retrying")
+	}
 	if hold.Action == ws.ActionMCPImportWorkflow {
 		return errors.New("check current workflow names before retrying the import")
 	}

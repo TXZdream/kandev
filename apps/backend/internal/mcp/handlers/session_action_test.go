@@ -1,0 +1,105 @@
+package handlers
+
+import (
+	"net/http"
+	"testing"
+
+	"github.com/stretchr/testify/require"
+
+	agentcontroller "github.com/kandev/kandev/internal/agent/settings/controller"
+	agentmodels "github.com/kandev/kandev/internal/agent/settings/models"
+	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
+	"github.com/kandev/kandev/internal/orchestrator"
+	"github.com/kandev/kandev/internal/task/models"
+	wf "github.com/kandev/kandev/internal/workflow/models"
+	ws "github.com/kandev/kandev/pkg/websocket"
+)
+
+func TestSessionActionsRejectAnotherSender(t *testing.T) {
+	svc, repo := newTestTaskService(t)
+	sender, target, sess := seedTaskWithSession(t, svc, repo, models.TaskSessionStateRunning)
+	h, orch := newMessageTaskHandler(t, svc, repo)
+	d := ws.NewDispatcher()
+	h.RegisterHandlers(d)
+	ctx := mcpscope.WithPrincipal(t.Context(), mcpscope.Principal{WorkspaceID: sender.WorkspaceID, CallerTaskID: sender.ID, CallerSessionID: "sender-sess-1", Surface: mcpprofile.SurfaceKanbanTask})
+	for _, action := range []string{ws.ActionMCPSpawnSession, ws.ActionMCPMessageTask, ws.ActionMCPStopTask} {
+		payload := spawnPayload(target.ID, "private", target.ID, sess.ID)
+		resp, err := d.Dispatch(ctx, makeWSMessage(t, action, payload))
+		require.NoError(t, err)
+		assertWSError(t, resp, ws.ErrorCodeForbidden)
+	}
+	require.Empty(t, orch.launchCalls)
+}
+
+func TestStopChildHoldBindsActiveSessions(t *testing.T) {
+	svc, repo := newTestTaskService(t)
+	parent, child, session := seedChildTaskWithSession(t, svc, repo, models.TaskSessionStateRunning)
+	require.NoError(t, repo.CreateTaskSession(t.Context(), &models.TaskSession{ID: "caller", TaskID: parent.ID, State: models.TaskSessionStateRunning}))
+	f := newHoldFixture(t)
+	stopper := &recordingTaskStopper{result: orchestrator.CoordinatorTaskStopResult{Status: orchestrator.CoordinatorTaskStopStatusStopped}}
+	f.handlers.taskSvc = svc
+	f.handlers.stopTaskGetter = svc.GetTask
+	f.handlers.taskStopper = stopper
+	ctx := mcpscope.WithPrincipal(t.Context(), mcpscope.Principal{WorkspaceID: parent.WorkspaceID, CallerTaskID: parent.ID, CallerSessionID: "caller", Surface: mcpprofile.SurfaceKanbanTask})
+	request := func() string {
+		resp, err := f.dispatcher.Dispatch(ctx, makeWSMessage(t, ws.ActionMCPStopTask, map[string]any{"task_id": child.ID, "sender_task_id": parent.ID}))
+		require.NoError(t, err)
+		return "/api/v1/workspaces/" + parent.WorkspaceID + "/holds/" + holdIDFrom(t, resp)
+	}
+	resolve := func(path string) wf.AssistantHold {
+		return holdFromBody(t, f.routes(http.MethodPost, path, http.StatusOK))
+	}
+	cancelled := resolve(request() + "/cancel")
+	require.Equal(t, wf.HoldStatusCancelled, cancelled.Status)
+	require.Equal(t, child.Title, cancelled.Affected[0].Name)
+	require.Equal(t, session.ID, cancelled.Affected[1].ID)
+	stale := request()
+	require.NoError(t, repo.CreateTaskSession(t.Context(), &models.TaskSession{ID: "replacement", TaskID: child.ID, State: models.TaskSessionStateRunning}))
+	require.Equal(t, wf.HoldStatusFailed, resolve(stale+"/confirm").Status)
+	require.Empty(t, stopper.calls)
+	fresh := request() + "/confirm"
+	require.Equal(t, wf.HoldStatusConfirmed, resolve(fresh).Status)
+	require.Equal(t, wf.HoldStatusConfirmed, resolve(fresh).Status)
+	require.Equal(t, []string{child.ID}, stopper.calls)
+}
+
+func TestSpawnSessionHoldUsesReviewedProfile(t *testing.T) {
+	svc, repo := newTestTaskService(t)
+	_, target, sess := seedTaskWithSession(t, svc, repo, models.TaskSessionStateRunning)
+	_, agents, profiles := newAgentSettingsHandlers(t)
+	profile := &agentmodels.AgentProfile{AgentID: "agent-1", Name: "Review agent", Enabled: true, CommandPrefix: "private-command"}
+	require.NoError(t, agents.CreateAgentProfile(t.Context(), profile))
+	f := newHoldFixture(t)
+	_, launcher := newMessageTaskHandler(t, svc, repo)
+	f.handlers.taskSvc = svc
+	f.handlers.sessionLauncher = launcher
+	f.handlers.agentSettingsCtrl = profiles
+	ctx := mcpscope.WithPrincipal(t.Context(), mcpscope.Principal{WorkspaceID: target.WorkspaceID, CallerTaskID: target.ID, CallerSessionID: sess.ID, Surface: mcpprofile.SurfaceKanbanTask})
+	payload := spawnPayload(target.ID, "private-instructions", target.ID, sess.ID)
+	payload["agent_profile_id"] = profile.ID
+	request := func() string {
+		resp, err := f.dispatcher.Dispatch(ctx, makeWSMessage(t, ws.ActionMCPSpawnSession, payload))
+		require.NoError(t, err)
+		return "/api/v1/workspaces/" + target.WorkspaceID + "/holds/" + holdIDFrom(t, resp)
+	}
+	confirm := func(path string) wf.AssistantHold {
+		return holdFromBody(t, f.routes(http.MethodPost, path+"/confirm", http.StatusOK))
+	}
+	stale := request()
+	public := string(f.routes(http.MethodGet, "/api/v1/workspaces/ws-1/holds?status=held", http.StatusOK))
+	require.Contains(t, public, "Review agent")
+	require.NotContains(t, public, "private-")
+	updated := "New name"
+	_, err := profiles.UpdateProfile(ctx, agentcontroller.UpdateProfileRequest{ID: profile.ID, Name: &updated})
+	require.NoError(t, err)
+	require.Equal(t, wf.HoldStatusFailed, confirm(stale).Status)
+	require.Empty(t, launcher.launchCalls)
+	fresh := request()
+	require.Empty(t, launcher.launchCalls)
+	require.Equal(t, wf.HoldStatusConfirmed, confirm(fresh).Status)
+	require.Equal(t, wf.HoldStatusConfirmed, confirm(fresh).Status)
+	require.Len(t, launcher.launchCalls, 1)
+	require.Equal(t, profile.ID, launcher.launchCalls[0].AgentProfileID)
+	require.Equal(t, "private-instructions", launcher.launchCalls[0].Prompt)
+}

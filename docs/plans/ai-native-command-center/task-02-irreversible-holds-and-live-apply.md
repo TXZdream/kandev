@@ -398,3 +398,21 @@ write after reload or verified that replacing the source before
 confirmation left the release list empty. The fixture waits for the
 confirmed response before modifying the scaffold. The race-enabled
 store conformance suite passed with SQLite and PostgreSQL 16.2.
+
+### Child stops and additional sessions
+
+In attended conversations, confirm the active sessions of a direct
+child before stopping them. Recheck the selected sessions after waiting
+for cancellation access. Confirm an extra launch against the caller
+incarnation, target task, workflow and resolved agent profile version.
+An explicit extra session preserves the workflow binding, so normal stage
+advancement after the requesting turn leaves the decision usable.
+
+Desktop and mobile Chromium verified both decisions across reload,
+cancellation of the child alone and a second session using the reviewed
+profile. The new session received the private prompt. The 25 web tests,
+locale checks, scoped web lint and fast type checks passed.
+
+The MCP handler and server suites passed 1,424 top-level tests. The
+18 focused orchestrator tests passed, including replacement of a
+reviewed session during cancellation. Scoped Go lint passed.

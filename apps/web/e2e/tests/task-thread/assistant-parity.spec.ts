@@ -1427,3 +1427,69 @@ test("a turn-end move produces a single stage receipt in the requesting conversa
   expect(await stage()).toBe(source);
   expect(await changes()).toEqual([expect.objectContaining({ status: "undone" })]);
 });
+
+test("session decisions hold child cancellation and additional launches across reload", async ({
+  apiClient,
+  testPage,
+  seedData,
+}) => {
+  test.setTimeout(150_000);
+  const { workspaceId, workflowId, startStepId, repositoryId, agentProfileId } = seedData;
+  const options = {
+    workflow_id: workflowId,
+    workflow_step_id: startStepId,
+    repository_ids: [repositoryId],
+  };
+  const parent = await apiClient.createTask(workspaceId, "Coordinate review", options);
+  const child = await apiClient.createTaskWithAgent(workspaceId, "Draft report", agentProfileId, {
+    ...options,
+    parent_id: parent.id,
+    description: 'e2e:message("Draft started")\ne2e:delay(90000)',
+  });
+  await waitForAgentMessage(apiClient, child.session_id!, "Draft started", 30_000);
+  const childState = async () =>
+    (await apiClient.listTaskSessions(child.id)).sessions.find((s) => s.id === child.session_id)
+      ?.state;
+  const sessions = async () => (await apiClient.listTaskSessions(parent.id)).sessions;
+  const spawn = {
+    task_id: parent.id,
+    name: "Second opinion",
+    prompt: 'e2e:message("Independent review")',
+  };
+  const { session_id: sender } = await apiClient.launchSession({
+    task_id: parent.id,
+    agent_profile_id: agentProfileId,
+    workflow_step_id: startStepId,
+    prompt: [
+      `e2e:mcp:kandev:stop_task_kandev(${JSON.stringify({ task_id: child.id })})`,
+      `e2e:mcp:kandev:spawn_session_kandev(${JSON.stringify(spawn)})`,
+      'e2e:message("Decision requests ready")',
+    ].join("\n"),
+  });
+  await waitForAgentMessage(apiClient, sender, "Decision requests ready", 30_000);
+  await testPage.goto(`/t/${parent.id}?sessionId=${sender}`);
+  const cards = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+  await expect(cards).toHaveCount(2);
+  await testPage.reload();
+  const stop = cards.filter({ hasText: "Stop child task" });
+  const launch = cards.filter({ hasText: "Start another session" });
+  await expect(stop).toContainText("Draft report");
+  await expect(launch).toContainText(spawn.name);
+  await expect(launch).not.toContainText("Independent review");
+  expect(await childState()).toBe("RUNNING");
+  expect(await sessions()).toHaveLength(1);
+  const confirmStop = waitForHttp(testPage, "POST", /\/holds\/[^/]+\/confirm$/);
+  await stop.getByTestId("hold-confirm").click();
+  expect(await (await confirmStop).json()).toMatchObject({ hold: { status: "confirmed" } });
+  await expect.poll(childState).toBe("CANCELLED");
+  expect(await sessions()).toHaveLength(1);
+  const confirmLaunch = waitForHttp(testPage, "POST", /\/holds\/[^/]+\/confirm$/);
+  await launch.getByTestId("hold-confirm").click();
+  expect(await (await confirmLaunch).json()).toMatchObject({ hold: { status: "confirmed" } });
+  await expect.poll(sessions).toHaveLength(2);
+  const peer = (await sessions()).find((s) => s.id !== sender);
+  expect(peer?.agent_profile_id).toBe(agentProfileId);
+  await waitForAgentMessage(apiClient, peer!.id, "Independent review", 30_000);
+  await testPage.reload();
+  await expect(cards).toHaveCount(0);
+});

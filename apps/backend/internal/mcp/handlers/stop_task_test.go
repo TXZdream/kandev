@@ -310,10 +310,8 @@ func TestRegisterHandlers_RegistersStopTask(t *testing.T) {
 	if err != nil {
 		t.Fatalf("dispatch stop task: %v", err)
 	}
-	if resp == nil || resp.Type != ws.MessageTypeResponse {
-		t.Fatalf("dispatch response = %#v", resp)
-	}
-	if len(stopper.calls) != 1 || stopper.calls[0] != "child" {
-		t.Fatalf("stopper calls = %v", stopper.calls)
+	assertWSError(t, resp, ws.ErrorCodeForbidden)
+	if len(stopper.calls) != 0 {
+		t.Fatal("unbound stop reached the lifecycle")
 	}
 }

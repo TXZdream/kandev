@@ -664,11 +664,11 @@ func (h *Handlers) registerTaskMutationHandlers(d *guardedMCPDispatcher) {
 	d.RegisterFunc(ws.ActionMCPAddWorkspaceSources, h.handleAddWorkspaceSources)
 	d.RegisterFunc(ws.ActionMCPUpdateRepositoryBaseBranch, h.handleUpdateRepositoryBaseBranch)
 	d.RegisterFunc(ws.ActionMCPStepComplete, h.handleStepComplete)
-	d.RegisterFunc(ws.ActionMCPMessageTask, h.handleMessageTask)
-	d.RegisterFunc(ws.ActionMCPStopTask, h.handleStopTask)
+	d.RegisterFunc(ws.ActionMCPMessageTask, h.boundSessionAction(h.handleMessageTask))
+	d.RegisterFunc(ws.ActionMCPStopTask, h.boundSessionAction(h.handleStopTask))
 	d.RegisterFunc(ws.ActionMCPSendTaskMessage, h.handleExternalSendTaskMessage)
 	d.RegisterFunc(ws.ActionMCPStopTaskSession, h.handleExternalStopTaskSession)
-	d.RegisterFunc(ws.ActionMCPSpawnSession, h.handleSpawnSession)
+	d.RegisterFunc(ws.ActionMCPSpawnSession, h.boundSessionAction(h.handleSpawnSession))
 }
 
 func (h *Handlers) registerTaskPlanHandlers(d *guardedMCPDispatcher) {
