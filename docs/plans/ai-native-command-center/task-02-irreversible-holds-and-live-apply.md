@@ -466,3 +466,20 @@ All 29 selected model and orchestrator tests passed three shuffled
 runs. Separate mock ACP tests passed for model-scoped option replay
 and explicit provider recovery. The latter retains its own model.
 The combined stop, edit, undo and relaunch still needs an agent run.
+
+### GitLab watch settings
+
+The Assistant can include repository and branch selection in the same
+confirmation as a limit or prompt change. An omitted limit preserves the
+cap. Explicit null clears it through GitLab's zero-valued update. A
+branch needs a repository. Reject an invalid binding before saving any
+part of a patch.
+
+SQLite and isolated PostgreSQL 16.16 passed two shuffled runs covering
+all 14 writable fields per watch, qualified keys, clearing the cap,
+defaulting the branch, unbinding and rejecting a foreign repository.
+Dispatcher tests exercised seven watch types on the configuration,
+Kanban task and office task surfaces. All 21 combinations rejected
+permission denial, a foreign workspace and a stale preview. Confirming
+after a poll delivered the exact requested changes once. The generated
+contract check, scoped Go lint and 81 web tests passed.

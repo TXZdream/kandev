@@ -1,8 +1,6 @@
 //nolint:goconst // Catalog owner and scope labels are stable metadata vocabulary.
 package settingscatalog
 
-import "strings"
-
 // DefaultDomainDescriptors is the stable cross-domain inventory used by the
 // backend when composition has not supplied a narrower registry.
 func DefaultDomainDescriptors() []DomainDescriptor {
@@ -174,20 +172,24 @@ func gitlabSettingsDomain() DomainDescriptor {
 	)
 }
 
-func codeHostWatchFields(resourceType, owner string, projects bool, issue, camelCase bool) []FieldDescriptor {
+func codeHostWatchFields(resourceType, owner string, issue bool) []FieldDescriptor {
 	fields := []FieldDescriptor{
-		domainWritable(resourceType, codeHostWatchPath("workflow_id", camelCase), "Workflow", "Workflow that receives matching items.", "string", owner, "workspace.manage"),
-		domainWritable(resourceType, codeHostWatchPath("workflow_step_id", camelCase), "Workflow step", "Workflow step that receives matching items.", "string", owner, "workspace.manage"),
-		domainWritable(resourceType, codeHostWatchPath("agent_profile_id", camelCase), "Agent profile", "Profile used for created tasks.", "string", owner, "workspace.manage"),
-		domainWritable(resourceType, codeHostWatchPath("executor_profile_id", camelCase), "Executor profile", "Executor profile used for created tasks.", "string", owner, "workspace.manage"),
+		domainWritable(resourceType, "workflow_id", "Workflow", "Workflow that receives matching items.", "string", owner, "workspace.manage"),
+		domainWritable(resourceType, "workflow_step_id", "Workflow step", "Workflow step that receives matching items.", "string", owner, "workspace.manage"),
+		domainWritable(resourceType, "agent_profile_id", "Agent profile", "Profile used for created tasks.", "string", owner, "workspace.manage"),
+		domainWritable(resourceType, "executor_profile_id", "Executor profile", "Executor profile used for created tasks.", "string", owner, "workspace.manage"),
 		domainWritable(resourceType, "prompt", "Prompt", "Prompt added to created tasks.", "string", owner, "workspace.manage"),
 		domainWritable(resourceType, "enabled", "Enabled", "Whether background polling is enabled.", "boolean", owner, "workspace.manage"),
-		domainWritable(resourceType, codeHostWatchPath("poll_interval_seconds", camelCase), "Poll interval", "Background polling interval in seconds.", "integer", owner, "workspace.manage"),
-		domainWritable(resourceType, codeHostWatchPath("cleanup_policy", camelCase), "Cleanup policy", "Policy for tasks created by this watch.", "string", owner, "workspace.manage"),
-		integrationNullableWritable(resourceType, codeHostWatchPath("max_inflight_tasks", camelCase), "Concurrent task limit", "Maximum open tasks created by this watch, or null for unlimited.", "integer", owner, "workspace.manage"),
+		domainWritable(resourceType, "poll_interval_seconds", "Poll interval", "Background polling interval in seconds.", "integer", owner, "workspace.manage"),
+		domainWritable(resourceType, "cleanup_policy", "Cleanup policy", "Policy for tasks created by this watch.", "string", owner, "workspace.manage"),
 	}
-	if projects {
-		fields = append(fields, domainWritable(resourceType, "projects", "Projects", "Provider project filters.", "array", owner, "workspace.manage"))
+	if owner == "gitlab" {
+		fields = append(fields,
+			integrationNullableWritable(resourceType, "max_inflight_tasks", "Concurrent task limit", "Maximum open tasks created by this watch, or null for unlimited.", "integer", owner, "workspace.manage"),
+			domainWritable(resourceType, "repository_id", "Repository", "Repository for created tasks. An empty ID removes the binding and base branch.", "string", owner, "workspace.manage"),
+			domainWritable(resourceType, "base_branch", "Base branch", "Base branch for the selected repository. An empty value selects its default branch.", "string", owner, "workspace.manage"),
+			domainWritable(resourceType, "projects", "Projects", "Provider project filters.", "array", owner, "workspace.manage"),
+		)
 	} else {
 		fields = append(fields, domainWritable(resourceType, "repos", "Repositories", "Provider repository filters.", "array", owner, "workspace.manage"))
 	}
@@ -201,50 +203,22 @@ func codeHostWatchFields(resourceType, owner string, projects bool, issue, camel
 	return fields
 }
 
-func codeHostWatchPath(snake string, camelCase bool) string {
-	if !camelCase {
-		return snake
-	}
-	parts := strings.Split(snake, "_")
-	for index := 1; index < len(parts); index++ {
-		if parts[index] == "" {
-			continue
-		}
-		parts[index] = strings.ToUpper(parts[index][:1]) + parts[index][1:]
-	}
-	return strings.Join(parts, "")
-}
-
 func githubReviewWatchDomain() DomainDescriptor {
-	fields := withoutIntegrationFields(codeHostWatchFields("github_review_watch", "github", false, false, false), "max_inflight_tasks")
+	fields := codeHostWatchFields("github_review_watch", "github", false)
 	return integrationDomain("code_host_integrations", "github_review_watch", "GitHub review watches", "GitHub review watch schedules and task bindings.", "github", watchTarget(), fields...)
 }
 
 func githubIssueWatchDomain() DomainDescriptor {
-	fields := withoutIntegrationFields(codeHostWatchFields("github_issue_watch", "github", false, true, false), "max_inflight_tasks")
+	fields := codeHostWatchFields("github_issue_watch", "github", true)
 	return integrationDomain("code_host_integrations", "github_issue_watch", "GitHub issue watches", "GitHub issue watch schedules and task bindings.", "github", watchTarget(), fields...)
 }
 
 func gitlabReviewWatchDomain() DomainDescriptor {
-	return integrationDomain("code_host_integrations", "gitlab_review_watch", "GitLab review watches", "GitLab review watch schedules and task bindings.", "gitlab", watchTarget(), codeHostWatchFields("gitlab_review_watch", "gitlab", true, false, false)...)
+	return integrationDomain("code_host_integrations", "gitlab_review_watch", "GitLab review watches", "GitLab review watch schedules and task bindings.", "gitlab", watchTarget(), codeHostWatchFields("gitlab_review_watch", "gitlab", false)...)
 }
 
 func gitlabIssueWatchDomain() DomainDescriptor {
-	return integrationDomain("code_host_integrations", "gitlab_issue_watch", "GitLab issue watches", "GitLab issue watch schedules and task bindings.", "gitlab", watchTarget(), codeHostWatchFields("gitlab_issue_watch", "gitlab", true, true, false)...)
-}
-
-func withoutIntegrationFields(fields []FieldDescriptor, paths ...string) []FieldDescriptor {
-	remove := make(map[string]struct{}, len(paths))
-	for _, path := range paths {
-		remove[path] = struct{}{}
-	}
-	filtered := make([]FieldDescriptor, 0, len(fields))
-	for _, field := range fields {
-		if _, skip := remove[field.FieldPath]; !skip {
-			filtered = append(filtered, field)
-		}
-	}
-	return filtered
+	return integrationDomain("code_host_integrations", "gitlab_issue_watch", "GitLab issue watches", "GitLab issue watch schedules and task bindings.", "gitlab", watchTarget(), codeHostWatchFields("gitlab_issue_watch", "gitlab", true)...)
 }
 
 func agentDomain() DomainDescriptor {

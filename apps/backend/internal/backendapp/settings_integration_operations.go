@@ -281,6 +281,27 @@ func (s *settingsOperations) updateGitHubIssueWatch(ctx context.Context, target 
 	return s.deps.github.GetIssueWatch(ctx, watch.ID)
 }
 
+func decodeGitLabWatchPatch(changes map[string]json.RawMessage, repositoryID string, target any) error {
+	// GitLab PATCH uses zero to clear a cap and nil to preserve it.
+	if strings.TrimSpace(string(changes["max_inflight_tasks"])) == "null" {
+		changes["max_inflight_tasks"] = json.RawMessage("0")
+	}
+	if err := decodePatch(changes, target); err != nil {
+		return err
+	}
+	if err := decodeOptionalChange(changes, "repository_id", &repositoryID); err != nil {
+		return err
+	}
+	var branch string
+	if err := decodeOptionalChange(changes, "base_branch", &branch); err != nil {
+		return err
+	}
+	if strings.TrimSpace(branch) != "" && strings.TrimSpace(repositoryID) == "" {
+		return fmt.Errorf("select a repository before setting the base branch")
+	}
+	return nil
+}
+
 func (s *settingsOperations) updateGitLabReviewWatch(ctx context.Context, target settingscatalog.ResourceTarget, changes map[string]json.RawMessage) (any, error) {
 	watch, err := s.deps.gitlab.GetReviewWatch(ctx, requireResourceTarget(target))
 	if err != nil {
@@ -290,7 +311,7 @@ func (s *settingsOperations) updateGitLabReviewWatch(ctx context.Context, target
 		return nil, err
 	}
 	var request gitlab.UpdateReviewWatchRequest
-	if err := decodePatch(changes, &request); err != nil {
+	if err := decodeGitLabWatchPatch(changes, watch.RepositoryID, &request); err != nil {
 		return nil, err
 	}
 	if err := s.deps.gitlab.UpdateReviewWatch(ctx, watch.ID, &request); err != nil {
@@ -308,7 +329,7 @@ func (s *settingsOperations) updateGitLabIssueWatch(ctx context.Context, target 
 		return nil, err
 	}
 	var request gitlab.UpdateIssueWatchRequest
-	if err := decodePatch(changes, &request); err != nil {
+	if err := decodeGitLabWatchPatch(changes, watch.RepositoryID, &request); err != nil {
 		return nil, err
 	}
 	if err := s.deps.gitlab.UpdateIssueWatch(ctx, watch.ID, &request); err != nil {

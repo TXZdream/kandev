@@ -292,13 +292,19 @@ cross-cutting requirements before closing the initiative.
 Use the composed runtime registry and the checked discovery snapshot
 for this audit. The default registry alone counted 316 writable fields
 and missed six agent profile routing fields. The composed registry had
-322. Removing eight workbench preferences from assistant writes leaves
-314 writable fields across 33 resource types as of 2026-12-16.
+322. Retiring eight workbench preferences and adding repository and
+branch selection to both GitLab watches brings the composed registry
+to 318 writable fields across 33 resource types as of 2026-12-16.
 
-All 73 writable personal preferences passed write, read and undo
-checks through the settings adapter. The remaining 241 fields include
-previously tested resources. Reconcile those results with the runtime
-inventory before declaring field-level parity.
+| Resources reconciled with the catalog | Fields | Evidence |
+| --- | ---: | --- |
+| Personal preferences | 73 | Scalar, workspace view and collection edits, reads and Undo in `preference_journal_test.go`. |
+| Jira project, Linear team and Sentry instance name | 3 | `TestProviderDefaultJournal` covers scope, repeated edits, a private receipt, Undo and later conflicts on both databases. |
+| GitLab issue and review watches | 28 | `TestGitLabWatchSettingsFields` checks all writable keys against the settings readback for each patch on both databases. `TestWatchSettingsHold` checks the confirmation boundary separately. |
+
+Reconcile the remaining 214 fields with existing results. Some already
+have tests. Confirm equivalent access and outcomes across conversational
+entry points separately from the adapter checks.
 
 The six routing fields cover execution grade, provider kind, base URL,
 secret reference, MCP selection mode and selected servers. Both backend

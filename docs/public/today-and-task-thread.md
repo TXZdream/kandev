@@ -117,6 +117,8 @@ Repository settings can change future checkouts, run scripts or expose stored se
 
 Before editing an issue or review watch, check the provider, watch ID, and any change to its enabled state or cleanup policy. Watches can create tasks and cleanup can delete them. The card hides prompts and queries. If someone edits the watch before you confirm, request a fresh preview.
 
+For GitLab issue and review watches, you can ask the Assistant to bind a repository in the workspace and choose a base branch for new tasks. Clearing the branch selects the repository default. Removing the repository clears the branch too. Ask to remove the concurrent task limit to let the watch create tasks without a cap.
+
 For a custom script, check the parent repository and script name. Review the command with the Assistant before confirming. Repository set name and description edits apply immediately with **Undo**. If the same request also changes membership, review the entire change and the new order before confirming. Replacing the list through settings clears saved base branches. Environment changes can affect other workspaces. The card hides commands, paths, Dockerfiles and build values.
 
 Before the Assistant attaches a folder, repository or branch worktree, check the task, paths and branches on the confirmation card. The agent can read attached files. Removing access later cannot take back what it read or clean up branches and worktrees. Cancel if the location is unfamiliar. Changing the comparison base of an existing repository still supports **Undo**.
