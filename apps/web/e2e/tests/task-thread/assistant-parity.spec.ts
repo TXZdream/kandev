@@ -1,3 +1,4 @@
+import { seedLinearWatcher } from "../integrations/watcher-delete-confirmation-flow";
 import { GITLAB_HOST, GITLAB_PROJECT, gitLabMR } from "../../helpers/gitlab";
 import { mkdtempSync } from "node:fs";
 import { join } from "node:path";
@@ -744,5 +745,58 @@ test("execution settings wait for review before writing scripts, sets and enviro
       .toBe("private-preview");
   } finally {
     await apiClient.rawRequest("DELETE", "/api/v1/environments/" + env.id);
+  }
+});
+
+test("watch settings wait for confirmation after reload", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(120_000);
+  const { workspaceId, agentProfileId, repositoryId } = seedData;
+  const watch = await seedLinearWatcher(apiClient, seedData);
+  try {
+    const current = () => apiClient.getLinearIssueWatch(workspaceId, watch.id);
+    expect((await current())?.enabled).toBe(true);
+    const args = {
+      target: {
+        resource_type: "linear_issue_watch",
+        workspace_id: workspaceId,
+        resource_id: watch.id,
+      },
+      changes: { enabled: false, prompt: "private-watch" },
+    };
+    const task = await apiClient.createTaskWithAgent(
+      workspaceId,
+      "Review watch settings",
+      agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify(args)})`,
+          'e2e:message("Watch change requested")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Watch change requested", 30_000);
+    await testPage.goto(`/t/${task.id}`);
+    const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+    await expect(card).toContainText("Linear");
+    await expect(card).toContainText("Disabled");
+    await expect(card).not.toContainText("private-watch");
+    await assertNoDocumentHorizontalOverflow(testPage);
+    expect((await current())?.enabled).toBe(true);
+    expect((await current())?.prompt).not.toBe("private-watch");
+    await testPage.reload();
+    await card.getByTestId("hold-confirm").click();
+    await expect.poll(current).toMatchObject({ enabled: false, prompt: "private-watch" });
+  } finally {
+    await apiClient.rawRequest(
+      "DELETE",
+      `/api/v1/linear/watches/issue/${watch.id}?workspace_id=${workspaceId}`,
+    );
   }
 });

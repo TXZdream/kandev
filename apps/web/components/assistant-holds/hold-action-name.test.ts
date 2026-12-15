@@ -237,3 +237,21 @@ it("keeps repository set members in order and omits private setting values", () 
   ];
   expect(holdAffectedNames(hold, t)).toBe("Build, executors:dockerfile");
 });
+
+it("shows the watch provider, state and cleanup choice without exposing queries", () => {
+  const hold = {
+    action: updateSettings,
+    affected: [
+      { kind: "gitlab_review_watch", id: "watch" },
+      { kind: "watch_field", id: "enabled", name: "enabled" },
+      { kind: "watch_field", id: "cleanup_policy", name: "always" },
+      { kind: "watch_field", id: "custom_query", name: "private" },
+      { kind: "watch_field", id: "workflowStepId" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("github:editReviewWatch");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "GitLab watch, chat:holdAutomationOn, gitlab:cleanupPolicy github:cleanupPolicyAlways, github:customQuery, common:step",
+  );
+});

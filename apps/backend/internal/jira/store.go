@@ -5,7 +5,6 @@ import (
 	"database/sql"
 	"errors"
 	"fmt"
-	executoridentity "github.com/kandev/kandev/internal/executors/identity"
 	"time"
 
 	"github.com/google/uuid"
@@ -13,6 +12,8 @@ import (
 
 	dbutil "github.com/kandev/kandev/internal/db"
 	"github.com/kandev/kandev/internal/db/dialect"
+	executoridentity "github.com/kandev/kandev/internal/executors/identity"
+	"github.com/kandev/kandev/internal/integrations/watchguard"
 	"github.com/kandev/kandev/internal/integrations/workspacescope"
 )
 
@@ -686,13 +687,13 @@ func (s *Store) UpdateIssueWatch(ctx context.Context, w *IssueWatch) error {
 	if w.PollIntervalSeconds <= 0 {
 		w.PollIntervalSeconds = DefaultIssueWatchPollInterval
 	}
-	_, err := s.db.ExecContext(ctx, s.db.Rebind(`
+	_, err := watchguard.Update(ctx, s.db, "jira_issue_watch", `
 		UPDATE jira_issue_watches SET workflow_id = ?, workflow_step_id = ?,
 			repository_id = ?, base_branch = ?, jql = ?,
 			agent_profile_id = ?, executor_profile_id = ?, prompt = ?,
 			enabled = ?, poll_interval_seconds = ?, max_inflight_tasks = ?,
 			last_polled_at = ?, updated_at = ?
-		WHERE id = ?`),
+		WHERE id = ?`,
 		w.WorkflowID, w.WorkflowStepID,
 		w.RepositoryID, w.BaseBranch, w.JQL,
 		w.AgentProfileID, w.ExecutorProfileID, w.Prompt,

@@ -61,6 +61,9 @@ func (h *Handlers) canChangeMCP(ctx context.Context, request settingsUpdateReque
 }
 
 func (h *Handlers) prepareSettingsChange(ctx context.Context, msg *ws.Message, request settingsUpdateRequest) (preparedMCPChange, error) {
+	if watchResource(request.Target.ResourceType) {
+		return h.prepareWatchEdit(ctx, msg, request)
+	}
 	if request.Target.ResourceType == agentResource {
 		return h.prepareAgentUpdate(ctx, msg, request)
 	}

@@ -299,6 +299,7 @@
   "holdWorktreeRoot": "工作樹根目錄",
   "holdBuildConfig": "建置設定",
   "holdEnvironmentKind": "環境類型",
+  "holdWatchEffects": "監看規則可建立任務，清理原則可刪除任務。請在確認前檢查適用範圍。",
   "holdSources": "掛載工作區資源",
   "holdBranch": "掛載分支工作樹",
   "holdSourceEffects": "代理程式將可讀取掛載的檔案。日後移除存取權限也無法收回已讀取的內容，已建立的分支和工作樹也會保留。",

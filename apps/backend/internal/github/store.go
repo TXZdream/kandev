@@ -6,7 +6,6 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	executoridentity "github.com/kandev/kandev/internal/executors/identity"
 	"os"
 	"strings"
 	"sync"
@@ -15,11 +14,13 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jmoiron/sqlx"
-	"github.com/kandev/kandev/internal/task/contract"
 
 	dbutil "github.com/kandev/kandev/internal/db"
 	"github.com/kandev/kandev/internal/db/dialect"
+	executoridentity "github.com/kandev/kandev/internal/executors/identity"
+	"github.com/kandev/kandev/internal/integrations/watchguard"
 	"github.com/kandev/kandev/internal/persistence"
+	"github.com/kandev/kandev/internal/task/contract"
 )
 
 // Store provides SQLite persistence for GitHub integration data.
@@ -5253,12 +5254,12 @@ func (s *Store) UpdateReviewWatch(ctx context.Context, rw *ReviewWatch) error {
 		return fmt.Errorf("marshal repos: %w", err)
 	}
 	rw.ReposJSON = string(reposJSON)
-	_, err = s.db.ExecContext(ctx, s.db.Rebind(`
+	_, err = watchguard.Update(ctx, s.db, "github_review_watch", `
 		UPDATE github_review_watches SET workflow_id = ?, workflow_step_id = ?, repos = ?,
 			agent_profile_id = ?, executor_profile_id = ?,
 			prompt = ?, review_scope = ?, custom_query = ?, target_login = ?,
 			enabled = ?, poll_interval_seconds = ?, cleanup_policy = ?, last_polled_at = ?, updated_at = ?
-		WHERE id = ?`),
+		WHERE id = ?`,
 		rw.WorkflowID, rw.WorkflowStepID, rw.ReposJSON,
 		rw.AgentProfileID, rw.ExecutorProfileID,
 		rw.Prompt, rw.ReviewScope, rw.CustomQuery, rw.TargetLogin,
@@ -5706,12 +5707,12 @@ func (s *Store) UpdateIssueWatch(ctx context.Context, iw *IssueWatch) error {
 		return fmt.Errorf("marshal labels: %w", err)
 	}
 	iw.LabelsJSON = string(labelsJSON)
-	_, err = s.db.ExecContext(ctx, s.db.Rebind(`
+	_, err = watchguard.Update(ctx, s.db, "github_issue_watch", `
 		UPDATE github_issue_watches SET workflow_id = ?, workflow_step_id = ?, repos = ?,
 			agent_profile_id = ?, executor_profile_id = ?,
 			prompt = ?, labels = ?, custom_query = ?,
 			enabled = ?, poll_interval_seconds = ?, cleanup_policy = ?, last_polled_at = ?, updated_at = ?
-		WHERE id = ?`),
+		WHERE id = ?`,
 		iw.WorkflowID, iw.WorkflowStepID, iw.ReposJSON,
 		iw.AgentProfileID, iw.ExecutorProfileID,
 		iw.Prompt, iw.LabelsJSON, iw.CustomQuery,

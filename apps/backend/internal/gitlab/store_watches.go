@@ -6,11 +6,13 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	executoridentity "github.com/kandev/kandev/internal/executors/identity"
 	"strings"
 	"time"
 
 	"github.com/google/uuid"
+
+	executoridentity "github.com/kandev/kandev/internal/executors/identity"
+	"github.com/kandev/kandev/internal/integrations/watchguard"
 )
 
 // --- MR Watch CRUD ---
@@ -333,7 +335,7 @@ func (s *Store) UpdateReviewWatch(ctx context.Context, rw *ReviewWatch) error {
 	rw.ProjectsJSON = projectsJSON
 	rw.UpdatedAt = time.Now().UTC()
 	rw.CleanupPolicy = NormalizeCleanupPolicy(rw.CleanupPolicy)
-	res, err := s.db.NamedExecContext(ctx, `
+	res, err := watchguard.UpdateNamed(ctx, s.db, "gitlab_review_watch", `
 		UPDATE gitlab_review_watches SET
 			workflow_id = :workflow_id, workflow_step_id = :workflow_step_id,
 			projects = :projects, agent_profile_id = :agent_profile_id,
@@ -717,7 +719,7 @@ func (s *Store) UpdateIssueWatch(ctx context.Context, iw *IssueWatch) error {
 	iw.LabelsJSON = labelsJSON
 	iw.UpdatedAt = time.Now().UTC()
 	iw.CleanupPolicy = NormalizeCleanupPolicy(iw.CleanupPolicy)
-	res, err := s.db.NamedExecContext(ctx, `
+	res, err := watchguard.UpdateNamed(ctx, s.db, "gitlab_issue_watch", `
 		UPDATE gitlab_issue_watches SET
 			workflow_id = :workflow_id, workflow_step_id = :workflow_step_id,
 			projects = :projects, agent_profile_id = :agent_profile_id,

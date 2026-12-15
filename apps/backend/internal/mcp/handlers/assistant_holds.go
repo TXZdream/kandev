@@ -367,7 +367,7 @@ func holdFailure(hold *workflowmodels.AssistantHold, response *ws.Message) error
 	if isSourceAction(hold.Action) {
 		return errors.New("workspace sources could not be attached, check the target and access before retrying")
 	}
-	if isProfileHold(hold) || isPromptHold(hold) || isAutomationHold(hold) || isRepositorySettingsHold(hold) {
+	if isProfileHold(hold) || isPromptHold(hold) || isAutomationHold(hold) || isRepositorySettingsHold(hold) || isWatchHold(hold) {
 		return errors.New("configuration change failed, check your permissions and the latest configuration")
 	}
 	var payload struct {

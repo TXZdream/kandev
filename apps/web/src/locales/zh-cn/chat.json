@@ -299,6 +299,7 @@
   "holdWorktreeRoot": "工作树根目录",
   "holdBuildConfig": "构建配置",
   "holdEnvironmentKind": "环境类型",
+  "holdWatchEffects": "监听规则可创建任务，清理策略可删除任务。请在确认前检查适用范围。",
   "holdSources": "挂载工作区资源",
   "holdBranch": "挂载分支工作树",
   "holdSourceEffects": "智能体将能读取挂载的文件。之后移除访问权限也无法收回已读取的内容，已创建的分支和工作树也会保留。",

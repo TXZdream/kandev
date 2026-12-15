@@ -281,3 +281,18 @@ Direct conditional write tests passed on SQLite and isolated PostgreSQL
 16.2. Desktop and mobile browser tests verified that no changes were
 applied before confirmation, private values stayed hidden, and approval
 survived a reload. All 12 action label tests and full web lint passed.
+
+Issue and review watches use one confirmation per patch. The card shows
+the provider, watch ID, changed fields, dispatch state and cleanup policy.
+It omits queries, filters and prompts. Recheck workspace management and
+the configuration digest on approval. Ignore poll timestamps and transient
+errors in the digest but use the latest row timestamp for the conditional
+write. Handler tests exercise all seven watch types across Jira, Linear,
+Sentry, GitHub and GitLab.
+Desktop and mobile Chromium confirmed a Linear watch edit after reload
+against the local provider fixture. SQL guard and conditional update
+tests passed on SQLite and PostgreSQL 16.2. The race-enabled conformance
+run encountered a full temporary volume in five SQLite sync scenarios.
+All twelve scenarios in the affected workflow and prompt suites passed
+on targeted rerun. Frontend lint, type checks, localization, 13 label
+tests and backend lint passed.

@@ -299,6 +299,7 @@
   "holdWorktreeRoot": "Worktree root",
   "holdBuildConfig": "Build configuration",
   "holdEnvironmentKind": "Environment type",
+  "holdWatchEffects": "Watches can start new tasks and cleanup policies can delete tasks. Check the scope before confirming.",
   "holdSources": "Attach workspace sources",
   "holdBranch": "Attach a branch worktree",
   "holdSourceEffects": "The agent can read the attached files. Removing access later cannot undo reads or remove created branches and worktrees.",

@@ -299,6 +299,7 @@
   "holdWorktreeRoot": "ワークツリーのルート",
   "holdBuildConfig": "ビルド設定",
   "holdEnvironmentKind": "環境の種類",
+  "holdWatchEffects": "監視によってタスクが作成され、クリーンアップ設定によって削除される場合があります。確定前に対象範囲を確認してください。",
   "holdSources": "ワークスペースにソースを追加",
   "holdBranch": "ブランチのワークツリーを追加",
   "holdSourceEffects": "エージェントは追加したファイルを読み取れます。後でアクセスを取り消しても、読み取った内容は回収できず、作成したブランチとワークツリーは残ります。",

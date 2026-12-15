@@ -6,10 +6,12 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
-	executoridentity "github.com/kandev/kandev/internal/executors/identity"
 	"time"
 
 	"github.com/google/uuid"
+
+	executoridentity "github.com/kandev/kandev/internal/executors/identity"
+	"github.com/kandev/kandev/internal/integrations/watchguard"
 )
 
 // issueWatchRow mirrors IssueWatch but stores the filter as a raw JSON string
@@ -225,12 +227,12 @@ func (s *Store) UpdateIssueWatch(ctx context.Context, w *IssueWatch) error {
 	if err != nil {
 		return err
 	}
-	_, err = s.db.ExecContext(ctx, s.db.Rebind(`
+	_, err = watchguard.Update(ctx, s.db, "sentry_issue_watch", `
 		UPDATE sentry_issue_watches SET workflow_id = ?, workflow_step_id = ?,
 			repository_id = ?, base_branch = ?, filter_json = ?,
 			agent_profile_id = ?, executor_profile_id = ?, prompt = ?,
 			enabled = ?, poll_interval_seconds = ?, max_inflight_tasks = ?, updated_at = ?
-		WHERE id = ?`),
+		WHERE id = ?`,
 		w.WorkflowID, w.WorkflowStepID,
 		w.RepositoryID, w.BaseBranch, filterJSON,
 		w.AgentProfileID, w.ExecutorProfileID, w.Prompt,

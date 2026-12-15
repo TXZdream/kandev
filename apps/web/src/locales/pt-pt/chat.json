@@ -299,6 +299,7 @@
   "holdWorktreeRoot": "Raiz da árvore de trabalho",
   "holdBuildConfig": "Configuração de compilação",
   "holdEnvironmentKind": "Tipo de ambiente",
+  "holdWatchEffects": "As regras de monitorização podem criar tarefas e as políticas de limpeza podem eliminá-las. Verifique o âmbito antes de confirmar.",
   "holdSources": "Anexar fontes ao espaço de trabalho",
   "holdBranch": "Anexar uma árvore de trabalho de um ramo",
   "holdSourceEffects": "O agente poderá ler os ficheiros anexados. Revogar o acesso mais tarde não anula as leituras nem remove os ramos e as árvores de trabalho criados.",

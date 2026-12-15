@@ -27,7 +27,15 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.delete_task_plan": "chat:holdActionDeleteTaskPlan",
 };
 
+const ISSUE_WATCH_LABEL = "github:editIssueWatch";
 const SETTINGS_KEYS: Record<string, string> = {
+  jira_issue_watch: ISSUE_WATCH_LABEL,
+  linear_issue_watch: ISSUE_WATCH_LABEL,
+  sentry_issue_watch: ISSUE_WATCH_LABEL,
+  github_issue_watch: ISSUE_WATCH_LABEL,
+  github_review_watch: "github:editReviewWatch",
+  gitlab_issue_watch: ISSUE_WATCH_LABEL,
+  gitlab_review_watch: "github:editReviewWatch",
   repository_settings: "chat:holdRepositoryEdit",
   repository_script: "chat:holdScriptEdit",
   repository_set: "workspaces:repositorySetsEditTitle",
@@ -106,6 +114,7 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
   const kind = hold.affected[0]?.kind;
+  if (isWatchKind(kind)) return watchNames(hold, t);
   if (EXECUTION_FIELDS[kind]) return repositoryNames(hold, t);
   if (hold.action === "mcp.import_workflow")
     return hold.affected
@@ -306,4 +315,54 @@ function repositoryNames(hold: AssistantHold, t: (key: string) => string) {
     labels.add(key ? t(key) : item.id);
   }
   return [target.name || target.id, ...labels, ...related].join(", ");
+}
+
+const WATCH_PROVIDERS: Record<string, string> = {
+  jira: "Jira",
+  linear: "Linear",
+  sentry: "Sentry",
+  github: "GitHub",
+  gitlab: "GitLab",
+};
+const CLEANUP_KEYS: Record<string, string> = {
+  always: "github:cleanupPolicyAlways",
+  auto: "github:cleanupPolicyAuto",
+  never: "github:cleanupPolicyNever",
+};
+const WATCH_FIELDS: Record<string, string> = {
+  workflow_id: "automations:workflowLabel",
+  workflow_step_id: "common:step",
+  repository_id: "automations:repositoryLabel",
+  base_branch: "task:baseBranch",
+  agent_profile_id: "automations:agentProfileLabel",
+  executor_profile_id: "automations:executorProfileLabel",
+  prompt: "automations:instructionsLabel",
+  poll_interval_seconds: "github:pollIntervalSeconds",
+  max_inflight_tasks: "linear:maxInflightTasks",
+  custom_query: "github:customQuery",
+  filter: "github:filter",
+  repos: "workspaces:repositories",
+  projects: "linear:projects",
+  labels: "github:labels",
+  sort_by: "office:sortBy",
+  review_scope: "gitlab:reviewScope",
+  jql: "github:customQuery",
+};
+
+function watchNames(hold: AssistantHold, t: (key: string) => string) {
+  const [target, ...items] = hold.affected;
+  const provider = WATCH_PROVIDERS[target.kind.split("_")[0]];
+  const fields = items.map(({ id, name }) => {
+    if (id === "enabled")
+      return t(name === "enabled" ? "chat:holdAutomationOn" : "chat:holdAutomationOff");
+    if (id === "cleanup_policy" && name && CLEANUP_KEYS[name])
+      return [t("gitlab:cleanupPolicy"), t(CLEANUP_KEYS[name])].join(" ");
+    const key = WATCH_FIELDS[id.replace(/[A-Z]/g, (letter) => "_" + letter.toLowerCase())];
+    return key ? t(key) : id;
+  });
+  return [[provider, target.id].join(" "), ...fields].join(", ");
+}
+
+function isWatchKind(kind?: string) {
+  return kind?.endsWith("_watch");
 }

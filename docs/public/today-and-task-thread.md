@@ -81,6 +81,8 @@ When the Assistant changes review automation, check the linked PRs or MRs and ea
 
 Repository settings can change future checkouts, run scripts or expose stored secrets to tasks. The card shows the repository and affected settings. Check the proposed changes with the Assistant before confirming. Keep secret values out of the conversation. Checking whether a remote URL is valid requires no confirmation. Saving it does.
 
+Before editing an issue or review watch, check the provider, watch ID, and any change to its enabled state or cleanup policy. Watches can create tasks and cleanup can delete them. The card hides prompts and queries. If someone edits the watch before you confirm, request a fresh preview.
+
 For a custom script, check the parent repository and script name. Review the command with the Assistant before confirming. For a repository set, check the new order. Replacing the list through settings clears saved base branches. Environment changes can affect other workspaces. The card hides commands, paths, Dockerfiles and build values.
 
 Before the Assistant attaches a folder, repository or branch worktree, check the task, paths and branches on the confirmation card. The agent can read attached files. Removing access later cannot take back what it read or clean up branches and worktrees. Cancel if the location is unfamiliar. Changing the comparison base of an existing repository still supports **Undo**.

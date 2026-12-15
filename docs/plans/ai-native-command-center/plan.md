@@ -259,7 +259,9 @@ cross-cutting requirements before closing the initiative.
   Workflow creation and import require confirmation. Repository settings
   use conditional writes after confirmation. Remote URL validation alone
   does not write. Custom scripts, repository sets and environments also
-  require approval and a matching stored version. Audit remaining
+  require approval and a matching stored version. Issue and review watches
+  check configuration independently of polling timestamps, then bind
+  the write to the latest reviewed row. Audit remaining
   writable settings domains for missing inverses or holds.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
@@ -281,14 +283,20 @@ cross-cutting requirements before closing the initiative.
 
 Counting writable fields in `settingscatalog.DefaultDomainDescriptors()`
 on 2026-12-15 yielded 316 fields across 33 resource types. Treat these as
-an inventory, not a pass count. Sixteen types (112 fields) have dedicated
+an inventory, not a pass count. Twenty-three types (192 fields) have dedicated
 receipt or confirmation paths for at least some fields. Exercise mixed
 patches, cross-workspace attempts and later edits before sign-off.
-The remaining 17 types (204 fields) need field-level review.
+The remaining 10 types (124 fields) need field-level review.
+
+Review existing holds against the direct-apply decision too. For example,
+separate a display name edit from a patch that also enables dispatch or
+resets saved base branches. For an isolated reversible edit, require a
+receipt, a tested inverse and a conflict check. For changes with lasting
+effects, show the effect before approval and keep the patch atomic.
 
 | Settings group | Types | Fields | What to verify |
 | --- | ---: | ---: | --- |
-| Provider settings and issue or review watches | 11 | 89 | Verify the workspace and provider, especially when enabling dispatch or cleanup. |
+| Provider settings | 4 | 9 | Verify workspace authority for Jira, Linear, Sentry and GitHub defaults. |
 | User settings | 1 | 81 | Bind personal preferences to the actor. Avoid putting private preference values into workspace history. |
 | Utility agents, editors and notification providers | 3 | 17 | Check global authority and keep commands, destinations and secrets private. |
 | Runtime overrides and storage maintenance | 2 | 17 | Check organization authority and disclose effects on other users and future cleanup. |

@@ -28,8 +28,27 @@ func isIntegrationResource(resourceType string) bool {
 	}
 }
 
-//nolint:cyclop // Provider reads stay in one adapter so target validation and redaction are shared.
 func (s *settingsOperations) readIntegrationSettings(ctx context.Context, target settingscatalog.ResourceTarget, keys []string) (any, error) {
+	value, err := s.integrationSettingsValue(ctx, target)
+	if err != nil {
+		return nil, err
+	}
+	values := projectJSON(value, s.registry, target.ResourceType, keys)
+	redactSettingsValues(values, s.registry, target.ResourceType)
+	return map[string]any{
+		"target": target,
+		"values": values,
+		"source": target.ResourceType,
+	}, nil
+}
+
+// ReadWatchForConfirmation supplies the private configuration and current write version.
+func (s *settingsOperations) ReadWatchForConfirmation(ctx context.Context, target settingscatalog.ResourceTarget) (any, error) {
+	return s.integrationSettingsValue(ctx, target)
+}
+
+//nolint:cyclop // Provider reads stay in one adapter so target validation and redaction are shared.
+func (s *settingsOperations) integrationSettingsValue(ctx context.Context, target settingscatalog.ResourceTarget) (any, error) {
 	if err := s.requireIntegrationDependency(target.ResourceType); err != nil {
 		return nil, err
 	}
@@ -72,13 +91,7 @@ func (s *settingsOperations) readIntegrationSettings(ctx context.Context, target
 	if err := validateIntegrationTargetValue(target, value); err != nil {
 		return nil, err
 	}
-	values := projectJSON(value, s.registry, target.ResourceType, keys)
-	redactSettingsValues(values, s.registry, target.ResourceType)
-	return map[string]any{
-		"target": target,
-		"values": values,
-		"source": target.ResourceType,
-	}, nil
+	return value, nil
 }
 
 func (s *settingsOperations) authorizeIntegrationRead(ctx context.Context, target settingscatalog.ResourceTarget) error {

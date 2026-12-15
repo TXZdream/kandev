@@ -110,17 +110,22 @@ export function ConfirmationCard({
   );
 }
 
+const RESOURCE_EFFECTS: Record<string, string> = {
+  repository_settings: "chat:holdRepositoryEffects",
+  environment: "chat:holdEnvironmentEffects",
+  repository_script: "chat:holdScriptEffects",
+  review_automation: "chat:holdReviewAutomationEffects",
+  shared_prompt: "chat:holdPromptEffects",
+};
+
 function impactKey(hold: AssistantHold) {
   const kind = hold.affected[0]?.kind;
-  if (kind === "repository_settings") return "chat:holdRepositoryEffects";
-  if (kind === "environment") return "chat:holdEnvironmentEffects";
-  if (kind === "repository_script") return "chat:holdScriptEffects";
+  if (kind?.endsWith("_watch")) return "chat:holdWatchEffects";
+  if (RESOURCE_EFFECTS[kind]) return RESOURCE_EFFECTS[kind];
   if (kind === "repository_set" && hold.affected.some((item) => item.kind === "set_member"))
     return "chat:holdSetEffects";
   if (hold.action === "mcp.import_workflow") return "chat:holdWorkflowImportEffects";
-  if (kind === "review_automation") return "chat:holdReviewAutomationEffects";
   if (isAutomationHold(hold)) return "chat:holdAutomationEffects";
-  if (kind === "shared_prompt") return "chat:holdPromptEffects";
   if (reviewActionKey(hold)) return "chat:holdReviewEffects";
   const { action } = hold;
   if (action === "mcp.archive_task") return "chat:holdArchiveEffects";

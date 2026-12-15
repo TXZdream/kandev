@@ -205,6 +205,7 @@ workspace_changes:
   the current caller, target, permissions, resolved paths and branches.
   Confirm workflow creation and reject changed import selections.
   Confirm versioned repository, script, set and environment edits.
+  Bind watch edits to configuration and fresh row versions.
   Show ordered set members. Exempt URL validation.
   Recheck review links and task permissions. PR/MR automation checks
   targets, heads, switches and prompt hashes per provider transaction.
