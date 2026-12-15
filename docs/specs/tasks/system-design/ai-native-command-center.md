@@ -210,6 +210,9 @@ workspace_changes:
   the current caller, target, permissions, resolved paths and branches.
   Review link changes verify task write access, repository identity and
   the affected PR or MR links again at confirmation.
+  Shared prompt writes require organization authority on preview and
+  replay. Both tools hide content and bind edits to the observed prompt
+  ID and revision.
   Executor profile creation and updates show the target and field names.
   Capture the observed executor or profile version privately and verify it
   on replay. Use conditional writes for profile updates and return only

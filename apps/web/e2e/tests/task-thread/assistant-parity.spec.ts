@@ -293,3 +293,70 @@ test("dependency receipts undo one edge at a time and identify a newer change", 
   expect(await dependencies()).toEqual([approval.id]);
   await assertNoDocumentHorizontalOverflow(testPage);
 });
+
+test("shared prompt approval covers both tools and rejects a stale edit", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(120_000);
+  const name = "release-policy-" + seedData.workspaceId;
+  const saved = async () => (await apiClient.listPrompts()).prompts.find((p) => p.name === name);
+  const request = async (tool: string, args: Record<string, unknown>) => {
+    const task = await apiClient.createTaskWithAgent(
+      seedData.workspaceId,
+      "Prepare shared guidance",
+      seedData.agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [seedData.repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:${tool}(${JSON.stringify(args)})`,
+          'e2e:message("Prompt request finished")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Prompt request finished", 30_000);
+    await testPage.goto(`/t/${task.id}`);
+    const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+    await expect(card).toContainText(name);
+    await expect(card).toContainText("across workspaces");
+    await expect(card).not.toContainText("Private instructions");
+    return card;
+  };
+  try {
+    const create = await request("create_shared_prompt_kandev", {
+      name,
+      content: "Private instructions for publishing",
+    });
+    await expect(create).toContainText("Create a shared prompt");
+    expect(await saved()).toBeUndefined();
+    await create.getByTestId("hold-confirm").click();
+    await expect
+      .poll(async () => (await saved())?.content)
+      .toBe("Private instructions for publishing");
+    const prompt = await saved();
+    if (!prompt) throw new Error("Missing confirmed prompt");
+    const patch = {
+      target: { resource_type: "prompt", resource_id: prompt.id },
+      changes: { content: "Private instructions for release" },
+    };
+    const stale = await request("update_settings_kandev", patch);
+    await expect(stale).toContainText("Edit a shared prompt");
+    await apiClient.updatePrompt(prompt.id, { content: "Manual revision" });
+    await stale.getByTestId("hold-confirm").click();
+    await expect(
+      testPage.getByText(/The action failed. Check the conversation/).first(),
+    ).toBeVisible();
+    expect((await saved())?.content).toBe("Manual revision");
+    const fresh = await request("update_settings_kandev", patch);
+    await testPage.reload();
+    await fresh.getByTestId("hold-confirm").click();
+    await expect.poll(async () => (await saved())?.content).toBe(patch.changes.content);
+    await assertNoDocumentHorizontalOverflow(testPage);
+  } finally {
+    const current = await saved();
+    if (current) await apiClient.deletePrompt(current.id);
+  }
+});

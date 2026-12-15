@@ -3,8 +3,10 @@ package service
 import (
 	"context"
 	"errors"
+	"time"
 
 	"github.com/kandev/kandev/internal/prompts/models"
+	"github.com/kandev/kandev/internal/prompts/store"
 )
 
 var (
@@ -46,6 +48,9 @@ func (s *Service) UpdatePromptForAgent(ctx context.Context, id string, name, con
 }
 
 func (s *Service) updateAgentPrompt(ctx context.Context, prompt *models.Prompt, name, content *string) (*models.Prompt, error) {
+	if expected, ok := ctx.Value(agentPromptRevisionKey{}).(agentPromptRevision); ok && (prompt.ID != expected.id || !prompt.UpdatedAt.Equal(expected.version)) {
+		return nil, store.ErrPromptWriteRejected
+	}
 	if prompt.IsSynced() {
 		return nil, ErrPromptSyncManagedForAgent
 	}
@@ -61,4 +66,16 @@ func (s *Service) updateAgentPrompt(ctx context.Context, prompt *models.Prompt, 
 	}
 	s.publishChanged(ctx)
 	return prompt, nil
+}
+
+type agentPromptRevisionKey struct{}
+type agentPromptRevision struct {
+	id      string
+	version time.Time
+}
+
+// WithAgentPromptRevision binds a deferred agent edit to the prompt the user reviewed.
+// The store checks this same revision again at write time.
+func WithAgentPromptRevision(ctx context.Context, id string, version time.Time) context.Context {
+	return context.WithValue(ctx, agentPromptRevisionKey{}, agentPromptRevision{id: id, version: version})
 }

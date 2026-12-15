@@ -111,6 +111,7 @@ export function ConfirmationCard({
 }
 
 function impactKey(hold: AssistantHold) {
+  if (hold.affected[0]?.kind === "shared_prompt") return "chat:holdPromptEffects";
   if (reviewActionKey(hold)) return "chat:holdReviewEffects";
   const { action } = hold;
   if (action === "mcp.archive_task") return "chat:holdArchiveEffects";

@@ -66,6 +66,9 @@ func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.M
 	if !ok || !holdsInteractiveSurface(principal.Surface) {
 		return nil, nil
 	}
+	if msg.Action == ws.ActionMCPCreateSharedPrompt || msg.Action == ws.ActionMCPUpdateSharedPrompt {
+		return h.holdSharedPrompt(ctx, msg, principal)
+	}
 	if msg.Action == ws.ActionMCPArchiveTask {
 		return h.holdTaskArchive(ctx, msg, principal)
 	}
@@ -249,7 +252,7 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		if isSourceAction(hold.Action) {
 			return nil, errors.New("workspace sources could not be attached, check the target and access before retrying")
 		}
-		if isProfileHold(hold) {
+		if isProfileHold(hold) || isPromptHold(hold) {
 			return nil, errors.New("configuration change failed, check your permissions and the latest configuration")
 		}
 		var payload struct {
@@ -261,7 +264,7 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		return nil, errors.New(payload.Message)
 	}
 	switch hold.Action {
-	case ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateSettings, ws.ActionMCPUpdateMcpConfig, ws.ActionMCPUpdateAgentProfile, ws.ActionMCPUpdateAgent:
+	case ws.ActionMCPCreateSharedPrompt, ws.ActionMCPUpdateSharedPrompt, ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateSettings, ws.ActionMCPUpdateMcpConfig, ws.ActionMCPUpdateAgentProfile, ws.ActionMCPUpdateAgent:
 		return nil, nil
 	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPCreateAgentProfile:
 		// The profile DTO can contain scripts and environment values.

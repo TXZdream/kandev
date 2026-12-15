@@ -254,7 +254,7 @@ cross-cutting requirements before closing the initiative.
   fields share one receipt and inverse. Comparison base changes support
   Undo. Adding sources and branch worktrees requires confirmation.
   Manual PR and MR link changes from conversations require confirmation.
-  Audit shared prompts and automation writes next.
+  Shared prompt changes require confirmation. Audit automation writes next.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
 - **Visual coverage (005).** Desktop and phone checks covered deletion,

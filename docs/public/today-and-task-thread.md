@@ -77,6 +77,8 @@ When the Assistant links, unlinks or replaces a pull request or merge request, c
 
 Before the Assistant attaches a folder, repository or branch worktree, check the task, paths and branches on the confirmation card. The agent can read attached files. Removing access later cannot take back what it read or clean up branches and worktrees. Cancel if the location is unfamiliar. Changing the comparison base of an existing repository still supports **Undo**.
 
+Shared prompts can affect future work in other workspaces. Check the name and review the proposed wording in the conversation before confirming. The card hides the prompt text. A later edit invalidates the request.
+
 Creating an agent profile requires confirmation. Check the agent, the new profile name and the automatic approval choice before confirming. You can also cancel to keep the existing profiles.
 
 You can undo a change to an agent’s MCP support switch. Setting or clearing the agent’s MCP configuration path requires confirmation, including any switch change in the same request. The card hides the local path.

@@ -52,10 +52,7 @@ func (h *Handlers) writeSharedPrompt(ctx context.Context, msg *ws.Message,
 	if !h.canWriteSharedPrompts(ctx) {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "Shared prompt writes require org.config.manage", nil)
 	}
-	var req struct {
-		Name    string `json:"name"`
-		Content string `json:"content"`
-	}
+	var req sharedPromptWrite
 	if err := json.Unmarshal(msg.Payload, &req); err != nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "Invalid shared prompt payload", nil)
 	}
@@ -89,4 +86,9 @@ func (h *Handlers) sharedPromptWriteError(msg *ws.Message, err error) (*ws.Messa
 		h.logger.Error("failed to save shared prompt", zap.Error(err))
 	}
 	return ws.NewError(msg.ID, msg.Action, code, message, nil)
+}
+
+type sharedPromptWrite struct {
+	Name    string `json:"name"`
+	Content string `json:"content"`
 }

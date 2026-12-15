@@ -2,6 +2,8 @@ import type { AssistantHold } from "@/lib/types/assistant-hold";
 
 /** Localized action names; unknown actions fall back to the backend summary. */
 const ACTION_KEYS: Record<string, string> = {
+  "mcp.create_shared_prompt": "chat:holdPromptCreate",
+  "mcp.update_shared_prompt": "chat:holdPromptEdit",
   "mcp.create_agent_profile": "agents:createProfile",
   "mcp.update_agent_profile": "agents:editProfile",
   "mcp.update_mcp_config": "chat:holdMCPReplace",
@@ -34,6 +36,7 @@ export function holdActionName(hold: AssistantHold, t: (key: string) => string):
     );
   }
   if (hold.action === "mcp.update_settings") {
+    if (target === "shared_prompt") return t("chat:holdPromptEdit");
     if (target === "agent_profile") return t("agents:editProfile");
     if (target === "agent_profile_mcp") return t("chat:holdMCPReplace");
     if (target === "executor") return t("chat:holdActionUpdateExecutor");
@@ -87,6 +90,14 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 };
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
+  if (hold.affected[0]?.kind === "shared_prompt")
+    return hold.affected
+      .map((item) => {
+        if (item.kind === "prompt_content") return t("chat:holdPromptContent");
+        if (item.kind === "prompt_name") return [t("chat:holdPromptName"), item.id].join(" ");
+        return item.name || item.id;
+      })
+      .join(", ");
   if (hold.action === "mcp.add_branch_to_task" || hold.action === "mcp.add_workspace_sources")
     return sourceNames(hold, t);
   if (hold.affected[1]?.kind === "review_old") {

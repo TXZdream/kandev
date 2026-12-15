@@ -122,3 +122,22 @@ it("distinguishes review actions and preserves the order of same-number fork lin
     holdActionName({ ...hold, affected: [task, { ...current, kind: "review_unlink" }] }, t),
   ).toBe("chat:holdReviewUnlink");
 });
+
+it("describes shared prompt renames and hidden content edits through either tool", () => {
+  const t = (key: string) => key;
+  const hold = {
+    action: "mcp.update_settings",
+    affected: [
+      { kind: "shared_prompt", id: "p", name: "Before" },
+      { kind: "prompt_name", id: "After" },
+      { kind: "prompt_content", id: "content" },
+    ],
+  } as AssistantHold;
+  expect(holdActionName(hold, t)).toBe("chat:holdPromptEdit");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Before, chat:holdPromptName After, chat:holdPromptContent",
+  );
+  expect(holdActionName({ ...hold, action: "mcp.create_shared_prompt" }, t)).toBe(
+    "chat:holdPromptCreate",
+  );
+});

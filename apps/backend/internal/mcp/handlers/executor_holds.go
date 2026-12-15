@@ -13,7 +13,7 @@ import (
 
 const executorProfileKind = "executor_profile"
 
-type heldExecutorChange struct {
+type heldSettingsChange struct {
 	Request json.RawMessage
 	Version time.Time
 }
@@ -106,7 +106,7 @@ func (h *Handlers) previewExecutorChange(ctx context.Context, msg *ws.Message, p
 		objects = append(objects, workflowmodels.HoldObject{Kind: "profile_name", ID: name, Name: name})
 	}
 	objects = append(objects, executorChangeFields(req.fields)...)
-	payload, err := json.Marshal(heldExecutorChange{Request: msg.Payload, Version: version})
+	payload, err := json.Marshal(heldSettingsChange{Request: msg.Payload, Version: version})
 	if err != nil {
 		return nil, err
 	}
@@ -143,6 +143,9 @@ func executorChangeFields(raw map[string]json.RawMessage) []workflowmodels.HoldO
 }
 
 func restoreHeldCall(ctx context.Context, hold *workflowmodels.AssistantHold) (context.Context, json.RawMessage, error) {
+	if isPromptHold(hold) {
+		return restorePromptCall(ctx, hold)
+	}
 	if isProfileHold(hold) {
 		return restoreProfileCall(ctx, hold)
 	}
@@ -150,7 +153,7 @@ func restoreHeldCall(ctx context.Context, hold *workflowmodels.AssistantHold) (c
 	case ws.ActionMCPInvokePluginTool:
 		return restorePluginCall(ctx, hold)
 	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPUpdateSettings:
-		var change heldExecutorChange
+		var change heldSettingsChange
 		if json.Unmarshal(hold.Payload, &change) != nil || len(change.Request) == 0 {
 			return ctx, nil, errors.New("invalid executor confirmation")
 		}

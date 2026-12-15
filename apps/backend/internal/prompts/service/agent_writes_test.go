@@ -5,6 +5,7 @@ import (
 	"testing"
 
 	"github.com/kandev/kandev/internal/prompts/models"
+	"github.com/kandev/kandev/internal/prompts/store"
 	"github.com/stretchr/testify/require"
 )
 
@@ -55,4 +56,31 @@ func TestAgentPromptWrites(t *testing.T) {
 	expansions, err := svc.ResolvePromptReferences(ctx, "Apply @review")
 	require.NoError(t, err)
 	require.Equal(t, []PromptReferenceExpansion{{Name: "review", Content: "Revised"}}, expansions)
+}
+
+func TestAgentPromptRevisionRejectsRecreationAndConcurrentRename(t *testing.T) {
+	svc, cleanup := createService(t)
+	t.Cleanup(cleanup)
+	ctx := context.Background()
+	original, err := svc.CreatePrompt(ctx, "approval", "Initial")
+	require.NoError(t, err)
+	require.NoError(t, svc.DeletePrompt(ctx, original.ID))
+	replacement, err := svc.CreatePrompt(ctx, original.Name, "Replacement")
+	require.NoError(t, err)
+	require.NotEqual(t, original.ID, replacement.ID)
+	// A matching timestamp alone cannot authorize a different prompt.
+	wrongID := WithAgentPromptRevision(ctx, original.ID, replacement.UpdatedAt)
+	_, err = svc.UpdatePromptContentForAgent(wrongID, original.Name, "Unexpected")
+	require.ErrorIs(t, err, store.ErrPromptWriteRejected)
+	stale := WithAgentPromptRevision(ctx, replacement.ID, replacement.UpdatedAt)
+	name := "approval-renamed"
+	_, err = svc.UpdatePrompt(ctx, replacement.ID, &name, nil)
+	require.NoError(t, err)
+	body := "Unreviewed"
+	_, err = svc.UpdatePromptForAgent(stale, replacement.ID, nil, &body)
+	require.ErrorIs(t, err, store.ErrPromptWriteRejected)
+	current, err := svc.GetPromptByID(ctx, replacement.ID)
+	require.NoError(t, err)
+	require.Equal(t, name, current.Name)
+	require.Equal(t, "Replacement", current.Content)
 }

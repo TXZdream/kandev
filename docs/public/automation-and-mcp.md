@@ -1596,23 +1596,27 @@ Configuration and external MCP clients expose `create_shared_prompt_kandev` and
 { "name": "review-policy", "content": "Check correctness and test coverage." }
 ```
 
-Creation fails if the exact name already exists. Update replaces the full content
-of an existing, case-sensitive name and cannot rename it. Names allow up to 512
-UTF-8 bytes, content up to 1 MiB; surrounding whitespace is trimmed. Success
-returns the same saved-prompt fields as `get_shared_prompt_kandev`.
+Creation fails if the exact name already exists. Update replaces the full
+content of an existing, case-sensitive name and cannot rename it. Names allow
+up to 512 UTF-8 bytes and content up to 1 MiB after trimming whitespace.
+External MCP clients receive the same saved-prompt fields as
+`get_shared_prompt_kandev` on success.
 
-**Built-in prompts cannot be changed by agents.** Every custom prompt can be
-updated through the existing authorized MCP write tools, including prompts
-created in Settings and prompts that were previously marked as protected. The
-`allow_agent_edits` response field remains for compatibility: it is `true` for
-custom prompts and `false` for built-ins. It does not control a stored permission.
-Generic `update_settings_kandev` writes can change custom prompt names and
-content, but cannot change agent-edit eligibility.
+**Agents cannot change built-in prompts or prompts managed by Prompt Sync.**
+Agents with `org.config.manage` can edit local custom prompts and overrides,
+including prompts created in Settings or previously marked as protected.
+The `allow_agent_edits` response field reports whether a prompt is editable.
+It does not control a stored permission. Generic `update_settings_kandev`
+writes can change a local prompt's name and content.
 
-Configuration assistants should create or update a shared prompt only when the
-operator explicitly requests or agrees to the change. The backend does not
-verify that request or agreement. Authorized prompt writes require
-`org.config.manage`. Read the saved prompt back after writing it. Apply requested
+Task and configuration conversations wait for confirmation before creating or
+editing a shared prompt. This includes edits through `update_settings_kandev`.
+The tool returns `awaiting_user_confirmation` and a hold ID. Wait for the
+outcome in the conversation before using the prompt. The card shows the name
+and any proposed rename. It hides the prompt text. Review the proposed wording
+in the conversation before confirming. If anyone edits the prompt first,
+request a fresh change. External MCP clients apply authorized writes directly.
+Read the saved prompt back after writing it. Apply requested
 shared prompt changes before changing workflow steps that inject them, then read
 back both the prompts and steps. Successful writes refresh open prompt settings
 pages and affect future `@name` expansions. They preserve unsaved editor drafts

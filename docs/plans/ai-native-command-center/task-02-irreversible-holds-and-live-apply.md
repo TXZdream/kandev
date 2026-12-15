@@ -202,3 +202,14 @@ Both devices showed a warning after the card disappeared and retained !42.
 An attended coordinator test also forced removal and rollback failures.
 Both links remained visible to the provider and private error details
 stayed out of the confirmation outcome.
+
+The dedicated prompt tools and generic settings edits use confirmation
+for organization-wide writes in attended conversations. The prompt text
+stays out of the card and queued result. Agent edits check the original
+prompt ID and timestamp before the store performs its conditional write.
+External MCP clients keep the direct response contract.
+Desktop and mobile Chromium verified a held creation, a stale settings
+edit refused after a manual save, and a fresh confirmation after reload.
+External MCP tests verified direct writes and preserved editor drafts.
+The prompt service also rejected a different prompt with a reused name
+and matching timestamp.
