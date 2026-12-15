@@ -48,7 +48,8 @@ test("saves custom dwell and disabled hover without changing explicit expansion"
   await expect(toggle).not.toBeChecked();
   await expect(delay).toHaveValue("1200");
   await testPage.goto("/board");
-  await sidebar.getByRole("button", { name: "Collapse sidebar", exact: true }).click();
+  // The collapsed rail is remembered from the first visit.
+  await expect(sidebar).toHaveAttribute("data-collapsed", "true");
   await testPage.mouse.move(600, 400);
   await expect(sidebar).toHaveCSS("width", "56px");
   await testPage.clock.pauseAt(await testPage.evaluate(() => Date.now() + 100));

@@ -106,7 +106,7 @@ test.describe("Background work viewer", () => {
     await expect(summary).not.toContainText("unknown");
 
     await summary.getByTestId("background-work-view-all-button").click();
-    const overview = testPage.getByTestId("background-work-overview");
+    const overview = testPage.getByTestId("background-work-mobile-overview");
     await expect(overview).toBeVisible();
     await expect(overview.getByText("Background Work", { exact: true })).toHaveCount(0);
     await expect(testPage.getByTestId("background-work-tab-active")).toContainText("Active (2)");
