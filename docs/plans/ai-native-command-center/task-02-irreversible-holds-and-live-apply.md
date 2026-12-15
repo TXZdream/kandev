@@ -227,3 +227,17 @@ Desktop and mobile Chromium passed all 14 Task Thread parity cases. The
 automation scenario exercised creation, a stale trigger rejected after a
 manual parent edit, approval after reload, disabling the rule and zero runs.
 The automation, MCP handler and MCP server packages passed in full.
+
+Review automation requests from attended sessions use one preview for
+GitHub, GitLab and the provider-neutral tool. The original session and
+task must still match. Each card identifies the affected reviews,
+switches and provider-scoped prompt edits. Private snapshots compare
+prompt hashes, target sets, heads and switch values before execution.
+Each provider transaction verifies the selected rows again. A provider
+failure can follow a successful write on another provider, so the failure
+message directs users to check both before retrying. Tests cover
+cancellation, duplicate approval, stale heads, stale switches and prompt
+changes, including provider store rollback.
+Desktop and mobile Chromium exercised the common tool on a linked GitLab
+MR. The card showed both states. Auto-fix stayed off before confirmation
+and turned on after a reload and approval. Auto-merge stayed off.

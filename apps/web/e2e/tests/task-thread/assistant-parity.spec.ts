@@ -452,3 +452,62 @@ test("automation and trigger changes wait for approval in the task thread", asyn
     if (rule) await apiClient.wsRequest("automation.delete", { id: rule.id });
   }
 });
+
+test("review automation waits for confirmation on the linked MR", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const { workspaceId, repositoryId, agentProfileId } = seedData;
+  await apiClient.configureGitLab(workspaceId, GITLAB_HOST);
+  await apiClient.updateRepository(repositoryId, {
+    provider: "gitlab",
+    provider_host: GITLAB_HOST,
+    provider_owner: "platform",
+    provider_name: "kandev",
+    pull_before_worktree: false,
+  });
+  await apiClient.mockGitLabAddMRs(workspaceId, GITLAB_PROJECT, [
+    gitLabMR(53, "Check delivery", { state: "open", head_branch: "review-automation" }),
+  ]);
+  const task = await apiClient.createTaskWithAgent(workspaceId, "Review settings", agentProfileId, {
+    workflow_id: seedData.workflowId,
+    workflow_step_id: seedData.startStepId,
+    repository_ids: [repositoryId],
+    description: 'e2e:message("Review ready")',
+  });
+  const session = task.session_id!;
+  await waitForAgentMessage(apiClient, session, "Review ready", 30_000);
+  await waitForSessionDone(apiClient, task.id, session, "wait for review setup", 30_000);
+  await apiClient.linkTaskGitLabMR(workspaceId, {
+    task_id: task.id,
+    repository_id: repositoryId,
+    mr_url: `${GITLAB_HOST}/${GITLAB_PROJECT}/-/merge_requests/53`,
+  });
+  const args = {
+    target: { scope: "association", provider: "gitlab", repository_id: repositoryId, number: 53 },
+    patch: { auto_merge_enabled: false, auto_fix_enabled: true },
+  };
+  await apiClient.addUserMessage(
+    task.id,
+    session,
+    [
+      `e2e:mcp:kandev:update_task_change_request_automation_kandev(${JSON.stringify(args)})`,
+      'e2e:message("Review options requested")',
+    ].join("\n"),
+  );
+  await waitForAgentMessage(apiClient, session, "Review options requested", 30_000);
+  await testPage.goto(`/t/${task.id}`);
+  const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+  await expect(card).toContainText("GitLab !53");
+  await expect(card).toContainText("Auto-merge Disabled");
+  await expect(card).toContainText("Auto-fix Enabled");
+  const options = () => apiClient.getTaskMRAutomationOptions(task.id);
+  expect((await options()).auto_fix_enabled).toBe(false);
+  await assertNoDocumentHorizontalOverflow(testPage);
+  await testPage.reload();
+  await card.getByTestId("hold-confirm").click();
+  await expect.poll(async () => (await options()).auto_fix_enabled).toBe(true);
+  expect((await options()).auto_merge_enabled).toBe(false);
+});

@@ -75,6 +75,8 @@ The Assistant also asks before changing an executor or creating or updating an e
 
 When the Assistant links, unlinks or replaces a pull request or merge request, check the task, repository and review number. A replacement shows the current and proposed links. Confirming changes the task association without merging or closing the review. If a replacement fails, check the task header before retrying. Both links can remain if the code host cannot finish the change or roll it back.
 
+When the Assistant changes review automation, check the linked PRs or MRs and each switch. Auto-merge can merge eligible changes without asking again. Auto-fix and notifications can start agent work. A custom auto-fix prompt applies to the task on the named provider. Its text stays off the card. If confirmation fails, check each provider before retrying. Changes on one provider can succeed even if the other fails.
+
 Before the Assistant attaches a folder, repository or branch worktree, check the task, paths and branches on the confirmation card. The agent can read attached files. Removing access later cannot take back what it read or clean up branches and worktrees. Cancel if the location is unfamiliar. Changing the comparison base of an existing repository still supports **Undo**.
 
 Before you confirm an automation change, check which triggers will be active. They can start work immediately. Disabling the automation stops active runs and cancels retries. The card hides instructions and trigger configuration. You can reveal the webhook secret in the automation editor.

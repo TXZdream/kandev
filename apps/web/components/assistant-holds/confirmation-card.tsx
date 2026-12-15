@@ -28,9 +28,7 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
   async function decide(decision: "confirm" | "cancel") {
     const result = await resolve(decision);
     if (result?.status === "failed")
-      toast.warning(
-        reviewActionKey(result) ? t("chat:holdReviewFailed") : t("chat:holdActionFailed"),
-      );
+      toast.warning(t(reviewFailureKey(result) ?? "chat:holdActionFailed"));
   }
   return (
     <>
@@ -81,6 +79,7 @@ export function ConfirmationCard({
   const { t } = useTranslation();
   const hold = useAssistantHold(initial.id) ?? initial;
   const names = holdAffectedNames(hold, t);
+  const failureKey = reviewFailureKey(hold);
   const outcomeKey = hold.status === "held" ? null : OUTCOME_KEYS[hold.status];
   return (
     <section
@@ -103,12 +102,8 @@ export function ConfirmationCard({
         </>
       ) : (
         <p role="status" className="mt-2 text-xs text-muted-foreground">
-          {hold.status === "failed" && reviewActionKey(hold)
-            ? t("chat:holdReviewFailed")
-            : t(outcomeKey)}
-          {hold.status === "failed" && hold.error && !reviewActionKey(hold)
-            ? `: ${hold.error}`
-            : ""}
+          {hold.status === "failed" && failureKey ? t(failureKey) : t(outcomeKey)}
+          {hold.status === "failed" && hold.error && !failureKey ? `: ${hold.error}` : ""}
         </p>
       )}
     </section>
@@ -116,6 +111,7 @@ export function ConfirmationCard({
 }
 
 function impactKey(hold: AssistantHold) {
+  if (hold.affected[0]?.kind === "review_automation") return "chat:holdReviewAutomationEffects";
   if (isAutomationHold(hold)) return "chat:holdAutomationEffects";
   if (hold.affected[0]?.kind === "shared_prompt") return "chat:holdPromptEffects";
   if (reviewActionKey(hold)) return "chat:holdReviewEffects";
@@ -124,4 +120,9 @@ function impactKey(hold: AssistantHold) {
   if (action === "mcp.add_branch_to_task" || action === "mcp.add_workspace_sources")
     return "chat:holdSourceEffects";
   return "chat:holdIrreversible";
+}
+
+function reviewFailureKey(hold: AssistantHold) {
+  if (hold.affected[0]?.kind === "review_automation") return "chat:holdReviewAutomationFailed";
+  return reviewActionKey(hold) ? "chat:holdReviewFailed" : null;
 }

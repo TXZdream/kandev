@@ -53,6 +53,9 @@ func holdsInteractiveSurface(surface mcpprofile.Surface) bool {
 // and answers the agent that the user must confirm it. It returns nil when
 // the call runs now.
 func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+	if isReviewAutomation(msg.Action) {
+		return h.holdReviewAutomation(ctx, msg)
+	}
 	if msg.Action == ws.ActionMCPCreateAutomation {
 		return h.holdAutomationCreation(ctx, msg)
 	}
@@ -252,6 +255,8 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		return nil, holdFailure(hold, response)
 	}
 	switch hold.Action {
+	case ws.ActionMCPUpdateTaskChangeRequestAutomation, ws.ActionMCPUpdateTaskPRAutomation, ws.ActionMCPUpdateTaskMRAutomation:
+		return nil, nil
 	case ws.ActionMCPCreateSharedPrompt, ws.ActionMCPUpdateSharedPrompt, ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateSettings, ws.ActionMCPUpdateMcpConfig, ws.ActionMCPUpdateAgentProfile, ws.ActionMCPUpdateAgent:
 		return nil, nil
 	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPCreateAgentProfile, ws.ActionMCPCreateAutomation:
@@ -345,6 +350,9 @@ func (h *Handlers) archiveTaskInScope(ctx context.Context, taskID string) (*serv
 }
 
 func holdFailure(hold *workflowmodels.AssistantHold, response *ws.Message) error {
+	if isReviewAutomation(hold.Action) {
+		return errors.New("review automation could not be applied in full, check current settings on each provider before retrying")
+	}
 	if isReviewLinkAction(hold.Action) {
 		return errors.New("review link change failed, check the task’s current links before retrying")
 	}

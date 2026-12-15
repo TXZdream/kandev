@@ -15,6 +15,7 @@ import (
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
 	"github.com/jmoiron/sqlx"
+	"github.com/kandev/kandev/internal/task/contract"
 
 	dbutil "github.com/kandev/kandev/internal/db"
 	"github.com/kandev/kandev/internal/db/dialect"
@@ -3953,6 +3954,10 @@ func (s *Store) UpdateTaskCIOptionsWithPRAutomation(
 	prPatch TaskPRAutomationOptionsPatch,
 	reviewerChanged bool,
 ) (*TaskCIOptions, error) {
+	state, err := contract.ReviewedAutomation(ctx, "github", taskID)
+	if err != nil || (state != nil && len(state.Reviews) != len(targets)) {
+		return nil, contract.ErrReviewChanged
+	}
 	writeCtx := context.WithoutCancel(ctx)
 	tx, err := s.db.BeginTxx(writeCtx, nil)
 	if err != nil {
@@ -3990,6 +3995,10 @@ func (s *Store) updateTaskCIOptionsTx(
 	if err := tx.GetContext(ctx, &previous,
 		tx.Rebind(`SELECT * FROM github_task_ci_options WHERE task_id = ?`), taskID); err != nil {
 		return err
+	}
+	state, err := contract.ReviewedAutomation(ctx, "github", taskID)
+	if err != nil || (state != nil && state.PromptHash != contract.ReviewPromptHash(previous.AutoFixPromptOverride)) {
+		return contract.ErrReviewChanged
 	}
 	autoFixSet, autoFixValue := boolPatchValue(patch.AutoFixEnabled)
 	autoMergeSet, autoMergeValue := boolPatchValue(patch.AutoMergeEnabled)
@@ -4211,6 +4220,9 @@ func (s *Store) updateTaskPRAutomationOptionsTx(
 		) VALUES (?, ?, ?, ?, ?)
 		ON CONFLICT(task_id, repository_id, pr_number) DO NOTHING`),
 		taskID, repositoryID, prNumber, now, now); err != nil {
+		return err
+	}
+	if err := checkReviewedPR(ctx, tx, taskID, repositoryID, prNumber); err != nil {
 		return err
 	}
 	var previous TaskPRAutomationOptions

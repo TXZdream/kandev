@@ -2,6 +2,9 @@ import type { AssistantHold } from "@/lib/types/assistant-hold";
 
 /** Localized action names; unknown actions fall back to the backend summary. */
 const ACTION_KEYS: Record<string, string> = {
+  "mcp.update_task_pr_automation": "chat:holdReviewAutomation",
+  "mcp.update_task_mr_automation": "chat:holdReviewAutomation",
+  "mcp.update_task_change_request_automation": "chat:holdReviewAutomation",
   "mcp.create_automation": "automations:newAutomation",
   "mcp.create_shared_prompt": "chat:holdPromptCreate",
   "mcp.update_shared_prompt": "chat:holdPromptEdit",
@@ -96,6 +99,7 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 };
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
+  if (hold.affected[0]?.kind === "review_automation") return reviewAutomationNames(hold, t);
   if (isAutomationHold(hold)) return automationNames(hold, t);
   if (hold.affected[0]?.kind === "shared_prompt")
     return hold.affected
@@ -212,6 +216,26 @@ function automationNames(hold: AssistantHold, t: (key: string) => string) {
       if (item.id === "enabled") return state(item.name);
       const key = AUTOMATION_FIELDS[item.id];
       return [key ? t(key) : item.id, item.name].filter(Boolean).join(" ");
+    })
+    .join(", ");
+}
+
+const REVIEW_SWITCHES: Record<string, string> = {
+  auto_fix_enabled: "github:autoFix",
+  auto_merge_enabled: "github:autoMerge",
+  prompt_on_review_requested: "gitlab:mrAutomationReviewRequestedLabel",
+  prompt_on_merged: "github:merged",
+  prompt_on_closed: "github:closed",
+};
+
+function reviewAutomationNames(hold: AssistantHold, t: (key: string) => string) {
+  return hold.affected
+    .map((item) => {
+      if (item.kind === "review_prompt")
+        return [item.name, t("github:taskAutoFixPrompt")].join(" ");
+      if (item.kind !== "review_switch") return item.name || item.id;
+      const state = t(item.name === "enabled" ? "chat:holdAutomationOn" : "chat:holdAutomationOff");
+      return [t(REVIEW_SWITCHES[item.id]), state].join(" ");
     })
     .join(", ");
 }

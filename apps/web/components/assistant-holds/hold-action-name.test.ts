@@ -165,3 +165,20 @@ it("distinguishes a disabled trigger from its enabled automation", () => {
   expect(holdActionName(hold, t)).toBe("chat:holdTriggerEdit");
   expect(holdAffectedNames(hold, t)).toBe("Daily, webhook t, chat:holdAutomationOn");
 });
+
+it("shows the selected review and explicit off switches without prompt text", () => {
+  const hold = {
+    action: "mcp.update_task_change_request_automation",
+    affected: [
+      { kind: "review_automation", id: "t", name: "Ship release" },
+      { kind: "review_target", id: "r", name: "GitLab !42 (platform/repo)" },
+      { kind: "review_switch", id: "auto_merge_enabled", name: "disabled" },
+      { kind: "review_prompt", id: "github", name: "GitHub" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("chat:holdReviewAutomation");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Ship release, GitLab !42 (platform/repo), github:autoMerge chat:holdAutomationOff, GitHub github:taskAutoFixPrompt",
+  );
+});

@@ -9,6 +9,8 @@ import (
 	"time"
 
 	"github.com/jmoiron/sqlx"
+	"github.com/kandev/kandev/internal/db/dialect"
+	"github.com/kandev/kandev/internal/task/contract"
 )
 
 const createMRAutomationTablesSQL = `
@@ -298,6 +300,10 @@ func (s *Store) UpdateTaskMRAutomationOptionsWithMRs(
 	ctx context.Context, taskID string, patch TaskMRAutomationPatch, reviewerUsername *string,
 	ids []MRIdentity, switches TaskMRAutomationSwitchPatch,
 ) (*TaskMRAutomationOptions, error) {
+	state, err := contract.ReviewedAutomation(ctx, "gitlab", taskID)
+	if err != nil || (state != nil && switches.HasAny() && len(state.Reviews) != len(ids)) {
+		return nil, contract.ErrReviewChanged
+	}
 	tx, err := s.db.BeginTxx(ctx, nil)
 	if err != nil {
 		return nil, err
@@ -327,13 +333,24 @@ func updateTaskMRAutomationOptionsTx(
 		ON CONFLICT(task_id) DO NOTHING`), taskID, now, now); err != nil {
 		return err
 	}
+	state, err := contract.ReviewedAutomation(ctx, "gitlab", taskID)
+	if err != nil {
+		return err
+	}
+	lock := ""
+	if state != nil && dialect.IsPostgres(tx.DriverName()) {
+		lock = " FOR UPDATE"
+	}
 	var previous TaskMRAutomationOptions
 	if err := tx.GetContext(ctx, &previous, tx.Rebind(
 		`SELECT `+mrAutomationOptionsSelectCols+`
-		 FROM gitlab_task_mr_options WHERE task_id = ?`), taskID); err != nil {
+		 FROM gitlab_task_mr_options WHERE task_id = ?`+lock), taskID); err != nil {
 		return err
 	}
 
+	if state != nil && state.PromptHash != contract.ReviewPromptHash(previous.AutoFixPromptOverride) {
+		return contract.ErrReviewChanged
+	}
 	promptSet := patch.AutoFixPromptOverride != nil
 	promptValue := normalizedMRPromptOverride(patch.AutoFixPromptOverride)
 	reviewerSet := reviewerUsername != nil
@@ -480,6 +497,9 @@ func applyMRSwitchPatchTx(
 		) VALUES (?, ?, ?, ?, ?, ?)
 		ON CONFLICT(task_id, repository_id, project_path, mr_iid) DO NOTHING`),
 		taskID, id.RepositoryID, id.ProjectPath, id.MRIID, now, now); err != nil {
+		return err
+	}
+	if err := checkReviewedMR(ctx, tx, taskID, id); err != nil {
 		return err
 	}
 	var previous TaskMRAutomationOptionsForMR

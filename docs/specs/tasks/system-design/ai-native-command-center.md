@@ -204,18 +204,17 @@ workspace_changes:
   stop sessions and release worktrees. Workspace source and branch
   attachment can grant file access and create worktrees. Confirm against
   the current caller, target, permissions, resolved paths and branches.
-  Review link changes verify task write access, repository identity and
-  the affected PR or MR links again at confirmation.
-  Shared prompt writes require organization authority on preview and
-  replay. Both tools hide content and bind edits to the observed prompt
-  ID and revision.
-  Automation creation and edits require workspace authority. Bind edits
-  to the automation and selected trigger revisions at write time. Show
-  names, fields and enablement. Omit prompts, config and webhook secrets.
-  Executor profile creation and updates show the target and field names.
-  Capture the observed executor or profile version privately and verify it
-  on replay. Use conditional writes for profile updates and return only
-  the profile ID and name to the session.
+  Recheck task write access, repository and review links at confirmation.
+  PR/MR automation binds each selected provider, target, head, switch
+  state and prompt hash. Recheck inside each provider transaction. A
+  later provider failure can leave earlier writes applied.
+  Shared prompt writes recheck organization access, hide content and
+  bind the prompt ID and revision. Automation writes recheck workspace
+  authority and condition edits on parent and trigger revisions. Show
+  names, fields and switches. Omit prompts, config and webhook secrets.
+  Executor profile cards show targets and fields. Verify private executor
+  or profile versions on replay, condition updates on those versions
+  and return only profile ID and name.
 - `settings` uses the validated resource target and field paths. Executor
   and executor profile changes use the same confirmation cards as the
   dedicated tools. The settings adapter authorizes before the preview and
