@@ -740,3 +740,15 @@ func (s *Service) clearDetachedWorktree(ctx context.Context, taskID, path string
 	}
 	return store.ClearTaskWorktreeDetached(ctx, taskID, path)
 }
+
+// PreviewReportedWorktree resolves the task-relative path and branch without attaching it.
+func (s *Service) PreviewReportedWorktree(ctx context.Context, taskID, path, branch string) (WorkspaceSourceInput, error) {
+	state, err := s.inspectAdoptableWorktree(ctx, AdoptWorktreeRequest{TaskID: taskID, Path: path, CheckoutBranch: branch, Source: WorktreeAdoptionSourceReported})
+	if err != nil {
+		return WorkspaceSourceInput{}, err
+	}
+	if state.repository == nil {
+		return WorkspaceSourceInput{}, ErrWorktreeNotAdoptable
+	}
+	return WorkspaceSourceInput{Kind: WorkspaceSourceRepository, RepositoryID: state.repository.ID, CheckoutBranch: state.candidate.Branch, LocalPath: state.candidate.Path}, nil
+}

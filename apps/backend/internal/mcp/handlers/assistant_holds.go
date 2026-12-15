@@ -53,6 +53,9 @@ func holdsInteractiveSurface(surface mcpprofile.Surface) bool {
 // and answers the agent that the user must confirm it. It returns nil when
 // the call runs now.
 func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+	if isSourceAction(msg.Action) {
+		return h.holdWorkspaceSources(ctx, msg)
+	}
 	if ctx.Value(holdConfirmedKey{}) != nil {
 		return nil, nil
 	}
@@ -222,7 +225,7 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		CallerSessionID: hold.SessionID,
 		Surface:         mcpprofile.Surface(hold.Surface),
 	})
-	ctx = context.WithValue(ctx, holdConfirmedKey{}, true)
+	ctx = context.WithValue(ctx, holdConfirmedKey{}, hold)
 	ctx, payload, err := restoreHeldCall(ctx, hold)
 	if err != nil {
 		return nil, err
@@ -237,6 +240,9 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		return nil, nil
 	}
 	if response.Type == ws.MessageTypeError {
+		if isSourceAction(hold.Action) {
+			return nil, errors.New("workspace sources could not be attached, check the target and access before retrying")
+		}
 		if isProfileHold(hold) {
 			return nil, errors.New("configuration change failed, check your permissions and the latest configuration")
 		}
@@ -249,7 +255,7 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		return nil, errors.New(payload.Message)
 	}
 	switch hold.Action {
-	case ws.ActionMCPUpdateSettings, ws.ActionMCPUpdateMcpConfig, ws.ActionMCPUpdateAgentProfile, ws.ActionMCPUpdateAgent:
+	case ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateSettings, ws.ActionMCPUpdateMcpConfig, ws.ActionMCPUpdateAgentProfile, ws.ActionMCPUpdateAgent:
 		return nil, nil
 	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPCreateAgentProfile:
 		// The profile DTO can contain scripts and environment values.
@@ -283,6 +289,9 @@ func holdOutcomeMessage(hold *workflowmodels.AssistantHold, result json.RawMessa
 
 func holdSubject(hold *workflowmodels.AssistantHold) string {
 	subject := hold.Summary
+	if isSourceAction(hold.Action) {
+		return subject + " (" + hold.ID + ")"
+	}
 	for _, object := range hold.Affected {
 		name := object.Name
 		if name == "" {

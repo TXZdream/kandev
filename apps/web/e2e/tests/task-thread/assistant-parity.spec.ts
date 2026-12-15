@@ -1,5 +1,8 @@
+import { mkdtempSync } from "node:fs";
+import { join } from "node:path";
+import { assertNoDocumentHorizontalOverflow } from "../../helpers/layout-assertions";
 import { test, expect } from "../../fixtures/test-base";
-import { waitForAgentMessage } from "../../helpers/session";
+import { waitForAgentMessage, waitForSessionDone } from "../../helpers/session";
 
 test("a task agent edits a workflow and the thread restores its Undo after reload", async ({
   testPage,
@@ -91,4 +94,65 @@ test("task edits show their previous values and guard later edits", async ({
     "undone",
   );
   expect(await title()).toBe("Initial title");
+});
+
+test("source access waits for a decision in the task thread", async ({
+  backend,
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const folder = mkdtempSync(join(backend.tmpDir, "thread-docs-"));
+  const args = { sources: [{ kind: "folder", local_path: folder, display_name: "Manuals" }] };
+  const branch = {
+    repository_id: seedData.repositoryId,
+    base_branch: "main",
+    checkout_branch: "feature/manuals",
+  };
+  const task = await apiClient.createTaskWithAgent(
+    seedData.workspaceId,
+    "Review manuals",
+    seedData.agentProfileId,
+    {
+      description: [
+        `e2e:mcp:kandev:add_workspace_sources_kandev(${JSON.stringify(args)})`,
+        `e2e:mcp:kandev:add_branch_to_task_kandev(${JSON.stringify(branch)})`,
+        'e2e:message("Source requests finished")',
+      ].join("\n"),
+      workflow_id: seedData.workflowId,
+      workflow_step_id: seedData.startStepId,
+      executor_profile_id: seedData.worktreeExecutorProfileId,
+      repository_ids: [seedData.repositoryId],
+    },
+  );
+  await waitForAgentMessage(apiClient, task.session_id!, "Source requests finished", 30_000);
+  await waitForSessionDone(apiClient, task.id, task.session_id!, "wait for source request", 30_000);
+  const before = await apiClient.getTask(task.id);
+  expect(before.workspace_folders ?? []).toHaveLength(0);
+  expect(before.repositories).toHaveLength(1);
+  await testPage.goto(`/t/${task.id}`);
+  const cards = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+  const worktree = cards.filter({ hasText: "Attach a branch worktree" });
+  await expect(worktree).toContainText(branch.checkout_branch);
+  await assertNoDocumentHorizontalOverflow(testPage);
+  await worktree.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(worktree).toHaveCount(0);
+  await testPage.reload();
+  const source = cards.filter({ hasText: "Attach workspace sources" });
+  await expect(source).toContainText(folder);
+  await expect(source).toContainText("Manuals");
+  await expect(source).toContainText("The agent can read");
+  const confirmed = testPage.waitForResponse(
+    (response) =>
+      response.request().method() === "POST" &&
+      response.url().includes(`/workspaces/${seedData.workspaceId}/holds/`) &&
+      response.url().endsWith("/confirm"),
+  );
+  await source.getByTestId("hold-confirm").click();
+  expect(await (await confirmed).json()).toMatchObject({ hold: { status: "confirmed" } });
+  expect((await apiClient.getTask(task.id)).workspace_folders?.map((f) => f.display_name)).toEqual([
+    "Manuals",
+  ]);
+  expect((await apiClient.getTask(task.id)).repositories).toHaveLength(1);
 });

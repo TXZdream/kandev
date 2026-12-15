@@ -261,5 +261,8 @@
   "changeReceiptWorkspaceUpdated": "已更新工作区“{{workspace}}”",
   "changeReceiptConfigAgent": "默认配置智能体",
   "changeReceiptEnvironment": "默认环境",
+  "holdSources": "挂载工作区资源",
+  "holdBranch": "挂载分支工作树",
+  "holdSourceEffects": "智能体将能读取挂载的文件。之后移除访问权限也无法收回已读取的内容，已创建的分支和工作树也会保留。",
   "holdArchiveEffects": "归档会停止运行中的会话，还可能删除托管工作区。恢复任务无法找回这些工作内容。"
 }

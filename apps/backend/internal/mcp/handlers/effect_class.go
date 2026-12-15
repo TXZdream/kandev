@@ -22,6 +22,8 @@ const (
 
 // irreversibleActions can have effects that Kandev cannot restore.
 var irreversibleActions = map[string]string{
+	ws.ActionMCPAddBranchToTask:       "Attach branch worktree",
+	ws.ActionMCPAddWorkspaceSources:   "Attach workspace sources",
 	ws.ActionMCPArchiveTask:           "Archive task",
 	ws.ActionMCPDeleteTask:            "Delete task",
 	ws.ActionMCPDeleteWorkflow:        "Delete workflow",
@@ -57,8 +59,8 @@ var reversibleActions = []string{
 	ws.ActionMCPUpdateTaskMRAutomation, ws.ActionMCPResolveAgentPermission,
 	ws.ActionMCPCreateTask, ws.ActionMCPCreateTaskFromGoal, ws.ActionMCPUpdateTask, ws.ActionMCPSetTaskTitle, ws.ActionMCPLinkTaskPR,
 	ws.ActionMCPUnlinkTaskPR, ws.ActionMCPReplaceTaskPR, ws.ActionMCPManageTaskChangeRequest,
-	ws.ActionMCPAddTaskDependency, ws.ActionMCPRemoveTaskDependency, ws.ActionMCPAddBranchToTask,
-	ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateRepositoryBaseBranch, ws.ActionMCPStepComplete,
+	ws.ActionMCPAddTaskDependency, ws.ActionMCPRemoveTaskDependency,
+	ws.ActionMCPUpdateRepositoryBaseBranch, ws.ActionMCPStepComplete,
 	ws.ActionMCPMessageTask, ws.ActionMCPStopTask, ws.ActionMCPSendTaskMessage, ws.ActionMCPStopTaskSession,
 	ws.ActionMCPSpawnSession, ws.ActionMCPCreateTaskPlan, ws.ActionMCPUpdateTaskPlan, ws.ActionMCPEditTaskPlan,
 	ws.ActionMCPRestoreTaskPlanRevision, ws.ActionMCPShowWalkthrough, ws.ActionMCPDeleteWalkthrough,

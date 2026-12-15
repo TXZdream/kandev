@@ -261,5 +261,8 @@
   "changeReceiptWorkspaceUpdated": "ワークスペース「{{workspace}}」を更新しました",
   "changeReceiptConfigAgent": "既定の設定エージェント",
   "changeReceiptEnvironment": "既定の環境",
+  "holdSources": "ワークスペースにソースを追加",
+  "holdBranch": "ブランチのワークツリーを追加",
+  "holdSourceEffects": "エージェントは追加したファイルを読み取れます。後でアクセスを取り消しても、読み取った内容は回収できず、作成したブランチとワークツリーは残ります。",
   "holdArchiveEffects": "アーカイブすると実行中のセッションは停止し、管理対象のワークスペースが削除されることがあります。タスクを復元しても作業内容は戻りません。"
 }

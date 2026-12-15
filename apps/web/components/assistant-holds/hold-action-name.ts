@@ -8,6 +8,8 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.invoke_plugin_tool": "chat:holdActionRunPluginTool",
   "mcp.create_executor_profile": "chat:holdActionCreateExecutorProfile",
   "mcp.update_executor_profile": "chat:holdActionUpdateExecutorProfile",
+  "mcp.add_branch_to_task": "chat:holdBranch",
+  "mcp.add_workspace_sources": "chat:holdSources",
   "mcp.archive_task": "tasks:archiveTask",
   "mcp.delete_task": "chat:holdActionDeleteTask",
   "mcp.delete_workflow": "chat:holdActionDeleteWorkflow",
@@ -83,6 +85,8 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 };
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
+  if (hold.action === "mcp.add_branch_to_task" || hold.action === "mcp.add_workspace_sources")
+    return sourceNames(hold, t);
   const profile = hold.affected.some((item) => item.kind === "profile_field")
     ? profileFieldLabels(t)
     : undefined;
@@ -117,4 +121,17 @@ function executorLabel(hold: AssistantHold, id: string) {
   )
     return "executors:ownershipExecutor";
   return EXECUTOR_FIELDS[id];
+}
+
+function sourceNames(hold: AssistantHold, t: (key: string) => string) {
+  return hold.affected
+    .map((item) => {
+      if (item.kind === "base_branch") return [t("task:baseBranch"), item.id].join(" ");
+      if (item.kind === "checkout_branch") return [t("task:branch"), item.id].join(" ");
+      if ((item.kind === "folder" || item.kind === "repository") && item.name)
+        return [item.name, "(" + item.id + ")"].join(" ");
+
+      return item.name || item.id;
+    })
+    .join(", ");
 }

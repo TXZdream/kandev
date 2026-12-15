@@ -261,5 +261,8 @@
   "changeReceiptWorkspaceUpdated": "Espaço de trabalho «{{workspace}}» atualizado",
   "changeReceiptConfigAgent": "Agente de configuração predefinido",
   "changeReceiptEnvironment": "Ambiente predefinido",
+  "holdSources": "Anexar fontes ao espaço de trabalho",
+  "holdBranch": "Anexar uma árvore de trabalho de um ramo",
+  "holdSourceEffects": "O agente poderá ler os ficheiros anexados. Revogar o acesso mais tarde não anula as leituras nem remove os ramos e as árvores de trabalho criados.",
   "holdArchiveEffects": "O arquivo interrompe as sessões ativas e pode eliminar um espaço de trabalho gerido. Restaurar a tarefa não recupera esse trabalho."
 }

@@ -202,18 +202,17 @@ workspace_changes:
 
 - Each backend MCP action declares an effect class (`read`, `reversible`,
   `irreversible`, `settings`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
-  The guarded MCP dispatcher is the execution boundary every tool call passes
-  through, including raw WebSocket actions, so the class lives there rather
-  than on the agentctl tool registration. Registering an unclassed action
-  panics at startup, so a new tool cannot silently bypass the hold.
-- `irreversible` covers deletion of a task, workflow, workflow step, agent
-  profile, executor profile or task plan. Archive can stop sessions and
-  release worktrees, so confirmation binds the task to its workspace.
-  Creating and updating executor profiles also require confirmation.
-  The card lists the target and field names. The private request captures
-  the observed executor or profile version. Confirmation checks that version
-  before applying the change. Profile updates also use the existing
-  conditional write. Return only the profile ID and name to the session.
+  The guarded MCP dispatcher checks every call, including raw WebSocket
+  requests. Registration panics for unclassified actions.
+- `irreversible` covers deleting tasks, workflows, steps, profiles and
+  task plans. Archive binds the task to its workspace because it can
+  stop sessions and release worktrees. Workspace source and branch
+  attachment can grant file access and create worktrees. Confirm against
+  the current caller, target, permissions, resolved paths and branches.
+  Executor profile creation and updates show the target and field names.
+  Capture the observed executor or profile version privately and verify it
+  on replay. Use conditional writes for profile updates and return only
+  the profile ID and name to the session.
 - `settings` uses the validated resource target and field paths. Executor
   and executor profile changes use the same confirmation cards as the
   dedicated tools. The settings adapter authorizes before the preview and

@@ -1,7 +1,7 @@
 ---
 id: task-05-task-thread-and-workbench-removal
 title: Task Thread and removal of embedded IDE surfaces
-status: in_progress
+status: done
 wave: 2
 depends_on:
   - task-03-visual-world-and-shell
@@ -184,3 +184,7 @@ It moved the task into a completion stage, reopened it from Done, reloaded
 and followed the MR link in a new tab. The final destination was intercepted.
 Touch devices use the stage drawer even when all stage names fit.
 This verifies the runtime workflow locally. It does not publish a live MR.
+
+A scan of the built E2E JavaScript and CSS found no Dockview runtime,
+Monaco editor or diff worker provider signatures. The two supported
+terminal uses remain CLI agent sessions and agent sign-in.

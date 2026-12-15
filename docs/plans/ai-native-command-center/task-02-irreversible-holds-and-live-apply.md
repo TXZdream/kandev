@@ -172,3 +172,16 @@ tasks remain no-ops. Handler tests covered cross-workspace denial, replay
 through the handoff service, duplicate requests and automation behavior.
 Chromium confirmed the task was still active while the cleanup warning
 was visible, then verified its removal after confirmation.
+
+Attended folder, repository and branch attachment requires confirmation.
+The dispatcher verifies the originating session, target task, workspace
+and repository management access on preview and replay. Tests verified
+that a changed folder symlink or repository default invalidates the
+request. A fresh confirmation attached the requested folder or branch.
+
+Desktop and mobile Chromium exercised both decision orders on an
+explicit Worktree executor. The task kept one repository after cancellation
+and exposed the new folder only after approval. An earlier run with an
+unspecified executor failed to attach the folder. The materializer requires
+a supported executor, so this check does not establish support for an
+unspecified executor.

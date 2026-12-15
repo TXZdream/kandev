@@ -261,5 +261,8 @@
   "changeReceiptWorkspaceUpdated": "워크스페이스 “{{workspace}}” 업데이트 완료",
   "changeReceiptConfigAgent": "기본 설정 에이전트",
   "changeReceiptEnvironment": "기본 환경",
+  "holdSources": "워크스페이스 소스 연결",
+  "holdBranch": "브랜치 워크트리 연결",
+  "holdSourceEffects": "에이전트가 연결된 파일을 읽을 수 있습니다. 나중에 접근 권한을 취소해도 이미 읽은 내용은 회수할 수 없으며 생성한 브랜치와 워크트리는 남습니다.",
   "holdArchiveEffects": "보관하면 진행 중인 세션이 중지되고 관리형 워크스페이스가 삭제될 수 있습니다. 작업을 복원해도 해당 작업 내용은 복구되지 않습니다."
 }

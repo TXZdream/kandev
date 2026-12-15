@@ -76,7 +76,7 @@ cd apps && pnpm --filter @kandev/web test -- change-receipt
 
 ## Results
 
-Slice 1 (capability parity) implemented, uncommitted:
+Slice 1 (capability parity):
 
 - ADR `docs/decisions/2026-12-10-user-parity-assistant-tools.md` (proposed).
 - Configuration is a catalog-required package on `kanban-task`

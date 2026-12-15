@@ -85,11 +85,7 @@ export function ConfirmationCard({
       {names && <p className="mt-1 break-words text-sm text-muted-foreground">{names}</p>}
       {outcomeKey === null ? (
         <>
-          <p className="mt-1 text-xs text-muted-foreground">
-            {hold.action === "mcp.archive_task"
-              ? t("chat:holdArchiveEffects")
-              : t("chat:holdIrreversible")}
-          </p>
+          <p className="mt-1 text-xs text-muted-foreground">{t(impactKey(hold.action))}</p>
           <HoldActions hold={hold} />
         </>
       ) : (
@@ -100,4 +96,11 @@ export function ConfirmationCard({
       )}
     </section>
   );
+}
+
+function impactKey(action: string) {
+  if (action === "mcp.archive_task") return "chat:holdArchiveEffects";
+  if (action === "mcp.add_branch_to_task" || action === "mcp.add_workspace_sources")
+    return "chat:holdSourceEffects";
+  return "chat:holdIrreversible";
 }

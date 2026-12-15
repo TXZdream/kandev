@@ -86,3 +86,20 @@ it("distinguishes clearing an agent path from setting one without showing the pa
     expect(holdAffectedNames(clear, t)).toBe("Builder");
   }
 });
+
+it("keeps source identities visible alongside labels and distinguishes both branches", () => {
+  const hold = {
+    action: "mcp.add_workspace_sources",
+    affected: [
+      { kind: "folder", id: "/docs/internal", name: "Manuals" },
+      { kind: "repository", id: "repo-a", name: "App" },
+      { kind: "base_branch", id: "main" },
+      { kind: "checkout_branch", id: "feature/docs" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("chat:holdSources");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Manuals (/docs/internal), App (repo-a), task:baseBranch main, task:branch feature/docs",
+  );
+});

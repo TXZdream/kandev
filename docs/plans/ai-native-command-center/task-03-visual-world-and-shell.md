@@ -1,7 +1,7 @@
 ---
 id: task-03-visual-world-and-shell
 title: Replacement visual world, slim rail, single assistant host
-status: in_progress
+status: done
 wave: 1
 depends_on: []
 plan: plan.md
@@ -57,7 +57,7 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 ## Implementation acceptance conditions
 
 1. Direction contract recorded; tokens and `DESIGN.md` describe the same world.
-2. The rail renders only the four destinations; the assistant panel stays open
+2. The default rail includes the agreed folded Integrations group alongside the four destinations; the assistant panel stays open
    across route changes.
 3. Status indicators pass AA in light and dark with icon and label.
 

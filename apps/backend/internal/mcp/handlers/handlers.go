@@ -2418,28 +2418,27 @@ func (h *Handlers) handleSetTaskTitle(ctx context.Context, msg *ws.Message) (*ws
 	return ws.NewResponse(msg.ID, msg.Action, result)
 }
 
+type addBranchRequest struct {
+	TaskID         string `json:"task_id"`
+	RepositoryID   string `json:"repository_id"`
+	LocalPath      string `json:"local_path"`
+	GitHubURL      string `json:"github_url"`
+	BaseBranch     string `json:"base_branch"`
+	CheckoutBranch string `json:"checkout_branch"`
+	WorktreePath   string `json:"worktree_path"`
+}
+
 // handleAddBranchToTask attaches a new (repository, checkout_branch) pair to
 // an existing task. Mirrors create-time multi-repo attachment but additive:
 // the same repository may be added on a different branch, materializing a
 // second worktree under the task's directory.
 func (h *Handlers) handleAddBranchToTask(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
-	var req struct {
-		TaskID         string `json:"task_id"`
-		RepositoryID   string `json:"repository_id"`
-		LocalPath      string `json:"local_path"`
-		GitHubURL      string `json:"github_url"`
-		BaseBranch     string `json:"base_branch"`
-		CheckoutBranch string `json:"checkout_branch"`
-		WorktreePath   string `json:"worktree_path"`
-	}
+	var req addBranchRequest
 	if err := json.Unmarshal(msg.Payload, &req); err != nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "Invalid payload: "+err.Error(), nil)
 	}
 	if req.TaskID == "" {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "task_id is required", nil)
-	}
-	if req.WorktreePath != "" {
-		return h.handleReportedWorktreeAdoption(ctx, msg, req.TaskID, req.WorktreePath, req.BaseBranch, req.CheckoutBranch)
 	}
 	// Mutual exclusion across the three repo identifiers. resolveRepoInput
 	// applies a silent precedence (repository_id > github_url > local_path),
@@ -2454,6 +2453,9 @@ func (h *Handlers) handleAddBranchToTask(ctx context.Context, msg *ws.Message) (
 	if req.WorktreePath != "" && locatorCount > 0 {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation,
 			"worktree_path cannot be combined with repository_id, github_url, or local_path", nil)
+	}
+	if req.WorktreePath != "" {
+		return h.handleReportedWorktreeAdoption(ctx, msg, req.TaskID, req.WorktreePath, req.BaseBranch, req.CheckoutBranch)
 	}
 	// repository_id / local_path / github_url are all optional: the service
 	// defaults to the task's only repository (or its primary row) when none

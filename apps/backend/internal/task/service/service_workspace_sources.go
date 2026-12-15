@@ -231,7 +231,7 @@ func filterExactWorkspaceSourceDuplicates(existing []*models.TaskRepository, fol
 }
 
 func filterWorkspaceFolderDuplicate(input WorkspaceSourceInput, paths, names map[string]string) (WorkspaceSourceInput, bool, error) {
-	path, err := canonicalFolder(input.LocalPath)
+	path, err := CanonicalWorkspaceFolder(input.LocalPath)
 	if err != nil {
 		return input, false, fmt.Errorf("%w: %v", ErrInvalidWorkspaceSource, err)
 	}
@@ -349,7 +349,7 @@ func (s *Service) deriveLegacyWorkspaceSourceBranches(ctx context.Context, taskI
 }
 
 func prepareFolderWorkspaceSource(input WorkspaceSourceInput, seenPaths, seenNames map[string]bool) (*models.TaskWorkspaceFolder, error) {
-	path, err := canonicalFolder(input.LocalPath)
+	path, err := CanonicalWorkspaceFolder(input.LocalPath)
 	if err != nil {
 		return nil, fmt.Errorf("%w: %v", ErrInvalidWorkspaceSource, err)
 	}
@@ -735,7 +735,8 @@ func repositoryLocatorCount(in WorkspaceSourceInput) int {
 	return n
 }
 
-func canonicalFolder(path string) (string, error) {
+// CanonicalWorkspaceFolder resolves the directory used by previews and attachment.
+func CanonicalWorkspaceFolder(path string) (string, error) {
 	if path == "" {
 		return "", fmt.Errorf("folder source requires local_path")
 	}

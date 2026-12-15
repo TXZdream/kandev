@@ -251,8 +251,9 @@ cross-cutting requirements before closing the initiative.
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
   Work orders 01 and 02 remain open. All six workspace catalog
-  fields share one receipt and inverse. Audit repository selection and
-  source attachment.
+  fields share one receipt and inverse. Comparison base changes support
+  Undo. Adding sources and branch worktrees requires confirmation.
+  Audit remaining actions including pull request association changes.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
 - **Visual coverage (005).** Desktop and phone checks covered deletion,
@@ -280,5 +281,4 @@ cross-cutting requirements before closing the initiative.
   until one exists; the registration check enforces this.
 - **E2E churn.** Workbench specs are retired in work order 05; replacement
   coverage must land in the same PR.
-- **Visual world risk.** Work order 03 must finish its direction round and
-  `DESIGN.md` before 04 and 05 build screens.
+- **Visual world risk.** Keep the implemented shell and `DESIGN.md` aligned.
