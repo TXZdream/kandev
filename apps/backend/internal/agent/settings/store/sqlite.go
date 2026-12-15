@@ -687,14 +687,28 @@ func (r *sqliteRepository) UpdateAgent(ctx context.Context, agent *models.Agent)
 	if err != nil {
 		return err
 	}
-	result, err := r.db.ExecContext(ctx, r.db.Rebind(`
-		UPDATE agents SET workspace_id = ?, supports_mcp = ?, mcp_config_path = ?, tui_config = ?, updated_at = ?
-		WHERE id = ?
-	`), agent.WorkspaceID, dialect.BoolToInt(agent.SupportsMCP), agent.MCPConfigPath, tuiConfigJSON, agent.UpdatedAt, agent.ID)
+	query := `UPDATE agents SET workspace_id = ?, supports_mcp = ?, mcp_config_path = ?, tui_config = ?, updated_at = ?
+		WHERE id = ?`
+	args := []any{agent.WorkspaceID, dialect.BoolToInt(agent.SupportsMCP), agent.MCPConfigPath, tuiConfigJSON, agent.UpdatedAt, agent.ID}
+	version, guarded := ctx.Value(agentVersionKey{}).(agentVersion)
+	if guarded {
+		if version.id != agent.ID {
+			return ErrProfileChanged
+		}
+		query += " AND updated_at = ?"
+		args = append(args, version.at)
+	}
+	result, err := r.db.ExecContext(ctx, r.db.Rebind(query), args...)
 	if err != nil {
 		return err
 	}
-	rows, _ := result.RowsAffected()
+	rows, err := result.RowsAffected()
+	if err != nil {
+		return err
+	}
+	if rows == 0 && guarded {
+		return ErrProfileChanged
+	}
 	if rows == 0 {
 		return fmt.Errorf("agent not found: %s", agent.ID)
 	}
@@ -904,6 +918,9 @@ func (r *sqliteRepository) CreateAgentProfile(ctx context.Context, profile *mode
 	}
 	defer func() { _ = tx.Rollback() }()
 	if err := r.lockMembership(ctx, tx, "create-profile", profile.AgentID); err != nil {
+		return err
+	}
+	if err := checkProfileParent(ctx, tx, profile.AgentID); err != nil {
 		return err
 	}
 	if err := r.insertAgentProfile(ctx, tx, profile); err != nil {

@@ -78,7 +78,10 @@ func (c *Controller) UndoChange(ctx context.Context, workspaceID, changeID strin
 	if change.Status != models.ChangeStatusApplied {
 		return nil, models.ErrChangeNotUndoable
 	}
-	if change.Kind != models.ChangeKindWorkspaceDefaults && change.Kind != models.ChangeKindAgentProfile && change.Kind != models.ChangeKindMCPEnabled {
+	switch change.Kind {
+	case models.ChangeKindWorkspaceDefaults, models.ChangeKindAgentProfile, models.ChangeKindMCPEnabled, models.ChangeKindAgentMCP:
+	// These resources are workspace-scoped. Each inverse checks its own write permission.
+	default:
 		if err := c.svc.AuthorizeWorkflow(ctx, change.ContainerID); err != nil {
 			return nil, err
 		}

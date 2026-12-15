@@ -3,8 +3,11 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"errors"
+	"fmt"
 
 	"github.com/kandev/kandev/internal/task/models"
+	"github.com/kandev/kandev/internal/task/repository/repoerrors"
 	wfmodels "github.com/kandev/kandev/internal/workflow/models"
 )
 
@@ -21,12 +24,22 @@ type workspaceDefaultsSnapshot struct {
 func (s *Service) UpdateWorkspaceWithChange(
 	ctx context.Context, id string, req *UpdateWorkspaceRequest,
 ) (*models.Workspace, *wfmodels.WorkspaceChange, error) {
-	var before *models.Workspace
-	if req.DefaultAgentProfileID != nil && s.workflowChangeJournal != nil && !wfmodels.JournalDisabled(ctx) {
-		before, _ = s.workspaces.GetWorkspace(ctx, id)
+	if req.ACPIdleTimeoutMinutes != nil && *req.ACPIdleTimeoutMinutes <= 0 {
+		return nil, nil, fmt.Errorf("%w: must be greater than zero", ErrWorkspaceIdleTimeoutInvalid)
 	}
-	after, err := s.UpdateWorkspace(ctx, id, req)
-	if err != nil || before == nil || defaultAgentID(before) == defaultAgentID(after) {
+	workspace, err := s.workspaces.GetWorkspace(ctx, id)
+	if err != nil {
+		return nil, nil, err
+	}
+	if err := s.requireWorkspaceManage(ctx, workspace); err != nil {
+		return nil, nil, err
+	}
+	if req.ExpectedUpdatedAt != nil && !workspace.UpdatedAt.Equal(*req.ExpectedUpdatedAt) {
+		return nil, nil, repoerrors.ErrTaskVersionConflict
+	}
+
+	after, err := s.applyWorkspaceUpdate(ctx, workspace, req)
+	if err != nil || req.DefaultAgentProfileID == nil || s.workflowChangeJournal == nil || wfmodels.JournalDisabled(ctx) || defaultAgentID(workspace) == defaultAgentID(after) {
 		return after, nil, err
 	}
 	change := s.workflowChangeJournal.RecordResourceChange(ctx, wfmodels.ResourceChange{
@@ -34,7 +47,7 @@ func (s *Service) UpdateWorkspaceWithChange(
 		Kind:        wfmodels.ChangeKindWorkspaceDefaults,
 		ContainerID: after.ID,
 		ResourceID:  after.ID,
-		Before:      s.workspaceDefaultsSnapshot(ctx, before),
+		Before:      s.workspaceDefaultsSnapshot(ctx, workspace),
 		After:       s.workspaceDefaultsSnapshot(ctx, after),
 	})
 	return after, change, nil
@@ -75,7 +88,10 @@ func (s *Service) UndoWorkspaceDefaults(ctx context.Context, change *wfmodels.Wo
 	}
 	restored := before.DefaultAgentProfileID
 	_, err = s.UpdateWorkspace(wfmodels.WithoutJournal(ctx), workspace.ID, &UpdateWorkspaceRequest{
-		DefaultAgentProfileID: &restored,
+		DefaultAgentProfileID: &restored, ExpectedUpdatedAt: &workspace.UpdatedAt,
 	})
+	if errors.Is(err, repoerrors.ErrTaskVersionConflict) {
+		return wfmodels.ErrChangeResourceChanged
+	}
 	return err
 }

@@ -49,10 +49,14 @@ func (r *Repository) UpdateWorkspaceFields(ctx context.Context, id string, updat
 		query += optimisticUpdatedAtPredicate
 		args = append(args, *expected)
 	}
+	if update.ExpectedDefaultAgentID != nil {
+		query += " AND COALESCE(default_agent_profile_id, '') = ?"
+		args = append(args, *update.ExpectedDefaultAgentID)
+	}
 	query += " RETURNING " + workspaceSelectColumns
 	workspace, err := scanWorkspaceRow(r.db.QueryRowContext(ctx, r.db.Rebind(query), args...))
 	if errors.Is(err, sql.ErrNoRows) {
-		if expected != nil {
+		if expected != nil || update.ExpectedDefaultAgentID != nil {
 			return nil, repoerrors.ErrTaskVersionConflict
 		}
 		return nil, workspaceNotFoundError(id)

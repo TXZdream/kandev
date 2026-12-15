@@ -67,3 +67,20 @@ it("names every part of a mixed profile request through both tools", () => {
     expect(holdAffectedNames(hold, t)).toBe("Builder, agents:model, agents:commandPrefix");
   }
 });
+
+it("distinguishes clearing an agent path from setting one without showing the path", () => {
+  const t = (key: string) => key;
+  for (const action of ["mcp.update_agent", "mcp.update_settings"]) {
+    const hold = {
+      action,
+      affected: [{ kind: "agent", id: "a", name: "Builder" }],
+    } as AssistantHold;
+    expect(holdActionName(hold, t)).toBe("chat:holdAgentPathSet");
+    const clear = {
+      ...hold,
+      affected: [...hold.affected, { kind: "clear_path", id: "mcp_config_path" }],
+    };
+    expect(holdActionName(clear, t)).toBe("chat:holdAgentPathClear");
+    expect(holdAffectedNames(clear, t)).toBe("Builder");
+  }
+});

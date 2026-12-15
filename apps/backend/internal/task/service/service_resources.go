@@ -222,20 +222,11 @@ func (s *Service) getWorkspaceAction(ctx context.Context, id string, action mode
 
 // UpdateWorkspace updates an existing workspace
 func (s *Service) UpdateWorkspace(ctx context.Context, id string, req *UpdateWorkspaceRequest) (*models.Workspace, error) {
-	if req.ACPIdleTimeoutMinutes != nil && *req.ACPIdleTimeoutMinutes <= 0 {
-		return nil, fmt.Errorf("%w: must be greater than zero", ErrWorkspaceIdleTimeoutInvalid)
-	}
-	workspace, err := s.workspaces.GetWorkspace(ctx, id)
-	if err != nil {
-		return nil, err
-	}
-	if err := s.requireWorkspaceManage(ctx, workspace); err != nil {
-		return nil, err
-	}
-	if req.ExpectedUpdatedAt != nil && !workspace.UpdatedAt.Equal(*req.ExpectedUpdatedAt) {
-		return nil, repoerrors.ErrTaskVersionConflict
-	}
+	workspace, _, err := s.UpdateWorkspaceWithChange(ctx, id, req)
+	return workspace, err
+}
 
+func (s *Service) applyWorkspaceUpdate(ctx context.Context, workspace *models.Workspace, req *UpdateWorkspaceRequest) (*models.Workspace, error) {
 	update := workspaceFieldUpdate(req)
 	if req.UnitID != nil {
 		previousUnitID := workspace.UnitID
@@ -246,7 +237,12 @@ func (s *Service) UpdateWorkspace(ctx context.Context, id string, req *UpdateWor
 			update.UnitID = &workspace.UnitID
 		}
 	}
-	workspace, err = s.workspaces.UpdateWorkspaceFields(ctx, id, update, req.ExpectedUpdatedAt)
+	if req.DefaultAgentProfileID != nil && s.workflowChangeJournal != nil {
+		previous := defaultAgentID(workspace)
+		update.ExpectedDefaultAgentID = &previous
+	}
+	id := workspace.ID
+	workspace, err := s.workspaces.UpdateWorkspaceFields(ctx, id, update, req.ExpectedUpdatedAt)
 	if err != nil {
 		s.logger.Error("failed to update workspace", zap.String("workspace_id", id), zap.Error(err))
 		return nil, err

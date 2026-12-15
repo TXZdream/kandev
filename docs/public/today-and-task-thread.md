@@ -69,6 +69,10 @@ Deleting a task, workflow, workflow step, agent profile, executor profile, or ta
 
 The Assistant also asks before changing an executor or creating or updating an executor profile, including changes made through general settings. Check the executor or profile name and the list of settings involved. The card hides scripts and environment values. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.
 
+Creating an agent profile requires confirmation. Check the agent, the new profile name and the automatic approval choice before confirming. You can also cancel to keep the existing profiles.
+
+You can undo a change to an agent’s MCP support switch. Setting or clearing the agent’s MCP configuration path requires confirmation, including any switch change in the same request. The card hides the local path.
+
 If a profile edit includes a command prefix, CLI flags, environment variables, dynamic routing or other settings without Undo, the Assistant waits for you to approve the whole request. For example, if you ask for a new name and a command prefix together, the name stays unchanged until you confirm. The card shows the affected fields and hides their values. Cancel and ask for a separate change if you only want part of the request.
 
 Replacing the MCP server list requires confirmation. The card shows the profile, any change to the MCP switch, and the names of servers to set or remove. Commands, environment variables and headers stay hidden. If the configuration changed after the request, ask the Assistant to prepare a new one.

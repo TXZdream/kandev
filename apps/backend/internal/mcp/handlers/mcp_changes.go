@@ -60,6 +60,20 @@ func (h *Handlers) canChangeMCP(ctx context.Context, request settingsUpdateReque
 		h.settingsOperations != nil && h.settingsOperations.AuthorizeSettingsMutation(ctx, request.Target, request.Changes) == nil
 }
 
+func (h *Handlers) prepareSettingsChange(ctx context.Context, msg *ws.Message, request settingsUpdateRequest) (preparedMCPChange, error) {
+	if request.Target.ResourceType == agentResource {
+		return h.prepareAgentUpdate(ctx, msg, request)
+	}
+	return h.prepareMCPChange(ctx, msg, request)
+}
+
+func heldSwitchState(enabled bool) string {
+	if enabled {
+		return "on"
+	}
+	return "off"
+}
+
 func (h *Handlers) prepareMCPChange(ctx context.Context, msg *ws.Message, request settingsUpdateRequest) (preparedMCPChange, error) {
 	prepared := preparedMCPChange{ctx: ctx, commit: func() {}}
 	principal, ok := mcpscope.PrincipalFromContext(ctx)
@@ -115,10 +129,7 @@ func (h *Handlers) holdMCPServers(ctx context.Context, msg *ws.Message, principa
 	}
 	sort.Slice(servers, func(i, j int) bool { return servers[i].ID < servers[j].ID })
 	if patch.enabled != nil {
-		state := "off"
-		if *patch.enabled {
-			state = "on"
-		}
+		state := heldSwitchState(*patch.enabled)
 		objects = append(objects, wfmodels.HoldObject{Kind: "mcp_enabled", ID: state})
 	}
 	return h.storeAssistantHold(ctx, &stored, principal, "Replace MCP servers", append(objects, servers...))

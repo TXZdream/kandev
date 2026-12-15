@@ -19,6 +19,7 @@ const agentProfileResource = "agent_profile"
 func (h *Handlers) registerProfileInverse() {
 	if h.workflowSvc != nil && h.agentSettingsCtrl != nil {
 		h.workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindAgentProfile, h.undoProfileEdit)
+		h.workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindAgentMCP, h.undoAgentSwitch)
 		if h.mcpConfigSvc != nil {
 			h.workflowSvc.RegisterChangeInverse(wfmodels.ChangeKindMCPEnabled, h.undoMCPEnabled)
 		}

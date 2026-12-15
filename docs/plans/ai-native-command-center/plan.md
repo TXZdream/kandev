@@ -242,20 +242,22 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 Work order results describe the implemented slices. Check the following
 cross-cutting requirements before closing the initiative.
 
-- **Receipts and confirmation (001.3–001.6).** The eleven inverse operations
+- **Receipts and confirmation (001.3–001.6).** The twelve inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, workflow settings, task fields, stage and workflow moves,
   repository comparison bases, the workspace default agent, agent profile
-  preferences and the MCP switch. Confirmation covers
+  preferences, profile MCP enablement and agent MCP support. Confirmation covers
   six deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
-  attended plugin writes. Work orders 01 and 02 remain open. Agent MCP
-  paths and profile creation still need exact undo or confirmation. Audit
-  other settings writes against their actual effects. Registration alone
-  cannot verify that contract. Keep live application scoped to workflow
+  attended plugin writes, agent MCP path changes and agent profile creation.
+  Work orders 01 and 02 remain open. The default agent now has the same undo
+  path in generic settings and the manual picker. Audit other workspace
+  defaults, repository selection, source attachment and task tree archival.
+  Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
-- **Visual coverage (005).** Verify the complete decision flow across
-  themes and narrow layouts. The dedicated Inbox retains its separate
+- **Visual coverage (005).** Deletion confirmations passed desktop and
+  phone checks in both themes with reduced motion. Extend the same contrast
+  and interaction checks to other decision types. The dedicated Inbox retains its separate
   count. The Today badge follows the active workspace across routes. Keep the collapsed Integrations entry for
   provider and plugin pages.
 - **Delivery (003.6).** Local pushes and simulated provider association

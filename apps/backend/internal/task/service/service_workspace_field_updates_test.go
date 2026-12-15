@@ -155,6 +155,7 @@ func TestWorkspaceFieldUpdatesConcurrentSQLite(t *testing.T) {
 					{ACPIdleSuspensionEnabled: settingsPointer(true), ACPIdleTimeoutMinutes: settingsPointer(45)},
 				}
 				if pair == "defaults_description" {
+					f[0].service.SetWorkflowChangeJournal(&recordingChangeJournal{})
 					requests = [2]*UpdateWorkspaceRequest{
 						{DefaultExecutorID: settingsPointer("new-executor"), DefaultAgentProfileID: settingsPointer("new-agent")},
 						{Description: settingsPointer("Saved description")},
@@ -400,4 +401,20 @@ func TestWorkspaceFieldUpdatesAdmissionAndFailures(t *testing.T) {
 			assertSettingsEvent(t, f[i], result[i].row)
 		}
 	})
+}
+
+func TestWorkspaceDefaultAgentReceiptRejectsStaleSnapshot(t *testing.T) {
+	f := settingsServices(t)
+	journal := &recordingChangeJournal{}
+	f[0].service.SetWorkflowChangeJournal(journal)
+	result := settingsOverlap(t, f, 0, [2]*UpdateWorkspaceRequest{
+		{DefaultAgentProfileID: settingsPointer("stale-agent")},
+		{DefaultAgentProfileID: settingsPointer("latest-agent")},
+	})
+	require.ErrorIs(t, result[0].err, repoerrors.ErrTaskVersionConflict)
+	require.Empty(t, journal.changes)
+	require.Empty(t, f[0].bus.GetPublishedEvents())
+	row, err := f[0].gate.Repository.GetWorkspace(t.Context(), "settings-row")
+	require.NoError(t, err)
+	require.Equal(t, settingsPointer("latest-agent"), row.DefaultAgentProfileID)
 }

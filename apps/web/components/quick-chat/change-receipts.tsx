@@ -66,6 +66,12 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   if (change.kind === "workflow_step.create") {
     return t("changeReceiptStepCreated", { name: stepName(change) });
   }
+  if (change.kind === "agent.supports_mcp") {
+    const enabled = (change.after as { supports_mcp?: boolean } | null)?.supports_mcp;
+    return t(enabled ? "changeReceiptAgentSupportOn" : "changeReceiptAgentSupportOff", {
+      name: snapshotText(change.after, "agent_name"),
+    });
+  }
   if (change.kind === "agent_profile_mcp.enabled") {
     const enabled = (change.after as { enabled?: boolean } | null)?.enabled;
     return t(enabled ? "changeReceiptMCPEnabled" : "changeReceiptMCPDisabled", {

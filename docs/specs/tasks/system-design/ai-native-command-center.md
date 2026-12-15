@@ -223,6 +223,11 @@ workspace_changes:
   request in the same conditional update. Preserve the request during
   execution and keep public metadata for history. This transition does
   not rewrite previously resolved rows.
+- Journal the agent MCP support switch as `agent.supports_mcp`. Hold a
+  path edit with its accompanying switch, or a profile creation, against
+  the parent agent revision. Check organization configuration permission
+  at preview and confirmation. Guard the update or insert in the store.
+  Expose the agent, profile name, field labels and switch intent only.
 - Replacing a profile's MCP server map can change executable commands
   and external destinations. In an attended conversation, hold the entire
   request, including any accompanying enable or disable switch. Expose

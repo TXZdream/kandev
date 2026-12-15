@@ -22,7 +22,23 @@ function configSessionRunner(apiClient: ApiClient, seedData: SeedData, testPage:
         prompt,
       );
     } else {
-      await apiClient.addUserMessage(session.task_id, session.session_id, prompt);
+      // A confirmation queues a follow-up turn. Only retry explicit busy rejections.
+      const { task_id, session_id } = session;
+      await expect
+        .poll(
+          async () => {
+            try {
+              await apiClient.addUserMessage(task_id, session_id, prompt);
+              return true;
+            } catch (error) {
+              if (error instanceof Error && error.message.includes("Agent is currently processing"))
+                return false;
+              throw error;
+            }
+          },
+          { timeout: 30_000 },
+        )
+        .toBe(true);
     }
     return runAndWait(testPage, apiClient, session.task_id, marker);
   };
@@ -321,8 +337,9 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
   const originalProfile = await apiClient.getAgentProfile(seedData.agentProfileId);
   const originalMcp = await apiClient.getAgentProfileMcpConfig(seedData.agentProfileId);
   const { agents } = await apiClient.listAgents();
-  const firstAgent = agents[0];
   const mockAgent = getMockAgent(agents);
+  const firstAgent = agents.find((agent) => agent.id !== mockAgent.id && agent.name !== "dynamic");
+  if (!firstAgent) throw new Error("A second agent is required to test the MCP switch");
   const initialProfileCount = (mockAgent.profiles ?? []).length;
   try {
     const page = await runConfig(
@@ -331,13 +348,18 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
         ["kandev-configuration", "list_agent_profiles_kandev", { agent_id: firstAgent.id }],
         [
           "kandev-configuration",
-          "create_agent_profile_kandev",
-          { agent_id: mockAgent.id, name: "E2E Created Profile", model: "mock-fast" },
+          "update_agent_kandev",
+          { agent_id: firstAgent.id, supports_mcp: !firstAgent.supports_mcp },
         ],
         [
           "kandev-configuration",
-          "update_agent_kandev",
-          { agent_id: firstAgent.id, supports_mcp: true },
+          "create_agent_profile_kandev",
+          {
+            agent_id: mockAgent.id,
+            name: "E2E Created Profile",
+            model: "mock-fast",
+            auto_approve: false,
+          },
         ],
         [
           "kandev-configuration",
@@ -372,9 +394,24 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
         timeout: 10_000,
       });
     });
-    await test.step("agent can update an agent", async () => {
-      const { agents: updated } = await apiClient.listAgents();
-      expect(updated.find((a) => a.id === firstAgent.id)?.supports_mcp).toBe(true);
+    await test.step("new profile waits for confirmation and an agent switch can be undone independently", async () => {
+      const readAgent = async (id: string) =>
+        (await apiClient.listAgents()).agents.find((a) => a.id === id);
+      expect((await readAgent(firstAgent.id))?.supports_mcp).toBe(!firstAgent.supports_mcp);
+      const create = testPage
+        .getByTestId("task-thread-decisions")
+        .getByTestId("confirmation-card")
+        .filter({ hasText: "E2E Created Profile" });
+      await expect(create).toContainText("Create profile");
+      await expect(create).toContainText(mockAgent.name);
+      expect((await readAgent(mockAgent.id))?.profiles).toHaveLength(initialProfileCount);
+      await create.getByTestId("hold-confirm").click();
+      await expect(create).toHaveCount(0);
+      expect((await readAgent(mockAgent.id))?.profiles).toHaveLength(initialProfileCount + 1);
+      const receipt = testPage.getByTestId("change-receipt").filter({ hasText: "MCP support for" });
+      await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+      await expect(receipt).toHaveAttribute("data-status", "undone");
+      expect((await readAgent(firstAgent.id))?.supports_mcp).toBe(firstAgent.supports_mcp);
     });
     await test.step("agent can update an agent profile name", async () => {
       const { agents: updated } = await apiClient.listAgents();
@@ -510,6 +547,32 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
         })
         .toBe(false);
       expect(await getProfiles()).toHaveLength(initialProfileCount);
+    });
+    await test.step("a private MCP path can be cancelled without modifying the agent", async () => {
+      const path = "private-test-path/mcp.json";
+      await runConfig(
+        [
+          [
+            "kandev-configuration",
+            "update_settings_kandev",
+            {
+              target: { resource_type: "agent", resource_id: firstAgent.id },
+              changes: { mcp_config_path: path },
+            },
+          ],
+        ],
+        "Agent update requested",
+      );
+      const card = testPage
+        .getByTestId("task-thread-decisions")
+        .getByTestId("confirmation-card")
+        .filter({ hasText: "Set agent MCP configuration path" });
+      await expect(card).toContainText(firstAgent.name);
+      await expect(card).not.toContainText(path);
+      await card.getByRole("button", { name: "Cancel", exact: true }).click();
+      await expect(card).toHaveCount(0);
+      const current = (await apiClient.listAgents()).agents.find((a) => a.id === firstAgent.id);
+      expect(current?.mcp_config_path).toBe(firstAgent.mcp_config_path);
     });
   } finally {
     await apiClient.updateAgentProfile(seedData.agentProfileId, {
@@ -707,4 +770,40 @@ test("executor listing and profile lifecycle use config-mode MCP", async ({
     const execAfter = afterDelete.find((e) => e.id === executor.id);
     expect(execAfter?.profiles?.find((p) => p.id === profile!.id)).toBeUndefined();
   });
+});
+
+test("workspace default changes from generic settings can be undone from their conversation", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const readDefault = async () => {
+    const { workspaces } = await apiClient.listWorkspaces();
+    const workspace = workspaces.find((item) => item.id === seedData.workspaceId);
+    if (!workspace) throw new Error("Missing workspace");
+    return workspace.default_agent_profile_id ?? "";
+  };
+  const original = await readDefault();
+  const updated = original === seedData.agentProfileId ? "" : seedData.agentProfileId;
+  const runConfig = configSessionRunner(apiClient, seedData, testPage);
+  await runConfig(
+    [
+      [
+        "kandev-configuration",
+        "update_settings_kandev",
+        {
+          target: { resource_type: "workspace", resource_id: seedData.workspaceId },
+          changes: { default_agent_profile_id: updated },
+        },
+      ],
+    ],
+    "Workspace default requested",
+  );
+  expect(await readDefault()).toBe(updated);
+  await testPage.reload();
+  const receipt = testPage.getByTestId("change-receipt").filter({ hasText: "Default agent for" });
+  await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(receipt).toHaveAttribute("data-status", "undone");
+  expect(await readDefault()).toBe(original);
 });

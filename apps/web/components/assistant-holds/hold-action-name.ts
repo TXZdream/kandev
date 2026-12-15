@@ -2,6 +2,7 @@ import type { AssistantHold } from "@/lib/types/assistant-hold";
 
 /** Localized action names; unknown actions fall back to the backend summary. */
 const ACTION_KEYS: Record<string, string> = {
+  "mcp.create_agent_profile": "agents:createProfile",
   "mcp.update_agent_profile": "agents:editProfile",
   "mcp.update_mcp_config": "chat:holdMCPReplace",
   "mcp.invoke_plugin_tool": "chat:holdActionRunPluginTool",
@@ -16,6 +17,16 @@ const ACTION_KEYS: Record<string, string> = {
 };
 
 export function holdActionName(hold: AssistantHold, t: (key: string) => string): string {
+  if (
+    hold.action === "mcp.update_agent" ||
+    (hold.action === "mcp.update_settings" && hold.affected[0]?.kind === "agent")
+  ) {
+    return t(
+      hold.affected.some((item) => item.kind === "clear_path")
+        ? "chat:holdAgentPathClear"
+        : "chat:holdAgentPathSet",
+    );
+  }
   if (hold.action === "mcp.update_settings") {
     if (hold.affected[0]?.kind === "agent_profile") return t("agents:editProfile");
     if (hold.affected[0]?.kind === "agent_profile_mcp") return t("chat:holdMCPReplace");
@@ -48,6 +59,13 @@ export function profileFieldLabels(t: (key: string) => string): Record<string, s
     copilot_selected_plugins: t("agents:copilotPluginsTitle"),
     dynamic: t("agents:dynamicProfileSettings"),
     force: t("agents:disableProfileAnyway"),
+    execution_grade: t("system:sessionCapacityGradeName"),
+    devin_sandbox_inherited: t("agents:devinSandboxLabel"),
+    provider_kind: t("agents:providerKindLabel"),
+    provider_base_url: t("agents:providerBaseUrlLabel"),
+    provider_api_key_secret_id: t("agents:providerApiKeyLabel"),
+    mcp_selection_mode: t("agents:cursorMcpSelectionMode"),
+    mcp_selected_servers: t("settings:mcpServers"),
   };
 }
 
@@ -64,9 +82,19 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 };
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
-  const profile = hold.affected[0]?.kind === "agent_profile" ? profileFieldLabels(t) : undefined;
+  const profile = hold.affected.some((item) => item.kind === "profile_field")
+    ? profileFieldLabels(t)
+    : undefined;
   return hold.affected
     .map((item) => {
+      if (item.kind === "clear_path") return "";
+      if (item.kind === "profile_approval")
+        return [
+          t("settings:autoApprove"),
+          t(
+            item.id === "on" ? "settings:builtinMcp.choices.on" : "settings:builtinMcp.choices.off",
+          ),
+        ].join(" ");
       if (item.kind === "profile_field") return profile?.[item.id] ?? item.id;
       if (item.kind === "mcp_enabled")
         return t(item.id === "on" ? "settings:mcpEnabled" : "settings:mcpDisabled");

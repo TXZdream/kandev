@@ -59,8 +59,12 @@ func TestWorkspaceDefaultAgentChangeIsJournaledAndUndone(t *testing.T) {
 }
 
 func TestWorkspaceDefaultAgentUndoConflictsAfterALaterChange(t *testing.T) {
-	svc, _ := newWorkspaceDefaultsFixture(t)
-	first := setDefaultAgent(t, svc, "profile-a")
+	svc, journal := newWorkspaceDefaultsFixture(t)
+	profile := "profile-a"
+	if _, err := svc.UpdateWorkspace(context.Background(), "ws-defaults", &UpdateWorkspaceRequest{DefaultAgentProfileID: &profile}); err != nil {
+		t.Fatal(err)
+	}
+	first := journal.only(t)
 	setDefaultAgent(t, svc, "profile-b")
 	if err := svc.UndoWorkspaceDefaults(context.Background(), first); !errors.Is(err, wfmodels.ErrChangeResourceChanged) {
 		t.Fatalf("undo after a later change: %v, want ErrChangeResourceChanged", err)

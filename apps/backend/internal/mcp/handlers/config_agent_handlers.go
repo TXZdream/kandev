@@ -37,7 +37,18 @@ func (h *Handlers) handleUpdateAgent(ctx context.Context, msg *ws.Message) (*ws.
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "agent_id is required", nil)
 	}
 
-	agent, err := h.agentSettingsCtrl.UpdateAgent(ctx, agentsettingscontroller.UpdateAgentRequest{
+	fields := map[string]json.RawMessage{}
+	if req.SupportsMCP != nil {
+		fields["supports_mcp"], _ = json.Marshal(*req.SupportsMCP)
+	}
+	if req.MCPConfigPath != nil {
+		fields["mcp_config_path"], _ = json.Marshal(*req.MCPConfigPath)
+	}
+	prepared, err := h.prepareAgentUpdate(ctx, msg, settingsUpdateRequest{Target: agentTarget(req.AgentID), Changes: fields})
+	if err != nil || prepared.response != nil {
+		return prepared.response, err
+	}
+	agent, err := h.agentSettingsCtrl.UpdateAgent(prepared.ctx, agentsettingscontroller.UpdateAgentRequest{
 		ID:            req.AgentID,
 		SupportsMCP:   req.SupportsMCP,
 		MCPConfigPath: req.MCPConfigPath,
@@ -46,6 +57,7 @@ func (h *Handlers) handleUpdateAgent(ctx context.Context, msg *ws.Message) (*ws.
 		h.logger.Error("failed to update agent", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to update agent", nil)
 	}
+	prepared.commit()
 	return ws.NewResponse(msg.ID, msg.Action, agent)
 }
 
@@ -129,7 +141,11 @@ func (h *Handlers) handleCreateAgentProfile(ctx context.Context, msg *ws.Message
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)
 	}
 
-	profile, err := h.agentSettingsCtrl.CreateProfile(ctx, agentsettingscontroller.CreateProfileRequestFromDTO(req))
+	prepared, err := h.prepareProfileCreation(ctx, msg, req.AgentID, req.Name, settings)
+	if err != nil || prepared.response != nil {
+		return prepared.response, err
+	}
+	profile, err := h.agentSettingsCtrl.CreateProfile(prepared.ctx, agentsettingscontroller.CreateProfileRequestFromDTO(req))
 	if err != nil {
 		h.logger.Error("failed to create agent profile", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to create agent profile: "+err.Error(), nil)

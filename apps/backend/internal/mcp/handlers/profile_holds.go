@@ -26,14 +26,15 @@ func (call heldProfileCall) matches(id string, version time.Time) bool {
 type confirmedProfileKey struct{}
 
 func isProfileHold(hold *wfmodels.AssistantHold) bool {
-	if hold.Action == ws.ActionMCPUpdateAgentProfile || hold.Action == ws.ActionMCPUpdateMcpConfig {
+	switch hold.Action {
+	case ws.ActionMCPUpdateAgentProfile, ws.ActionMCPUpdateMcpConfig, ws.ActionMCPUpdateAgent, ws.ActionMCPCreateAgentProfile:
 		return true
 	}
 	if hold.Action != ws.ActionMCPUpdateSettings || len(hold.Affected) == 0 {
 		return false
 	}
 	kind := hold.Affected[0].Kind
-	return kind == agentProfileResource || kind == mcpResource
+	return kind == agentProfileResource || kind == mcpResource || kind == agentResource
 }
 
 func restoreProfileCall(ctx context.Context, hold *wfmodels.AssistantHold) (context.Context, json.RawMessage, error) {

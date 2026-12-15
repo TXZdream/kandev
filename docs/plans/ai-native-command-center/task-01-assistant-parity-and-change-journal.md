@@ -157,3 +157,15 @@ covered no-op updates, stale undo and cross-workspace refusal.
 Chromium changed the comparison base from main to release/comparison
 through the configuration conversation. After a reload, Undo restored
 main on the same attachment, verified through the task API.
+
+An agent's MCP capability switch has its own receipt, separate from a
+profile's MCP server settings. Undo checks the caller's permission and the
+stored switch and uses a conditional agent update. It preserves the agent's
+current configuration path and keeps the path out of history.
+
+The generic settings API and manual default agent picker use the same
+workspace service journal. Chromium changed the default via MCP, reloaded
+the thread, clicked Undo and read the restored selection from the API.
+Two independent SQLite connections verified that a concurrent description
+edit survives and a competing default change prevents a stale receipt.
+Explicit version checks still reject all intervening saves.

@@ -151,3 +151,16 @@ Chromium verified that a catalog edit combining a name and command prefix
 left the name unchanged before confirmation. The card listed both fields
 without the command. After confirmation, both saved values matched the
 request and no partial preference receipt appeared.
+
+Agent profile creation and MCP path edits wait for confirmation of the
+complete request. The preview identifies the agent, new profile, supplied
+setting names and any explicit automatic approval choice. Path edits
+distinguish setting and clearing. Replay checks the parent agent revision
+and current permission. The store rejects stale edits and stale profile
+creation under the membership lock. The completion message for a new
+profile includes its ID and name without private launch settings.
+
+Chromium verified profile creation only after confirmation, independent
+undo of the MCP support switch and cancellation of a private path change.
+The cancellation card did not expose the proposed path and the stored
+path remained unchanged.

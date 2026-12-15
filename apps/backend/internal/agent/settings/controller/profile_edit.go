@@ -86,3 +86,19 @@ func recordProfileResult(ctx context.Context, result *dto.AgentProfileDTO) {
 		}
 	}
 }
+
+// AgentPreview excludes profile values, launcher configuration and local paths.
+type AgentPreview struct {
+	ID          string
+	Name        string
+	SupportsMCP bool
+	UpdatedAt   time.Time
+}
+
+func (c *Controller) AgentPreview(ctx context.Context, workspaceID, id string) (AgentPreview, error) {
+	agent, err := c.repo.GetAgent(ctx, id)
+	if err != nil || agent == nil || (agent.WorkspaceID != nil && *agent.WorkspaceID != "" && *agent.WorkspaceID != workspaceID) {
+		return AgentPreview{}, ErrAgentNotFound
+	}
+	return AgentPreview{agent.ID, agent.Name, agent.SupportsMCP, agent.UpdatedAt}, nil
+}

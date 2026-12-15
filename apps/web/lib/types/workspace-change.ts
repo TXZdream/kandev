@@ -4,6 +4,7 @@ export type WorkspaceChangeKind =
   | "workflow_step.create"
   | "workflow_step.update"
   | "workflow_step.reorder"
+  | "agent.supports_mcp"
   | "agent_profile_mcp.enabled"
   | "agent_profile.update"
   | "task.update"
