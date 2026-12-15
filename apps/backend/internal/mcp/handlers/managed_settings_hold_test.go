@@ -35,7 +35,7 @@ func TestManagedSettingsHold(t *testing.T) {
 		{"editor", map[string]any{"config": map[string]string{"command": "private-command"}, "enabled": false}, nil},
 		{"notification_provider", map[string]any{"config": map[string]string{"url": "private-url"}, "events": []string{"private-event"}}, nil},
 		{"runtime_flag", map[string]any{"override": nil}, nil},
-		{"storage_maintenance", map[string]any{"docker.build_cache_enabled": true, "orphan_grace_hours": 24}, map[string]bool{"confirm_dedicated_docker": true}},
+		{"storage_maintenance", map[string]any{"docker.build_cache_enabled": true, "orphan_grace_hours": 24, "storage_maintenance.go_cache.allow_cleanup_while_busy": true, "temporary_artifacts.enabled": false}, map[string]bool{"confirm_dedicated_docker": true}},
 	}
 	for _, tc := range cases {
 		t.Run(tc.kind, func(t *testing.T) {
@@ -73,6 +73,8 @@ func TestManagedSettingsHold(t *testing.T) {
 			if tc.kind == "storage_maintenance" {
 				require.Contains(t, string(raw), "confirm_dedicated_docker")
 				require.Contains(t, string(raw), "24")
+				require.Contains(t, held.Affected, wf.HoldObject{Kind: "managed_field", ID: "go_cache.allow_cleanup_while_busy", Name: "true"})
+				require.Contains(t, held.Affected, wf.HoldObject{Kind: "managed_field", ID: "temporary_artifacts.enabled", Name: "false"})
 			}
 			stub.state.Digest[0]++
 			stale, err := f.handlers.ConfirmHold(ctx, p.WorkspaceID, id)

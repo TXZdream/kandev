@@ -498,3 +498,21 @@ GitHub workspace settings. Undo restored both presets after a separate
 scope and credentials edit, and a second inverse failed the conflict
 check. Dispatcher confirmation and adapter persistence are separate
 tests. These checks did not contact a remote provider.
+
+### Managed settings parity
+
+Storage confirmations include the existing temporary artifact policy
+and the switch allowing Go cache cleanup during active work. Show the
+storage page's build disruption and permanent deletion warning when
+enabling that switch. Both settings share the normal admin check,
+confirmation and reviewed document digest.
+
+SQLite and isolated PostgreSQL 16.16 covered 18 storage fields, one
+runtime override and 17 utility, editor and notification fields. Tests
+compare qualified mixed patches with settings reads, check stale
+approvals and verify webhook configuration privately and redaction in
+public results. Utility tests exercised stored profile selection without
+a live resolver. No builds, notifications or cleanup runs were triggered
+by those settings. Both shuffled runs of 95 selected Go tests and 98 web
+tests passed, along with scoped lint, locale checks, the catalog check
+and the fast type check using the installed static tsrs binary.

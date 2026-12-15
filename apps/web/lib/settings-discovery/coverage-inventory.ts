@@ -1,4 +1,7 @@
 import contract from "./contract.generated.json";
+import { retiredWorkbenchPreferences, type SettingsContractDomain } from "./mutable-field-parity";
+
+export { validateMutableFieldParity } from "./mutable-field-parity";
 
 export type SettingsCoverageStatus = "supported" | "exception" | "pending";
 
@@ -137,16 +140,9 @@ const exception = ({
   recovery,
 });
 
-const retiredWorkbenchPreferences = new Set([
-  "agent_tab_close_behavior",
-  "changes_panel_layout",
-  "saved_layouts",
-  "review_auto_mark_on_scroll",
-  "lsp_auto_start_languages",
-  "lsp_status_location",
-  "markdown_preview_by_default",
-  "terminal_link_behavior",
-]);
+const userFields: SettingsContractDomain["fields"] | undefined = contract.domains.find(
+  (domain) => domain.resource_type === "user_settings",
+)?.fields;
 
 // This list is intentionally maintained from UI and domain inputs rather than
 // generated from the runtime catalog. The adapter slices in this change bind
@@ -238,17 +234,18 @@ const UI_SETTINGS_COVERAGE_INVENTORY: SettingsCoverageEvidence[] = [
   userSettingField("keyboard-shortcuts", "keyboard_shortcuts", "keyboard-shortcuts-card.tsx"),
   userSettingField("escape-cancels-agent", "escape_cancels_agent", "general-settings.tsx"),
   userSettingField("terminal", "terminal_font_size", "terminal-settings.tsx"),
-  ...Array.from(retiredWorkbenchPreferences, (fieldPath) =>
-    exception({
+  ...Array.from(retiredWorkbenchPreferences, (fieldPath) => {
+    const field = userFields?.find((entry) => entry.field_path === fieldPath);
+    return exception({
       id: `user-settings-${fieldPath.replaceAll("_", "-")}`,
       domain: "user_settings",
       fieldPath,
       category: "read-only",
-      reason: "Task Thread no longer uses this workbench preference.",
-      recovery: "Omit this key when updating personal settings.",
+      reason: field?.exception_reason ?? "",
+      recovery: field?.recovery ?? "",
       sourcePaths: source(USER_DTO_SOURCE, "apps/web/components/task-thread/task-thread.tsx"),
-    }),
-  ),
+    });
+  }),
   userSettingField("utility-defaults", "default_utility_model", "utility-agents-settings.tsx"),
   supported(
     "workflow-name",
@@ -569,61 +566,6 @@ export const SETTINGS_COVERAGE_INVENTORY: SettingsCoverageEvidence[] = [
       ),
   ),
 ];
-
-type SettingsContractDomain = {
-  resource_type: string;
-  fields: Array<{
-    field_path: string;
-    support: string;
-    writable?: boolean;
-    exception_reason?: string;
-    recovery?: string;
-  }>;
-};
-
-function matchesMutableFieldContract(
-  resourceType: string,
-  field: SettingsContractDomain["fields"][number],
-): boolean {
-  if (resourceType === "user_settings" && retiredWorkbenchPreferences.has(field.field_path)) {
-    return (
-      field.support === "exception" &&
-      !field.writable &&
-      Boolean(field.exception_reason?.trim() && field.recovery?.trim())
-    );
-  }
-  return field.support === "supported" && field.writable === true;
-}
-
-export function validateMutableFieldParity(
-  actualFields: Record<string, string[]>,
-  domains: SettingsContractDomain[],
-): string[] {
-  const errors: string[] = [];
-  for (const [resourceType, fields] of Object.entries(actualFields)) {
-    const domain = domains.find((candidate) => candidate.resource_type === resourceType);
-    if (!domain) {
-      errors.push(`${resourceType}: mutable DTO has no catalog domain`);
-      continue;
-    }
-    const catalogFields = new Set(
-      domain.fields
-        .filter((field) => matchesMutableFieldContract(resourceType, field))
-        .map((field) => field.field_path),
-    );
-    for (const fieldPath of fields) {
-      if (!catalogFields.has(fieldPath)) {
-        errors.push(`${resourceType}.${fieldPath}: mutable DTO field is missing from catalog`);
-      }
-    }
-    for (const fieldPath of catalogFields) {
-      if (!fields.includes(fieldPath)) {
-        errors.push(`${resourceType}.${fieldPath}: catalog field is missing from mutable DTO`);
-      }
-    }
-  }
-  return errors;
-}
 
 export function validateSettingsCoverageInventory(entries: SettingsCoverageEvidence[]): string[] {
   const errors: string[] = [];

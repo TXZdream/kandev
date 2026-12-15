@@ -554,14 +554,22 @@ func storageMaintenanceDomain() DomainDescriptor {
 		{"enabled", "Enabled", "boolean"}, {"check_interval_hours", "Check interval", "integer"}, {"idle_for_minutes", "Idle period", "integer"},
 		{"orphan_grace_hours", "Orphan grace", "integer"}, {"quarantine_retention_hours", "Quarantine retention", "integer"},
 		{"workspaces.enabled", "Workspace cleanup", "boolean"}, {"workspaces.dependency_cleanup_enabled", "Dependency cleanup", "boolean"},
-		{"kandev_containers.enabled", "Kandev containers", "boolean"}, {"go_cache.enabled", "Go cache", "boolean"}, {"go_cache.max_bytes", "Go cache limit", "integer"},
+		{"kandev_containers.enabled", "Kandev containers", "boolean"}, {"temporary_artifacts.enabled", "Inactive temporary file cleanup", "boolean"},
+		{"go_cache.allow_cleanup_while_busy", "Allow Go cache cleanup during active builds", "boolean"}, {"go_cache.enabled", "Go cache", "boolean"}, {"go_cache.max_bytes", "Go cache limit", "integer"},
 		{"docker.dedicated_daemon_acknowledged", "Dedicated Docker acknowledgement", "boolean"}, {"docker.build_cache_enabled", "Docker build cache", "boolean"},
 		{"docker.build_cache_keep_bytes", "Docker build cache limit", "integer"}, {"docker.build_cache_unused_hours", "Docker build cache age", "integer"},
 		{"docker.unused_images_enabled", "Unused image cleanup", "boolean"}, {"docker.unused_images_hours", "Unused image age", "integer"},
 	}
 	fields := make([]FieldDescriptor, 0, len(paths))
 	for _, item := range paths {
-		fields = append(fields, domainWritable("storage_maintenance", item.path, item.label, "Storage maintenance policy.", item.typ, owner, "org.settings.manage"))
+		description := "Storage maintenance policy."
+		switch item.path {
+		case "go_cache.allow_cleanup_while_busy":
+			description = "Allow scheduled Go cache cleanup during active tasks. Cache deletion is permanent and may interrupt builds."
+		case "temporary_artifacts.enabled":
+			description = "Include registered temporary files inactive for at least 24 hours in scheduled cleanup."
+		}
+		fields = append(fields, domainWritable("storage_maintenance", item.path, item.label, description, item.typ, owner, "org.settings.manage"))
 	}
 	domain := supportedDomain("storage", "storage_maintenance", "Storage maintenance", "Install-wide storage maintenance policy.", owner, ScopeInstallation, target, fields...)
 	domain.Operations[0].Options = map[string]any{

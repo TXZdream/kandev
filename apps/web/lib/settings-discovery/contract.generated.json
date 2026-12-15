@@ -3761,6 +3761,34 @@
           "settings_href": "/settings"
         },
         {
+          "key": "storage_maintenance.temporary_artifacts.enabled",
+          "field_path": "temporary_artifacts.enabled",
+          "label": "Inactive temporary file cleanup",
+          "description": "Include registered temporary files inactive for at least 24 hours in scheduled cleanup.",
+          "json_type": "boolean",
+          "support": "supported",
+          "classification": "writable",
+          "owner": "storage",
+          "writable": true,
+          "validator": "storage.storage_maintenance",
+          "authority": "org.settings.manage",
+          "settings_href": "/settings"
+        },
+        {
+          "key": "storage_maintenance.go_cache.allow_cleanup_while_busy",
+          "field_path": "go_cache.allow_cleanup_while_busy",
+          "label": "Allow Go cache cleanup during active builds",
+          "description": "Allow scheduled Go cache cleanup during active tasks. Cache deletion is permanent and may interrupt builds.",
+          "json_type": "boolean",
+          "support": "supported",
+          "classification": "writable",
+          "owner": "storage",
+          "writable": true,
+          "validator": "storage.storage_maintenance",
+          "authority": "org.settings.manage",
+          "settings_href": "/settings"
+        },
+        {
           "key": "storage_maintenance.go_cache.enabled",
           "field_path": "go_cache.enabled",
           "label": "Go cache",

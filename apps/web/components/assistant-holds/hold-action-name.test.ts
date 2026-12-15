@@ -293,6 +293,16 @@ it("limits managed previews to safe labels, switches, and maintenance quantities
   );
   expect(preview("runtime_flag", "override", "null")).toContain("system:featureToggleUseDefault");
   expect(preview("storage_maintenance", "go_cache.max_bytes", "1234")).toContain("1234 B");
+  const busy = "go_cache.allow_cleanup_while_busy";
+  expect(preview("storage_maintenance", busy, "true")).toContain(
+    "system:storageGoCacheBusyWarning",
+  );
+  expect(preview("storage_maintenance", busy, "false")).toBe(
+    "system:storageGoCacheAllowBusyLabel chat:holdAutomationOff",
+  );
+  expect(preview("storage_maintenance", "temporary_artifacts.enabled", "true")).toBe(
+    "system:storageCleanStaleTemporaryArtifacts chat:holdAutomationOn",
+  );
   expect(preview("editor", "enabled", "false")).toContain("chat:holdAutomationOff");
 });
 

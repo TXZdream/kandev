@@ -496,6 +496,8 @@ const MANAGED_FIELDS: Record<string, string> = {
   "docker.dedicated_daemon_acknowledged": "system:storageDedicatedDaemon",
   "docker.unused_images_enabled": "system:storageUnusedDockerImages",
   "docker.unused_images_hours": "system:storageUnusedImagesHoursLabel",
+  "temporary_artifacts.enabled": "system:storageCleanStaleTemporaryArtifacts",
+  "go_cache.allow_cleanup_while_busy": "system:storageGoCacheAllowBusyLabel",
   "go_cache.enabled": "system:storageManagedGoCache",
   "go_cache.max_bytes": "chat:holdGoCacheMax",
   "kandev_containers.enabled": "system:storageKandevContainers",
@@ -513,8 +515,13 @@ function managedNames(hold: AssistantHold, t: (key: string) => string) {
     if (id === "override" && name === "null") return t("system:featureToggleUseDefault");
     if (id === "enabled") return switchLabel(t, name === "true");
     if (target.kind !== "storage_maintenance" && id !== "override") return label;
-    if (name === "true" || name === "false")
-      return [label, switchLabel(t, name === "true")].join(" ");
+    if (name === "true" || name === "false") {
+      const summary = [label, switchLabel(t, name === "true")];
+      if (id === "go_cache.allow_cleanup_while_busy" && name === "true") {
+        summary.push(t("system:storageGoCacheBusyWarning"));
+      }
+      return summary.join(" ");
+    }
     return [label, name].join(" ") + (id.endsWith("_bytes") ? " B" : "");
   });
   if (target.kind !== "storage_maintenance") labels.unshift(target.name || target.id);

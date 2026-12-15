@@ -292,9 +292,10 @@ cross-cutting requirements before closing the initiative.
 Use the composed runtime registry and the checked discovery snapshot
 for this audit. The default registry alone counted 316 writable fields
 and missed six agent profile routing fields. The composed registry had
-322. Retiring eight workbench preferences and adding repository and
-branch selection to both GitLab watches brings the composed registry
-to 318 writable fields across 33 resource types as of 2026-12-16.
+322. Retiring eight workbench preferences, adding four GitLab watch
+binding fields and exposing two existing storage policies brings the
+composed registry to 320 writable fields across 33 resource types as
+of 2026-12-16.
 
 | Resources reconciled with the catalog | Fields | Evidence |
 | --- | ---: | --- |
@@ -303,8 +304,10 @@ to 318 writable fields across 33 resource types as of 2026-12-16.
 | Jira, Linear, Sentry, GitHub and GitLab watches | 84 | `TestIntegrationSettingsFields` compares each watch's complete writable patch with the stored row and settings readback on both databases. `TestWatchSettingsHold` checks the confirmation boundary separately. |
 | GitHub workspace settings | 6 | `TestIntegrationSettingsFields` checks scope, task credentials and both preset fields, including Undo after unrelated edits. `TestGitHubSettingsHold` checks the mixed patch preview and rejects a stale confirmation. |
 | Task, workflow, step and workspace settings | 29 | `TestCommandCenterSettingsUndo` writes all catalog fields through qualified keys, compares the settings readback, checks a single conversation receipt per patch and restores the original values. It rejects foreign workspace reads and writes with and without a workspace hint. |
+| Utility agents, custom editors and notification providers | 17 | `TestManagedSettingsWrites` checks mixed updates and stale approvals, notification secrets in storage and redaction on read. Separate name edits exercise Undo. |
+| Runtime overrides and storage maintenance | 19 | `TestManagedSettingsWrites` checks override set, reset and stale states. All 18 policy fields round-trip together. Docker changes need explicit acknowledgement. `TestManagedSettingsHold` exercises denial, preview and stale confirmation. |
 
-Reconcile the remaining 123 fields with existing results. Some already
+Reconcile the remaining 89 fields with existing results. Some already
 have tests. Confirm equivalent access and outcomes across conversational
 entry points separately from the adapter checks.
 

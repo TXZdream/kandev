@@ -72,7 +72,7 @@ When you change personal preferences through the Assistant, the change takes eff
 
 You can undo a utility agent name or description, an editor name or the name of your notification provider. The shared history hides notification names. If the same request changes how a command runs or where notifications go, review the entire request before it takes effect.
 
-Runtime overrides can affect everyone on the installation. Check whether a restart is required. Before confirming scheduled maintenance, check the retention limits. Cleanup can permanently delete eligible data.
+Runtime overrides can affect everyone on the installation. Check whether a restart is required. Before confirming scheduled maintenance, check the retention limits. You can include registered temporary files that have been inactive for at least 24 hours. Allowing Go cache cleanup while tasks are running can interrupt active builds and permanently remove cache data. Confirming a policy edit saves the schedule without starting a cleanup run.
 
 You can undo changes to the default Jira project, the default Linear team, a Sentry instance name or GitHub presets. The GitHub preset receipt hides query contents. When a request also changes GitHub repository scope or task credentials, review the entire request before confirming. Repository scope affects which issues and pull requests watches discover. Credential mode controls how new tasks authenticate.
 

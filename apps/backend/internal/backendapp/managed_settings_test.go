@@ -12,6 +12,7 @@ import (
 
 	"github.com/kandev/kandev/internal/auth/authn"
 	"github.com/kandev/kandev/internal/common/logger"
+	pool "github.com/kandev/kandev/internal/db"
 	em "github.com/kandev/kandev/internal/editors/models"
 	es "github.com/kandev/kandev/internal/editors/service"
 	estore "github.com/kandev/kandev/internal/editors/store"
@@ -23,6 +24,8 @@ import (
 	"github.com/kandev/kandev/internal/runtimeflags"
 	"github.com/kandev/kandev/internal/settingscatalog"
 	"github.com/kandev/kandev/internal/settingscatalog/review"
+	systemsettings "github.com/kandev/kandev/internal/system/settings"
+	"github.com/kandev/kandev/internal/system/storage"
 	"github.com/kandev/kandev/internal/testutil"
 	"github.com/kandev/kandev/internal/user/store"
 	um "github.com/kandev/kandev/internal/utility/models"
@@ -59,7 +62,9 @@ func managedFixture(t *testing.T, db *sqlx.DB) settingsDomainDependencies {
 	require.NoError(t, n.CreateProvider(ctx, &nm.Provider{ID: "sample", UserID: store.DefaultUserID, Name: "Example", Type: nm.ProviderTypeLocal}))
 	flags, err := runtimeflags.NewSQLiteStore(db, db)
 	require.NoError(t, err)
-	return settingsDomainDependencies{utility: us.NewService(a), editors: es.NewService(e, nil, nil), notifications: nc.NewController(ns.NewService(n, nil, nil, log, nil, false)), runtimeFlags: runtimeflags.NewService(flags, runtimeflags.Options{})}
+	settings, err := systemsettings.NewStore(pool.NewPool(db, db))
+	require.NoError(t, err)
+	return settingsDomainDependencies{storage: storage.NewSettingsStore(settings), utility: us.NewService(a), editors: es.NewService(e, nil, nil), notifications: nc.NewController(ns.NewService(n, nil, nil, log, nil, false)), runtimeFlags: runtimeflags.NewService(flags, runtimeflags.Options{})}
 }
 
 func checkManagedWrites(t *testing.T, db *sqlx.DB) {
@@ -108,6 +113,13 @@ func checkManagedWrites(t *testing.T, db *sqlx.DB) {
 		})
 	}
 	checkOverrideGuard(t, ops, ctx)
+	for kind, fields := range managedPatches() {
+		t.Run(kind+"_patch", func(t *testing.T) {
+			j.records = nil
+			checkManagedPatch(t, ops, ctx, kind, fields)
+			require.Empty(t, j.records)
+		})
+	}
 }
 
 func checkOverrideGuard(t *testing.T, ops *settingsOperations, ctx context.Context) {
@@ -131,4 +143,68 @@ func checkOverrideGuard(t *testing.T, ops *settingsOperations, ctx context.Conte
 	reset, err := ops.ReadManagedSetting(ctx, target)
 	require.NoError(t, err)
 	require.Nil(t, reset.Override)
+}
+
+func managedPatches() map[string]map[string]any {
+	return map[string]map[string]any{
+		review.Utility:      {"name": "Summaries", "description": "Short summaries", "prompt": "Summarize this", "agent_id": "agent-2", "model": "model-2", "agent_profile_id": "profile", "profile_binding_state": "explicit", "enabled": true},
+		review.Editor:       {"name": "Hosted", "kind": "custom_hosted_url", "config": map[string]any{"url": "https://editor.example.com"}, "enabled": true},
+		review.Notification: {"name": "Status", "type": "webhook", "config": map[string]any{"url": "https://hooks.example.com/private-path", "secret": "private-secret"}, "events": []any{ns.EventTaskSessionTurnFinished}, "enabled": true},
+		review.Storage: {
+			"enabled": true, "check_interval_hours": float64(12), "idle_for_minutes": float64(35), "orphan_grace_hours": float64(72), "quarantine_retention_hours": float64(96),
+			"workspaces.enabled": false, "workspaces.dependency_cleanup_enabled": true, "kandev_containers.enabled": false, "temporary_artifacts.enabled": true,
+			"go_cache.enabled": true, "go_cache.max_bytes": float64(2 << 30), "go_cache.allow_cleanup_while_busy": true,
+			"docker.dedicated_daemon_acknowledged": true, "docker.build_cache_enabled": true, "docker.build_cache_keep_bytes": float64(3 << 30),
+			"docker.build_cache_unused_hours": float64(48), "docker.unused_images_enabled": true, "docker.unused_images_hours": float64(120),
+		},
+	}
+}
+
+func checkManagedPatch(t *testing.T, ops *settingsOperations, ctx context.Context, kind string, fields map[string]any) {
+	id := "sample"
+	target := settingscatalog.ResourceTarget{ResourceType: kind, ResourceID: &id}
+	if kind == review.Storage {
+		target.ResourceID = nil
+	}
+	require.NoError(t, ops.registry.ValidateTarget(target))
+	domain, ok := ops.registry.Domain(kind)
+	require.True(t, ok)
+	changes := map[string]json.RawMessage{}
+	var keys []string
+	for _, field := range domain.Fields {
+		if !field.Writable {
+			continue
+		}
+		require.Contains(t, fields, field.FieldPath)
+		val, err := json.Marshal(fields[field.FieldPath])
+		require.NoError(t, err)
+		keys = append(keys, field.Key)
+		changes[field.Key] = val
+	}
+	require.Len(t, keys, len(fields))
+	current, err := ops.ReadManagedSetting(ctx, target)
+	require.NoError(t, err)
+	approved := review.WithState(ctx, current)
+	var options map[string]json.RawMessage
+	if kind == review.Storage {
+		_, err = ops.UpdateSettings(approved, target, changes, nil)
+		require.ErrorIs(t, err, storage.ErrDedicatedDockerConfirmation)
+		options = map[string]json.RawMessage{"confirm_dedicated_docker": json.RawMessage("true")}
+	}
+	response, err := ops.UpdateSettings(approved, target, changes, options)
+	require.NoError(t, err)
+	result, err := ops.ReadSettings(ctx, target, keys)
+	require.NoError(t, err)
+	if kind == review.Notification {
+		saved, err := ops.deps.notifications.ProviderForReview(ctx, id)
+		require.NoError(t, err)
+		require.Equal(t, fields["config"], saved.Config)
+		public, err := json.Marshal([]any{response, result})
+		require.NoError(t, err)
+		require.NotContains(t, string(public), "private-")
+		fields["config"] = map[string]any{"url": "[redacted]", "secret": "[redacted]", "redacted": true}
+	}
+	require.Equal(t, fields, result.(map[string]any)["values"])
+	_, err = ops.UpdateSettings(approved, target, changes, options)
+	require.ErrorIs(t, err, review.ErrChanged)
 }
