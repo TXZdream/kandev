@@ -1117,10 +1117,10 @@ func TestServerModeConfig_ToolCount(t *testing.T) {
 
 	s := New(backend, "test-session", "test-task", 10005, log, "", false, ModeConfig)
 	tools := getRegisteredToolNames(s)
-	// Config mode includes its existing tools, five compact settings tools, and
-	// the audited cross-workspace transfer tool.
+	assert.Contains(t, tools, "update_repository_base_branch_kandev")
+	assert.NotContains(t, tools, "create_task_from_goal_kandev", "goal creation requires the goal-task capability")
 	assert.NotContains(t, tools, "step_complete_kandev", "step_complete_kandev requires a live task session; must NOT register in config mode")
-	assert.Equal(t, 45, len(tools))
+	assert.Len(t, tools, 46)
 }
 
 func TestServerModeConfig_ToolDescriptions(t *testing.T) {
