@@ -18,6 +18,7 @@ async function stopRunningSession(session: SessionPage) {
   // This sends session.stop → CANCELLED state
   await session.openFirstSessionActions();
   await session.contextMenuItem("Stop").click();
+  await session.closeSessionPicker();
 
   // Wait for the recoverable banner's resume button to appear (isFailed = FAILED | CANCELLED)
   await expect(session.recoveryResumeButton()).toBeVisible({ timeout: 30_000 });

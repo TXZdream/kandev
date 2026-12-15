@@ -28,6 +28,23 @@ function configSessionRunner(apiClient: ApiClient, seedData: SeedData, testPage:
   };
 }
 
+/** Deletes requested in an attended conversation wait for the user; confirm them as the user would. */
+async function confirmAssistantHolds(apiClient: ApiClient, workspaceId: string) {
+  const listed = await apiClient.rawRequest(
+    "GET",
+    `/api/v1/workspaces/${workspaceId}/holds?status=held`,
+  );
+  const { holds } = (await listed.json()) as { holds: Array<{ id: string }> };
+  expect(holds.length).toBeGreaterThan(0);
+  for (const hold of holds) {
+    const confirmed = await apiClient.rawRequest(
+      "POST",
+      `/api/v1/workspaces/${workspaceId}/holds/${hold.id}/confirm`,
+    );
+    expect(confirmed.status).toBe(200);
+  }
+}
+
 async function runAndWait(testPage: Page, apiClient: ApiClient, taskId: string, marker: string) {
   const { sessions } = await apiClient.listTaskSessions(taskId);
   expect(sessions).toHaveLength(1);
@@ -217,6 +234,7 @@ test("workflow CRUD and cross-resource setup preserve every config tool result",
       expect(updated?.description).toBe("Updated description");
     });
     await test.step("agent can delete a workflow", async () => {
+      await confirmAssistantHolds(apiClient, seedData.workspaceId);
       const { workflows } = await apiClient.listWorkflows(seedData.workspaceId);
       expect(workflows.find((w) => w.id === deleted.id)).toBeUndefined();
     });
@@ -358,6 +376,7 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
         [["kandev-configuration", "delete_agent_profile_kandev", { profile_id: newProfileId }]],
         "Profile deleted",
       );
+      await confirmAssistantHolds(apiClient, seedData.workspaceId);
       await expect
         .poll(async () => (await getProfiles()).some((p) => p.id === newProfileId), {
           timeout: 10_000,
@@ -415,6 +434,7 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
     expect(tasks.find((t) => t.id === archived.id)).toBeUndefined();
   });
   await test.step("agent can delete a task", async () => {
+    await confirmAssistantHolds(apiClient, seedData.workspaceId);
     const { tasks } = await apiClient.listTasks(seedData.workspaceId);
     expect(tasks.find((t) => t.id === deleted.id)).toBeUndefined();
   });
@@ -458,6 +478,7 @@ test("executor listing and profile lifecycle use config-mode MCP", async ({
       [["kandev-configuration", "delete_executor_profile_kandev", { profile_id: profile!.id }]],
       "Executor profile deleted",
     );
+    await confirmAssistantHolds(apiClient, seedData.workspaceId);
     const { executors: afterDelete } = await apiClient.listExecutors();
     const execAfter = afterDelete.find((e) => e.id === executor.id);
     expect(execAfter?.profiles?.find((p) => p.id === profile!.id)).toBeUndefined();
