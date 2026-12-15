@@ -2310,3 +2310,13 @@ html[data-rendering-engine="webkit"] [data-webkit-safe-motion="true"][data-state
     border: 2px dashed var(--primary);
   }
 }
+
+/* A read-only prompt editor sits on a muted surface without a cursor, inside a
+   dashed frame, so it reads as read-only next to an editable one. */
+.settings-prompt-editor[data-read-only="true"] .cm-editor {
+  background-color: var(--muted);
+}
+
+.settings-prompt-editor[data-read-only="true"] .cm-cursorLayer {
+  display: none;
+}
