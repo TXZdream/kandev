@@ -778,12 +778,13 @@ test("workspace default changes from generic settings can be undone from their c
   seedData,
 }) => {
   test.setTimeout(90_000);
-  const readDefault = async () => {
+  const readWorkspace = async () => {
     const { workspaces } = await apiClient.listWorkspaces();
     const workspace = workspaces.find((item) => item.id === seedData.workspaceId);
     if (!workspace) throw new Error("Missing workspace");
-    return workspace.default_agent_profile_id ?? "";
+    return workspace;
   };
+  const readDefault = async () => (await readWorkspace()).default_agent_profile_id ?? "";
   const original = await readDefault();
   const updated = original === seedData.agentProfileId ? "" : seedData.agentProfileId;
   const runConfig = configSessionRunner(apiClient, seedData, testPage);
@@ -806,4 +807,47 @@ test("workspace default changes from generic settings can be undone from their c
   await receipt.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(receipt).toHaveAttribute("data-status", "undone");
   expect(await readDefault()).toBe(original);
+
+  const settings = async () => {
+    const workspace = await readWorkspace();
+    return {
+      description: workspace.description ?? "",
+      default_executor_id: workspace.default_executor_id ?? "",
+      default_config_agent_profile_id: workspace.default_config_agent_profile_id ?? "",
+    };
+  };
+  const baseline = await settings();
+  const { executors } = await apiClient.listExecutors();
+  const executor = executors.find((entry) => entry.type === "worktree");
+  if (!executor) throw new Error("Missing worktree executor");
+  const changes = {
+    description: "Delivery team workspace",
+    default_executor_id: baseline.default_executor_id === executor.id ? "" : executor.id,
+    default_config_agent_profile_id:
+      baseline.default_config_agent_profile_id === seedData.agentProfileId
+        ? ""
+        : seedData.agentProfileId,
+  };
+  await runConfig(
+    [
+      [
+        "kandev-configuration",
+        "update_settings_kandev",
+        {
+          target: { resource_type: "workspace", resource_id: seedData.workspaceId },
+          changes,
+        },
+      ],
+    ],
+    "Mixed workspace settings requested",
+  );
+  expect(await settings()).toEqual(changes);
+  await testPage.reload();
+  const mixed = testPage.getByTestId("change-receipt").filter({ hasText: "Updated workspace" });
+  await expect(mixed).toContainText(changes.description);
+  await expect(mixed).toContainText(executor.name);
+  await expect(mixed).toContainText("Default configuration agent");
+  await mixed.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(mixed).toHaveAttribute("data-status", "undone");
+  expect(await settings()).toEqual(baseline);
 });

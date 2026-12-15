@@ -257,5 +257,8 @@
   "holdActionDeleteExecutorProfile": "Delete executor profile",
   "holdActionDeleteTaskPlan": "Delete task plan",
   "changeReceiptDefaultAgent": "Default agent for {{workspace}} set to {{agent}}",
-  "changeReceiptDefaultAgentCleared": "Default agent for {{workspace}} cleared"
+  "changeReceiptDefaultAgentCleared": "Default agent for {{workspace}} cleared",
+  "changeReceiptWorkspaceUpdated": "Updated workspace “{{workspace}}”",
+  "changeReceiptConfigAgent": "Default configuration agent",
+  "changeReceiptEnvironment": "Default environment"
 }

@@ -257,5 +257,8 @@
   "holdActionDeleteExecutorProfile": "エグゼキュータープロファイルを削除",
   "holdActionDeleteTaskPlan": "タスクプランを削除",
   "changeReceiptDefaultAgent": "{{workspace}} の既定のエージェントを {{agent}} に設定しました",
-  "changeReceiptDefaultAgentCleared": "{{workspace}} の既定のエージェントを解除しました"
+  "changeReceiptDefaultAgentCleared": "{{workspace}} の既定のエージェントを解除しました",
+  "changeReceiptWorkspaceUpdated": "ワークスペース「{{workspace}}」を更新しました",
+  "changeReceiptConfigAgent": "既定の設定エージェント",
+  "changeReceiptEnvironment": "既定の環境"
 }

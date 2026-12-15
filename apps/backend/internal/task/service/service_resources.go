@@ -237,9 +237,8 @@ func (s *Service) applyWorkspaceUpdate(ctx context.Context, workspace *models.Wo
 			update.UnitID = &workspace.UnitID
 		}
 	}
-	if req.DefaultAgentProfileID != nil && s.workflowChangeJournal != nil {
-		previous := defaultAgentID(workspace)
-		update.ExpectedDefaultAgentID = &previous
+	if s.workflowChangeJournal != nil {
+		update.ExpectedSettings = selectedWorkspaceSettings(workspace, req)
 	}
 	id := workspace.ID
 	workspace, err := s.workspaces.UpdateWorkspaceFields(ctx, id, update, req.ExpectedUpdatedAt)

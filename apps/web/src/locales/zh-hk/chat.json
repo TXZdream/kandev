@@ -257,5 +257,8 @@
   "holdActionDeleteExecutorProfile": "刪除執行器設定檔",
   "holdActionDeleteTaskPlan": "刪除任務計劃",
   "changeReceiptDefaultAgent": "已將 {{workspace}} 的預設代理程式設為 {{agent}}",
-  "changeReceiptDefaultAgentCleared": "已清除 {{workspace}} 的預設代理程式"
+  "changeReceiptDefaultAgentCleared": "已清除 {{workspace}} 的預設代理程式",
+  "changeReceiptWorkspaceUpdated": "已更新工作區「{{workspace}}」",
+  "changeReceiptConfigAgent": "預設設定代理程式",
+  "changeReceiptEnvironment": "預設環境"
 }

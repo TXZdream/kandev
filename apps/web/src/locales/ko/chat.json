@@ -257,5 +257,8 @@
   "holdActionDeleteExecutorProfile": "실행기 프로필 삭제",
   "holdActionDeleteTaskPlan": "작업 계획 삭제",
   "changeReceiptDefaultAgent": "{{workspace}}의 기본 에이전트를 {{agent}}(으)로 설정함",
-  "changeReceiptDefaultAgentCleared": "{{workspace}}의 기본 에이전트를 해제함"
+  "changeReceiptDefaultAgentCleared": "{{workspace}}의 기본 에이전트를 해제함",
+  "changeReceiptWorkspaceUpdated": "워크스페이스 “{{workspace}}” 업데이트 완료",
+  "changeReceiptConfigAgent": "기본 설정 에이전트",
+  "changeReceiptEnvironment": "기본 환경"
 }

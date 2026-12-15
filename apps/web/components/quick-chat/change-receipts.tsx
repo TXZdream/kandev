@@ -98,8 +98,9 @@ export function useReceiptSummary(change: WorkspaceChange): string {
     });
   }
   if (change.kind === "workspace.defaults") {
-    const agent = snapshotText(change.after, "default_agent_profile_name");
     const workspace = snapshotText(change.after, "workspace_name");
+    if (!isAgentOnlyEdit(change.after)) return t("changeReceiptWorkspaceUpdated", { workspace });
+    const agent = workspaceValue(change.after, "default_agent_profile_id");
     return agent
       ? t("changeReceiptDefaultAgent", { workspace, agent })
       : t("changeReceiptDefaultAgentCleared", { workspace });
@@ -110,8 +111,37 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   return t("changeReceiptStepReordered");
 }
 
+function isAgentOnlyEdit(snapshot: unknown) {
+  if (!snapshot || typeof snapshot !== "object") return false;
+  return (
+    "default_agent_profile_id" in snapshot &&
+    ![
+      "name",
+      "description",
+      "default_executor_id",
+      "default_environment_id",
+      "default_config_agent_profile_id",
+    ].some((field) => field in snapshot)
+  );
+}
+
+function workspaceValue(snapshot: unknown, field: string) {
+  const value = snapshotText(snapshot, field);
+  if (!field.endsWith("_id")) return value;
+  return snapshotText(snapshot, field.replace(/_id$/, "_name")) || value;
+}
+
 function useEditLabels(kind: WorkspaceChange["kind"]): Record<string, string> {
   const { t } = useTranslation();
+  if (kind === "workspace.defaults")
+    return {
+      name: t("workspaces:workspaceName"),
+      description: t("task:description"),
+      default_agent_profile_id: t("workspaces:defaultAgentProfile"),
+      default_config_agent_profile_id: t("chat:changeReceiptConfigAgent"),
+      default_environment_id: t("chat:changeReceiptEnvironment"),
+      default_executor_id: t("workspaces:defaultExecutor"),
+    };
   if (kind === "workflow.update")
     return {
       name: t("workflows:workflowName"),
@@ -133,6 +163,7 @@ function EditDetails({ change }: { change: WorkspaceChange }) {
   const profile = change.kind === "agent_profile.update";
   const labels = useEditLabels(change.kind);
   function display(snapshot: unknown, field: string) {
+    if (change.kind === "workspace.defaults") return workspaceValue(snapshot, field);
     if (!profile) return snapshotText(snapshot, field);
     const value = (snapshot as { fields?: Record<string, unknown> } | null)?.fields?.[field];
     if (typeof value === "boolean")
@@ -142,8 +173,12 @@ function EditDetails({ change }: { change: WorkspaceChange }) {
   return (
     <dl className="max-h-28 overflow-y-auto pl-6 text-xs text-muted-foreground">
       {Object.entries(labels).map(([field, label]) => {
-        const before = display(change.before, field);
-        const after = display(change.after, field);
+        let before = display(change.before, field);
+        let after = display(change.after, field);
+        if (change.kind === "workspace.defaults" && before === after) {
+          before = snapshotText(change.before, field);
+          after = snapshotText(change.after, field);
+        }
         if (before === after) return null;
         return (
           <div key={field} className="flex min-w-0 gap-2 py-0.5">
@@ -242,6 +277,7 @@ export function ChangeReceipt({
         )}
       </div>
       {(change.kind === "task.update" ||
+        change.kind === "workspace.defaults" ||
         change.kind === "agent_profile.update" ||
         change.kind === "workflow.update") &&
         !undone && <EditDetails change={change} />}

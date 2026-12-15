@@ -49,17 +49,30 @@ func (r *Repository) UpdateWorkspaceFields(ctx context.Context, id string, updat
 		query += optimisticUpdatedAtPredicate
 		args = append(args, *expected)
 	}
-	if update.ExpectedDefaultAgentID != nil {
-		query += " AND COALESCE(default_agent_profile_id, '') = ?"
-		args = append(args, *update.ExpectedDefaultAgentID)
-	}
+	query, args = guardWorkspaceSettings(query, args, update.ExpectedSettings)
 	query += " RETURNING " + workspaceSelectColumns
 	workspace, err := scanWorkspaceRow(r.db.QueryRowContext(ctx, r.db.Rebind(query), args...))
 	if errors.Is(err, sql.ErrNoRows) {
-		if expected != nil || update.ExpectedDefaultAgentID != nil {
+		if expected != nil || update.ExpectedSettings != (models.WorkspaceSettings{}) {
 			return nil, repoerrors.ErrTaskVersionConflict
 		}
 		return nil, workspaceNotFoundError(id)
 	}
 	return workspace, err
+}
+
+func guardWorkspaceSettings(query string, args []any, values models.WorkspaceSettings) (string, []any) {
+	match := func(column string, value *string) {
+		if value != nil {
+			query += " AND COALESCE(" + column + ", '') = ?"
+			args = append(args, *value)
+		}
+	}
+	match("name", values.Name)
+	match("description", values.Description)
+	match("default_agent_profile_id", values.DefaultAgentProfileID)
+	match("default_config_agent_profile_id", values.DefaultConfigAgentProfileID)
+	match("default_executor_id", values.DefaultExecutorID)
+	match("default_environment_id", values.DefaultEnvironmentID)
+	return query, args
 }

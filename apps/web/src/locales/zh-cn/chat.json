@@ -257,5 +257,8 @@
   "holdActionDeleteExecutorProfile": "删除执行器配置",
   "holdActionDeleteTaskPlan": "删除任务计划",
   "changeReceiptDefaultAgent": "已将 {{workspace}} 的默认智能体设为 {{agent}}",
-  "changeReceiptDefaultAgentCleared": "已清除 {{workspace}} 的默认智能体"
+  "changeReceiptDefaultAgentCleared": "已清除 {{workspace}} 的默认智能体",
+  "changeReceiptWorkspaceUpdated": "已更新工作区“{{workspace}}”",
+  "changeReceiptConfigAgent": "默认配置智能体",
+  "changeReceiptEnvironment": "默认环境"
 }

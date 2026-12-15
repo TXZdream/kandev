@@ -169,3 +169,11 @@ the thread, clicked Undo and read the restored selection from the API.
 Two independent SQLite connections verified that a concurrent description
 edit survives and a competing default change prevents a stale receipt.
 Explicit version checks still reject all intervening saves.
+
+A workspace receipt now records only changed fields among the workspace
+name, description, default executor, environment, task agent and configuration
+agent. The old single-agent snapshot still decodes. Service tests cover
+clearing several defaults together, preserving a later edit to an unchanged
+field and refusing an entire undo when one changed field conflicts.
+Chromium verified a mixed settings request, both saved and displayed values,
+a reload and one Undo restoring the three original settings.

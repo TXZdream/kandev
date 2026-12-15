@@ -257,5 +257,8 @@
   "holdActionDeleteExecutorProfile": "Ďēĺēţē ēxēćũţōŕ ƥŕōƒĩĺē",
   "holdActionDeleteTaskPlan": "Ďēĺēţē ţàśķ ƥĺàń",
   "changeReceiptDefaultAgent": "Ďēƒàũĺţ àĝēńţ ƒōŕ {{workspace}} śēţ ţō {{agent}}",
-  "changeReceiptDefaultAgentCleared": "Ďēƒàũĺţ àĝēńţ ƒōŕ {{workspace}} ćĺēàŕēď"
+  "changeReceiptDefaultAgentCleared": "Ďēƒàũĺţ àĝēńţ ƒōŕ {{workspace}} ćĺēàŕēď",
+  "changeReceiptWorkspaceUpdated": "Ũƥďàţēď ŵōŕķśƥàćē “{{workspace}}”",
+  "changeReceiptConfigAgent": "Ďēƒàũĺţ ćōńƒĩĝũŕàţĩōń àĝēńţ",
+  "changeReceiptEnvironment": "Ďēƒàũĺţ ēńvĩŕōńḿēńţ"
 }

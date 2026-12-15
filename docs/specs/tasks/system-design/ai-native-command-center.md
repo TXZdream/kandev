@@ -186,11 +186,11 @@ workspace_changes:
   agent choices no longer match the destination snapshot. A move from a card the assistant rendered carries
   `workflow_change.origin_session_id`, which routes the receipt to that
   conversation when the session belongs to the workspace.
-- `workspace.defaults` journals a change of the workspace's default agent
-  from `PATCH /api/v1/workspaces/:id`, which returns the change. Snapshots
-  hold the workspace name, the profile ID, and the profile name. The task
-  service registers the inverse: it restores the previous default and
-  conflicts when the default has changed since.
+- `workspace.defaults` records changed names, descriptions, task and
+  configuration agents, executors and environments from PATCH or MCP.
+  Snapshots retain display names. The write checks supplied fields.
+  Undo restores all changed fields together after checking their current
+  values and the workspace version.
 - `task.update` captures only changed title, description, priority and state
   values from an assistant field write. Undo compares those fields, then
   restores them with a task version check. Unrelated fields stay intact.

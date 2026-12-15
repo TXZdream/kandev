@@ -257,5 +257,8 @@
   "holdActionDeleteExecutorProfile": "Eliminar perfil de executor",
   "holdActionDeleteTaskPlan": "Eliminar plano da tarefa",
   "changeReceiptDefaultAgent": "Agente predefinido de {{workspace}} definido como {{agent}}",
-  "changeReceiptDefaultAgentCleared": "Agente predefinido de {{workspace}} removido"
+  "changeReceiptDefaultAgentCleared": "Agente predefinido de {{workspace}} removido",
+  "changeReceiptWorkspaceUpdated": "Espaço de trabalho «{{workspace}}» atualizado",
+  "changeReceiptConfigAgent": "Agente de configuração predefinido",
+  "changeReceiptEnvironment": "Ambiente predefinido"
 }

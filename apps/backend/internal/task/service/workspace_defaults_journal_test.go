@@ -39,7 +39,7 @@ func TestWorkspaceDefaultAgentChangeIsJournaledAndUndone(t *testing.T) {
 		t.Fatalf("change = %+v, want a workspace.defaults change", change)
 	}
 	var after workspaceDefaultsSnapshot
-	if err := json.Unmarshal(change.After, &after); err != nil || after.DefaultAgentProfileID != "profile-a" || after.WorkspaceName != "Delivery" {
+	if err := json.Unmarshal(change.After, &after); err != nil || after.DefaultAgentProfileID == nil || *after.DefaultAgentProfileID != "profile-a" || after.WorkspaceName != "Delivery" {
 		t.Fatalf("after = %+v, %v", after, err)
 	}
 
@@ -69,4 +69,56 @@ func TestWorkspaceDefaultAgentUndoConflictsAfterALaterChange(t *testing.T) {
 	if err := svc.UndoWorkspaceDefaults(context.Background(), first); !errors.Is(err, wfmodels.ErrChangeResourceChanged) {
 		t.Fatalf("undo after a later change: %v, want ErrChangeResourceChanged", err)
 	}
+}
+
+func TestWorkspaceSettingsUndoRestoresOnlyChangedFields(t *testing.T) {
+	svc, journal := newWorkspaceDefaultsFixture(t)
+	ctx := t.Context()
+	patch := &UpdateWorkspaceRequest{
+		Name: settingsPointer("New team"), Description: settingsPointer("Release work"),
+		DefaultExecutorID: settingsPointer("worker"), DefaultConfigAgentProfileID: settingsPointer("config"),
+		DefaultEnvironmentID: settingsPointer("dev"), DefaultAgentProfileID: settingsPointer(""),
+	}
+	if _, err := svc.UpdateWorkspace(ctx, "ws-defaults", patch); err != nil {
+		t.Fatal(err)
+	}
+	change := journal.only(t)
+	setDefaultAgent(t, svc, "later")
+	if err := svc.UndoWorkspaceDefaults(ctx, change); err != nil {
+		t.Fatal(err)
+	}
+	row, err := svc.workspaces.GetWorkspace(ctx, "ws-defaults")
+	if err != nil {
+		t.Fatal(err)
+	}
+	if row.Name != "Delivery" || row.Description != "" || row.DefaultExecutorID != nil || row.DefaultConfigAgentProfileID != nil || row.DefaultEnvironmentID != nil || defaultAgentID(row) != "later" || len(journal.changes) != 2 {
+		t.Fatalf("unexpected workspace after undo: %+v, changes: %d", row, len(journal.changes))
+	}
+}
+
+func TestWorkspaceSettingsUndoRejectsEntireMixedEditOnConflict(t *testing.T) {
+	svc, journal := newWorkspaceDefaultsFixture(t)
+	ctx := t.Context()
+	_, err := svc.UpdateWorkspace(ctx, "ws-defaults", &UpdateWorkspaceRequest{DefaultAgentProfileID: settingsPointer("task"), DefaultEnvironmentID: settingsPointer("dev")})
+	if err != nil {
+		t.Fatal(err)
+	}
+	change := journal.only(t)
+	if _, err = svc.UpdateWorkspace(ctx, "ws-defaults", &UpdateWorkspaceRequest{DefaultEnvironmentID: settingsPointer("prod")}); err != nil {
+		t.Fatal(err)
+	}
+	if err = svc.UndoWorkspaceDefaults(ctx, change); !errors.Is(err, wfmodels.ErrChangeResourceChanged) {
+		t.Fatalf("undo: %v", err)
+	}
+	row, err := svc.workspaces.GetWorkspace(ctx, "ws-defaults")
+	if err != nil || defaultAgentID(row) != "task" || row.DefaultEnvironmentID == nil || *row.DefaultEnvironmentID != "prod" {
+		t.Fatalf("partial undo: %+v, %v", row, err)
+	}
+}
+
+func defaultAgentID(workspace *models.Workspace) string {
+	if workspace.DefaultAgentProfileID == nil {
+		return ""
+	}
+	return *workspace.DefaultAgentProfileID
 }
