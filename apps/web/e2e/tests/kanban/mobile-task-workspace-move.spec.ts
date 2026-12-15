@@ -155,7 +155,7 @@ test.describe("Phone task workspace move", () => {
     await expect(form.desktopDialog).toBeVisible();
     await expect(form.phoneDrawer).toHaveCount(0);
     // A coarse pointer keeps touch-sized controls on the wider dialog.
-    expect((await box(form.submitButton)).height).toBeGreaterThanOrEqual(44);
+    await expect.poll(async () => (await box(form.submitButton)).height).toBeGreaterThanOrEqual(44);
     await expect(form.submitButton).toBeEnabled();
     await assertNoDocumentHorizontalOverflow(testPage, "768px workspace move dialog");
   });

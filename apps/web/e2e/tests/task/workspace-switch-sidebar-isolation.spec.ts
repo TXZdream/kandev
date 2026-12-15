@@ -106,7 +106,7 @@ test.describe("Sidebar — cross-workspace isolation", () => {
     await expect(testPage).toHaveURL(
       (url) => url.pathname === "/" && url.searchParams.get("workspaceId") === workspaceB.id,
     );
-    await expect(kanban.board).toBeVisible();
+    await kanban.openFromSidebar();
     await expect(testPage.getByTestId("task-thread")).toHaveCount(0);
     await expect(kanban.taskCard(taskB.id)).toBeVisible({ timeout: 10_000 });
     await expect(kanban.taskCard(taskA.id)).not.toBeVisible();
@@ -164,7 +164,7 @@ test.describe("Sidebar — cross-workspace isolation", () => {
     await expect(testPage).toHaveURL(
       (url) => url.pathname === "/" && url.searchParams.get("workspaceId") === workspaceB.id,
     );
-    await expect(kanban.board).toBeVisible();
+    await kanban.openFromSidebar();
 
     // The selection is recorded under the port-scoped name. The legacy
     // unprefixed name must be left byte-for-byte untouched: on a host serving
@@ -211,6 +211,7 @@ test.describe("Sidebar — cross-workspace isolation", () => {
     await kanban.goto();
     await testPage.getByTestId("sidebar-workspace-trigger").click();
     await testPage.getByTestId(`sidebar-workspace-item-${workspaceA.id}`).click();
+    await kanban.openFromSidebar();
     await expect(kanban.taskCard(taskA.id)).toBeVisible({ timeout: 10_000 });
     await kanban.taskCard(taskA.id).click();
     const session = new SessionPage(testPage);
@@ -221,7 +222,7 @@ test.describe("Sidebar — cross-workspace isolation", () => {
     await expect(testPage).toHaveURL(
       (url) => url.pathname === "/" && url.searchParams.get("workspaceId") === seedData.workspaceId,
     );
-    await expect(kanban.board).toBeVisible();
+    await kanban.openFromSidebar();
     await expect(testPage.getByTestId("task-thread")).toHaveCount(0);
     await expect(kanban.taskCard(taskA.id)).not.toBeVisible();
 

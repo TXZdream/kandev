@@ -97,7 +97,7 @@ test.describe("Mobile menu backdrops", () => {
       await expect(menu).toBeHidden();
       await expectMenuBackdropCount(testPage, 0);
       await expect(trigger).toBeFocused();
-      await expect(testPage).toHaveURL(/\/$/);
+      await expect(testPage).toHaveURL(/\/board$/);
     }
 
     await trigger.tap();

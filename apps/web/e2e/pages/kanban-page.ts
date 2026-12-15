@@ -38,6 +38,12 @@ export class KanbanPage {
     await this.board.waitFor({ state: "visible" });
   }
 
+  /** Opens the board without a page load, keeping the client state. */
+  async openFromSidebar() {
+    await this.page.getByTestId("sidebar-board").click();
+    await this.board.waitFor({ state: "visible" });
+  }
+
   taskCard(taskId: string): Locator {
     return this.page.getByTestId(`task-card-${taskId}`);
   }

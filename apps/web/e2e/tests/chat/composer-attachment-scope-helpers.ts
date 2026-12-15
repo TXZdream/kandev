@@ -53,7 +53,7 @@ export async function openOfficeTaskChat(page: Page, taskId: string) {
       return originalFetch(input, init);
     };
   });
-  await page.goto(`/office/tasks/${taskId}?mode=advanced`);
+  await page.goto(`/t/${taskId}`);
   const chat = page.getByTestId("session-chat");
   await expect(chat).toBeVisible({ timeout: 30_000 });
   const editor = chat.getByTestId("chat-input-editor-shell").locator(".tiptap.ProseMirror");

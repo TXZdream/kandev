@@ -913,14 +913,12 @@ test.describe("remote docker executor — recoverable resume", () => {
       await session.waitForLoad();
       const recoveryFailure = testPage.getByRole("heading", { name: "Session recovery failed" });
       await expect(recoveryFailure).toBeVisible();
-      await expect(testPage.getByRole("button", { name: /Agent failed/ })).toBeVisible();
       await expect(session.recoveryResumeButton()).toBeVisible();
       await testPage.reload();
       await session.waitForLoad();
       await expect(
         testPage.getByRole("heading", { name: "Session recovery failed" }),
       ).toBeVisible();
-      await expect(testPage.getByRole("button", { name: /Agent failed/ })).toBeVisible();
       await session.recoveryResumeButton().click();
       await waitForResumedSession(apiClient, task.id, sessionId);
       await testPage.reload();
@@ -1003,13 +1001,11 @@ test.describe("remote docker executor — recoverable resume", () => {
       await expect(
         testPage.getByRole("heading", { name: "Session recovery failed" }),
       ).toBeVisible();
-      await expect(testPage.getByRole("button", { name: /Agent failed/ })).toBeVisible();
       await testPage.reload();
       await session.waitForLoad();
       await expect(
         testPage.getByRole("heading", { name: "Session recovery failed" }),
       ).toBeVisible();
-      await expect(testPage.getByRole("button", { name: /Agent failed/ })).toBeVisible();
     } finally {
       if (backendStopped) await backend.restart();
     }

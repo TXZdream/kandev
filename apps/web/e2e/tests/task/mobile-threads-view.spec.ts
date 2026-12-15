@@ -342,7 +342,7 @@ test.describe("Mobile Threads view", () => {
     await expectSwipeCue(testPage, activeColumn, 3);
   });
 
-  test("keeps home, status, and Quick Chat reachable from the menu", async ({
+  test("keeps Today, status, and Quick Chat reachable from the menu", async ({
     testPage,
     apiClient,
   }) => {
@@ -352,7 +352,7 @@ test.describe("Mobile Threads view", () => {
     const trigger = testPage.getByTestId("app-nav-trigger");
     const menu = testPage.getByRole("dialog", { name: "Menu", exact: true });
     await trigger.tap();
-    await expect(menu.getByRole("link", { name: "Home", exact: true })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Today", exact: true })).toBeVisible();
     await expect(menu.getByTestId("mobile-home-status-button")).toBeVisible();
     const quickChat = menu.getByTestId("mobile-quick-chat-button");
     await waitForFiniteAnimations(menu);

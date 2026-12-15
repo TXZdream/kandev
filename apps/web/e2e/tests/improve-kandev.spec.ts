@@ -458,7 +458,6 @@ test.describe("Improve Kandev dialog", () => {
     await testPage.goto("/board");
     await testPage.getByTestId("sidebar-workspace-trigger").click();
     await testPage.getByTestId(`sidebar-workspace-item-${dedicated.id}`).click();
-    await expect(testPage.getByTestId("kanban-board")).toBeVisible();
     await expect(testPage.getByTestId("sidebar-workspace-trigger")).toHaveText(/Improve Kandev/);
 
     await testPage.getByTestId("create-task-button").click();

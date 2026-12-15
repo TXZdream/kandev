@@ -10,6 +10,6 @@ export async function openTaskPanel(page: Page, panelId: string) {
 }
 
 export async function closeTaskPanel(page: Page) {
-  await page.keyboard.press("Escape");
+  await page.getByTestId("task-thread-panel-sheet-close").click();
   await expect(page.getByTestId("task-thread-panel-sheet")).toHaveCount(0);
 }

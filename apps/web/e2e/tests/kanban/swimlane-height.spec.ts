@@ -231,7 +231,7 @@ test("live content grows the lane after drag cancellation and shrinks after remo
     await expect(testPage.getByTestId("desktop-kanban-drag-end-reserve")).toHaveCount(0);
     await testPage.clock.runFor(1000);
     await testPage.mouse.up();
-    await expect(testPage).toHaveURL(/\/$/);
+    await expect(testPage).toHaveURL(/\/board$/);
     await expect.poll(async () => (await column.boundingBox())!.height).toBeGreaterThan(200);
     expect((await column.boundingBox())!.height).toBeLessThan(800);
     const lane = testPage.getByTestId("desktop-kanban-lane-grid").filter({ has: column });

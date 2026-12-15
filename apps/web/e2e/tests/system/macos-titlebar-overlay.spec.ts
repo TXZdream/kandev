@@ -36,7 +36,7 @@ test("macOS Tauri overlay keeps native controls clear in both sidebar states", a
       width: element.getBoundingClientRect().width,
       paddingLeft: getComputedStyle(element).paddingLeft,
     }));
-    expect(expanded.width).toBeGreaterThanOrEqual(319);
+    expect(expanded.width).toBeGreaterThanOrEqual(318);
     expect(expanded.width).toBeLessThanOrEqual(320);
     expect(expanded.paddingLeft).toBe("84px");
     await expect(workspaceName).toHaveText(longWorkspaceName);

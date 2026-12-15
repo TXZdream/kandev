@@ -1499,7 +1499,7 @@ test.describe("question draft navigation", () => {
     await expectRestoredDraft(session);
     expect(responses.count).toBe(0);
 
-    await testPage.getByRole("link", { name: "Home", exact: true }).click();
+    await testPage.getByRole("link", { name: "Today", exact: true }).click();
     await expect(testPage).not.toHaveURL(new RegExp(`/t/${first.id}$`));
     await testPage.goBack();
     await expect(testPage).toHaveURL(new RegExp(`/t/${first.id}$`));

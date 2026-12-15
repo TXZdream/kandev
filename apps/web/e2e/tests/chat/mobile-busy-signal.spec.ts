@@ -29,7 +29,7 @@ test.describe("Mobile coarse RUNNING busy signal", () => {
     const session = new SessionPage(testPage);
     await session.waitForLoad();
     await expect(session.agentStatus()).toBeVisible({ timeout: 20_000 });
-    await expect(testPage.getByText("Kicking off background work")).toBeVisible({
+    await expect(session.activeChat().getByText("Kicking off background work")).toBeVisible({
       timeout: 20_000,
     });
     // No wait is needed here; see busy-signal.spec.ts for the measurement. The

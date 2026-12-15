@@ -65,7 +65,7 @@ test.describe("Mobile Threads Home default", () => {
     await saveStartupChoice(testPage, true);
     await testPage.reload();
     await expect(radio).toBeChecked();
-    await testPage.getByRole("link", { name: "Home", exact: true }).tap();
+    await testPage.goto("/");
     await expectThreadsHome(testPage, seedData.workspaceId);
     await mobile.viewOptionsButton.tap();
     await testPage
@@ -83,7 +83,7 @@ test.describe("Mobile Threads Home default", () => {
     await expectThreadsHome(testPage, seedData.workspaceId);
     expect((await apiClient.getUserSettings()).settings.startup_page).toBe("threads");
     await testPage.evaluate((key) => localStorage.removeItem(key), VIEW_STORAGE_KEY);
-    await testPage.goto("/board");
+    await testPage.goto("/");
     await expectThreadsHome(testPage, seedData.workspaceId);
     expect(
       await testPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
@@ -118,9 +118,8 @@ test.describe("Mobile Threads Home default", () => {
     await expect(testPage.getByTestId("tasks-list")).toBeVisible();
     await testPage.goto(`/t/${task.id}?sessionId=${task.session_id}`);
     await expect(testPage.getByTestId("session-chat")).toBeVisible();
-    await testPage.getByRole("link", { name: "Task overview", exact: true }).tap();
-    await expect(testPage).toHaveURL((url) => url.pathname === "/tasks");
-    await expect(testPage.getByTestId("tasks-list")).toBeVisible();
+    await testPage.getByTestId("task-thread-back").tap();
+    await expect(testPage.getByTestId("today-inbox")).toBeVisible();
     await testPage.goto(
       `/threads?workspace=${seedData.workspaceId}&taskId=${task.id}&sessionId=${task.session_id}`,
     );
@@ -144,7 +143,7 @@ test.describe("Mobile Threads Home default", () => {
 });
 
 test.describe("Mobile startup page", () => {
-  test("uses a touch-friendly saved preference, resumes the task, and returns to overview", async ({
+  test("uses a touch-friendly saved preference, resumes the task, and returns to Today", async ({
     testPage,
     apiClient,
     seedData,
@@ -198,15 +197,14 @@ test.describe("Mobile startup page", () => {
       await testPage.reload();
       await expect(lastTaskRadio).toBeChecked({ timeout: 15_000 });
 
-      await testPage.goto("/board");
+      await testPage.goto("/");
       await expect(testPage).toHaveURL(new RegExp(`/t/${task.id}$`), { timeout: 15_000 });
 
-      await testPage.getByRole("link", { name: "Task overview" }).tap();
-      const mobile = new MobileKanbanPage(testPage);
+      await testPage.getByTestId("task-thread-back").tap();
       await expect(testPage).toHaveURL(
         (url) => url.pathname === "/" && url.searchParams.get("home") === "overview",
       );
-      await expect(mobile.mobileKanbanLayout()).toBeVisible({ timeout: 15_000 });
+      await expect(testPage.getByTestId("today-inbox")).toBeVisible({ timeout: 15_000 });
       expect(await testPage.evaluate(() => document.documentElement.scrollWidth)).toBe(
         await testPage.evaluate(() => document.documentElement.clientWidth),
       );

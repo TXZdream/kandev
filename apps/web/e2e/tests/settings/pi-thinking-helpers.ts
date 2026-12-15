@@ -130,7 +130,10 @@ export async function assertPiStartup(
       ),
     ).toBe(true);
     await expect(
-      page.getByText("This is a simple mock response for e2e testing.", { exact: true }),
+      page
+        .getByTestId("session-chat")
+        .getByText("This is a simple mock response for e2e testing.", { exact: true })
+        .first(),
     ).toBeVisible();
     await expect(page.getByTestId("session-recovery-card")).toHaveCount(0);
     const { session } = await api.getTaskSession(sessionId);

@@ -84,7 +84,9 @@ test("drags entries without a handle and persists their order", async ({
   seedData,
 }) => {
   await page.goto("/tasks");
-  const home = page.getByTestId("sidebar-node-home");
+  const home = page
+    .getByTestId("sidebar-node-home")
+    .getByRole("link", { name: "Today", exact: true });
   const integrations = page.getByTestId("sidebar-node-integrations");
   const source = (await home.boundingBox())!;
   const destination = (await integrations.boundingBox())!;

@@ -487,7 +487,7 @@ test.describe("Mobile kanban view", () => {
     // App navigation has one meaning; listing options have a separate entry.
     await expect(testPage.getByRole("heading", { name: "Menu" })).toBeVisible();
     await expect(
-      testPage.getByTestId("app-nav-sheet").getByRole("link", { name: "Home", exact: true }),
+      testPage.getByTestId("app-nav-sheet").getByRole("link", { name: "Today", exact: true }),
     ).toBeVisible();
     await expect(testPage.getByText("Display Options")).toHaveCount(0);
   });

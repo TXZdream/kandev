@@ -41,7 +41,7 @@ test.describe("Quick Chat plugin executor on mobile", () => {
 
       const setupError = dialog.getByTestId("quick-chat-setup-error");
       await expect(setupError).toContainText(
-        "Quick Chat needs one executor profile. Use New Task to choose a profile.",
+        "The assistant needs one executor profile. Use New Task to choose a profile.",
       );
       await expect(dialog.getByTestId("task-description-input")).toHaveValue(draft);
       await assertNoDocumentHorizontalOverflow(testPage);

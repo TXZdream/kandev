@@ -32,6 +32,13 @@ export class MobileKanbanPage {
     await this.page.getByTestId("mobile-kanban-layout").waitFor({ state: "visible" });
   }
 
+  /** Opens the board without a page load, keeping the client state. */
+  async openFromMenu() {
+    await this.mobileMenuButton.click();
+    await this.menuCard.getByRole("link", { name: "Board", exact: true }).click();
+    await this.mobileKanbanLayout().waitFor({ state: "visible" });
+  }
+
   mobileKanbanLayout(): Locator {
     return this.page.getByTestId("mobile-kanban-layout");
   }

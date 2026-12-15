@@ -1,7 +1,8 @@
 import { test, expect } from "../../fixtures/test-base";
+import { closeTaskPanel, openTaskPanel } from "../../helpers/task-panels";
 
 test.describe("Task Thread", () => {
-  test("opens a task as one column, ignores legacy layout params, and opens panels in a sheet", async ({
+  test("opens a task as one column, ignores legacy layout params, and docks panels beside it", async ({
     testPage,
     apiClient,
     seedData,
@@ -19,11 +20,10 @@ test.describe("Task Thread", () => {
     await expect(testPage.getByTestId("task-thread-outcome")).toBeVisible();
     await expect(testPage.getByTestId("task-thread-stage")).toBeVisible();
 
-    await testPage.getByTestId("task-thread-panels").click();
-    await testPage.getByTestId("task-thread-panel-plan").click();
-    await expect(testPage.getByTestId("task-thread-panel-sheet")).toBeVisible();
-    await testPage.keyboard.press("Escape");
-    await expect(testPage.getByTestId("task-thread-panel-sheet")).toHaveCount(0);
+    await openTaskPanel(testPage, "plan");
+    // The panel docks beside the thread, so the conversation stays usable.
+    await thread.locator(".tiptap.ProseMirror").click();
+    await closeTaskPanel(testPage);
 
     await testPage.getByTestId("task-thread-back").click();
     await expect(testPage.getByTestId("today-inbox")).toBeVisible();

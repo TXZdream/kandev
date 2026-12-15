@@ -32,11 +32,11 @@ test("primary action, disclosure, destination and footer have distinct behavior"
   test.setTimeout(120_000);
   await apiClient.mockGitHubSetUser("compass-designer");
   await testPage.setViewportSize({ width: 1280, height: 900 });
-  await testPage.goto("/tasks");
+  await testPage.goto("/board");
   const sidebar = testPage.getByTestId("app-sidebar");
   const create = sidebar.getByTestId("create-task-button");
-  const home = sidebar.getByRole("link", { name: "Home", exact: true });
-  await expect(home).toHaveAttribute("aria-current", "page");
+  const board = sidebar.getByTestId("sidebar-board");
+  await expect(board).toHaveAttribute("aria-current", "page");
   await expectControlHeight(create, 36);
   const chat = sidebar.getByTestId("sidebar-quick-chat-shortcut");
   await expect(chat).toHaveAttribute("aria-label", "Assistant");
@@ -163,13 +163,13 @@ test("Portuguese action labels remain contained in the compact desktop row", asy
   const create = sidebar.getByTestId("create-task-button");
   const chat = sidebar.getByTestId("sidebar-quick-chat-shortcut");
   await expect(create).toHaveAccessibleName("Nova tarefa");
-  await expect(chat).toHaveAccessibleName("Chat rápido");
+  await expect(chat).toHaveAccessibleName("Assistente");
   const boxes = await Promise.all([create, chat].map((control) => control.boundingBox()));
   expect(boxes.every(Boolean)).toBe(true);
   expect(centerY(boxes[0]!)).toBe(centerY(boxes[1]!));
   expect(rightEdge(boxes[1]!)).toBeLessThanOrEqual(rightEdge((await sidebar.boundingBox())!));
   await chat.hover();
-  await expect(testPage.getByRole("tooltip")).toHaveText("Chat rápido");
+  await expect(testPage.getByRole("tooltip")).toHaveText("Assistente");
   await testPage.screenshot({
     path: test.info().outputPath("navigation-portuguese-long-label.png"),
   });

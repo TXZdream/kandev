@@ -138,7 +138,7 @@ test("groups integration plugin navigation and preserves saved visibility", asyn
   await page.reload();
   await sidebar
     .getByTestId("sidebar-node-home")
-    .getByRole("link", { name: "Home", exact: true })
+    .getByRole("link", { name: "Today", exact: true })
     .click({ button: "right" });
   await expect(page.getByTestId("sidebar-customize-menu")).toBeVisible();
   const shownSave = page.waitForResponse(

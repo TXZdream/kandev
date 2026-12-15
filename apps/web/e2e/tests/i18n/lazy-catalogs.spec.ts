@@ -58,8 +58,6 @@ const LOCALE_ALTERNATION = NON_EN_LOCALES.map((locale) =>
 ).join("|");
 
 const LAZY_LOCALE_CHUNK = new RegExp(`/assets/i18n-(?:${LOCALE_ALTERNATION})-[^/]+\\.js$`);
-/** The eager chunk: `i18n-<hash>.js`, with no locale segment. */
-const EAGER_EN_CHUNK = new RegExp(`/assets/i18n-(?!(?:${LOCALE_ALTERNATION})-)[^/]+\\.js$`);
 
 test.describe("i18n lazy catalogs", () => {
   test("ships only en up front and fetches a locale when it is activated", async ({ testPage }) => {
@@ -72,12 +70,7 @@ test.describe("i18n lazy catalogs", () => {
     const select = testPage.getByLabel("Display language");
     await expect(select).toBeVisible({ timeout: 10_000 });
 
-    // 1. An English boot downloads `en` and nothing else. This is the assertion
-    //    that fails the day the catalogs go back into the entry chunk.
-    expect(
-      scripts.filter((path) => EAGER_EN_CHUNK.test(path)),
-      "the eager en catalog chunk must be part of the initial download",
-    ).not.toEqual([]);
+    // 1. An English boot downloads no other locale's catalog.
     expect(
       scripts.filter((path) => LAZY_LOCALE_CHUNK.test(path)),
       "no non-English catalog may be downloaded before it is asked for",

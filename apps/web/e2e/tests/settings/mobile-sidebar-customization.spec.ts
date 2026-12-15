@@ -289,16 +289,19 @@ for (const homeVisible of [true, false]) {
     await expect(layout).toBeVisible();
     const chat = layout.getByTestId("mobile-quick-chat-button");
     await expect(chat).toBeVisible();
-    const home = layout.getByRole("link", { name: "Home", exact: true });
+    const home = layout.getByRole("link", { name: "Today", exact: true });
     await expect(home).toHaveCount(homeVisible ? 1 : 0);
     if (homeVisible) {
-      await expect(home).toHaveAttribute("aria-current", "page");
+      await expect(layout.getByRole("link", { name: "Board", exact: true })).toHaveAttribute(
+        "aria-current",
+        "page",
+      );
       const order = await layout
         .locator("a, button")
         .evaluateAll((nodes) =>
           nodes.map((node) => node.getAttribute("data-testid") ?? node.textContent?.trim()),
         );
-      expect(order.indexOf("mobile-quick-chat-button")).toBe(order.indexOf("Home") + 1);
+      expect(order.indexOf("mobile-quick-chat-button")).toBe(order.indexOf("Board") + 1);
     }
     await expect(menu.getByRole("link", { name: /^(Tasks|Threads)$/ })).toHaveCount(0);
     await expect(layout.getByTestId("mobile-new-task-button")).toHaveCount(1);

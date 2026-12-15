@@ -28,6 +28,7 @@ test("mobile creates in the selected workspace after leaving an open task", asyn
   await waitForFiniteAnimations(mobile.menuCard);
   await testPage.getByTestId("mobile-workspace-trigger").tap();
   await testPage.getByTestId(`mobile-workspace-item-${workspaceA.id}`).tap();
+  await mobile.openFromMenu();
   await expect(mobile.taskCard(taskA.id)).toBeVisible({ timeout: 10_000 });
   await mobile.taskCard(taskA.id).tap();
   await expect(testPage).toHaveURL(new RegExp(`/t/${taskA.id}$`));
@@ -35,9 +36,9 @@ test("mobile creates in the selected workspace after leaving an open task", asyn
     testPage.locator("header").getByText("Mobile Workspace A Task", { exact: true }),
   ).toBeVisible();
 
-  // Return to the board before checking its workspace-specific creation context.
-  await testPage.getByRole("link", { name: "Task overview" }).tap();
-  await expect(mobile.mobileKanbanLayout()).toBeVisible();
+  // Leave the task before switching workspaces.
+  await testPage.getByTestId("task-thread-back").tap();
+  await expect(testPage.getByTestId("today-inbox")).toBeVisible();
   await mobile.mobileMenuButton.tap();
   await waitForFiniteAnimations(mobile.menuCard);
   await testPage.getByTestId("mobile-workspace-trigger").tap();
@@ -46,6 +47,7 @@ test("mobile creates in the selected workspace after leaving an open task", asyn
   await expect(testPage).toHaveURL(
     (url) => url.pathname === "/" && url.searchParams.get("workspaceId") === seedData.workspaceId,
   );
+  await mobile.openFromMenu();
   await expect(mobile.taskCard(taskA.id)).not.toBeVisible();
 
   const createdTitle = "Mobile Workspace B UI Task";
@@ -74,6 +76,7 @@ test("mobile creates in the selected workspace after leaving an open task", asyn
   await waitForFiniteAnimations(mobile.menuCard);
   await testPage.getByTestId("mobile-workspace-trigger").tap();
   await testPage.getByTestId(`mobile-workspace-item-${workspaceA.id}`).tap();
+  await mobile.openFromMenu();
   await expect(mobile.taskCard(taskA.id)).toBeVisible({ timeout: 10_000 });
   await expect(mobile.taskCard(createdTaskId)).not.toBeVisible();
 });

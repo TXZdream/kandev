@@ -225,7 +225,7 @@ test.describe("Prompts settings", () => {
       await replacePromptEditor(testPage, editor, "Use ");
       await testPage.keyboard.type("@");
 
-      const suggestWidget = testPage.locator(".suggest-widget:visible").last();
+      const suggestWidget = testPage.locator(".cm-tooltip-autocomplete:visible").last();
       await expect(suggestWidget).toBeVisible({ timeout: 5_000 });
       await expect(suggestWidget).toContainText(other.name);
       await expect(suggestWidget).not.toContainText(current.name);

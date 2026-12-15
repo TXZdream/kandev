@@ -25,6 +25,8 @@ async function approvePendingCanvasThroughHost(
 ): Promise<CanvasRecord> {
   const pendingReleaseId = canvas.pending_release?.id;
 
+  await page.getByTestId("task-thread-panels").tap();
+  await page.getByTestId(`task-thread-canvas-${canvas.id}`).tap();
   await expect(page).toHaveURL(new RegExp(`${canvasHref(canvas.id)}$`), { timeout: 30_000 });
   if (!pendingReleaseId) {
     await expect(page.getByTestId("canvas-host-state")).toHaveText("Ready", {
@@ -350,9 +352,6 @@ test.describe("Plugin-backed canvases on mobile", () => {
       const seeded = await seedTaskCanvas(testPage, apiClient, seedData, true);
       canvasIds.push(seeded.canvas.id);
 
-      await expect(testPage).toHaveURL(new RegExp(`${canvasHref(seeded.canvas.id)}$`), {
-        timeout: 30_000,
-      });
       await approvePendingCanvasThroughHost(testPage, apiClient, seeded.canvas);
     } finally {
       await Promise.all(canvasIds.map((canvasId) => removeCanvas(apiClient, canvasId)));

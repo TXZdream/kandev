@@ -2,8 +2,13 @@ import { test, expect } from "../../fixtures/test-base";
 import { expectTouchControl } from "../../helpers/control-sizing";
 
 // @covers AC-UI-MOBILE-MENU-006.1 AC-UI-MOBILE-MENU-006.2
-for (const route of ["/", "/tasks", "/threads"]) {
-  test(`Home owns ${route} and New Task remains independent of the Tasks disclosure`, async ({
+for (const [route, owner] of [
+  ["/", "Today"],
+  ["/board", "Board"],
+  ["/tasks", "Board"],
+  ["/threads", "Board"],
+]) {
+  test(`${owner} owns ${route} and New Task remains independent of the Tasks disclosure`, async ({
     testPage,
   }) => {
     await testPage.goto(route);
@@ -11,7 +16,7 @@ for (const route of ["/", "/tasks", "/threads"]) {
     const menu = testPage.getByTestId("app-nav-sheet");
     await expect(menu.getByRole("link", { name: "Tasks", exact: true })).toHaveCount(0);
     await expect(menu.getByRole("link", { name: "Threads", exact: true })).toHaveCount(0);
-    await expect(menu.getByRole("link", { name: "Home", exact: true })).toHaveAttribute(
+    await expect(menu.getByRole("link", { name: owner, exact: true })).toHaveAttribute(
       "aria-current",
       "page",
     );
@@ -116,7 +121,7 @@ for (const surface of ["home", "workbench"]) {
         );
       });
       const boxes = await Promise.all(
-        [menu.getByRole("link", { name: "Home", exact: true }), chat, tasks].map((item) =>
+        [menu.getByRole("link", { name: "Today", exact: true }), chat, tasks].map((item) =>
           item.boundingBox(),
         ),
       );

@@ -32,7 +32,7 @@ test.describe("Shared phone listing topbar", () => {
     await expect(search).toBeFocused();
   });
 
-  test("keeps Home but does not duplicate Threads in the tablet menu", async ({ testPage }) => {
+  test("keeps Today but does not duplicate Threads in the tablet menu", async ({ testPage }) => {
     await testPage.setViewportSize({ width: 820, height: 1180 });
     await testPage.goto("/threads");
     await testPage
@@ -41,7 +41,7 @@ test.describe("Shared phone listing topbar", () => {
       .getByRole("button", { name: "Open menu", exact: true })
       .tap();
     const menu = testPage.getByRole("dialog", { name: "Menu", exact: true });
-    await expect(menu.getByRole("link", { name: "Home", exact: true })).toBeVisible();
+    await expect(menu.getByRole("link", { name: "Today", exact: true })).toBeVisible();
     await expect(menu.getByRole("radio", { name: "Threads", exact: true })).toHaveAttribute(
       "data-state",
       "on",
@@ -194,17 +194,15 @@ test.describe("Shared phone listing topbar", () => {
     }
   });
 
-  test("keeps workspace-aware Home in the menu and restores the remembered list", async ({
-    testPage,
-  }) => {
+  test("opens Today for the active workspace from the menu", async ({ testPage }) => {
     await testPage.goto("/tasks");
     await testPage.getByTestId("app-nav-trigger").tap();
     const dialog = testPage.getByRole("dialog", { name: "Menu", exact: true });
-    await dialog.getByRole("link", { name: "Home", exact: true }).tap();
+    await dialog.getByRole("link", { name: "Today", exact: true }).tap();
     await expect(testPage).toHaveURL(
-      (url) => url.pathname === "/tasks" && url.searchParams.has("workspace"),
+      (url) => url.pathname === "/" && url.searchParams.has("workspaceId"),
     );
-    await expect(testPage.getByTestId("mobile-topbar-page-context")).toContainText("List");
+    await expect(testPage.getByTestId("today-inbox")).toBeVisible();
     await expect(dialog).toHaveCount(0);
   });
 

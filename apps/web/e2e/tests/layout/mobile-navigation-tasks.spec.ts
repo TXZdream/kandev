@@ -58,7 +58,7 @@ test("shared navigation embeds the complete collapsible task sidebar", async ({
 });
 
 // @covers AC-UI-MOBILE-MENU-005.1, 005.2, 005.3
-for (const route of ["/", "/tasks", "/threads"]) {
+for (const route of ["/board", "/tasks", "/threads"]) {
   test(`listing title opens all view options on ${route}`, async ({ testPage }) => {
     await testPage.goto(route);
     const trigger = testPage.getByTestId("mobile-topbar-page-context");

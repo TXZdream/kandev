@@ -10,7 +10,7 @@ test("same menu from listings and page shells", async ({ testPage }) => {
     const menu = testPage.getByTestId("app-nav-sheet");
     await expect(menu).toHaveAttribute("data-vaul-drawer-direction", "bottom");
     await expect(menu.getByTestId("mobile-workspace-trigger")).toBeVisible();
-    for (const name of ["Home", "Settings"]) {
+    for (const name of ["Today", "Board", "System Setup"]) {
       await expect(menu.getByRole("link", { name, exact: true })).toBeVisible();
     }
     await expect(menu.getByTestId("mobile-search-toggle")).toHaveCount(0);

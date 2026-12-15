@@ -66,7 +66,7 @@ test.describe("Workspace settings", () => {
       await expect(testPage).toHaveURL(
         (url) => url.pathname === "/" && url.searchParams.get("workspaceId") === workspaceId,
       );
-      await expect(kanban.board).toBeVisible();
+      await kanban.openFromSidebar();
 
       await kanban.createTaskButton.first().click();
       const dialog = testPage.getByTestId("create-task-dialog");

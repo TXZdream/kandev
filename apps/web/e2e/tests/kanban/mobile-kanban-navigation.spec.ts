@@ -171,7 +171,8 @@ test.describe("Mobile Kanban navigation and scrolling", () => {
     await mobile.taskCard(planTask.id).click();
     await expect(testPage).toHaveURL(new RegExp(`/t/${planTask.id}`));
 
-    await testPage.getByRole("link", { name: "Task overview" }).click();
+    await testPage.getByTestId("task-thread-back").click();
+    await mobile.openFromMenu();
     await expect(mobile.mobileKanbanLayout()).toBeVisible();
     await expect(mobile.boardNavigator).toContainText("Plan");
     await expect(mobile.taskCardByTitle("Restore Column Plan Task")).toBeInViewport();

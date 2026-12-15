@@ -271,10 +271,10 @@ test.describe("Mobile general settings", () => {
       testPage.getByRole("heading", { level: 2, name: "Appearance", exact: true }),
     ).toBeVisible();
 
-    // The topbar home crumb leaves the settings surface entirely.
-    await testPage.getByTestId("topbar-phone-home").click();
+    // Closing System Setup leaves the settings surface entirely.
+    await testPage.getByRole("link", { name: "System Setup", exact: true }).click();
+    await testPage.getByTestId("settings-close-button").click();
 
-    await expect(testPage).toHaveURL(/\/(?:\?.*)?$/);
-    await expect(testPage.getByTestId("kanban-board")).toBeVisible();
+    await expect(testPage.getByTestId("today-inbox")).toBeVisible();
   });
 });

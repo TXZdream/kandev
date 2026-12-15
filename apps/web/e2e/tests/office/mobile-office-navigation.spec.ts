@@ -50,7 +50,7 @@ test.describe("Office mobile navigation", () => {
 
     await testPage.goto("/settings/preferences/appearance");
     await expect(testPage.getByRole("radio", { name: "Threads", exact: true })).toBeChecked();
-    await testPage.getByRole("link", { name: "Home", exact: true }).tap();
+    await testPage.goto("/");
     await expect(testPage).toHaveURL(/\/office(?:\?.*)?$/);
   });
 
