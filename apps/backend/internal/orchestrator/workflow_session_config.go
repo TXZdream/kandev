@@ -66,6 +66,10 @@ func (s *Service) applyWorkflowSessionConfig(
 		return decision == configUnchanged
 	}
 
+	return s.applyResolvedSessionConfig(ctx, taskID, session, step, target, preferLive)
+}
+
+func (s *Service) applyResolvedSessionConfig(ctx context.Context, taskID string, session *models.TaskSession, step *wfmodels.WorkflowStep, target sessionConfigurationTarget, preferLive bool) bool {
 	// A launch path has no ready ACP session. Persisting the target is enough;
 	// lifecycle initialization consumes it as the runtime layer. On-enter paths
 	// prefer the live ACP session, but fall back to the same durable layer when
@@ -370,6 +374,16 @@ func (s *Service) applyLiveWorkflowSessionConfig(
 	sessionID string,
 	target sessionConfigurationTarget,
 ) []string {
+	applied, failed := s.sendWorkflowSessionConfig(ctx, sessionID, target)
+	if applied.model != "" || len(applied.configOptions) > 0 {
+		if err := s.persistWorkflowSessionConfigOverride(ctx, sessionID, applied); err != nil {
+			failed = append(failed, "settings persistence")
+		}
+	}
+	return failed
+}
+
+func (s *Service) sendWorkflowSessionConfig(ctx context.Context, sessionID string, target sessionConfigurationTarget) (sessionConfigurationTarget, []string) {
 	failed := make([]string, 0)
 	applied := sessionConfigurationTarget{configOptions: make(map[string]string)}
 	if target.model != "" {
@@ -391,12 +405,7 @@ func (s *Service) applyLiveWorkflowSessionConfig(
 		}
 		applied.configOptions[configID] = value
 	}
-	if applied.model != "" || len(applied.configOptions) > 0 {
-		if err := s.persistWorkflowSessionConfigOverride(ctx, sessionID, applied); err != nil {
-			failed = append(failed, "settings persistence")
-		}
-	}
-	return failed
+	return applied, failed
 }
 
 func configureSessionAction(step *wfmodels.WorkflowStep) (wfmodels.OnEnterAction, bool) {

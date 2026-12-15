@@ -448,3 +448,21 @@ closing SQLite. The expanded set of 88 orchestrator tests passed three
 times with no closed-database errors. Tests covered shutdown under a
 held session lock, restart, delayed delivery, profile reuse, queueing,
 child completion and cancellation of the originating request.
+
+### Undo of live step settings
+
+Removing a newly added rule on Undo used to leave the edited model and
+options in the session. Keep the original selections private to the
+session and check route ownership and the session version on restore.
+Keep later manual choices. Retire any pending acknowledgement before
+restoring a prior rule so turn completion cannot revive an undone receipt.
+
+SQLite regression cases exercise idle, busy and stopped sessions, a
+later manual edit and a failed switch followed by a successful retry.
+The stopped-session check reads the model and options through
+`GetWorkspaceInfoForSession`. It stops at the launch input boundary.
+
+All 29 selected model and orchestrator tests passed three shuffled
+runs. Separate mock ACP tests passed for model-scoped option replay
+and explicit provider recovery. The latter retains its own model.
+The combined stop, edit, undo and relaunch still needs an agent run.

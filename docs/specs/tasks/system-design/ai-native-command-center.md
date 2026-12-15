@@ -278,25 +278,22 @@ workspace_changes:
 
 ## Live application of changes
 
-- Tools read live state. Only edits to a step's `configure_session` action
-  need acknowledgement from the original session of each task in that step.
-  Comparison bases use the repository tracker.
-- The journal sends `workspace.change.applied` with `applying: true` and
-  retains pending or failed status in process for history reads. After a
-  backend restart, launch uses the saved settings.
-- The orchestrator handles step edits and undo. Idle sessions switch now,
-  stopped sessions store overrides for launch, and busy sessions switch
-  at `agent.ready` before queued prompts.
-- A failed lookup, switch or save emits `workspace.change.apply_failed`.
-  Outstanding sessions retry current settings at the next ready event.
-  Only successful application across all affected sessions emits
-  `workspace.change.effective`. Both events carry `workspace_id` and
-  `change_id`. Receipts distinguish pending, unconfirmed and effective
-  changes, including results delivered before the receipt (AC-001.7).
-- The configuration conversation keeps its Restart session control as the
-  recovery tool for a stuck conversation
-  ([configuration chat restart](../requirements/configuration-chat-restart.md));
-  it is not needed to apply changes.
+- Only a step's `configure_session` edits need acknowledgement from the
+  original session of each task there. Comparison bases use the repository
+  tracker. Tools read live state.
+- The journal emits `workspace.change.applied` with `applying: true`.
+  History retains pending and failed states in process. Idle sessions
+  switch immediately, stopped sessions use saved overrides on launch,
+  and busy ones switch at `agent.ready` before queued prompts.
+- Keep the affected session values before a live edit. Undo retires
+  pending acknowledgements and restores matching fields on the same
+  route, preserving later choices. Retry failed switches at readiness.
+- Emit `workspace.change.apply_failed` on lookup, switch or save errors.
+  Emit `workspace.change.effective` only after all affected sessions
+  succeed. Both include `workspace_id` and `change_id`. Handle results
+  arriving before the receipt (AC-001.7).
+- Keep [Restart session](../requirements/configuration-chat-restart.md)
+  for recovery of stuck conversations.
 
 ## Today Inbox
 

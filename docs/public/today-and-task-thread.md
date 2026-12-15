@@ -60,7 +60,7 @@ When the Assistant publishes review findings, the receipt shows the task title a
 
 You can undo a plan, walkthrough or handoff document written by the Assistant. Undo removes a newly created item or restores the previous content of an existing one. Plan and document history keep the restoration as a separate revision. The shared receipt shows the title and hides the body. If someone edits the item or adds plan feedback, review the latest version before making another change.
 
-A stage model change can be saved while a session is still replying. The receipt shows **Applying** until the session finishes its turn. If Kandev cannot confirm the change, check the affected tasks. A session that failed to switch tries the current settings again when it becomes ready.
+A stage model change can be saved while a session is still replying. The receipt shows **Applying** until the session finishes its turn. If Kandev cannot confirm the change, check the affected tasks. A session that failed to switch tries the current settings again when it becomes ready. If you undo the change, the Assistant restores the earlier model and options and keeps any selections you changed afterward. A stopped session uses the restored settings on its next start.
 
 The Assistant can still read preferences saved for the old workbench, such as panel layouts. Task Thread ignores those values. If a request includes an old preference, nothing in that request changes. Remove the old preference and try again. You can still change the font for CLI sessions.
 

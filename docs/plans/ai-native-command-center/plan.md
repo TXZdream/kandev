@@ -356,8 +356,10 @@ reversible. The last column records audit results and remaining checks.
 
 For settings and plugins, compare identical requests from Today, Board
 and Task Thread, including permission denial and mixed patches. Keep
-workflow session changes pending until acknowledged. Verify the same
-behavior after a stopped session launches.
+workflow session changes pending until acknowledged. Undo now retires
+outstanding acknowledgements and restores the model and options in the
+launch input for stopped sessions. Verify a complete stop, edit, undo
+and relaunch against an agent.
 
 ## Risks
 

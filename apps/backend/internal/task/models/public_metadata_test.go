@@ -93,3 +93,14 @@ func TestPublicTaskMetadataNilAndEmpty(t *testing.T) {
 		t.Fatalf("empty metadata must project to an empty map, got %v", got)
 	}
 }
+
+func TestPublicSessionMetadataHidesStepUndoValues(t *testing.T) {
+	metadata := map[string]any{SessionMetaKeyLiveStepBaseline: "previous selector", SessionMetaKeySessionMode: "default"}
+	public := PublicSessionMetadata(metadata)
+	if _, ok := public[SessionMetaKeyLiveStepBaseline]; ok || public[SessionMetaKeySessionMode] != "default" {
+		t.Fatal("unexpected public workflow session settings")
+	}
+	if metadata[SessionMetaKeyLiveStepBaseline] != "previous selector" {
+		t.Fatal("projection removed the stored undo values")
+	}
+}

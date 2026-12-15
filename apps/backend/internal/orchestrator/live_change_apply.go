@@ -19,7 +19,8 @@ const liveChangeEventSource = "orchestrator-live-change"
 // sessions retry with current settings at their next turn boundary.
 // Process-local: after a restart, launch applies the persisted settings.
 type liveChangeTracker struct {
-	mu sync.Mutex
+	mu       sync.Mutex
+	restores sync.Map // session ID -> *pendingStepRestore
 	// waiting maps a change ID to its workspace and the sessions it waits for.
 	waiting map[string]*liveChangeWait
 	// bySession maps a session ID to the changes waiting for it.
@@ -124,6 +125,10 @@ func (s *Service) handleLiveChangeEvent(ctx context.Context, event *bus.Event) e
 	if !wfmodels.StepSessionSettingsChanged(change.Before, change.After) {
 		return nil
 	}
+	undo := event.Type == events.WorkspaceChangeUndone
+	if undo {
+		s.liveChanges.forget(change.ID)
+	}
 	step, sessions, ok := s.liveStepSessions(ctx, change.ResourceID)
 	if !ok {
 		if change.Applying {
@@ -131,6 +136,17 @@ func (s *Service) handleLiveChangeEvent(ctx context.Context, event *bus.Event) e
 		}
 		return nil
 	}
+	if undo {
+		for _, session := range sessions {
+			s.restoreLiveSettings(ctx, session, step)
+		}
+		return nil
+	}
+	s.applyLiveStepChange(ctx, change, step, sessions)
+	return nil
+}
+
+func (s *Service) applyLiveStepChange(ctx context.Context, change *wfmodels.WorkspaceChange, step *wfmodels.WorkflowStep, sessions []*models.TaskSession) {
 	if change.Applying {
 		ids := make([]string, 0, len(sessions))
 		for _, session := range sessions {
@@ -138,17 +154,16 @@ func (s *Service) handleLiveChangeEvent(ctx context.Context, event *bus.Event) e
 		}
 		if !s.liveChanges.wait(change.ID, change.WorkspaceID, ids) {
 			s.publishApplyResult(ctx, change.ID, change.WorkspaceID, true)
-			return nil
+			return
 		}
 	}
 	for _, session := range sessions {
 		busy := session.State == models.TaskSessionStateRunning
-		saved := s.applyWorkflowSessionConfig(ctx, session.TaskID, session, step, !busy)
+		saved := s.applyEditedSessionConfig(ctx, session, step, !busy)
 		if change.Applying && (!busy || !saved) {
 			s.finishLiveAttempt(ctx, session.ID, map[string]string{change.ID: change.WorkspaceID}, saved)
 		}
 	}
-	return nil
 }
 
 // A failed lookup cannot establish that a step has no affected sessions.
@@ -195,6 +210,7 @@ func (s *Service) liveSettingsSession(ctx context.Context, taskID string) (*mode
 }
 
 func (s *Service) applyWaitingLiveChanges(ctx context.Context, taskID, sessionID string) {
+	s.applyPendingStepRestore(ctx, taskID, sessionID)
 	pending := s.liveChanges.pending(sessionID)
 	if len(pending) == 0 {
 		return
@@ -231,7 +247,7 @@ func (s *Service) applyCurrentStepSettings(ctx context.Context, taskID, sessionI
 	if err != nil || step == nil {
 		return false
 	}
-	return s.applyWorkflowSessionConfig(ctx, task.ID, session, step, true)
+	return s.applyEditedSessionConfig(ctx, session, step, true)
 }
 
 func (s *Service) publishApplyResult(ctx context.Context, changeID, workspaceID string, applied bool) {

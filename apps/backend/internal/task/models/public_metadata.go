@@ -41,8 +41,16 @@ func PublicTaskMetadata(metadata map[string]interface{}) map[string]interface{} 
 	return public
 }
 
-// PublicSessionMetadata hides the Windows job name in client-facing recovery metadata.
+// SessionMetaKeyLiveStepBaseline contains the per-session values needed to undo
+// a workflow setting after the original provider state has changed.
+const SessionMetaKeyLiveStepBaseline = "workflow_live_step_baseline"
+
+// PublicSessionMetadata excludes workflow undo values and Windows job names.
 func PublicSessionMetadata(metadata map[string]interface{}) map[string]interface{} {
+	if _, ok := metadata[SessionMetaKeyLiveStepBaseline]; ok {
+		metadata = maps.Clone(metadata)
+		delete(metadata, SessionMetaKeyLiveStepBaseline)
+	}
 	saved, ok := metadata[SessionMetaKeyAgentDeliveryRecovery]
 	if !ok {
 		return metadata
