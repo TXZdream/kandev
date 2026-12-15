@@ -78,6 +78,10 @@ vi.mock("@/components/navigation/app-nav-sheet", () => ({
   AppNavSheet: () => null,
 }));
 
+vi.mock("@/hooks/domains/settings/use-secrets", () => ({
+  useSecrets: () => undefined,
+}));
+
 vi.mock("@/hooks/use-home-affordance", () => ({
   useHomeAffordance: () => ({ mode: "phone", href: "/?home=overview" }),
 }));

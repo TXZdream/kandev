@@ -16,11 +16,14 @@ import { SettingsTargetProvider } from "@/components/settings/settings-target-pr
 import { useSettingsBreadcrumbs } from "@/components/settings/use-settings-breadcrumbs";
 import { SettingsAssistantButton } from "@/components/assistant/settings-assistant-button";
 import { SettingsCloseButton } from "./settings-close-button";
+import { useSecrets } from "@/hooks/domains/settings/use-secrets";
 
 export function SettingsLayoutClient({ children }: { children: React.ReactNode }) {
   const { t } = useTranslation();
   const pathname = usePathname();
   const { parents, title } = useSettingsBreadcrumbs(pathname);
+  // Secret transfers on any settings page check names against the global inventory.
+  useSecrets();
 
   return (
     <SSHSetupContinuationProvider>
