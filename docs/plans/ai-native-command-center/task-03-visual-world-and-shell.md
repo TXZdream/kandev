@@ -126,3 +126,9 @@ the task resumed. A pending deletion counted once in the thread and on
 Today, then disappeared on confirmation. The phone Today and Task Thread
 checks passed. Backend tests covered workspace denial, hidden tasks,
 clarification-only tasks and competing permission requests.
+
+A task deletion requested through MCP appeared in the thread and Today.
+With reduced motion enabled, Chromium and mobile Chrome verified both
+themes, 44px phone actions, no page overflow, successful confirmation and
+persisted deletion. Axe found no WCAG 2.1 A/AA violations in the scoped
+confirmation cards after the dark confirmation text contrast fix.

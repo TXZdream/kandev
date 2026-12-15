@@ -36,7 +36,7 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
           type="button"
           variant="destructive"
           size="sm"
-          className="h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
+          className="dark:text-red-300 h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
           disabled={pending !== null}
           onClick={() => void resolve("confirm")}
           data-testid="hold-confirm"

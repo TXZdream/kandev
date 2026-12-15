@@ -120,7 +120,11 @@ export default defineConfig({
     },
     {
       name: "mobile-chrome",
-      testMatch: [/mobile-.*\.spec\.ts/, /layout\/usage-history-toggle\.spec\.ts/],
+      testMatch: [
+        /mobile-.*\.spec\.ts/,
+        /layout\/usage-history-toggle\.spec\.ts/,
+        /today\/decision-flow\.spec\.ts/,
+      ],
       testIgnore: [
         /ssh\/.*\.spec\.ts/,
         /upgrade\/.*\.spec\.ts/,
