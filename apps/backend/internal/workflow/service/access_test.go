@@ -284,3 +284,18 @@ func TestIsNotFoundMatchesSentinelsWithoutRelyingOnWording(t *testing.T) {
 	require.False(t, IsNotFound(nil))
 	require.False(t, IsNotFound(errors.New("connection reset by peer")))
 }
+
+func TestChangeHistorySessionFilterRequiresWorkspaceAndSessionAccess(t *testing.T) {
+	svc, _ := setupTestService(t)
+	sessions := &callRecorder{err: repoerrors.ErrWorkspaceNotFound}
+	svc.SetSessionAccessChecker(sessions.check)
+	svc.SetWorkspaceAccessChecker(denyAll)
+	opts := models.ChangeListOptions{SessionID: "foreign"}
+	_, err := svc.ListChanges(scopedCtx(), "workspace", opts)
+	require.ErrorIs(t, err, ErrNotVisible)
+	require.Empty(t, sessions.ids)
+	svc.SetWorkspaceAccessChecker((&callRecorder{}).check)
+	_, err = svc.ListChanges(scopedCtx(), "workspace", opts)
+	require.ErrorIs(t, err, ErrNotVisible)
+	require.Equal(t, []string{"foreign"}, sessions.ids)
+}

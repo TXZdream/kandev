@@ -19,7 +19,11 @@ export function groupTodayTasks(tasks: readonly Task[], now: number): TodayTaskG
   const groups: TodayTaskGroups = { running: [], doneToday: [], doneEarlier: [] };
   for (const task of tasks) {
     if (task.is_ephemeral) continue;
-    if (RUNNING_STATES.has(task.state)) {
+    if (
+      RUNNING_STATES.has(task.state) &&
+      !task.task_pending_action &&
+      !task.primary_session_pending_action
+    ) {
       groups.running.push(task);
     } else if (task.state === "COMPLETED") {
       const completedAt = Date.parse(task.updated_at);

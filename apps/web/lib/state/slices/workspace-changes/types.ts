@@ -18,7 +18,11 @@ export type WorkspaceChangesSliceActions = {
   markWorkspaceChangeEffective: (changeId: string) => void;
   upsertAssistantHold: (hold: AssistantHold) => void;
   /** Replaces the workspace's open holds with a fresh server list. */
-  setOpenAssistantHolds: (workspaceId: string, holds: AssistantHold[]) => void;
+  setOpenAssistantHolds: (
+    workspaceId: string,
+    holds: AssistantHold[],
+    atRequest: WorkspaceChangesSliceState["workspaceChanges"]["holdsById"],
+  ) => void;
 };
 
 export type WorkspaceChangesSlice = WorkspaceChangesSliceState & WorkspaceChangesSliceActions;

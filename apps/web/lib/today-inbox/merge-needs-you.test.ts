@@ -1,4 +1,5 @@
 import { describe, expect, it } from "vitest";
+import type { Task } from "@/lib/types/http";
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 import type { ClarificationInboxBundle } from "@/lib/types/clarification-inbox";
 import type { FailedInboxRow } from "@/lib/types/failed-inbox";
@@ -32,6 +33,23 @@ describe("mergeNeedsYou", () => {
       "failed:f-unknown",
       "pr:p-none",
     ]);
+  });
+
+  it("lists blocked and permission tasks once while respecting hidden clarification questions", () => {
+    const tasks = [
+      { id: "a", state: "BLOCKED" },
+      { id: "b", task_pending_action: "permission" },
+      { id: "c", state: "BLOCKED" },
+      { id: "hidden", state: "WAITING_FOR_INPUT", task_pending_action: "clarification" },
+    ] as Task[];
+    const items = mergeNeedsYou({
+      tasks,
+      bundles: [],
+      holds: [],
+      failedRows: [],
+      prTasks: [pr("c", [])],
+    });
+    expect(items.map((item) => item.key)).toEqual(["pr:c", "task:a", "task:b"]);
   });
 
   it("returns an empty list when nothing waits", () => {

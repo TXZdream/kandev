@@ -1,15 +1,18 @@
+import type { Task } from "@/lib/types/http";
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 import type { ClarificationInboxBundle } from "@/lib/types/clarification-inbox";
 import type { FailedInboxRow } from "@/lib/types/failed-inbox";
 import type { PRAttentionTask } from "@/lib/types/pr-attention";
 
 export type NeedsYouItem =
+  | { kind: "task"; key: string; at: string; task: Task }
   | { kind: "clarification"; key: string; at?: string; bundle: ClarificationInboxBundle }
   | { kind: "hold"; key: string; at?: string; hold: AssistantHold }
   | { kind: "failed"; key: string; at?: string; row: FailedInboxRow }
   | { kind: "pr"; key: string; at?: string; task: PRAttentionTask };
 
 export type NeedsYouSources = {
+  tasks?: Task[];
   bundles: ClarificationInboxBundle[];
   holds: AssistantHold[];
   failedRows: FailedInboxRow[];
@@ -65,6 +68,20 @@ export function mergeNeedsYou(sources: NeedsYouSources): NeedsYouItem[] {
       task,
     })),
   ];
+  const represented = new Set([
+    ...sources.bundles.map((bundle) => bundle.task_id),
+    ...sources.holds.map((hold) => hold.task_id),
+    ...sources.failedRows.map((row) => row.task_id),
+    ...sources.prTasks.map((task) => task.task_id),
+  ]);
+  for (const task of sources.tasks ?? []) {
+    if (task.is_ephemeral || represented.has(task.id)) continue;
+    const action = task.task_pending_action ?? task.primary_session_pending_action;
+    if (action === "clarification") continue;
+    if (task.state === "BLOCKED" || action === "permission") {
+      items.push({ kind: "task", key: `task:${task.id}`, at: task.updated_at, task });
+    }
+  }
   return items
     .map((item, index) => ({ item, index, ms: sinceMs(item.at) }))
     .sort((a, b) => a.ms - b.ms || a.index - b.index)

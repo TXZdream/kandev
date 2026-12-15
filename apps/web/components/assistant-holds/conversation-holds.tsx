@@ -19,12 +19,17 @@ export function ConversationHolds({ sessionId }: { sessionId: string }) {
       Object.values(holdsById)
         .filter((hold): hold is AssistantHold => hold?.session_id === sessionId)
         .sort((a, b) => a.created_at.localeCompare(b.created_at))
-        .slice(-VISIBLE_HOLDS),
+        .reverse()
+        .filter((hold, index) => hold.status === "held" || index < VISIBLE_HOLDS)
+        .reverse(),
     [holdsById, sessionId],
   );
   if (holds.length === 0) return null;
   return (
-    <div className="space-y-2 border-t border-border px-3 py-2" data-testid="conversation-holds">
+    <div
+      className="max-h-[30dvh] overflow-y-auto overscroll-contain space-y-2 border-t border-border px-3 py-2"
+      data-testid="conversation-holds"
+    >
       {holds.map((hold) => (
         <ConfirmationCard key={hold.id} hold={hold} />
       ))}

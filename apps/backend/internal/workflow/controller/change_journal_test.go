@@ -101,7 +101,7 @@ func TestStepCreateAndReorderUndo(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"edited", "other"}, stepOrder(t, ctrl))
 
-	history, err := ctrl.ListChanges(ctx, "ws", 0)
+	history, err := ctrl.ListChanges(ctx, "ws", models.ChangeListOptions{})
 	require.NoError(t, err)
 	require.Len(t, history, 2)
 	require.Equal(t, reordered.ID, history[0].ID)

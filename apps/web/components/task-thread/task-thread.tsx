@@ -12,7 +12,11 @@ import { ClarificationDraftProvider } from "@/components/task/chat/clarification
 import { TaskPanelLayoutProvider } from "@/components/task/task-panel-context";
 import { PassthroughToolbar } from "@/components/task/passthrough-toolbar";
 import { ConfirmationCard } from "@/components/assistant-holds/confirmation-card";
-import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
+import { ChangeReceipts } from "@/components/quick-chat/change-receipts";
+import {
+  useOpenAssistantHolds,
+  useLoadOpenAssistantHolds,
+} from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 import type { Task } from "@/lib/types/http";
 import { TaskThreadFeedback } from "./task-thread-feedback";
@@ -24,6 +28,7 @@ import { useLiveTask } from "./use-live-task";
 import { useTaskThreadSession, type TaskThreadSession } from "./use-task-thread-session";
 
 function useTaskHolds(task: Task): AssistantHold[] {
+  useLoadOpenAssistantHolds(task.workspace_id);
   const holds = useOpenAssistantHolds(task.workspace_id);
   return useMemo(() => holds.filter((hold) => hold.task_id === task.id), [holds, task.id]);
 }
@@ -148,7 +153,12 @@ export function TaskThread({
                   readRecovery={readRecovery}
                 />
                 <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-2 md:px-6">
-                  <PinnedDecisions holds={holds} />
+                  <div className="max-h-[30dvh] shrink-0 overflow-y-auto overscroll-contain">
+                    <PinnedDecisions holds={holds} />
+                    {sessionId && (
+                      <ChangeReceipts workspaceId={task.workspace_id} sessionId={sessionId} />
+                    )}
+                  </div>
                   <div className="flex min-h-0 flex-1 flex-col pb-2" data-testid="task-thread-body">
                     <TaskThreadBody task={task} session={session} />
                   </div>

@@ -91,10 +91,11 @@ func (r *Repository) GetChange(ctx context.Context, id string) (*models.Workspac
 }
 
 // ListChanges returns a workspace's newest changes first.
-func (r *Repository) ListChanges(ctx context.Context, workspaceID string, limit int) ([]*models.WorkspaceChange, error) {
+func (r *Repository) ListChanges(ctx context.Context, workspaceID string, opts models.ChangeListOptions) ([]*models.WorkspaceChange, error) {
 	var rows []changeRow
 	err := r.ro.SelectContext(ctx, &rows, r.ro.Rebind(`SELECT `+changeColumns+` FROM workspace_changes
-		WHERE workspace_id = ? ORDER BY created_at DESC, id DESC LIMIT ?`), workspaceID, limit)
+		WHERE workspace_id = ? AND (? = '' OR session_id = ?)
+ ORDER BY created_at DESC, id DESC LIMIT ?`), workspaceID, opts.SessionID, opts.SessionID, opts.Limit)
 	return changesFromRows(rows), err
 }
 

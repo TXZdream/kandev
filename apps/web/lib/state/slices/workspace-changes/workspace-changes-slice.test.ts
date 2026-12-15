@@ -45,6 +45,17 @@ describe("workspace changes slice", () => {
     ]);
   });
 
+  it("merges older receipts behind live changes and preserves outstanding acknowledgements", () => {
+    const store = makeStore();
+    const live = change({ id: "live", applying: true, created_at: "2026-12-10T10:00:00Z" });
+    store.getState().upsertWorkspaceChange(live);
+    store.getState().upsertWorkspaceChange({ ...live, applying: undefined });
+    store.getState().upsertWorkspaceChange(change({}));
+    const list = store.getState().workspaceChanges.bySession.s1 ?? [];
+    expect(list.map((item) => item.id)).toEqual(["c1", "live"]);
+    expect(list[1].applying).toBe(true);
+  });
+
   it("ends the applying state when the change takes effect, even before it arrives", () => {
     const store = makeStore();
     store.getState().upsertWorkspaceChange(change({ applying: true }));

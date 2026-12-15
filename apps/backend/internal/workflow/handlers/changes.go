@@ -22,7 +22,7 @@ func (h *Handlers) registerChangeRoutes(api *gin.RouterGroup) {
 
 func (h *Handlers) httpListChanges(c *gin.Context) {
 	limit, _ := strconv.Atoi(c.Query("limit"))
-	changes, err := h.controller.ListChanges(c.Request.Context(), c.Param("id"), limit)
+	changes, err := h.controller.ListChanges(c.Request.Context(), c.Param("id"), models.ChangeListOptions{SessionID: c.Query("session_id"), Limit: limit})
 	if err != nil {
 		h.logger.Error("failed to list workspace changes", zap.Error(err))
 		h.writeStepMutationError(c, err)

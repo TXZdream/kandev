@@ -1,12 +1,11 @@
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { listTaskSessionMessages } from "@/lib/api/domains/session-api";
 import { outcomeFromMessages } from "@/lib/today-inbox/task-outcome";
 import type { Task } from "@/lib/types/http";
 
 /** Recent messages read per task; the outcome is the newest agent reply among them. */
 const MESSAGES_PER_TASK = 20;
-/** Outcomes are read only for the rows a user can see without scrolling far. */
-const MAX_TASKS = 20;
+const MAX_CACHED_OUTCOMES = 200;
 
 /** Outcomes by session and task revision, so a re-render never refetches. */
 const outcomeCache = new Map<string, string | null>();
@@ -23,6 +22,10 @@ async function loadOutcome(task: Task, key: string): Promise<string | null> {
     sort: "desc",
   });
   const outcome = outcomeFromMessages(response.messages) ?? null;
+  if (outcomeCache.size >= MAX_CACHED_OUTCOMES) {
+    const oldest = outcomeCache.keys().next();
+    if (!oldest.done) outcomeCache.delete(oldest.value);
+  }
   outcomeCache.set(key, outcome);
   return outcome;
 }
@@ -30,16 +33,12 @@ async function loadOutcome(task: Task, key: string): Promise<string | null> {
 /** One-sentence outcomes from each task's latest agent reply, keyed by task ID. */
 export function useTaskOutcomes(tasks: Task[]): Record<string, string> {
   const [outcomes, setOutcomes] = useState<Record<string, string>>({});
-  const keys = tasks
-    .slice(0, MAX_TASKS)
-    .map((task) => `${task.id}=${cacheKey(task) ?? ""}`)
-    .join(",");
+  const keys = tasks.map((task) => `${task.id}=${cacheKey(task) ?? ""}`).join(",");
 
   useEffect(() => {
     let cancelled = false;
-    const visible = tasks.slice(0, MAX_TASKS);
     void Promise.all(
-      visible.map(async (task) => {
+      tasks.map(async (task) => {
         const key = cacheKey(task);
         if (!key) return [task.id, null] as const;
         return [task.id, await loadOutcome(task, key).catch(() => null)] as const;
@@ -57,4 +56,26 @@ export function useTaskOutcomes(tasks: Task[]): Record<string, string> {
   }, [keys]);
 
   return outcomes;
+}
+
+/** Fetch message history only for completed rows near the viewport. */
+export function useVisibleTaskOutcome(task: Task, enabled: boolean) {
+  const ref = useRef<HTMLAnchorElement>(null);
+  const [visible, setVisible] = useState(false);
+  const sessionId = task.primary_session_id;
+  useEffect(() => {
+    const row = ref.current;
+    if (!row || !enabled || !sessionId) return;
+    if (typeof IntersectionObserver === "undefined") {
+      setVisible(true);
+      return;
+    }
+    const observer = new IntersectionObserver(([entry]) => setVisible(entry.isIntersecting), {
+      rootMargin: "200px 0px",
+    });
+    observer.observe(row);
+    return () => observer.disconnect();
+  }, [enabled, sessionId]);
+  const outcomes = useTaskOutcomes(enabled && visible ? [task] : []);
+  return { ref, outcome: outcomes[task.id] };
 }

@@ -3,6 +3,8 @@
 import { useMemo, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/components/state-provider";
+import type { Task } from "@/lib/types/http";
+import { TodayTaskRow } from "./today-task-row";
 import { ConfirmationCard } from "@/components/assistant-holds/confirmation-card";
 import { PRAttentionStatusBlock } from "@/components/needs-you-inbox/pr-attention-section";
 import { PRAttentionRow } from "@/components/needs-you-inbox/pr-attention-row";
@@ -24,6 +26,8 @@ function NeedsYouRow({
   allocationRef: RefObject<HTMLElement | null>;
 }) {
   switch (item.kind) {
+    case "task":
+      return <TodayTaskRow task={item.task} attention />;
     case "clarification":
       return <NeedsYouInboxRowWithLateAnswer bundle={item.bundle} allocationRef={allocationRef} />;
     case "hold":
@@ -35,7 +39,7 @@ function NeedsYouRow({
   }
 }
 
-function useNeedsYouItems(workspaceId: string | null) {
+function useNeedsYouItems(workspaceId: string | null, tasks: Task[]) {
   useFailedInboxController("failed");
   const bundles = useAppStore(selectNeedsYouInboxBundles);
   const failedRows = useAppStore(selectFailedInboxRows);
@@ -43,20 +47,33 @@ function useNeedsYouItems(workspaceId: string | null) {
   const holds = useOpenAssistantHolds(workspaceId);
   const attentionCount = useAppStore(selectAttentionCount);
   const items = useMemo(
-    () => mergeNeedsYou({ bundles, holds, failedRows, prTasks }),
-    [bundles, holds, failedRows, prTasks],
+    () => mergeNeedsYou({ bundles, holds, failedRows, prTasks, tasks }),
+    [bundles, holds, failedRows, prTasks, tasks],
   );
-  return { items, count: attentionCount + failedRows.length + holds.length };
+  return {
+    items,
+    count:
+      attentionCount +
+      failedRows.length +
+      holds.length +
+      items.filter((item) => item.kind === "task").length,
+  };
 }
 
 /**
  * Everything waiting on the user in one list, oldest first: questions, held
  * assistant actions, failed tasks, and pull requests that need attention.
  */
-export function TodayNeedsYou({ allocationRef }: { allocationRef: RefObject<HTMLElement | null> }) {
+export function TodayNeedsYou({
+  allocationRef,
+  tasks,
+}: {
+  allocationRef: RefObject<HTMLElement | null>;
+  tasks: Task[];
+}) {
   const { t } = useTranslation();
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
-  const { items, count } = useNeedsYouItems(workspaceId);
+  const { items, count } = useNeedsYouItems(workspaceId, tasks);
 
   return (
     <TodayGroup id="needs-you" title={t("today:needsYou")} count={count}>

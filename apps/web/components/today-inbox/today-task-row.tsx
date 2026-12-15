@@ -1,5 +1,7 @@
 "use client";
 
+import { useTranslation } from "react-i18next";
+import { useVisibleTaskOutcome } from "@/hooks/domains/today-inbox/use-task-outcomes";
 import TaskLink from "@/components/routing/task-link";
 import { formatRelativeTime } from "@/lib/i18n/formats";
 import { getTaskStateIcon } from "@/lib/ui/state-icons";
@@ -12,10 +14,24 @@ function firstSentence(text: string): string {
   return (match ? match[0] : line).trim();
 }
 
-export function TodayTaskRow({ task, outcome }: { task: Task; outcome?: string }) {
-  const summary = outcome ?? firstSentence(task.description ?? "");
+export function TodayTaskRow({
+  task,
+  showOutcome = false,
+  attention = false,
+}: {
+  task: Task;
+  showOutcome?: boolean;
+  attention?: boolean;
+}) {
+  const { t } = useTranslation();
+  const { ref, outcome } = useVisibleTaskOutcome(task, showOutcome);
+  const permission =
+    (task.task_pending_action ?? task.primary_session_pending_action) === "permission";
+  const reason = permission ? t("task:permissionRequested") : t("task:blocked");
+  const summary = attention ? reason : (outcome ?? firstSentence(task.description ?? ""));
   return (
     <TaskLink
+      ref={ref}
       taskId={task.id}
       className="flex items-center gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring/50 max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
       data-testid="today-task-row"

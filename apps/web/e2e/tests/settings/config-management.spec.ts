@@ -434,6 +434,10 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
     expect(tasks.find((t) => t.id === archived.id)).toBeUndefined();
   });
   await test.step("task deletion waits for confirmation in Today", async () => {
+    await testPage.reload();
+    const pinned = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+    await expect(pinned).toHaveAttribute("data-status", "held");
+    await expect(pinned).toContainText("Delete task");
     await testPage.goto("/");
     const card = testPage
       .getByTestId("today-inbox")

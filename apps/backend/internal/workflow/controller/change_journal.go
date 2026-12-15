@@ -61,8 +61,8 @@ func (c *Controller) ReorderStepsWithChange(ctx context.Context, req ReorderStep
 }
 
 // ListChanges returns a workspace's change history, newest first.
-func (c *Controller) ListChanges(ctx context.Context, workspaceID string, limit int) ([]*models.WorkspaceChange, error) {
-	return c.svc.ListChanges(ctx, workspaceID, limit)
+func (c *Controller) ListChanges(ctx context.Context, workspaceID string, opts models.ChangeListOptions) ([]*models.WorkspaceChange, error) {
+	return c.svc.ListChanges(ctx, workspaceID, opts)
 }
 
 // UndoChange applies the inverse of a journaled change when the resource has

@@ -115,14 +115,19 @@ func (s *Service) GetChange(ctx context.Context, id string) (*models.WorkspaceCh
 }
 
 // ListChanges returns a workspace's newest changes first.
-func (s *Service) ListChanges(ctx context.Context, workspaceID string, limit int) ([]*models.WorkspaceChange, error) {
+func (s *Service) ListChanges(ctx context.Context, workspaceID string, opts models.ChangeListOptions) ([]*models.WorkspaceChange, error) {
 	if err := s.AuthorizeWorkspace(ctx, workspaceID); err != nil {
 		return nil, err
 	}
-	if limit <= 0 || limit > maxChangeListLimit {
-		limit = maxChangeListLimit
+	if opts.SessionID != "" && s.sessionAccessChecker != nil {
+		if err := s.sessionAccessChecker(ctx, opts.SessionID); err != nil {
+			return nil, ErrNotVisible
+		}
 	}
-	return s.repo.ListChanges(ctx, workspaceID, limit)
+	if opts.Limit <= 0 || opts.Limit > maxChangeListLimit {
+		opts.Limit = maxChangeListLimit
+	}
+	return s.repo.ListChanges(ctx, workspaceID, opts)
 }
 
 // LatestChangeAfter names the newest change that touched the same resource

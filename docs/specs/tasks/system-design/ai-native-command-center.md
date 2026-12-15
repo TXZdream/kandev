@@ -118,7 +118,10 @@ workspace_changes:
   (AC-001.5). An already undone change returns `409 change_already_undone`; a
   change outside the workspace returns `404`.
 - `GET /api/v1/workspaces/:id/changes?limit=` returns the newest changes
-  first, at most 200 (AC-001.8).
+  first, at most 200 (AC-001.8). The optional `session_id` filter checks
+  session access after workspace access and filters before the limit. Task
+  Thread and Assistant load the latest three receipts on entry and reconnect.
+  A late history read cannot clear a pending application or reverse an undo.
 - The workflow service publishes `workspace.change.applied` and
   `workspace.change.undone` with a top-level `workspace_id`. The gateway
   delivers them to that workspace only.
@@ -216,9 +219,13 @@ workspace_changes:
   attention rows (`pr-attention-section.tsx`), failed inbox rows, and the new
   assistant holds. A selector merges them into one oldest-first list with a
   typed `resolve` action per kind (AC-002.2, AC-002.3).
-- `Done` and `Running` derive from the task store by state and completion time.
-  The one-sentence outcome uses the task's latest summary field; tasks without
-  one show their stage name.
+- Today reads workspace tasks in pages of 100, deduplicates by ID and
+  coalesces live invalidations during a read. Blocked tasks and permission
+  requests link to their task when no dedicated attention row represents
+  them. Clarification visibility remains owned by the inbox.
+- The 24-hour Done window uses the task update timestamp and refreshes every
+  30 seconds. Rows approaching the viewport load the newest agent reply from
+  the latest 20 messages. The task description supplies the fallback.
 - The composer docks at the bottom of the inbox. Sending opens the assistant
   thread as a right-side panel on desktop (inbox stays visible and
   interactive) and as a full-height sheet on phone. The thread panel is owned

@@ -1,5 +1,5 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
-import { undoWorkspaceChange } from "./workspace-change-api";
+import { listWorkspaceChanges, undoWorkspaceChange } from "./workspace-change-api";
 
 const fetchSpy = vi.fn<typeof fetch>();
 
@@ -15,6 +15,14 @@ function respond(status: number, body: unknown) {
     new Response(JSON.stringify(body), { status, headers: { "Content-Type": "application/json" } }),
   );
 }
+
+it("requests only the most recent receipts for the active conversation", async () => {
+  respond(200, { changes: [] });
+  await listWorkspaceChanges("ws", 3, "session/1");
+  expect(String(fetchSpy.mock.calls[0][0])).toContain(
+    "/workspaces/ws/changes?limit=3&session_id=session%2F1",
+  );
+});
 
 describe("undoWorkspaceChange", () => {
   it("returns the undone change", async () => {

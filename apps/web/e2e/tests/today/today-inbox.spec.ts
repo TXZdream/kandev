@@ -19,6 +19,30 @@ test.describe("Today Inbox", () => {
     await expect(draft).toHaveValue(goal);
   });
 
+  test("opens a blocked task from Needs you and removes it after it resumes", async ({
+    testPage,
+    apiClient,
+    seedData,
+  }) => {
+    const task = await apiClient.seedTask(seedData.workspaceId, "Waiting for access", {
+      workflow_id: seedData.workflowId,
+      workflow_step_id: seedData.startStepId,
+      state: "BLOCKED",
+    });
+    await testPage.goto("/");
+    const row = testPage
+      .getByTestId("today-needs-you-list")
+      .getByTestId("today-task-row")
+      .filter({ hasText: "Waiting for access" });
+    await expect(row).toContainText("Blocked");
+    await row.click();
+    await expect(testPage).toHaveURL(new RegExp(task.task_id));
+    await apiClient.updateTaskState(task.task_id, "IN_PROGRESS");
+    await testPage.getByTestId("task-thread-back").click();
+    await expect(testPage.getByTestId("today-group-running")).toContainText("Waiting for access");
+    await expect(row).toHaveCount(0);
+  });
+
   test("lists a task finished today and opens the change history", async ({
     testPage,
     apiClient,

@@ -16,7 +16,7 @@ import { TodayNeedsYou } from "@/components/today-inbox/today-needs-you";
 import { TodayStarters } from "@/components/today-inbox/today-starters";
 import { TodayTaskRow } from "@/components/today-inbox/today-task-row";
 import { useTodayTasks } from "@/hooks/domains/today-inbox/use-today-tasks";
-import { useTaskOutcomes } from "@/hooks/domains/today-inbox/use-task-outcomes";
+import { useNow } from "@/hooks/use-now";
 import {
   useLoadOpenAssistantHolds,
   useOpenAssistantHolds,
@@ -29,13 +29,12 @@ function TodayDoneGroup({ today, earlier }: { today: Task[]; earlier: Task[] }) 
   const { t } = useTranslation();
   const [showEarlier, setShowEarlier] = useState(false);
   const rows = showEarlier ? [...today, ...earlier] : today;
-  const outcomes = useTaskOutcomes(rows);
   return (
     <TodayGroup id="done" title={t("today:done")} count={today.length}>
       {rows.length > 0 ? (
         <TodayRowList>
           {rows.map((task) => (
-            <TodayTaskRow key={task.id} task={task} outcome={outcomes[task.id]} />
+            <TodayTaskRow key={task.id} task={task} showOutcome />
           ))}
         </TodayRowList>
       ) : (
@@ -111,8 +110,8 @@ export function TodayInboxPageClient() {
   useLoadOpenAssistantHolds(workspaceId);
   const openHolds = useOpenAssistantHolds(workspaceId).length;
   const { state, retry } = useTodayTasks(workspaceId);
-  // eslint-disable-next-line react-hooks/exhaustive-deps -- regrouped per fetch; "now" moves with it.
-  const groups = useMemo(() => groupTodayTasks(state.tasks, Date.now()), [state.tasks]);
+  const now = useNow(30_000);
+  const groups = useMemo(() => groupTodayTasks(state.tasks, now), [state.tasks, now]);
   const emptyWorkspace =
     state.status === "ready" && state.tasks.length === 0 && attentionCount + openHolds === 0;
 
@@ -139,7 +138,7 @@ export function TodayInboxPageClient() {
               <TodayStarters workspaceId={workspaceId} onPick={pickStarter} />
             ) : (
               <>
-                <TodayNeedsYou allocationRef={scrollRef} />
+                <TodayNeedsYou allocationRef={scrollRef} tasks={state.tasks} />
                 {state.status === "error" && <TodayLoadError onRetry={retry} />}
                 <TodayDoneGroup today={groups.doneToday} earlier={groups.doneEarlier} />
                 <TodayRunningGroup tasks={groups.running} />

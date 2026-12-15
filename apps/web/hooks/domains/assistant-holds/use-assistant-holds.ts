@@ -6,12 +6,14 @@ import type { AssistantHold } from "@/lib/types/assistant-hold";
 /** Loads the workspace's open holds once per workspace; events keep them live. */
 export function useLoadOpenAssistantHolds(workspaceId: string | null | undefined) {
   const store = useAppStoreApi();
+  const connected = useAppStore((state) => state.connection.status === "connected");
   useEffect(() => {
     if (!workspaceId) return;
     let cancelled = false;
+    const atRequest = store.getState().workspaceChanges.holdsById;
     listOpenAssistantHolds(workspaceId)
       .then((holds) => {
-        if (!cancelled) store.getState().setOpenAssistantHolds(workspaceId, holds);
+        if (!cancelled) store.getState().setOpenAssistantHolds(workspaceId, holds, atRequest);
       })
       .catch(() => {
         // Holds still arrive through events; a failed list only delays older ones.
@@ -19,7 +21,7 @@ export function useLoadOpenAssistantHolds(workspaceId: string | null | undefined
     return () => {
       cancelled = true;
     };
-  }, [store, workspaceId]);
+  }, [store, workspaceId, connected]);
 }
 
 /** Open holds, oldest first, filtered by workspace and optionally by conversation. */

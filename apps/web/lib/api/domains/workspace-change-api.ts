@@ -5,9 +5,12 @@ import type { WorkspaceChange } from "@/lib/types/workspace-change";
 export async function listWorkspaceChanges(
   workspaceId: string,
   limit = 100,
+  sessionId?: string,
 ): Promise<WorkspaceChange[]> {
+  const query = new URLSearchParams({ limit: String(limit) });
+  if (sessionId) query.set("session_id", sessionId);
   const response = await fetchJson<{ changes: WorkspaceChange[] | null }>(
-    `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/changes?limit=${limit}`,
+    `/api/v1/workspaces/${encodeURIComponent(workspaceId)}/changes?${query}`,
   );
   return response.changes ?? [];
 }

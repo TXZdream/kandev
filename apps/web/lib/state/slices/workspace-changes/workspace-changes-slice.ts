@@ -24,8 +24,16 @@ export const createWorkspaceChangesSlice = (set: ImmerSet): WorkspaceChangesSlic
       const next = draft.workspaceChanges.effectiveIds[change.id]
         ? { ...change, applying: false }
         : change;
-      if (index >= 0) list[index] = next;
-      else list.push(next);
+      if (index >= 0) {
+        if (list[index].applying && next.status === "applied" && next.applying === undefined)
+          return;
+        list[index] = next;
+      } else {
+        list.push(next);
+        list.sort(
+          (a, b) => Date.parse(a.created_at) - Date.parse(b.created_at) || a.id.localeCompare(b.id),
+        );
+      }
       draft.workspaceChanges.bySession[sessionId] = list;
     }),
 
@@ -46,15 +54,17 @@ export const createWorkspaceChangesSlice = (set: ImmerSet): WorkspaceChangesSlic
       draft.workspaceChanges.holdsById[hold.id] = hold;
     }),
 
-  setOpenAssistantHolds: (workspaceId, holds) =>
+  setOpenAssistantHolds: (workspaceId, holds, atRequest) =>
     set((draft) => {
       const byId = draft.workspaceChanges.holdsById;
-      for (const [id, hold] of Object.entries(byId)) {
+      // A hold delivered while the list was in flight is newer than its snapshot.
+      for (const id of Object.keys(atRequest)) {
+        const hold = byId[id];
         if (hold?.workspace_id === workspaceId && hold.status === "held") delete byId[id];
       }
       for (const hold of holds) {
         const current = byId[hold.id];
-        if (!current || current.status === "held") byId[hold.id] = hold;
+        if (hold.workspace_id === workspaceId && !current) byId[hold.id] = hold;
       }
     }),
 });

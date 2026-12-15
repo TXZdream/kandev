@@ -4,6 +4,7 @@ import { useEffect, useState } from "react";
 import { IconArrowBackUp, IconCheck, IconLoader2 } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
+import { useConversationReceipts } from "@/hooks/domains/workspace/use-conversation-receipts";
 import { useAppStore } from "@/components/state-provider";
 import {
   useUndoWorkspaceChange,
@@ -119,7 +120,7 @@ export function ChangeReceipt({
             type="button"
             variant="ghost"
             size="sm"
-            className="h-7 shrink-0 cursor-pointer gap-1 px-2 pointer-coarse:min-h-11"
+            className="h-7 shrink-0 cursor-pointer gap-1 px-2 max-md:min-h-11 pointer-coarse:min-h-11"
             disabled={pending}
             onClick={() => void undo()}
           >
@@ -145,7 +146,15 @@ export function ChangeReceipt({
 }
 
 /** Reversible changes this conversation made, each with its own Undo. */
-export function ChangeReceipts({ sessionId }: { sessionId: string }) {
+export function ChangeReceipts({
+  sessionId,
+  workspaceId,
+}: {
+  sessionId: string;
+  workspaceId?: string;
+}) {
+  const activeWorkspace = useAppStore((state) => state.workspaces.activeId);
+  useConversationReceipts(workspaceId ?? activeWorkspace, sessionId, VISIBLE_RECEIPTS);
   const { t } = useTranslation("chat");
   const changes = useAppStore((state) => state.workspaceChanges.bySession[sessionId] ?? EMPTY);
   if (changes.length === 0) return null;

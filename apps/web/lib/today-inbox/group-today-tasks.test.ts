@@ -30,6 +30,7 @@ describe("groupTodayTasks", () => {
     const groups = groupTodayTasks(
       [
         task("failed", "FAILED", HOUR_AGO),
+        task("permission", "IN_PROGRESS", HOUR_AGO, { task_pending_action: "permission" }),
         task("waiting", "WAITING_FOR_INPUT", HOUR_AGO),
         task("blocked", "BLOCKED", HOUR_AGO),
         task("chat", "IN_PROGRESS", HOUR_AGO, { is_ephemeral: true }),

@@ -7,6 +7,12 @@ import (
 	"time"
 )
 
+// ChangeListOptions scopes workspace history to one conversation when requested.
+type ChangeListOptions struct {
+	SessionID string
+	Limit     int
+}
+
 // ChangeKind names a reversible mutation recorded in the workspace change
 // journal. Each kind has exactly one inverse operation.
 type ChangeKind string

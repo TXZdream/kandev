@@ -30,9 +30,19 @@ func TestChangeJournalRecordsListsAndUndoesOnce(t *testing.T) {
 	_, err := repo.db.Exec(`UPDATE workspace_changes SET workspace_id = 'elsewhere' WHERE id = 'other-ws'`)
 	require.NoError(t, err)
 
-	listed, err := repo.ListChanges(ctx, "ws", 10)
+	other := journalChange("other-session", "different", base.Add(3*time.Minute))
+	other.SessionID = "different"
+	require.NoError(t, repo.InsertChange(ctx, other))
+	filtered, err := repo.ListChanges(ctx, "ws", models.ChangeListOptions{SessionID: "session", Limit: 1})
 	require.NoError(t, err)
-	require.Len(t, listed, 2)
+	require.Len(t, filtered, 1)
+	require.Equal(t, "c2", filtered[0].ID)
+
+	listed, err := repo.ListChanges(ctx, "ws", models.ChangeListOptions{Limit: 10})
+	require.NoError(t, err)
+	require.Len(t, listed, 3)
+	require.Equal(t, "other-session", listed[0].ID)
+	listed = listed[1:]
 	require.Equal(t, "c2", listed[0].ID)
 	require.Equal(t, models.ChangeStatusApplied, listed[0].Status)
 	require.JSONEq(t, `{"name":"b"}`, string(listed[0].After))

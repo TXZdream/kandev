@@ -40,9 +40,13 @@ describe("assistant holds", () => {
     store.getState().upsertAssistantHold(hold({ id: "stale" }));
     store.getState().upsertAssistantHold(hold({ id: "done", status: "cancelled" }));
     store.getState().upsertAssistantHold(hold({ id: "other", workspace_id: "ws-2" }));
-    store.getState().setOpenAssistantHolds("ws", [hold({ id: "fresh" }), hold({ id: "done" })]);
+    const snapshot = store.getState().workspaceChanges.holdsById;
+    store.getState().upsertAssistantHold(hold({ id: "live" }));
+    store
+      .getState()
+      .setOpenAssistantHolds("ws", [hold({ id: "fresh" }), hold({ id: "done" })], snapshot);
     const byId = store.getState().workspaceChanges.holdsById;
-    expect(Object.keys(byId).sort()).toEqual(["done", "fresh", "other"]);
+    expect(Object.keys(byId).sort()).toEqual(["done", "fresh", "live", "other"]);
     expect(byId.done?.status).toBe("cancelled");
   });
 });

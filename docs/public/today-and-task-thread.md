@@ -18,9 +18,9 @@ This guide is for anyone who directs agents rather than reading their code. It s
 
 Today has three lists for the current workspace:
 
-- **Needs you:** clarification questions, actions waiting for your confirmation, failed tasks, and pull requests that need attention. It is one list, oldest first, so the longest wait is at the top. Answering a question or resolving an action removes its row in place.
+- **Needs you:** clarification questions, actions waiting for your confirmation, blocked tasks, permission requests, failed tasks, and pull requests that need attention. It is one list, oldest first, so the longest wait is at the top. Answering a question or resolving an action removes its row in place.
 - **Running:** tasks with an agent at work.
-- **Done:** tasks finished in the last 24 hours, each with one sentence from the agent's latest reply. Select **Show earlier** for older ones.
+- **Done:** tasks finished in the last 24 hours, with a summary from the latest agent reply when available. Otherwise the row shows the start of the task description. Select **Show earlier** for older ones.
 
 **Board** in the rail opens the workflow board when you want to see every task by stage. Links that select a board item open the board.
 
@@ -44,6 +44,7 @@ If the workspace has no repository or workflow yet, the Assistant says so and cr
 
 When the Assistant changes configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover stage additions and edits, stage reordering, workflow moves, and the workspace default agent.
 
+- Reopening the conversation restores its three most recent receipts. You can also undo changes from the Task Thread.
 - Undo restores the value from before that change.
 - If the same thing changed again afterwards, Undo is refused. Undo the newer change first.
 - Undone changes stay listed and are marked **Undone**.
