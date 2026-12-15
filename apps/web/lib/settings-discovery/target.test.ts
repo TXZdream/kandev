@@ -170,6 +170,21 @@ describe("revealSettingsTarget", () => {
     target.remove();
   });
 
+  it("moves focus to a field that renders after the reveal", async () => {
+    const target = document.createElement("div");
+    target.scrollIntoView = vi.fn();
+    document.body.appendChild(target);
+
+    revealSettingsTarget(target, { reducedMotion: true });
+    expect(document.activeElement).toBe(target);
+
+    const input = document.createElement("input");
+    target.appendChild(input);
+    await Promise.resolve();
+    expect(document.activeElement).toBe(input);
+    target.remove();
+  });
+
   it("honors an explicit focus marker and reduced motion", () => {
     const target = document.createElement("div");
     const first = document.createElement("button");

@@ -195,7 +195,9 @@ function focusTargetWithin(element: HTMLElement): void {
   if (!focusTarget && !element.hasAttribute("tabindex")) element.tabIndex = -1;
   target.focus({ preventScroll: true });
   const pendingField = element.querySelector<HTMLElement>(DISABLED_FIELD);
-  if (pendingField && precedes(pendingField, focusTarget)) focusWhenEnabled(element, target);
+  if (!focusTarget || (pendingField && precedes(pendingField, focusTarget))) {
+    focusFieldWhenReady(element, target);
+  }
 }
 
 function precedes(field: HTMLElement, other: HTMLElement | null): boolean {
@@ -203,10 +205,11 @@ function precedes(field: HTMLElement, other: HTMLElement | null): boolean {
 }
 
 /**
- * A field can still be disabled while its permissions load. Move focus to the
- * first field that becomes enabled, unless focus has left the placeholder.
+ * A setting can still be loading, or disabled while its permissions load. Move
+ * focus to the first field that appears enabled, unless focus has left the
+ * placeholder.
  */
-function focusWhenEnabled(element: HTMLElement, placeholder: HTMLElement): void {
+function focusFieldWhenReady(element: HTMLElement, placeholder: HTMLElement): void {
   const observer = new MutationObserver(() => {
     if (document.activeElement !== placeholder) return observer.disconnect();
     const field = element.querySelector<HTMLElement>(
@@ -216,7 +219,12 @@ function focusWhenEnabled(element: HTMLElement, placeholder: HTMLElement): void 
     observer.disconnect();
     field.focus({ preventScroll: true });
   });
-  observer.observe(element, { attributes: true, attributeFilter: ["disabled"], subtree: true });
+  observer.observe(element, {
+    attributes: true,
+    attributeFilter: ["disabled"],
+    childList: true,
+    subtree: true,
+  });
   window.setTimeout(() => observer.disconnect(), DEFAULT_SETTLE_DURATION_MS);
 }
 
