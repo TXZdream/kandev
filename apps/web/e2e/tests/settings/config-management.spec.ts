@@ -512,7 +512,12 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
             "update_settings_kandev",
             {
               target: { resource_type: "agent_profile", resource_id: newProfileId },
-              changes: { name: "E2E Mixed Profile", command_prefix: "private-launcher" },
+              changes: {
+                name: "E2E Mixed Profile",
+                command_prefix: "private-launcher",
+                "agent_profile.mcp_selection_mode": "selected",
+                "agent_profile.mcp_selected_servers": ["private-server"],
+              },
             },
           ],
         ],
@@ -526,12 +531,15 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
       await expect(card).toContainText("Profile name");
       await expect(card).toContainText("Command prefix");
       await expect(card).not.toContainText("private-launcher");
+      await expect(card).not.toContainText("private-server");
       expect((await apiClient.getAgentProfile(newProfileId)).name).toBe("E2E Created Profile");
       await card.getByTestId("hold-confirm").click();
       await expect(card).toHaveCount(0);
       expect(await apiClient.getAgentProfile(newProfileId)).toMatchObject({
         name: "E2E Mixed Profile",
         commandPrefix: "private-launcher",
+        mcpSelectionMode: "selected",
+        mcpSelectedServers: ["private-server"],
       });
       await expect(
         testPage.getByTestId("change-receipt").filter({ hasText: "E2E Mixed Profile" }),

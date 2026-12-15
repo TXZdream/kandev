@@ -301,10 +301,13 @@ previously tested resources. Reconcile those results with the runtime
 inventory before declaring field-level parity.
 
 The six routing fields cover execution grade, provider kind, base URL,
-secret reference, MCP selection mode and selected servers. Both profile
-tools required confirmation for each mixed rename and routing patch.
-Tests checked the public preview and cancellation. Verify provider and
-execution effects after confirmation separately.
+secret reference, MCP selection mode and selected servers. Both backend
+handlers required confirmation for each mixed rename and routing patch.
+The direct handler persisted all six qualified fields after approval.
+The public compatibility tool accepts only name, model and auto-approval
+edits. Use the generic settings tool for routing. Desktop and mobile
+verified its MCP selection through the API after approval. Verify a
+subsequent launch using the approved provider and grade separately.
 
 The following compatibility fields remain readable. They are excluded
 from assistant writes and have explicit recovery instructions.

@@ -421,6 +421,17 @@ and mobile Chromium verified rejection of a mixed patch, one receipt for
 a subsequent valid change, private history and Undo after reload.
 
 The runtime registry adds six agent routing fields to the default profile
-descriptor. Both update tools held each mixed rename and routing edit
-without disclosing the value. These checks cover cancellation and preview.
-Confirming the edits and verifying their execution effects remains open.
+descriptor. Both backend handlers held each mixed rename and routing edit
+without disclosing the value. The direct handler now resolves
+qualified keys before DTO decoding and rejects duplicate aliases and
+invalid nulls. A SQLite replay test verified the rename and all six
+fields after approval. The external compatibility tool retains its
+limited argument schema.
+
+Desktop and mobile Chromium exercised the generic settings tool with
+qualified MCP selection keys, a private launch command and a rename.
+The card omitted private values. API reads verified the approved
+selection. The mobile run used a temporary mobile test filename because
+the default mobile project excludes the configuration suite. The 316
+profile and provider tests and 15 lifecycle tests passed. These checks
+do not launch an external provider with the newly approved profile.

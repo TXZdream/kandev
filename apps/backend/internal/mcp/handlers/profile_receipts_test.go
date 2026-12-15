@@ -185,3 +185,54 @@ func TestAssistantProfileRuntimeRoutingHolds(t *testing.T) {
 		})
 	}
 }
+
+func TestAssistantProfileQualifiedRoutingReplay(t *testing.T) {
+	h, repo, profiles := newAgentSettingsHandlers(t)
+	f := newHoldFixture(t)
+	h.SetConfigDeps(f.handlers.workflowSvc, profiles, nil)
+	h.messageQueue = f.queue
+	h.SetSettingsOperations(&executorSettingsStub{})
+	registry, err := settingscatalog.NewRegistry(agentcatalog.Descriptors())
+	require.NoError(t, err)
+	h.SetSettingsCatalog(registry)
+	d := ws.NewDispatcher()
+	h.RegisterHandlers(d)
+	ctx := mcpscope.WithPrincipal(t.Context(), mcpscope.Principal{WorkspaceID: "ws-parity", CallerTaskID: "task-1", CallerSessionID: "s1", Surface: mcpprofile.SurfaceKanbanTask})
+	agent := &models.Agent{Name: "codex-acp", SupportsMCP: true}
+	require.NoError(t, repo.CreateAgent(ctx, agent))
+	p := &models.AgentProfile{Name: "Reviewer", AgentID: agent.ID, Model: "code"}
+	require.NoError(t, repo.CreateAgentProfile(ctx, p))
+	send := func(fields map[string]any) *ws.Message {
+		resp, err := d.Dispatch(ctx, makeWSMessage(t, ws.ActionMCPUpdateAgentProfile, map[string]any{"profile_id": p.ID, "name": "Renamed", "settings": fields}))
+		require.NoError(t, err)
+		return resp
+	}
+	require.Equal(t, ws.MessageTypeError, send(map[string]any{"agent_profile.name": "Other"}).Type)
+	require.Equal(t, ws.MessageTypeError, send(map[string]any{"agent_profile.execution_grade": nil}).Type)
+	id := holdIDFrom(t, send(map[string]any{
+		"agent_profile.execution_grade":            "fast",
+		"agent_profile.provider_kind":              models.ProviderKindOpenAICompatible,
+		"agent_profile.provider_base_url":          "https://private.example/v1",
+		"agent_profile.provider_api_key_secret_id": "private-key",
+		"agent_profile.mcp_selection_mode":         "selected",
+		"agent_profile.mcp_selected_servers":       []string{"private-server"},
+	}))
+	before, err := repo.GetAgentProfile(ctx, p.ID)
+	require.NoError(t, err)
+	require.Equal(t, "Reviewer", before.Name)
+	result, err := h.ConfirmHold(t.Context(), "ws-parity", id)
+	require.NoError(t, err)
+	require.Equal(t, wfmodels.HoldStatusConfirmed, result.Status)
+	after, err := repo.GetAgentProfile(ctx, p.ID)
+	require.NoError(t, err)
+	require.Equal(t, "Renamed", after.Name)
+	require.Equal(t, "fast", after.ExecutionGrade)
+	require.Equal(t, models.ProviderKindOpenAICompatible, after.ProviderKind)
+	require.Equal(t, "https://private.example/v1", after.ProviderBaseURL)
+	require.Equal(t, "private-key", after.ProviderAPIKeySecretID)
+	require.Equal(t, "selected", after.MCPSelectionMode)
+	require.Equal(t, []string{"private-server"}, after.MCPSelectedServers)
+	for _, call := range f.queue.calls {
+		require.NotContains(t, call.Content, "private-")
+	}
+}

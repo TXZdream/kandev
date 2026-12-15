@@ -60,10 +60,13 @@ func (h *Handlers) profileFields(req settingsUpdateRequest) ([]string, bool, err
 	if needsHold {
 		fields = append(fields, "force")
 	}
-	for key := range req.Changes {
+	for key, value := range req.Changes {
 		field, _, ok := findTargetField(h.settingsRegistry, agentProfileResource, key)
 		if !ok || !field.Writable {
 			return nil, false, errors.New("unsupported profile setting")
+		}
+		if err := validateJSONType(value, field.JSONType, field.Nullable); err != nil {
+			return nil, false, err
 		}
 		fields = append(fields, field.FieldPath)
 		needsHold = needsHold || !agentctrl.ProfileReceiptField(field.FieldPath)

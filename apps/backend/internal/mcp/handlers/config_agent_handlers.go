@@ -6,6 +6,7 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"strings"
 
 	agentsettingscontroller "github.com/kandev/kandev/internal/agent/settings/controller"
 	agentsettingsdto "github.com/kandev/kandev/internal/agent/settings/dto"
@@ -182,6 +183,33 @@ func (h *Handlers) handleDeleteAgentProfile(ctx context.Context, msg *ws.Message
 	return ws.NewResponse(msg.ID, msg.Action, profile)
 }
 
+// Resolve catalog keys before decoding the DTO so approval and execution
+// address the same fields, including aliases across both input locations.
+func (h *Handlers) profilePatch(top, nested map[string]json.RawMessage) (map[string]json.RawMessage, error) {
+	delete(top, "profile_id")
+	delete(top, "settings")
+	patch := make(map[string]json.RawMessage, len(top)+len(nested))
+	for _, source := range []map[string]json.RawMessage{top, nested} {
+		for key, value := range source {
+			if strings.HasPrefix(key, agentProfileResource+".") {
+				if h.settingsRegistry == nil {
+					return nil, errors.New("profile settings catalog unavailable")
+				}
+				field, _, ok := findTargetField(h.settingsRegistry, agentProfileResource, key)
+				if !ok || !field.Writable {
+					return nil, errors.New("unsupported profile setting")
+				}
+				key = field.FieldPath
+			}
+			if _, exists := patch[key]; exists {
+				return nil, errors.New("duplicate profile setting")
+			}
+			patch[key] = value
+		}
+	}
+	return patch, nil
+}
+
 func (h *Handlers) handleUpdateAgentProfile(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 	var envelope struct {
 		ProfileID string                     `json:"profile_id"`
@@ -197,18 +225,9 @@ func (h *Handlers) handleUpdateAgentProfile(ctx context.Context, msg *ws.Message
 	if envelope.ProfileID == "" {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "profile_id is required", nil)
 	}
-	settings := make(map[string]json.RawMessage, len(raw)+len(envelope.Settings))
-	for key, value := range raw {
-		if key == "profile_id" || key == "settings" {
-			continue
-		}
-		settings[key] = value
-	}
-	for key, value := range envelope.Settings {
-		if _, exists := settings[key]; exists {
-			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "setting was supplied both at the top level and in settings", map[string]interface{}{"field": key})
-		}
-		settings[key] = value
+	settings, err := h.profilePatch(raw, envelope.Settings)
+	if err != nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)
 	}
 	encodedID, _ := json.Marshal(envelope.ProfileID)
 	settings["id"] = encodedID
