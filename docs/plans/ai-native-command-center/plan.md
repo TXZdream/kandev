@@ -265,7 +265,8 @@ cross-cutting requirements before closing the initiative.
   completed task and kept the thread available. Verify creation through
   the provider and subsequent association in one continuous journey.
 - **Release evidence.** The assistant parity ADR is still proposed.
-  PostgreSQL conformance and fork CI results remain unverified locally.
+  SQL guard and the race-enabled store conformance suite passed with
+  SQLite and an isolated PostgreSQL 16.16 instance. Fork CI is unverified.
 
 ## Risks
 
