@@ -254,3 +254,18 @@ All 18 desktop and mobile Chromium cases passed. The workflow journey
 created one workflow, then imported a document containing that name and
 one new name. Only the new workflow appeared after reload and approval.
 Full handler and workflow service suites passed.
+
+Repository settings use one hold for a mixed patch in an attended session.
+Recheck the repository's actual workspace and management permissions,
+then pass the reviewed timestamp to the existing conditional write for
+both ordinary edits and secret binding replacements. Show the repository
+and field labels without values. Validation of a remote URL alone stays
+write-free. Tests covered workspace mismatch, permission denial, stale
+confirmation, script and binding redaction, validation-only requests and
+the existing checkout and remote URL handlers.
+One desktop run timed out waiting for the repository card. Added a check
+for the persisted, redacted hold before opening the thread. Two repeats
+per device and all 20 cases in the final desktop and mobile run passed.
+The original timeout was not reproduced. The complete MCP handler suite,
+SQL guard and race-enabled store conformance suite passed with SQLite and
+an isolated PostgreSQL 16.2 instance.

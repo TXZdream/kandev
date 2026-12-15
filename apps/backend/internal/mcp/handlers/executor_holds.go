@@ -18,7 +18,7 @@ type heldSettingsChange struct {
 	Version time.Time
 }
 
-type confirmedExecutorVersionKey struct{}
+type confirmedSettingsVersionKey struct{}
 
 func (h *Handlers) holdExecutorChange(ctx context.Context, msg *ws.Message, principal mcpscope.Principal) (*ws.Message, error) {
 	var fields map[string]json.RawMessage
@@ -71,10 +71,10 @@ func (h *Handlers) holdExecutorSettings(ctx context.Context, msg *ws.Message, re
 	return h.previewExecutorChange(ctx, msg, principal, executorPreview{executor: kind == "executor", id: *req.Target.ResourceID, fields: fields, summary: summary})
 }
 
-// ConfirmedExecutorVersion is available only during server-side replay of
+// ConfirmedSettingsVersion is available only during server-side replay of
 // the stored request. The settings adapter uses it for a conditional write.
-func ConfirmedExecutorVersion(ctx context.Context) *time.Time {
-	version, ok := ctx.Value(confirmedExecutorVersionKey{}).(time.Time)
+func ConfirmedSettingsVersion(ctx context.Context) *time.Time {
+	version, ok := ctx.Value(confirmedSettingsVersionKey{}).(time.Time)
 	if !ok {
 		return nil
 	}
@@ -161,9 +161,9 @@ func restoreHeldCall(ctx context.Context, hold *workflowmodels.AssistantHold) (c
 	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPUpdateSettings:
 		var change heldSettingsChange
 		if json.Unmarshal(hold.Payload, &change) != nil || len(change.Request) == 0 {
-			return ctx, nil, errors.New("invalid executor confirmation")
+			return ctx, nil, errors.New("invalid settings confirmation")
 		}
-		return context.WithValue(ctx, confirmedExecutorVersionKey{}, change.Version), change.Request, nil
+		return context.WithValue(ctx, confirmedSettingsVersionKey{}, change.Version), change.Request, nil
 	default:
 		return ctx, hold.Payload, nil
 	}

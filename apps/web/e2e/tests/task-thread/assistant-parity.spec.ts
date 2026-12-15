@@ -579,3 +579,70 @@ test("workflow creation and import only add the displayed names", async ({
     for (const workflow of await workflows()) await apiClient.deleteWorkflow(workflow.id);
   }
 });
+
+test("repository settings approval protects a later manual script edit", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const { workspaceId, repositoryId, agentProfileId } = seedData;
+  const current = () => apiClient.getRepository(repositoryId);
+  const before = await current();
+  const args = {
+    target: { resource_type: "repository", resource_id: repositoryId },
+    changes: { dev_script: "echo private-preview" },
+  };
+  const request = async () => {
+    const task = await apiClient.createTaskWithAgent(
+      workspaceId,
+      "Adjust local preview",
+      agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify(args)})`,
+          'e2e:message("Repository options requested")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Repository options requested", 30_000);
+    const response = await apiClient.rawRequest(
+      "GET",
+      `/api/v1/workspaces/${workspaceId}/holds?status=held`,
+    );
+    expect(response.ok).toBe(true);
+    const { holds } = (await response.json()) as {
+      holds: { task_id: string; action: string }[] | null;
+    };
+    const pending = holds?.find((item) => item.task_id === task.id);
+    expect(pending?.action).toBe("mcp.update_settings");
+    expect(JSON.stringify(pending)).not.toContain("private-preview");
+    await testPage.goto(`/t/${task.id}`);
+    const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+    await expect(card).toContainText("Change repository settings");
+    await expect(card).toContainText(before.name);
+    await expect(card).toContainText("Dev Script");
+    await expect(card).not.toContainText("private-preview");
+    return card;
+  };
+  try {
+    const stale = await request();
+    expect((await current()).dev_script).toBe(before.dev_script);
+    await apiClient.updateRepository(repositoryId, { dev_script: "echo manual" });
+    await stale.getByTestId("hold-confirm").click();
+    await expect(
+      testPage.getByText(/The action failed. Check the conversation/).first(),
+    ).toBeVisible();
+    expect((await current()).dev_script).toBe("echo manual");
+    const fresh = await request();
+    await testPage.reload();
+    await assertNoDocumentHorizontalOverflow(testPage);
+    await fresh.getByTestId("hold-confirm").click();
+    await expect.poll(async () => (await current()).dev_script).toBe(args.changes.dev_script);
+  } finally {
+    await apiClient.updateRepository(repositoryId, { dev_script: before.dev_script });
+  }
+});

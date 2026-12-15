@@ -148,6 +148,7 @@ func (s *settingsOperations) updateDomainSettings(ctx context.Context, target se
 				"source": target.ResourceType, "validated": true,
 			}, nil
 		}
+		request.ExpectedUpdatedAt = mcphandlers.ConfirmedSettingsVersion(ctx)
 		updated, err = s.deps.task.UpdateRepository(ctx, *target.ResourceID, &request)
 		if err != nil {
 			return nil, repositorySettingsDomainError(err)
@@ -169,14 +170,14 @@ func (s *settingsOperations) updateDomainSettings(ctx context.Context, target se
 		if err := decodePatch(normalized, &request); err != nil {
 			return nil, err
 		}
-		request.ExpectedUpdatedAt = mcphandlers.ConfirmedExecutorVersion(ctx)
+		request.ExpectedUpdatedAt = mcphandlers.ConfirmedSettingsVersion(ctx)
 		updated, err = s.deps.task.UpdateExecutor(ctx, *target.ResourceID, &request)
 	case "executor_profile":
 		var request taskservice.UpdateExecutorProfileRequest
 		if err := decodePatch(normalized, &request); err != nil {
 			return nil, err
 		}
-		request.ExpectedUpdatedAt = mcphandlers.ConfirmedExecutorVersion(ctx)
+		request.ExpectedUpdatedAt = mcphandlers.ConfirmedSettingsVersion(ctx)
 		updated, err = s.deps.task.UpdateExecutorProfile(ctx, *target.ResourceID, &request)
 	case "environment":
 		var request taskservice.UpdateEnvironmentRequest

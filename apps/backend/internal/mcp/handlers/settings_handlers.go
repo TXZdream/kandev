@@ -183,7 +183,7 @@ func validateSettingsOptions(
 	if len(options) == 0 {
 		return nil
 	}
-	if target.ResourceType != "repository" {
+	if target.ResourceType != repositoryResource {
 		return nil
 	}
 	for key := range options {
@@ -499,6 +499,9 @@ func (h *Handlers) handleUpdateSettings(ctx context.Context, msg *ws.Message) (*
 	}
 	if err := validateSettingsOptions(h.settingsRegistry, request.Target, request.Changes, request.Options); err != nil {
 		return h.settingsOperationError(msg, err)
+	}
+	if held, err := h.holdRepositorySettings(ctx, msg, request); held != nil || err != nil {
+		return held, err
 	}
 	if held, err := h.holdAutomationSettings(ctx, msg, request); held != nil || err != nil {
 		return held, err

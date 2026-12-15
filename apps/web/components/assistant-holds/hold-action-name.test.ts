@@ -197,3 +197,21 @@ it("separates the workflow import selection from duplicate names", () => {
     "workflows:import Delivery, chat:holdWorkflowSkip Existing",
   );
 });
+
+it("labels repository scripts and secret bindings without displaying their contents", () => {
+  const hold = {
+    action: updateSettings,
+    affected: [
+      { kind: "repository_settings", id: "repo", name: "Delivery" },
+      { kind: "repository_field", id: "setup_script", name: "private-script" },
+      { kind: "repository_field", id: "secret_bindings", name: "private-secret" },
+      { kind: "repository_field", id: "provider_name" },
+      { kind: "repository_field", id: "provider_host" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("chat:holdRepositoryEdit");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Delivery, workspaces:setupScript, workspaces:environmentSecrets, chat:holdRepositoryProvider",
+  );
+});

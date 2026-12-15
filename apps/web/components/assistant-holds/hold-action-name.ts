@@ -28,6 +28,7 @@ const ACTION_KEYS: Record<string, string> = {
 };
 
 const SETTINGS_KEYS: Record<string, string> = {
+  repository_settings: "chat:holdRepositoryEdit",
   automation: "chat:holdAutomationEdit",
   automation_trigger: "chat:holdTriggerEdit",
   shared_prompt: "chat:holdPromptEdit",
@@ -101,6 +102,8 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 };
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
+  const kind = hold.affected[0]?.kind;
+  if (kind === "repository_settings") return repositoryNames(hold, t);
   if (hold.action === "mcp.import_workflow")
     return hold.affected
       .map((item) =>
@@ -110,9 +113,9 @@ export function holdAffectedNames(hold: AssistantHold, t: (key: string) => strin
         ].join(" "),
       )
       .join(", ");
-  if (hold.affected[0]?.kind === "review_automation") return reviewAutomationNames(hold, t);
+  if (kind === "review_automation") return reviewAutomationNames(hold, t);
   if (isAutomationHold(hold)) return automationNames(hold, t);
-  if (hold.affected[0]?.kind === "shared_prompt")
+  if (kind === "shared_prompt")
     return hold.affected
       .map((item) => {
         if (item.kind === "prompt_content") return t("chat:holdPromptContent");
@@ -249,4 +252,28 @@ function reviewAutomationNames(hold: AssistantHold, t: (key: string) => string) 
       return [t(REVIEW_SWITCHES[item.id]), state].join(" ");
     })
     .join(", ");
+}
+
+const REPOSITORY_FIELDS: Record<string, string> = {
+  name: "workspaces:repositoryName",
+  source_type: "office:sourceType",
+  local_path: "workspaces:localPath",
+  remote_url: "workspaces:remoteRepository",
+  default_branch: "workspaces:branchPolicyBaseBranch",
+  worktree_branch_template: "workspaces:worktreeBranchTemplate",
+  worktree_branch_prefix: "chat:holdBranchPrefix",
+  pull_before_worktree: "workspaces:alwaysPullBeforeWorktree",
+  setup_script: "workspaces:setupScript",
+  cleanup_script: "workspaces:cleanupScript",
+  dev_script: "workspaces:devScript",
+  copy_files: "workspaces:copyFiles",
+  secret_bindings: "workspaces:environmentSecrets",
+};
+
+function repositoryNames(hold: AssistantHold, t: (key: string) => string) {
+  const [target, ...fields] = hold.affected;
+  const labels = fields.map(({ id }) =>
+    id.startsWith("provider") ? t("chat:holdRepositoryProvider") : t(REPOSITORY_FIELDS[id]),
+  );
+  return [target.name || target.id, ...new Set(labels)].join(", ");
 }

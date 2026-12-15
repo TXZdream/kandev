@@ -203,12 +203,11 @@ workspace_changes:
   stop sessions and release worktrees. Workspace source and branch
   attachment can grant file access and create worktrees. Confirm against
   the current caller, target, permissions, resolved paths and branches.
-  Confirm workflow creation and import. Recompute the names to create
-  before import and reject a changed selection.
-  Recheck task write access, repository and review links at confirmation.
-  PR/MR automation binds each selected provider, target, head, switch
-  state and prompt hash. Recheck inside each provider transaction. A
-  later provider failure can leave earlier writes applied.
+  Confirm workflow creation and reject changed import selections.
+  Confirm repository settings with a versioned write. Exempt URL validation.
+  Recheck review links and task permissions. PR/MR automation checks
+  targets, heads, switches and prompt hashes per provider transaction.
+  Earlier providers may succeed if a later one fails.
   Shared prompt writes recheck organization access, hide content and
   bind the prompt ID and revision. Automation writes recheck workspace
   authority and condition edits on parent and trigger revisions. Show

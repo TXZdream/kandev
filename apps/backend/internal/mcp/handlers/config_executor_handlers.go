@@ -143,7 +143,7 @@ func (h *Handlers) handleCreateExecutorProfile(ctx context.Context, msg *ws.Mess
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)
 	}
 
-	if expected, ok := ctx.Value(confirmedExecutorVersionKey{}).(time.Time); ok {
+	if expected, ok := ctx.Value(confirmedSettingsVersionKey{}).(time.Time); ok {
 		executor, err := h.taskSvc.GetExecutor(ctx, req.ExecutorID)
 		if err != nil || !executor.UpdatedAt.Equal(expected) {
 			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "executor changed before confirmation", nil)
@@ -204,7 +204,7 @@ func (h *Handlers) handleUpdateExecutorProfile(ctx context.Context, msg *ws.Mess
 	if req.Config != nil {
 		req.Config = preserveOperatorConfigKeys(req.Config, current.Config)
 	}
-	if expected, ok := ctx.Value(confirmedExecutorVersionKey{}).(time.Time); ok && !current.UpdatedAt.Equal(expected) {
+	if expected, ok := ctx.Value(confirmedSettingsVersionKey{}).(time.Time); ok && !current.UpdatedAt.Equal(expected) {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "executor profile changed before confirmation", nil)
 	}
 	expectedUpdatedAt := &current.UpdatedAt
