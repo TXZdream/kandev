@@ -10,6 +10,7 @@ import (
 	"github.com/jmoiron/sqlx"
 	internaldb "github.com/kandev/kandev/internal/db"
 	"github.com/kandev/kandev/internal/db/dialect"
+	"github.com/kandev/kandev/internal/task/contract"
 	"github.com/kandev/kandev/internal/task/models"
 )
 
@@ -134,6 +135,9 @@ func (r *Repository) DeleteTaskPlan(ctx context.Context, taskID string) error {
 
 	rows, _ := result.RowsAffected()
 	if rows == 0 {
+		if _, reviewed := contract.ReviewedTaskDeletionFromContext(ctx); reviewed {
+			return contract.ErrContentChanged
+		}
 		return fmt.Errorf("task plan not found for task: %s", taskID)
 	}
 	if err := releaseDetachedPlanCommentFiles(ctx, tx, taskID); err != nil {
@@ -512,6 +516,12 @@ func upsertPlanHead(
 	}
 	head.UpdatedAt = now
 	writeVersion := uuid.NewString()
+	if write := contract.ContentWriteFromContext(ctx); write != nil {
+		if preserveTitle || preserveCreatedBy {
+			return "", contract.ErrContentChanged
+		}
+		return writeVersion, writePlanContent(ctx, tx, write, head, writeVersion)
+	}
 	if _, err := tx.ExecContext(ctx, db.Rebind(`
 		INSERT INTO task_plans (id, task_id, title, content, created_by, created_at, updated_at, write_version)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?)

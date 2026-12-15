@@ -251,3 +251,28 @@ All 32 assistant parity cases passed across desktop and mobile Chromium
 on 2026-12-16. Both database engines verified that the public notification
 receipt omits the private owner and name snapshots. Go lint, web lint,
 type checks, locale checks and all 15 hold label tests passed.
+
+All six attended content tools now record writes. Undo removes a new
+plan, walkthrough or handoff document, or restores the previous version.
+The handler tests cover exact edits, revision recovery, newer writes,
+plan feedback, workspace boundaries and handoff identity. All 26 selected
+handler tests passed. Desktop and mobile Chromium verified plan Undo
+after reload and checked that workspace history excludes both bodies.
+
+The action audit ran 25 additional tests across five Go packages.
+They cover one-shot title claims, manual renames, field and dependency
+edits, comparison bases, workflow metadata, step creation, editing,
+reordering, stage moves, workflow moves and single-use Undo. The
+deferred launch prompt is written separately before the field update.
+Its prior value is missing from Undo. Protect the pending launch and
+its private prompt when addressing this gap.
+
+A further 257 MCP handler tests passed for goal resolution, task creation,
+deferred launches, session activity, permission decisions, transfers,
+canvas, review and coordinator proposals. These checks exercise existing
+routing and authorization. The action classification audit remains open.
+All 34 assistant parity cases passed across desktop and mobile Chromium.
+Go and web lint, web type checks and SQL guard passed. SQLite and
+PostgreSQL 16.2 rejected stale writes and guarded deletion of changed
+plans and documents with a version conflict.
+The race-enabled store conformance suite passed on the final code.

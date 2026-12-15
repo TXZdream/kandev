@@ -108,6 +108,25 @@ function describeAgentChange(change: WorkspaceChange, t: TFunction<"chat">) {
   return undefined;
 }
 
+function describeContentChange(change: WorkspaceChange, t: TFunction<"chat">) {
+  const title = snapshotText(change.after, "title");
+  const created = (change.after as { created?: boolean } | null)?.created === true;
+  switch (change.kind) {
+    case "task_plan.write":
+      return t(created ? "changeReceiptPlanCreated" : "changeReceiptPlanUpdated", { title });
+    case "walkthrough.write":
+      return t(created ? "changeReceiptWalkthroughCreated" : "changeReceiptWalkthroughUpdated", {
+        title,
+      });
+    case "task_document.write":
+      return t(created ? "changeReceiptDocumentCreated" : "changeReceiptDocumentUpdated", {
+        title,
+      });
+    default:
+      return undefined;
+  }
+}
+
 function describeTaskChange(change: WorkspaceChange, t: TFunction<"chat">) {
   if (change.kind === "task.dependency") {
     const after = change.after as { present: boolean };
@@ -132,7 +151,7 @@ function describeTaskChange(change: WorkspaceChange, t: TFunction<"chat">) {
       workflow: snapshotText(change.after, "workflow_name"),
     });
   }
-  return undefined;
+  return describeContentChange(change, t);
 }
 
 /** One-line localized summary of a journaled change. */

@@ -546,6 +546,7 @@ func (h *Handlers) SetConfigDeps(
 	h.agentSettingsCtrl = agentSettingsCtrl
 	h.mcpConfigSvc = mcpConfigSvc
 	h.registerProfileInverse()
+	h.registerContentInverses()
 }
 
 // SetAgentProfileVerifier wires the profile-existence check used to refuse a
@@ -671,15 +672,15 @@ func (h *Handlers) registerTaskMutationHandlers(d *guardedMCPDispatcher) {
 }
 
 func (h *Handlers) registerTaskPlanHandlers(d *guardedMCPDispatcher) {
-	d.RegisterFunc(ws.ActionMCPCreateTaskPlan, h.handleCreateTaskPlan)
+	d.RegisterFunc(ws.ActionMCPCreateTaskPlan, h.journalContent(workflowmodels.ChangeKindPlanWrite, h.handleCreateTaskPlan))
 	d.RegisterFunc(ws.ActionMCPGetTaskPlan, h.handleGetTaskPlan)
-	d.RegisterFunc(ws.ActionMCPUpdateTaskPlan, h.handleUpdateTaskPlan)
-	d.RegisterFunc(ws.ActionMCPEditTaskPlan, h.handleEditTaskPlan)
+	d.RegisterFunc(ws.ActionMCPUpdateTaskPlan, h.journalContent(workflowmodels.ChangeKindPlanWrite, h.handleUpdateTaskPlan))
+	d.RegisterFunc(ws.ActionMCPEditTaskPlan, h.journalContent(workflowmodels.ChangeKindPlanWrite, h.handleEditTaskPlan))
 	d.RegisterFunc(ws.ActionMCPListTaskPlanRevisions, h.handleListTaskPlanRevisions)
 	d.RegisterFunc(ws.ActionMCPGetTaskPlanRevision, h.handleGetTaskPlanRevision)
-	d.RegisterFunc(ws.ActionMCPRestoreTaskPlanRevision, h.handleRestoreTaskPlanRevision)
+	d.RegisterFunc(ws.ActionMCPRestoreTaskPlanRevision, h.journalContent(workflowmodels.ChangeKindPlanWrite, h.handleRestoreTaskPlanRevision))
 	d.RegisterFunc(ws.ActionMCPDeleteTaskPlan, h.handleDeleteTaskPlan)
-	d.RegisterFunc(ws.ActionMCPShowWalkthrough, h.handleShowWalkthrough)
+	d.RegisterFunc(ws.ActionMCPShowWalkthrough, h.journalContent(workflowmodels.ChangeKindWalkthroughWrite, h.handleShowWalkthrough))
 	d.RegisterFunc(ws.ActionMCPGetWalkthrough, h.handleGetWalkthrough)
 	d.RegisterFunc(ws.ActionMCPDeleteWalkthrough, h.handleDeleteWalkthrough)
 	// Plain actions let the web UI backfill or remove the current walkthrough
@@ -734,7 +735,7 @@ func (h *Handlers) registerConfigModeHandlers(d *guardedMCPDispatcher) {
 		d.RegisterFunc(ws.ActionMCPListRelatedTasks, h.handleListRelatedTasks)
 		d.RegisterFunc(ws.ActionMCPListTaskDocuments, h.handleListTaskDocuments)
 		d.RegisterFunc(ws.ActionMCPGetTaskDocument, h.handleGetTaskDocument)
-		d.RegisterFunc(ws.ActionMCPWriteTaskDocument, h.handleWriteTaskDocument)
+		d.RegisterFunc(ws.ActionMCPWriteTaskDocument, h.journalContent(workflowmodels.ChangeKindDocumentWrite, h.handleWriteTaskDocument))
 	}
 	if h.taskSvc != nil {
 		h.registerTaskConfigMutationHandlers(d)

@@ -1,4 +1,7 @@
 export type WorkspaceChangeKind =
+  | "task_plan.write"
+  | "walkthrough.write"
+  | "task_document.write"
   | "task_repository.base"
   | "integration.default"
   | "github.presets"

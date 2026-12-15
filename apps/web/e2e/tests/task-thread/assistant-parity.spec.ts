@@ -1104,3 +1104,48 @@ test("managed settings preserve utility bindings and hold maintenance until conf
       ).toBe(true);
   }
 });
+
+test("plan receipts restore the previous content after reload without sharing the body", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90000);
+  const { workspaceId, repositoryId, agentProfileId } = seedData;
+  const task = await apiClient.createTaskWithAgent(
+    workspaceId,
+    "Revise a launch plan",
+    agentProfileId,
+    {
+      workflow_id: seedData.workflowId,
+      workflow_step_id: seedData.startStepId,
+      repository_ids: [repositoryId],
+      description: [
+        'e2e:mcp:kandev:create_task_plan_kandev({"task_id":"{task_id}","title":"Launch checklist","content":"private-original"})',
+        'e2e:mcp:kandev:update_task_plan_kandev({"task_id":"{task_id}","title":"Revised checklist","content":"private-replacement","expected_version":"{plan_version}"})',
+        'e2e:message("Plan revision complete")',
+      ].join("\n"),
+    },
+  );
+  await waitForAgentMessage(apiClient, task.session_id!, "Plan revision complete", 30000);
+  expect((await apiClient.getTaskPlan(task.id))?.content).toBe("private-replacement");
+  const response = await apiClient.rawRequest(
+    "GET",
+    `/api/v1/workspaces/${workspaceId}/changes?session_id=${task.session_id}`,
+  );
+  expect(response.ok).toBe(true);
+  expect(await response.text()).not.toContain("private-");
+  await testPage.goto(`/t/${task.id}`);
+  const receipts = testPage.getByTestId("task-thread").getByTestId("change-receipt");
+  await expect(receipts.filter({ hasText: "Created plan Launch checklist" })).toBeVisible();
+  const edit = receipts.filter({ hasText: "Updated plan Revised checklist" });
+  await expect(edit).toHaveAttribute("data-status", "applied");
+  await testPage.reload();
+  await edit.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(edit).toHaveAttribute("data-status", "undone");
+  expect(await apiClient.getTaskPlan(task.id)).toMatchObject({
+    content: "private-original",
+    title: "Launch checklist",
+  });
+  await assertNoDocumentHorizontalOverflow(testPage);
+});

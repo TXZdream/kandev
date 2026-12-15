@@ -242,13 +242,14 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 Work order results describe the implemented slices. Check the following
 cross-cutting requirements before closing the initiative.
 
-- **Receipts and confirmation (001.3–001.6).** The nineteen inverse operations
+- **Receipts and confirmation (001.3–001.6).** The twenty-two inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, workflow settings, task fields, stage and workflow moves,
   task dependencies, repository comparison bases, repository set metadata,
   workspace settings, personal preferences, agent profile preferences,
   profile MCP enablement, agent MCP support, provider defaults, GitHub presets,
-  utility agent and editor metadata, and private notification provider names. Confirmation covers
+  utility agent and editor metadata, private notification provider names,
+  plans, walkthroughs and task documents. Confirmation covers
   task archival, eight deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
@@ -305,13 +306,13 @@ Several tools share a single inverse. A registration count cannot measure
 how many actions a user can undo.
 
 The following groups account for all 48 actions currently marked
-reversible. The last column lists checks still needed to close the audit.
+reversible. The last column records audit results and remaining checks.
 
-| Group | Actions | Remaining acceptance check |
+| Group | Actions | Acceptance evidence and remaining checks |
 | --- | ---: | --- |
-| Workflow and task edits | 10 | Verify field, edge, base, step and move receipts against their registered inverses. |
-| Task creation | 3 | Keep the goal-to-task handoff immediate. Check initial title ownership separately from a later rename. |
-| Content writes | 6 | Check restoration of the previous head, comments and dependencies. A revision log alone does not supply inline undo. |
+| Workflow and task edits | 10 | Verified task fields, edges, comparison bases, workflow settings, steps and moves at service or controller level. The deferred launch prompt in update_task still bypasses the field receipt. Cover mixed edits, launch races and private history. |
+| Task creation | 3 | Keep the goal-to-task handoff immediate. Both creation routes and the one-shot owner-session title claim passed handler tests. Later renames use the field receipt. Check creation side effects separately from initial naming. |
+| Content writes | 6 | Verified creation, replacement and conflict handling for plans, walkthroughs and handoff documents. Plan checks include exact edits, revision recovery, protected comments and Undo after reload. |
 | Session activity | 6 | Trace internal messages and lifecycle events separately from external effects. |
 | Permission and clarification replies | 6 | Verify caller identity, recipient and single-use decisions. |
 | Transfer and outcome reports | 4 | Distinguish reports from changes of ownership or external publication. |

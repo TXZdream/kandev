@@ -18,6 +18,9 @@ type ChangeListOptions struct {
 type ChangeKind string
 
 const (
+	ChangeKindPlanWrite          ChangeKind = "task_plan.write"
+	ChangeKindWalkthroughWrite   ChangeKind = "walkthrough.write"
+	ChangeKindDocumentWrite      ChangeKind = "task_document.write"
 	ChangeKindAgentMCP           ChangeKind = "agent.supports_mcp"
 	ChangeKindManagedMetadata    ChangeKind = "settings.metadata"
 	ChangeKindNotificationName   ChangeKind = "notification.name"
@@ -136,6 +139,18 @@ func (c WorkspaceChange) MarshalJSON() ([]byte, error) {
 	if c.Kind == ChangeKindGitHubPresets || c.Kind == ChangeKindNotificationName {
 		c.Before = nil
 		c.After = nil
+	}
+	switch c.Kind {
+	case ChangeKindPlanWrite, ChangeKindWalkthroughWrite, ChangeKindDocumentWrite:
+		c.Before = nil
+		var summary struct {
+			Title   string `json:"title"`
+			Created bool   `json:"created"`
+		}
+		if err := json.Unmarshal(c.After, &summary); err != nil {
+			return nil, err
+		}
+		c.After, _ = json.Marshal(summary)
 	}
 	return json.Marshal(publicChange(c))
 }

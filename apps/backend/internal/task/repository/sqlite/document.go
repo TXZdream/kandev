@@ -8,6 +8,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jmoiron/sqlx"
+	"github.com/kandev/kandev/internal/task/contract"
 	"github.com/kandev/kandev/internal/task/models"
 )
 
@@ -82,14 +83,16 @@ func (r *Repository) UpdateDocument(ctx context.Context, doc *models.TaskDocumen
 
 // DeleteDocument removes a document HEAD row (revisions cascade via FK).
 func (r *Repository) DeleteDocument(ctx context.Context, taskID, key string) error {
-	result, err := r.db.ExecContext(ctx, r.db.Rebind(
-		`DELETE FROM task_documents WHERE task_id = ? AND key = ?`,
-	), taskID, key)
+	query, args := taskArtifactDeleteSQL(ctx, `DELETE FROM task_documents WHERE task_id = ?`, taskID, false)
+	result, err := r.db.ExecContext(ctx, r.db.Rebind(query+" AND key = ?"), append(args, key)...)
 	if err != nil {
 		return fmt.Errorf("delete document: %w", err)
 	}
 	rows, _ := result.RowsAffected()
 	if rows == 0 {
+		if _, reviewed := contract.ReviewedTaskDeletionFromContext(ctx); reviewed {
+			return contract.ErrContentChanged
+		}
 		return fmt.Errorf("document not found: task=%s key=%s", taskID, key)
 	}
 	return nil
@@ -283,6 +286,9 @@ func upsertDocumentHead(ctx context.Context, tx *sqlx.Tx, db *sqlx.DB, head *mod
 		head.CreatedAt = now
 	}
 	head.UpdatedAt = now
+	if write := contract.ContentWriteFromContext(ctx); write != nil {
+		return writeDocumentContent(ctx, tx, write, head)
+	}
 	_, err := tx.ExecContext(ctx, db.Rebind(`
 		INSERT INTO task_documents
 			(id, task_id, key, type, title, content, author_kind, author_name,

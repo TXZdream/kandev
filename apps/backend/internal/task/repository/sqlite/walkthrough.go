@@ -8,6 +8,7 @@ import (
 	"time"
 
 	"github.com/google/uuid"
+	"github.com/kandev/kandev/internal/task/contract"
 	"github.com/kandev/kandev/internal/task/models"
 )
 
@@ -38,6 +39,9 @@ func (r *Repository) CreateTaskWalkthrough(ctx context.Context, wt *models.TaskW
 		return err
 	}
 
+	if write := contract.ContentWriteFromContext(ctx); write != nil {
+		return writeWalkthroughContent(ctx, r.db, write, wt, stepsJSON)
+	}
 	err = r.db.QueryRowContext(ctx, r.db.Rebind(`
 		INSERT INTO task_walkthroughs (id, task_id, title, steps, created_by, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?, ?)

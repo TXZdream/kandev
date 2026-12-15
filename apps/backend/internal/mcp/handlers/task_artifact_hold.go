@@ -42,8 +42,8 @@ func (h *Handlers) holdTaskArtifactDelete(ctx context.Context, msg *ws.Message, 
 	return h.storeAssistantHold(ctx, &stored, p, irreversibleActions[msg.Action], affected)
 }
 
-func (h *Handlers) reviewTaskArtifact(ctx context.Context, action, id string) (contract.ReviewedTaskDeletion, wf.HoldObject) {
-	var target contract.ReviewedTaskDeletion
+func (h *Handlers) reviewTaskArtifact(ctx context.Context, action, id string) (contract.TaskContentVersion, wf.HoldObject) {
+	var target contract.TaskContentVersion
 	var object wf.HoldObject
 	if action == ws.ActionMCPDeleteTaskPlan {
 		if h.planService == nil {
@@ -64,7 +64,7 @@ func (h *Handlers) reviewTaskArtifact(ctx context.Context, action, id string) (c
 }
 
 func restoreTaskArtifactDelete(ctx context.Context, hold *wf.AssistantHold) (context.Context, json.RawMessage, error) {
-	var target contract.ReviewedTaskDeletion
+	var target contract.TaskContentVersion
 	if json.Unmarshal(hold.Payload, &target) != nil || target.WorkspaceID != hold.WorkspaceID || target.WorkspaceID == "" || target.TaskID == "" || target.ID == "" || target.UpdatedAt.IsZero() {
 		return ctx, nil, errors.New("deletion requires a current confirmation")
 	}

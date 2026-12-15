@@ -111,7 +111,7 @@ func checkWalkthroughDelete(t *testing.T, repo *Repository) {
 		t.Fatal(err)
 	}
 	remove := func(row *models.TaskWalkthrough, workspace string) error {
-		reviewed := contract.WithReviewedTaskDeletion(ctx, contract.ReviewedTaskDeletion{ID: row.ID, TaskID: row.TaskID, WorkspaceID: workspace, UpdatedAt: row.UpdatedAt})
+		reviewed := contract.WithReviewedTaskDeletion(ctx, contract.TaskContentVersion{ID: row.ID, TaskID: row.TaskID, WorkspaceID: workspace, UpdatedAt: row.UpdatedAt})
 		return repo.DeleteTaskWalkthrough(reviewed, row.TaskID)
 	}
 	old := *wt

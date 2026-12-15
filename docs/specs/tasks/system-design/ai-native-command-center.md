@@ -138,19 +138,17 @@ workspace_changes:
   The receipt contains the profile name and the old and new switch values.
   Undo reauthorizes the caller and patches only the enabled column when
   the observed value still matches. Other server settings remain untouched.
-- The UI renders the summary from `kind` and the after snapshot, so it is
-  localized at render time.
-- Each kind has one inverse operation:
-  - create: delete the step.
-  - update: restore the before snapshot, keeping the step's current position.
-  - reorder: restore the previous order.
-- An undo applies the inverse without journaling a new change and marks the
-  original `undone` exactly once.
-- Conflict detection compares content, not revisions. A step conflicts when
-  its stored content, ignoring position and timestamps, differs from the after
-  snapshot. A reorder conflicts when the current order differs from the
-  recorded order. Position belongs to reorder changes, so reordering never
-  blocks undoing a step edit.
+- Localize summaries from the kind and saved snapshot. Undo once without
+  journaling the inverse. Undo step creation by deleting the step. Restore
+  edits independently of position and timestamps. Only reorders compare
+  and restore the recorded order.
+- Journal attended plan, walkthrough and handoff document writes as
+  `task_plan.write`, `walkthrough.write` and `task_document.write`.
+  Share titles and creation flags only. Bind the write and its inverse to
+  the task, workspace, workflow and observed version, including plan
+  comments. Undo removes a new head or restores prior content. Append
+  restorations to plan and document history. Recheck task write access
+  and document relationships.
 - `POST /api/v1/workspaces/:id/changes/:changeId/undo` returns `200` with the
   undone change. A conflict returns `409` with `error_code: change_conflict`
   and `blocking_change`, the newest applied change to the same resource in the
