@@ -263,7 +263,10 @@ export function upsertQuickChatSession(
   );
 }
 
-/** Drops every known quick-chat session backed by a deleted task. */
+/**
+ * Drops every known quick-chat session backed by a deleted task. A session
+ * whose Configuration Chat restart is in flight stays: the restart replaces it.
+ */
 export function removeQuickChatSessionsForTask(
   state: QuickChatState,
   taskId: string,
@@ -275,6 +278,8 @@ export function removeQuickChatSessionsForTask(
   );
   for (const session of state.sessions)
     if (session.taskId === taskId) removedIds.add(session.sessionId);
+  for (const restart of Object.values(state.configChatRestarts ?? {}))
+    removedIds.delete(restart.sessionId);
   const next = withLifecyclePruning(state, removedIds, true);
   const workspaceIds = new Set(
     [...removedIds].map(

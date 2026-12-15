@@ -70,6 +70,20 @@ describe("configuration chat replacement", () => {
     expect(removeQuickChatSessionsForTask(after, "old-task").sessions).toEqual(after.sessions);
   });
 
+  it("keeps the panel open on the replacement when the old task's deletion arrives first", () => {
+    const old = chat("old", { kind: "config", taskId: "old-task" });
+    const replacement = chat("new", { kind: "config", taskId: "new-task" });
+    const before = state([old], {
+      activeSessionId: "old",
+      configChatRestarts: { [WS]: { sessionId: "old", status: "restarting", source: "local" } },
+    });
+    const deleted = removeQuickChatSessionsForTask(before, "old-task");
+    const after = replaceConfigChatSession(deleted, WS, "old", replacement);
+    expect(after.isOpen).toBe(true);
+    expect(after.activeSessionId).toBe("new");
+    expect(after.sessions).toEqual([replacement]);
+  });
+
   it("preserves a closed modal and another workspace's active conversation", () => {
     const other = chat("other", { workspaceId: OTHER_WS });
     const before = state([chat("old", { kind: "config" }), other], {
