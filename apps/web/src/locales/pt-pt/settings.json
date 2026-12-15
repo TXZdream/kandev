@@ -765,7 +765,7 @@
   "sleepShort": "Impede que o computador onde o Kandev está a correr entre em suspensão durante as tarefas.",
   "sidebarPresentation": "Aspeto da barra lateral",
   "sidebarFastActions": "Mostrar ícones de ações rápidas",
-  "sidebarFastActionsDescription": "Mostrar atalhos do Terminal, Assistente, definições de telas e integrações junto aos respetivos botões.",
+  "sidebarFastActionsDescription": "Mostrar atalhos do Assistente, definições de telas e integrações junto aos respetivos botões.",
   "sidebarNewTaskStyle": "Estilo do botão Nova tarefa",
   "sidebarStyleSimple": "Botão Nova tarefa simples",
   "sidebarStyleCompact": "Linha Nova tarefa compacta",

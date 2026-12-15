@@ -765,7 +765,7 @@
   "sleepShort": "タスクの実行中、Kandev が動作するコンピューターのスリープを防ぎます。",
   "sidebarPresentation": "サイドバーの外観",
   "sidebarFastActions": "クイックアクションアイコンを表示",
-  "sidebarFastActionsDescription": "各ボタンの横にターミナル、アシスタント、キャンバス設定、連携のショートカットを表示します。",
+  "sidebarFastActionsDescription": "各ボタンの横にアシスタント、キャンバス設定、連携のショートカットを表示します。",
   "sidebarNewTaskStyle": "新しいタスクボタンのスタイル",
   "sidebarStyleSimple": "シンプルな新しいタスクボタン",
   "sidebarStyleCompact": "コンパクトな新しいタスク行",
