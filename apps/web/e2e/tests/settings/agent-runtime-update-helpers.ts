@@ -661,12 +661,21 @@ export async function installRuntimeUpdateFixture(
   );
   await page.routeWebSocket(/\/ws$/, (ws) => {
     socket = ws;
+    clientReady = false;
     const server = ws.connectToServer();
     ws.onMessage((message) => {
-      clientReady = true;
+      if (socket === ws) clientReady = true;
       server.send(message);
     });
     server.onMessage((message) => ws.send(message));
+    // A navigation closes this page's socket; emits must wait for the next one.
+    ws.onClose((code, reason) => {
+      if (socket === ws) {
+        socket = undefined;
+        clientReady = false;
+      }
+      void server.close({ code, reason });
+    });
   });
 
   return {
