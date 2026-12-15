@@ -2258,7 +2258,7 @@ func (s *Service) updateTask(ctx context.Context, id string, req *UpdateTaskRequ
 	if err != nil {
 		return nil, err
 	}
-	if isPriorityOnlyTaskUpdate(req) && req.ExpectedWorkspaceID == "" && req.ExpectedUpdatedAt == nil {
+	if !req.AssistantEdit && isPriorityOnlyTaskUpdate(req) && req.ExpectedWorkspaceID == "" && req.ExpectedUpdatedAt == nil {
 		updated, handled, err := s.tryUpdateTaskPriorityOnly(ctx, id, task, *req.Priority)
 		if handled {
 			return updated, err
@@ -2268,6 +2268,9 @@ func (s *Service) updateTask(ctx context.Context, id string, req *UpdateTaskRequ
 	if err != nil {
 		s.logger.Error("failed to update task", zap.String("task_id", id), zap.Error(err))
 		return nil, err
+	}
+	if req.AssistantEdit {
+		s.journalTaskUpdate(ctx, result)
 	}
 	return s.finishTaskUpdate(ctx, id, req, replacement, result)
 }

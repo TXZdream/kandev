@@ -34,6 +34,16 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   if (change.kind === "workflow_step.create") {
     return t("changeReceiptStepCreated", { name: stepName(change) });
   }
+  if (change.kind === "task.update") {
+    return t("changeReceiptTaskUpdated", { task: snapshotText(change.after, "task_title") });
+  }
+  if (change.kind === "task.stage") {
+    return t("changeReceiptTaskStage", {
+      task: snapshotText(change.after, "task_title"),
+      from: snapshotText(change.before, "step_name") || snapshotText(change.before, "step_id"),
+      to: snapshotText(change.after, "step_name"),
+    });
+  }
   if (change.kind === "task.workflow") {
     return t("changeReceiptTaskWorkflow", {
       task: snapshotText(change.after, "task_title"),
@@ -51,6 +61,38 @@ export function useReceiptSummary(change: WorkspaceChange): string {
     return t("changeReceiptStepUpdated", { name: stepName(change) });
   }
   return t("changeReceiptStepReordered");
+}
+
+function TaskEditDetails({ change }: { change: WorkspaceChange }) {
+  const { t } = useTranslation(["task", "common"]);
+  const labels = {
+    title: t("common:title"),
+    description: t("task:description"),
+    priority: t("task:priority"),
+    state: t("common:status"),
+  };
+  return (
+    <dl className="max-h-28 overflow-y-auto pl-6 text-xs text-muted-foreground">
+      {Object.entries(labels).map(([field, label]) => {
+        const before = snapshotText(change.before, field);
+        const after = snapshotText(change.after, field);
+        if (before === after) return null;
+        return (
+          <div key={field} className="flex min-w-0 gap-2 py-0.5">
+            <dt className="shrink-0">{label}</dt>
+            <dd className="min-w-0 whitespace-pre-wrap break-words">
+              {before || "∅"} → {after || "∅"}
+            </dd>
+          </div>
+        );
+      })}
+    </dl>
+  );
+}
+
+function BlockingChange({ change }: { change: WorkspaceChange }) {
+  const summary = useReceiptSummary(change);
+  return <span className="block break-words">{summary}</span>;
 }
 
 type ApplyState = "applying" | "late" | null;
@@ -84,7 +126,7 @@ export function ChangeReceipt({
 }) {
   const { t } = useTranslation("chat");
   const summary = useReceiptSummary(change);
-  const { undo, pending, feedback } = useUndoWorkspaceChange(change, onChange);
+  const { undo, pending, feedback, blocking } = useUndoWorkspaceChange(change, onChange);
   const undone = change.status === "undone";
   const applyState = useApplyState(change);
   const StatusIcon = applyState === "applying" ? IconLoader2 : IconCheck;
@@ -129,6 +171,7 @@ export function ChangeReceipt({
           </Button>
         )}
       </div>
+      {change.kind === "task.update" && !undone && <TaskEditDetails change={change} />}
       {applyState ? (
         <p role="status" className="pl-6 text-xs text-muted-foreground">
           {applyState === "applying"
@@ -139,6 +182,7 @@ export function ChangeReceipt({
       {feedback ? (
         <p role="status" className="pl-6 text-xs text-destructive">
           {t(FEEDBACK_KEYS[feedback])}
+          {blocking && <BlockingChange change={blocking} />}
         </p>
       ) : null}
     </li>

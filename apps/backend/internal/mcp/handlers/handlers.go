@@ -2342,10 +2342,11 @@ func (h *Handlers) handleUpdateTask(ctx context.Context, msg *ws.Message) (*ws.M
 	}
 
 	task, err := h.taskSvc.UpdateTask(ctx, req.TaskID, &service.UpdateTaskRequest{
-		Title:       req.Title,
-		Description: req.Description,
-		Priority:    req.Priority,
-		State:       state,
+		AssistantEdit: true,
+		Title:         req.Title,
+		Description:   req.Description,
+		Priority:      req.Priority,
+		State:         state,
 	})
 	if err != nil {
 		h.logger.Error("failed to update task", zap.Error(err))

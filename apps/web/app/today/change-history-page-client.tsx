@@ -1,13 +1,14 @@
 "use client";
 
-import type { ReactNode } from "react";
-import { IconAlertTriangle, IconArrowBackUp, IconCheck } from "@tabler/icons-react";
+import { useState } from "react";
+import TaskLink from "@/components/routing/task-link";
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { PageShell } from "@/components/page-shell";
 import { useAppStore } from "@/components/state-provider";
 import { captureQuickChatLauncherFocus } from "@/components/quick-chat/quick-chat-focus";
-import { useReceiptSummary } from "@/components/quick-chat/change-receipts";
+import { ChangeReceipt } from "@/components/quick-chat/change-receipts";
 import { holdActionName, holdAffectedNames } from "@/components/assistant-holds/hold-action-name";
 import { TodayEmptyLine, TodayRowList } from "@/components/today-inbox/today-group";
 import { useChangeHistory } from "@/hooks/domains/today-inbox/use-change-history";
@@ -16,11 +17,26 @@ import type { ChangeHistoryEntry } from "@/lib/today-inbox/change-history";
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 import type { WorkspaceChange } from "@/lib/types/workspace-change";
 
-function OpenConversationButton({ sessionId }: { sessionId: string | undefined }) {
+function OpenConversationButton({ sessionId, taskId }: { sessionId?: string; taskId?: string }) {
   const { t } = useTranslation();
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
   const openQuickChat = useAppStore((state) => state.openQuickChat);
+  const chat = useAppStore((state) =>
+    state.quickChat.sessions.find(
+      (item) => item.workspaceId === workspaceId && item.sessionId === sessionId,
+    ),
+  );
   if (!sessionId || !workspaceId) return null;
+  if (taskId && !chat)
+    return (
+      <TaskLink
+        taskId={taskId}
+        sessionId={sessionId}
+        className="inline-flex min-h-8 shrink-0 items-center px-2 text-sm text-muted-foreground hover:underline pointer-coarse:min-h-11"
+      >
+        {t("today:openConversation")}
+      </TaskLink>
+    );
   return (
     <Button
       type="button"
@@ -29,7 +45,7 @@ function OpenConversationButton({ sessionId }: { sessionId: string | undefined }
       className="h-8 shrink-0 cursor-pointer px-2 text-muted-foreground pointer-coarse:min-h-11"
       onClick={() => {
         captureQuickChatLauncherFocus({ silent: false });
-        openQuickChat(sessionId, workspaceId);
+        openQuickChat(sessionId, workspaceId, chat?.agentProfileId, chat?.kind, chat?.taskId);
       }}
     >
       {t("today:openConversation")}
@@ -37,63 +53,43 @@ function OpenConversationButton({ sessionId }: { sessionId: string | undefined }
   );
 }
 
-function HistoryRow({
-  icon,
-  title,
-  detail,
+function HistoryMeta({
   at,
   sessionId,
+  taskId,
+  detail,
 }: {
-  icon: ReactNode;
-  title: ReactNode;
-  detail?: ReactNode;
   at: string;
   sessionId?: string;
+  taskId?: string;
+  detail: string;
 }) {
   return (
-    <div className="flex items-center gap-3 px-4 py-2.5" data-testid="change-history-row">
-      <span className="flex size-5 shrink-0 items-center justify-center text-muted-foreground">
-        {icon}
-      </span>
-      <span className="min-w-0 flex-1">
-        <span className="block truncate text-sm">{title}</span>
-        <span className="block truncate text-xs text-muted-foreground">
-          {detail}
-          <span className="md:hidden">
-            {detail ? " · " : ""}
-            {formatRelativeTime(at)}
-          </span>
-        </span>
-      </span>
-      <time
-        dateTime={at}
-        className="shrink-0 text-xs tabular-nums text-muted-foreground max-md:hidden"
-      >
+    <div className="flex flex-wrap items-center gap-x-2 pl-6 text-xs text-muted-foreground">
+      <span>{detail}</span>
+      <time dateTime={at} className="mr-auto tabular-nums">
         {formatRelativeTime(at)}
       </time>
-      <OpenConversationButton sessionId={sessionId} />
+      <OpenConversationButton sessionId={sessionId} taskId={taskId} />
     </div>
   );
 }
 
 function ChangeEntryRow({ change }: { change: WorkspaceChange }) {
   const { t } = useTranslation();
-  const summary = useReceiptSummary(change);
-  const undone = change.status === "undone";
-  const detail = [
-    change.source === "user" ? t("today:changeByYou") : t("today:changeByAssistant"),
-    undone ? t("chat:changeReceiptUndone") : null,
-  ]
-    .filter(Boolean)
-    .join(" · ");
+  const [updated, setUpdated] = useState<WorkspaceChange>();
   return (
-    <HistoryRow
-      icon={undone ? <IconArrowBackUp className="size-4" /> : <IconCheck className="size-4" />}
-      title={<span className={undone ? "line-through text-muted-foreground" : ""}>{summary}</span>}
-      detail={detail}
-      at={change.created_at}
-      sessionId={change.session_id}
-    />
+    <div className="px-4 py-2" data-testid="change-history-row">
+      <ul>
+        <ChangeReceipt change={updated ?? change} onChange={setUpdated} />
+      </ul>
+      <HistoryMeta
+        at={change.created_at}
+        sessionId={change.session_id}
+        taskId={change.task_id}
+        detail={change.source === "user" ? t("today:changeByYou") : t("today:changeByAssistant")}
+      />
+    </div>
   );
 }
 
@@ -101,13 +97,20 @@ function HoldEntryRow({ hold, at }: { hold: AssistantHold; at: string }) {
   const { t } = useTranslation();
   const names = holdAffectedNames(hold);
   return (
-    <HistoryRow
-      icon={<IconAlertTriangle className="size-4" />}
-      title={names ? `${holdActionName(hold, t)}: ${names}` : holdActionName(hold, t)}
-      detail={t("today:changeConfirmedIrreversible")}
-      at={at}
-      sessionId={hold.session_id}
-    />
+    <div className="px-4 py-2" data-testid="change-history-row">
+      <div className="flex gap-2 break-words py-1 text-sm">
+        <IconAlertTriangle className="mt-0.5 size-4 shrink-0 text-muted-foreground" />
+        <span className="min-w-0">
+          {names ? `${holdActionName(hold, t)}: ${names}` : holdActionName(hold, t)}
+        </span>
+      </div>
+      <HistoryMeta
+        at={at}
+        sessionId={hold.session_id}
+        taskId={hold.task_id}
+        detail={t("today:changeConfirmedIrreversible")}
+      />
+    </div>
   );
 }
 
@@ -121,8 +124,11 @@ function EntryRow({ entry }: { entry: ChangeHistoryEntry }) {
 
 /** Every change the assistant or the user made to this workspace, newest first. */
 export function ChangeHistoryPageClient() {
-  const { t } = useTranslation();
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
+  return <WorkspaceHistory key={workspaceId} workspaceId={workspaceId} />;
+}
+function WorkspaceHistory({ workspaceId }: { workspaceId?: string | null }) {
+  const { t } = useTranslation();
   const { state, retry } = useChangeHistory(workspaceId);
   return (
     <PageShell title={t("today:changeHistory")}>

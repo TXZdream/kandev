@@ -210,6 +210,8 @@
   "changeReceiptLabel": "이 채팅에서 한 변경",
   "changeReceiptStepCreated": "단계 \"{{name}}\"을(를) 추가했습니다",
   "changeReceiptStepUpdated": "단계 \"{{name}}\"을(를) 업데이트했습니다",
+  "changeReceiptTaskUpdated": "{{task}} 작업을 업데이트했습니다",
+  "changeReceiptTaskStage": "{{task}} 작업을 {{from}}에서 {{to}}(으)로 이동했습니다",
   "changeReceiptTaskWorkflow": "{{task}}을(를) {{workflow}}(으)로 이동했습니다",
   "changeReceiptStepReordered": "단계 순서를 변경했습니다",
   "changeReceiptUndo": "실행 취소",

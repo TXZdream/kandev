@@ -51,6 +51,7 @@ func (r *Repository) updateTaskFieldsWithParentAdmission(ctx context.Context, id
 		}
 	}
 	result := &models.TaskFieldUpdateResult{
+		PriorTitle: task.Title, PriorDescription: task.Description, PriorPriority: task.Priority,
 		Task: task, PriorState: task.State, PriorWorkflowStepID: task.WorkflowStepID,
 		ParentChanged: update.ParentID != nil && *update.ParentID != task.ParentID,
 	}

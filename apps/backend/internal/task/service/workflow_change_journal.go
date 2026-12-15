@@ -3,6 +3,7 @@ package service
 import (
 	"context"
 	"encoding/json"
+	"maps"
 
 	"github.com/kandev/kandev/internal/task/models"
 	wfmodels "github.com/kandev/kandev/internal/workflow/models"
@@ -128,7 +129,8 @@ func (s *Service) UndoWorkflowChange(ctx context.Context, change *wfmodels.Works
 		return err
 	}
 	task, err := s.tasks.GetTask(ctx, change.ResourceID)
-	if err != nil || task.WorkflowID != after.WorkflowID {
+	if err != nil || task.WorkspaceID != change.WorkspaceID || task.WorkflowID != after.WorkflowID ||
+		task.WorkflowStepID != after.WorkflowStepID || !maps.Equal(agentOverrideChoices(task.WorkflowAgentOverrides, task.WorkflowID), after.AgentOverrides) {
 		return wfmodels.ErrChangeResourceChanged
 	}
 	overrides := before.AgentOverrides

@@ -218,6 +218,7 @@ type CreateTaskRequest struct {
 
 // UpdateTaskRequest contains the data for updating a task
 type UpdateTaskRequest struct {
+	AssistantEdit       bool                        `json:"-"`
 	OfficeEditScope     *models.OfficeTaskEditScope `json:"-"`
 	ExpectedWorkspaceID string                      `json:"-"`
 	ExpectedUpdatedAt   *time.Time                  `json:"-"`

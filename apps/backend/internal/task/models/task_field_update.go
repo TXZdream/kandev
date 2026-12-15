@@ -30,8 +30,9 @@ type TaskFieldUpdate struct {
 
 // TaskFieldUpdateResult captures mutation provenance before postcommit reads.
 type TaskFieldUpdateResult struct {
-	Task                *Task
-	PriorState          v1.TaskState
-	PriorWorkflowStepID string
-	ParentChanged       bool
+	Task                                        *Task
+	PriorTitle, PriorDescription, PriorPriority string
+	PriorState                                  v1.TaskState
+	PriorWorkflowStepID                         string
+	ParentChanged                               bool
 }

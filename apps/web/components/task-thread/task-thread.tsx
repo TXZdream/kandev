@@ -69,6 +69,7 @@ function TaskThreadBody({ task, session }: { task: Task; session: TaskThreadSess
   }
   return (
     <TaskChatPanel
+      pinClarification
       sessionId={sessionId}
       taskId={sessionId ? task.id : null}
       statusTaskId={task.id}

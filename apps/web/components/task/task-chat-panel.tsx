@@ -773,6 +773,7 @@ type TaskChatPanelProps = {
   /** Hide the sessions dropdown when the host shows its own session control. */
   hideSessionsDropdown?: boolean;
   /** Mobile layout renders the task queue above its session picker. */
+  pinClarification?: boolean;
   hideLaunchQueueStatus?: boolean;
   /** Mobile layout renders the WIP queue above its session picker. */
   hideWipQueueStatus?: boolean;
@@ -825,6 +826,7 @@ export const TaskChatPanel = memo(function TaskChatPanel({
   pendingScrollToMessageId = null,
   pendingScrollTarget,
   onPendingScrollConsumed,
+  pinClarification = false,
   hideLaunchQueueStatus = false,
   hideWipQueueStatus = false,
 }: TaskChatPanelProps) {
@@ -1110,6 +1112,23 @@ export const TaskChatPanel = memo(function TaskChatPanel({
     (e: React.MouseEvent<HTMLDivElement>) => routePanelMouseDown(e, panelRef),
     [],
   );
+  const clarificationPanel = !isArchived && (
+    <ClarificationPanelSection
+      pinned={pinClarification}
+      pending={Boolean(pendingClarification)}
+      messages={pendingClarificationGroup}
+      agentDisconnected={session?.pending_action === null}
+      onResolved={handleClarificationResolved}
+      onLateAnswer={lateAnswer.send}
+      lateAnswerState={lateAnswer.state}
+      shortcutScopeRef={panelRef}
+      initialMaxHeightVh={50}
+      allocationRef={panelRef}
+      anchorRef={panelRef}
+      reservedSiblingRefs={clarificationReservations}
+      reservedHeightPx={80}
+    />
+  );
   return (
     <SessionRecoveryProvider
       messagesLoading={messagesLoading}
@@ -1138,6 +1157,7 @@ export const TaskChatPanel = memo(function TaskChatPanel({
           <div ref={wipQueueStatusRef} className="shrink-0">
             {!hideWipQueueStatus && <WipQueueStatus taskId={summaryTaskId} />}
           </div>
+          {pinClarification && clarificationPanel}
           <PanelBody
             padding={false}
             scroll={false}
@@ -1218,22 +1238,7 @@ export const TaskChatPanel = memo(function TaskChatPanel({
             <SessionSearchOverlay search={search} agentLabel={agentLabel} agentName={agentName} />
           </PanelBody>
           <ComposerFooterAllocation>
-            {!isArchived && (
-              <ClarificationPanelSection
-                pending={Boolean(pendingClarification)}
-                messages={pendingClarificationGroup}
-                agentDisconnected={session?.pending_action === null}
-                onResolved={handleClarificationResolved}
-                onLateAnswer={lateAnswer.send}
-                lateAnswerState={lateAnswer.state}
-                shortcutScopeRef={panelRef}
-                initialMaxHeightVh={50}
-                allocationRef={panelRef}
-                anchorRef={panelRef}
-                reservedSiblingRefs={clarificationReservations}
-                reservedHeightPx={80}
-              />
-            )}
+            {!pinClarification && clarificationPanel}
             <div ref={chatFooterRef} className="shrink-0">
               <ChatFooter
                 isArchived={isArchived}

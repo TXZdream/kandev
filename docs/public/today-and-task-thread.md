@@ -42,14 +42,14 @@ If the workspace has no repository or workflow yet, the Assistant says so and cr
 
 ## Undo assistant changes
 
-When the Assistant changes configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover stage additions and edits, stage reordering, workflow moves, and the workspace default agent.
+When the Assistant edits a task or its configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover task titles, descriptions, priorities and states, moves between stages or workflows, stage additions, edits and reordering, and the workspace default agent.
 
 - Reopening the conversation restores its three most recent receipts. You can also undo changes from the Task Thread.
-- Undo restores the value from before that change.
+- Undo restores only the fields that changed. For example, if the Assistant renamed a task and you later changed its priority, undoing the rename keeps your new priority.
 - If the same thing changed again afterwards, Undo is refused. Undo the newer change first.
 - Undone changes stay listed and are marked **Undone**.
 
-Select **Change history** in the Today header to see every journaled change in the workspace, newest first. Each row names who made it and opens the conversation that produced it.
+Select **Change history** in the Today header to see recent workspace changes, newest first. You can undo a reversible change directly from its row, even after it leaves the three most recent receipts. For changes made in a conversation, select **Open conversation** to return to that session.
 
 ## Confirm actions that cannot be undone
 
@@ -69,6 +69,8 @@ The header shows:
 - the pull request chip once a pull request is linked, with check and review status on hover;
 - **Code host unavailable** with the branch name when the task's GitHub or GitLab repository has no signed-in connection;
 - the session picker, task actions, and the workflow stage bar with **Edit stages**.
+
+Questions that need your answer stay above the conversation. You can collapse a question while you read the thread. On desktop, drag the lower edge of the question down to give it more space. After you answer, the thread keeps a record of your reply.
 
 The conversation folds each agent turn's tool calls into one expandable summary. File edits and per-turn changed files appear as read-only rows with their paths and line counts. Review the code itself on the pull request or merge request.
 

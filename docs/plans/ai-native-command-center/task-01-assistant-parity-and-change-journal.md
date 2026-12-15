@@ -91,7 +91,7 @@ Slice 1 (capability parity) implemented, uncommitted:
   Go tests; web unit tests for `components/mcp` and manifest validation; i18n
   check. Built-in MCP E2E specs migrated from Configuration to Diagnostics.
 
-Slice 2 (change journal and undo) implemented, uncommitted:
+Slice 2 (change journal and undo) implemented:
 
 - `workspace_changes` in the workflow store; the workflow controller journals
   step create, update, and reorder from every entry point. Inverses and
@@ -115,3 +115,10 @@ The change history view (AC-001.8 UI) moved to work order 04, because
 AC-001.8 requires it to be reachable from the Today Inbox; this work order
 ships its `GET /workspaces/:id/changes` endpoint. Delete step stays
 unjournaled until work order 02 classifies it as irreversible.
+
+Task edits now journal changed titles, descriptions, priorities and states
+from the write transaction. Assistant moves within a workflow record their
+source and destination stages. Undo preserves unrelated field edits and
+refuses stale stage or workflow changes. Chromium verified two successive
+renames, conflict feedback, reverse-order undo across a reload and a stage
+move followed by undo.

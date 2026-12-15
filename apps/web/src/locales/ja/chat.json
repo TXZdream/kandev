@@ -210,6 +210,8 @@
   "changeReceiptLabel": "このチャットで行った変更",
   "changeReceiptStepCreated": "ステージ「{{name}}」を追加しました",
   "changeReceiptStepUpdated": "ステージ「{{name}}」を更新しました",
+  "changeReceiptTaskUpdated": "「{{task}}」を更新しました",
+  "changeReceiptTaskStage": "「{{task}}」を「{{from}}」から「{{to}}」に移動しました",
   "changeReceiptTaskWorkflow": "{{task}} を {{workflow}} に移動しました",
   "changeReceiptStepReordered": "ステージの順序を変更しました",
   "changeReceiptUndo": "元に戻す",

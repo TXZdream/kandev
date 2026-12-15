@@ -16,6 +16,7 @@ const EXPAND_GEOMETRY_TOLERANCE_PX = 2;
 const EMPTY_REFS: readonly RefObject<HTMLElement | null>[] = [];
 
 type ClarificationResizeOptions = {
+  pinned?: boolean;
   initialMaxHeightVh?: number;
   allocationRef?: RefObject<HTMLElement | null>;
   anchorRef?: RefObject<HTMLElement | null>;
@@ -334,6 +335,7 @@ function canExpandToHost(hostHeight: number | null, panelHeight: number): boolea
 }
 
 function useResizeDrag(
+  pinned: boolean,
   containerRef: RefObject<HTMLDivElement | null>,
   hostHeight: number | null,
   initialCap: number,
@@ -361,7 +363,7 @@ function useResizeDrag(
   useLayoutEffect(() => {
     const handleMouseMove = (event: MouseEvent) => {
       if (!isDragging.current) return;
-      const delta = startY.current - event.clientY;
+      const delta = pinned ? event.clientY - startY.current : startY.current - event.clientY;
       if (delta === 0 && !hasMoved.current) return;
       hasMoved.current = true;
       const max = hostHeight ?? initialCap;
@@ -385,7 +387,7 @@ function useResizeDrag(
         document.body.style.userSelect = "";
       }
     };
-  }, [hostHeight, initialCap, setSize]);
+  }, [hostHeight, initialCap, pinned, setSize]);
 
   return handleMouseDown;
 }
@@ -396,6 +398,7 @@ function useResizeDrag(
  * keyboard contraction does not erase the user's selected size.
  */
 export function useResizableClarificationOverlay({
+  pinned = false,
   initialMaxHeightVh = DEFAULT_INITIAL_MAX_HEIGHT_VH,
   allocationRef,
   anchorRef,
@@ -459,6 +462,7 @@ export function useResizableClarificationOverlay({
     });
   }, [hostHeight, measureLiveHostHeight, renderedHeight, setSize]);
   const handleMouseDown = useResizeDrag(
+    pinned,
     containerElementRef,
     hostHeight,
     initialCap,

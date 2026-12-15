@@ -210,6 +210,8 @@
   "changeReceiptLabel": "Alterações feitas nesta conversa",
   "changeReceiptStepCreated": "Etapa \"{{name}}\" adicionada",
   "changeReceiptStepUpdated": "Etapa \"{{name}}\" atualizada",
+  "changeReceiptTaskUpdated": "Tarefa atualizada: {{task}}",
+  "changeReceiptTaskStage": "{{task}} movida de {{from}} para {{to}}",
   "changeReceiptTaskWorkflow": "{{task}} movida para {{workflow}}",
   "changeReceiptStepReordered": "Etapas reordenadas",
   "changeReceiptUndo": "Anular",

@@ -428,6 +428,14 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
   await test.step("agent can move a task to a different step", async () => {
     const { tasks } = await apiClient.listTasks(seedData.workspaceId);
     expect(tasks.find((t) => t.id === moved.id)?.workflow_step_id).toBe(targetStep!.id);
+    const receipt = testPage.getByTestId("change-receipt").filter({ hasText: "Movable Task" });
+    await expect(receipt).toContainText(targetStep!.name);
+    await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+    await expect(receipt).toHaveAttribute("data-status", "undone");
+    const restored = await apiClient.listTasks(seedData.workspaceId);
+    expect(restored.tasks.find((task) => task.id === moved.id)?.workflow_step_id).toBe(
+      seedData.startStepId,
+    );
   });
   await test.step("agent can archive a task", async () => {
     const { tasks } = await apiClient.listTasks(seedData.workspaceId);

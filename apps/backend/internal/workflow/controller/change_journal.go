@@ -78,8 +78,10 @@ func (c *Controller) UndoChange(ctx context.Context, workspaceID, changeID strin
 	if change.Status != models.ChangeStatusApplied {
 		return nil, models.ErrChangeNotUndoable
 	}
-	if err := c.svc.AuthorizeWorkflow(ctx, change.ContainerID); err != nil {
-		return nil, err
+	if change.Kind != models.ChangeKindWorkspaceDefaults {
+		if err := c.svc.AuthorizeWorkflow(ctx, change.ContainerID); err != nil {
+			return nil, err
+		}
 	}
 	if err := c.applyInverse(models.WithoutJournal(ctx), change); err != nil {
 		return nil, c.explainConflict(ctx, change, err)

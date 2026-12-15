@@ -163,3 +163,8 @@ navigation, Today task outcomes, history, inline confirmation and resuming
 a blocked task after an answer. Mobile Chrome verified row and send-button
 targets, history navigation and horizontal bounds. MCP integration tests
 verified single-repository creation and the ambiguous two-repository case.
+
+Change history now offers Undo for reversible changes and uses the source
+session to reopen a task or an Assistant chat. Chromium verified navigation
+from a workflow receipt to the exact task session. The history view still
+reads a bounded window of changes and confirmations.

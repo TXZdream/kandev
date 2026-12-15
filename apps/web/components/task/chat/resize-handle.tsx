@@ -4,6 +4,7 @@ import { cn } from "@/lib/utils";
 import { useTranslation } from "react-i18next";
 
 type ResizeHandleProps = {
+  bottom?: boolean;
   planModeEnabled?: boolean;
   isAgentBusy?: boolean;
   isStarting?: boolean;
@@ -22,6 +23,7 @@ function getHandleColor(planModeEnabled?: boolean, isAgentBusy?: boolean, isStar
 }
 
 export function ResizeHandle({
+  bottom = false,
   planModeEnabled,
   isAgentBusy,
   isStarting,
@@ -34,7 +36,8 @@ export function ResizeHandle({
       type="button"
       aria-label={t("task:resize")}
       className={cn(
-        "absolute left-1/2 top-[-1px] -translate-x-1/2 -translate-y-1/2 z-10",
+        "absolute left-1/2 -translate-x-1/2 z-10",
+        bottom ? "-bottom-px translate-y-1/2" : "-top-px -translate-y-1/2",
         "w-16 h-3 cursor-ns-resize",
         "flex items-center justify-center group",
       )}

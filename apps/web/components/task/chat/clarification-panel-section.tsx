@@ -22,6 +22,7 @@ const MIN_PANEL_HEIGHT = 120;
 const EMPTY_HOST_REFS: readonly RefObject<HTMLElement | null>[] = [];
 
 type ClarificationPanelSectionProps = {
+  pinned?: boolean;
   pending: boolean;
   messages: readonly Message[] | null | undefined;
   onResolved: () => void;
@@ -71,6 +72,7 @@ function useCollapsedForBundle(pendingId: string | null) {
  * visibly blocked and the question stays reachable until answered or skipped.
  */
 export function ClarificationPanelSection({
+  pinned = false,
   pending,
   messages,
   onResolved,
@@ -104,6 +106,7 @@ export function ClarificationPanelSection({
     resetAllHeights,
     resizeHandleProps,
   } = useResizableClarificationOverlay({
+    pinned,
     initialMaxHeightVh,
     allocationRef: disclosure?.clarificationAllocationRef ?? allocationRef,
     anchorRef,
@@ -149,7 +152,7 @@ export function ClarificationPanelSection({
       onResolved={onResolved}
       onToggleCollapse={() => setCollapsed((current) => !current)}
       questionCount={questionCount}
-      resizeHandleProps={resizeHandleProps}
+      resizeHandleProps={{ ...resizeHandleProps, bottom: pinned }}
       shortcutScopeRef={shortcutScopeRef}
     />
   );

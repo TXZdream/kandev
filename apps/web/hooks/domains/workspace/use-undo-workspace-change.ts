@@ -24,11 +24,13 @@ export function useUndoWorkspaceChange(
 ) {
   const store = useAppStoreApi();
   const [pending, setPending] = useState(false);
+  const [blocking, setBlocking] = useState<WorkspaceChange | null>(null);
   const [feedback, setFeedback] = useState<UndoFeedback>(null);
 
   const undo = useCallback(async () => {
     setPending(true);
     setFeedback(null);
+    setBlocking(null);
     try {
       const result = await undoWorkspaceChange(change.workspace_id, change.id);
       const updated = undoneChange(change, result);
@@ -36,6 +38,7 @@ export function useUndoWorkspaceChange(
         store.getState().upsertWorkspaceChange(updated);
         onUpdated?.(updated);
       } else if (result.status === "conflict") {
+        setBlocking(result.blocking);
         setFeedback(result.blocking ? "conflict" : "conflict-external");
       }
     } catch {
@@ -45,5 +48,5 @@ export function useUndoWorkspaceChange(
     }
   }, [change, onUpdated, store]);
 
-  return { undo, pending, feedback };
+  return { undo, pending, feedback, blocking };
 }

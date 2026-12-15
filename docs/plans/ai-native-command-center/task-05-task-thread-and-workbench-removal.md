@@ -143,3 +143,8 @@ fields remain in the settings discovery contract for compatibility.
 
 The local run did not publish a live pull request. Final validation of the
 end-to-end code-host journey remains open.
+
+Pending clarification forms sit above the transcript in a Task Thread.
+Desktop Chromium verified choice submission, resizing, expansion and
+restoration. Mobile Chrome verified choice submission, resizing with a
+draft and draft retention across task navigation.

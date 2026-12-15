@@ -127,8 +127,17 @@ test.describe("Clarification overlay resizable layout", () => {
     // same control while its next action becomes Restore.
     await toggle.focus();
     await testPage.keyboard.press("Enter");
-    const hostMax = Number(await container.getAttribute("data-host-max-height"));
-    await expect(container).toHaveCSS("height", `${hostMax}px`);
+    // The composer can settle after keyboard activation. Compare both
+    // dimensions in one layout pass, including any new host reservation.
+    await expect
+      .poll(() =>
+        container.evaluate(
+          (element) =>
+            element.getBoundingClientRect().height -
+            Number(element.getAttribute("data-host-max-height")),
+        ),
+      )
+      .toBe(0);
     await expect(toggle).toHaveAttribute("aria-label", "Restore");
     await expect(toggle).toBeFocused();
 
@@ -148,7 +157,7 @@ test.describe("Clarification overlay resizable layout", () => {
     const startY = handleBox!.y + handleBox!.height / 2;
     await testPage.mouse.move(startX, startY);
     await testPage.mouse.down();
-    await testPage.mouse.move(startX, startY - dragDistance, { steps: 10 });
+    await testPage.mouse.move(startX, startY + dragDistance, { steps: 10 });
     await testPage.mouse.up();
 
     const afterDrag = await container.evaluate((el) => ({
@@ -160,6 +169,7 @@ test.describe("Clarification overlay resizable layout", () => {
     // Allow ±10px tolerance for rounding / mouse event coalescing.
     expect(afterDrag.height).toBeGreaterThan(initial.height + dragDistance - 10);
 
+    const hostMax = Number(await container.getAttribute("data-host-max-height"));
     expect(hostMax).toBeGreaterThan(afterDrag.height);
     await expect(toggle).toBeEnabled();
     await toggle.click();
@@ -311,7 +321,7 @@ test.describe("Clarification overlay resizable layout", () => {
     const startY = handleBox!.y + handleBox!.height / 2;
     await testPage.mouse.move(startX, startY);
     await testPage.mouse.down();
-    await testPage.mouse.move(startX, startY - 1800, { steps: 20 });
+    await testPage.mouse.move(startX, startY + 1800, { steps: 20 });
     await testPage.mouse.up();
 
     const afterDrag = await container.evaluate((el) => ({

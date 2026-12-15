@@ -210,6 +210,8 @@
   "changeReceiptLabel": "Ćĥàńĝēś ḿàďē ĩń ţĥĩś ćĥàţ",
   "changeReceiptStepCreated": "Àďďēď śţàĝē \"{{name}}\"",
   "changeReceiptStepUpdated": "Ũƥďàţēď śţàĝē \"{{name}}\"",
+  "changeReceiptTaskUpdated": "Ũƥďàţēď {{task}}",
+  "changeReceiptTaskStage": "Ḿōvēď {{task}} ƒŕōḿ {{from}} ţō {{to}}",
   "changeReceiptTaskWorkflow": "Ḿōvēď {{task}} ţō {{workflow}}",
   "changeReceiptStepReordered": "Ŕēōŕďēŕēď śţàĝēś",
   "changeReceiptUndo": "Ũńďō",

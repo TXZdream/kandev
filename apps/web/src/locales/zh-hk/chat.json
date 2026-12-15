@@ -210,6 +210,8 @@
   "changeReceiptLabel": "本次對話中的更改",
   "changeReceiptStepCreated": "已添加階段「{{name}}」",
   "changeReceiptStepUpdated": "已更新階段「{{name}}」",
+  "changeReceiptTaskUpdated": "已更新任務「{{task}}」",
+  "changeReceiptTaskStage": "已將「{{task}}」從「{{from}}」移至「{{to}}」",
   "changeReceiptTaskWorkflow": "已將 {{task}} 移至 {{workflow}}",
   "changeReceiptStepReordered": "已調整階段順序",
   "changeReceiptUndo": "撤銷",
