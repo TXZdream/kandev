@@ -203,7 +203,7 @@ async function assertDesktopWorkflowSessionTabs({
       expect([profileAId, profileBId]).toContain(taskSession.agent_profile_id);
       await expect(tab).toBeVisible({ timeout: 30_000 });
       await expect(tab).toContainText(
-        taskSession.agent_profile_id === profileAId ? "Mock Fast" : "Mock Slow",
+        taskSession.agent_profile_id === profileAId ? "Profile A (fast)" : "Profile B (slow)",
       );
     }
     await expect(details.primaryStarInSessionRow(primarySessionId)).toBeVisible();
