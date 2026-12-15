@@ -178,7 +178,7 @@ workspace_changes:
 ## Irreversible action hold
 
 - Each backend MCP action declares an effect class (`read`, `reversible`,
-  `irreversible`, `review_control`, `settings`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
+  `irreversible`, `review_control`, `settings`, `peer_message`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
   Guard raw WebSocket calls too. Fail registration for unclassified actions.
 - Bind peer messages, child stops and extra launches to the authenticated
   conversation. Confirm a child stop against the direct parent, workspace
@@ -186,6 +186,10 @@ workspace_changes:
   inside the cancellation guard. Confirm extra launches against the target,
   workflow, caller incarnation and resolved profile version. Keep the launch
   prompt private. A stage transition alone leaves an explicit spawn valid.
+- Require confirmation for explicit child interrupts before claiming
+  delivery or answering a question. Bind the expanded prompt digest, caller,
+  child session and turn. Recheck under the cancellation lock before
+  queueing. Ordinary peer messages retain their normal delivery policy.
 - Confirm canvas creation before writing files. Confirm publication with
   version and permissions. Recheck execution, target and owner. Match
   release authority, pending release and package digest before storage.

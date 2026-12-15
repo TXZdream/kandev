@@ -11,6 +11,7 @@ import (
 	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/orchestrator"
+	promptservice "github.com/kandev/kandev/internal/prompts/service"
 	"github.com/kandev/kandev/internal/task/models"
 	wf "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
@@ -102,4 +103,48 @@ func TestSpawnSessionHoldUsesReviewedProfile(t *testing.T) {
 	require.Len(t, launcher.launchCalls, 1)
 	require.Equal(t, profile.ID, launcher.launchCalls[0].AgentProfileID)
 	require.Equal(t, "private-instructions", launcher.launchCalls[0].Prompt)
+}
+
+func TestInterruptHoldRequiresCurrentChildBeforeDelivery(t *testing.T) {
+	svc, repo := newTestTaskService(t)
+	parent, child, session := seedChildTaskWithSession(t, svc, repo, models.TaskSessionStateRunning)
+	require.NoError(t, repo.CreateTaskSession(t.Context(), &models.TaskSession{ID: "sender-sess-1", TaskID: parent.ID, State: models.TaskSessionStateRunning}))
+	f := newHoldFixture(t)
+	_, orch := newMessageTaskHandler(t, svc, repo)
+	f.handlers.taskSvc = svc
+	f.handlers.sessionLauncher = orch
+	f.handlers.SetSendOperationStore(repo)
+	ctx := mcpscope.WithPrincipal(t.Context(), mcpscope.Principal{WorkspaceID: parent.WorkspaceID, CallerTaskID: parent.ID, CallerSessionID: "sender-sess-1", Surface: mcpprofile.SurfaceKanbanTask})
+	payload := senderPayloadWithMode(child.ID, "@private-instruction", parent.ID, "interrupt")
+	payload["operation_id"] = "switch-work"
+	send := func() *ws.Message {
+		resp, err := f.dispatcher.Dispatch(ctx, makeWSMessage(t, ws.ActionMCPMessageTask, payload))
+		require.NoError(t, err)
+		return resp
+	}
+	request := func() string { return "/api/v1/workspaces/ws-1/holds/" + holdIDFrom(t, send()) }
+	resolve := func(path string) wf.AssistantHold {
+		return holdFromBody(t, f.routes(http.MethodPost, path, http.StatusOK))
+	}
+	require.Equal(t, wf.HoldStatusCancelled, resolve(request()+"/cancel").Status)
+	stale := request()
+	require.NotContains(t, string(f.routes(http.MethodGet, "/api/v1/workspaces/ws-1/holds?status=held", http.StatusOK)), "private-instruction")
+	require.NoError(t, repo.UpdateTaskSessionState(ctx, session.ID, models.TaskSessionStateWaitingForInput, ""))
+	require.Equal(t, wf.HoldStatusFailed, resolve(stale+"/confirm").Status)
+	require.Empty(t, orch.interruptCalls)
+	require.Zero(t, orch.queue.GetStatus(ctx, session.ID).Count)
+	_, err := repo.GetSendOperation(ctx, parent.ID, "sender-sess-1", "switch-work")
+	require.ErrorIs(t, err, models.ErrSendOperationNotFound)
+	require.NoError(t, repo.UpdateTaskSessionState(ctx, session.ID, models.TaskSessionStateRunning, ""))
+	changedPrompt := request()
+	f.handlers.SetPromptReferenceResolver(fakePromptReferenceResolver{expansions: []promptservice.PromptReferenceExpansion{{Name: "private-instruction", Content: "New instructions"}}})
+	require.Equal(t, wf.HoldStatusFailed, resolve(changedPrompt+"/confirm").Status)
+	require.Empty(t, orch.interruptCalls)
+	require.Zero(t, orch.queue.GetStatus(ctx, session.ID).Count)
+	fresh := request() + "/confirm"
+	require.Equal(t, wf.HoldStatusConfirmed, resolve(fresh).Status)
+	require.Equal(t, wf.HoldStatusConfirmed, resolve(fresh).Status)
+	require.Contains(t, string(send().Payload), "sent")
+	require.Len(t, orch.interruptCalls, 1)
+	require.Equal(t, 1, orch.queue.GetStatus(ctx, session.ID).Count)
 }

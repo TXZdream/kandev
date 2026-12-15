@@ -12652,6 +12652,9 @@ func (s *Service) QueueAndInterruptForPeerMessage(ctx context.Context, identity 
 	guard := s.lockCancelInFlightGuard(sessionID)
 	defer guard.release()
 
+	if err := s.checkReviewedInterrupt(ctx, taskID, sessionID); err != nil {
+		return nil, false, err
+	}
 	queued, err := s.messageQueue.QueueMessageWithMetadataForSession(
 		ctx, identity, prompt, "", messagequeue.QueuedByAgent, false, nil, metadata,
 	)

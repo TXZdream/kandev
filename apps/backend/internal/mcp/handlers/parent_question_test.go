@@ -253,3 +253,39 @@ func TestHandleMessageTask_RejectsParentQuestionReplyFromUnrelatedTask(t *testin
 	assertWSError(t, resp, ws.ErrorCodeValidation)
 	_ = parent
 }
+
+func TestHandleMessageTask_ParentQuestionFollowsAskingSession(t *testing.T) {
+	ctx := t.Context()
+	svc, repo := newTestTaskService(t)
+	parent, child, _, primary := seedParentQuestionScenario(t, svc, repo)
+	asking := &models.TaskSession{ID: "asking-session", TaskID: child.ID, State: models.TaskSessionStateRunning}
+	require.NoError(t, repo.CreateTaskSession(ctx, asking))
+	require.NoError(t, repo.UpsertExecutorRunning(ctx, &models.ExecutorRunning{ID: "asking-executor", SessionID: asking.ID, TaskID: child.ID, Status: "running", Resumable: true, AgentExecutionID: "asking-execution"}))
+	h, orch := newMessageTaskHandler(t, svc, repo)
+	h.inputPauser = &recordingClarificationInputPauser{}
+	response, err := h.handleAskParentQuestion(ctx, parentQuestionMessage(t, child.ID, asking.ID))
+	require.NoError(t, err)
+	var question struct {
+		ID string `json:"question_id"`
+	}
+	require.NoError(t, json.Unmarshal(response.Payload, &question))
+	require.NotEmpty(t, question.ID)
+	answer := senderPayload(child.ID, "Choose SQLite", parent.ID)
+	answer["reply_to_question_id"] = question.ID
+	answer["session_id"] = primary.ID
+	send := func() *ws.Message {
+		resp, err := h.handleMessageTask(ctx, makeWSMessage(t, ws.ActionMCPMessageTask, answer))
+		require.NoError(t, err)
+		return resp
+	}
+	assertWSError(t, send(), ws.ErrorCodeValidation)
+	pending, err := svc.GetMessage(ctx, question.ID)
+	require.NoError(t, err)
+	require.Equal(t, parentQuestionStatusPending, pending.Metadata[models.MetaKeyParentQuestionStatus])
+	delete(answer, "session_id")
+	require.Equal(t, ws.MessageTypeResponse, send().Type)
+	require.Zero(t, orch.queue.GetStatus(ctx, primary.ID).Count)
+	require.Len(t, orch.promptCalls, 1)
+	require.Equal(t, asking.ID, orch.promptCalls[0].sessionID)
+	require.Contains(t, orch.promptCalls[0].prompt, "Choose SQLite")
+}

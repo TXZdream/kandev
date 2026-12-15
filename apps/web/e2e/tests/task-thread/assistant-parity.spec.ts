@@ -1493,3 +1493,58 @@ test("session decisions hold child cancellation and additional launches across r
   await testPage.reload();
   await expect(cards).toHaveCount(0);
 });
+
+test("interrupt decisions wait for approval before queuing or replacing a child turn", async ({
+  apiClient,
+  testPage,
+  seedData,
+}) => {
+  test.setTimeout(150_000);
+  const { workspaceId, workflowId, startStepId, repositoryId, agentProfileId } = seedData;
+  const options = {
+    workflow_id: workflowId,
+    workflow_step_id: startStepId,
+    repository_ids: [repositoryId],
+  };
+  const parent = await apiClient.createTask(workspaceId, "Coordinate research", options);
+  const child = await apiClient.createTaskWithAgent(workspaceId, "Check figures", agentProfileId, {
+    ...options,
+    parent_id: parent.id,
+    description: 'e2e:message("Checking figures")\ne2e:delay(90000)',
+  });
+  const session = child.session_id!;
+  await waitForAgentMessage(apiClient, session, "Checking figures", 30_000);
+  const identity = await apiClient.getQueueSessionIdentity(child.id, session);
+  const request = {
+    task_id: child.id,
+    delivery_mode: "interrupt",
+    operation_id: "new-scope",
+    prompt: 'e2e:message("Updated figures ready")',
+  };
+  const { session_id: sender } = await apiClient.launchSession({
+    task_id: parent.id,
+    agent_profile_id: agentProfileId,
+    workflow_step_id: startStepId,
+    prompt: [
+      `e2e:mcp:kandev:message_task_kandev(${JSON.stringify(request)})`,
+      'e2e:message("Interrupt requested")',
+    ].join("\n"),
+  });
+  await waitForAgentMessage(apiClient, sender, "Interrupt requested", 30_000);
+  await testPage.goto(`/t/${parent.id}?sessionId=${sender}`);
+  const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+  await expect(card).toContainText("Interrupt child task");
+  await testPage.reload();
+  await expect(card).toContainText("Check figures");
+  await expect(card).toContainText("may cancel the current turn");
+  await expect(card).not.toContainText("Updated figures ready");
+  expect((await apiClient.getQueueStatus(identity)).count).toBe(0);
+  expect(
+    (await apiClient.listTaskSessions(child.id)).sessions.find((s) => s.id === session)?.state,
+  ).toBe("RUNNING");
+  const confirmation = waitForHttp(testPage, "POST", /\/holds\/[^/]+\/confirm$/);
+  await card.getByTestId("hold-confirm").click();
+  expect(await (await confirmation).json()).toMatchObject({ hold: { status: "confirmed" } });
+  await waitForAgentMessage(apiClient, session, "Updated figures ready", 30_000);
+  await expect(card).toHaveCount(0);
+});

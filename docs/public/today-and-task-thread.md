@@ -93,6 +93,8 @@ Deleting a task, workflow, workflow step, agent profile, executor profile, task 
 
 Before stopping a child task, check the task and the list of active sessions. If another session starts or the work changes, ask for a fresh confirmation. Stopping a child task leaves the parent running.
 
+A normal message waits for a busy child to finish its turn. **Interrupt child task** asks to send a message that can end the current turn early. Check the task and session before confirming. Cancelling the request leaves the message out of the queue. If the child has moved on to another turn, ask for a new request.
+
 Before starting another session, check the target task, agent profile and optional session name. The confirmation card leaves out the prompt. If the agent profile changes, review a new request before starting the session.
 
 Before deleting a task, check what happens to its files. The card shows whether to keep them, remove a clean worktree or discard local changes. Deleting when changes cannot be checked carries a separate warning. Cancel if you need to inspect or save the files first.

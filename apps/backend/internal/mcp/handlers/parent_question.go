@@ -324,3 +324,16 @@ func formatParentQuestionPrompt(questionID string, parentTask, childTask *models
 	}
 	return fmt.Sprintf("AUTOPILOT CHILD QUESTION\n\nChild task: %s (%s)\nParent task: %s (%s)\nQuestion ID: %s\nContext: %s\n\nQuestions:\n%s\n\nReply to this child with message_task_kandev using task_id=%s, reply_to_question_id=%s, and your answer as the prompt. Do not use ask_user_question_kandev for this child question. The child turn is paused until you answer.", childTask.Title, childTask.ID, parentTask.Title, parentTask.ID, questionID, contextLine, data, childTask.ID, questionID)
 }
+
+// A correlated answer belongs to the session that asked, even if the task
+// has since selected another primary session.
+func (h *Handlers) resolvePeerRecipient(ctx context.Context, msg *ws.Message, req messageTaskRequest, reply *parentQuestionReply) (*models.TaskSession, bool, *ws.Message) {
+	if reply == nil {
+		return h.resolveMessageTargetSession(ctx, msg, req.TaskID, req.SessionID)
+	}
+	asking := reply.message.TaskSessionID
+	if asking == "" || (req.SessionID != "" && req.SessionID != asking) {
+		return nil, false, wsError(msg.ID, msg.Action, ws.ErrorCodeValidation, "A parent answer must go to the child session that asked the question.")
+	}
+	return h.resolveMessageTargetSession(ctx, msg, req.TaskID, asking)
+}

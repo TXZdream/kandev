@@ -74,3 +74,15 @@ func coordinatorStopSessionID(session *models.TaskSession) string {
 	}
 	return session.ID
 }
+
+// A peer interrupt addresses just one reviewed session, even on a multi-session task.
+func (s *Service) checkReviewedInterrupt(ctx context.Context, taskID, sessionID string) error {
+	if _, ok := ctx.Value(reviewedTaskStopKey{}).(ReviewedTaskStop); !ok {
+		return nil
+	}
+	session, err := s.repo.GetTaskSession(ctx, sessionID)
+	if err != nil || session == nil || session.ID != sessionID {
+		return errTaskStopChanged
+	}
+	return s.checkStopSelection(ctx, taskID, []*models.TaskSession{session})
+}

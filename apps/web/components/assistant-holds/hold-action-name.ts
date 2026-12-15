@@ -9,6 +9,7 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.update_task_pr_automation": "chat:holdReviewAutomation",
   "mcp.update_task_mr_automation": "chat:holdReviewAutomation",
   "mcp.update_task_change_request_automation": "chat:holdReviewAutomation",
+  "mcp.message_task": "chat:holdInterrupt",
   "mcp.stop_task": "chat:holdStopChild",
   "mcp.spawn_session": "chat:holdSpawn",
   "mcp.create_canvas": "canvases:createCanvas",
@@ -433,7 +434,11 @@ function sessionNames(hold: AssistantHold, t: (key: string) => string) {
 }
 
 function specializedNames(hold: AssistantHold, t: (key: string) => string) {
-  if (hold.action === "mcp.stop_task" || hold.action === "mcp.spawn_session")
+  if (
+    hold.action === "mcp.message_task" ||
+    hold.action === "mcp.stop_task" ||
+    hold.action === "mcp.spawn_session"
+  )
     return sessionNames(hold, t);
   if (hold.affected[0]?.kind === "canvas") return canvasNames(hold, t);
   if (hold.action === "mcp.transfer_task" && hold.affected.length === 7) {

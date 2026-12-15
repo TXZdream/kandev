@@ -360,6 +360,9 @@ it("identifies session actions without exposing internal session IDs", () => {
   expect(holdAffectedNames(stop, t)).toBe(
     "Release checks · executors:session 1 · executors:session QA",
   );
+  const interrupt = { ...stop, action: "mcp.message_task", affected: [task, stop.affected[2]] };
+  expect(holdActionName(interrupt, t)).toBe("chat:holdInterrupt");
+  expect(holdAffectedNames(interrupt, t)).toBe("Release checks · executors:session QA");
   const spawn = {
     action: "mcp.spawn_session",
     affected: [task, { kind: "agent_profile", id: "p", name: "Reviewer" }],

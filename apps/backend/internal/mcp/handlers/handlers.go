@@ -3053,16 +3053,7 @@ func (h *Handlers) publishStepCompletionEvent(
 // sender tasks reject with an MCP error. Same-task messages are allowed only
 // when session_id names a distinct sibling session.
 func (h *Handlers) handleMessageTask(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
-	var req struct {
-		TaskID            string `json:"task_id"`
-		SessionID         string `json:"session_id"`
-		Prompt            string `json:"prompt"`
-		SenderTaskID      string `json:"sender_task_id"`
-		SenderSessionID   string `json:"sender_session_id"`
-		DeliveryMode      string `json:"delivery_mode"`
-		ReplyToQuestionID string `json:"reply_to_question_id"`
-		OperationID       string `json:"operation_id"`
-	}
+	var req messageTaskRequest
 	if err := json.Unmarshal(msg.Payload, &req); err != nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "Invalid payload: "+err.Error(), nil)
 	}
@@ -3153,7 +3144,7 @@ func (h *Handlers) handleMessageTask(ctx context.Context, msg *ws.Message) (*ws.
 		})
 	}
 
-	session, pinnedTarget, errResp := h.resolveMessageTargetSession(ctx, msg, req.TaskID, req.SessionID)
+	session, pinnedTarget, errResp := h.resolvePeerRecipient(ctx, msg, req, parentReply)
 	if errResp != nil {
 		return errResp, nil
 	}
@@ -3166,24 +3157,16 @@ func (h *Handlers) handleMessageTask(ctx context.Context, msg *ws.Message) (*ws.
 		senderMeta[models.MetaKeyParentQuestionResponse] = req.Prompt
 	}
 
-	// Interrupt intent is explicit, never inferred: a parent/child
-	// relationship alone no longer drives interruption (see
-	// dispatchTaskMessage's interruptIfBusy parameter and
-	// queueThenInterruptTaskMessage). The server still authorizes
-	// delivery_mode="interrupt" only when the sender is the target's
-	// direct parent — the same relationship check as before, now gating
-	// an explicit request instead of driving an implicit one. A non-parent
-	// sender explicitly requesting "interrupt" is hard-rejected rather than
-	// silently downgraded to "queued": a silent downgrade would misreport
-	// what happened and hide caller misuse instead of telling the caller
-	// its request was rejected. Omitted or "queued" keeps the default
-	// queue-and-wait behavior documented on message_task_kandev, even for
-	// a parent sender.
-	isParentToChild := targetTask.ParentID != "" && targetTask.ParentID == senderTask.ID
 	wantsInterrupt := req.DeliveryMode == deliveryModeInterrupt
-	if wantsInterrupt && !isParentToChild {
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden,
-			`delivery_mode="interrupt" is only allowed when the sender is the target task's direct parent`, nil)
+	if wantsInterrupt {
+		var held *ws.Message
+		ctx, held, err = h.reviewInterrupt(ctx, msg, req, targetTask, session, prompt)
+		if held != nil || err != nil {
+			return held, err
+		}
+		if ctx.Value(holdConfirmedKey{}) != nil {
+			pinnedTarget = true
+		}
 	}
 	claim, operationErr := h.claimSendOperation(ctx, msg, operationRequest)
 	if operationErr != nil {

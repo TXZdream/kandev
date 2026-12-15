@@ -367,5 +367,15 @@ Peer messages, additional sessions and child stops verify the sender
 against the principal at dispatch. A task session must still belong to
 the caller task in its workspace. The four desktop message attribution
 cases passed, including cross-task delivery, self-send rejection,
-unknown targets and preservation of literal system tags. Interrupt
-delivery needs a separate check because it can end a running turn.
+unknown targets and preservation of literal system tags. Explicit
+interrupts use the confirmation path in work order 02.
+
+Correlated parent answers target the original asking session, even if
+another session is primary. An explicit mismatch leaves the question
+pending. Desktop and mobile autopilot scenarios verified child resumption
+and waiting indicators. A queued question reached the busy parent after
+its turn ended. Check concurrent claims independently of sequential retries.
+
+The combined peer interrupt and parent reply run passed 1,426 top-level
+MCP handler and server tests and scoped Go lint. The two-session test
+verified that only the asking session received the answer.

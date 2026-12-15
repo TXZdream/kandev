@@ -14,6 +14,7 @@ type EffectClass string
 
 const (
 	EffectSettings      EffectClass = "settings"
+	EffectPeerMessage   EffectClass = "peer_message"
 	EffectPluginTool    EffectClass = "plugin_tool"
 	EffectReviewControl EffectClass = "review_control"
 	EffectRead          EffectClass = "read"
@@ -78,7 +79,7 @@ var reversibleActions = []string{
 	ws.ActionMCPCreateTask, ws.ActionMCPCreateTaskFromGoal, ws.ActionMCPUpdateTask, ws.ActionMCPSetTaskTitle,
 	ws.ActionMCPAddTaskDependency, ws.ActionMCPRemoveTaskDependency,
 	ws.ActionMCPUpdateRepositoryBaseBranch, ws.ActionMCPStepComplete,
-	ws.ActionMCPMessageTask, ws.ActionMCPSendTaskMessage, ws.ActionMCPStopTaskSession,
+	ws.ActionMCPSendTaskMessage, ws.ActionMCPStopTaskSession,
 	ws.ActionMCPCreateTaskPlan, ws.ActionMCPUpdateTaskPlan, ws.ActionMCPEditTaskPlan,
 	ws.ActionMCPRestoreTaskPlanRevision, ws.ActionMCPShowWalkthrough,
 	ws.ActionMCPAskUserQuestion, ws.ActionMCPAskParentQuestion,
@@ -102,6 +103,7 @@ func buildActionEffects() map[string]EffectClass {
 	effects[ws.ActionMCPUpdateAgent] = EffectSettings
 	effects[ws.ActionMCPCreateAgentProfile] = EffectSettings
 	effects[ws.ActionMCPUpdateMcpConfig] = EffectSettings
+	effects[ws.ActionMCPMessageTask] = EffectPeerMessage
 	effects[ws.ActionMCPInvokePluginTool] = EffectPluginTool
 	for _, action := range []string{ws.ActionTaskReviewCancel, ws.ActionTaskReviewClear, ws.ActionTaskReviewFindingUpdate, ws.ActionTaskReviewRun} {
 		effects[action] = EffectReviewControl

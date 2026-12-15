@@ -416,3 +416,18 @@ locale checks, scoped web lint and fast type checks passed.
 The MCP handler and server suites passed 1,424 top-level tests. The
 18 focused orchestrator tests passed, including replacement of a
 reviewed session during cancellation. Scoped Go lint passed.
+
+### Interrupting a child turn
+
+Classify peer messages by delivery mode. An explicit parent interrupt
+in an attended conversation waits for approval before queueing, claiming
+a send operation or marking a parent question answered. Verify control
+access, the sender incarnation, expanded message digest and target
+session. Check the selected task, execution and turn again under the
+cancellation lock before enqueueing. Keep ordinary queueing unchanged.
+
+Desktop and mobile Chromium verified that the child kept working with
+an empty queue across reload. Confirmation delivered the new instruction
+to that session. The 34 focused orchestrator cases include a stale turn
+and cancellation races. The 25 web tests, locale validation, scoped web
+lint and fast type check passed.

@@ -254,6 +254,8 @@ cross-cutting requirements before closing the initiative.
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
   Confirm stopping a child task or launching an additional session.
+  Peer messages verify the sender. Explicit child interrupts require
+  confirmation before claiming the send or queueing a message.
   Recheck the running sessions or resolved agent profile before acting.
   Work orders 01 and 02 remain open. All six workspace catalog
   fields share one receipt and inverse. Comparison base changes support
@@ -308,13 +310,13 @@ effects, show the effect before approval and keep the patch atomic.
 ### Action review
 
 The 2026-12-16 registration inventory in `mcp/handlers/effect_class.go`
-contains 44 reads, 39 actions labeled reversible, 30 irreversible actions,
+contains 44 reads, 38 actions labeled reversible, 30 irreversible actions,
 four operator-only review commands
-and six handlers that classify settings or plugin writes at runtime.
+and seven handlers that classify settings, peer messages or plugin writes at runtime.
 Several tools share a single inverse. A registration count cannot measure
 how many actions a user can undo.
 
-The following groups account for all 39 actions currently marked
+The following groups account for all 38 actions currently marked
 reversible. The last column records audit results and remaining checks.
 
 | Group | Actions | Acceptance evidence and remaining checks |
@@ -322,8 +324,8 @@ reversible. The last column records audit results and remaining checks.
 | Workflow and task edits | 10 | Verified task fields, edges, comparison bases, workflow settings, steps and moves at service or controller level. Pending launch prompts share a private, version-checked field receipt. Desktop and mobile verified a single receipt after a turn-end move. Undo checks the committed arrival, including a return to the same step. |
 | Task creation | 3 | Keep the goal-to-task handoff immediate. Both creation routes and the one-shot owner-session title claim passed handler tests. Later renames use the field receipt. Check creation side effects separately from initial naming. |
 | Content writes | 6 | Verified creation, replacement and conflict handling for plans, walkthroughs and handoff documents. Plan checks include exact edits, revision recovery, protected comments and Undo after reload. |
-| Session activity | 4 | External follow-up and stop require trusted external transport, authenticated identity and session incarnation. Step completion requires the bound task, session, workspace and task write access. In-app messages verify sender identity. Check interrupt delivery and downstream completion effects. |
-| Permission and clarification replies | 6 | Permission resolution requires external MCP or automation and checks the exact decision identity. SQLite and PostgreSQL verified single-use clarification claims. Verify recipients across parent and user questions. |
+| Session activity | 3 | External follow-up and stop require trusted external transport, authenticated identity and session incarnation. Step completion requires the bound task, session, workspace and task write access. Check downstream completion effects. |
+| Permission and clarification replies | 6 | Permission resolution requires external MCP or automation and checks the exact decision identity. SQLite and PostgreSQL verified single-use clarification claims. Parent replies target the asking session. Verify concurrent answers, question origin and timeout ownership. |
 | Transfer audits and outcome reports | 3 | Transfer audits require trusted internal calls. The actual transfer now requires confirmation in attended conversations. Both outcome tools bind reports to the caller task and session. |
 | Review publication | 1 | Undo restores displaced findings. Later review decisions block Undo. MCP callers cannot invoke the four operator controls. |
 | Canvas data | 1 | 22 existing tests cover conditional state writes, tombstones, release authority and retained rollback candidates. SQLite and PostgreSQL verify private per-key Undo and atomic receipts. Creation and publication require confirmation before writing source files or publishing runnable code. |

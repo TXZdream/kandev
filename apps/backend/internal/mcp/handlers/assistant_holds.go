@@ -358,6 +358,9 @@ func (h *Handlers) archiveTaskInScope(ctx context.Context, taskID string) (*serv
 }
 
 func holdFailure(hold *workflowmodels.AssistantHold, response *ws.Message) error {
+	if hold.Action == ws.ActionMCPMessageTask {
+		return errors.New("could not confirm interrupt delivery, check the child session and queue before retrying")
+	}
 	if hold.Action == ws.ActionMCPSpawnSession {
 		return errors.New("session launch failed, check the task and agent profile before retrying")
 	}
