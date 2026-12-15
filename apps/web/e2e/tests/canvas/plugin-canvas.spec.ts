@@ -6,6 +6,7 @@ import { SessionPage } from "../../pages/session-page";
 import { expectTaskDescription, readTaskDescription } from "../../pages/task-description-editor";
 import {
   canvasHref,
+  confirmCanvasAction,
   enableCanvasFeature,
   listCanvasReleases,
   removeCanvas,
@@ -262,6 +263,8 @@ test.describe("Plugin-backed canvases in the desktop task workbench", () => {
       );
       sourceWorkspacePaths.push(reviewWorkspacePath);
       writeCanvasSource(reviewWorkspacePath, seeded.canvas, { minimalPermissions: true });
+      await testPage.goto(`/t/${seeded.taskId}?sessionId=${reviewSession.session_id}`);
+      await confirmCanvasAction(testPage, seeded.canvas.title, "Publish canvas");
       await waitForSessionDone(
         apiClient,
         seeded.taskId,

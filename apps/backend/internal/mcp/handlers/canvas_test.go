@@ -26,6 +26,9 @@ func (f *canvasAuthoringServiceFake) ReadCanvasAuthoringSkill(_ context.Context,
 }
 
 func (f *canvasAuthoringServiceFake) CreateCanvas(_ context.Context, request CanvasCreateRequest) (any, error) {
+	if request.Review.Preview {
+		return fakeCanvasApproval(), nil
+	}
 	f.called = true
 	f.create = request
 	return map[string]any{"canvas_id": "canvas-1"}, nil
@@ -35,7 +38,12 @@ func (f *canvasAuthoringServiceFake) GetCanvas(context.Context, CanvasGetRequest
 	return map[string]any{"canvas_id": "canvas-1"}, nil
 }
 
-func (f *canvasAuthoringServiceFake) PublishCanvas(context.Context, CanvasPublishRequest) (any, error) {
+func (f *canvasAuthoringServiceFake) PublishCanvas(_ context.Context, request CanvasPublishRequest) (any, error) {
+	if request.Review.Preview {
+		return fakeCanvasApproval(), nil
+	}
+	f.called = true
+	f.create.Agent = request.Agent
 	return map[string]any{"published": true}, nil
 }
 

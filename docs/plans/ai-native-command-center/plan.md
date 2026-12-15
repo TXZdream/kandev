@@ -300,13 +300,13 @@ effects, show the effect before approval and keep the patch atomic.
 ### Action review
 
 The 2026-12-16 registration inventory in `mcp/handlers/effect_class.go`
-contains 44 reads, 43 actions labeled reversible, 26 irreversible actions,
+contains 44 reads, 41 actions labeled reversible, 28 irreversible actions,
 four operator-only review commands
 and six handlers that classify settings or plugin writes at runtime.
 Several tools share a single inverse. A registration count cannot measure
 how many actions a user can undo.
 
-The following groups account for all 43 actions currently marked
+The following groups account for all 41 actions currently marked
 reversible. The last column records audit results and remaining checks.
 
 | Group | Actions | Acceptance evidence and remaining checks |
@@ -318,7 +318,7 @@ reversible. The last column records audit results and remaining checks.
 | Permission and clarification replies | 6 | Permission resolution requires external MCP or automation and checks the exact decision identity. SQLite and PostgreSQL verified single-use clarification claims. Verify recipients across parent and user questions. |
 | Transfer audits and outcome reports | 3 | Transfer audits require trusted internal calls. The actual transfer now requires confirmation in attended conversations. Both outcome tools bind reports to the caller task and session. |
 | Review publication | 1 | Undo restores displaced findings. Later review decisions block Undo. MCP callers cannot invoke the four operator controls. |
-| Canvas | 3 | 22 existing tests cover conditional state writes, tombstones, release authority and retained rollback candidates. SQLite and PostgreSQL verify private per-key Undo and atomic receipts. Check first and later releases and creation that also writes source files. |
+| Canvas data | 1 | 22 existing tests cover conditional state writes, tombstones, release authority and retained rollback candidates. SQLite and PostgreSQL verify private per-key Undo and atomic receipts. Creation and publication require confirmation before writing source files or publishing runnable code. |
 | Coordinator proposals | 5 | All five proposal handlers require coordinator identity at dispatch. Verify downstream approval and automatic execution separately. |
 
 For settings and plugins, compare identical requests from Today, Board

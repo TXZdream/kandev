@@ -381,3 +381,20 @@ publication tool. Classify run, cancel, finding status and clear as
 task write access for operators. Clear deletes runs and findings in
 one transaction. The refactor keeps the removed IDE review dialog out
 of the Task Thread.
+
+Attended canvas creation and publication require confirmation. Show
+the task and canvas, plus version and requested permissions for a
+release. Bind the originating execution and owner. Revalidate the
+actual package against the preview digest, pending and active release,
+placement and grants before artifact storage. Return only the fields
+needed to continue authoring. A cancelled or stale request cannot publish.
+
+All 1,420 top-level MCP handler and server tests passed. The backend
+canvas tests covered changes to the package, grant generation, pending
+release and workspace. Go lint, scoped web lint, fast type checking,
+locale validation and 24 web tests passed. Four desktop and mobile
+Chromium cases confirmed creation and publication, then undid a state
+write after reload or verified that replacing the source before
+confirmation left the release list empty. The fixture waits for the
+confirmed response before modifying the scaffold. The race-enabled
+store conformance suite passed with SQLite and PostgreSQL 16.2.

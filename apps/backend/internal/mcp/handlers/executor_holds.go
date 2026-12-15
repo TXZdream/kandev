@@ -164,19 +164,25 @@ func restoreHeldCall(ctx context.Context, hold *workflowmodels.AssistantHold) (c
 		return restoreProfileCall(ctx, hold)
 	}
 	switch hold.Action {
+	case ws.ActionMCPCreateCanvas, ws.ActionMCPPublishCanvas:
+		return restoreCanvasCall(ctx, hold)
 	case ws.ActionMCPInvokePluginTool:
 		return restorePluginCall(ctx, hold)
 	case ws.ActionMCPCreateExecutorProfile, ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPUpdateSettings:
-		var change heldSettingsChange
-		if json.Unmarshal(hold.Payload, &change) != nil || len(change.Request) == 0 {
-			return ctx, nil, errors.New("invalid settings confirmation")
-		}
-		if isRepositorySettingsHold(hold) && executionSetting(hold.Affected[0].Kind) {
-			target := hold.Affected[0]
-			ctx = contract.WithReviewedSetting(ctx, contract.ReviewedSetting{Kind: target.Kind, ID: target.ID, Version: change.Version})
-		}
-		return context.WithValue(ctx, confirmedSettingsVersionKey{}, change.Version), change.Request, nil
+		return restoreSettingsCall(ctx, hold)
 	default:
 		return ctx, hold.Payload, nil
 	}
+}
+
+func restoreSettingsCall(ctx context.Context, hold *workflowmodels.AssistantHold) (context.Context, json.RawMessage, error) {
+	var change heldSettingsChange
+	if json.Unmarshal(hold.Payload, &change) != nil || len(change.Request) == 0 {
+		return ctx, nil, errors.New("invalid settings confirmation")
+	}
+	if isRepositorySettingsHold(hold) && executionSetting(hold.Affected[0].Kind) {
+		target := hold.Affected[0]
+		ctx = contract.WithReviewedSetting(ctx, contract.ReviewedSetting{Kind: target.Kind, ID: target.ID, Version: change.Version})
+	}
+	return context.WithValue(ctx, confirmedSettingsVersionKey{}, change.Version), change.Request, nil
 }

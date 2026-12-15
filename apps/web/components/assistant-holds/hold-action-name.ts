@@ -9,6 +9,8 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.update_task_pr_automation": "chat:holdReviewAutomation",
   "mcp.update_task_mr_automation": "chat:holdReviewAutomation",
   "mcp.update_task_change_request_automation": "chat:holdReviewAutomation",
+  "mcp.create_canvas": "canvases:createCanvas",
+  "mcp.publish_canvas": "chat:holdPublishCanvas",
   "mcp.create_workflow": "chat:holdWorkflowCreate",
   "mcp.import_workflow": "workflows:importWorkflowsTitle",
   "mcp.create_automation": "automations:newAutomation",
@@ -399,7 +401,26 @@ const CLEANUP_CONSENT: Record<string, string[]> = {
   unverified: ["task:discardWorktreeChanges", "task:deleteUnverifiedWorkspaceOption"],
 };
 
+const CANVAS_FIELDS: Record<string, string> = {
+  canvas_read: "canvases:permissionReads",
+  canvas_write: "canvases:permissionWrites",
+  canvas_origin: "canvases:permissionExternalOrigins",
+  canvas_event: "canvases:permissionEvents",
+  canvas_version: "canvases:packageVersion",
+};
+
+function canvasNames(hold: AssistantHold, t: (key: string) => string) {
+  return hold.affected
+    .map(({ kind, id, name }) => {
+      if (kind === "canvas_state") return t("canvases:permissionSharedState");
+      const key = CANVAS_FIELDS[kind];
+      return key ? [t(key), name || id].join(" ") : name || id;
+    })
+    .join(" · ");
+}
+
 function specializedNames(hold: AssistantHold, t: (key: string) => string) {
+  if (hold.affected[0]?.kind === "canvas") return canvasNames(hold, t);
   if (hold.action === "mcp.transfer_task" && hold.affected.length === 7) {
     const [task, ...path] = hold.affected.map((item) => item.name || item.id);
     const source = path.slice(0, 3).join(" / ");

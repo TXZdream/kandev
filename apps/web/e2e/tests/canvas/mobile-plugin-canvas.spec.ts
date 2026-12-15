@@ -8,6 +8,7 @@ import type { ApiClient } from "../../helpers/api-client";
 import type { Page } from "@playwright/test";
 import {
   canvasHref,
+  confirmCanvasAction,
   type CanvasRecord,
   enableCanvasFeature,
   getCanvas,
@@ -302,6 +303,7 @@ test.describe("Plugin-backed canvases on mobile", () => {
         )
         .not.toBe("");
 
+      await confirmCanvasAction(testPage, canvasTitle, "Create canvas");
       const canvas = await waitForTaskCanvas(apiClient, taskId, canvasTitle);
       canvasIds.push(canvas.id);
       await waitForActiveTaskSession(testPage, taskId, taskSessionId);

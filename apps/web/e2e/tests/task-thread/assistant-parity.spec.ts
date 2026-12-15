@@ -1,8 +1,17 @@
-import { createTaskCanvas, enableCanvasFeature } from "../canvas/canvas-fixture";
+import { waitForHttp } from "../../helpers/causal-waits";
+import {
+  createTaskCanvas,
+  enableCanvasFeature,
+  publishTaskCanvas,
+  waitForSessionWorkspace,
+  writeCanvasSource,
+  removeCanvasSource,
+  listCanvasReleases,
+} from "../canvas/canvas-fixture";
 import type { ApiClient } from "../../helpers/api-client";
 import { seedLinearWatcher } from "../integrations/watcher-delete-confirmation-flow";
 import { GITLAB_HOST, GITLAB_PROJECT, gitLabMR } from "../../helpers/gitlab";
-import { mkdtempSync } from "node:fs";
+import { appendFileSync, mkdtempSync } from "node:fs";
 import { join } from "node:path";
 import { assertNoDocumentHorizontalOverflow } from "../../helpers/layout-assertions";
 import { test, expect } from "../../fixtures/test-base";
@@ -1280,11 +1289,15 @@ test("canvas state receipts keep values private and undo after reload", async ({
   test.setTimeout(120_000);
   const release = await enableCanvasFeature(backend, apiClient, seedData.workspaceId);
   try {
-    const { canvas, session, taskSessionId } = await createTaskCanvas(
-      testPage,
+    const seeded = await createTaskCanvas(testPage, apiClient, seedData);
+    const { canvas, session, taskSessionId } = seeded;
+    const published = await publishTaskCanvas({
       apiClient,
-      seedData,
-    );
+      ...seeded,
+      useMobileSubmit: true,
+      sourceOptions: { noPermissions: true },
+    });
+    expect(published.active_release_id).toBeTruthy();
     const args = {
       canvas_id: canvas.id,
       key: "private-filter",
@@ -1307,6 +1320,48 @@ test("canvas state receipts keep values private and undo after reload", async ({
     expect(text).toContain("canvas.state");
     expect(text).not.toContain(args.key);
     expect(text).not.toContain(args.value);
+  } finally {
+    await release();
+  }
+});
+
+test("changed canvas source invalidates a pending release", async ({
+  testPage,
+  apiClient,
+  seedData,
+  backend,
+}) => {
+  test.setTimeout(120_000);
+  const release = await enableCanvasFeature(backend, apiClient, seedData.workspaceId);
+  try {
+    const { canvas, session, taskId, taskSessionId } = await createTaskCanvas(
+      testPage,
+      apiClient,
+      seedData,
+    );
+    const workspace = await waitForSessionWorkspace(apiClient, taskId, taskSessionId);
+    try {
+      writeCanvasSource(workspace, canvas, { minimalPermissions: true });
+      const args = { canvas_id: canvas.id, source_path: `.kandev/canvases/${canvas.id}` };
+      await session.sendMessageViaButton(
+        `e2e:mcp:kandev:publish_canvas_kandev(${JSON.stringify(args)})`,
+      );
+      const card = testPage
+        .getByTestId("task-thread-decisions")
+        .getByTestId("confirmation-card")
+        .filter({ hasText: "Publish canvas" });
+      await expect(card).toContainText("API reads", { timeout: 30_000 });
+      expect(await listCanvasReleases(apiClient, canvas.id)).toHaveLength(0);
+      appendFileSync(join(workspace, args.source_path, "index.html"), "<!-- updated -->");
+      const completed = waitForHttp(testPage, "POST", /\/holds\/[^/]+\/confirm$/);
+      await card.getByTestId("hold-confirm").click();
+      expect(await (await completed).json()).toMatchObject({
+        hold: { status: "failed", error: expect.stringContaining("source changed") },
+      });
+      expect(await listCanvasReleases(apiClient, canvas.id)).toHaveLength(0);
+    } finally {
+      removeCanvasSource(workspace, canvas.id);
+    }
   } finally {
     await release();
   }

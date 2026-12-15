@@ -50,7 +50,9 @@ When the Assistant edits a task or its configuration, the conversation shows a r
 
 While a task waits for its dependencies, you can ask the Assistant to update its launch prompt. The receipt hides the prompt text. If you also changed the title in the same request, **Undo** restores both together. Once the task starts or the pending launch changes, the old receipt can no longer restore the prompt.
 
-If your workspace uses canvases, a data change receipt shows the canvas title. **Undo** restores the previous value or removes a newly added value. You can still undo after someone edits a different value. A later save to the same value, a new active release or changed access can prevent restoration.
+If your workspace uses canvases, the Assistant asks before creating source files or publishing a release. Check the version and permissions before publishing. A release can run immediately. If the source changes while you decide, ask for a fresh preview.
+
+A canvas data change receipt shows the canvas title. **Undo** restores the previous value or removes a newly added value. You can still undo after someone edits a different value. A later save to the same value, a new active release or changed access can prevent restoration.
 
 When the Assistant publishes review findings, the receipt shows the task title and finding count. **Undo** removes that review and brings back any open findings it replaced. If someone has since resolved or dismissed a finding or published another review, the old receipt cannot overwrite their work.
 

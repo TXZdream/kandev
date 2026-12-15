@@ -13,6 +13,7 @@ import (
 
 	"github.com/kandev/kandev/internal/agentctl/types"
 	"github.com/kandev/kandev/internal/auth/authn"
+	"github.com/kandev/kandev/internal/authz"
 	"github.com/kandev/kandev/internal/canvas"
 	"github.com/kandev/kandev/internal/common/logger"
 	"github.com/kandev/kandev/internal/mcp/canvasskill"
@@ -24,6 +25,7 @@ import (
 	"github.com/kandev/kandev/internal/task/models"
 	taskservice "github.com/kandev/kandev/internal/task/service"
 	userstore "github.com/kandev/kandev/internal/user/store"
+	wf "github.com/kandev/kandev/internal/workflow/models"
 	workflowservice "github.com/kandev/kandev/internal/workflow/service"
 	"go.uber.org/zap"
 )
@@ -140,9 +142,17 @@ func (s *canvasAuthoringService) CreateCanvas(ctx context.Context, request mcpha
 	} else if editSession {
 		return nil, canvasOperationError("canvas_edit_restricted", "canvas edit sessions can only modify their target canvas", nil)
 	}
-	ownerID, _, err := s.workspaceOwner(ctx, task.WorkspaceID)
+	ownerID, synthetic, err := s.workspaceOwner(ctx, task.WorkspaceID)
 	if err != nil {
 		return nil, canvasOperationError("workspace_owner_unavailable", "the workspace owner could not be verified", err)
+	}
+	if err := s.tasks.AuthorizeTaskScope(ctx, task.ID, authz.ScopeTaskWrite); err != nil {
+		return nil, err
+	}
+	objects := []wf.HoldObject{{Kind: "canvas", ID: task.ID, Name: request.Title}}
+	approval, err := reviewCanvas(ctx, request.Review, task, request.Agent, objects, canvasBinding{Owner: ownerID, Synthetic: synthetic})
+	if err != nil || approval != nil {
+		return approval, err
 	}
 	created, err := s.canvases.CreateCanvas(ctx, canvas.CreateCanvasRequest{
 		WorkspaceID: task.WorkspaceID, TaskID: task.ID,
@@ -349,6 +359,9 @@ func (s *canvasAuthoringService) PublishCanvas(ctx context.Context, request mcph
 	if err := validateCanvasPublishSource(item, request); err != nil {
 		return nil, err
 	}
+	if err := s.authorizeStateWrite(ctx, task, item); err != nil {
+		return nil, err
+	}
 	if err := s.beginPublish(request.Agent.SessionID, item.ID); err != nil {
 		return nil, err
 	}
@@ -411,6 +424,10 @@ func (s *canvasAuthoringService) publishCanvasSource(ctx context.Context, execut
 	pkg, err := readCanvasSourcePackage(stream)
 	if err != nil {
 		return nil, err
+	}
+	approval, err := reviewCanvasPackage(ctx, task, item, request, pkg, canvasBinding{Owner: ownerID, Synthetic: ownerSynthetic, Authority: expectedAuthority, Base: expectedBaseReleaseID})
+	if err != nil || approval != nil {
+		return approval, err
 	}
 	if err := store.ResizeReservation(ctx, reservation.ID, pkg.ExpandedBytes, instances.WorkspaceArtifactLimitBytes, instances.InstallationArtifactLimitBytes); err != nil {
 		return nil, canvasOperationError(canvasErrorCode(err), "canvas release storage limit reached", err)

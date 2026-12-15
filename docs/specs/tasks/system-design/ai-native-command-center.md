@@ -128,16 +128,11 @@ workspace_changes:
   again and conditions the write on that revision. Return no profile payload
   to the originating conversation on replay. A confirmed mixed edit appears
   once in history without a partial preference receipt.
-- Undo of a profile edit requires the current caller's organization
-  configuration permission in addition to workspace access. It checks the
-  changed fields against the recorded result, then reuses profile validation
-  and applies just those fields against the observed database timestamp.
-  A newer write during validation also blocks undo.
-- Both the MCP configuration tool and the settings catalog journal an
-  isolated enable or disable operation as `agent_profile_mcp.enabled`.
-  The receipt contains the profile name and the old and new switch values.
-  Undo reauthorizes the caller and patches only the enabled column when
-  the observed value still matches. Other server settings remain untouched.
+- Require organization configuration and workspace access for profile Undo.
+  Match changed fields, validate the patch and guard its write by timestamp.
+- MCP and catalog enablement edits share `agent_profile_mcp.enabled`.
+  Show profile name and switch values. Reauthorize Undo and restore only
+  the enabled column if it still matches.
 - Localize receipts at render. Undo once without journaling the inverse.
   Delete newly created steps. Restore step edits independently of
   position and timestamps. Only reorders compare and restore order.
@@ -200,6 +195,10 @@ workspace_changes:
 - Each backend MCP action declares an effect class (`read`, `reversible`,
   `irreversible`, `review_control`, `settings`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
   Guard raw WebSocket calls too. Fail registration for unclassified actions.
+- Confirm canvas creation before writing files. Confirm publication with
+  version and permissions. Recheck execution, target and owner. Match
+  release authority, pending release and package digest before storage.
+  Return only authoring identifiers, paths and activation status.
 - `irreversible` covers deleting tasks, workflows, steps, profiles,
   task plans and walkthroughs. Bind plan and walkthrough deletion to task,
   workspace, item ID and version in the delete statement. Match the plan

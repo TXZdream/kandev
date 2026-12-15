@@ -125,6 +125,8 @@ const RESOURCE_EFFECTS: Record<string, string> = {
 };
 
 function impactKey(hold: AssistantHold) {
+  if (hold.action === "mcp.create_canvas") return "chat:holdCreateCanvasEffects";
+  if (hold.action === "mcp.publish_canvas") return "chat:holdPublishCanvasEffects";
   if (hold.action === "mcp.transfer_task") return "chat:holdTransferEffects";
   const kind = hold.affected[0]?.kind;
   if (kind?.endsWith("_watch")) return "chat:holdWatchEffects";

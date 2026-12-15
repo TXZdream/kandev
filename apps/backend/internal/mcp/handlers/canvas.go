@@ -29,6 +29,7 @@ type CanvasReadSkillRequest struct {
 }
 
 type CanvasCreateRequest struct {
+	Review  CanvasReview
 	Agent   CanvasAgentContext
 	Title   string
 	Summary string
@@ -40,6 +41,7 @@ type CanvasGetRequest struct {
 }
 
 type CanvasPublishRequest struct {
+	Review     CanvasReview
 	Agent      CanvasAgentContext
 	CanvasID   string
 	SourcePath string
@@ -136,10 +138,11 @@ func (h *Handlers) handleCreateCanvas(ctx context.Context, msg *ws.Message) (*ws
 	if err != nil {
 		return canvasBadRequest(msg, err.Error())
 	}
-	result, err := h.canvasAuthoringSvc.CreateCanvas(ctx, CanvasCreateRequest{
-		Agent: agent, Title: title, Summary: summary,
+	return h.canvasMutation(ctx, msg, agent, func(review CanvasReview) (any, error) {
+		return h.canvasAuthoringSvc.CreateCanvas(ctx, CanvasCreateRequest{
+			Review: review, Agent: agent, Title: title, Summary: summary,
+		})
 	})
-	return h.canvasServiceResponse(msg, result, err)
 }
 
 func (h *Handlers) handleGetCanvas(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
@@ -168,10 +171,11 @@ func (h *Handlers) handlePublishCanvas(ctx context.Context, msg *ws.Message) (*w
 	if err != nil {
 		return canvasBadRequest(msg, err.Error())
 	}
-	result, err := h.canvasAuthoringSvc.PublishCanvas(ctx, CanvasPublishRequest{
-		Agent: agent, CanvasID: canvasID, SourcePath: sourcePath,
+	return h.canvasMutation(ctx, msg, agent, func(review CanvasReview) (any, error) {
+		return h.canvasAuthoringSvc.PublishCanvas(ctx, CanvasPublishRequest{
+			Review: review, Agent: agent, CanvasID: canvasID, SourcePath: sourcePath,
+		})
 	})
-	return h.canvasServiceResponse(msg, result, err)
 }
 
 func (h *Handlers) handleGetCanvasState(ctx context.Context, msg *ws.Message) (*ws.Message, error) {

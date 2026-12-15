@@ -55,7 +55,7 @@ func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.M
 	switch msg.Action {
 	case ws.ActionMCPTransferTask:
 		return h.holdTransfer(ctx, msg)
-	case ws.ActionMCPCreateWorkflow, ws.ActionMCPImportWorkflow, ws.ActionMCPDeleteTask:
+	case ws.ActionMCPCreateCanvas, ws.ActionMCPPublishCanvas, ws.ActionMCPCreateWorkflow, ws.ActionMCPImportWorkflow, ws.ActionMCPDeleteTask:
 		return nil, nil
 	}
 	if isReviewAutomation(msg.Action) {
@@ -261,6 +261,8 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		return nil, holdFailure(hold, response)
 	}
 	switch hold.Action {
+	case ws.ActionMCPCreateCanvas, ws.ActionMCPPublishCanvas:
+		return canvasOutcome(response.Payload), nil
 	case ws.ActionMCPTransferTask, ws.ActionMCPUpdateTaskChangeRequestAutomation, ws.ActionMCPUpdateTaskPRAutomation, ws.ActionMCPUpdateTaskMRAutomation:
 		return nil, nil
 	case ws.ActionMCPCreateSharedPrompt, ws.ActionMCPUpdateSharedPrompt, ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateSettings, ws.ActionMCPUpdateMcpConfig, ws.ActionMCPUpdateAgentProfile, ws.ActionMCPUpdateAgent:

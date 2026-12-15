@@ -328,3 +328,19 @@ it("distinguishes the source and destination of a task transfer", () => {
     "Launch · Planning / Board / Work → Delivery / Release / Work",
   );
 });
+
+it("labels the release permissions without translating the reviewed origin", () => {
+  const hold = {
+    action: "mcp.publish_canvas",
+    affected: [
+      { kind: "canvas", id: "c", name: "Board" },
+      { kind: "canvas_origin", id: "https://example.org" },
+      { kind: "canvas_state", id: "shared_state" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("chat:holdPublishCanvas");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Board · canvases:permissionExternalOrigins https://example.org · canvases:permissionSharedState",
+  );
+});
