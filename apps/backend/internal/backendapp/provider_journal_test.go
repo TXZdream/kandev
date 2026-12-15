@@ -133,3 +133,65 @@ func TestGitHubPresetRestore(t *testing.T) {
 	_, err = restorePresets(current, before, after)
 	require.ErrorIs(t, err, wf.ErrChangeResourceChanged)
 }
+
+func checkGitHubSettingsPatch(t *testing.T, ctx context.Context, ops *settingsOperations) {
+	workspace := "ws"
+	journal := &providerRecorder{}
+	ops.deps.workflow = journal
+	target := settingscatalog.ResourceTarget{ResourceType: githubSettingsResource, WorkspaceID: &workspace}
+	domain, ok := ops.registry.Domain(target.ResourceType)
+	require.True(t, ok)
+	var keys []string
+	for _, field := range domain.Fields {
+		if field.Writable {
+			keys = append(keys, field.Key)
+		}
+	}
+	read := func() map[string]any {
+		result, err := ops.ReadSettings(ctx, target, keys)
+		require.NoError(t, err)
+		return result.(map[string]any)["values"].(map[string]any)
+	}
+	fields := map[string]json.RawMessage{
+		"repo_scope_mode":           json.RawMessage(`"selected"`),
+		"repo_scope_orgs":           json.RawMessage(`["org"]`),
+		"repo_scope_repos":          json.RawMessage(`[{"owner":"team","name":"project"}]`),
+		"task_git_credentials_mode": json.RawMessage(`"executor"`),
+		savedPresetsField:           json.RawMessage(`[{"query":"private-old"}]`),
+		queryPresetsField:           json.RawMessage(`{"issue":["old"]}`),
+	}
+	require.Len(t, keys, len(fields))
+	qualified := map[string]json.RawMessage{}
+	for key, raw := range fields {
+		qualified[githubSettingsResource+"."+key] = raw
+	}
+	_, err := ops.UpdateSettings(ctx, target, qualified, nil)
+	require.NoError(t, err)
+	desired, err := json.Marshal(fields)
+	require.NoError(t, err)
+	actual, err := json.Marshal(read())
+	require.NoError(t, err)
+	require.JSONEq(t, string(desired), string(actual))
+	conversation := mcpscope.WithPrincipal(ctx, mcpscope.Principal{WorkspaceID: workspace, CallerTaskID: "task", CallerSessionID: "session"})
+	edit := map[string]json.RawMessage{savedPresetsField: json.RawMessage(`[{"query":"private-new"}]`), queryPresetsField: json.RawMessage("null")}
+	_, err = ops.UpdateSettings(conversation, target, edit, nil)
+	require.NoError(t, err)
+	require.Len(t, journal.records, 1)
+	require.Empty(t, read()[queryPresetsField])
+	require.Equal(t, []any{map[string]any{"query": "private-new"}}, read()[savedPresetsField])
+	record := journal.records[0]
+	before, err := json.Marshal(record.Before)
+	require.NoError(t, err)
+	after, err := json.Marshal(record.After)
+	require.NoError(t, err)
+	change := &wf.WorkspaceChange{WorkspaceID: workspace, ContainerID: record.ContainerID, ResourceID: record.ResourceID, Before: before, After: after}
+	_, err = ops.UpdateSettings(ctx, target, map[string]json.RawMessage{"repo_scope_mode": json.RawMessage(`"all"`), "task_git_credentials_mode": json.RawMessage(`"managed"`)}, nil)
+	require.NoError(t, err)
+	require.NoError(t, ops.undoGitHubPresets(ctx, change))
+	restored := read()
+	require.Equal(t, "all", restored["repo_scope_mode"])
+	require.Equal(t, "managed", restored["task_git_credentials_mode"])
+	require.Equal(t, []any{map[string]any{"query": "private-old"}}, restored[savedPresetsField])
+	require.Equal(t, map[string]any{"issue": []any{"old"}}, restored[queryPresetsField])
+	require.ErrorIs(t, ops.undoGitHubPresets(ctx, change), wf.ErrChangeResourceChanged)
+}

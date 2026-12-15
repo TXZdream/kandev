@@ -300,9 +300,10 @@ to 318 writable fields across 33 resource types as of 2026-12-16.
 | --- | ---: | --- |
 | Personal preferences | 73 | Scalar, workspace view and collection edits, reads and Undo in `preference_journal_test.go`. |
 | Jira project, Linear team and Sentry instance name | 3 | `TestProviderDefaultJournal` covers scope, repeated edits, a private receipt, Undo and later conflicts on both databases. |
-| GitLab issue and review watches | 28 | `TestGitLabWatchSettingsFields` checks all writable keys against the settings readback for each patch on both databases. `TestWatchSettingsHold` checks the confirmation boundary separately. |
+| Jira, Linear, Sentry, GitHub and GitLab watches | 84 | `TestIntegrationSettingsFields` compares each watch's complete writable patch with the stored row and settings readback on both databases. `TestWatchSettingsHold` checks the confirmation boundary separately. |
+| GitHub workspace settings | 6 | `TestIntegrationSettingsFields` checks scope, task credentials and both preset fields, including Undo after unrelated edits. `TestGitHubSettingsHold` checks the mixed patch preview and rejects a stale confirmation. |
 
-Reconcile the remaining 214 fields with existing results. Some already
+Reconcile the remaining 152 fields with existing results. Some already
 have tests. Confirm equivalent access and outcomes across conversational
 entry points separately from the adapter checks.
 

@@ -483,3 +483,18 @@ Kanban task and office task surfaces. All 21 combinations rejected
 permission denial, a foreign workspace and a stale preview. Confirming
 after a poll delivered the exact requested changes once. The generated
 contract check, scoped Go lint and 81 web tests passed.
+
+### Integration settings readback and ownership
+
+Extended the GitLab adapter tests to all seven watch types. A missing
+GitHub or GitLab watch can arrive as a typed nil. Validate the ID and
+workspace before reading, previewing or writing. Jira, Linear and
+Sentry now reject the entire patch when a nonempty branch has no
+repository, matching GitLab.
+
+Two shuffled runs on SQLite and isolated PostgreSQL 16.16 covered
+84 watch fields, foreign workspaces, missing targets, and the six
+GitHub workspace settings. Undo restored both presets after a separate
+scope and credentials edit, and a second inverse failed the conflict
+check. Dispatcher confirmation and adapter persistence are separate
+tests. These checks did not contact a remote provider.

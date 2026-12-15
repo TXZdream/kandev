@@ -139,10 +139,16 @@ func (s *settingsOperations) updateIntegrationSettings(ctx context.Context, targ
 		updated, err = s.updateGitHubReviewWatch(ctx, target, normalized)
 	case "github_issue_watch":
 		updated, err = s.updateGitHubIssueWatch(ctx, target, normalized)
-	case "gitlab_review_watch":
-		updated, err = s.updateGitLabReviewWatch(ctx, target, normalized)
-	case "gitlab_issue_watch":
-		updated, err = s.updateGitLabIssueWatch(ctx, target, normalized)
+	case "gitlab_review_watch", "gitlab_issue_watch":
+		// GitLab PATCH uses zero to clear a cap and nil to preserve it.
+		if strings.TrimSpace(string(normalized["max_inflight_tasks"])) == "null" {
+			normalized["max_inflight_tasks"] = json.RawMessage("0")
+		}
+		if target.ResourceType == "gitlab_review_watch" {
+			updated, err = s.updateGitLabReviewWatch(ctx, target, normalized)
+		} else {
+			updated, err = s.updateGitLabIssueWatch(ctx, target, normalized)
+		}
 	default:
 		return nil, fmt.Errorf("integration settings update is not implemented for resource type %q", target.ResourceType)
 	}
@@ -157,11 +163,14 @@ func (s *settingsOperations) updateJiraIssueWatch(ctx context.Context, target se
 	if err != nil {
 		return nil, err
 	}
-	if err := ensureWatchWorkspace(target, watch.WorkspaceID); err != nil {
+	if err := validateIntegrationTargetValue(target, watch); err != nil {
 		return nil, err
 	}
 	var request jira.UpdateIssueWatchRequest
 	if err := decodePatch(changes, &request); err != nil {
+		return nil, err
+	}
+	if err := validateWatchBranch(watch.RepositoryID, request.RepositoryID, request.BaseBranch); err != nil {
 		return nil, err
 	}
 	return s.deps.jira.UpdateIssueWatch(ctx, watch.ID, &request)
@@ -172,11 +181,14 @@ func (s *settingsOperations) updateLinearIssueWatch(ctx context.Context, target 
 	if err != nil {
 		return nil, err
 	}
-	if err := ensureWatchWorkspace(target, watch.WorkspaceID); err != nil {
+	if err := validateIntegrationTargetValue(target, watch); err != nil {
 		return nil, err
 	}
 	var request linear.UpdateIssueWatchRequest
 	if err := decodePatch(changes, &request); err != nil {
+		return nil, err
+	}
+	if err := validateWatchBranch(watch.RepositoryID, request.RepositoryID, request.BaseBranch); err != nil {
 		return nil, err
 	}
 	return s.deps.linear.UpdateIssueWatch(ctx, watch.ID, &request)
@@ -187,11 +199,14 @@ func (s *settingsOperations) updateSentryIssueWatch(ctx context.Context, target 
 	if err != nil {
 		return nil, err
 	}
-	if err := ensureWatchWorkspace(target, watch.WorkspaceID); err != nil {
+	if err := validateIntegrationTargetValue(target, watch); err != nil {
 		return nil, err
 	}
 	var request sentry.UpdateIssueWatchRequest
 	if err := decodePatch(changes, &request); err != nil {
+		return nil, err
+	}
+	if err := validateWatchBranch(watch.RepositoryID, request.RepositoryID, request.BaseBranch); err != nil {
 		return nil, err
 	}
 	return s.deps.sentry.UpdateIssueWatch(ctx, watch.ID, &request)
@@ -250,7 +265,7 @@ func (s *settingsOperations) updateGitHubReviewWatch(ctx context.Context, target
 	if err != nil {
 		return nil, err
 	}
-	if err := ensureWatchWorkspace(target, watch.WorkspaceID); err != nil {
+	if err := validateIntegrationTargetValue(target, watch); err != nil {
 		return nil, err
 	}
 	var request github.UpdateReviewWatchRequest
@@ -268,7 +283,7 @@ func (s *settingsOperations) updateGitHubIssueWatch(ctx context.Context, target 
 	if err != nil {
 		return nil, err
 	}
-	if err := ensureWatchWorkspace(target, watch.WorkspaceID); err != nil {
+	if err := validateIntegrationTargetValue(target, watch); err != nil {
 		return nil, err
 	}
 	var request github.UpdateIssueWatchRequest
@@ -281,22 +296,11 @@ func (s *settingsOperations) updateGitHubIssueWatch(ctx context.Context, target 
 	return s.deps.github.GetIssueWatch(ctx, watch.ID)
 }
 
-func decodeGitLabWatchPatch(changes map[string]json.RawMessage, repositoryID string, target any) error {
-	// GitLab PATCH uses zero to clear a cap and nil to preserve it.
-	if strings.TrimSpace(string(changes["max_inflight_tasks"])) == "null" {
-		changes["max_inflight_tasks"] = json.RawMessage("0")
+func validateWatchBranch(current string, repositoryID, branch *string) error {
+	if repositoryID != nil {
+		current = *repositoryID
 	}
-	if err := decodePatch(changes, target); err != nil {
-		return err
-	}
-	if err := decodeOptionalChange(changes, "repository_id", &repositoryID); err != nil {
-		return err
-	}
-	var branch string
-	if err := decodeOptionalChange(changes, "base_branch", &branch); err != nil {
-		return err
-	}
-	if strings.TrimSpace(branch) != "" && strings.TrimSpace(repositoryID) == "" {
+	if branch != nil && strings.TrimSpace(*branch) != "" && strings.TrimSpace(current) == "" {
 		return fmt.Errorf("select a repository before setting the base branch")
 	}
 	return nil
@@ -307,11 +311,14 @@ func (s *settingsOperations) updateGitLabReviewWatch(ctx context.Context, target
 	if err != nil {
 		return nil, err
 	}
-	if err := ensureWatchWorkspace(target, watch.WorkspaceID); err != nil {
+	if err := validateIntegrationTargetValue(target, watch); err != nil {
 		return nil, err
 	}
 	var request gitlab.UpdateReviewWatchRequest
-	if err := decodeGitLabWatchPatch(changes, watch.RepositoryID, &request); err != nil {
+	if err := decodePatch(changes, &request); err != nil {
+		return nil, err
+	}
+	if err := validateWatchBranch(watch.RepositoryID, request.RepositoryID, request.BaseBranch); err != nil {
 		return nil, err
 	}
 	if err := s.deps.gitlab.UpdateReviewWatch(ctx, watch.ID, &request); err != nil {
@@ -325,11 +332,14 @@ func (s *settingsOperations) updateGitLabIssueWatch(ctx context.Context, target 
 	if err != nil {
 		return nil, err
 	}
-	if err := ensureWatchWorkspace(target, watch.WorkspaceID); err != nil {
+	if err := validateIntegrationTargetValue(target, watch); err != nil {
 		return nil, err
 	}
 	var request gitlab.UpdateIssueWatchRequest
-	if err := decodeGitLabWatchPatch(changes, watch.RepositoryID, &request); err != nil {
+	if err := decodePatch(changes, &request); err != nil {
+		return nil, err
+	}
+	if err := validateWatchBranch(watch.RepositoryID, request.RepositoryID, request.BaseBranch); err != nil {
 		return nil, err
 	}
 	if err := s.deps.gitlab.UpdateIssueWatch(ctx, watch.ID, &request); err != nil {
@@ -371,6 +381,17 @@ func validateIntegrationTargetValue(target settingscatalog.ResourceTarget, value
 	var payload map[string]any
 	if err := json.Unmarshal(encoded, &payload); err != nil {
 		return err
+	}
+	if strings.HasSuffix(target.ResourceType, "_watch") {
+		// A provider can return a typed nil when a watch disappears after preview.
+		if payload["id"] != requireResourceTarget(target) {
+			return fmt.Errorf("watch not found")
+		}
+		workspace, _ := payload["workspaceId"].(string)
+		if workspace == "" {
+			workspace, _ = payload["workspace_id"].(string)
+		}
+		return ensureWatchWorkspace(target, workspace)
 	}
 	if workspace, ok := payload["workspaceId"].(string); ok {
 		return ensureWatchWorkspace(target, workspace)
