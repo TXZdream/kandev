@@ -48,6 +48,9 @@ type TaskTransferCommand struct {
 	Actor                     TaskTransferActor `json:"-"`
 	AuthorizedOwnerID         string            `json:"-"`
 	OwnerPredicateSet         bool              `json:"-"`
+	// Server-only confirmation predicates do not change the original retry identity.
+	ReviewedStepID   string `json:"-"`
+	ReviewedStepName string `json:"-"`
 	// DurableRejection is set only by the human Web adapter. A domain-guard
 	// rejection then commits one caller/request-bound failed audit row under
 	// transfer serialization, and an exact retry settles as operation_rejected.

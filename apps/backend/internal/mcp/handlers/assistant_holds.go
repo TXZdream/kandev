@@ -53,6 +53,8 @@ func holdsInteractiveSurface(surface mcpprofile.Surface) bool {
 func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 	// These handlers build previews after validating their typed requests.
 	switch msg.Action {
+	case ws.ActionMCPTransferTask:
+		return h.holdTransfer(ctx, msg)
 	case ws.ActionMCPCreateWorkflow, ws.ActionMCPImportWorkflow, ws.ActionMCPDeleteTask:
 		return nil, nil
 	}
@@ -75,6 +77,10 @@ func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.M
 	if !ok || !holdsInteractiveSurface(principal.Surface) {
 		return nil, nil
 	}
+	return h.holdInteractiveMutation(ctx, msg, principal)
+}
+
+func (h *Handlers) holdInteractiveMutation(ctx context.Context, msg *ws.Message, principal mcpscope.Principal) (*ws.Message, error) {
 	if taskArtifactDeletion(msg.Action) {
 		return h.holdTaskArtifactDelete(ctx, msg, principal)
 	}
@@ -255,7 +261,7 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		return nil, holdFailure(hold, response)
 	}
 	switch hold.Action {
-	case ws.ActionMCPUpdateTaskChangeRequestAutomation, ws.ActionMCPUpdateTaskPRAutomation, ws.ActionMCPUpdateTaskMRAutomation:
+	case ws.ActionMCPTransferTask, ws.ActionMCPUpdateTaskChangeRequestAutomation, ws.ActionMCPUpdateTaskPRAutomation, ws.ActionMCPUpdateTaskMRAutomation:
 		return nil, nil
 	case ws.ActionMCPCreateSharedPrompt, ws.ActionMCPUpdateSharedPrompt, ws.ActionMCPAddWorkspaceSources, ws.ActionMCPUpdateSettings, ws.ActionMCPUpdateMcpConfig, ws.ActionMCPUpdateAgentProfile, ws.ActionMCPUpdateAgent:
 		return nil, nil

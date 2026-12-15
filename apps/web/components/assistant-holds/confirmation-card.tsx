@@ -28,7 +28,7 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
   async function decide(decision: "confirm" | "cancel") {
     const result = await resolve(decision);
     if (result?.status === "failed")
-      toast.warning(t(reviewFailureKey(result) ?? "chat:holdActionFailed"));
+      toast.warning(t(holdFailureKey(result) ?? "chat:holdActionFailed"));
   }
   return (
     <>
@@ -79,7 +79,7 @@ export function ConfirmationCard({
   const { t } = useTranslation();
   const hold = useAssistantHold(initial.id) ?? initial;
   const names = holdAffectedNames(hold, t);
-  const failureKey = reviewFailureKey(hold);
+  const failureKey = holdFailureKey(hold);
   const outcomeKey = hold.status === "held" ? null : OUTCOME_KEYS[hold.status];
   return (
     <section
@@ -125,6 +125,7 @@ const RESOURCE_EFFECTS: Record<string, string> = {
 };
 
 function impactKey(hold: AssistantHold) {
+  if (hold.action === "mcp.transfer_task") return "chat:holdTransferEffects";
   const kind = hold.affected[0]?.kind;
   if (kind?.endsWith("_watch")) return "chat:holdWatchEffects";
   if (RESOURCE_EFFECTS[kind]) return RESOURCE_EFFECTS[kind];
@@ -140,7 +141,8 @@ function impactKey(hold: AssistantHold) {
   return "chat:holdIrreversible";
 }
 
-function reviewFailureKey(hold: AssistantHold) {
+function holdFailureKey(hold: AssistantHold) {
+  if (hold.action === "mcp.transfer_task") return "chat:holdTransferFailed";
   if (hold.affected[0]?.kind === "review_automation") return "chat:holdReviewAutomationFailed";
   return reviewActionKey(hold) ? "chat:holdReviewFailed" : null;
 }

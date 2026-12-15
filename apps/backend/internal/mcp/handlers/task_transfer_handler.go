@@ -61,13 +61,21 @@ type taskTransferRequest struct {
 const rejectedTaskTransferAuditTimeout = 2 * time.Second
 
 func (h *Handlers) handleTransferTask(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
+	command, rejection := h.parseTransferCommand(ctx, msg)
+	if rejection != nil {
+		return rejection, nil
+	}
+	return h.executeTransfer(ctx, msg, command)
+}
+
+func (h *Handlers) parseTransferCommand(ctx context.Context, msg *ws.Message) (models.TaskTransferCommand, *ws.Message) {
 	var request taskTransferRequest
 	if err := decodeTaskTransferRequest(msg.Payload, &request); err != nil {
 		h.auditRejectedTaskTransfer(ctx, request, models.TaskTransferAuditFailed)
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "invalid task transfer payload", nil)
+		return models.TaskTransferCommand{}, wsError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "invalid task transfer payload")
 	}
 	if h.taskTransferSvc == nil {
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "task transfer unavailable", nil)
+		return models.TaskTransferCommand{}, wsError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "task transfer unavailable")
 	}
 	command, err := h.taskTransferCommand(ctx, request)
 	if err != nil {
@@ -77,13 +85,17 @@ func (h *Handlers) handleTransferTask(ctx context.Context, msg *ws.Message) (*ws
 		}
 		h.auditRejectedTaskTransfer(ctx, request, result)
 		if errors.Is(err, repoerrors.ErrTaskTransferConflict) {
-			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeConflict, "task transfer conflict", nil)
+			return models.TaskTransferCommand{}, wsError(msg.ID, msg.Action, ws.ErrorCodeConflict, "task transfer conflict")
 		}
 		if errors.Is(err, repoerrors.ErrTaskNotFound) {
-			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "task transfer unavailable", nil)
+			return models.TaskTransferCommand{}, wsError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "task transfer unavailable")
 		}
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid task transfer request", nil)
+		return models.TaskTransferCommand{}, wsError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid task transfer request")
 	}
+	return command, nil
+}
+
+func (h *Handlers) executeTransfer(ctx context.Context, msg *ws.Message, command models.TaskTransferCommand) (*ws.Message, error) {
 	receipt, err := h.taskTransferSvc.TransferTask(ctx, command)
 	switch {
 	case errors.Is(err, repoerrors.ErrTaskTransferConflict):

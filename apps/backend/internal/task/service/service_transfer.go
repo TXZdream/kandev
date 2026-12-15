@@ -164,36 +164,55 @@ func (s *Service) LookupTaskTransferReceipt(
 	if !ok {
 		return nil, false, fmt.Errorf("task transfer receipt lookup is unavailable")
 	}
+	if err := s.authorizeTransferReceipt(ctx, command); err != nil {
+		return nil, false, err
+	}
+	return repository.LookupTaskTransferReceipt(ctx, command)
+}
+
+// ReplayTaskTransfer records an exact MCP retry without entering the mutation path.
+func (s *Service) ReplayTaskTransfer(ctx context.Context, command models.TaskTransferCommand) (*models.TaskTransferReceipt, bool, error) {
+	if err := s.authorizeTransferReceipt(ctx, command); err != nil {
+		return nil, false, errors.Join(err, s.AuditTaskTransferAttempt(ctx, command, taskTransferBoundaryAuditResult(command, err)))
+	}
+	repo, ok := s.tasks.(taskTransferReplayRepository)
+	if !ok {
+		return nil, false, fmt.Errorf("task transfer replay repository is unavailable")
+	}
+	return repo.ReplayTaskTransfer(ctx, command)
+}
+
+func (s *Service) authorizeTransferReceipt(ctx context.Context, command models.TaskTransferCommand) error {
 	currentWorkspaceID, err := s.authorizeTaskScopeActionWorkspace(
 		ctx, command.TaskID, authz.ScopeTaskWrite, collaborationAction(authz.ScopeTaskWrite),
 	)
 	if err != nil {
-		return nil, false, err
+		return err
 	}
 	if currentWorkspaceID == "" {
 		currentTask, err := s.tasks.GetTask(ctx, command.TaskID)
 		if err != nil {
-			return nil, false, err
+			return err
 		}
 		if currentTask == nil {
-			return nil, false, repoerrors.ErrTaskNotFound
+			return repoerrors.ErrTaskNotFound
 		}
 		currentWorkspaceID = currentTask.WorkspaceID
 	}
 	if currentWorkspaceID == "" {
-		return nil, false, repoerrors.ErrTaskNotFound
+		return repoerrors.ErrTaskNotFound
 	}
 	for _, workspaceID := range []string{
 		currentWorkspaceID, command.ExpectedSourceWorkspaceID, command.DestinationWorkspaceID,
 	} {
 		if workspaceID == "" {
-			return nil, false, repoerrors.ErrWorkspaceNotFound
+			return repoerrors.ErrWorkspaceNotFound
 		}
 		if err := s.AuthorizeWorkspaceScope(ctx, workspaceID, authz.ScopeTaskWrite); err != nil {
-			return nil, false, err
+			return err
 		}
 	}
-	return repository.LookupTaskTransferReceipt(ctx, command)
+	return nil
 }
 
 // taskTransferBoundaryAuditResult classifies a failed authorization or boundary

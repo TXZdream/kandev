@@ -225,12 +225,12 @@ workspace_changes:
   Executor profile cards show targets and fields. Verify private executor
   or profile versions on replay, condition updates on those versions
   and return only profile ID and name.
-- `settings` uses the validated resource target and field paths. Executor
-  and executor profile changes use the same confirmation cards as the
-  dedicated tools. The settings adapter authorizes before the preview and
-  again when applying the stored request. The server passes the observed
-  timestamp to the conditional executor or profile database update. The
-  original settings response stays out of the conversation.
+- `settings` validates targets and fields. Executor tools and settings
+  share cards. Reauthorize at confirmation and condition the update on
+  the reviewed timestamp. Keep settings responses private.
+- Confirm attended transfers in the source workspace. Show both paths,
+  repeat authorization and compare the preview. Bind the reviewed step
+  ID and name at commit. Preserve the original request for audited retries.
 - When a hold becomes confirmed, failed or cancelled, clear its private
   request in the same conditional update. Preserve the request during
   execution and keep public metadata for history. This transition does
@@ -268,12 +268,10 @@ workspace_changes:
   the coordinator keeps its own proposal flow.
 - `GET /workspaces/:id/holds?status=` lists holds.
   `POST /workspaces/:id/holds/:holdId/confirm` claims `held -> executing`
-  exactly once, re-dispatches the stored payload through the guarded
-  dispatcher as the originating conversation with the confirming user's
-  identity (handler authorization runs against current state), then records
-  `confirmed` or `failed`. `.../cancel` moves `held -> cancelled`. Resolving a
-  hold that is no longer open returns it unchanged, which makes both calls
-  idempotent; a cancelled hold can never be confirmed.
+  once. Dispatch stored arguments through the guarded dispatcher with
+  the original conversation and confirming identity. Record `confirmed`
+  or `failed`. Cancel transitions only `held` to `cancelled`. Repeated
+  decisions return the existing state.
 - The outcome reaches the agent as the session's next queued message, which
   works whether the session is idle, running, or ended.
 - `assistant.hold.created` and `assistant.hold.updated` events carry

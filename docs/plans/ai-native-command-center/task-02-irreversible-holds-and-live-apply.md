@@ -354,3 +354,23 @@ the user decides. SQLite and PostgreSQL 16.2 verified stale walkthrough
 and new-comment protection. SQL guard, race-enabled store conformance,
 Go and web lint, type checks, all 16 preview label tests, localization
 and documentation validation passed.
+
+An attended task transfer now waits for confirmation in the source
+workspace. Show the task and both workspace, workflow and step paths.
+Explain that task history moves with the task. Recheck access and
+placement and compare the displayed names and IDs at confirmation.
+The transaction checks the reviewed step ID and name independently of
+the original idempotency digest. An exact committed retry requires
+current authority, returns the stored receipt and writes a replay audit.
+External calls retain the existing transfer rules.
+
+All 36 focused Go tests passed, including cancellation, double confirm,
+renamed tasks, replaced steps, workspace mismatch and replay audit.
+SQLite and PostgreSQL 16.2 verified the destination binding and retry
+identity. All 23 selected web tests, web and Go lint, type checks and
+locale validation passed.
+SQL guard and race-enabled store conformance passed. All 18 desktop
+and mobile Chromium cases passed across Today decisions and transfers.
+The transfer case checks both paths in the thread, the source before
+confirmation, the same task at the destination after confirmation in
+Today and absence of the resolved decision after reload.

@@ -308,3 +308,23 @@ it("shows both forms of consent when deleting a task with unchecked local change
     "Billing, task:discardWorktreeChanges, task:deleteUnverifiedWorkspaceOption",
   );
 });
+
+it("distinguishes the source and destination of a task transfer", () => {
+  const hold = {
+    action: "mcp.transfer_task",
+    affected: [
+      { kind: "task", id: "1", name: "Launch" },
+      { kind: "workspace", id: "2", name: "Planning" },
+      { kind: "workflow", id: "3", name: "Board" },
+      { kind: "workflow_step", id: "4", name: "Work" },
+      { kind: "workspace", id: "5", name: "Delivery" },
+      { kind: "workflow", id: "6", name: "Release" },
+      { kind: "workflow_step", id: "7", name: "Work" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("chat:holdTransfer");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "Launch · Planning / Board / Work → Delivery / Release / Work",
+  );
+});

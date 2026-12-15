@@ -369,6 +369,9 @@ func (r *Repository) applyTaskTransfer(
 	if err != nil {
 		return nil, err
 	}
+	if command.ReviewedStepID != "" && (destinationStepID != command.ReviewedStepID || destinationStepName != command.ReviewedStepName) {
+		return nil, repoerrors.NewTaskTransferConflict(repoerrors.TaskTransferDestinationUnavailable, "reviewed destination changed")
+	}
 	agentProfileMappings, err := r.resolveTransferAgentProfileMappings(ctx, tx, command, inventory)
 	if err != nil {
 		return nil, err

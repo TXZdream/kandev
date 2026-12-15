@@ -250,7 +250,7 @@ cross-cutting requirements before closing the initiative.
   profile MCP enablement, agent MCP support, provider defaults, GitHub presets,
   utility agent and editor metadata, private notification provider names,
   plans, walkthroughs and task documents. Confirmation covers
-  task archival, eight deletion actions, executor profile creation and updates, executor
+  cross-workspace task transfers, task archival, eight deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
   Work orders 01 and 02 remain open. All six workspace catalog
@@ -300,12 +300,12 @@ effects, show the effect before approval and keep the patch atomic.
 ### Action review
 
 The 2026-12-16 registration inventory in `mcp/handlers/effect_class.go`
-contains 44 reads, 48 actions labeled reversible, 25 irreversible actions
+contains 44 reads, 47 actions labeled reversible, 26 irreversible actions
 and six handlers that classify settings or plugin writes at runtime.
 Several tools share a single inverse. A registration count cannot measure
 how many actions a user can undo.
 
-The following groups account for all 48 actions currently marked
+The following groups account for all 47 actions currently marked
 reversible. The last column records audit results and remaining checks.
 
 | Group | Actions | Acceptance evidence and remaining checks |
@@ -315,7 +315,7 @@ reversible. The last column records audit results and remaining checks.
 | Content writes | 6 | Verified creation, replacement and conflict handling for plans, walkthroughs and handoff documents. Plan checks include exact edits, revision recovery, protected comments and Undo after reload. |
 | Session activity | 6 | External follow-up and stop require trusted external transport, authenticated identity and session incarnation. Verify in-app messages, child stops, session launches and step completion separately. |
 | Permission and clarification replies | 6 | Permission resolution requires external MCP or automation and checks the exact decision identity. SQLite and PostgreSQL verified single-use clarification claims. Verify recipients across parent and user questions. |
-| Transfer and outcome reports | 4 | Transfer audits require trusted internal calls. Configuration sessions can transfer a task between workspaces. Require confirmation of the specific source and destination. Both outcome tools bind reports to the caller task and session. |
+| Transfer audits and outcome reports | 3 | Transfer audits require trusted internal calls. The actual transfer now requires confirmation in attended conversations. Both outcome tools bind reports to the caller task and session. |
 | Canvas and review tools | 8 | Canvas calls bind execution identity and state writes accept an expected revision. Check saved state and publication. Distinguish agent findings from the four UI actions, including destructive review clearing. |
 | Coordinator proposals | 5 | All five proposal handlers require coordinator identity at dispatch. Verify downstream approval and automatic execution separately. |
 

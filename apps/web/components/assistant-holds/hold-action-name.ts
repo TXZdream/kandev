@@ -22,6 +22,7 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.update_executor_profile": "chat:holdActionUpdateExecutorProfile",
   "mcp.add_branch_to_task": "chat:holdBranch",
   "mcp.add_workspace_sources": "chat:holdSources",
+  "mcp.transfer_task": "chat:holdTransfer",
   "mcp.archive_task": "tasks:archiveTask",
   "mcp.delete_task": "chat:holdActionDeleteTask",
   "mcp.delete_workflow": "chat:holdActionDeleteWorkflow",
@@ -399,11 +400,22 @@ const CLEANUP_CONSENT: Record<string, string[]> = {
 };
 
 function specializedNames(hold: AssistantHold, t: (key: string) => string) {
+  if (hold.action === "mcp.transfer_task" && hold.affected.length === 7) {
+    const [task, ...path] = hold.affected.map((item) => item.name || item.id);
+    const source = path.slice(0, 3).join(" / ");
+    const destination = path.slice(3).join(" / ");
+    return [task, [source, destination].join(" → ")].join(" · ");
+  }
   const [target, ...fields] = hold.affected;
   if (fields[0]?.kind === "task_cleanup") {
     const keys = CLEANUP_CONSENT[fields[0].id] ?? [];
     return [target.name || target.id, ...keys.map((key) => t(key))].join(", ");
   }
+  return settingsNames(hold, t);
+}
+
+function settingsNames(hold: AssistantHold, t: (key: string) => string) {
+  const [target, ...fields] = hold.affected;
   if (fields[0]?.kind === "managed_field" || fields[0]?.kind === "managed_option")
     return managedNames(hold, t);
   if (target?.kind?.endsWith("_watch")) return watchNames(hold, t);

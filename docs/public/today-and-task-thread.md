@@ -85,6 +85,8 @@ Deleting a task, workflow, workflow step, agent profile, executor profile, task 
 
 Before deleting a task, check what happens to its files. The card shows whether to keep them, remove a clean worktree or discard local changes. Deleting when changes cannot be checked carries a separate warning. Cancel if you need to inspect or save the files first.
 
+When the Assistant requests a move to another workspace, check the task title and both locations on the confirmation card. The task keeps its conversation and history, which people with access in the destination may be able to read. Choose **Cancel** to leave it in place. If the task or destination changes while you decide, ask for a fresh preview.
+
 Archiving a task can stop its sessions and remove a managed workspace. Restoring the task cannot bring back that work. In a conversation, the Assistant asks before archiving the named task. Its subtasks stay where they are.
 
 The Assistant also asks before changing an executor or creating or updating an executor profile, including changes made through general settings. Check the executor or profile name and the list of settings involved. The card hides scripts and environment values. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.

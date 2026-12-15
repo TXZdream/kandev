@@ -125,6 +125,7 @@ export default defineConfig({
         /layout\/usage-history-toggle\.spec\.ts/,
         /gitlab\/gitlab-mr-creation\.spec\.ts/,
         /today\/decision-flow\.spec\.ts/,
+        /today\/transfer-confirmation\.spec\.ts/,
         /task-thread\/assistant-parity\.spec\.ts/,
       ],
       testIgnore: [

@@ -296,6 +296,6 @@ and web lint, type checks and localization passed. Another 47 tests
 covered single-use clarification claims, external session controls,
 caller-bound permission decisions and outcome reports, transfer
 authorization and replay, review clearing and coordinator policy.
-The configuration transfer path accepts an authorized human actor
-but still lacks a confirmation card before changing workspaces.
+Work order 02 covers confirmation before an attended cross-workspace
+transfer and preserves actor-bound retries.
 All 36 assistant parity cases passed on desktop and mobile Chromium.
