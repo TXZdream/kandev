@@ -2320,3 +2320,10 @@ html[data-rendering-engine="webkit"] [data-webkit-safe-motion="true"][data-state
 .settings-prompt-editor[data-read-only="true"] .cm-cursorLayer {
   display: none;
 }
+
+/* On narrow screens the completion detail overlaps the option list; it is
+   plain text, so taps pass through to the options underneath. */
+.cm-tooltip.cm-completionInfo-left-narrow,
+.cm-tooltip.cm-completionInfo-right-narrow {
+  pointer-events: none;
+}
