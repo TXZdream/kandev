@@ -67,7 +67,7 @@ export function ConfirmationCard({
 }) {
   const { t } = useTranslation();
   const hold = useAssistantHold(initial.id) ?? initial;
-  const names = holdAffectedNames(hold);
+  const names = holdAffectedNames(hold, t);
   const outcomeKey = hold.status === "held" ? null : OUTCOME_KEYS[hold.status];
   return (
     <section
@@ -82,7 +82,7 @@ export function ConfirmationCard({
         </span>
         <span className="min-w-0 font-medium">{holdActionName(hold, t)}</span>
       </p>
-      {names && <p className="mt-1 text-sm text-muted-foreground">{names}</p>}
+      {names && <p className="mt-1 break-words text-sm text-muted-foreground">{names}</p>}
       {outcomeKey === null ? (
         <>
           <p className="mt-1 text-xs text-muted-foreground">{t("chat:holdIrreversible")}</p>

@@ -25,7 +25,20 @@ const agentToolOutcomeError = "error"
 const agentToolOutcomeSuccess = "success"
 const agentToolOutcomeToolError = "tool_error"
 
+// AgentToolApproval binds a pending conversational write to the installation
+// and policy checked under the plugin dispatch lease.
+type AgentToolApproval struct {
+	InstallationID string
+	PolicyVersion  string
+}
+
+type AgentToolApprovalRequired struct{ Binding AgentToolApproval }
+
+func (*AgentToolApprovalRequired) Error() string { return "plugin write requires user confirmation" }
+
 type AgentToolInvocationContext struct {
+	ConfirmedWrite               *AgentToolApproval
+	RequireWriteApproval         bool
 	InvocationID                 string
 	TaskID                       string
 	SessionID                    string
@@ -431,6 +444,9 @@ func (s *Service) invokeDeclaredAgentTool(
 	if err != nil {
 		return nil, err
 	}
+	if err := checkAgentToolApproval(record, declaration, invocation); err != nil {
+		return nil, err
+	}
 	remote, ok := s.pluginRemote(pluginID)
 	if !ok {
 		return nil, fmt.Errorf("plugins: plugin %q is not running", pluginID)
@@ -612,6 +628,26 @@ func validateExternalDispatchDeclaration(tool manifest.AgentTool, workspaceID st
 	if tool.Annotations.ReadOnlyHint == nil || !*tool.Annotations.ReadOnlyHint {
 		return fmt.Errorf("plugins: agent tool %q requires a true read-only hint on surface %q",
 			tool.Name, manifest.AgentToolSurfaceExternal)
+	}
+	return nil
+}
+
+func checkAgentToolApproval(record *store.Record, tool *manifest.AgentTool, invocation AgentToolInvocationContext) error {
+	if !invocation.RequireWriteApproval {
+		return nil
+	}
+	if invocation.ConfirmedWrite == nil && boolValue(tool.Annotations.ReadOnlyHint, false) && !boolValue(tool.Annotations.DestructiveHint, false) {
+		return nil
+	}
+	binding := AgentToolApproval{InstallationID: record.InstallationID, PolicyVersion: record.AgentToolPolicyVersion}
+	if binding.InstallationID == "" || binding.PolicyVersion == "" {
+		return errors.New("plugin approval identity unavailable")
+	}
+	if invocation.ConfirmedWrite == nil {
+		return &AgentToolApprovalRequired{Binding: binding}
+	}
+	if *invocation.ConfirmedWrite != binding {
+		return errors.New("plugin installation or policy changed before confirmation")
 	}
 	return nil
 }

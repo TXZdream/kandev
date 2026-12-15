@@ -161,16 +161,29 @@ workspace_changes:
 
 ## Irreversible action hold
 
-- Each backend MCP action declares an effect class (`read`, `reversible`, or
-  `irreversible`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
+- Each backend MCP action declares an effect class (`read`, `reversible`,
+  `irreversible`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
   The guarded MCP dispatcher is the execution boundary every tool call passes
   through, including raw WebSocket actions, so the class lives there rather
   than on the agentctl tool registration. Registering an unclassed action
   panics at startup, so a new tool cannot silently bypass the hold.
-- `irreversible` means the action destroys user data Kandev cannot restore:
-  deleting a task, workflow, workflow step, agent profile, executor profile,
-  or task plan. No merge tool exists today; one would be classed
-  `irreversible` when added.
+- `irreversible` covers deletion of a task, workflow, workflow step, agent
+  profile, executor profile or task plan. It also covers creating and
+  updating executor profiles, which can change where and how commands run.
+  The card lists the target and field names. The private request captures
+  the observed executor or profile version. Confirmation checks that version
+  before applying the change. Profile updates also use the existing
+  conditional write. Return only the profile ID and name to the session.
+- `plugin_tool` resolves the effect after validating the input against the
+  active declaration under the plugin dispatch lease. In attended task
+  conversations, only explicitly read-only tools without a destructive
+  annotation run immediately. Other calls require confirmation bound to
+  the installation and policy version. The public card identifies the
+  plugin and tool. The private request stores the validated arguments,
+  original invocation ID and execution context. Confirmation rechecks
+  the task, session, workspace, declaration and binding before the RPC.
+  Managed conversations, external clients, automation and coordinator
+  tools retain their separate authorization policies.
 - An `irreversible` call from an attended conversation (kanban-task,
   office-task, or configuration principal) stores an `assistant_holds` row in
   the workflow store beside the change journal: id, workspace, session, task,

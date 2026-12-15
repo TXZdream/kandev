@@ -52,12 +52,22 @@ func holdsInteractiveSurface(surface mcpprofile.Surface) bool {
 // and answers the agent that the user must confirm it. It returns nil when
 // the call runs now.
 func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
-	if h.workflowSvc == nil || ctx.Value(holdConfirmedKey{}) != nil {
+	if ctx.Value(holdConfirmedKey{}) != nil {
 		return nil, nil
 	}
 	principal, ok := mcpscope.PrincipalFromContext(ctx)
 	if !ok || !holdsInteractiveSurface(principal.Surface) {
 		return nil, nil
+	}
+	if msg.Action == ws.ActionMCPCreateExecutorProfile || msg.Action == ws.ActionMCPUpdateExecutorProfile {
+		return h.holdExecutorChange(ctx, msg, principal)
+	}
+	return h.storeAssistantHold(ctx, msg, principal, irreversibleActions[msg.Action], h.holdAffected(ctx, msg))
+}
+
+func (h *Handlers) storeAssistantHold(ctx context.Context, msg *ws.Message, principal mcpscope.Principal, summary string, affected []workflowmodels.HoldObject) (*ws.Message, error) {
+	if h.workflowSvc == nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "assistant confirmation is unavailable", nil)
 	}
 	hold := &workflowmodels.AssistantHold{
 		ID:          uuid.New().String(),
@@ -67,8 +77,8 @@ func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.M
 		Surface:     string(principal.Surface),
 		Action:      msg.Action,
 		Payload:     msg.Payload,
-		Summary:     irreversibleActions[msg.Action],
-		Affected:    h.holdAffected(ctx, msg),
+		Summary:     summary,
+		Affected:    affected,
 		CreatedAt:   time.Now().UTC(),
 	}
 	if hold.WorkspaceID == "" {
@@ -78,15 +88,20 @@ func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.M
 		h.logger.Error("failed to hold irreversible action", zap.String("action", msg.Action), zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to ask the user to confirm this action", nil)
 	}
+	const notice = "Kandev cannot undo this action. Wait for the user to confirm it. " +
+		"Do not retry it. You will receive the outcome as a message."
 	return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{
+		"text":    notice,
 		"status":  "awaiting_user_confirmation",
 		"hold_id": hold.ID,
-		"message": "This action cannot be undone, so it waits for the user to confirm it in Kandev. " +
-			"Do not retry it. You will receive the outcome as a message.",
+		"message": notice,
 	})
 }
 
 func (h *Handlers) holdAffected(ctx context.Context, msg *ws.Message) []workflowmodels.HoldObject {
+	if h.workflowSvc == nil {
+		return nil
+	}
 	target, ok := holdTargets[msg.Action]
 	if !ok {
 		return []workflowmodels.HoldObject{}
@@ -106,6 +121,12 @@ func (h *Handlers) holdObjectName(ctx context.Context, kind, id string) string {
 		if h.taskSvc != nil {
 			if task, err := h.taskSvc.GetTask(ctx, id); err == nil && task != nil {
 				return task.Title
+			}
+		}
+	case "executor_profile":
+		if h.taskSvc != nil {
+			if p, err := h.taskSvc.GetExecutorProfile(ctx, id); err == nil && p != nil {
+				return p.Name
 			}
 		}
 	case "workflow":
@@ -198,8 +219,12 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 		Surface:         mcpprofile.Surface(hold.Surface),
 	})
 	ctx = context.WithValue(ctx, holdConfirmedKey{}, true)
+	ctx, payload, err := restoreHeldCall(ctx, hold)
+	if err != nil {
+		return nil, err
+	}
 	response, err := h.holdDispatcher.Dispatch(ctx, &ws.Message{
-		ID: hold.ID, Type: ws.MessageTypeRequest, Action: hold.Action, Payload: hold.Payload, Timestamp: time.Now().UTC(),
+		ID: hold.ID, Type: ws.MessageTypeRequest, Action: hold.Action, Payload: payload, Timestamp: time.Now().UTC(),
 	})
 	if err != nil {
 		return nil, err
@@ -215,6 +240,17 @@ func (h *Handlers) executeHold(ctx context.Context, hold *workflowmodels.Assista
 			payload.Message = "the action failed"
 		}
 		return nil, errors.New(payload.Message)
+	}
+	if hold.Action == ws.ActionMCPCreateExecutorProfile || hold.Action == ws.ActionMCPUpdateExecutorProfile {
+		// The profile DTO can contain scripts and environment values.
+		var result struct {
+			ID   string `json:"id"`
+			Name string `json:"name"`
+		}
+		if err := json.Unmarshal(response.Payload, &result); err != nil {
+			return nil, nil
+		}
+		return json.Marshal(result)
 	}
 	return response.Payload, nil
 }

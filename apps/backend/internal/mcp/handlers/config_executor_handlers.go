@@ -7,6 +7,7 @@ import (
 	"fmt"
 	"github.com/kandev/kandev/internal/task/repository/repoerrors"
 	"strings"
+	"time"
 
 	"github.com/kandev/kandev/internal/task/dto"
 	"github.com/kandev/kandev/internal/task/models"
@@ -142,6 +143,12 @@ func (h *Handlers) handleCreateExecutorProfile(ctx context.Context, msg *ws.Mess
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)
 	}
 
+	if expected, ok := ctx.Value(confirmedExecutorVersionKey{}).(time.Time); ok {
+		executor, err := h.taskSvc.GetExecutor(ctx, req.ExecutorID)
+		if err != nil || !executor.UpdatedAt.Equal(expected) {
+			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "executor changed before confirmation", nil)
+		}
+	}
 	profile, err := h.taskSvc.CreateExecutorProfile(ctx, &service.CreateExecutorProfileRequest{
 		OwnerUserID:   req.OwnerUserID,
 		ExecutorID:    req.ExecutorID,
@@ -196,6 +203,9 @@ func (h *Handlers) handleUpdateExecutorProfile(ctx context.Context, msg *ws.Mess
 	}
 	if req.Config != nil {
 		req.Config = preserveOperatorConfigKeys(req.Config, current.Config)
+	}
+	if expected, ok := ctx.Value(confirmedExecutorVersionKey{}).(time.Time); ok && !current.UpdatedAt.Equal(expected) {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "executor profile changed before confirmation", nil)
 	}
 	expectedUpdatedAt := &current.UpdatedAt
 

@@ -404,7 +404,20 @@ func (h *Handlers) handleInvokePluginTool(ctx context.Context, msg *ws.Message) 
 		h.logPluginToolDenial(ctx, msg.Action, "principal_surface_mismatch")
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "plugin tool surface does not match the caller principal", nil)
 	}
+	return h.invokeConversationPlugin(ctx, msg, req, invocation)
+}
+
+func (h *Handlers) invokeConversationPlugin(ctx context.Context, msg *ws.Message, req pluginToolInvocationRequest, invocation plugins.AgentToolInvocationContext) (*ws.Message, error) {
+	invocation.RequireWriteApproval = holdsInteractiveSurface(mcpprofile.Surface(invocation.Surface))
+	invocation.ConfirmedWrite, _ = ctx.Value(confirmedPluginKey{}).(*plugins.AgentToolApproval)
 	result, err := h.pluginSvc.InvokeAgentTool(ctx, req.PluginID, req.LocalName, req.Arguments, invocation)
+	var pending *plugins.AgentToolApprovalRequired
+	if errors.As(err, &pending) {
+		return h.holdPluginCall(ctx, msg, req, invocation, pending.Binding)
+	}
+	if invocation.ConfirmedWrite != nil && (err != nil || result == nil || result.IsError) {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "confirmed plugin tool call failed", nil)
+	}
 	if err != nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, fmt.Sprintf("plugin tool invocation failed: %v", err), nil)
 	}

@@ -126,6 +126,11 @@ func (*workspacePluginRuntime) StopAll()                {}
 func workspaceReadHandlerWithPlugin(t *testing.T) (*Handlers, *workspaceRecordingPlugin) {
 	t.Helper()
 	h, _, _ := workspaceReadHandler(t)
+	return h, attachRecordingPlugin(t, h)
+}
+
+func attachRecordingPlugin(t *testing.T, h *Handlers) *workspaceRecordingPlugin {
+	t.Helper()
 	impl := &workspaceRecordingPlugin{}
 	client, _ := hcplugin.TestPluginGRPCConn(t, false, map[string]hcplugin.Plugin{
 		pluginsdk.PluginMapKey: &pluginsdk.GRPCPlugin{
@@ -138,7 +143,7 @@ func workspaceReadHandlerWithPlugin(t *testing.T) (*Handlers, *workspaceRecordin
 	remote, ok := raw.(*pluginsdk.RemotePlugin)
 	require.True(t, ok, "Dispense returned %T", raw)
 	h.pluginSvc.SetRuntime(&workspacePluginRuntime{remote: remote, running: true})
-	return h, impl
+	return impl
 }
 
 func externalWorkspaceList(t *testing.T, h *Handlers, ctx context.Context) *ws.Message {

@@ -13,6 +13,7 @@ import (
 type EffectClass string
 
 const (
+	EffectPluginTool   EffectClass = "plugin_tool"
 	EffectRead         EffectClass = "read"
 	EffectReversible   EffectClass = "reversible"
 	EffectIrreversible EffectClass = "irreversible"
@@ -24,6 +25,8 @@ var irreversibleActions = map[string]string{
 	ws.ActionMCPDeleteWorkflow:        "Delete workflow",
 	ws.ActionMCPDeleteWorkflowStep:    "Delete workflow step",
 	ws.ActionMCPDeleteAgentProfile:    "Delete agent profile",
+	ws.ActionMCPCreateExecutorProfile: "Create executor profile",
+	ws.ActionMCPUpdateExecutorProfile: "Update executor profile",
 	ws.ActionMCPDeleteExecutorProfile: "Delete executor profile",
 	ws.ActionMCPDeleteTaskPlan:        "Delete task plan",
 }
@@ -47,7 +50,7 @@ var readActions = []string{
 }
 
 var reversibleActions = []string{
-	ws.ActionMCPInvokePluginTool, ws.ActionMCPUpdateTaskChangeRequestAutomation, ws.ActionMCPUpdateTaskPRAutomation,
+	ws.ActionMCPUpdateTaskChangeRequestAutomation, ws.ActionMCPUpdateTaskPRAutomation,
 	ws.ActionMCPReportPRAutoFixOutcome, ws.ActionMCPReportTaskChangeRequestAutoFixOutcome,
 	ws.ActionMCPUpdateTaskMRAutomation, ws.ActionMCPResolveAgentPermission,
 	ws.ActionMCPCreateTask, ws.ActionMCPCreateTaskFromGoal, ws.ActionMCPUpdateTask, ws.ActionMCPSetTaskTitle, ws.ActionMCPLinkTaskPR,
@@ -63,8 +66,7 @@ var reversibleActions = []string{
 	ws.ActionMCPCreateWorkflow, ws.ActionMCPUpdateWorkflow, ws.ActionMCPImportWorkflow,
 	ws.ActionMCPCreateWorkflowStep, ws.ActionMCPUpdateWorkflowStep, ws.ActionMCPReorderWorkflowStep,
 	ws.ActionMCPUpdateAgent, ws.ActionMCPCreateAgentProfile, ws.ActionMCPUpdateAgentProfile,
-	ws.ActionMCPUpdateMcpConfig, ws.ActionMCPWriteTaskDocument, ws.ActionMCPCreateExecutorProfile,
-	ws.ActionMCPUpdateExecutorProfile, ws.ActionMCPUpdateSettings, ws.ActionMCPMoveTask,
+	ws.ActionMCPUpdateMcpConfig, ws.ActionMCPWriteTaskDocument, ws.ActionMCPUpdateSettings, ws.ActionMCPMoveTask,
 	ws.ActionMCPArchiveTask, ws.ActionMCPUpdateTaskState, ws.ActionMCPTransferTask,
 	ws.ActionMCPAuditTaskTransferAttempt, ws.ActionMCPCreateCanvas, ws.ActionMCPSetCanvasState,
 	ws.ActionMCPPublishCanvas, ws.ActionMCPPublishReviewFindings, ws.ActionTaskReviewCancel,
@@ -77,6 +79,7 @@ var actionEffects = buildActionEffects()
 
 func buildActionEffects() map[string]EffectClass {
 	effects := make(map[string]EffectClass, len(readActions)+len(reversibleActions)+len(irreversibleActions))
+	effects[ws.ActionMCPInvokePluginTool] = EffectPluginTool
 	for _, action := range readActions {
 		effects[action] = EffectRead
 	}

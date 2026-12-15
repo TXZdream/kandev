@@ -245,11 +245,10 @@ cross-cutting requirements before closing the initiative.
 - **Receipts and confirmation (001.3–001.6).** The seven inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, task fields, stage and workflow moves, and the workspace default
-  agent. The six confirmation entries in `internal/mcp/handlers/effect_class.go`
-  cover deletion of tasks, workflows, steps, agent and executor profiles,
-  and task plans. The reversible action list also includes agent and
-  executor profile updates, settings writes and plugin invocations. Audit
-  these operations for actual snapshots, exact undo or confirmation of
+  agent. Confirmation covers six deletion actions, executor profile creation
+  and updates, and attended plugin writes. Agent profile updates and
+  settings writes remain classified as reversible. Audit those operations
+  for actual snapshots, exact undo or confirmation of
   irreversible effects. A registration check alone cannot verify that
   contract. Keep the step-only live application scope agreed with the user.
 - **Visual coverage (005).** Verify the complete decision flow across

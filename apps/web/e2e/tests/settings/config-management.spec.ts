@@ -485,7 +485,7 @@ test("executor listing and profile lifecycle use config-mode MCP", async ({
         { executor_id: executor.id, name: "E2E Profile" },
       ],
     ],
-    "Executor profile created",
+    "Executor profile creation requested",
   );
   await test.step("agent can list executors", async () => {
     await expandToolCallGroups(page);
@@ -495,6 +495,20 @@ test("executor listing and profile lifecycle use config-mode MCP", async ({
     await expect(listing).toHaveCount(1);
     await listing.getByText("Kandev: List Executors", { exact: true }).click();
     await expect(listing.locator("pre")).toContainText(executor.id);
+  });
+  await test.step("creation waits for confirmation and shows the executor and profile", async () => {
+    const before = await apiClient.listExecutors();
+    expect(
+      before.executors
+        .find((e) => e.id === executor.id)
+        ?.profiles?.some((p) => p.name === "E2E Profile"),
+    ).toBeFalsy();
+    await testPage.goto("/");
+    const card = testPage.getByTestId("confirmation-card").filter({ hasText: "E2E Profile" });
+    await expect(card).toContainText("Create executor profile");
+    await expect(card).toContainText(executor.name);
+    await card.getByTestId("hold-confirm").click();
+    await expect(card).toHaveCount(0);
   });
   await test.step("agent can create and delete an executor profile", async () => {
     const { executors: afterCreate } = await apiClient.listExecutors();

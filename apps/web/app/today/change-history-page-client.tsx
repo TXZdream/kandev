@@ -95,7 +95,7 @@ function ChangeEntryRow({ change }: { change: WorkspaceChange }) {
 
 function HoldEntryRow({ hold, at }: { hold: AssistantHold; at: string }) {
   const { t } = useTranslation();
-  const names = holdAffectedNames(hold);
+  const names = holdAffectedNames(hold, t);
   return (
     <div className="px-4 py-2" data-testid="change-history-row">
       <div className="flex gap-2 break-words py-1 text-sm">

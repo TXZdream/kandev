@@ -59,6 +59,10 @@ Select **Change history** in the Today header to see workspace changes, newest f
 
 Deleting a task, workflow, workflow step, agent profile, executor profile, or task plan cannot be undone. When the Assistant wants to do one of these, it stops and shows a card marked **Needs confirmation** instead.
 
+The Assistant also asks before creating or updating an executor profile. Check the executor or profile name and the list of settings involved. The card hides scripts and environment values. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.
+
+In task conversations, plugin tools that can write data or have no read-only declaration also wait for confirmation. Check the plugin and tool names. The card hides tool arguments. If the intended destination or changes are unclear, cancel and ask for details. Changing the plugin installation or its policy invalidates a pending confirmation.
+
 - Select **Confirm** to run the action, or **Cancel** to leave everything unchanged.
 - Open cards also appear under **Needs you** and pinned at the top of the affected task's thread.
 - A confirmed action appears in **Change history** as confirmed by you and cannot be undone.
