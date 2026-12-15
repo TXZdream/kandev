@@ -289,17 +289,34 @@ cross-cutting requirements before closing the initiative.
 
 ### Outstanding write coverage
 
-Counting writable fields in `settingscatalog.DefaultDomainDescriptors()`
-on 2026-12-15 yielded 316 fields across 33 resource types. Treat these as
-a coverage inventory. All 33 types have at least one dedicated receipt
-or confirmation path. Verify individual fields, mixed patches,
-cross-workspace attempts and later edits before sign-off.
+Use the composed runtime registry and the checked discovery snapshot
+for this audit. The default registry alone counted 316 writable fields
+and missed six agent profile routing fields. The composed registry had
+322. Removing eight workbench preferences from assistant writes leaves
+314 writable fields across 33 resource types as of 2026-12-16.
 
-Check retired workbench preferences during this audit. The generated
-settings discovery contract still advertises `changes_panel_layout`,
-`saved_layouts` and `agent_tab_close_behavior` as writable. The web app
-has no matching UI consumers. Separate compatibility reads for existing
-profiles from settings an assistant can usefully change.
+All 73 writable personal preferences passed write, read and undo
+checks through the settings adapter. The remaining 241 fields include
+previously tested resources. Reconcile those results with the runtime
+inventory before declaring field-level parity.
+
+The six routing fields cover execution grade, provider kind, base URL,
+secret reference, MCP selection mode and selected servers. Both profile
+tools required confirmation for each mixed rename and routing patch.
+Tests checked the public preview and cancellation. Verify provider and
+execution effects after confirmation separately.
+
+The following compatibility fields remain readable. They are excluded
+from assistant writes and have explicit recovery instructions.
+
+- `agent_tab_close_behavior`, `changes_panel_layout`, `saved_layouts`
+- `review_auto_mark_on_scroll`, `markdown_preview_by_default`
+- `lsp_auto_start_languages`, `lsp_status_location`, `terminal_link_behavior`
+
+Keep the CLI font settings, default editor, language installation and
+server configuration paths, which still have consumers. Verify individual
+fields, mixed patches, cross-workspace attempts and later edits before
+sign-off. A receipt or hold for each resource alone is insufficient.
 
 Review existing holds against the direct-apply decision too. For example,
 separate a display name edit from a patch that also enables dispatch.

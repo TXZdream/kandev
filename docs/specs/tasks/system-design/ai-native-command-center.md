@@ -35,11 +35,8 @@ Route mutations through permission checks, receipts and confirmation.
   per-task `available` toggle for this package is removed from
   `BuiltinTaskPreferences` validation; stored preferences that disable it are
   ignored on read.
-- Authorization stays at the handler boundary. Each configuration handler
-  already resolves the acting user; it checks the same `authz` scopes the HTTP
-  API uses for that mutation (for example `SCOPE.workspaceManage` for
-  workflows). The assistant never holds broader authority than the user who
-  sent the turn.
+- Each configuration handler resolves the acting user and enforces the
+  same scopes as HTTP, including workspace management for workflows.
 - `ConfigChatProvider` and the separate configuration chat session kind are
   retired. Every assistant entry point uses the quick-chat session path with
   the unified manifest. One assistant identity, many entry points.
@@ -81,7 +78,9 @@ workspace_changes:
   stands without undo if recording fails.
 - `user_settings.update` references a private account inverse. Match
   account, workspace and changed values. Restore and consume atomically.
-  Keep preference values out of shared receipts.
+  Keep preference values out of shared receipts. Scope sidebar views to
+  the conversation workspace without changing the startup workspace.
+  Reject patches containing retired workbench preferences.
 - `task_repository.base` keys by attachment. Distinguish target and caller
   tasks. Compare repository, checkout, branch, source, manual override and
   validated comparison target under task and attachment locks. On undo,

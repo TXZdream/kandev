@@ -894,6 +894,13 @@ test("personal preferences apply without exposing values and undo after reload",
     tasks_list_show_details: !original.tasks_list_show_details,
   };
   const args = { target: { resource_type: "user_settings" }, changes };
+  const mixed = {
+    target: args.target,
+    changes: {
+      "user_settings.changes_panel_layout": "tree",
+      terminal_font_family: "rejected-font",
+    },
+  };
   try {
     const task = await apiClient.createTaskWithAgent(
       workspaceId,
@@ -904,6 +911,7 @@ test("personal preferences apply without exposing values and undo after reload",
         workflow_step_id: seedData.startStepId,
         repository_ids: [repositoryId],
         description: [
+          `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify(mixed)})`,
           `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify(args)})`,
           'e2e:message("Personal settings updated")',
         ].join("\n"),
@@ -917,7 +925,9 @@ test("personal preferences apply without exposing values and undo after reload",
     );
     expect(history.ok).toBe(true);
     const data = await history.text();
-    expect(data).toContain("user_settings.update");
+    const { changes: receipts } = JSON.parse(data) as { changes: { kind: string }[] };
+    expect(receipts.filter((receipt) => receipt.kind === "user_settings.update")).toHaveLength(1);
+    expect(data).not.toContain("rejected-font");
     expect(data).not.toContain(changes.terminal_font_family);
     await testPage.goto(`/t/${task.id}`);
     const receipt = testPage

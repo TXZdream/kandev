@@ -675,6 +675,13 @@ func userSettingsDomain() DomainDescriptor {
 }
 
 func preferenceField(path, label, jsonType string) FieldDescriptor {
+	switch path {
+	case "agent_tab_close_behavior", "changes_panel_layout", "saved_layouts", "review_auto_mark_on_scroll",
+		"lsp_auto_start_languages", "lsp_status_location", "markdown_preview_by_default", "terminal_link_behavior":
+		field := exceptionField("user_settings", path, label, "This preference belongs to the retired task workbench. Task Thread does not use it.", jsonType, "user-settings", "Remove this preference from the request and retry the remaining changes. The stored value is retained for compatibility.")
+		field.SettingsHref = ""
+		return field
+	}
 	return FieldDescriptor{
 		Key: "user_settings." + path, FieldPath: path, Label: label,
 		Description: "Portable preference owned by the current user.", JSONType: jsonType,

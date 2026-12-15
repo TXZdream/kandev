@@ -9,6 +9,7 @@ import (
 	"slices"
 	"strings"
 
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/user/models"
 	"github.com/kandev/kandev/internal/user/store"
 	"github.com/kdlbs/kandev/pluginsdk"
@@ -174,11 +175,20 @@ func (s *Service) validateSidebarWorkspacePatch(
 // the legacy sidebar fields alongside the selected workspace. Once workspace
 // state has migrated, those fields are applied to that explicit workspace
 // instead of mutating the old global projection.
-func (s *Service) scopeLegacySidebarPatch(req *UpdateUserSettingsRequest) (*UpdateUserSettingsRequest, error) {
-	if s.sidebarWorkspaceAccess == nil || req.SidebarViewState != nil || !hasLegacySidebarPatch(req) || req.WorkspaceID == nil {
+func (s *Service) scopeLegacySidebarPatch(ctx context.Context, req *UpdateUserSettingsRequest) (*UpdateUserSettingsRequest, error) {
+	if s.sidebarWorkspaceAccess == nil || req.SidebarViewState != nil || !hasLegacySidebarPatch(req) {
 		return req, nil
 	}
-	workspaceID := strings.TrimSpace(*req.WorkspaceID)
+	// Assistant edits belong to the conversation workspace. Supplying a
+	// workspace selector implicitly must not change the user's startup workspace.
+	var workspaceID string
+	if req.WorkspaceID != nil {
+		workspaceID = strings.TrimSpace(*req.WorkspaceID)
+	} else if p, ok := mcpscope.PrincipalFromContext(ctx); ok {
+		workspaceID = p.WorkspaceID
+	} else {
+		return req, nil
+	}
 	if workspaceID == "" {
 		return nil, fmt.Errorf("%w: workspace is required for legacy sidebar preferences", ErrValidation)
 	}

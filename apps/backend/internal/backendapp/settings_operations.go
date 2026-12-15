@@ -15,6 +15,7 @@ import (
 	"github.com/kandev/kandev/internal/auth/authn"
 	"github.com/kandev/kandev/internal/authz"
 	mcphandlers "github.com/kandev/kandev/internal/mcp/handlers"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/settingscatalog"
 	usercontroller "github.com/kandev/kandev/internal/user/controller"
 	userdto "github.com/kandev/kandev/internal/user/dto"
@@ -79,6 +80,16 @@ func (s *settingsOperations) AuthorizeSettingsMutation(ctx context.Context, targ
 
 //nolint:cyclop,gocognit // Authorization combines caller mode, field authority, and workspace ownership rules.
 func (s *settingsOperations) authorizeSettingsMutation(ctx context.Context, target settingscatalog.ResourceTarget, changes map[string]json.RawMessage) error {
+	// The compatibility DTO accepts retired preferences. Even a local
+	// installation must validate assistant patches before decoding that DTO.
+	if target.ResourceType == "user_settings" {
+		for key := range changes {
+			field, ok := settingsField(s.registry, target.ResourceType, key)
+			if !ok || !field.Writable || field.Support != settingscatalog.SupportSupported {
+				return fmt.Errorf("setting %q is not writable", key)
+			}
+		}
+	}
 	identity, ok := authn.IdentityFromContext(ctx)
 	if !ok {
 		if s.deps.authEnabled != nil && !s.deps.authEnabled() {
@@ -313,6 +324,14 @@ func (s *settingsOperations) ReadSettings(ctx context.Context, target settingsca
 		response, err := s.user.GetUserSettings(ctx)
 		if err != nil {
 			return nil, err
+		}
+		if p, ok := mcpscope.PrincipalFromContext(ctx); ok {
+			// The top-level fields predate workspace-specific views. Use only
+			// the caller's authorized projection, including an absent draft.
+			views := response.Settings.SidebarViewsByWorkspace[p.WorkspaceID]
+			response.Settings.SidebarViews = views.Views
+			response.Settings.SidebarActiveViewID = views.ActiveViewID
+			response.Settings.SidebarDraft = views.Draft
 		}
 		values := projectJSON(response.Settings, s.registry, target.ResourceType, keys)
 		return map[string]any{"target": target, "values": values, "source": "user_settings", "updated_at": response.Settings.UpdatedAt}, nil

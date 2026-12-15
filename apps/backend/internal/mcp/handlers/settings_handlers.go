@@ -403,6 +403,10 @@ func describeSettingResponse(
 		"default_behavior": field.DefaultBehavior, "change_timing": field.ChangeTiming, "sensitive": field.Sensitive,
 		"writable": field.Writable, "include_resource_schema": includeResourceSchema,
 	}
+	if field.ExceptionReason != "" {
+		response["exception_reason"] = field.ExceptionReason
+		response["recovery"] = field.Recovery
+	}
 	if includeResourceSchema {
 		response["resource_schema"] = description.ResourceSchema
 	}

@@ -62,6 +62,8 @@ You can undo a plan, walkthrough or handoff document written by the Assistant. U
 
 A stage model change can be saved while a session is still replying. The receipt shows **Applying** until the session finishes its turn. If Kandev cannot confirm the change, check the affected tasks. A session that failed to switch tries the current settings again when it becomes ready.
 
+The Assistant can still read preferences saved for the old workbench, such as panel layouts. Task Thread ignores those values. If a request includes an old preference, nothing in that request changes. Remove the old preference and try again. You can still change the font for CLI sessions.
+
 When you change personal preferences through the Assistant, the change takes effect immediately. Only your account can undo it. The shared receipt omits preference values. A later edit to the same setting blocks undo. For a collection, such as saved views, a change to another item in that collection can also block undo.
 
 You can undo a utility agent name or description, an editor name or the name of your notification provider. The shared history hides notification names. If the same request changes how a command runs or where notifications go, review the entire request before it takes effect.

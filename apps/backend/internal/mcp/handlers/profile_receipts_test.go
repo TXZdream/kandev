@@ -7,6 +7,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	agentcatalog "github.com/kandev/kandev/internal/agent/settings/catalog"
 	agentcontroller "github.com/kandev/kandev/internal/agent/settings/controller"
 	"github.com/kandev/kandev/internal/agent/settings/models"
 	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
@@ -145,4 +146,42 @@ func TestAssistantProfileHoldForcedDisable(t *testing.T) {
 	require.Zero(t, ops.writes)
 	require.Equal(t, ws.MessageTypeResponse, request(true).Type)
 	require.Equal(t, 1, ops.writes)
+}
+
+// The runtime registry replaces the default profile descriptor. Exercise both
+// tools so new routing fields cannot silently take a scalar receipt path.
+func TestAssistantProfileRuntimeRoutingHolds(t *testing.T) {
+	h, d, ctx, id, ops, _ := mcpChangeFixture(t)
+	registry, err := settingscatalog.NewRegistry(agentcatalog.Descriptors())
+	require.NoError(t, err)
+	h.SetSettingsCatalog(registry)
+	for _, tc := range []struct {
+		key   string
+		value any
+	}{
+		{"execution_grade", ""}, {"provider_kind", "openai"}, {"provider_base_url", "https://private.invalid"},
+		{"provider_api_key_secret_id", "private-key-id"}, {"mcp_selection_mode", "selected"}, {"mcp_selected_servers", []string{"private-server"}},
+	} {
+		t.Run(tc.key, func(t *testing.T) {
+			updates := map[string]any{tc.key: tc.value, "name": "private-name"}
+			for _, msg := range []*ws.Message{
+				makeWSMessage(t, ws.ActionMCPUpdateAgentProfile, map[string]any{"profile_id": id, "settings": updates}),
+				makeWSMessage(t, ws.ActionMCPUpdateSettings, map[string]any{"target": profileTarget(id), "changes": updates}),
+			} {
+				resp, err := d.Dispatch(ctx, msg)
+				require.NoError(t, err)
+				held, err := h.workflowSvc.GetHold(ctx, holdIDFrom(t, resp))
+				require.NoError(t, err)
+				require.Contains(t, held.Affected, wfmodels.HoldObject{Kind: "profile_field", ID: tc.key})
+				require.Contains(t, held.Affected, wfmodels.HoldObject{Kind: "profile_field", ID: "name"})
+				public, err := json.Marshal(held)
+				require.NoError(t, err)
+				require.NotContains(t, string(public), "private-")
+				require.Zero(t, ops.writes)
+				cancelled, err := h.CancelHold(t.Context(), "ws-parity", held.ID)
+				require.NoError(t, err)
+				require.Equal(t, wfmodels.HoldStatusCancelled, cancelled.Status)
+			}
+		})
+	}
 }

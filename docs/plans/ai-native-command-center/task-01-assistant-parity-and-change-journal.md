@@ -405,3 +405,22 @@ failed delivery followed by a successful retry. Six Chromium desktop
 and phone cases verified user clarification, timeout recovery and
 autopilot question delivery. Scoped Go lint, SQL guard and race-enabled
 store conformance passed with SQLite and isolated PostgreSQL 16.2.
+
+### Personal preferences and runtime profile coverage
+
+The SQLite settings adapter exercised 46 scalar preferences, 21 collection
+patches and two groups of three view fields. Comparing the tested keys to
+the discovery contract accounts for all 73 writable personal preferences.
+The conversation workspace selects sidebar views, active view and draft
+without changing the user's startup workspace. Tests checked the other
+workspace before and after Undo and rejected a conflicting workspace.
+
+Retain eight obsolete preferences for compatibility reads. Refuse the
+whole assistant update if it names one, including qualified keys. Desktop
+and mobile Chromium verified rejection of a mixed patch, one receipt for
+a subsequent valid change, private history and Undo after reload.
+
+The runtime registry adds six agent routing fields to the default profile
+descriptor. Both update tools held each mixed rename and routing edit
+without disclosing the value. These checks cover cancellation and preview.
+Confirming the edits and verifying their execution effects remains open.

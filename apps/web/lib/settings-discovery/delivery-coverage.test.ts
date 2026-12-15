@@ -82,3 +82,38 @@ describe("settings delivery coverage", () => {
     );
   });
 });
+
+it("requires explicit workbench exceptions without weakening writable field parity", () => {
+  const preferences = contract.domains.find((d) => d.resource_type === "user_settings")!;
+  const retired = preferences.fields.filter((f) => f.support === "exception");
+  expect(retired.map((f) => f.field_path)).toContain("saved_layouts");
+  for (const field of retired) {
+    expect(
+      SETTINGS_COVERAGE_INVENTORY.find(
+        (entry) => entry.domain === "user_settings" && entry.fieldPath === field.field_path,
+      )?.status,
+    ).toBe("exception");
+    expect(field).not.toHaveProperty("writable", true);
+  }
+  const fields = { user_settings: ["saved_layouts", "keyboard_shortcuts"] };
+  const domain = {
+    resource_type: "user_settings",
+    fields: fields.user_settings.map((field_path) => ({
+      field_path,
+      support: "exception",
+      exception_reason: "Legacy",
+      recovery: "Omit",
+    })),
+  };
+  expect(validateMutableFieldParity(fields, [domain])).toEqual([
+    "user_settings.keyboard_shortcuts: mutable DTO field is missing from catalog",
+  ]);
+  expect(
+    validateMutableFieldParity({ user_settings: ["saved_layouts"] }, [
+      {
+        resource_type: "user_settings",
+        fields: [{ field_path: "saved_layouts", support: "exception" }],
+      },
+    ]),
+  ).toHaveLength(1);
+});

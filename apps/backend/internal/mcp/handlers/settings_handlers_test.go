@@ -358,3 +358,37 @@ func TestListSettingsResourcesHonorsRequiredOptionalAndProhibitedWorkspaceSelect
 }
 
 func stringPtr(value string) *string { return &value }
+
+func TestRetiredWorkbenchPreferencesRemainDescribedButRejectMixedPatches(t *testing.T) {
+	registry, err := settingscatalog.DefaultRegistry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	h := &Handlers{settingsRegistry: registry}
+	target := settingscatalog.ResourceTarget{ResourceType: "user_settings"}
+	for _, path := range []string{"agent_tab_close_behavior", "changes_panel_layout", "saved_layouts", "review_auto_mark_on_scroll", "lsp_auto_start_languages", "lsp_status_location", "markdown_preview_by_default", "terminal_link_behavior"} {
+		key := "user_settings." + path
+		resp, err := h.handleDescribeSetting(t.Context(), makeWSMessage(t, ws.ActionMCPDescribeSetting, map[string]any{"key": key}))
+		if err != nil {
+			t.Fatal(err)
+		}
+		var body struct {
+			Support  string `json:"support"`
+			Writable bool   `json:"writable"`
+			Reason   string `json:"exception_reason"`
+			Recovery string `json:"recovery"`
+		}
+		if err := json.Unmarshal(resp.Payload, &body); err != nil {
+			t.Fatal(err)
+		}
+		if body.Support != "exception" || body.Writable || body.Reason == "" || body.Recovery == "" {
+			t.Errorf("missing retirement detail for %s: %+v", key, body)
+		}
+		for _, name := range []string{path, key} {
+			err := validateSettingsPatch(registry, target, map[string]json.RawMessage{name: json.RawMessage("null"), "terminal_font_size": json.RawMessage("15")})
+			if issue, ok := err.(*settingsRequestError); !ok || issue.Code != "setting_not_writable" || issue.Key != key {
+				t.Errorf("mixed patch for %s: %v", name, err)
+			}
+		}
+	}
+}

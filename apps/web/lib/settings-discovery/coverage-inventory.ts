@@ -137,6 +137,17 @@ const exception = ({
   recovery,
 });
 
+const retiredWorkbenchPreferences = new Set([
+  "agent_tab_close_behavior",
+  "changes_panel_layout",
+  "saved_layouts",
+  "review_auto_mark_on_scroll",
+  "lsp_auto_start_languages",
+  "lsp_status_location",
+  "markdown_preview_by_default",
+  "terminal_link_behavior",
+]);
+
 // This list is intentionally maintained from UI and domain inputs rather than
 // generated from the runtime catalog. The adapter slices in this change bind
 // each listed eligible control to the compact settings contract.
@@ -227,12 +238,16 @@ const UI_SETTINGS_COVERAGE_INVENTORY: SettingsCoverageEvidence[] = [
   userSettingField("keyboard-shortcuts", "keyboard_shortcuts", "keyboard-shortcuts-card.tsx"),
   userSettingField("escape-cancels-agent", "escape_cancels_agent", "general-settings.tsx"),
   userSettingField("terminal", "terminal_font_size", "terminal-settings.tsx"),
-  supported(
-    "user-settings-saved-layouts",
-    "user_settings",
-    "saved_layouts",
-    source(USER_DTO_SOURCE),
-    USER_TASK,
+  ...Array.from(retiredWorkbenchPreferences, (fieldPath) =>
+    exception({
+      id: `user-settings-${fieldPath.replaceAll("_", "-")}`,
+      domain: "user_settings",
+      fieldPath,
+      category: "read-only",
+      reason: "Task Thread no longer uses this workbench preference.",
+      recovery: "Omit this key when updating personal settings.",
+      sourcePaths: source(USER_DTO_SOURCE, "apps/web/components/task-thread/task-thread.tsx"),
+    }),
   ),
   userSettingField("utility-defaults", "default_utility_model", "utility-agents-settings.tsx"),
   supported(
@@ -557,8 +572,28 @@ export const SETTINGS_COVERAGE_INVENTORY: SettingsCoverageEvidence[] = [
 
 type SettingsContractDomain = {
   resource_type: string;
-  fields: Array<{ field_path: string; support: string; writable?: boolean }>;
+  fields: Array<{
+    field_path: string;
+    support: string;
+    writable?: boolean;
+    exception_reason?: string;
+    recovery?: string;
+  }>;
 };
+
+function matchesMutableFieldContract(
+  resourceType: string,
+  field: SettingsContractDomain["fields"][number],
+): boolean {
+  if (resourceType === "user_settings" && retiredWorkbenchPreferences.has(field.field_path)) {
+    return (
+      field.support === "exception" &&
+      !field.writable &&
+      Boolean(field.exception_reason?.trim() && field.recovery?.trim())
+    );
+  }
+  return field.support === "supported" && field.writable === true;
+}
 
 export function validateMutableFieldParity(
   actualFields: Record<string, string[]>,
@@ -573,7 +608,7 @@ export function validateMutableFieldParity(
     }
     const catalogFields = new Set(
       domain.fields
-        .filter((field) => field.support === "supported" && field.writable)
+        .filter((field) => matchesMutableFieldContract(resourceType, field))
         .map((field) => field.field_path),
     );
     for (const fieldPath of fields) {
