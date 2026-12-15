@@ -3001,54 +3001,6 @@ func isTerminalStepCompleteSession(state models.TaskSessionState) bool {
 	return false
 }
 
-// resolveStepCompleteTarget loads the session + task the signal applies to
-// and runs the up-front validation (ownership, terminal-state guard,
-// workflow-step presence). Returns a populated session+task pair on success,
-// or a ready-to-send WS error envelope (and its marshal error if any) on
-// any failed precondition.
-func (h *Handlers) resolveStepCompleteTarget(
-	ctx context.Context, msg *ws.Message, taskID, sessionID string,
-) (*models.TaskSession, *models.Task, *ws.Message, error) {
-	session, err := h.sessionRepo.GetTaskSession(ctx, sessionID)
-	if err != nil {
-		// Session repo has no exported not-found sentinel; classify by
-		// substring and treat anything else as transient so the agent
-		// retries instead of abandoning the session.
-		if strings.Contains(err.Error(), "not found") {
-			errMsg, mErr := ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "session not found", nil)
-			return nil, nil, errMsg, mErr
-		}
-		h.logger.Error("step_complete: failed to load session",
-			zap.String("session_id", sessionID), zap.Error(err))
-		errMsg, mErr := ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "failed to load session", nil)
-		return nil, nil, errMsg, mErr
-	}
-	if session.TaskID != taskID {
-		errMsg, mErr := ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "session does not belong to task", nil)
-		return nil, nil, errMsg, mErr
-	}
-
-	task, err := h.taskSvc.GetTask(ctx, taskID)
-	if err != nil {
-		// Task repo exports ErrTaskNotFound; anything else is a transient
-		// load failure that the agent should retry rather than interpret
-		// as "task gone".
-		if errors.Is(err, taskrepo.ErrTaskNotFound) {
-			errMsg, mErr := ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "task not found", nil)
-			return nil, nil, errMsg, mErr
-		}
-		h.logger.Error("step_complete: failed to load task",
-			zap.String("task_id", taskID), zap.Error(err))
-		errMsg, mErr := ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "failed to load task", nil)
-		return nil, nil, errMsg, mErr
-	}
-	if task.WorkflowStepID == "" {
-		errMsg, mErr := ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "task has no current workflow step", nil)
-		return nil, nil, errMsg, mErr
-	}
-	return session, task, nil, nil
-}
-
 // publishStepCompletionEvent emits the bus event the orchestrator's
 // out-of-band subscriber listens for. If publish fails the bag is already
 // persisted but the subscriber will not fire — surface the error to the

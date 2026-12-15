@@ -170,7 +170,7 @@ func TestHandleStepComplete_MissingFields(t *testing.T) {
 		t.Run(tc.name, func(t *testing.T) {
 			h := &Handlers{logger: testLogger(t).WithFields()}
 			msg := makeWSMessage(t, ws.ActionMCPStepComplete, tc.payload)
-			resp, err := h.handleStepComplete(context.Background(), msg)
+			resp, err := h.handleStepComplete(stepCompleteTestContext(context.Background(), msg), msg)
 			require.NoError(t, err)
 			assertWSError(t, resp, tc.want)
 		})
@@ -191,7 +191,7 @@ func TestHandleStepComplete_SessionDoesNotBelongToTask(t *testing.T) {
 		"session_id": "session-owner",
 		"summary":    "wrong task",
 	})
-	resp, err := h.handleStepComplete(context.Background(), msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(context.Background(), msg), msg)
 	require.NoError(t, err)
 	assertWSError(t, resp, ws.ErrorCodeValidation)
 	assert.Empty(t, bus.events, "ownership rejection must not publish an event")
@@ -219,7 +219,7 @@ func TestHandleStepComplete_TerminalSessionRejected(t *testing.T) {
 				"session_id": "session-term",
 				"summary":    "too late",
 			})
-			resp, err := h.handleStepComplete(context.Background(), msg)
+			resp, err := h.handleStepComplete(stepCompleteTestContext(context.Background(), msg), msg)
 			require.NoError(t, err)
 			assertWSError(t, resp, ws.ErrorCodeValidation)
 			assert.Empty(t, bus.events, "terminal-session rejection must not publish")
@@ -261,7 +261,7 @@ func TestHandleStepComplete_RejectsSignalFromMovedTurn(t *testing.T) {
 		"summary":    "late reviewer signal",
 	})
 
-	resp, err := h.handleStepComplete(ctx, msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 	require.NoError(t, err)
 	assertWSError(t, resp, ws.ErrorCodeValidation)
 	assert.Empty(t, bus.events, "a signal from a moved turn must not publish")
@@ -291,7 +291,7 @@ func TestHandleStepComplete_FirstCallAccepted(t *testing.T) {
 		"summary":    "implementation finished",
 		"handoff":    "tests next",
 	})
-	resp, err := h.handleStepComplete(context.Background(), msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(context.Background(), msg), msg)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 	assert.Equal(t, ws.MessageTypeResponse, resp.Type)
@@ -363,7 +363,7 @@ func TestHandleStepComplete_DedupRunningNoRepublish(t *testing.T) {
 		"session_id": "session-dup",
 		"summary":    "second call (same step)",
 	})
-	resp, err := h.handleStepComplete(ctx, msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 	assert.Equal(t, ws.MessageTypeResponse, resp.Type)
@@ -409,7 +409,7 @@ func TestHandleStepComplete_DuplicateCallDoesNotOverwriteHandoffOrBlockers(t *te
 		"handoff":    "second handoff should not land",
 		"blockers":   "second blockers should not land",
 	})
-	resp, err := h.handleStepComplete(ctx, msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 
@@ -452,7 +452,7 @@ func TestHandleStepComplete_DedupWaitingRepublishes(t *testing.T) {
 		"session_id": "session-retry",
 		"summary":    "retry after publish failure",
 	})
-	resp, err := h.handleStepComplete(ctx, msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 	assert.Equal(t, ws.MessageTypeResponse, resp.Type)
@@ -511,7 +511,7 @@ func TestHandleStepComplete_ConcurrentCallsClaimOneSignal(t *testing.T) {
 	results := make(chan result, len(messages))
 	for _, msg := range messages {
 		go func(msg *ws.Message) {
-			response, err := h.handleStepComplete(ctx, msg)
+			response, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 			results <- result{response: response, err: err}
 		}(msg)
 	}

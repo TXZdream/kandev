@@ -88,7 +88,7 @@ func sendStepComplete(t *testing.T, h *Handlers, taskID, sessionID, summary, han
 	msg := makeWSMessage(t, ws.ActionMCPStepComplete, map[string]interface{}{
 		"task_id": taskID, "session_id": sessionID, "summary": summary, "handoff": handoff,
 	})
-	response, err := h.handleStepComplete(t.Context(), msg)
+	response, err := h.handleStepComplete(stepCompleteTestContext(t.Context(), msg), msg)
 	require.NoError(t, err)
 	var payload map[string]interface{}
 	require.NoError(t, json.Unmarshal(response.Payload, &payload))
@@ -404,7 +404,7 @@ func TestHandleStepComplete_ReceiptDeniedToForeignCaller(t *testing.T) {
 	msg := makeWSMessage(t, ws.ActionMCPStepComplete, map[string]interface{}{
 		"task_id": "task-b", "session_id": "session-a", "summary": "steal",
 	})
-	response, err := h.handleStepComplete(t.Context(), msg)
+	response, err := h.handleStepComplete(stepCompleteTestContext(t.Context(), msg), msg)
 	require.NoError(t, err)
 	assertWSError(t, response, ws.ErrorCodeValidation)
 	require.NotContains(t, string(response.Payload), first["signal_id"].(string))

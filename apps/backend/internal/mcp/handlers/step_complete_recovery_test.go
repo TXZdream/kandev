@@ -47,7 +47,7 @@ func TestHandleStepComplete_StaleTurnRecoveryGuidance(t *testing.T) {
 			})
 
 			for attempt := 0; attempt < 2; attempt++ {
-				resp, callErr := h.handleStepComplete(ctx, msg)
+				resp, callErr := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 				require.NoError(t, callErr)
 				require.NotNil(t, resp)
 
@@ -93,7 +93,7 @@ func TestHandleStepComplete_FreshTurnAfterStepChange(t *testing.T) {
 		"session_id": "session-fresh-recovery",
 		"summary":    "late reviewer signal",
 	})
-	staleResp, err := h.handleStepComplete(ctx, staleMsg)
+	staleResp, err := h.handleStepComplete(stepCompleteTestContext(ctx, staleMsg), staleMsg)
 	require.NoError(t, err)
 	assertWSError(t, staleResp, ws.ErrorCodeValidation)
 
@@ -103,7 +103,7 @@ func TestHandleStepComplete_FreshTurnAfterStepChange(t *testing.T) {
 		"session_id": "session-fresh-recovery",
 		"summary":    "work step finished",
 	})
-	freshResp, err := h.handleStepComplete(ctx, freshMsg)
+	freshResp, err := h.handleStepComplete(stepCompleteTestContext(ctx, freshMsg), freshMsg)
 	require.NoError(t, err)
 
 	var payload map[string]interface{}

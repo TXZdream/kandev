@@ -30,7 +30,7 @@ func TestHandleStepComplete_TruncatesOversizedHandoff(t *testing.T) {
 		"summary":    "done",
 		"handoff":    oversized,
 	})
-	resp, err := h.handleStepComplete(context.Background(), msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(context.Background(), msg), msg)
 	require.NoError(t, err)
 
 	var payload map[string]interface{}
@@ -67,7 +67,7 @@ func TestHandleStepComplete_WhitespacePaddedHandoffTrimsBeforeMeasuring(t *testi
 		"summary":    "done",
 		"handoff":    padded,
 	})
-	resp, err := h.handleStepComplete(context.Background(), msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(context.Background(), msg), msg)
 	require.NoError(t, err)
 
 	var payload map[string]interface{}
@@ -100,7 +100,7 @@ func TestHandleStepComplete_TruncatesBothFieldsInOrder(t *testing.T) {
 		"handoff":    oversized,
 		"blockers":   oversized,
 	})
-	resp, err := h.handleStepComplete(context.Background(), msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(context.Background(), msg), msg)
 	require.NoError(t, err)
 
 	var payload map[string]interface{}
@@ -123,7 +123,7 @@ func TestHandleStepComplete_NoTruncationOmitsFields(t *testing.T) {
 		"summary":    "done",
 		"handoff":    "short",
 	})
-	resp, err := h.handleStepComplete(context.Background(), msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(context.Background(), msg), msg)
 	require.NoError(t, err)
 
 	var payload map[string]interface{}
@@ -159,7 +159,7 @@ func TestHandleStepComplete_DuplicateReportsNoTruncation(t *testing.T) {
 		"summary":    "second call",
 		"handoff":    oversized,
 	})
-	resp, err := h.handleStepComplete(ctx, msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 	require.NoError(t, err)
 
 	var payload map[string]interface{}

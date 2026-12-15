@@ -352,3 +352,11 @@ The three focused Go suites passed 55 tests. The storage run passed
 and isolated PostgreSQL 16.2. All 44 desktop and mobile assistant parity
 tests passed. Go lint, scoped web lint, fast type checking, specification
 and public documentation validation passed.
+
+Step completion now requires the server-bound task, session and
+workspace and current task write access before reading a prior outcome,
+claiming a signal or publishing an event. The dispatch test verifies
+rejection without a principal, with an unrelated task, session or
+workspace, and with viewer access. Rejections leave no signal or event.
+The full MCP handler and server suites passed 1,421 top-level tests.
+Scoped Go lint passed.

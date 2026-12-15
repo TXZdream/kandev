@@ -103,7 +103,7 @@ func TestHandleStepComplete_AdvancesFieldReflectsAutoAdvanceRequiresSignal(t *te
 				"session_id": "session-advances",
 				"summary":    "implementation finished",
 			})
-			resp, err := h.handleStepComplete(ctx, msg)
+			resp, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 			require.NoError(t, err)
 			require.NotNil(t, resp)
 
@@ -186,7 +186,7 @@ func TestHandleStepComplete_SignalGatedStepWithoutMoveActionDoesNotAdvance(t *te
 				"session_id": "session-no-move",
 				"summary":    "implementation finished",
 			})
-			resp, err := h.handleStepComplete(ctx, msg)
+			resp, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 			require.NoError(t, err)
 			require.NotNil(t, resp)
 
@@ -229,7 +229,7 @@ func TestHandleStepComplete_AdvancesFieldOmittedOnLookupFailure(t *testing.T) {
 		"session_id": "session-no-step",
 		"summary":    "implementation finished",
 	})
-	resp, err := h.handleStepComplete(ctx, msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 	require.NoError(t, err)
 	require.NotNil(t, resp)
 

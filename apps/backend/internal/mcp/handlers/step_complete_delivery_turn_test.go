@@ -28,7 +28,7 @@ func TestHandleStepComplete_DeliveryFallbackStaleEntry(t *testing.T) {
 	bus := &mcpRecordingEventBus{}
 	h := newStepCompleteHandler(t, svc, repo, bus)
 	msg := makeWSMessage(t, ws.ActionMCPStepComplete, map[string]interface{}{"task_id": "entry-task", "session_id": "entry-session", "summary": "stale-entry signal"})
-	resp, err := h.handleStepComplete(ctx, msg)
+	resp, err := h.handleStepComplete(stepCompleteTestContext(ctx, msg), msg)
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -70,7 +70,7 @@ func TestHandleStepComplete_DeliveryFallbackTurn(t *testing.T) {
 				bus := &mcpRecordingEventBus{}
 				h := newStepCompleteHandler(t, svc, repo, bus)
 				msg := makeWSMessage(t, ws.ActionMCPStepComplete, map[string]interface{}{"task_id": "task", "session_id": "session", "summary": "complete"})
-				response, err := h.handleStepComplete(t.Context(), msg)
+				response, err := h.handleStepComplete(stepCompleteTestContext(t.Context(), msg), msg)
 				require.NoError(t, err)
 				var payload map[string]interface{}
 				require.NoError(t, json.Unmarshal(response.Payload, &payload))
@@ -93,7 +93,7 @@ func TestHandleStepComplete_DeliveryFallbackTurn(t *testing.T) {
 					task.WorkflowStepID = step
 					require.NoError(t, repo.UpdateTask(t.Context(), task))
 				}
-				response, err = h.handleStepComplete(t.Context(), msg)
+				response, err = h.handleStepComplete(stepCompleteTestContext(t.Context(), msg), msg)
 				require.NoError(t, err)
 				assertWSError(t, response, ws.ErrorCodeValidation)
 				require.Len(t, bus.events, 1, "stale entry must not emit an additional signal")
