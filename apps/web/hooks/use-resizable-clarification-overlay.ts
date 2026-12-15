@@ -337,11 +337,10 @@ function canExpandToHost(hostHeight: number | null, panelHeight: number): boolea
 function useResizeDrag(
   pinned: boolean,
   containerRef: RefObject<HTMLDivElement | null>,
-  hostHeight: number | null,
-  initialCap: number,
-  minHeight: number,
+  bounds: { hostHeight: number | null; initialCap: number; minHeight: number },
   setSize: Dispatch<SetStateAction<ClarificationPanelSize>>,
 ) {
+  const { hostHeight, initialCap, minHeight } = bounds;
   const isDragging = useRef(false);
   const hasMoved = useRef(false);
   const startY = useRef(0);
@@ -464,9 +463,7 @@ export function useResizableClarificationOverlay({
   const handleMouseDown = useResizeDrag(
     pinned,
     containerElementRef,
-    hostHeight,
-    initialCap,
-    minHeight,
+    { hostHeight, initialCap, minHeight },
     setSize,
   );
 

@@ -28,7 +28,8 @@ export function TodayTaskRow({
   const permission =
     (task.task_pending_action ?? task.primary_session_pending_action) === "permission";
   const reason = permission ? t("task:permissionRequested") : t("task:blocked");
-  const Icon = attention ? IconAlertCircle : showOutcome ? IconCircleCheck : IconLoader2;
+  const progressIcon = showOutcome ? IconCircleCheck : IconLoader2;
+  const Icon = attention ? IconAlertCircle : progressIcon;
   const summary = attention ? reason : (outcome ?? firstSentence(task.description ?? ""));
   return (
     <TaskLink

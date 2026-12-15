@@ -5,6 +5,8 @@ import {
   type ExternalVcsFileURLInput,
 } from "./external-vcs-file-url";
 
+const gitlabHost = "https://gitlab.example.com";
+
 const githubRepository = {
   provider: "github",
   provider_host: "https://github.com",
@@ -34,7 +36,7 @@ describe("published branch routes", () => {
     ).toBe("https://github.com/acme/web/tree/feature/share%231");
     const gitlab = {
       provider: "gitlab",
-      provider_host: "https://gitlab.example.com",
+      provider_host: gitlabHost,
       provider_owner: gitlabOwner,
       provider_name: "api",
       remote_url: "https://gitlab.example.com/platform/tools/api.git",
@@ -109,7 +111,7 @@ describe("resolveExternalVcsFileURL provider routes", () => {
       name: "self-hosted GitLab SCP clone identity",
       repository: {
         provider: "gitlab",
-        provider_host: "https://gitlab.example.com",
+        provider_host: gitlabHost,
         provider_owner: gitlabOwner,
         provider_name: "api",
         remote_url: "git@gitlab.example.com:platform/tools/api.git",
@@ -288,7 +290,7 @@ describe("resolveExternalVcsFileURL SSH identity validation", () => {
       resolve({
         repository: {
           provider: "gitlab",
-          provider_host: "https://gitlab.example.com",
+          provider_host: gitlabHost,
           provider_owner: gitlabOwner,
           provider_name: "api",
           remote_url: "git@gitlab.attacker.example:platform/tools/api.git",
@@ -306,7 +308,7 @@ describe("resolveExternalVcsFileURL SSH identity validation", () => {
       resolve({
         repository: {
           provider: "gitlab",
-          provider_host: "https://gitlab.example.com",
+          provider_host: gitlabHost,
           provider_owner: gitlabOwner,
           provider_name: "api",
           remote_url,

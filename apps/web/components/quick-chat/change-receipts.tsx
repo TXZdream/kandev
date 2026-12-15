@@ -2,6 +2,7 @@
 
 import { useEffect, useState } from "react";
 import { IconArrowBackUp, IconCheck, IconLoader2 } from "@tabler/icons-react";
+import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { profileFieldLabels } from "@/components/assistant-holds/hold-action-name";
@@ -15,6 +16,14 @@ import type { WorkspaceChange } from "@/lib/types/workspace-change";
 
 /** Receipts beyond this count stay in the workspace history, not the chat. */
 const VISIBLE_RECEIPTS = 3;
+const PROFILE_EDIT = "agent_profile.update";
+const WORKSPACE_EDIT = "workspace.defaults";
+const EDIT_KINDS = new Set<WorkspaceChange["kind"]>([
+  "task.update",
+  PROFILE_EDIT,
+  WORKSPACE_EDIT,
+  "workflow.update",
+]);
 /** After this long, an applying change is reported as waiting for the next reply. */
 const APPLY_ACK_TIMEOUT_MS = 30_000;
 const EMPTY: WorkspaceChange[] = [];
@@ -49,6 +58,25 @@ function useRepositoryBaseLabel() {
   };
 }
 
+function describeAgentChange(change: WorkspaceChange, t: TFunction<"chat">) {
+  if (change.kind === "agent.supports_mcp") {
+    const enabled = (change.after as { supports_mcp?: boolean } | null)?.supports_mcp;
+    return t(enabled ? "changeReceiptAgentSupportOn" : "changeReceiptAgentSupportOff", {
+      name: snapshotText(change.after, "agent_name"),
+    });
+  }
+  if (change.kind === "agent_profile_mcp.enabled") {
+    const enabled = (change.after as { enabled?: boolean } | null)?.enabled;
+    return t(enabled ? "changeReceiptMCPEnabled" : "changeReceiptMCPDisabled", {
+      name: snapshotText(change.after, "profile_name"),
+    });
+  }
+  if (change.kind === PROFILE_EDIT) {
+    return t("changeReceiptAgentProfile", { name: snapshotText(change.after, "profile_name") });
+  }
+  return undefined;
+}
+
 /** One-line localized summary of a journaled change. */
 export function useReceiptSummary(change: WorkspaceChange): string {
   const { t } = useTranslation("chat");
@@ -66,21 +94,8 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   if (change.kind === "workflow_step.create") {
     return t("changeReceiptStepCreated", { name: stepName(change) });
   }
-  if (change.kind === "agent.supports_mcp") {
-    const enabled = (change.after as { supports_mcp?: boolean } | null)?.supports_mcp;
-    return t(enabled ? "changeReceiptAgentSupportOn" : "changeReceiptAgentSupportOff", {
-      name: snapshotText(change.after, "agent_name"),
-    });
-  }
-  if (change.kind === "agent_profile_mcp.enabled") {
-    const enabled = (change.after as { enabled?: boolean } | null)?.enabled;
-    return t(enabled ? "changeReceiptMCPEnabled" : "changeReceiptMCPDisabled", {
-      name: snapshotText(change.after, "profile_name"),
-    });
-  }
-  if (change.kind === "agent_profile.update") {
-    return t("changeReceiptAgentProfile", { name: snapshotText(change.after, "profile_name") });
-  }
+  const agentSummary = describeAgentChange(change, t);
+  if (agentSummary !== undefined) return agentSummary;
   if (change.kind === "task.update") {
     return t("changeReceiptTaskUpdated", { task: snapshotText(change.after, "task_title") });
   }
@@ -97,7 +112,7 @@ export function useReceiptSummary(change: WorkspaceChange): string {
       workflow: snapshotText(change.after, "workflow_name"),
     });
   }
-  if (change.kind === "workspace.defaults") {
+  if (change.kind === WORKSPACE_EDIT) {
     const workspace = snapshotText(change.after, "workspace_name");
     if (!isAgentOnlyEdit(change.after)) return t("changeReceiptWorkspaceUpdated", { workspace });
     const agent = workspaceValue(change.after, "default_agent_profile_id");
@@ -133,7 +148,7 @@ function workspaceValue(snapshot: unknown, field: string) {
 
 function useEditLabels(kind: WorkspaceChange["kind"]): Record<string, string> {
   const { t } = useTranslation();
-  if (kind === "workspace.defaults")
+  if (kind === WORKSPACE_EDIT)
     return {
       name: t("workspaces:workspaceName"),
       description: t("task:description"),
@@ -149,7 +164,7 @@ function useEditLabels(kind: WorkspaceChange["kind"]): Record<string, string> {
       prompt: t("workflows:workflowPrompt"),
       agent_profile_id: t("workflows:agentProfile"),
     };
-  if (kind === "agent_profile.update") return profileFieldLabels(t);
+  if (kind === PROFILE_EDIT) return profileFieldLabels(t);
   return {
     title: t("common:title"),
     description: t("task:description"),
@@ -160,10 +175,10 @@ function useEditLabels(kind: WorkspaceChange["kind"]): Record<string, string> {
 
 function EditDetails({ change }: { change: WorkspaceChange }) {
   const { t } = useTranslation();
-  const profile = change.kind === "agent_profile.update";
+  const profile = change.kind === PROFILE_EDIT;
   const labels = useEditLabels(change.kind);
   function display(snapshot: unknown, field: string) {
-    if (change.kind === "workspace.defaults") return workspaceValue(snapshot, field);
+    if (change.kind === WORKSPACE_EDIT) return workspaceValue(snapshot, field);
     if (!profile) return snapshotText(snapshot, field);
     const value = (snapshot as { fields?: Record<string, unknown> } | null)?.fields?.[field];
     if (typeof value === "boolean")
@@ -175,7 +190,7 @@ function EditDetails({ change }: { change: WorkspaceChange }) {
       {Object.entries(labels).map(([field, label]) => {
         let before = display(change.before, field);
         let after = display(change.after, field);
-        if (change.kind === "workspace.defaults" && before === after) {
+        if (change.kind === WORKSPACE_EDIT && before === after) {
           before = snapshotText(change.before, field);
           after = snapshotText(change.after, field);
         }
@@ -276,11 +291,7 @@ export function ChangeReceipt({
           </Button>
         )}
       </div>
-      {(change.kind === "task.update" ||
-        change.kind === "workspace.defaults" ||
-        change.kind === "agent_profile.update" ||
-        change.kind === "workflow.update") &&
-        !undone && <EditDetails change={change} />}
+      {EDIT_KINDS.has(change.kind) && !undone && <EditDetails change={change} />}
       {applyState ? (
         <p role="status" className="pl-6 text-xs text-muted-foreground">
           {applyState === "applying"

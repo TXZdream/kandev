@@ -18,9 +18,10 @@ const ACTION_KEYS: Record<string, string> = {
 };
 
 export function holdActionName(hold: AssistantHold, t: (key: string) => string): string {
+  const target = hold.affected[0]?.kind;
   if (
     hold.action === "mcp.update_agent" ||
-    (hold.action === "mcp.update_settings" && hold.affected[0]?.kind === "agent")
+    (hold.action === "mcp.update_settings" && target === "agent")
   ) {
     return t(
       hold.affected.some((item) => item.kind === "clear_path")
@@ -29,11 +30,10 @@ export function holdActionName(hold: AssistantHold, t: (key: string) => string):
     );
   }
   if (hold.action === "mcp.update_settings") {
-    if (hold.affected[0]?.kind === "agent_profile") return t("agents:editProfile");
-    if (hold.affected[0]?.kind === "agent_profile_mcp") return t("chat:holdMCPReplace");
-    if (hold.affected[0]?.kind === "executor") return t("chat:holdActionUpdateExecutor");
-    if (hold.affected[0]?.kind === "executor_profile")
-      return t("chat:holdActionUpdateExecutorProfile");
+    if (target === "agent_profile") return t("agents:editProfile");
+    if (target === "agent_profile_mcp") return t("chat:holdMCPReplace");
+    if (target === "executor") return t("chat:holdActionUpdateExecutor");
+    if (target === "executor_profile") return t("chat:holdActionUpdateExecutorProfile");
   }
   const key = ACTION_KEYS[hold.action];
   return key ? t(key) : hold.summary;
@@ -101,16 +101,20 @@ export function holdAffectedNames(hold: AssistantHold, t: (key: string) => strin
         return t(item.id === "on" ? "settings:mcpEnabled" : "settings:mcpDisabled");
       if (item.kind === "mcp_set") return `${t("chat:holdMCPSet")} ${item.id}`;
       if (item.kind === "mcp_remove") return `${t("chat:holdMCPRemove")} ${item.id}`;
-      if (
-        item.kind === "executor_field" &&
-        item.id === "owner_user_id" &&
-        hold.action === "mcp.update_settings" &&
-        hold.affected[0]?.kind === "executor"
-      )
-        return t("executors:ownershipExecutor");
-      const key = item.kind === "executor_field" ? EXECUTOR_FIELDS[item.id] : undefined;
+      if (item.kind !== "executor_field") return item.name || item.id;
+      const key = executorLabel(hold, item.id);
       return key ? t(key) : item.name || item.id;
     })
     .filter(Boolean)
     .join(", ");
+}
+
+function executorLabel(hold: AssistantHold, id: string) {
+  if (
+    id === "owner_user_id" &&
+    hold.action === "mcp.update_settings" &&
+    hold.affected[0]?.kind === "executor"
+  )
+    return "executors:ownershipExecutor";
+  return EXECUTOR_FIELDS[id];
 }

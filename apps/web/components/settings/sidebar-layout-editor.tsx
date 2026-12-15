@@ -234,16 +234,7 @@ export function SidebarLayoutEditor({ embedded = false }: { embedded?: boolean }
     requestGenerationsRef: actions.requestGenerationsRef,
     onOperationError: actions.setOperationError,
   });
-  const [newSectionName, setNewSectionName] = useState("");
-  const [pickerNodeId, setPickerNodeId] = useState<string | null>(null);
-  const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
-  const [pickerQuery, setPickerQuery] = useState("");
-  useEffect(() => {
-    setNewSectionName("");
-    setPickerNodeId(null);
-    setFocusedNodeId(null);
-    setPickerQuery("");
-  }, [draftState.workspaceId]);
+  const controls = useSidebarEditorControls(draftState.workspaceId);
   const applyDraftOperation = useCallback(
     (operation: DraftOperation) => {
       const applied = actions.applyDraftOperation(operation);
@@ -291,19 +282,19 @@ export function SidebarLayoutEditor({ embedded = false }: { embedded?: boolean }
       latestLoading={save.latestLoading}
       operationError={actions.operationError}
       isMobile={isMobile}
-      newSectionName={newSectionName}
-      setNewSectionName={setNewSectionName}
-      pickerNodeId={pickerNodeId}
-      focusedNodeId={focusedNodeId}
-      setPickerNodeId={setPickerNodeId}
-      pickerQuery={pickerQuery}
-      setPickerQuery={setPickerQuery}
+      newSectionName={controls.newSectionName}
+      setNewSectionName={controls.setNewSectionName}
+      pickerNodeId={controls.pickerNodeId}
+      focusedNodeId={controls.focusedNodeId}
+      setPickerNodeId={controls.setPickerNodeId}
+      pickerQuery={controls.pickerQuery}
+      setPickerQuery={controls.setPickerQuery}
       onApply={applyDraftOperation}
       onSetNameDraft={actions.setNameDraft}
       onCommitName={onCommitName}
       onLoadLatest={save.loadLatest}
       onReset={onReset}
-      onSetFocusedNodeId={setFocusedNodeId}
+      onSetFocusedNodeId={controls.setFocusedNodeId}
       t={t}
       showHeader={!embedded}
     />
@@ -314,4 +305,27 @@ function useRefValue(value: SidebarLayout) {
   const ref = useMemo(() => ({ current: value }), []);
   ref.current = value;
   return ref;
+}
+
+function useSidebarEditorControls(workspaceId: string | null | undefined) {
+  const [newSectionName, setNewSectionName] = useState("");
+  const [pickerNodeId, setPickerNodeId] = useState<string | null>(null);
+  const [focusedNodeId, setFocusedNodeId] = useState<string | null>(null);
+  const [pickerQuery, setPickerQuery] = useState("");
+  useEffect(() => {
+    setNewSectionName("");
+    setPickerNodeId(null);
+    setFocusedNodeId(null);
+    setPickerQuery("");
+  }, [workspaceId]);
+  return {
+    newSectionName,
+    setNewSectionName,
+    pickerNodeId,
+    setPickerNodeId,
+    focusedNodeId,
+    setFocusedNodeId,
+    pickerQuery,
+    setPickerQuery,
+  };
 }

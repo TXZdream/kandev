@@ -2,6 +2,8 @@ import { expect, it } from "vitest";
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 import { holdActionName, holdAffectedNames } from "./hold-action-name";
 
+const updateSettings = "mcp.update_settings";
+
 it("localizes executor changes while keeping names and plugin IDs as data", () => {
   const hold = {
     action: "mcp.update_executor_profile",
@@ -13,7 +15,7 @@ it("localizes executor changes while keeping names and plugin IDs as data", () =
   const t = (key: string) => key;
   expect(holdActionName(hold, t)).toBe("chat:holdActionUpdateExecutorProfile");
   expect(holdAffectedNames(hold, t)).toBe("Builder, executors:prepareScript");
-  const settings = { ...hold, action: "mcp.update_settings" };
+  const settings = { ...hold, action: updateSettings };
   expect(holdActionName(settings, t)).toBe("chat:holdActionUpdateExecutorProfile");
   const executor = {
     ...settings,
@@ -35,7 +37,7 @@ it("localizes executor changes while keeping names and plugin IDs as data", () =
 
 it("identifies replacements and removals through both MCP settings tools", () => {
   const t = (key: string) => key;
-  for (const action of ["mcp.update_settings", "mcp.update_mcp_config"]) {
+  for (const action of [updateSettings, "mcp.update_mcp_config"]) {
     const hold = {
       action,
       affected: [
@@ -54,7 +56,7 @@ it("identifies replacements and removals through both MCP settings tools", () =>
 
 it("names every part of a mixed profile request through both tools", () => {
   const t = (key: string) => key;
-  for (const action of ["mcp.update_settings", "mcp.update_agent_profile"]) {
+  for (const action of [updateSettings, "mcp.update_agent_profile"]) {
     const hold = {
       action,
       affected: [
@@ -70,7 +72,7 @@ it("names every part of a mixed profile request through both tools", () => {
 
 it("distinguishes clearing an agent path from setting one without showing the path", () => {
   const t = (key: string) => key;
-  for (const action of ["mcp.update_agent", "mcp.update_settings"]) {
+  for (const action of ["mcp.update_agent", updateSettings]) {
     const hold = {
       action,
       affected: [{ kind: "agent", id: "a", name: "Builder" }],
