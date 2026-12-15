@@ -56,7 +56,7 @@ export function CommandPanelScopeSwitcher({
     <div
       role="tablist"
       aria-label={t("common:commandPaletteMode")}
-      className="mr-1 flex h-10 max-w-full shrink-0 items-stretch gap-0.5 overflow-x-auto"
+      className="mr-1 flex h-10 max-w-full shrink-0 items-stretch gap-0.5 overflow-x-auto max-md:basis-full max-md:px-1"
     >
       {SCOPE_OPTIONS.map((scope) => {
         const active = mode === scope.mode;
