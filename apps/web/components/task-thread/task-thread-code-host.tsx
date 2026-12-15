@@ -3,7 +3,10 @@
 import { IconGitBranch } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/components/state-provider";
+import { PRStatusChip } from "@/components/github/pr-status-chip";
+import { normalizeTaskPRs, PRTaskIcon } from "@/components/github/pr-task-icon";
 import { useGitHubStatus } from "@/hooks/domains/github/use-github-status";
+import { getTaskPRsForCurrentWorkspace } from "@/hooks/domains/github/use-task-pr-tooltip-hydration";
 import { useGitLabStatus } from "@/hooks/domains/gitlab/use-gitlab-status";
 import { codeHostUnavailable, taskCodeHosts } from "@/lib/task-thread/code-host";
 import type { Repository, Task } from "@/lib/types/http";
@@ -52,4 +55,16 @@ export function TaskThreadCodeHostNote({
       <span className="shrink-0">{t("taskThreadCodeHostUnavailable")}</span>
     </span>
   );
+}
+
+/**
+ * The task's pull request status. A single merged or closed PR stays visible
+ * as its state icon, so the PR remains one click away after it settles.
+ */
+export function TaskThreadPRStatus({ taskId }: { taskId: string }) {
+  const settledOnly = useAppStore((state) => {
+    const prs = normalizeTaskPRs(getTaskPRsForCurrentWorkspace(state, taskId));
+    return prs.length === 1 && (prs[0].state === "merged" || prs[0].state === "closed");
+  });
+  return settledOnly ? <PRTaskIcon taskId={taskId} /> : <PRStatusChip taskId={taskId} />;
 }

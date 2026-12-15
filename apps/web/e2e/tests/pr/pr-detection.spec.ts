@@ -322,11 +322,11 @@ test.describe("PR auto-detection", () => {
       },
     ]);
 
-    // --- Verify the Task Thread PR chip updates to merged state ---
-    // The backend poller (every 30s) syncs the merged state and broadcasts
-    // via WS. Assert the semantic state rather than an icon styling class.
-    await expect(session.threadPRChip()).toHaveAttribute("data-pr-state", "merged", {
-      timeout: 90_000,
-    });
+    // --- Verify the Task Thread header shows the merged PR ---
+    // The backend poller syncs the merged state and broadcasts it over WS; the
+    // header then swaps the CI chip for the PR's settled state icon.
+    await expect(
+      testPage.getByTestId("task-thread-header").getByTestId(`pr-task-icon-${task.id}`),
+    ).toHaveAttribute("data-pr-state", "merged", { timeout: 90_000 });
   });
 });

@@ -5,7 +5,6 @@ import { IconChevronLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import Link from "@/components/routing/app-link";
 import { AppNavSheet } from "@/components/navigation/app-nav-sheet";
-import { PRStatusChip } from "@/components/github/pr-status-chip";
 import { MRStatusChip } from "@/components/gitlab/mr-status-chip";
 import { TaskTopBarActionsMenu } from "@/components/task/task-top-bar-actions-menu";
 import {
@@ -21,7 +20,7 @@ import { useTaskSessions } from "@/hooks/use-task-sessions";
 import { useTaskOutcomes } from "@/hooks/domains/today-inbox/use-task-outcomes";
 import type { Task } from "@/lib/types/http";
 import { EditStagesButton } from "@/components/in-place-config/edit-stages-button";
-import { TaskThreadCodeHostNote } from "./task-thread-code-host";
+import { TaskThreadCodeHostNote, TaskThreadPRStatus } from "./task-thread-code-host";
 import { TaskThreadOutcome } from "./task-thread-outcome";
 import { TaskThreadPanelsMenu } from "./task-thread-panels";
 import { TaskThreadTitle } from "./task-thread-title";
@@ -90,7 +89,7 @@ export function TaskThreadHeader({
         </div>
         <div className="flex min-w-0 items-center gap-2 empty:hidden max-md:order-last max-md:basis-full">
           <TaskThreadCodeHostNote task={task} sessionId={sessionId} />
-          <PRStatusChip taskId={task.id} />
+          <TaskThreadPRStatus taskId={task.id} />
           <MRStatusChip taskId={task.id} />
         </div>
         {hasSessions && <MobileSessionsPicker taskId={task.id} sessionId={sessionId} compact />}
