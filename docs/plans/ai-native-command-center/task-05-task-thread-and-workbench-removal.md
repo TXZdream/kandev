@@ -115,8 +115,8 @@ the worktree branch and `Code host unavailable`
 repositories use the same rule with the GitLab status check, which runs only
 for tasks that use GitLab, and the header shows the merge request chip next to
 the pull request chip. The panel sheet has a touch-sized close button.
-`task-thread.spec.ts` and `mobile-task-thread.spec.ts` are written but have
-not run locally (`git init -b` is unavailable); CI runs them first.
+Local Chromium and mobile Chrome passed the Task Thread checks for legacy
+links, panel placement, composer access, navigation and phone touch targets.
 
 Removal slices (2026-12-11 to 2026-12-12), after `features.todayInbox`
 graduated: the workbench task shell and top bar, including its assignee
@@ -130,7 +130,16 @@ MR E2E specs moved to the Thread chips, and specs for removed panels were
 dropped. Public docs gained a Today and Task Thread page, and the remaining
 panel specifications were deprecated under AC-004.15.
 
-Remaining: preview URL cards, the desktop
-`chat-top-bar` plugin slot (the Thread header does not mount it), and
-dead code: `session-commands.tsx`, `vcs/vcs-dialogs.tsx`, the agent tab
-close setting, and the `savedLayouts` user setting.
+The Thread header now mounts the desktop `chat-top-bar` plugin slot.
+Panels dock beside the conversation on desktop and open full-screen on
+phones. Linked canvases open their own routes. The obsolete session commands
+and VCS dialog modules have been removed.
+
+Standalone HTTP(S) links in agent replies now show the destination host in
+a card. Inline links retain their formatting. The renderer does not request
+the target. All seven agent reference rendering tests passed. The web store
+no longer consumes `savedLayouts` or `agentTabCloseBehavior`. Legacy wire
+fields remain in the settings discovery contract for compatibility.
+
+The local run did not publish a live pull request. Final validation of the
+end-to-end code-host journey remains open.

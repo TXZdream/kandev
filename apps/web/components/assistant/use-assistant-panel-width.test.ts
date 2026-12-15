@@ -1,14 +1,13 @@
 import { act, renderHook } from "@testing-library/react";
 import { beforeEach, describe, expect, it } from "vitest";
-import { PREVIEW_PANEL } from "@/lib/settings/constants";
 import { ASSISTANT_WIDTH_STORAGE_KEY, useAssistantPanelWidth } from "./use-assistant-panel-width";
 
 beforeEach(() => localStorage.clear());
 
 describe("useAssistantPanelWidth", () => {
-  it("defaults to the shared default width under its own storage key", () => {
+  it("uses the docked panel width under its own storage key", () => {
     const { result } = renderHook(() => useAssistantPanelWidth());
-    expect(result.current.widthPx).toBe(PREVIEW_PANEL.DEFAULT_WIDTH_PX);
+    expect(result.current.widthPx).toBe(440);
     expect(ASSISTANT_WIDTH_STORAGE_KEY).toBe("kandev.assistant.width");
   });
 
@@ -25,6 +24,6 @@ describe("useAssistantPanelWidth", () => {
   it("ignores a corrupt stored value", () => {
     localStorage.setItem(ASSISTANT_WIDTH_STORAGE_KEY, JSON.stringify("wide"));
     const { result } = renderHook(() => useAssistantPanelWidth());
-    expect(result.current.widthPx).toBe(PREVIEW_PANEL.DEFAULT_WIDTH_PX);
+    expect(result.current.widthPx).toBe(440);
   });
 });

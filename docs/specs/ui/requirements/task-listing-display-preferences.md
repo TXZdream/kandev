@@ -47,7 +47,7 @@ detail settings.
   support Kanban, Pipeline, List, and Threads, survive browser restarts, and
   remain device-local rather than syncing through the user's portable settings.
 - **AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-001.4:** When no fixed Home default or
-  eligible startup task applies, opening the Home task surface shall restore
+  eligible startup task applies, Home shall open Today. Board shall restore
   the remembered listing.
 - **AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-001.5:** An invalid remembered listing
   shall fall back to Kanban. A missing or unavailable preference shall also
@@ -101,7 +101,7 @@ behavior while extending the choice with Threads.
   become the target.
 - **AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-002.3:** If no matching local recent
   task is available, including when local storage cannot be read, Last visited
-  task shall fall back to the remembered listing and its existing fallback.
+  task shall fall back to Today.
 - **AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-002.4:** Last visited task shall not
   resume a task on a Home action, a task's Back action, or an explicit task,
   session, workflow, or overview destination.
@@ -136,7 +136,7 @@ task-listing mode.
 - **AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-003.5:** An explicit view selection,
   task, session, workflow, overview, or Threads focus link shall retain its
   destination and scope during navigation, reload, and browser history use.
-  An explicit overview continues to mean the remembered task listing; the
+  An explicit overview opens Today; the
   fixed Threads choice shall not override it. Saving a default while another
   destination is open shall not redirect that page.
   After startup settles, changing workflow filters, including All Workflows,

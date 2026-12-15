@@ -28,9 +28,9 @@ separate [replacement behavior](configuration-chat-restart.md).
 
 - **AC-TASKS-SESSION-TAB-RESTART-001.1:** A persisted session in RUNNING,
   STARTING, or WAITING_FOR_INPUT shall offer Restart session beside Stop.
-  Desktop workbench and preview tabs shall expose the action in their context
-  menus. Phone users shall access it through the Sessions picker and the
-  session row's visible actions button. Other states shall retain their
+  Task Thread users shall access it through the Sessions picker and the
+  session row's actions button on desktop and phone. Desktop preview tabs
+  shall expose it in their context menus. Other states shall retain their
   existing actions without offering Restart session.
 - **AC-TASKS-SESSION-TAB-RESTART-001.2:** Selecting Restart session shall stop
   the targeted session, then request its normal resume after Stop succeeds.

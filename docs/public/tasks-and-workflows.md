@@ -1043,7 +1043,7 @@ There are two graphs:
   **View graph** in the dependency chip. The icon appears only when the task
   has a parent, subtasks, dependency links, or related tasks. The tab opens
   beside the chat and follows the task you are viewing.
-- **Board Graph view.** On Home, select **Graph** in the view switcher, next
+- **Board Graph view.** On **Board**, select **Graph** in the view switcher, next
   to **Pipeline**. Each workflow lane shows the tasks the board currently
   shows, after filters and search, with subtasks framed by their parent.
 
@@ -1116,7 +1116,7 @@ Links to another workspace select that workspace before loading tasks. If the
 workspace lookup fails, select **Retry**. If the workspace no longer exists or
 is unavailable, select **Home** to return to your task overview.
 
-On desktop and tablet, the header switches between **Kanban**, **Pipeline**,
+Open **Board** from [Today](today-and-task-thread.md) to browse tasks by stage. On desktop and tablet, the header switches between **Kanban**, **Pipeline**,
 **Graph**, **Threads**, and **List**. Kanban and Pipeline show the same workflow
 steps in different layouts. Graph shows the board's tasks as a dependency graph;
 see [See the dependency graph](#see-the-dependency-graph). Threads shows agent conversations side by side. Kandev
@@ -1136,13 +1136,13 @@ the search field stays visible.
 
 Under **Settings → Preferences → Appearance → Startup Page**, choose a destination, then select **Save changes**:
 
-- **Task overview** (the default): open the last listing view used on this device, including Threads.
-- **Last visited task**: resume the most recently opened task in the current workspace on this device when Kandev starts or you open the bare home address. If no matching task exists, open the remembered listing instead. Home navigation does not resume the task.
+- **Task overview** (the default): open **Today**. **Board** remembers the listing view used on this device.
+- **Last visited task**: resume the most recently opened task in the current workspace on this device when Kandev starts or you open the bare home address. If no matching task exists, open **Today** instead. Home navigation does not resume the task.
 - **Threads**: always open Threads on startup and Home navigation in the selected workspace, even after using a different listing view. This saved choice follows your user across devices; changing a listing view does not change it.
 
 Office workspaces keep their Office Home while Office is enabled. With Office disabled, Home keeps the workspace and uses the task-listing startup choice.
 
-Explicit view selections (including Kanban, Pipeline, and List), task, session, workflow, overview, and focused Threads links keep their destination on reload instead of applying the saved Threads default. A task's **Task overview** or Back action still opens the overview family using the remembered listing; it does not apply the fixed Threads default.
+Explicit view selections (including Kanban, Pipeline, and List), task, session, workflow, overview, and focused Threads links keep their destination on reload instead of applying the saved Threads default. The Back action in a Task Thread returns to **Today**, even with a fixed Threads default.
 
 By default, on desktop, hover over the collapsed sidebar for half a second to reveal its full navigation without moving the page. It closes when the pointer and focus leave the sidebar and its menus. Select **Expand sidebar** to keep it open. On phones, use the existing navigation menu by tapping its button.
 
@@ -1388,7 +1388,7 @@ replacement with an old version.
 
 ## Open task panels
 
-The Task Thread has no split panes. Open **Panels** in its header to show the plan, background work, or a plugin panel in a side sheet beside the conversation; on phones the sheet covers the screen. Close the sheet to return to the conversation.
+The Task Thread has no split panes. Open **Panels** in its header to show the plan, background work, or a plugin panel beside the conversation. On phones the panel covers the screen. Close it to return to the conversation. Selecting a linked canvas from **Panels** opens its own page.
 
 When switching tasks, available task details and cached conversations appear
 while the selected task refreshes. A task or conversation that has not loaded yet still

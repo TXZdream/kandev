@@ -146,7 +146,7 @@ export async function activeTaskSessionId(page: Page): Promise<string> {
 export async function waitForActiveTaskSession(
   page: Page,
   taskId: string,
-  sessionId: string,
+  sessionId: string | null,
   timeout = 30_000,
 ): Promise<void> {
   await page.waitForFunction(

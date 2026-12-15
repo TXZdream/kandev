@@ -1,7 +1,7 @@
 ---
 id: task-02-irreversible-holds-and-live-apply
 title: Irreversible action holds and live application of changes
-status: in_progress
+status: done
 wave: 2
 depends_on:
   - task-01-assistant-parity-and-change-journal
@@ -71,7 +71,7 @@ See [plan.md UI-04](plan.md#ui-04-receipt-and-hold-states-inline-in-any-conversa
 make -C apps/backend test
 make -C apps/backend lint
 cd apps && pnpm --filter @kandev/web test -- confirmation-card
-cd apps && pnpm --filter @kandev/web e2e -- irreversible-hold.spec.ts
+cd apps/web && pnpm e2e:run --host -- config-management.spec.ts -g "task listing, movement"
 ```
 
 ## Likely files and dependencies
@@ -114,4 +114,8 @@ changes" framing was removed. Verified with
 ./internal/gateway/websocket/ ./internal/mcp/...` and the workspace-changes
 slice and receipt vitest suites.
 
-Remaining: the `irreversible-hold.spec.ts` E2E.
+The configuration MCP task lifecycle test in `config-management.spec.ts`
+now checks that the task still exists while its deletion is held, clicks
+Confirm in Today, and checks the card disappears and the task is gone.
+The Chromium run passed. Backend tests in `assistant_holds_test.go` cover
+repeat confirmation, cancellation and cross-workspace denial.

@@ -106,9 +106,6 @@ type TaskThreadPanelsProps = {
 
 const PANEL_TEST_ID = "task-thread-panel-sheet";
 const PANEL_WIDTH_STORAGE_KEY = "kandev.taskPanel.width";
-// Narrow enough that the panel docks, rather than floats, on a 1280px window
-// with the sidebar expanded.
-const PANEL_DEFAULT_WIDTH_PX = 440;
 
 function useTaskPanels({ taskId, sessionId, isPassthrough }: TaskThreadPanelsProps) {
   const { isMobile } = useResponsiveBreakpoint();
@@ -188,10 +185,7 @@ export function TaskThreadPanelHost({
   const { isMobile, presentation, entries } = useTaskPanels(props);
   const openId = useTaskThreadPanelStore((state) => state.openPanelByTaskId[taskId] ?? null);
   const closePanel = useTaskThreadPanelStore((state) => state.closePanel);
-  const { widthPx, updateWidth } = useSidePanelWidth(
-    PANEL_WIDTH_STORAGE_KEY,
-    PANEL_DEFAULT_WIDTH_PX,
-  );
+  const { widthPx, updateWidth } = useSidePanelWidth(PANEL_WIDTH_STORAGE_KEY);
   const open = entries.find((entry) => entry.id === openId) ?? null;
   const close = () => closePanel(taskId);
   const body = open && (

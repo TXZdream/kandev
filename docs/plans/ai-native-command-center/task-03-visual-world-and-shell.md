@@ -1,7 +1,7 @@
 ---
 id: task-03-visual-world-and-shell
 title: Replacement visual world, slim rail, single assistant host
-status: pending
+status: in_progress
 wave: 1
 depends_on: []
 plan: plan.md
@@ -89,5 +89,14 @@ In progress.
 - Assistant host: one shell-owned panel replaces the quick chat dialog, the
   Settings configuration popover, and the copilot's own panel. Quick chat and
   the copilot render into it, one at a time. Configuration restart moved to a
-  bar above the configuration conversation. The panel keeps the accessible
-  name `Quick Chat` until work order 04 relabels the assistant.
+  bar above the configuration conversation. Work order 04 renamed the panel
+  `Assistant` in every locale.
+
+At 1280px with the sidebar expanded, the Assistant and task panels now
+default to 440px. A saved width still takes precedence. The desktop starter
+flow kept its draft visible while opening Board. The navigation and quick
+chat composer checks also passed. The integration disclosure stays available
+as recorded above. The six Task Thread outcomes now pair an icon with a label. Chromium
+measurements against the built theme background ranged from 5.54 to 9.41
+in light mode and 5.26 to 10.41 in dark mode. This check covers the thread
+header. The default rail still includes the integrations disclosure.

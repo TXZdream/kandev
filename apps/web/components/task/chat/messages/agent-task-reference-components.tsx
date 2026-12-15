@@ -32,7 +32,34 @@ function AgentReferenceAnchor(props: ComponentProps<"a"> & ExtraProps) {
   return <markdownComponents.a {...props} />;
 }
 
+/** A standalone web link is an agent preview. Keep inline citations and rich labels intact. */
+function AgentParagraph({ node, children, ...props }: ComponentProps<"p"> & ExtraProps) {
+  const link = node?.children.length === 1 ? node.children[0] : undefined;
+  if (link?.type === "element" && link.tagName === "a" && agentTaskReferenceLabel(link.children)) {
+    const href = link.properties.href;
+    if (typeof href === "string" && /^https?:\/\//i.test(href) && URL.canParse(href)) {
+      const url = new URL(href);
+      if (!url.username && !url.password) {
+        return (
+          <p
+            {...props}
+            data-preview-card=""
+            className="w-fit max-w-full rounded-lg border border-border bg-card px-3 py-2 [overflow-wrap:anywhere]"
+          >
+            {children}
+            <span className="block text-xs text-muted-foreground" dir="ltr">
+              {url.host}
+            </span>
+          </p>
+        );
+      }
+    }
+  }
+  return <p {...props}>{children}</p>;
+}
+
 export const agentTaskReferenceComponents = cacheableMarkdownComponents({
   ...markdownComponents,
   a: AgentReferenceAnchor,
+  p: AgentParagraph,
 });

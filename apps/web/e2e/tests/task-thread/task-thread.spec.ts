@@ -17,7 +17,9 @@ test.describe("Task Thread", () => {
     const thread = testPage.getByTestId("task-thread");
     await expect(thread).toBeVisible();
     await expect(testPage.getByTestId("task-thread-title")).toHaveText("Task thread check");
-    await expect(testPage.getByTestId("task-thread-outcome")).toBeVisible();
+    const outcome = thread.getByTestId("task-thread-outcome");
+    await expect(outcome).toHaveText(/\S/);
+    await expect(outcome.locator('svg[aria-hidden="true"]')).toBeVisible();
     await expect(testPage.getByTestId("task-thread-stage")).toBeVisible();
 
     await openTaskPanel(testPage, "plan");

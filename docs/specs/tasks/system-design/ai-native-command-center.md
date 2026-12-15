@@ -208,8 +208,8 @@ workspace_changes:
 
 ## Today Inbox
 
-- New route component replaces Home in `apps/web/src/kanban-route.tsx`; the
-  current kanban view moves to `/board`.
+- `apps/web/src/today-inbox-route.tsx` owns Home. The board lives at
+  `/board`. Explicit board selections on legacy root links still open Board.
 - `Needs you` composes existing sources rather than adding a backend: the
   needs-you inbox store behind `NeedsYouInboxBridge`
   (`apps/web/components/needs-you-inbox/`), clarification requests, PR
@@ -230,7 +230,8 @@ workspace_changes:
 
 - A `create_task_from_goal` Core tool resolves repository (explicit mention,
   else last used in workspace, else the single connected repository), workflow
-  (workspace default), and agent profile (workspace default). It returns
+  (most recently used visible workflow, then the first), and agent profile
+  (workspace default). It returns
   `ambiguous` with candidates instead of guessing when two or more
   repositories tie (AC-002.5).
 - The assistant renders the result as a task card in the thread with each
@@ -250,6 +251,9 @@ workspace_changes:
   3. Thread: the existing session transcript, with tool calls folded into one
      activity line per agent turn, and verification artifacts (rich output,
      walkthroughs, check results, preview URLs) rendered as cards in order.
+     A single plain-label HTTP(S) link in its own agent paragraph shows
+     the destination host without fetching or embedding external content.
+     Inline citations and links containing credentials keep normal formatting.
   4. Composer, which messages the task's agent.
 - Outcome state mapping: running session → `Working`; open clarification or
   hold → `Needs you`; PR open with passing checks → `Ready for review`; task
@@ -266,9 +270,11 @@ workspace_changes:
 - A CLI-mode session (`is_passthrough`) renders its agent terminal as the
   thread body in place of the transcript; header, pinned decisions, and stage
   chip stay. This is the only task-route terminal.
-- Plugin task panels (`registerTaskPanel`) keep their SDK contract. The header
-  lists them in a `Panels` menu; each opens in a side sheet (full-screen sheet
-  on a phone) with the same `PluginTaskPanelProps`.
+- The header mounts the `chat-top-bar` plugin actions. Its `Panels` menu
+  lists Plan, eligible background work, plugin panels and linked canvases.
+  Panels dock beside the active conversation on desktop and cover the screen
+  on phones. Plugin panels retain `PluginTaskPanelProps`. Canvas links open
+  the standalone route on both layouts.
 - Changed files render as a summary card (file count, additions, deletions)
   linking to the pull request; review comments live on the code host.
 
@@ -347,9 +353,6 @@ workspace_changes:
   Setup, and the sidebar no longer swaps to the settings tree.
 - Rows reuse `SETTINGS_MENU_SECTIONS` items, so labels, icons, and access
   gating have one source; a unit test fails if a menu page is missing.
-- A redirect table maps each moved `/settings/*` path to either a `/setup`
-  section or the route plus overlay query that opens the in-place editor
-  (AC-004.7).
 - `SettingsNavigationProvider`'s return-to-route treats `/system-setup` and
   `/settings/*` as one visit, so closing returns to the route the user left
   (AC-004.6).
@@ -371,7 +374,8 @@ workspace_changes:
   subscribed while the panel is closed.
 - `AssistantPanel` wraps the page beside the rail in a `RightSidePanel`
   (`fluid` sizing, full-screen below the phone breakpoint) with one persisted
-  width. Because it sits in the shell, the panel stays open across routes.
+  width. Assistant and task panels each start at 440px and remember their
+  sizes independently. The shell keeps the Assistant open across routes.
 - Conversations are surfaces that portal into the panel through
   `useAssistantPanelSurface`: quick chat (including configuration
   conversations) and the coordinator copilot. At most one surface owns the

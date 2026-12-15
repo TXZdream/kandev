@@ -1,6 +1,24 @@
 import { test, expect } from "../../fixtures/test-base";
+import { KanbanPage } from "../../pages/kanban-page";
 
 test.describe("Today Inbox", () => {
+  test("keeps a starter goal in the Assistant while navigating to Board", async ({ testPage }) => {
+    await testPage.goto("/");
+    const starter = testPage.getByTestId("today-starter").first();
+    await expect(starter).toBeVisible();
+    const goal = await starter.innerText();
+    await starter.click();
+    const composer = testPage.getByTestId("today-composer-input");
+    await expect(composer).toHaveValue(goal);
+    await testPage.getByTestId("today-composer-send").click();
+    const assistant = testPage.getByTestId("quick-chat-panel");
+    const draft = assistant.getByTestId("task-description-input");
+    await expect(draft).toHaveValue(goal);
+    await expect(composer).toHaveValue("");
+    await new KanbanPage(testPage).openFromSidebar();
+    await expect(draft).toHaveValue(goal);
+  });
+
   test("lists a task finished today and opens the change history", async ({
     testPage,
     apiClient,

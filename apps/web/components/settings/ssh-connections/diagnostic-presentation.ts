@@ -19,5 +19,5 @@ export function diagnosticIssue(code: string, hop?: string) {
     remedy: known ? remedies[code] : undefined,
     hop: hop === "bastion" || hop === "destination" ? hop : undefined,
     technicalCode: /^ssh_[a-z0-9_]{1,80}$/.test(code) ? code : undefined,
-  };
+  } as const;
 }

@@ -8,17 +8,20 @@ import { waitForAgentMessage, waitForSessionState } from "../../helpers/session"
 import { PrAssetCapture } from "../../helpers/pr-asset-capture";
 import { expectInboxToOpenQuickChat } from "./inbox-quick-chat-helpers";
 
-test.describe("Needs-you Inbox answer flow", () => {
-  test("answering a row removes it and resumes the task without navigation (AC .30)", async ({
+for (const [surface, route] of [
+  ["Needs-you Inbox", "/needs-you-inbox"],
+  ["Today", "/"],
+] as const) {
+  test(`${surface}: answering a row removes it and resumes the task without navigation`, async ({
     testPage,
     apiClient,
     seedData,
   }) => {
     test.setTimeout(90_000);
-    const prCapture = new PrAssetCapture(
-      testPage,
-      path.join(__dirname, "needs-you-inbox-answer.spec.ts"),
-    );
+    const prCapture =
+      route === "/"
+        ? undefined
+        : new PrAssetCapture(testPage, path.join(__dirname, "needs-you-inbox-answer.spec.ts"));
     const title = "Needs-you Inbox Answer Flow";
     const task = await apiClient.createTaskWithAgent(
       seedData.workspaceId,
@@ -56,16 +59,16 @@ test.describe("Needs-you Inbox answer flow", () => {
         return originalFetch(input, init);
       };
     });
-    await testPage.goto("/needs-you-inbox");
+    await testPage.goto(route);
 
     const row = testPage.getByTestId("needs-you-inbox-row").filter({ hasText: title });
     await expect(row).toBeVisible({ timeout: 30_000 });
-    await prCapture.screenshot("inbox-list", { caption: "Needs-you Inbox list" });
+    await prCapture?.screenshot("inbox-list", { caption: "Needs-you Inbox list" });
 
     await row.getByTestId("needs-you-inbox-row-toggle").click();
     const overlay = row.getByTestId("clarification-overlay");
     await expect(overlay).toBeVisible({ timeout: 15_000 });
-    await prCapture.screenshot("inbox-row-expanded", {
+    await prCapture?.screenshot("inbox-row-expanded", {
       caption: "Row expanded to answer in place",
     });
 
@@ -84,9 +87,10 @@ test.describe("Needs-you Inbox answer flow", () => {
     // agent's own post-answer message is the unambiguous proof the blocked
     // tool call was actually released and the turn ran to completion.
     await waitForAgentMessage(apiClient, task.session_id, "You answered:", 30_000);
-    prCapture.flush();
+    await expect(testPage).toHaveURL((url) => url.pathname === route);
+    prCapture?.flush();
   });
-});
+}
 
 test.describe("Needs-you Inbox answer attachments", () => {
   test("uploads a file from the inbox row and preserves its source task scope", async ({

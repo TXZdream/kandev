@@ -3,6 +3,7 @@ import type { StoreApi } from "zustand";
 import type { AppState } from "../../../lib/state/store";
 import type { ApiClient } from "../../helpers/api-client";
 import type { SeedData } from "../../fixtures/test-base";
+import { KanbanPage } from "../../pages/kanban-page";
 import { anchorTask, surface, waitForCoverage } from "./sidebar-shared-task-state-fixtures";
 
 function gate() {
@@ -56,7 +57,10 @@ async function switchSurfaceWorkspace(
   } else {
     await page.getByTestId("sidebar-workspace-trigger").click();
     await page.getByTestId(`sidebar-workspace-item-${context.seed.workspaceId}`).click();
-    await page.getByTestId(`task-card-${context.anchor.id}`).click();
+    await expect(page.getByTestId("today-inbox")).toBeVisible();
+    const board = new KanbanPage(page);
+    await board.openFromSidebar();
+    await board.taskCard(context.anchor.id).click();
   }
   await expect(page).toHaveURL(new RegExp(`/t/${context.anchor.id}$`));
   if (mobile) {

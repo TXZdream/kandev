@@ -1,5 +1,5 @@
 ---
-status: current
+status: superseded
 system: ui
 requirements:
   - REQ-UI-QUICK-CHAT-ELEVATION-001
@@ -7,7 +7,11 @@ requirements:
 
 # Quick Chat and terminal elevation System Design
 
-## Purpose and boundaries
+Superseded by the [Assistant panel](../../tasks/system-design/ai-native-command-center.md).
+The Assistant docks beside the page on desktop and uses a sheet on phones.
+Quick Terminal was removed. The following modal design is historical.
+
+## Historical scope
 
 The UI system owns the visual elevation contract for the shared Quick Chat
 surface. `QuickChatModal` presents ordinary conversations, configuration

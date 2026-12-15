@@ -95,8 +95,6 @@ Slice 1 (System Setup, behind `features.todayInbox`):
   without a redirect table.
 - Checked in the dev server at 1440 and 390 widths: rail entry, a row opening
   Executors, and close returning to the task; no overflow, no page errors.
-- `system-setup.spec.ts` and `mobile-system-setup.spec.ts` are written but not
-  run locally (`git init -b` is unavailable).
 
 Slice 2 (stage overlay from the board, behind `features.todayInbox`):
 
@@ -112,8 +110,7 @@ Slice 2 (stage overlay from the board, behind `features.todayInbox`):
   not the session-keyed store.
 - Checked in the dev server at 1440 and 390 widths: add, receipt, undo
   (stage removed), close back to the board; no overflow, no page errors.
-- `in-place-config.spec.ts` and `mobile-in-place-config.spec.ts` are written
-  but not run locally.
+- Desktop and mobile Playwright checks passed for in-place stage editing.
 
 Slice 3: selecting a stage in the overlay opens an editor for its name and
 instructions. `PUT /api/v1/workflow/steps/:id` now returns its journaled
@@ -151,7 +148,6 @@ page (`AgentLoginDialog`), which System Setup lists under Agents and
 credentials, so it needed no move. The host shell dialog that shares its
 terminal component is deleted with the workbench (WO05).
 
-Verification gap: the E2E specs for this work order (`system-setup`,
-`mobile-system-setup`, `in-place-config`, `mobile-in-place-config`,
-`workspace-defaults`) have not run locally because the local git lacks
-`init -b`; CI runs them first.
+Local Chromium and mobile Chrome passed the System Setup and in-place
+configuration suites, including the old settings redirect, search, draft
+retention, workspace defaults and undo.

@@ -32,7 +32,7 @@ creation actions are historical. They do not constrain the replacement design.
 ## Design summary
 
 Kandev stores each canvas in one workspace as an owner-only snapshot. A canvas
-can link to several tasks in that workspace and appear in each task's Dockview.
+can link to several tasks in that workspace and appear in each task's Panels menu.
 
 Human controls and agent tools call one typed command service. The web client
 shows a closed schema with native components. It never executes canvas code.
@@ -363,8 +363,8 @@ Add `canvases` to `WORKSPACE_SETTINGS_TABS`. The settings tree and workspace
 tab strip derive the row from that catalog. The workspace page follows the
 Automations list page and Integrations index page patterns.
 
-The task surface registers a first-party `canvas` Dockview component. Opening a
-linked canvas reuses the same canvas surface and store as the direct route.
+The Task Thread lists linked canvases under Panels. Each link opens the
+standalone canvas route on desktop and phone.
 
 ### Sidebar preview
 
@@ -429,33 +429,13 @@ and Remove. The table becomes a vertical card list on phones.
 +------------------------------------------------+
 ```
 
-The workspace settings action leaves the task option empty. A task Dockview
-action selects the current task by default. The dialog creates a blank canvas.
+The workspace settings action leaves the task option empty. The dialog creates a blank canvas.
 Users add the first block after creation. Version 1 does not include templates.
 
-### Dockview panel preview
+### Open a linked canvas
 
-```text
-+---------------- Task workbench -------------------------------+
-| [Agent] [Changes] [Files] [Canvas: Release readiness]      [x] |
-+---------------------------------------------------------------+
-| Release readiness             Saved at 12:44   [Open] [Export] |
-| Linked task: Prepare release 0.52                    [...]     |
-+----------------+----------------------------------------------+
-| Blocks         | Checklist: Release gates             [+ Add] |
-|                |                                              |
-| > Release gates| [x] Backend tests                            |
-|   Metrics      | [x] Web typecheck                            |
-|   Timeline     | [ ] Desktop package                          |
-|                | [ ] Release notes                            |
-| + Add block    |                                              |
-|                | Agent updated this block at 12:43            |
-+----------------+----------------------------------------------+
-```
-
-The panel header contains Open full canvas, Export, and an overflow menu. The
-overflow menu contains Rename, task links, Archive, and Remove. The canvas
-body owns internal scrolling.
+`TaskThreadPanelsMenu` reads the task inventory with `useTaskCanvases`. Each
+entry links to `canvasHref(canvas.id)`. Browser Back returns to the thread.
 
 ## Import interaction
 
@@ -481,7 +461,7 @@ REQ-CANVASES-COLLABORATIVE-CANVASES-009.
   `kanban-with-preview.tsx` for direct detail navigation.
 - **Hierarchy:** show the canvas title, save state, focused block, and primary
   block action. Put secondary canvas actions in an overflow control.
-- **Surface:** use a direct `h-dvh` route. Do not mount Dockview on a phone.
+- **Surface:** use a direct `h-dvh` route.
 - **Navigation:** use vertical cards on the workspace page. Keep New canvas and
   Import visible as 44-pixel actions. Use an inset drawer for editor blocks,
   task links, export, archive, and remove.
@@ -551,8 +531,8 @@ REQ-CANVASES-COLLABORATIVE-CANVASES-011.
   lease cleanup.
 - MCP tests cover trusted actor context and the absence of portability tools.
 - Frontend tests cover the folded sidebar, settings catalog, workspace page,
-  creation, import preview, recovery, conflicts, Dockview, and mobile layout.
-- Desktop Playwright covers workspace settings, creation, task links, Dockview,
+  creation, import preview, recovery, conflicts, task navigation, and mobile layout.
+- Desktop Playwright covers workspace settings, creation, task links, standalone navigation,
   agent updates, export, import, reload, restart, and archive behavior.
 - Mobile Playwright covers navigation, creation, import, block selection,
   export, 44-pixel targets, safe areas, and zero horizontal overflow.

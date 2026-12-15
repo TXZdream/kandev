@@ -92,7 +92,7 @@ function ModelProbeWarning({ note }: { note: string }) {
   return (
     <Tooltip>
       <TooltipTrigger asChild>{trigger}</TooltipTrigger>
-      <TooltipContent side="top" style={{ zIndex: 80 }}>
+      <TooltipContent side="top" style={{ zIndex: 80, pointerEvents: "none" }}>
         {note}
       </TooltipContent>
     </Tooltip>

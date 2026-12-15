@@ -1,5 +1,5 @@
 ---
-status: active
+status: deprecated
 system: ui
 created: 2026-08-04
 updated: 2026-12-10
@@ -8,7 +8,11 @@ owners:
 ---
 # Quick Chat and terminal elevation Requirements
 
-## Overview
+Superseded by the [Assistant panel](../../tasks/system-design/ai-native-command-center.md).
+The Assistant docks beside the page on desktop and uses a sheet on phones.
+Quick Terminal was removed. The following modal design is historical.
+
+## Historical scope
 
 The shared Quick Chat surface opens over the current page and can show either a
 conversation or a Quick Terminal tab. Its current backdrop is too weak on

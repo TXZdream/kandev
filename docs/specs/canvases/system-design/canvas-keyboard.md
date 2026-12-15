@@ -41,6 +41,5 @@ allow_in_editor behavior for the actual event target.
 
 Widget-local listeners stay with the widget. For example, a focused canvas
 input must retain text undo, and a focused task editor still owns its local
-history. A dockview-wide command may run from an embedded canvas when its
-workbench exists. A standalone canvas must not gain an action through stale
-workbench state. The browser coverage spans both routes and the phone drawer.
+history. A canvas opened from the Task Thread runs on the standalone route.
+Task shortcuts must stay inactive there, including in the phone drawer.

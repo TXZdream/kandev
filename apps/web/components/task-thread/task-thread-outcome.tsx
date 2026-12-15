@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  IconAlertCircle,
+  IconCircleCheck,
+  IconCircleDashed,
+  IconCircleX,
+  IconClipboardCheck,
+  IconLoader2,
+} from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/components/state-provider";
@@ -16,10 +24,19 @@ const OUTCOME_KEYS: Record<TaskOutcomeState, string> = {
   idle: "taskThreadOutcomeIdle",
 };
 
+const OUTCOME_ICONS = {
+  working: IconLoader2,
+  needs_you: IconAlertCircle,
+  ready_for_review: IconClipboardCheck,
+  done: IconCircleCheck,
+  failed: IconCircleX,
+  idle: IconCircleDashed,
+};
+
 const OUTCOME_TONES: Record<TaskOutcomeState, string> = {
   working: "text-primary",
-  needs_you: "text-amber-600 dark:text-amber-400",
-  ready_for_review: "text-emerald-600 dark:text-emerald-400",
+  needs_you: "text-amber-800 dark:text-amber-400",
+  ready_for_review: "text-emerald-800 dark:text-emerald-400",
   done: "text-muted-foreground",
   failed: "text-destructive",
   idle: "text-muted-foreground",
@@ -45,12 +62,17 @@ export function useTaskOutcomeState(task: Task, openHolds: number): TaskOutcomeS
 /** The header's one-word outcome, the first thing a returning user reads. */
 export function TaskThreadOutcome({ state }: { state: TaskOutcomeState }) {
   const { t } = useTranslation("task");
+  const Icon = OUTCOME_ICONS[state];
   return (
     <span
-      className={cn("text-[11px] font-semibold uppercase tracking-wide", OUTCOME_TONES[state])}
+      className={cn(
+        "inline-flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wide",
+        OUTCOME_TONES[state],
+      )}
       data-testid="task-thread-outcome"
       data-state={state}
     >
+      <Icon className="size-3.5 shrink-0" aria-hidden />
       {t(OUTCOME_KEYS[state])}
     </span>
   );

@@ -66,12 +66,14 @@ The header shows:
 
 - the task's state and a one-sentence outcome from the agent's latest reply;
 - the pull request chip once a pull request is linked, with check and review status on hover;
-- **Code host unavailable** with the branch name when the task's GitHub repository has no signed-in connection;
+- **Code host unavailable** with the branch name when the task's GitHub or GitLab repository has no signed-in connection;
 - the session picker, task actions, and the workflow stage bar with **Edit stages**.
 
 The conversation folds each agent turn's tool calls into one expandable summary. File edits and per-turn changed files appear as read-only rows with their paths and line counts. Review the code itself on the pull request or merge request.
 
-Select **Panels** to open the task plan, background work, or a plugin's task panel in a side sheet (a bottom sheet on a phone). The conversation and any unsent composer text stay in place.
+Ask the agent to put a preview link on its own line, separated from other text by blank lines. The thread shows the link and its destination host in a card. Open the link to inspect the preview.
+
+Select **Panels** to open the task plan, background work, or a plugin panel beside the conversation. On phones the panel covers the thread until you close it. Your unsent message stays in place. Linked canvases open on their own page.
 
 A task whose session runs in CLI mode shows the agent's own terminal in place of the conversation.
 

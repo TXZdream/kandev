@@ -1,6 +1,6 @@
 ---
 created: 2026-12-10
-status: draft
+status: in_progress
 requirements:
   - REQ-TASKS-COMMAND-CENTER-001
   - REQ-TASKS-COMMAND-CENTER-002
@@ -53,7 +53,7 @@ See the requirement document's exclusions.
 | 02 | 2 | 01 | [task-02-irreversible-holds-and-live-apply.md](task-02-irreversible-holds-and-live-apply.md) | Effect classes on tools, holds with confirm cards, restart flow removed |
 | 05 | 2 | 03 | [task-05-task-thread-and-workbench-removal.md](task-05-task-thread-and-workbench-removal.md) | Task Thread replaces Dockview; IDE surfaces deleted |
 | 04 | 3 | 01, 02, 03 | [task-04-today-inbox.md](task-04-today-inbox.md) | Today Inbox at `/`, board at `/board`, goal-to-task, assistant panel |
-| 06 | 3 | 01, 03 | [task-06-in-place-config-and-system-setup.md](task-06-in-place-config-and-system-setup.md) | Overlays on objects, `/setup`, `/settings/*` redirects |
+| 06 | 3 | 01, 03 | [task-06-in-place-config-and-system-setup.md](task-06-in-place-config-and-system-setup.md) | Overlays on objects, `/system-setup`, preserved settings links |
 
 Order rationale: capability and safety (01, 02) land before any surface depends
 on them; the visual world (03) lands before new surfaces are built so nothing is
@@ -210,7 +210,7 @@ Board column header [Build v] -> sheet over the board (board stays mounted)
 
 ```text
 rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
-/setup: one page, sections: Agents & credentials | Connections | Executors | Updates & backups
+/system-setup: one page, sections: Agents & credentials | Connections | Executors | Updates & backups
         [x] returns to the exact prior route with composer text kept
 ```
 
@@ -231,7 +231,7 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 | --- | --- | --- |
 | From Home, ask to add a workflow stage; receipt appears; board shows it; undo removes it | 001.1, 001.3, 001.4, 002.8 | `assistant-parity.spec.ts` (chromium) |
 | Same request from a task thread succeeds | 001.1 | `assistant-parity.spec.ts` |
-| Merge request is held, confirmed, executed once | 001.6, 002.3 | `irreversible-hold.spec.ts` (chromium) |
+| Task deletion is held and confirmed in Today | 001.6, 002.3 | `config-management.spec.ts` (chromium), `assistant_holds_test.go` (repeat confirmation) |
 | Empty workspace starter prompt to created task card | 002.4, 002.6 | `today-inbox.spec.ts` (chromium) |
 | Inbox, assistant sheet, task thread on phone; 44px targets; no overflow | 002.7, 003.1, 005.5 | `mobile-today-inbox.spec.ts`, `mobile-task-thread.spec.ts` (mobile-chrome) |
 | Task thread has no IDE DOM; legacy params open cleanly | 003.5, 003.7 | `task-thread.spec.ts` (chromium) |

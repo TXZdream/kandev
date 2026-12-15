@@ -265,7 +265,10 @@ test.describe("owned removal transcript visibility", () => {
           "Failed absence reads must retain the predecessor until independent proof",
         );
         if (local) {
-          await expect(observer.activeChat()).toHaveCount(0);
+          await waitForActiveTaskSession(testPage, task.task_id, null);
+          await expect(
+            testPage.locator('[data-testid="session-chat"][data-session-id]:visible'),
+          ).toHaveCount(0);
           await expect(observer.sessionRow(old.session_id)).toHaveCount(0);
           await desktopTestPage.bringToFront();
         } else {
@@ -274,6 +277,8 @@ test.describe("owned removal transcript visibility", () => {
         expect((await sessionReadState(apiClient, primary.session_id)).cursor).toBeNull();
         fresh = true;
         await testPage.bringToFront();
+        // Headless contexts can remain visible when another page is brought forward.
+        await testPage.evaluate(() => window.dispatchEvent(new Event("focus")));
         await waitForActiveTaskSession(testPage, task.task_id, primary.session_id);
         await expect(observer.activeChat()).toHaveAttribute("data-session-id", primary.session_id);
         await expect

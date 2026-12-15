@@ -57,6 +57,16 @@ describe("agent task reference composition", () => {
     expect(link.querySelector("svg")).not.toBeNull();
     expect(link.textContent).toBe("Fix *retry*");
   });
+  it("frames standalone web previews without decorating inline links or fetching content", () => {
+    const { container } = renderReply(
+      "[Review build](https://preview.example.org/demo)\n\nSee [docs](https://example.org).",
+    );
+    const preview = screen.getByRole("link", { name: "Review build" });
+    expect(preview.closest("[data-preview-card]")?.textContent).toContain("preview.example.org");
+    expect(preview.getAttribute("href")).toBe("https://preview.example.org/demo");
+    expect(screen.getByRole("link", { name: "docs" }).closest("[data-preview-card]")).toBeNull();
+    expect(container.querySelector("iframe")).toBeNull();
+  });
   it("leaves raw source unchanged", () => {
     const { container } = renderReply(SOURCE, true);
     expect(container.querySelector("pre")?.textContent).toBe(SOURCE);

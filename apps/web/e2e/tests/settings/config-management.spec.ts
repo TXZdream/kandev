@@ -433,8 +433,24 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
     const { tasks } = await apiClient.listTasks(seedData.workspaceId);
     expect(tasks.find((t) => t.id === archived.id)).toBeUndefined();
   });
-  await test.step("agent can delete a task", async () => {
-    await confirmAssistantHolds(apiClient, seedData.workspaceId);
+  await test.step("task deletion waits for confirmation in Today", async () => {
+    await testPage.goto("/");
+    const card = testPage
+      .getByTestId("today-inbox")
+      .getByTestId("confirmation-card")
+      .filter({ hasText: "Delete task" });
+    await expect(card).toHaveAttribute("data-status", "held");
+    const before = await apiClient.listTasks(seedData.workspaceId);
+    expect(before.tasks.some((task) => task.id === deleted.id)).toBe(true);
+    const confirmed = testPage.waitForResponse(
+      (response) =>
+        response.request().method() === "POST" &&
+        response.url().includes(`/workspaces/${seedData.workspaceId}/holds/`) &&
+        response.url().endsWith("/confirm"),
+    );
+    await card.getByTestId("hold-confirm").click();
+    expect((await confirmed).status()).toBe(200);
+    await expect(card).toHaveCount(0);
     const { tasks } = await apiClient.listTasks(seedData.workspaceId);
     expect(tasks.find((t) => t.id === deleted.id)).toBeUndefined();
   });

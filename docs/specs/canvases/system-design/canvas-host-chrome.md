@@ -25,17 +25,15 @@ geometry. The runtime lifecycle and authentication remain unchanged.
 
 ## Single canvas host header
 
-For AC-CANVASES-AGENT-WEB-APPS-006.10/.11, give `CanvasHostRoute` an explicit
-embedded presentation prop from `CanvasContent` in `dockview-panel-content.tsx`.
-The direct caller in `apps/web/src/canvas-route.tsx` retains standalone behavior.
-Embedded mode uses the existing shared panel header; standalone mode retains
-`PageShell` navigation. Do not shrink PageTopbar globally to fix a panel.
+For AC-CANVASES-AGENT-WEB-APPS-006.10/.11, the standalone route in
+`apps/web/src/canvas-route.tsx` owns navigation. The Task Thread opens
+that same route from its Panels menu.
 
 Remove the separate `CanvasHostHeader` status row from `CanvasHostBody`. Move
 its phone action trigger into the one remaining header, keeping the existing
 `MobileCanvasActions` drawer and picker reachable. Preserve the title, release,
 share, promotion and edit callbacks. Use compact/overflow presentation for narrow
-embedded panels, with the shared [toolbar design](../../ui/system-design/panel-toolbars.md).
+screens, with the shared [toolbar design](../../ui/system-design/panel-toolbars.md).
 
 Keep loading and blocking-state text in the body exactly once. Ready renders
 application content and a visually hidden polite announcement. A nonblocking
@@ -80,8 +78,7 @@ failures keep their current state and continue to display the returned error tex
 
 ## Verification
 
-Work order 03 defines component and browser evidence for desktop Dockview,
-standalone navigation, phone actions, state announcements, and Retry. Runtime
+Work order 03 defines component and browser evidence for desktop standalone navigation, phone actions, state announcements, and Retry. Runtime
 startup and authentication checks remain in work orders 01 and 02.
 No backend, persistence, permission, or observability changes are introduced.
 

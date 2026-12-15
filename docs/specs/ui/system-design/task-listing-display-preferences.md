@@ -88,33 +88,23 @@ bare root entry. Explicit routing is not a third preference store.
 
 | Entry in a non-Office workspace | `task_overview` | `last_task` | `threads` |
 | --- | --- | --- | --- |
-| Bare `/`, optionally with `workspaceId` | Remembered listing | Newest matching local task, otherwise remembered listing | Threads in that workspace |
-| Home action | Existing overview destination | Existing overview destination, never recent-task resume | `/threads?workspace=<id>` |
-| Explicit `/?home=overview` | Remembered listing | Remembered listing | Remembered listing, bypassing fixed default |
+| Bare `/`, optionally with `workspaceId` | Today | Newest matching local task, otherwise Today | Threads in that workspace |
+| Home action | Today | Today, never recent-task resume | `/threads?workspace=<id>` |
+| Explicit `/?home=overview` | Today | Today | Today, bypassing fixed default |
 | Explicit workflow root URL | Board for that workflow | Same | Same |
 | Explicit `/tasks`, `/threads`, task/session or focus URL | Keep destination | Keep destination | Keep destination |
 
-An explicit overview selects the overview family, not a fixed Kanban mode.
-It already restores remembered List or Threads. Preserve that meaning. A
-view-toggle selection records its chosen mode before navigating through
-`resolveTaskListingNavigation`; the fixed default cannot bounce the user back
-to Threads when they deliberately select Kanban or Pipeline.
+### Today and Board
 
-### Bare root
+The SPA router sends bare root requests to `TodayInboxRoute`. Legacy root
+links selecting a task, session, workflow or graph focus still enter Board.
+Office takes precedence. Otherwise `resolveStartupHref` in
+`apps/web/lib/startup-page.ts` selects Threads or a matching recent task.
+The route replaces the URL for those redirects. An explicit overview or a
+missing startup target leaves Today in place.
 
-Keep startup policy in `apps/web/lib/startup-page.ts` and its integration in
-`apps/web/app/page-client.tsx`. Use the existing
-`isExplicitHomeDestination` checks for props and query task/session IDs,
-workflow scope, and `home=overview`. A workspace ID alone scopes Home and does
-not suppress startup selection.
-
-After route settings and workspace resolution settle, a bare root with
-`startupPage === "threads"` resolves directly to `linkToThreads(workspaceId)`.
-Otherwise preserve `resolveStartupTaskId` and remembered-listing fallback.
-Use one resolved redirect in the effect, with `router.replace`, so a fixed
-choice cannot issue a competing remembered-list redirect in the same render.
-An explicit workflow or task/session destination suppresses both startup
-override and remembered routed-view restoration as it does today.
+Board owns listing restoration at `/board`. Switching listing modes uses
+`resolveTaskListingNavigation` independently of the startup preference.
 
 Hydration readiness belongs to the route/bootstrap boundary, not the local
 view hook. The `useTaskListingView` effect synchronizes `kanbanViewMode` while

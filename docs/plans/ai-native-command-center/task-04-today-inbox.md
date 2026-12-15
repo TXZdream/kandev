@@ -1,7 +1,7 @@
 ---
 id: task-04-today-inbox
 title: Today Inbox, goal-to-task, board as secondary view
-status: in_progress
+status: done
 wave: 3
 depends_on:
   - task-01-assistant-parity-and-change-journal
@@ -158,6 +158,8 @@ step, and agent choices, and its receipt appears in the conversation through
 agent starts on creation (user decision, 2026-12-11). Verified against a
 running backend: move journaled, undo restored the step, second undo `409`.
 
-`today-inbox.spec.ts` and `mobile-today-inbox.spec.ts` are written but have
-not run: local E2E needs `git init -b`, which the local git lacks. CI runs
-them first.
+Chromium verified the starter prompt handoff, draft retention across Board
+navigation, Today task outcomes, history, inline confirmation and resuming
+a blocked task after an answer. Mobile Chrome verified row and send-button
+targets, history navigation and horizontal bounds. MCP integration tests
+verified single-repository creation and the ambiguous two-repository case.
