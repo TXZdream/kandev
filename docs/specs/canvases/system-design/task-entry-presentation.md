@@ -1,7 +1,7 @@
 ---
 id: canvases-task-entry-presentation-design
 title: Task-entry canvas presentation
-status: draft
+status: superseded
 system: canvases
 owners:
   - canvases
@@ -13,6 +13,11 @@ requirements:
 ---
 
 # Task-entry canvas presentation
+
+Superseded by [AI-native command center](../../tasks/system-design/ai-native-command-center.md):
+the task workbench this design opened panels in was removed. A task lists its
+canvases in the Panels menu, as described in the
+[canvas lifecycle design](agent-authored-web-apps.md).
 
 Lifecycle hints accelerate discovery but cannot establish that discovery is
 complete. They disappear on reload and can expire from the bounded hint list.

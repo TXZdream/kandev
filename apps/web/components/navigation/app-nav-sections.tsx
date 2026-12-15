@@ -245,7 +245,7 @@ function PrimaryNavSection({
       <DestinationRows
         destinations={destinations}
         onNavigate={onNavigate}
-        homeCoversListings={phoneNavigation}
+        boardCoversListings={phoneNavigation}
         className="gap-3 px-3 text-sm aria-[current=page]:bg-primary/10"
       />
       {quickActions}

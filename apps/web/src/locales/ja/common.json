@@ -278,7 +278,6 @@
   "openFullPage": "全画面で開く",
   "openNavigationMenu": "ナビゲーションメニューを開く",
   "openNavigationMenuWithConnectionIssue": "{{description}} ナビゲーションメニューを開く",
-  "openingLastTask": "最後の task を開く…",
   "openIssue": "issue を開く",
   "optionalTheRepositoryTheAgentWorks": "任意。agent が作業する repository。",
   "managedGithubForkUnavailable": "Managed GitHub access で、この task 用 verified fork を準備できなかった。workspace の GitHub 接続を確認するか、代わりに issue を開く。",
@@ -500,5 +499,10 @@
   "offlineTitle": "オフラインです",
   "offlineDescription": "Kandev はサーバーへの接続を必要とします。ネットワークを確認して、もう一度お試しください。",
   "offlineRetry": "再試行",
-  "assistantClose": "アシスタントを閉じる"
+  "assistantClose": "アシスタントを閉じる",
+  "commandNewAgent": "新しいエージェント",
+  "commandNewAgentKeywords": "新規, エージェント, セッション, エージェントを開始, 新しいセッション",
+  "commandCreateSubtask": "サブタスクを作成",
+  "commandCreateSubtaskKeywords": "サブタスク, 作成, 新しいサブタスク, 新しいサブタスク, 子タスク",
+  "commandArchiveTaskKeywords": "アーカイブ、タスクをアーカイブ、現在のタスクをアーカイブ、タスクを閉じる、タスクを完了、片付ける"
 }

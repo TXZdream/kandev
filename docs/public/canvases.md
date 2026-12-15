@@ -138,9 +138,9 @@ Kandev calculates effective access from the package declaration, instance grant,
 
 ### Return to a task after publication
 
-When you return to a task, Kandev checks the current task canvas inventory. It can show an eligible canvas published while the task page was closed, reloaded, or disconnected. Kandev remembers a canvas that was already presented in the current browser tab, including a canvas that you closed. Use the existing task panel or phone canvas picker to open it again.
+Open the task and choose **Panels**. The menu lists the canvases the task's agent published, including one published while the task page was closed, reloaded, or disconnected. Choose a canvas to open it, then use Back to return to the task.
 
-On a phone, Kandev opens one new canvas route at a time. Use Back to return to the task. The route does not open again until a new browser tab offers it.
+Publishing a canvas does not move you away from the conversation.
 
 ### Reverse proxy requirements
 

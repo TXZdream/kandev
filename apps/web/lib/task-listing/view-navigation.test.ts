@@ -41,7 +41,7 @@ describe("resolveTaskListingNavigation", () => {
       }),
     ).toEqual({
       view: "pipeline",
-      href: "/?home=overview&workspaceId=workspace-1&workflowId=workflow-1",
+      href: "/board?workspaceId=workspace-1&workflowId=workflow-1",
     });
   });
 
@@ -101,7 +101,7 @@ describe("listingHistoryHref", () => {
 
   it("sends every board view back to the task overview", () => {
     expect(listingHistoryHref("/", { workspaceId: WORKSPACE_ID, workflowId: "workflow-1" })).toBe(
-      "/?home=overview&workspaceId=workspace-1&workflowId=workflow-1",
+      "/board?workspaceId=workspace-1&workflowId=workflow-1",
     );
   });
 

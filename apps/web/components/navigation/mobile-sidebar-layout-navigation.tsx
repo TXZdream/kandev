@@ -55,7 +55,7 @@ type MobileLayoutNodeProps = {
   homeCoversListings?: boolean;
   node: ProjectedSidebarNode;
   integrationPlugins: ResolvedDestination[];
-  homeDestination?: ResolvedDestination;
+  homeDestinations: ResolvedDestination[];
   destinationHrefs: Map<string, string | undefined>;
   workspaceId?: string;
   canvasEntries: ShortcutCatalogEntry[];
@@ -314,7 +314,7 @@ function MobileBuiltinNodeContent(props: MobileLayoutNodeProps) {
   const {
     node,
     homeCoversListings,
-    homeDestination,
+    homeDestinations,
     quickActions,
     omitSections,
     omitDestinations,
@@ -334,12 +334,12 @@ function MobileBuiltinNodeContent(props: MobileLayoutNodeProps) {
     );
   if (node.destinationId === "home") {
     if (omitSections.has("primary") || omitDestinations.includes("home")) return null;
-    return homeDestination ? (
+    return homeDestinations.length > 0 ? (
       <>
         <DestinationRows
-          destinations={[homeDestination]}
+          destinations={homeDestinations}
           onNavigate={onNavigate}
-          homeCoversListings={homeCoversListings}
+          boardCoversListings={homeCoversListings}
           className="h-11 gap-3 px-3 text-sm aria-[current=page]:bg-primary/10"
         />
         {quickActions}
@@ -443,7 +443,9 @@ export function MobileSidebarLayoutNavigation({
     !omitSections.has("primary") &&
     !omitDestinations.includes("home") &&
     visibleNodes.some((node) => node.destinationId === "home");
-  const homeDestination = primary.find((destination) => destination.id === "home");
+  const homeDestinations = primary.filter((destination) =>
+    ["home", "board"].includes(destination.id),
+  );
   const canvasEntries = catalog.catalog.filter((entry) => entry.target.kind === "canvas");
   const phoneMain = homeCoversListings && workspaceMode === "kanban";
   const isPrimary = (node: ProjectedSidebarNode) =>
@@ -460,7 +462,7 @@ export function MobileSidebarLayoutNavigation({
       key={node.id}
       node={node}
       integrationPlugins={integrationPlugins}
-      homeDestination={homeDestination}
+      homeDestinations={homeDestinations}
       homeCoversListings={homeCoversListings}
       quickActions={quickActions}
       destinationHrefs={destinationHrefs}

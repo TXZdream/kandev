@@ -68,17 +68,17 @@ afterEach(() => cleanup());
 
 describe("HomepageCommands", () => {
   it("preserves the active scope when changing views", () => {
-    render(<HomepageCommands onCreateTask={vi.fn()} />);
+    render(<HomepageCommands />);
 
     commandAction("view-kanban")();
     expect(mocks.routerPush).toHaveBeenCalledWith(
-      "/?home=overview&workspaceId=workspace-1&workflowId=workflow-1",
+      "/board?workspaceId=workspace-1&workflowId=workflow-1",
     );
 
     mocks.routerPush.mockClear();
     commandAction("view-pipeline")();
     expect(mocks.routerPush).toHaveBeenCalledWith(
-      "/?home=overview&workspaceId=workspace-1&workflowId=workflow-1",
+      "/board?workspaceId=workspace-1&workflowId=workflow-1",
     );
 
     mocks.routerPush.mockClear();
@@ -87,7 +87,7 @@ describe("HomepageCommands", () => {
   });
 
   it("resolves every registered label and group through the catalog", () => {
-    render(<HomepageCommands onCreateTask={vi.fn()} />);
+    render(<HomepageCommands />);
 
     const inlined = mocks.commands.flatMap((command) =>
       [

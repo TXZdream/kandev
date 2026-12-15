@@ -272,7 +272,6 @@
   "onboardingStepWorkflowsTitle": "Fluxos de trabalho com agentes",
   "open": "Abrir",
   "openFullPage": "Abrir a página completa",
-  "openingLastTask": "A abrir a última tarefa…",
   "openIssue": "Abrir issue",
   "optionalTheRepositoryTheAgentWorks": "Opcional; o repositório em que o agente trabalha.",
   "managedGithubForkUnavailable": "O acesso gerido ao GitHub não conseguiu preparar um fork verificado para esta tarefa. Verifique a ligação do GitHub do workspace ou abra uma issue.",
@@ -500,5 +499,10 @@
   "offlineTitle": "Está sem ligação",
   "offlineDescription": "O Kandev precisa de uma ligação ao servidor. Verifique a rede e tente novamente.",
   "offlineRetry": "Tentar novamente",
-  "assistantClose": "Fechar assistente"
+  "assistantClose": "Fechar assistente",
+  "commandNewAgent": "Novo agente",
+  "commandNewAgentKeywords": "novo, agente, sessão, iniciar agente, nova sessão",
+  "commandCreateSubtask": "Criar subtarefa",
+  "commandCreateSubtaskKeywords": "subtarefa, criar, nova subtarefa, tarefa filha",
+  "commandArchiveTaskKeywords": "arquivar, arquivar tarefa, arquivar a tarefa atual, fechar tarefa, terminar tarefa, arrumar"
 }

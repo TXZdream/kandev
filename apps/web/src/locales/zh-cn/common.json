@@ -273,7 +273,6 @@
   "openFullPage": "打开完整页面",
   "openNavigationMenu": "打开导航菜单",
   "openNavigationMenuWithConnectionIssue": "{{description}} 打开导航菜单",
-  "openingLastTask": "正在打开上次任务…",
   "openIssue": "打开议题",
   "optionalTheRepositoryTheAgentWorks": "可选；智能体工作的仓库。",
   "panels": "面板",
@@ -500,5 +499,10 @@
   "offlineTitle": "当前处于离线状态",
   "offlineDescription": "Kandev 需要连接到服务器。请检查网络，然后重试。",
   "offlineRetry": "重试",
-  "assistantClose": "关闭助手"
+  "assistantClose": "关闭助手",
+  "commandNewAgent": "新建智能体",
+  "commandNewAgentKeywords": "新建, 智能体, 会话, 启动智能体, 新建会话, agent",
+  "commandCreateSubtask": "创建子任务",
+  "commandCreateSubtaskKeywords": "子任务, 创建, 新建子任务, 子级任务, subtask",
+  "commandArchiveTaskKeywords": "归档, 归档任务, 归档当前任务, 关闭任务, 完成任务, 收起"
 }

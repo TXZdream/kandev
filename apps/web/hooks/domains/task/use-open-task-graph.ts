@@ -1,7 +1,7 @@
 import { useCallback, useMemo } from "react";
 import { useAppStore } from "@/components/state-provider";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
-import { linkToTask, linkToTaskOverview } from "@/lib/links";
+import { linkToTask, linkToBoard } from "@/lib/links";
 import { useRouter, useSearchParams } from "@/lib/routing/client-router";
 import { setStoredTaskListingView } from "@/lib/task-listing/view-preference";
 
@@ -58,7 +58,7 @@ export function useOpenTaskGraph(): OpenTaskGraph {
         return;
       }
       setStoredTaskListingView("graph");
-      router.push(linkToTaskOverview({ workspaceId, workflowId, graphFocusTaskId: taskId }));
+      router.push(linkToBoard({ workspaceId, workflowId, graphFocusTaskId: taskId }));
     },
     [isMobile, openTab, router, workspaceId],
   );

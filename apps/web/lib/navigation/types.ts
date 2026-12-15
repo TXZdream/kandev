@@ -80,7 +80,7 @@ export type PaletteOverride = {
  */
 export type DestinationCopy =
   | { label: string; labelKey?: never }
-  | { label?: never; labelKey: string };
+  | { label?: never; labelKey: string | ((ctx: NavContext) => string) };
 
 type DestinationBase = {
   /**
@@ -101,6 +101,8 @@ type DestinationBase = {
    * `surface-policy.ts` if a surface ever needs its own order.
    */
   surfaces: NavSurface[];
+  /** Offered only where the workspace has a kanban board, not in Office. */
+  kanbanOnly?: boolean;
   /** Availability gate; omitted means always offered. */
   requires?: AvailabilityKey;
   palette?: PaletteOverride;

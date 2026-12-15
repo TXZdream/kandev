@@ -26,6 +26,8 @@ function context(overrides: Partial<TaskCommandContext> = {}): TaskCommandContex
     onEdit: vi.fn(),
     onRename: vi.fn(),
     onDetach: vi.fn(),
+    onCreateSubtask: vi.fn(),
+    onArchive: vi.fn(),
     onDelete: vi.fn(),
     ...overrides,
   };
@@ -43,7 +45,9 @@ describe("sidebar task command parity", () => {
       "task-link",
       "task-detach",
       "task-move",
+      "subtask-create",
       PLUGIN_ACTION,
+      "task-archive",
       "task-delete",
     ]);
   });

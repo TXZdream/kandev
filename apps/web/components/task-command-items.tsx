@@ -1,4 +1,5 @@
 import {
+  IconArchive,
   IconPin,
   IconPinFilled,
   IconPalette,
@@ -14,6 +15,7 @@ import {
   IconTrash,
 } from "@tabler/icons-react";
 import { taskRowActionAvailability } from "./task/task-row-action-availability";
+import { searchKeywords } from "@/lib/commands/search-keywords";
 import type { CommandItem } from "@/lib/commands/types";
 import type { TaskSwitcherItem } from "./task/task-switcher-types";
 import type { TFunction } from "i18next";
@@ -35,6 +37,8 @@ export type TaskCommandContext = {
   onEdit: () => void;
   onRename: () => void;
   onDetach: () => void;
+  onCreateSubtask: () => void;
+  onArchive: () => void;
   onDelete: () => void;
 };
 export function buildSidebarTaskCommands(ctx: TaskCommandContext): CommandItem[] {
@@ -98,7 +102,22 @@ export function buildSidebarTaskCommands(ctx: TaskCommandContext): CommandItem[]
       );
     choices("task-move", t("task:moveTo"), IconArrowRight, moveChildren);
   }
+  if (available.mark)
+    items.push({
+      ...command(
+        "subtask-create",
+        t("common:commandCreateSubtask"),
+        IconSubtask,
+        ctx.onCreateSubtask,
+      ),
+      keywords: searchKeywords(t, "common:commandCreateSubtaskKeywords"),
+    });
   items.push(...ctx.plugins);
+  if (available.mark)
+    items.push({
+      ...command("task-archive", t("tasks:archiveTask"), IconArchive, ctx.onArchive),
+      keywords: searchKeywords(t, "common:commandArchiveTaskKeywords"),
+    });
   items.push({
     ...command("task-delete", t("task:delete"), IconTrash, ctx.onDelete),
     destructive: true,

@@ -21,7 +21,7 @@ type DestinationRowsProps = {
   pluginTestIdPrefix?: string;
   /** Extra classes so a surface can keep its own row spacing. */
   className?: string;
-  homeCoversListings?: boolean;
+  boardCoversListings?: boolean;
   showChevron?: boolean;
 };
 
@@ -39,7 +39,7 @@ export function DestinationRows({
   onNavigate,
   pluginTestIdPrefix,
   className,
-  homeCoversListings,
+  boardCoversListings,
   showChevron,
 }: DestinationRowsProps) {
   return (
@@ -48,7 +48,7 @@ export function DestinationRows({
         <DestinationRow
           key={destination.id}
           destination={destination}
-          homeCoversListings={homeCoversListings}
+          boardCoversListings={boardCoversListings}
           showChevron={showChevron}
           onNavigate={onNavigate}
           {...(pluginTestIdPrefix ? { pluginTestIdPrefix } : {})}
@@ -64,21 +64,23 @@ type DestinationRowProps = {
   onNavigate: () => void;
   pluginTestIdPrefix?: string;
   className?: string;
-  homeCoversListings?: boolean;
+  boardCoversListings?: boolean;
   showChevron?: boolean;
 };
 
 function isDestinationCurrent(
   destination: ResolvedDestination,
   pathname: string,
-  homeCoversListings?: boolean,
+  boardCoversListings?: boolean,
 ) {
   const hrefPath = destination.href.split("?")[0];
   if (destination.id === "home") {
+    return pathname === "/" || (hrefPath === "/office" && pathname === hrefPath);
+  }
+  if (destination.id === "board") {
     return (
-      pathname === "/" ||
-      (hrefPath === "/office" && pathname === hrefPath) ||
-      (homeCoversListings === true && ["/tasks", "/threads"].includes(pathname))
+      pathname === hrefPath ||
+      (boardCoversListings === true && ["/tasks", "/threads"].includes(pathname))
     );
   }
   return (
@@ -93,12 +95,12 @@ export function DestinationRow({
   onNavigate,
   pluginTestIdPrefix,
   className,
-  homeCoversListings,
+  boardCoversListings,
   showChevron,
 }: DestinationRowProps) {
   const Icon = destination.icon;
   const pathname = usePathname();
-  const current = isDestinationCurrent(destination, pathname, homeCoversListings);
+  const current = isDestinationCurrent(destination, pathname, boardCoversListings);
   // Built from the raw `NavItem.id`, not the namespaced destination id — the
   // `plugin-nav-item-<id>` / `mobile-plugin-nav-item-<id>` ids are public contract.
   const testId =

@@ -278,7 +278,6 @@
   "openFullPage": "Ōƥēń ƒũĺĺ ƥàĝē",
   "openNavigationMenu": "Ōƥēń ńàvĩĝàţĩōń ḿēńũ",
   "openNavigationMenuWithConnectionIssue": "{{description}} Ōƥēń ńàvĩĝàţĩōń ḿēńũ",
-  "openingLastTask": "Ōƥēńĩńĝ ĺàśţ ţàśķ…",
   "openIssue": "Ōƥēń ĩśśũē",
   "optionalTheRepositoryTheAgentWorks": "Ōƥţĩōńàĺ; ţĥē ŕēƥōśĩţōŕŷ ţĥē àĝēńţ ŵōŕķś ĩń.",
   "managedGithubForkUnavailable": "Ḿàńàĝēď ĜĩţĤũƀ àććēśś ćōũĺď ńōţ ƥŕēƥàŕē à vēŕĩƒĩēď ƒōŕķ ƒōŕ ţĥĩś ţàśķ. Ćĥēćķ ţĥē ŵōŕķśƥàćē ĜĩţĤũƀ ćōńńēćţĩōń ōŕ ōƥēń àń ĩśśũē ĩńśţēàď.",
@@ -500,5 +499,10 @@
   "offlineTitle": "Ŷōũ àŕē ōƒƒĺĩńē",
   "offlineDescription": "Ķàńďēv ńēēďś à ćōńńēćţĩōń ţō ŷōũŕ śēŕvēŕ. Ćĥēćķ ŷōũŕ ńēţŵōŕķ, ţĥēń ţŕŷ àĝàĩń.",
   "offlineRetry": "Ţŕŷ àĝàĩń",
-  "assistantClose": "Ćĺōśē àśśĩśţàńţ"
+  "assistantClose": "Ćĺōśē àśśĩśţàńţ",
+  "commandNewAgent": "Ńēŵ Àĝēńţ",
+  "commandNewAgentKeywords": "ńēŵ, àĝēńţ, śēśśĩōń, śţàŕţ àĝēńţ, ńēŵ śēśśĩōń",
+  "commandCreateSubtask": "Ćŕēàţē Śũƀţàśķ",
+  "commandCreateSubtaskKeywords": "śũƀţàśķ, ćŕēàţē, ńēŵ śũƀţàśķ, ńēŵ śũƀ-ţàśķ, ćĥĩĺď ţàśķ",
+  "commandArchiveTaskKeywords": "àŕćĥĩvē, àŕćĥĩvē ţàśķ, àŕćĥĩvē ćũŕŕēńţ ţàśķ, ćĺōśē ţàśķ, ƒĩńĩśĥ ţàśķ, ƥũţ àŵàŷ"
 }

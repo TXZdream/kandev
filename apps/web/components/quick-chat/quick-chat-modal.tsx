@@ -225,6 +225,11 @@ function QuickChatConversationContent({
 
 type EscapeContentProps = { onEscapeKeyDown?: (event: KeyboardEvent) => void };
 
+/**
+ * Escape is decided in the capture phase: the editor prevents the default of
+ * every Escape, so a bubbling handler cannot tell whether an inner layer used it.
+ * Inner layers register a guard and act on the same event while it bubbles.
+ */
 function QuickChatPanelFrame({
   contentProps,
   guards,
@@ -256,11 +261,13 @@ function QuickChatPanelFrame({
       {...ariaProps}
       tabIndex={-1}
       data-testid="quick-chat-panel"
-      className="quick-chat-dialog flex h-full min-h-0 flex-col gap-0 pt-safe pb-safe outline-none"
-      onKeyDown={(event) => {
+      className="relative flex h-full min-h-0 flex-col gap-0 pt-safe pb-safe outline-none"
+      onKeyDownCapture={(event) => {
         if (event.key !== "Escape" || event.defaultPrevented) return;
+        if (!event.currentTarget.contains(event.target as Node)) return;
+        const claimed = handleQuickChatEscape(event.nativeEvent, contentProps, guards);
         event.preventDefault();
-        if (!handleQuickChatEscape(event.nativeEvent, contentProps, guards)) onClose();
+        if (!claimed) onClose();
       }}
     >
       {children}

@@ -70,7 +70,7 @@ describe("computeStyle", () => {
     expect(style?.left).toBe(8);
   });
 
-  it("positions relative to a transformed containing block (Quick Chat's DialogContent) instead of the viewport", () => {
+  it("positions relative to a hosting dialog or panel instead of the viewport", () => {
     // DialogContent is centered with a permanent translate, so it does not
     // sit at the viewport origin -- its rect has its own left/top/bottom.
     const containerBox: ContainerPaddingBox = { left: 100, width: 800, bottom: 680 };
@@ -83,23 +83,10 @@ describe("computeStyle", () => {
     // Origin-relative: anchorRect.left - containerBox.left, and
     // containerBox.bottom - anchorRect.top + 8, not viewport-relative.
     expect(style).toMatchObject({
-      position: "fixed",
+      position: "absolute",
       left: 140 - 100,
       bottom: 680 - 600 + 8,
     });
-  });
-
-  it("matches the viewport-relative formula when containerRect is null (regression guard for the document.body case)", () => {
-    const anchorRect = new DOMRect(40, 500, 300, 32);
-
-    const viewportRelative = computeStyle(anchorRect, null);
-    const explicitViewportOrigin = computeStyle(anchorRect, {
-      left: 0,
-      width: window.innerWidth,
-      bottom: window.innerHeight,
-    });
-
-    expect(viewportRelative).toEqual(explicitViewportOrigin);
   });
 });
 

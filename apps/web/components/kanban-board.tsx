@@ -430,7 +430,7 @@ export function KanbanBoard({ onPreviewTask, onOpenTask, onBeforeEdit }: KanbanB
 
   return (
     <div className="flex h-full min-h-0 w-full flex-col" data-testid="kanban-board">
-      <HomepageCommands onCreateTask={s.handleCreate} />
+      <HomepageCommands />
       <KanbanHeader
         workspaceId={s.workspaceState.activeId ?? undefined}
         searchQuery={s.searchQuery}

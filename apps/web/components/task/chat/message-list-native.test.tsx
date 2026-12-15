@@ -1655,6 +1655,36 @@ describe("useNativeScrollManagement transcript pagination", () => {
     expect(metrics.scrollTop).toBe(140);
   });
 
+  it("keeps the reader's row in place when a header grows above the list during a prepend", () => {
+    const metrics = { scrollHeight: 1000, scrollTop: 600, clientHeight: 300 };
+    const anchorRow = transcriptMessage(NATIVE_NAVIGATION_TARGET);
+    const layout = { rootTop: 80, rowTopInDocument: 620 };
+    const { rerender } = render(
+      <NativeScrollManagementHarness items={[anchorRow]} metrics={metrics} />,
+    );
+    const root = screen.getByTestId(NATIVE_SCROLL_MANAGEMENT_TEST_ID);
+    const row = root.querySelector<HTMLElement>(NATIVE_NAVIGATION_SELECTOR)!;
+    root.getBoundingClientRect = () => createRect(layout.rootTop, 300);
+    row.getBoundingClientRect = () =>
+      createRect(layout.rootTop + layout.rowTopInDocument - metrics.scrollTop, 20);
+    act(() => {
+      metrics.scrollTop = 600;
+      root.dispatchEvent(new Event("scroll"));
+    });
+
+    layout.rootTop += 20;
+    layout.rowTopInDocument += 500;
+    metrics.scrollHeight += 500;
+    rerender(
+      <NativeScrollManagementHarness
+        items={[transcriptMessage("older"), anchorRow]}
+        metrics={metrics}
+      />,
+    );
+
+    expect(metrics.scrollTop).toBe(1100);
+  });
+
   it("anchors a stored prompt replacing the synthetic task description", () => {
     const metrics = { scrollHeight: 100, scrollTop: 40, clientHeight: 50 };
     const taskDescription = transcriptMessage("task-description");

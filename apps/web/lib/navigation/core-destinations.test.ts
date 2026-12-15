@@ -91,7 +91,7 @@ describe("navigation coverage guardrails", () => {
       ctx: NO_WORKSPACE_CONTEXT,
     });
 
-    expect(ids(primary)).toEqual(["home", "tasks", "threads"]);
+    expect(ids(primary)).toEqual(["home", "board", "tasks", "threads"]);
   });
 
   // Shape guard for whatever comes back into MOBILE_MENU_EXEMPTIONS: the list is

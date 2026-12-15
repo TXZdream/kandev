@@ -450,7 +450,7 @@ function StandardSpaRoutes({
     return <PluginRoute path={route.path} />;
   }
   if (route.kind === "kanban") {
-    return <KanbanRoute route={route} fallback={<RouteLoading routeNameKey="sidebar:home" />} />;
+    return <KanbanRoute route={route} fallback={<RouteLoading routeNameKey="today:board" />} />;
   }
   if (route.kind === "threads") {
     return (

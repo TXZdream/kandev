@@ -1,71 +1,25 @@
+import { linkToTask, linkToThreads } from "./links";
 import { findMostRecentTaskForWorkspace, type RecentTaskEntry } from "./recent-tasks";
 import type { StartupPage } from "./types/http-user-settings";
-import { linkToTasks, linkToThreads } from "./links";
-import {
-  resolveHomeTaskListingRedirect,
-  type TaskListingView,
-} from "./task-listing/view-preference";
 
-type StartupTaskResolutionInput = {
-  startupPage: StartupPage;
-  workspaceId: string | undefined;
-  recentTasks: RecentTaskEntry[];
-  hasExplicitDestination: boolean;
-};
-
-export function isExplicitHomeDestination(
-  searchParams: URLSearchParams,
-  initialTaskId?: string,
-  initialSessionId?: string,
-): boolean {
-  return Boolean(
-    initialTaskId ||
-    initialSessionId ||
-    searchParams.get("taskId") ||
-    searchParams.get("sessionId") ||
-    searchParams.get("workflowId") ||
-    searchParams.get("home") === "overview",
-  );
-}
-
-export function resolveStartupTaskId({
+/**
+ * Where bare Home ("/") goes instead of Today, or null when it shows Today.
+ * An explicit `home=overview` link always shows Today.
+ */
+export function resolveStartupHref({
   startupPage,
   workspaceId,
   recentTasks,
-  hasExplicitDestination,
-}: StartupTaskResolutionInput): string | null {
-  if (startupPage !== "last_task" || hasExplicitDestination) return null;
-  return findMostRecentTaskForWorkspace(recentTasks, workspaceId)?.taskId ?? null;
-}
-
-export function resolveStartupListingRedirect({
-  startupPage,
-  preferredView,
-  workspaceId,
   searchParams,
-  initialTaskId,
-  initialSessionId,
 }: {
   startupPage: StartupPage;
-  preferredView: TaskListingView;
-  workspaceId?: string;
+  workspaceId: string | null;
+  recentTasks: RecentTaskEntry[];
   searchParams: URLSearchParams;
-  initialTaskId?: string;
-  initialSessionId?: string;
 }): string | null {
-  if (
-    initialTaskId ||
-    initialSessionId ||
-    searchParams.get("taskId") ||
-    searchParams.get("sessionId") ||
-    searchParams.get("workflowId")
-  )
-    return null;
-  // Explicit overview skips the fixed default but still restores the remembered listing.
-  if (startupPage === "threads" && !isExplicitHomeDestination(searchParams)) {
-    return workspaceId ? linkToThreads(workspaceId) : null;
-  }
-  const routedView = resolveHomeTaskListingRedirect(preferredView, initialTaskId, initialSessionId);
-  if (routedView === "threads") return linkToThreads(workspaceId);
-  return routedView === "list" ? linkToTasks(workspaceId) : null;
+  if (!workspaceId || searchParams.get("home") === "overview") return null;
+  if (startupPage === "threads") return linkToThreads(workspaceId);
+  if (startupPage !== "last_task") return null;
+  const recent = findMostRecentTaskForWorkspace(recentTasks, workspaceId);
+  return recent ? linkToTask(recent.taskId) : null;
 }

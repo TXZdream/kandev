@@ -278,7 +278,6 @@
   "openFullPage": "전체 페이지 열기",
   "openNavigationMenu": "탐색 메뉴 열기",
   "openNavigationMenuWithConnectionIssue": "{{description}} 탐색 메뉴 열기",
-  "openingLastTask": "마지막 작업 여는 중...",
   "openIssue": "이슈 열기",
   "optionalTheRepositoryTheAgentWorks": "선택 사항, 에이전트가 작업할 리포지토리입니다.",
   "managedGithubForkUnavailable": "관리형 GitHub 접근이 이 작업에 사용할 검증된 포크를 준비하지 못했습니다. 워크스페이스 GitHub 연결을 확인하거나 대신 이슈를 여세요.",
@@ -500,5 +499,10 @@
   "offlineTitle": "오프라인 상태입니다",
   "offlineDescription": "Kandev에 서버 연결이 필요합니다. 네트워크를 확인한 다음 다시 시도하세요.",
   "offlineRetry": "다시 시도",
-  "assistantClose": "어시스턴트 닫기"
+  "assistantClose": "어시스턴트 닫기",
+  "commandNewAgent": "새 에이전트",
+  "commandNewAgentKeywords": "새로, 에이전트, 세션, 에이전트 시작, 새 세션",
+  "commandCreateSubtask": "하위 작업 만들기",
+  "commandCreateSubtaskKeywords": "하위 작업, 생성, 새 하위 작업, 자식 작업",
+  "commandArchiveTaskKeywords": "보관, 작업 보관, 현재 작업 보관, 작업 닫기, 작업 완료, 정리"
 }

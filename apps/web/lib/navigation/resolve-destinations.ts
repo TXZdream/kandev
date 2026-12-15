@@ -57,6 +57,7 @@ export function resolveDestinations({
   return all
     .filter((destination) => destination.surfaces.includes(surface))
     .filter((destination) => !sections || sections.includes(destination.section))
+    .filter((destination) => !(destination.kanbanOnly && ctx.inOffice))
     .filter((destination) => isOfferedOnSurface(destination, surface, availability))
     .map((destination) => toResolved(destination, surface, ctx, translate));
 }
@@ -80,7 +81,7 @@ function toResolved(
   const href = resolveHref(palette?.href ?? destination.href, ctx);
   return {
     id: destination.id,
-    label: destinationLabel(destination, palette, translate),
+    label: destinationLabel(destination, palette, ctx, translate),
     icon: destination.icon,
     section: destination.section,
     href,
@@ -93,9 +94,12 @@ function toResolved(
 function destinationLabel(
   destination: Destination,
   palette: PaletteOverride | undefined,
+  ctx: NavContext,
   translate?: (key: string) => string,
 ): string {
-  const key = palette?.labelKey ?? destination.labelKey;
+  const labelKey =
+    typeof destination.labelKey === "function" ? destination.labelKey(ctx) : destination.labelKey;
+  const key = palette?.labelKey ?? labelKey;
   if (key) return translate ? translate(key) : key;
   return destination.label ?? destination.id;
 }

@@ -16,9 +16,8 @@ type MessageHistorySearchProps = {
    *  overlay positions itself directly above this rect. */
   anchorRect: DOMRect | null;
   /** DOM node to portal the overlay into. On the main task chat panel this is
-   *  `document.body`; on Quick Chat it must be a node inside the Dialog's
-   *  FocusScope (e.g. `[data-slot="dialog-content"]`) or the Dialog's focus
-   *  trap reverts focus away from this overlay's input on every render. */
+   *  `document.body`; inside a dialog or the assistant panel it is that
+   *  positioned element, so focus and Escape there belong to this overlay. */
   container: Element;
   onClose: () => void;
   onEscapeDismiss: () => void;
@@ -121,16 +120,9 @@ type PaddingBoxSource = {
 };
 
 /**
- * The containing block a `position: fixed` descendant of a transformed
- * ancestor resolves against is that ancestor's PADDING box, not its border
- * box -- `getBoundingClientRect()` alone returns the border box. Quick Chat's
- * `DialogContent` has a real border (`dialog.tsx`), so using the border box
- * directly offset the overlay by the border width and left `maxWidth` short
- * by twice it. `clientLeft`/`clientTop` are exactly the container's own
- * border widths, so subtracting them (via the border-box rect) recovers the
- * padding box. Takes a minimal structural source rather than `Element` so the
- * arithmetic is unit-testable without a real layout engine (jsdom always
- * reports 0 for client* metrics, which would silently hide this bug).
+ * The padding box of a positioned container, which is the containing block of
+ * an absolutely positioned descendant. `getBoundingClientRect()` returns the
+ * border box, so the border widths are taken off.
  */
 export function containerPaddingBox(container: PaddingBoxSource): ContainerPaddingBox {
   const rect = container.getBoundingClientRect();
@@ -142,15 +134,8 @@ export function containerPaddingBox(container: PaddingBoxSource): ContainerPaddi
 }
 
 /**
- * Position math is relative to `containerBox`, the padding box of the portal
- * target, not the viewport. A `document.body` target has no transform of its
- * own, so `containerBox` is null there and the origin collapses to (0, 0,
- * window.innerWidth, window.innerHeight) -- identical to the previous
- * viewport-relative formula. Quick Chat's DialogContent carries a permanent
- * `translate` for centering, which establishes a new containing block for
- * `position: fixed` descendants portaled inside it, so once the overlay
- * renders there its rect must be computed relative to that ancestor's padding
- * box instead (see `containerPaddingBox` above).
+ * Places the overlay above the anchor. Without a container box the overlay is
+ * fixed to the viewport; with one it is absolute inside that positioned box.
  */
 export function computeStyle(
   anchorRect: DOMRect | null,
@@ -163,7 +148,7 @@ export function computeStyle(
   const left = Math.max(8, anchorRect.left - originLeft);
   const maxWidth = Math.min(OVERLAY_MAX_WIDTH, Math.max(200, originWidth - left - 8));
   return {
-    position: "fixed",
+    position: containerBox ? "absolute" : "fixed",
     left,
     width: Math.min(maxWidth, anchorRect.width || maxWidth),
     bottom: originBottom - anchorRect.top + 8,
@@ -173,31 +158,11 @@ export function computeStyle(
   };
 }
 
-// Fallback close, independent of exact focus. The input's own onKeyDown
-// (below, in MessageHistorySearch) handles the common case, but nothing else
-// closes the overlay if focus ever leaves the input while staying inside the
-// overlay (there is no blur handler on this popup). Without this, Quick
-// Chat's `CLAIM_ANY_ESCAPE` registration (tiptap-input.tsx's
-// useReverseSearchOverlay) still suppresses Radix's auto-dismiss, but nothing
-// then closes the overlay, so Escape goes silently inert. `document`-level
-// listeners run before `window`-level ones in native bubble order, so this
-// also runs ahead of the clarification carousel's `window` listener --
-// fixing the "collapses the clarification instead of closing the overlay"
-// case that could otherwise occur depending on escape-guard registration
-// order.
-//
-// Ownership is checked against this popup's own `containerRef` first (the
-// precise case), then against `container` (the portal target) as a fallback
-// -- but ONLY when `container` is a modal's `[data-slot="dialog-content"]`,
-// not `document.body`. On Quick Chat that ancestor is unique to this one
-// composer's dialog, so it still catches focus that tabs out of the input to
-// elsewhere in the same dialog (the literal "tab out of the input" repro --
-// the reverse-search input is the overlay's only focusable element, so
-// tabbing away always leaves `containerRef`). Using `container` when it's
-// `document.body` would instead claim the entire document for whichever
-// composer's listener happens to be registered first, mishandling Escape for
-// a second, unrelated overlay -- the same cross-composer bug F10 fixed for
-// suggestion popups (see use-suggestion-escape-fallback.ts).
+// Closes the overlay when focus has left its input. Focus elsewhere in a
+// hosting dialog or panel still counts as owned, because that container holds
+// only this composer. `document.body` never counts: it would claim Escape from
+// every other composer on the page. The `document` listener runs before the
+// clarification carousel's `window` listener.
 function useReverseSearchEscapeFallback(
   containerRef: React.RefObject<HTMLDivElement | null>,
   container: Element,

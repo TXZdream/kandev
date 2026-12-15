@@ -1,16 +1,10 @@
 import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
-import { renderToString } from "react-dom/server";
 import { useState } from "react";
 import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 
 const replaceMock = vi.hoisted(() => vi.fn());
 const saveProfileMock = vi.hoisted(() => vi.fn());
 const kanbanWithPreviewMock = vi.hoisted(() => vi.fn(() => null));
-const startupPageMock = vi.hoisted(() => ({ value: "task_overview" }));
-const recentTasksMock = vi.hoisted(() => ({
-  entries: [] as Array<{ taskId: string; workspaceId: string }>,
-}));
-const getRecentTasksMock = vi.hoisted(() => vi.fn());
 const searchMock = vi.hoisted(() => ({ value: "" }));
 const preferredViewMock = vi.hoisted(() => ({ value: "list" }));
 const breakpointMock = vi.hoisted(() => ({ isMobile: false }));
@@ -46,22 +40,9 @@ vi.mock("@/lib/routing/client-router", () => ({
   useRouter: () => ({ replace: replaceMock }),
   useSearchParams: () => new URLSearchParams(searchMock.value),
 }));
-vi.mock("@/components/state-provider", () => ({
-  useAppStore: (selector: (state: { userSettings: { startupPage: string } }) => unknown) =>
-    selector({ userSettings: { startupPage: startupPageMock.value } }),
-}));
-vi.mock("@/lib/recent-tasks", () => ({
-  getRecentTasks: getRecentTasksMock,
-  findMostRecentTaskForWorkspace: (
-    entries: Array<{ taskId: string; workspaceId: string }>,
-    workspaceId?: string,
-  ) => entries.find((entry) => entry.workspaceId === workspaceId) ?? null,
-}));
-
 import { PageClient } from "./page-client";
 
 beforeEach(() => {
-  getRecentTasksMock.mockImplementation(() => recentTasksMock.entries);
   breakpointMock.isMobile = false;
   window.localStorage.removeItem(ONBOARDING_COMPLETED_KEY);
 });
@@ -71,9 +52,6 @@ afterEach(() => {
   replaceMock.mockReset();
   saveProfileMock.mockReset();
   kanbanWithPreviewMock.mockClear();
-  getRecentTasksMock.mockReset();
-  startupPageMock.value = "task_overview";
-  recentTasksMock.entries = [];
   searchMock.value = "";
   preferredViewMock.value = "list";
   breakpointMock.isMobile = false;
@@ -81,65 +59,24 @@ afterEach(() => {
 });
 
 describe("PageClient", () => {
-  // @covers AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-003.4, 003.5, 003.7
-  it.each(["kanban", "pipeline", "list", "threads"])(
-    "prefers fixed Threads over remembered %s",
-    async (view) => {
-      startupPageMock.value = "threads";
-      preferredViewMock.value = view;
-      render(<PageClient workspaceId="workspace-1" />);
-      await waitFor(() =>
-        expect(replaceMock).toHaveBeenCalledWith("/threads?workspace=workspace-1"),
-      );
-      expect(
-        replaceMock.mock.calls.every(([href]) => href === "/threads?workspace=workspace-1"),
-      ).toBe(true);
-    },
-  );
-
-  it("lets explicit overview use the remembered List despite fixed Threads", async () => {
-    startupPageMock.value = "threads";
-    searchMock.value = "home=overview";
-    render(<PageClient workspaceId="workspace-1" />);
-    await waitFor(() => expect(replaceMock).toHaveBeenCalledWith("/tasks?workspace=workspace-1"));
-  });
-
-  it("keeps explicit task and session props with fixed Threads", () => {
-    startupPageMock.value = "threads";
-    searchMock.value = "";
-    const { rerender } = render(<PageClient workspaceId="workspace-1" initialTaskId="task-1" />);
-    expect(replaceMock).not.toHaveBeenCalled();
-    searchMock.value = "";
-    rerender(<PageClient workspaceId="workspace-1" initialSessionId="session-1" />);
-    expect(replaceMock).not.toHaveBeenCalled();
-  });
-
   it.each(["workflowId=wf-1", "taskId=task-1", "sessionId=session-1"])(
     "does not restore a listing over query %s",
     (query) => {
-      startupPageMock.value = "threads";
       searchMock.value = query;
       render(<PageClient workspaceId="workspace-1" />);
       expect(replaceMock).not.toHaveBeenCalled();
     },
   );
 
-  it("keeps onboarding available without a resolved workspace", () => {
-    startupPageMock.value = "threads";
-    preferredViewMock.value = "kanban";
-    render(<PageClient />);
-    expect(replaceMock).not.toHaveBeenCalled();
-  });
-
   // @covers AC-UI-FIRST-RUN-DIALOG-001.6
   it("defers onboarding while the board Graph view focuses a task", () => {
-    searchMock.value = "home=overview&workflowId=wf-1&graphFocus=task-1";
+    searchMock.value = "workflowId=wf-1&graphFocus=task-1";
     const { rerender } = render(<PageClient />);
 
     expect(screen.queryByRole("dialog", { name: ONBOARDING_DIALOG_NAME })).toBeNull();
     expect(window.localStorage.getItem(ONBOARDING_COMPLETED_KEY)).toBeNull();
 
-    searchMock.value = "home=overview&workflowId=wf-1";
+    searchMock.value = "workflowId=wf-1";
     rerender(<PageClient />);
 
     expect(screen.getByRole("dialog", { name: ONBOARDING_DIALOG_NAME })).toBeTruthy();
@@ -200,7 +137,7 @@ describe("PageClient", () => {
   });
 });
 
-describe("PageClient existing startup choices", () => {
+describe("PageClient remembered listing", () => {
   it("restores List in the resolved workspace", async () => {
     render(<PageClient workspaceId="workspace-1" />);
 
@@ -225,31 +162,6 @@ describe("PageClient existing startup choices", () => {
     });
   });
 
-  it("replaces bare startup with the newest recent task in the active workspace", async () => {
-    startupPageMock.value = "last_task";
-    recentTasksMock.entries = [
-      { taskId: "foreign-task", workspaceId: "workspace-2" },
-      { taskId: "last-task", workspaceId: "workspace-1" },
-    ];
-
-    render(<PageClient workspaceId="workspace-1" />);
-
-    await waitFor(() => {
-      expect(replaceMock).toHaveBeenCalledWith("/t/last-task");
-    });
-    expect(kanbanWithPreviewMock).not.toHaveBeenCalled();
-  });
-
-  it("does not read browser recent tasks during server rendering", () => {
-    startupPageMock.value = "last_task";
-    recentTasksMock.entries = [{ taskId: "last-task", workspaceId: "workspace-1" }];
-
-    const markup = renderToString(<PageClient workspaceId="workspace-1" />);
-
-    expect(markup).toContain("Opening last task…");
-    expect(getRecentTasksMock).not.toHaveBeenCalled();
-  });
-
   it("restores Threads in the resolved workspace", async () => {
     preferredViewMock.value = "threads";
 
@@ -269,18 +181,5 @@ describe("PageClient existing startup choices", () => {
       expect(kanbanWithPreviewMock).toHaveBeenCalled();
     });
     expect(replaceMock).not.toHaveBeenCalled();
-  });
-
-  it("keeps an explicit overview entry from resuming the last task", async () => {
-    startupPageMock.value = "last_task";
-    recentTasksMock.entries = [{ taskId: "last-task", workspaceId: "workspace-1" }];
-    searchMock.value = "home=overview";
-
-    render(<PageClient workspaceId="workspace-1" />);
-
-    await waitFor(() => {
-      expect(replaceMock).toHaveBeenCalledWith("/tasks?workspace=workspace-1");
-    });
-    expect(replaceMock).not.toHaveBeenCalledWith("/t/last-task");
   });
 });

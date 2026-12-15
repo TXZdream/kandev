@@ -374,7 +374,7 @@ function useScrollPositionOnPrepend(
       const prev = scrollState.current;
       const anchor = findMessageRow(el, prev.anchorKey);
       if (anchor && prev.anchorTop !== null) {
-        el.scrollTop += anchor.getBoundingClientRect().top - prev.anchorTop;
+        el.scrollTop += offsetWithinScrollRoot(el, anchor) - prev.anchorTop;
       } else {
         const delta = el.scrollHeight - prev.scrollHeight;
         if (delta > 0) el.scrollTop = prev.scrollTop + delta;
@@ -422,8 +422,13 @@ function capturePrependScrollState(scrollRoot: HTMLElement, anchorKey: string | 
     scrollHeight: scrollRoot.scrollHeight,
     scrollTop: scrollRoot.scrollTop,
     anchorKey,
-    anchorTop: anchor?.getBoundingClientRect().top ?? null,
+    anchorTop: anchor ? offsetWithinScrollRoot(scrollRoot, anchor) : null,
   };
+}
+
+/** Measured from the scroll root, so a header that grows above it is not mistaken for scrolling. */
+function offsetWithinScrollRoot(scrollRoot: HTMLElement, element: HTMLElement): number {
+  return element.getBoundingClientRect().top - scrollRoot.getBoundingClientRect().top;
 }
 
 /**

@@ -273,7 +273,6 @@
   "openFullPage": "開啟完整頁面",
   "openNavigationMenu": "開啟導航菜單",
   "openNavigationMenuWithConnectionIssue": "{{description}} 開啟導航菜單",
-  "openingLastTask": "正在開啟上次任務…",
   "openIssue": "開啟議題",
   "optionalTheRepositoryTheAgentWorks": "可選；代理程式工作的儲存庫。",
   "panels": "面板",
@@ -500,5 +499,10 @@
   "offlineTitle": "目前處於離線狀態",
   "offlineDescription": "Kandev 需要連接到伺服器。請檢查網絡，然後重試。",
   "offlineRetry": "重試",
-  "assistantClose": "關閉助手"
+  "assistantClose": "關閉助手",
+  "commandNewAgent": "新建代理程式",
+  "commandNewAgentKeywords": "新建, 代理程式, 工作階段, 啓動代理程式, 新建工作階段, agent",
+  "commandCreateSubtask": "建立子任務",
+  "commandCreateSubtaskKeywords": "子任務, 建立, 新建子任務, 子級任務, subtask",
+  "commandArchiveTaskKeywords": "歸檔, 歸檔任務, 歸檔目前任務, 關閉任務, 完成任務, 收起"
 }

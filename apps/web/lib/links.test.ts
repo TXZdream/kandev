@@ -2,6 +2,7 @@ import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   isTaskDetailPath,
   linkToTask,
+  linkToBoard,
   linkToTaskOverview,
   linkToTasks,
   linkToThreads,
@@ -37,8 +38,8 @@ describe("task links", () => {
   });
 
   it("focuses a task in the board Graph view", () => {
-    expect(linkToTaskOverview({ workspaceId: "w", workflowId: "f", graphFocusTaskId: "t" })).toBe(
-      "/?home=overview&workspaceId=w&workflowId=f&graphFocus=t",
+    expect(linkToBoard({ workspaceId: "w", workflowId: "f", graphFocusTaskId: "t" })).toBe(
+      "/board?workspaceId=w&workflowId=f&graphFocus=t",
     );
   });
 
@@ -55,9 +56,6 @@ describe("task links", () => {
     expect(linkToTaskOverview()).toBe("/?home=overview");
     expect(linkToTaskOverview({ workspaceId: "workspace 123" })).toBe(
       "/?home=overview&workspaceId=workspace+123",
-    );
-    expect(linkToTaskOverview({ workflowId: "workflow-123" })).toBe(
-      "/?home=overview&workflowId=workflow-123",
     );
   });
 

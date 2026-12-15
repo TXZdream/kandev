@@ -45,9 +45,7 @@ describe("useOpenTaskGraph", () => {
   it("shows a task in the board Graph view on desktop", () => {
     renderHook(() => useOpenTaskGraph()).result.current.showInGraph("t9", "wf1");
     expect(storedView.value).toBe("graph");
-    expect(router.push).toHaveBeenCalledWith(
-      "/?home=overview&workspaceId=ws&workflowId=wf1&graphFocus=t9",
-    );
+    expect(router.push).toHaveBeenCalledWith("/board?workspaceId=ws&workflowId=wf1&graphFocus=t9");
   });
 
   it("falls back to the task sheet on phones", () => {

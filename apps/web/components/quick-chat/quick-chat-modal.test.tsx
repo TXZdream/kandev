@@ -340,6 +340,16 @@ describe("QuickChatModal — Escape with a pending clarification", () => {
     expect(handleOpenChange).toHaveBeenCalledWith(false);
   });
 
+  it("closes on an Escape that the focused editor prevents while it bubbles", () => {
+    renderWithConversationTab();
+    const target = screen.getByTestId(TOGGLE_ESCAPE_GUARD_TESTID);
+    target.addEventListener("keydown", (event) => event.preventDefault());
+
+    fireEvent.keyDown(target, { key: "Escape" });
+
+    expect(handleOpenChange).toHaveBeenCalledWith(false);
+  });
+
   it("swallows the first Escape while a clarification is pending and expanded, keeping the panel open", () => {
     renderWithConversationTab();
 

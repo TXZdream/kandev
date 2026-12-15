@@ -6,7 +6,7 @@ import { useAppStoreApi } from "@/components/state-provider";
 import { useTaskCRUD } from "@/hooks/use-task-crud";
 import type { Task as BackendTask } from "@/lib/types/http";
 import type { KanbanState, WorkspaceState, WorkflowsState } from "@/lib/state/slices";
-import { linkToTaskOverview } from "@/lib/links";
+import { linkToBoard } from "@/lib/links";
 
 type UseKanbanActionsOptions = {
   workspaceState: WorkspaceState;
@@ -21,10 +21,10 @@ function isTaskDetailPath(): boolean {
 }
 
 function kanbanWorkspaceHref(workspaceId: string): string {
-  if (typeof window === "undefined") return linkToTaskOverview({ workspaceId });
+  if (typeof window === "undefined") return linkToBoard({ workspaceId });
   const current = new URLSearchParams(window.location.search);
   const workflowId = current.get("workflowId");
-  return linkToTaskOverview({ workspaceId, workflowId: workflowId ?? undefined });
+  return linkToBoard({ workspaceId, workflowId: workflowId ?? undefined });
 }
 
 /** Handle creating a new task in the kanban board, merging with any WS-provided data. */
@@ -141,7 +141,7 @@ export function useKanbanActions({ workspaceState, workflowsState }: UseKanbanAc
       if (nextWorkspaceId) {
         router.push(kanbanWorkspaceHref(nextWorkspaceId));
       } else {
-        router.push(linkToTaskOverview());
+        router.push(linkToBoard());
       }
     },
     [router, store, workspaceState.activeId],
@@ -162,7 +162,7 @@ export function useKanbanActions({ workspaceState, workflowsState }: UseKanbanAc
           (workflow: WorkflowsState["items"][number]) => workflow.id === nextWorkflowId,
         )?.workspaceId;
         router.push(
-          linkToTaskOverview({ workspaceId: workspaceId ?? undefined, workflowId: nextWorkflowId }),
+          linkToBoard({ workspaceId: workspaceId ?? undefined, workflowId: nextWorkflowId }),
         );
       }
     },

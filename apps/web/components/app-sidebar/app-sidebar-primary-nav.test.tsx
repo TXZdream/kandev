@@ -169,13 +169,13 @@ describe("AppSidebarPrimaryNav", () => {
 
   // @covers AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-003.4
   it.each([
-    ["task_overview", "/?home=overview&workspaceId=ws-1"],
-    ["threads", "/threads?workspace=ws-1"],
-  ] as const)("links Today through the %s startup page", (startupPage, href) => {
+    ["task_overview", TODAY_LABEL, "/?home=overview&workspaceId=ws-1"],
+    ["threads", "Home", "/threads?workspace=ws-1"],
+  ] as const)("names and links Home for the %s startup page", (startupPage, label, href) => {
     state.userSettings.startupPage = startupPage;
     renderNav(false);
 
-    expect(screen.getByRole("link", { name: TODAY_LABEL }).getAttribute("href")).toBe(href);
+    expect(screen.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
   });
 
   it("does not expose a Kanban Home link before workspace mode resolves", () => {

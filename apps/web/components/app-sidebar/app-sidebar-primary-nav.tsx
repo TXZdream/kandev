@@ -14,7 +14,7 @@ import { useFeature } from "@/hooks/domains/features/use-feature";
 import { useOfficeModeState } from "@/hooks/use-in-office";
 import { useQuickChatLauncher } from "@/hooks/use-quick-chat-launcher";
 import { useQuickChatActivity } from "@/components/quick-chat/use-quick-chat-activity";
-import { homeDestinationHref } from "@/lib/navigation/core-destinations";
+import { homeDestinationHref, homeDestinationLabelKey } from "@/lib/navigation/core-destinations";
 import { NEEDS_YOU_INBOX_HREF } from "@/lib/navigation/needs-you-inbox-destination";
 import { linkToBoard } from "@/lib/links";
 import { AppSidebarNavItem } from "./app-sidebar-nav-item";
@@ -40,14 +40,14 @@ export function AppSidebarHomeItem({ collapsed }: { collapsed: boolean }) {
     <>
       <AppSidebarNavItem
         icon={IconHome}
-        label={mode === "kanban" ? t("today:title") : t("sidebar:home")}
+        label={t(homeDestinationLabelKey({ inOffice: mode !== "kanban", startupPage }))}
         // The same rule the brand link resolves through, so the two "home"
         // affordances in this header can never point at different URLs.
         href={homeHref}
         disabled={mode === "unknown"}
         collapsed={collapsed}
         exactMatch
-        isActive={mode === "kanban" ? pathname === "/" : undefined}
+        isActive={mode === "kanban" ? pathname === homeHref?.split("?")[0] : undefined}
       />
       {mode === "kanban" && (
         <AppSidebarNavItem

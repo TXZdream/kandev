@@ -2,22 +2,12 @@
 
 import { useEffect, useState } from "react";
 
+import { FirstRunOnboarding } from "@/components/first-run-onboarding";
 import { KanbanWithPreview } from "@/components/kanban-with-preview";
-import { OnboardingDialog } from "@/components/onboarding-dialog";
-import { useAppStore } from "@/components/state-provider";
-import { getLocalStorage, setLocalStorage } from "@/lib/local-storage";
-import { STORAGE_KEYS } from "@/lib/settings/constants";
-import { useRouter, useSearchParams } from "@/lib/routing/client-router";
 import { useTaskListingView } from "@/hooks/use-task-listing-view";
-import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
-import { BOARD_GRAPH_FOCUS_PARAM, linkToTask } from "@/lib/links";
-import { getRecentTasks } from "@/lib/recent-tasks";
-import {
-  isExplicitHomeDestination,
-  resolveStartupTaskId,
-  resolveStartupListingRedirect,
-} from "@/lib/startup-page";
-import { useTranslation } from "react-i18next";
+import { BOARD_GRAPH_FOCUS_PARAM, linkToTasks, linkToThreads } from "@/lib/links";
+import { useRouter, useSearchParams } from "@/lib/routing/client-router";
+import { resolveHomeTaskListingRedirect } from "@/lib/task-listing/view-preference";
 
 type PageClientProps = {
   workspaceId?: string;
@@ -25,81 +15,40 @@ type PageClientProps = {
   initialSessionId?: string;
 };
 
-export function PageClient({ workspaceId, initialTaskId, initialSessionId }: PageClientProps) {
-  const { t } = useTranslation();
-  const router = useRouter();
+/** The listing page that renders the remembered view, unless the URL selects something here. */
+function useRememberedListingHref({
+  workspaceId,
+  initialTaskId,
+  initialSessionId,
+}: PageClientProps): string | null {
   const searchParams = useSearchParams();
-  const hasBoardGraphFocus = Boolean(searchParams.get(BOARD_GRAPH_FOCUS_PARAM));
-  const { isMobile } = useResponsiveBreakpoint();
   const { preferredView } = useTaskListingView();
-  const startupPage = useAppStore((state) => state.userSettings.startupPage);
-  const hasExplicitDestination = isExplicitHomeDestination(
-    searchParams,
-    initialTaskId,
-    initialSessionId,
-  );
-  const [recentTasks, setRecentTasks] = useState<ReturnType<typeof getRecentTasks> | null>(null);
-  const startupTaskId = resolveStartupTaskId({
-    startupPage,
-    workspaceId,
-    recentTasks: recentTasks ?? [],
-    hasExplicitDestination,
-  });
-  const isResolvingStartupTask =
-    startupPage === "last_task" && !hasExplicitDestination && recentTasks === null;
-  const redirectHref = startupTaskId
-    ? linkToTask(startupTaskId)
-    : resolveStartupListingRedirect({
-        startupPage,
-        preferredView,
-        workspaceId,
-        searchParams,
-        initialTaskId,
-        initialSessionId,
-      });
-  const [showOnboarding, setShowOnboarding] = useState(() => {
-    if (typeof window === "undefined") return false;
-    const completed = getLocalStorage(STORAGE_KEYS.ONBOARDING_COMPLETED, false);
-    return !completed;
-  });
+  if (["workflowId", "taskId", "sessionId"].some((param) => searchParams.get(param))) return null;
+  const view = resolveHomeTaskListingRedirect(preferredView, initialTaskId, initialSessionId);
+  if (view === "threads") return linkToThreads(workspaceId);
+  return view === "list" ? linkToTasks(workspaceId) : null;
+}
+
+export function PageClient(props: PageClientProps) {
+  const router = useRouter();
+  const hasBoardGraphFocus = Boolean(useSearchParams().get(BOARD_GRAPH_FOCUS_PARAM));
+  const listingHref = useRememberedListingHref(props);
   const [boardKey, setBoardKey] = useState(0);
 
-  const handleOnboardingComplete = () => {
-    setLocalStorage(STORAGE_KEYS.ONBOARDING_COMPLETED, true);
-    setShowOnboarding(false);
-    setBoardKey((prev) => prev + 1);
-  };
-
   useEffect(() => {
-    setRecentTasks(getRecentTasks());
-  }, []);
-
-  useEffect(() => {
-    if (!isResolvingStartupTask && redirectHref) router.replace(redirectHref);
-  }, [isResolvingStartupTask, redirectHref, router]);
-
-  if (isResolvingStartupTask || startupTaskId) {
-    return (
-      <div className="flex h-full min-h-0 w-full items-center justify-center bg-background">
-        <p role="status" aria-live="polite" className="text-sm text-muted-foreground">
-          {t("common:openingLastTask")}
-        </p>
-      </div>
-    );
-  }
+    if (listingHref) router.replace(listingHref);
+  }, [listingHref, router]);
 
   return (
     <>
-      {showOnboarding && (
-        <OnboardingDialog
-          open={!isMobile && !hasBoardGraphFocus}
-          onComplete={handleOnboardingComplete}
-        />
-      )}
+      <FirstRunOnboarding
+        deferred={hasBoardGraphFocus}
+        onComplete={() => setBoardKey((previous) => previous + 1)}
+      />
       <KanbanWithPreview
         key={boardKey}
-        initialTaskId={initialTaskId}
-        initialSessionId={initialSessionId}
+        initialTaskId={props.initialTaskId}
+        initialSessionId={props.initialSessionId}
       />
     </>
   );

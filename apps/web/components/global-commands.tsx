@@ -12,7 +12,9 @@ import {
   IconMessageCircle,
   IconSparkles,
   IconArchive,
+  IconPlus,
 } from "@tabler/icons-react";
+import { requestNewTaskCreation } from "@/lib/desktop/new-task-request";
 import { linkToArchivedTasks } from "@/lib/links";
 import { useStaticDestinations } from "@/hooks/use-app-destinations";
 import { PALETTE_NAVIGATION_GROUP_KEY } from "@/lib/navigation/surface-policy";
@@ -160,10 +162,22 @@ export function GlobalCommands() {
     [handleOpenConfigChat, t],
   );
 
+  const newTaskShortcut = getShortcut("NEW_TASK", keyboardShortcuts);
   const navigationCommands = useNavigationCommands(router.push, t);
 
   const commands = useMemo<CommandItem[]>(
     () => [
+      {
+        id: "task-create",
+        label: t("common:commandCreateNewTask"),
+        group: t("common:commandGroupTasks"),
+        icon: <IconPlus className="size-3.5" />,
+        shortcut: newTaskShortcut,
+        keywords: searchKeywords(t, "common:commandCreateNewTaskKeywords"),
+        disabled: !activeWorkspaceId,
+        action: requestNewTaskCreation,
+        priority: 0,
+      },
       ...navigationCommands,
       {
         id: "nav-archived-tasks",
@@ -181,6 +195,7 @@ export function GlobalCommands() {
       configChatCommand,
     ],
     [
+      newTaskShortcut,
       navigationCommands,
       activeWorkspaceId,
       router.push,

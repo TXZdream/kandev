@@ -22,10 +22,20 @@ export function linkToTask(taskId: string, layoutOrOptions?: string | TaskLinkOp
   return query ? `${base}?${query}` : base;
 }
 
-/** Home query param naming the task the board Graph view should focus. */
+/** Board query param naming the task the Graph view should focus. */
 export const BOARD_GRAPH_FOCUS_PARAM = "graphFocus";
 
-export function linkToTaskOverview({
+/** Today, opened on purpose: the marker keeps the saved startup page from replacing it. */
+export function linkToTaskOverview({ workspaceId }: { workspaceId?: string } = {}): string {
+  const params = new URLSearchParams({ home: "overview" });
+  if (workspaceId) params.set("workspaceId", workspaceId);
+  return `/?${params.toString()}`;
+}
+
+/** The workspace change history, reached from the Today Inbox. */
+export const CHANGE_HISTORY_HREF = "/today/changes";
+
+export function linkToBoard({
   workspaceId,
   workflowId,
   graphFocusTaskId,
@@ -34,19 +44,12 @@ export function linkToTaskOverview({
   workflowId?: string;
   graphFocusTaskId?: string;
 } = {}): string {
-  const params = new URLSearchParams({ home: "overview" });
+  const params = new URLSearchParams();
   if (workspaceId) params.set("workspaceId", workspaceId);
   if (workflowId) params.set("workflowId", workflowId);
   if (graphFocusTaskId) params.set(BOARD_GRAPH_FOCUS_PARAM, graphFocusTaskId);
-  return `/?${params.toString()}`;
-}
-
-/** The kanban board, when "/" is the Today Inbox. */
-/** The workspace change history, reached from the Today Inbox. */
-export const CHANGE_HISTORY_HREF = "/today/changes";
-
-export function linkToBoard({ workspaceId }: { workspaceId?: string } = {}): string {
-  return workspaceId ? `/board?${new URLSearchParams({ workspaceId }).toString()}` : "/board";
+  const query = params.toString();
+  return query ? `/board?${query}` : "/board";
 }
 
 /**

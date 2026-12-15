@@ -220,7 +220,7 @@ function verifyMenuOrder() {
     Boolean(first.compareDocumentPosition(second) & Node.DOCUMENT_POSITION_FOLLOWING);
   expect(
     precedes(
-      screen.getByRole("link", { name: "Home" }),
+      screen.getByRole("link", { name: "Today" }),
       screen.getByTestId("mobile-quick-chat-button"),
     ),
   ).toBe(true);
@@ -267,7 +267,7 @@ describe("AppNavSheet", () => {
     const sheet = screen.getByTestId("app-nav-sheet");
     expect(sheet).not.toBeNull();
     expect(screen.getByTestId("page-nav")).not.toBeNull();
-    for (const label of ["Home", "Stats", SYSTEM_SETUP]) {
+    for (const label of ["Today", "Stats", SYSTEM_SETUP]) {
       expect(screen.getByRole("link", { name: label })).not.toBeNull();
     }
     // Global layout destinations have a stable position before local navigation.
@@ -298,11 +298,15 @@ describe("AppNavSheet", () => {
     expect(screen.queryByRole("link", { name: "Tasks" })).toBeNull();
   });
 
-  it.each(["/", "/tasks", "/threads"])("marks Home current for %s", (path) => {
+  it.each([
+    ["/", "Today"],
+    ["/tasks", "Board"],
+    ["/threads", "Board"],
+  ])("marks the current page for %s as %s", (path, label) => {
     pathname = path;
     render(<AppNavSheet />);
     fireEvent.click(screen.getByTestId(NAV_TRIGGER));
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("aria-current")).toBe("page");
+    expect(screen.getByRole("link", { name: label }).getAttribute("aria-current")).toBe("page");
   });
 
   it("does not offer Kanban destinations from an Office workspace on a shared page", () => {
@@ -317,15 +321,15 @@ describe("AppNavSheet", () => {
 
   // @covers AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-003.4
   it.each([
-    ["task_overview", "/?home=overview&workspaceId=ws-1"],
-    ["threads", "/threads?workspace=ws-1"],
-  ] as const)("routes the Home row through the manifest href for %s", (startupPage, href) => {
+    ["task_overview", "Today", "/?home=overview&workspaceId=ws-1"],
+    ["threads", "Home", "/threads?workspace=ws-1"],
+  ] as const)("names and links the Home row for %s", (startupPage, label, href) => {
     state.userSettings.startupPage = startupPage;
     render(<AppNavSheet />);
 
     fireEvent.click(screen.getByTestId(NAV_TRIGGER));
 
-    expect(screen.getByRole("link", { name: "Home" }).getAttribute("href")).toBe(href);
+    expect(screen.getByRole("link", { name: label }).getAttribute("href")).toBe(href);
   });
 
   it("exposes workspace actions through the shared phone navigation sheet", () => {
@@ -429,7 +433,7 @@ describe("AppNavSections", () => {
     render(<SectionsHost omitDestinations={["tasks"]} />);
 
     expect(screen.queryByRole("link", { name: "Tasks" })).toBeNull();
-    expect(screen.getByRole("link", { name: "Home" })).not.toBeNull();
+    expect(screen.getByRole("link", { name: "Today" })).not.toBeNull();
     expect(screen.getByTestId("mobile-sidebar-layout-navigation")).not.toBeNull();
   });
 

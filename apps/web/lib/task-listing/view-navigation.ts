@@ -1,4 +1,4 @@
-import { linkToTaskOverview, linkToTasks, linkToThreads, normalizePathname } from "@/lib/links";
+import { linkToBoard, linkToTasks, linkToThreads, normalizePathname } from "@/lib/links";
 import { parseTaskListingView, type TaskListingView } from "./view-preference";
 
 /** Which top-level page the user is looking at when they pick a view. */
@@ -38,7 +38,7 @@ function hrefFor(
 ): string {
   if (view === "list") return linkToTasks(workspaceId);
   if (view === "threads") return linkToThreads(workspaceId);
-  return linkToTaskOverview({ workspaceId, workflowId: workflowId ?? undefined });
+  return linkToBoard({ workspaceId, workflowId: workflowId ?? undefined });
 }
 
 /**
@@ -70,8 +70,8 @@ export function resolveTaskListingNavigation({
  * page it happened on.
  *
  * The board's scope handlers `pushState` directly rather than routing, so a
- * fixed task-overview href would leave the deck or the list rendered under a
- * Home URL: the two disagree until a reload or a back/forward silently swaps
+ * fixed board href would leave the deck or the list rendered under a
+ * board URL: the two disagree until a reload or a back/forward silently swaps
  * in the board. Routed views keep their own path instead.
  */
 export function listingHistoryHref(
@@ -81,5 +81,5 @@ export function listingHistoryHref(
   const normalized = normalizePathname(pathname);
   if (normalized === THREADS_PATH) return linkToThreads(scope.workspaceId);
   if (normalized === TASKS_PATH) return linkToTasks(scope.workspaceId);
-  return linkToTaskOverview(scope);
+  return linkToBoard(scope);
 }

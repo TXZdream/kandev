@@ -588,11 +588,9 @@ function useReverseSearchOverlay(sessionId: string | null) {
     if (!sessionIdRef.current) return;
     const wrapper = editorWrapperRef.current;
     setReverseSearchAnchor(wrapper?.getBoundingClientRect() ?? null);
-    // Keep Quick Chat's portal inside its dialog focus scope. Task chat has no
-    // dialog and can use document.body.
-    setReverseSearchContainer(
-      wrapper?.closest<HTMLElement>('[data-slot="dialog-content"]') ?? document.body,
-    );
+    // The overlay stays inside a hosting dialog or assistant panel so focus and
+    // Escape there belong to it. Task chat has neither and uses document.body.
+    setReverseSearchContainer(wrapper?.closest<HTMLElement>('[role="dialog"]') ?? document.body);
     setIsReverseSearchOpen(true);
   }, []);
   const closeReverseSearch = useCallback(() => setIsReverseSearchOpen(false), []);

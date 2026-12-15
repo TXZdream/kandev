@@ -32,7 +32,7 @@ between users.
 
 - Give a user and trusted agents one persistent work artifact.
 - Support Markdown, checklists, Kanban boards, metrics, and timelines.
-- Show task-linked canvases in a Dockview panel.
+- List task-linked canvases in the task's Panels menu.
 - Show workspace canvases in a first-party sidebar section.
 - Manage canvases on a dedicated workspace settings page.
 - Transfer a safe canvas snapshot through export and import.
@@ -201,8 +201,8 @@ The workspace Canvases settings page must support creation, import, search,
 archive state, export, removal, and task associations.
 
 The creation dialog must accept a title and an optional current-task link. A
-task can also create and open a linked canvas in Dockview. The direct canvas
-route and the Dockview panel must use the same state and command hooks.
+task's agent can also create a linked canvas, which the task's Panels menu opens
+on its direct route.
 
 On mobile, the workspace page must show canvases as vertical cards. New canvas
 and Import must remain visible on that page. The focused canvas must use a
@@ -214,7 +214,7 @@ vertical scroll owner, and no page-level horizontal scroll.
 #### Acceptance criteria
 
 - **AC-CANVASES-COLLABORATIVE-CANVASES-009.1:** The desktop sidebar shall show a folded workspace canvas section with rows, count, and a settings-page shortcut. Superseded for the default desktop kanban rail by AC-TASKS-COMMAND-CENTER-004.4; saved custom sidebar layouts, the phone menu, workspace settings, and the command palette keep these destinations reachable.
-- **AC-CANVASES-COLLABORATIVE-CANVASES-009.2:** Task users shall create or open linked canvases in a Dockview panel and open the same canvas on its direct route.
+- **AC-CANVASES-COLLABORATIVE-CANVASES-009.2:** Task users shall open linked canvases from the task's Panels menu on their direct route.
 - **AC-CANVASES-COLLABORATIVE-CANVASES-009.3:** Users shall create, import, find, open, export, archive, and remove canvases on the workspace Canvases settings page.
 - **AC-CANVASES-COLLABORATIVE-CANVASES-009.4:** Mobile actions shall have 44 by 44 CSS pixel targets and no page-level horizontal overflow.
 - **AC-CANVASES-COLLABORATIVE-CANVASES-009.5:** The sidebar shall contain no New canvas or Import canvas action.

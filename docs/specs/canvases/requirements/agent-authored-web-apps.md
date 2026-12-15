@@ -78,22 +78,10 @@ the task, so that the interface matches the work.
 - **AC-CANVASES-AGENT-WEB-APPS-001.12:** Authoring instructions shall distinguish
   an active release, a release awaiting permission review, and an unsuccessful
   publish. Local files or a successful build shall not imply publication.
-- **AC-CANVASES-AGENT-WEB-APPS-001.13:** When a user returns after publication,
-  the task shall show eligible task canvases not previously presented in that
-  browser tab. This shall also work after reload or a missed publication event.
-  Eligible canvases have an active valid release or await permission review.
-  Draft-only, archived, disabled, removed, invalid, foreign-task, and workspace
-  canvases shall not open automatically.
-- **AC-CANVASES-AGENT-WEB-APPS-001.14:** Desktop shall add new canvas panels to
-  the main editor group and focus one new panel. Existing panels shall retain
-  their placement. Repeated discovery shall not duplicate panels or steal focus.
-- **AC-CANVASES-AGENT-WEB-APPS-001.15:** Closing a presented canvas shall prevent
-  automatic reopening in that browser tab, including after reload or publication
-  of another release. Manual reopening shall remain available.
-- **AC-CANVASES-AGENT-WEB-APPS-001.16:** On phones, automatic presentation shall
-  open one focused canvas route. Returning to the task shall not redirect to
-  that canvas again. Other eligible canvases shall remain accessible through
-  the existing picker.
+- **AC-CANVASES-AGENT-WEB-APPS-001.13:** The task's Panels menu shall list its
+  openable canvases, including one published while the task page was closed,
+  reloaded, or disconnected. Archived, disabled, and removed canvases shall not
+  appear. Publication shall not navigate or open a panel on its own.
 
 ### REQ-CANVASES-AGENT-WEB-APPS-002: Durable source and releases
 
@@ -173,15 +161,15 @@ I do not need to maintain its source manually.
 
 #### Acceptance criteria
 
-- **AC-CANVASES-AGENT-WEB-APPS-005.1:** A task shall list its task canvases and
-  workspace canvases that apply to the task workspace.
+- **AC-CANVASES-AGENT-WEB-APPS-005.1:** A task shall list its task canvases in its
+  Panels menu. Workspace canvases shall be reachable from workspace navigation.
 - **AC-CANVASES-AGENT-WEB-APPS-005.2:** The desktop sidebar shall list active
   workspace canvases in a Canvases section that starts folded. Opening a canvas
   route shall not expand the section.
 - **AC-CANVASES-AGENT-WEB-APPS-005.3:** The sidebar shall not list task-only,
   archived, disabled, invalid, or pending-permission canvases.
 - **AC-CANVASES-AGENT-WEB-APPS-005.4:** When a user opens a canvas from a task,
-  the desktop task workbench shall show it in a canvas panel.
+  Kandev shall show its direct canvas route.
 - **AC-CANVASES-AGENT-WEB-APPS-005.5:** When a user opens a workspace canvas
   from navigation, the system shall show the same active release on its direct
   route.
@@ -204,7 +192,7 @@ canvas through native Kandev navigation.
 #### Acceptance criteria
 
 - **AC-CANVASES-AGENT-WEB-APPS-006.1:** On a phone, a task shall open one
-  focused canvas in a full-height route instead of Dockview.
+  focused canvas in a full-height route.
 - **AC-CANVASES-AGENT-WEB-APPS-006.2:** On a phone, workspace canvases shall
   appear as labeled entries in the mobile navigation for the active workspace.
 - **AC-CANVASES-AGENT-WEB-APPS-006.3:** On a phone, a canvas picker and

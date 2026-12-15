@@ -16,8 +16,8 @@ import { useSettingsTargetRegistration } from "./settings-target-provider";
 const OPTIONS: Array<{ value: StartupPage; labelKey: string; descriptionKey: string }> = [
   {
     value: "task_overview",
-    labelKey: "settings:taskOverview",
-    descriptionKey: "settings:startOnYourSavedKanbanPipelineOrList",
+    labelKey: "today:title",
+    descriptionKey: "settings:openTodayOnStartup",
   },
   {
     value: "last_task",

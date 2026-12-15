@@ -78,6 +78,8 @@ function TaskCommandsForTask({ task, workspaceId, data }: TaskCommandsForTaskPro
       onEdit: () => actions.handleEditTask(task),
       onRename: () => actions.handleRenameTask(task.id, task.title),
       onDetach: () => actions.handleDetachTask(task.id),
+      onCreateSubtask: () => actions.handleCreateSubtask(task.id, task.title),
+      onArchive: () => actions.handleArchiveTask(task.id),
       onDelete: () => actions.handleDeleteTask(task.id),
       onChangeWorkspace: () => requestTaskWorkspaceMove(store, task.id, workspaceId),
     });

@@ -89,7 +89,7 @@ function getWorkspaceLabel(
  * discriminant; the title is derived from it.
  */
 const HEADER_TITLE_KEYS: Record<TaskListingPage, string> = {
-  kanban: "sidebar:home",
+  kanban: "today:board",
   tasks: "sidebar:tasks",
   threads: "threads:title",
 };

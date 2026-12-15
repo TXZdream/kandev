@@ -88,17 +88,15 @@ describe("useKanbanDisplaySettings", () => {
     const { result, rerender } = renderHook(() => useKanbanDisplaySettings());
 
     act(() => result.current.onWorkspaceChange("workspace-2"));
-    expect(window.location.search).toBe("?home=overview&workspaceId=workspace-2");
+    expect(window.location.search).toBe("?workspaceId=workspace-2");
     rerender();
 
     act(() => result.current.onWorkflowChange("workflow-2"));
-    expect(window.location.search).toBe(
-      "?home=overview&workspaceId=workspace-2&workflowId=workflow-2",
-    );
+    expect(window.location.search).toBe("?workspaceId=workspace-2&workflowId=workflow-2");
     rerender();
 
     act(() => result.current.onWorkflowChange(null));
-    expect(window.location.search).toBe("?home=overview&workspaceId=workspace-2");
+    expect(window.location.search).toBe("?workspaceId=workspace-2");
   });
 });
 

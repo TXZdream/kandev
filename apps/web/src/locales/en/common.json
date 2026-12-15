@@ -278,7 +278,6 @@
   "openFullPage": "Open full page",
   "openNavigationMenu": "Open navigation menu",
   "openNavigationMenuWithConnectionIssue": "{{description}} Open navigation menu",
-  "openingLastTask": "Opening last task…",
   "openIssue": "Open issue",
   "optionalTheRepositoryTheAgentWorks": "Optional; the repository the agent works in.",
   "managedGithubForkUnavailable": "Managed GitHub access could not prepare a verified fork for this task. Check the workspace GitHub connection or open an issue instead.",
@@ -500,5 +499,10 @@
   "offlineTitle": "You are offline",
   "offlineDescription": "Kandev needs a connection to your server. Check your network, then try again.",
   "offlineRetry": "Try again",
-  "assistantClose": "Close assistant"
+  "assistantClose": "Close assistant",
+  "commandNewAgent": "New Agent",
+  "commandNewAgentKeywords": "new, agent, session, start agent, new session",
+  "commandCreateSubtask": "Create Subtask",
+  "commandCreateSubtaskKeywords": "subtask, create, new subtask, new sub-task, child task",
+  "commandArchiveTaskKeywords": "archive, archive task, archive current task, close task, finish task, put away"
 }

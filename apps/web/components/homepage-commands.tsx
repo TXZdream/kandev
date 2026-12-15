@@ -3,30 +3,24 @@
 import { useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { useRouter } from "@/lib/routing/client-router";
-import { IconLayoutKanban, IconGitBranch, IconList, IconPlus } from "@tabler/icons-react";
+import { IconLayoutKanban, IconGitBranch, IconList } from "@tabler/icons-react";
 import { searchKeywords } from "@/lib/commands/search-keywords";
 import { useRegisterCommands } from "@/hooks/use-register-commands";
 import { useKanbanDisplaySettings } from "@/hooks/use-kanban-display-settings";
-import { linkToTaskOverview, linkToTasks } from "@/lib/links";
+import { linkToBoard, linkToTasks } from "@/lib/links";
 import type { CommandItem } from "@/lib/commands/types";
 import { useAppStore } from "@/components/state-provider";
-import { getShortcut } from "@/lib/keyboard/shortcut-overrides";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 
-type HomepageCommandsProps = {
-  onCreateTask: () => void;
-};
-
-export function HomepageCommands({ onCreateTask }: HomepageCommandsProps) {
+/** Switches between the board and list views from the command palette. */
+export function HomepageCommands() {
   const { t } = useTranslation();
   const router = useRouter();
   const { onViewModeChange } = useKanbanDisplaySettings();
   const { isMobile } = useResponsiveBreakpoint();
-  const keyboardShortcuts = useAppStore((s) => s.userSettings.keyboardShortcuts);
   const activeWorkspaceId = useAppStore((s) => s.workspaces.activeId);
   const activeWorkflowId = useAppStore((s) => s.workflows.activeId);
-  const newTaskShortcut = getShortcut("NEW_TASK", keyboardShortcuts);
-  const taskOverviewHref = linkToTaskOverview({
+  const boardHref = linkToBoard({
     workspaceId: activeWorkspaceId ?? undefined,
     workflowId: activeWorkflowId ?? undefined,
   });
@@ -35,16 +29,6 @@ export function HomepageCommands({ onCreateTask }: HomepageCommandsProps) {
   const commands = useMemo<CommandItem[]>(() => {
     const items: CommandItem[] = [
       {
-        id: "task-create",
-        label: t("common:commandCreateNewTask"),
-        group: t("common:commandGroupTasks"),
-        icon: <IconPlus className="size-3.5" />,
-        shortcut: newTaskShortcut,
-        keywords: searchKeywords(t, "common:commandCreateNewTaskKeywords"),
-        action: onCreateTask,
-        priority: 0,
-      },
-      {
         id: "view-kanban",
         label: t("common:commandSwitchToKanbanView"),
         group: t("common:commandGroupView"),
@@ -52,7 +36,7 @@ export function HomepageCommands({ onCreateTask }: HomepageCommandsProps) {
         keywords: searchKeywords(t, "common:commandSwitchToKanbanViewKeywords"),
         priority: 0,
         action: () => {
-          router.push(taskOverviewHref);
+          router.push(boardHref);
           if (!isMobile) onViewModeChange("");
         },
       },
@@ -67,7 +51,7 @@ export function HomepageCommands({ onCreateTask }: HomepageCommandsProps) {
         keywords: searchKeywords(t, "common:commandSwitchToPipelineViewKeywords"),
         priority: 0,
         action: () => {
-          router.push(taskOverviewHref);
+          router.push(boardHref);
           onViewModeChange("graph2");
         },
       });
@@ -84,16 +68,7 @@ export function HomepageCommands({ onCreateTask }: HomepageCommandsProps) {
     });
 
     return items;
-  }, [
-    onCreateTask,
-    router,
-    onViewModeChange,
-    newTaskShortcut,
-    isMobile,
-    taskOverviewHref,
-    tasksHref,
-    t,
-  ]);
+  }, [router, onViewModeChange, isMobile, boardHref, tasksHref, t]);
 
   useRegisterCommands(commands);
 

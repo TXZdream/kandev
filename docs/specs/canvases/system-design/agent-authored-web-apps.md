@@ -557,28 +557,17 @@ the resource total. Narrow cards retain the current readable tile widths and
 omit the canvas tile. The settings tab remains available at every supported
 width. Canvas count requests do not run while the feature is disabled.
 
-The task workbench uses one generic canvas panel. The panel receives
-`canvasId`, resolves the active release, and renders the shared web-application
-host. Multiple task canvases use one picker and one panel type.
-
-The task workbench watches committed canvas lifecycle invalidations. When the
-active task receives its first activated or pending-permission release, it adds
-and activates `canvas:<canvasId>`. It does not add a duplicate panel or take
-focus for another task. A pending release opens the host recovery state instead
-of an empty iframe. On a phone, the same event navigates to the focused canvas
-route because Dockview is not mounted.
+The task's Panels menu lists the canvases its agent published and links each to
+its direct route. `useTaskCanvases` reads the authorized HTTP inventory on task
+entry, after each committed canvas lifecycle event, and after reconnection. A
+failed read keeps the last list. Publication never navigates or opens a panel,
+so it cannot interrupt the conversation. Desktop and phone use the same entry;
+a pending release opens the host recovery state instead of an empty iframe.
 
 Host chrome stays outside the iframe. Desktop chrome shows the title, runtime
 state, Edit, Promote for task canvases, Open full canvas, and an overflow menu.
 Release, permission, promotion, and disabled controls have pointer and keyboard
 help. The mobile action drawer shows equivalent descriptions without hover.
-
-Task-entry and reconnect discovery follow the
-[task-entry presentation design](task-entry-presentation.md).
-
-The Dockview canvas renderer provides a full-height flex boundary around the
-persistent portal. The shared host and iframe then fill the area below host
-chrome. This change does not alter the direct route or phone viewport formula.
 
 ## Mobile design contract
 
@@ -590,8 +579,8 @@ chrome. This change does not alter the direct route or phone viewport formula.
 - **Hierarchy:** Show the canvas title, runtime state, focused application, and
   one primary host action. Put secondary host actions in a visible overflow
   control.
-- **Presentation:** Use a direct `h-dvh` route on phones. Do not mount Dockview
-  or a desktop sidebar.
+- **Presentation:** Use a direct `h-dvh` route on phones. Do not mount a desktop
+  sidebar.
 - **Navigation:** Use one focused canvas. Use an inset bottom drawer to choose
   another canvas or a host action.
 - **Creation:** Keep Create canvas visible on workspace Canvases settings. Open

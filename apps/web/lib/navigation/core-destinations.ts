@@ -29,11 +29,12 @@ import {
   IconColumns,
   IconHexagon,
   IconHome,
+  IconLayoutKanban,
   IconList,
   IconSettings,
   IconTicket,
 } from "@tabler/icons-react";
-import { linkToTaskOverview, linkToTasks, linkToThreads } from "@/lib/links";
+import { linkToBoard, linkToTaskOverview, linkToTasks, linkToThreads } from "@/lib/links";
 import { resolveHomeHref } from "./workspace-home";
 import { EVERYWHERE, MENU_AND_PALETTE, SIDEBAR_AND_MENU } from "./surface-policy";
 import type { Destination, NavContext } from "./types";
@@ -46,6 +47,14 @@ import type { Destination, NavContext } from "./types";
  */
 export function homeDestinationHref(ctx: NavContext): string {
   return resolveHomeHref(ctx);
+}
+
+/** Home is named after what it opens: Today, unless Office or a Threads home replaces it. */
+export function homeDestinationLabelKey({
+  inOffice,
+  startupPage,
+}: Pick<NavContext, "inOffice" | "startupPage">): string {
+  return inOffice || startupPage === "threads" ? "sidebar:home" : "today:title";
 }
 
 /**
@@ -61,7 +70,7 @@ export function homeDestinationHref(ctx: NavContext): string {
 export const APP_DESTINATIONS: Destination[] = [
   {
     id: "home",
-    labelKey: "sidebar:home",
+    labelKey: homeDestinationLabelKey,
     icon: IconHome,
     section: "primary",
     href: homeDestinationHref,
@@ -76,6 +85,16 @@ export const APP_DESTINATIONS: Destination[] = [
       href: (ctx) =>
         ctx.startupPage === "threads" ? homeDestinationHref(ctx) : linkToTaskOverview(),
     },
+  },
+  {
+    id: "board",
+    labelKey: "today:board",
+    icon: IconLayoutKanban,
+    section: "primary",
+    href: (ctx) => linkToBoard({ workspaceId: ctx.workspaceId ?? undefined }),
+    // The sidebar renders Board under Today itself.
+    surfaces: ["mobileMenu"],
+    kanbanOnly: true,
   },
   {
     id: "tasks",

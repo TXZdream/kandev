@@ -101,7 +101,7 @@ afterEach(() => {
 // @covers AC-UI-TASK-LISTING-DISPLAY-PREFERENCES-003.4, 003.6, 003.7
 // eslint-disable-next-line max-lines-per-function -- startup cases share the route and store fixture
 describe("Home startup bootstrap", () => {
-  it("waits for authoritative settings before making one redirect, even without workflows", async () => {
+  it("waits for authoritative settings before restoring the remembered List view", async () => {
     window.localStorage.setItem(TASK_LISTING_VIEW_STORAGE_KEY, '"list"');
     const pending = deferred<ReturnType<typeof settings>>();
     mocks.fetchUserSettings.mockReturnValue(pending.promise);
@@ -111,11 +111,11 @@ describe("Home startup bootstrap", () => {
       pending.resolve(settings());
     });
     await waitFor(() =>
-      expect(mocks.router.replace).toHaveBeenCalledExactlyOnceWith("/threads?workspace=ws-1"),
+      expect(mocks.router.replace).toHaveBeenCalledExactlyOnceWith("/tasks?workspace=ws-1"),
     );
   });
 
-  it("honors boot settings without fetching when board state is already hydrated", async () => {
+  it("stays on the board for a Threads startup page when board state is already hydrated", async () => {
     render(
       <Subject
         initialState={{
@@ -131,9 +131,8 @@ describe("Home startup bootstrap", () => {
         }}
       />,
     );
-    await waitFor(() =>
-      expect(mocks.router.replace).toHaveBeenCalledExactlyOnceWith("/threads?workspace=ws-1"),
-    );
+    await act(async () => {});
+    expect(mocks.router.replace).not.toHaveBeenCalled();
     expect(mocks.fetchUserSettings).not.toHaveBeenCalled();
   });
 
@@ -146,15 +145,13 @@ describe("Home startup bootstrap", () => {
     });
     const { rerender } = render(<Subject route={{ workspaceId: "ws-1" }} />);
     rerender(<Subject route={{ workspaceId: "ws-2" }} />);
-    await waitFor(() =>
-      expect(mocks.router.replace).toHaveBeenCalledExactlyOnceWith("/threads?workspace=ws-2"),
-    );
+    await waitFor(() => expect(store.getState().workspaces.activeId).toBe("ws-2"));
     await act(async () => {
       old.resolve(settings("last_task"));
     });
     expect(store.getState().workspaces.activeId).toBe("ws-2");
     expect(store.getState().userSettings.startupPage).toBe("threads");
-    expect(mocks.router.replace).toHaveBeenCalledTimes(1);
+    expect(mocks.router.replace).not.toHaveBeenCalled();
   });
 
   it("ignores a late response from another workspace", async () => {
@@ -314,16 +311,15 @@ describe("Home readiness after hydrated startup", () => {
 });
 
 describe("Home startup fallback", () => {
-  it.each(["blocked", "malformed"])("uses fixed Threads with %s listing storage", async (mode) => {
+  it.each(["blocked", "malformed"])("stays on the board with %s listing storage", async (mode) => {
     if (mode === "blocked") {
       vi.spyOn(Storage.prototype, "getItem").mockImplementation(() => {
         throw new Error("storage denied");
       });
     } else window.localStorage.setItem(TASK_LISTING_VIEW_STORAGE_KEY, "not-json");
     render(<Subject />);
-    await waitFor(() =>
-      expect(mocks.router.replace).toHaveBeenCalledExactlyOnceWith("/threads?workspace=ws-1"),
-    );
+    await waitFor(() => expect(store.getState().workspaces.activeId).toBe("ws-1"));
+    expect(mocks.router.replace).not.toHaveBeenCalled();
   });
 
   it("keeps Office priority over fixed Threads", async () => {
