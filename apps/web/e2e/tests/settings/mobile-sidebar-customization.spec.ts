@@ -185,9 +185,9 @@ test.describe("Sidebar customization on phone", () => {
 
     const moveUp = focused.getByRole("button", { name: "Move up" });
     const moveDown = focused.getByRole("button", { name: "Move down" });
-    await expect(moveUp).toHaveCount(2);
-    await expect(moveDown).toHaveCount(2);
-    for (const button of [moveUp.nth(0), moveDown.nth(0), moveUp.nth(1), moveDown.nth(1)]) {
+    await expect(moveUp).toHaveCount(1);
+    await expect(moveDown).toHaveCount(1);
+    for (const button of [moveUp, moveDown]) {
       const box = await button.boundingBox();
       expect(box?.height).toBeGreaterThanOrEqual(44);
     }

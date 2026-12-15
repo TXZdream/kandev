@@ -1099,9 +1099,17 @@ export class SessionPage {
 
   /** Closes the session picker if it is open. */
   async closeSessionPicker(): Promise<void> {
-    if (!(await this.page.getByTestId("mobile-launch-session").isVisible())) return;
+    const launch = this.page.getByTestId("mobile-launch-session");
+    if (!(await launch.isVisible())) return;
     await this.page.keyboard.press("Escape");
-    await expect(this.page.getByTestId("mobile-launch-session")).toBeHidden();
+    const closed = await expect(launch)
+      .toBeHidden({ timeout: 2_000 })
+      .then(() => true)
+      .catch(() => false);
+    if (closed) return;
+    // Focus can sit on a row menu trigger that keeps Escape; dismiss through the overlay.
+    await this.page.mouse.click(4, 4);
+    await expect(launch).toBeHidden();
   }
 
   /** Session row in the open session picker. */
