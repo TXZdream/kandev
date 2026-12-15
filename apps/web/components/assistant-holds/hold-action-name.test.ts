@@ -166,6 +166,25 @@ it("distinguishes a disabled trigger from its enabled automation", () => {
   expect(holdAffectedNames(hold, t)).toBe("Daily, webhook t, chat:holdAutomationOn");
 });
 
+it("names PR cleanup actions, warns about deletion and identifies unlimited retries", () => {
+  const hold = {
+    action: updateSettings,
+    affected: [
+      { kind: "automation", name: "Daily", id: "a" },
+      { kind: "automation_field", id: "pr_merged_action", name: "archive" },
+      { kind: "automation_field", id: "pr_closed_action", name: "delete" },
+      { kind: "automation_field", id: "retry_policy", name: "infinite" },
+      { kind: "automation_field", id: "follow_up_prompt" },
+      { kind: "automation_field", id: "pr_continuation_step_id" },
+    ],
+  } as AssistantHold;
+  expect(holdAffectedNames(hold, (key) => key)).toBe(
+    "Daily, automations:prMergedActionLabel automations:prEndActionArchive, " +
+      "automations:prClosedActionLabel automations:prEndActionDelete automations:prEndActionDeleteWarning, " +
+      "automations:retryTitle automations:retryInfiniteTitle, automations:followUpPromptLabel, automations:prContinuationStepLabel",
+  );
+});
+
 it("shows the selected review and explicit off switches without prompt text", () => {
   const hold = {
     action: "mcp.update_task_change_request_automation",

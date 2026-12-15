@@ -244,10 +244,31 @@ const AUTOMATION_FIELDS: Record<string, string> = {
   task_title_template: "automations:taskTitleLabel",
   max_concurrent_runs: "automations:maxConcurrentRuns",
   continuation_policy: "automations:contextBetweenRunsTitle",
+  retry_policy: "automations:retryTitle",
+  follow_up_prompt: "automations:followUpPromptLabel",
+  pr_continuation_step_id: "automations:prContinuationStepLabel",
+  pr_merged_action: "automations:prMergedActionLabel",
+  pr_closed_action: "automations:prClosedActionLabel",
   task_mode: "automations:taskModeTitle",
   repository_mode: "automations:repositoryModeTitle",
   config: "common:settings",
 };
+
+const AUTOMATION_POLICIES: Record<string, string> = {
+  keep: "automations:prEndActionKeep",
+  archive: "automations:prEndActionArchive",
+  delete: "automations:prEndActionDelete",
+  disabled: "automations:retryDisabledTitle",
+  finite: "automations:retryFiniteTitle",
+  infinite: "automations:retryInfiniteTitle",
+};
+
+function automationValue(id: string, name: string | undefined, t: (key: string) => string) {
+  if (!name || !["pr_merged_action", "pr_closed_action", "retry_policy"].includes(id)) return name;
+  const key = AUTOMATION_POLICIES[name];
+  if (!key) return undefined;
+  return name === "delete" ? [t(key), t("automations:prEndActionDeleteWarning")].join(" ") : t(key);
+}
 
 function automationNames(hold: AssistantHold, t: (key: string) => string) {
   const state = (value?: string) => switchLabel(t, value === "enabled");
@@ -259,7 +280,9 @@ function automationNames(hold: AssistantHold, t: (key: string) => string) {
       if (item.kind !== "automation_field") return item.name || item.id;
       if (item.id === "enabled") return state(item.name);
       const key = AUTOMATION_FIELDS[item.id];
-      return [key ? t(key) : item.id, item.name].filter(Boolean).join(" ");
+      return [key ? t(key) : item.id, automationValue(item.id, item.name, t)]
+        .filter(Boolean)
+        .join(" ");
     })
     .join(", ");
 }

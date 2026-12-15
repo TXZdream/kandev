@@ -293,8 +293,8 @@ Use the composed runtime registry and the checked discovery snapshot
 for this audit. The default registry alone counted 316 writable fields
 and missed six agent profile routing fields. The composed registry had
 322. Retiring eight workbench preferences, adding four GitLab watch
-binding fields and exposing two existing storage policies brings the
-composed registry to 320 writable fields across 33 resource types as
+binding fields and exposing two storage policies and five automation
+fields brings the composed registry to 325 writable fields across 33 resource types as
 of 2026-12-16.
 
 | Resources reconciled with the catalog | Fields | Evidence |
@@ -306,9 +306,12 @@ of 2026-12-16.
 | Task, workflow, step and workspace settings | 29 | `TestCommandCenterSettingsUndo` writes all catalog fields through qualified keys, compares the settings readback, checks a single conversation receipt per patch and restores the original values. It rejects foreign workspace reads and writes with and without a workspace hint. |
 | Utility agents, custom editors and notification providers | 17 | `TestManagedSettingsWrites` checks mixed updates and stale approvals, notification secrets in storage and redaction on read. Separate name edits exercise Undo. |
 | Runtime overrides and storage maintenance | 19 | `TestManagedSettingsWrites` checks override set, reset and stale states. All 18 policy fields round-trip together. Docker changes need explicit acknowledgement. `TestManagedSettingsHold` exercises denial, preview and stale confirmation. |
+| Automation definitions, triggers and shared prompts | 23 | `TestAutomationSettingsWrites` checks qualified updates, readback and stale writes on both databases. It checks trigger filters in storage, redacted reads and prompt sync ownership. `TestAutomationHoldPolicies` checks the private patch against the single confirmed call. |
 
-Reconcile the remaining 89 fields with existing results. Some already
-have tests. Confirm equivalent access and outcomes across conversational
+Reconcile the remaining 71 fields with existing results. These cover
+agents, profiles and MCP paths (28), repositories, scripts and sets (24),
+environments (6), executors and their profiles (13). Some already have
+tests. Confirm equivalent access and outcomes across conversational
 entry points separately from the adapter checks.
 
 The six routing fields cover execution grade, provider kind, base URL,

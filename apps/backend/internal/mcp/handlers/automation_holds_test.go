@@ -25,7 +25,7 @@ func TestAutomationHoldCreation(t *testing.T) {
 	p := mcpscope.Principal{WorkspaceID: caller.WorkspaceID, CallerTaskID: caller.ID, CallerSessionID: "session-1", Surface: mcpprofile.SurfaceConfiguration}
 	send := func(workspace string) *ws.Message {
 		resp, err := f.dispatcher.Dispatch(mcpscope.WithPrincipal(ctx, p), makeWSMessage(t, ws.ActionMCPCreateAutomation, map[string]any{
-			"workspace_id": workspace, "name": "Daily report", "prompt": "private-prompt",
+			"workspace_id": workspace, "name": "Daily report", "prompt": "private-prompt", "continuation_policy": "reuse_per_pr", "pr_closed_action": "delete",
 			"triggers": []any{map[string]any{"type": "webhook", "enabled": true, "config": map[string]string{"dedup_key": "private-config"}}},
 		}))
 		require.NoError(t, err)
@@ -39,6 +39,7 @@ func TestAutomationHoldCreation(t *testing.T) {
 	require.NoError(t, err)
 	require.Contains(t, string(raw), "Daily report")
 	require.Contains(t, string(raw), "webhook")
+	require.Contains(t, held.Affected, wf.HoldObject{Kind: "automation_field", ID: "pr_closed_action", Name: "delete"})
 	require.NotContains(t, string(raw), "private-")
 	_, err = f.handlers.CancelHold(ctx, p.WorkspaceID, id)
 	require.NoError(t, err)
@@ -107,4 +108,62 @@ func TestAutomationHoldSettings(t *testing.T) {
 	require.NoError(t, err)
 	require.NotContains(t, string(raw), "private-config")
 	require.Contains(t, string(raw), "enabled")
+}
+
+type reviewedAutomationStub struct {
+	executorSettingsStub
+	saved map[string]json.RawMessage
+}
+
+func (s *reviewedAutomationStub) UpdateSettings(_ context.Context, _ settingscatalog.ResourceTarget, changes map[string]json.RawMessage, _ map[string]json.RawMessage) (any, error) {
+	s.writes++
+	s.saved = changes
+	return map[string]any{"updated": true}, nil
+}
+
+func TestAutomationHoldPolicies(t *testing.T) {
+	f := newHoldFixture(t)
+	registry, err := settingscatalog.DefaultRegistry()
+	require.NoError(t, err)
+	f.handlers.settingsRegistry = registry
+	stub := &reviewedAutomationStub{}
+	f.handlers.SetSettingsOperations(stub)
+	reader := &automationEditStub{parent: automation.Automation{ID: "a", WorkspaceID: "ws-parity", Name: "Daily", ResourceRevision: 1}}
+	f.handlers.SetAutomationCreator(reader)
+	d := ws.NewDispatcher()
+	f.handlers.RegisterHandlers(d)
+	p := mcpscope.Principal{WorkspaceID: "ws-parity", CallerTaskID: "task-1", CallerSessionID: "s1", Surface: mcpprofile.SurfaceConfiguration}
+	ctx := t.Context()
+	changes := map[string]any{"automation.follow_up_prompt": "private-review", "automation.pr_merged_action": "archive", "automation.pr_closed_action": "delete", "automation.retry_policy": map[string]string{"mode": "infinite", "delay_seconds": "10"}}
+	send := func() *ws.Message {
+		resp, err := d.Dispatch(mcpscope.WithPrincipal(ctx, p), makeWSMessage(t, ws.ActionMCPUpdateSettings, map[string]any{"target": map[string]string{"resource_type": "automation", "resource_id": "a"}, "changes": changes}))
+		require.NoError(t, err)
+		return resp
+	}
+	id := holdIDFrom(t, send())
+	reader.parent.ResourceRevision++
+	stale, err := f.handlers.ConfirmHold(ctx, p.WorkspaceID, id)
+	require.NoError(t, err)
+	require.Equal(t, wf.HoldStatusFailed, stale.Status)
+	id = holdIDFrom(t, send())
+	held, err := f.handlers.workflowSvc.GetHold(ctx, id)
+	require.NoError(t, err)
+	raw, err := json.Marshal(held)
+	require.NoError(t, err)
+	require.NotContains(t, string(raw), "private-review")
+	for field, value := range map[string]string{"pr_closed_action": "delete", "pr_merged_action": "archive", "retry_policy": "infinite"} {
+		require.Contains(t, held.Affected, wf.HoldObject{Kind: "automation_field", ID: field, Name: value})
+	}
+	require.Zero(t, stub.writes)
+	for range 2 {
+		result, err := f.handlers.ConfirmHold(ctx, p.WorkspaceID, id)
+		require.NoError(t, err)
+		require.Equal(t, wf.HoldStatusConfirmed, result.Status, result.Error)
+	}
+	require.Equal(t, 1, stub.writes)
+	want, err := json.Marshal(changes)
+	require.NoError(t, err)
+	got, err := json.Marshal(stub.saved)
+	require.NoError(t, err)
+	require.JSONEq(t, string(want), string(got))
 }

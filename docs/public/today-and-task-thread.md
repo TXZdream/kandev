@@ -129,7 +129,9 @@ Before the Assistant attaches a folder, repository or branch worktree, check the
 
 Before you confirm an automation change, check which triggers will be active. They can start work immediately. Disabling the automation stops active runs and cancels retries. The card hides instructions and trigger configuration. You can reveal the webhook secret in the automation editor.
 
-Shared prompts can affect future work in other workspaces. Check the name and review the proposed wording in the conversation before confirming. The card hides the prompt text. A later edit invalidates the request.
+When you ask the Assistant to change retries, check whether the automation will stop after a fixed number of retries or keep trying until it succeeds. If it reuses one task per pull request, check what happens on merge and on close without merging. **Delete task** removes the conversation and files. Choose **Archive task** to keep them.
+
+Shared prompts can affect future work in other workspaces. To edit a synced prompt locally, switch it to **Local** in **Settings > Prompts** and save it first. Check the name and review the proposed wording in the conversation before confirming. The card hides the prompt text. A later edit invalidates the request.
 
 Creating an agent profile requires confirmation. Check the agent, the new profile name and the automatic approval choice before confirming. You can also cancel to keep the existing profiles.
 

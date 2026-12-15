@@ -8,7 +8,6 @@ import (
 
 	"github.com/jmoiron/sqlx"
 	"github.com/kandev/kandev/internal/db"
-	"github.com/kandev/kandev/internal/prompts/models"
 	promptservice "github.com/kandev/kandev/internal/prompts/service"
 	promptstore "github.com/kandev/kandev/internal/prompts/store"
 	"github.com/stretchr/testify/require"
@@ -29,7 +28,7 @@ func TestSettingsPromptWritesAllowCustomPrompts(t *testing.T) {
 	patch := map[string]json.RawMessage{"content": json.RawMessage(`"Changed"`)}
 	updated, err := operations.updatePrompt(ctx, prompt.ID, patch)
 	require.NoError(t, err)
-	require.Equal(t, "Changed", updated.(*models.Prompt).Content)
+	require.Equal(t, "Changed", updated.(map[string]any)["content"])
 	persisted, err := svc.GetPromptByName(ctx, prompt.Name)
 	require.NoError(t, err)
 	require.Equal(t, "Changed", persisted.Content)

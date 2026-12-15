@@ -228,6 +228,15 @@ automation scenario exercised creation, a stale trigger rejected after a
 manual parent edit, approval after reload, disabling the rule and zero runs.
 The automation, MCP handler and MCP server packages passed in full.
 
+The settings catalog now includes retry policy, follow-up instructions,
+continuation step and both end-of-PR actions. Creation and edit previews
+identify the retry mode and requested PR actions. Delete includes a
+warning about conversation and file loss. Tests cover the mixed edit,
+stale and duplicate approvals and exact replay. SQLite and PostgreSQL
+round trips cover all 19 definition fields, both trigger fields and both
+shared prompt fields. Trigger filters stay private. Synced prompts are
+read-only and a local override response omits the alternate version.
+
 Review automation requests from attended sessions use one preview for
 GitHub, GitLab and the provider-neutral tool. The original session and
 task must still match. Each card identifies the affected reviews,

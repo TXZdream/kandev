@@ -18,6 +18,7 @@ import (
 	mcphandlers "github.com/kandev/kandev/internal/mcp/handlers"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/notifications/dto"
+	promptmodels "github.com/kandev/kandev/internal/prompts/models"
 	"github.com/kandev/kandev/internal/settingscatalog"
 	"github.com/kandev/kandev/internal/settingscatalog/review"
 	storage "github.com/kandev/kandev/internal/system/storage"
@@ -302,14 +303,18 @@ func (s *settingsOperations) readPrompt(ctx context.Context, id string) (map[str
 	}
 	for _, prompt := range prompts {
 		if prompt != nil && prompt.ID == id {
-			return map[string]any{
-				"id": prompt.ID, "name": prompt.Name, "content": prompt.Content, "builtin": prompt.Builtin,
-				"created_at": prompt.CreatedAt, "updated_at": prompt.UpdatedAt,
-				"allow_agent_edits": !prompt.Builtin,
-			}, nil
+			return promptSettings(prompt), nil
 		}
 	}
 	return nil, fmt.Errorf("prompt not found")
+}
+
+func promptSettings(prompt *promptmodels.Prompt) map[string]any {
+	return map[string]any{
+		"id": prompt.ID, "name": prompt.Name, "content": prompt.Content, "builtin": prompt.Builtin,
+		"created_at": prompt.CreatedAt, "updated_at": prompt.UpdatedAt,
+		"allow_agent_edits": !prompt.Builtin && !prompt.IsSynced(),
+	}
 }
 
 func (s *settingsOperations) updatePrompt(ctx context.Context, id string, changes map[string]json.RawMessage) (any, error) {
@@ -323,7 +328,11 @@ func (s *settingsOperations) updatePrompt(ctx context.Context, id string, change
 	if err := decodeOptionalChange(changes, "content", &content); err != nil {
 		return nil, err
 	}
-	return s.deps.prompts.UpdatePromptForAgent(ctx, id, name, content)
+	prompt, err := s.deps.prompts.UpdatePromptForAgent(ctx, id, name, content)
+	if err != nil {
+		return nil, err
+	}
+	return promptSettings(prompt), nil
 }
 
 func (s *settingsOperations) readEditor(ctx context.Context, id string) (any, error) {
@@ -692,7 +701,7 @@ func (s *settingsOperations) listDomainSettingsResources(ctx context.Context, re
 		err = listErr
 		for _, item := range items {
 			if item != nil {
-				add(item.ID, item.Name, "", nil)
+				add(item.ID, item.Name, "", map[string]any{"allow_agent_edits": !item.Builtin && !item.IsSynced()})
 			}
 		}
 	case "utility_agent":

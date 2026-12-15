@@ -527,6 +527,11 @@ func automationDomain() DomainDescriptor {
 		domainWritable("automation", "enabled", "Enabled", "Whether the automation is active.", "boolean", owner, "workspace.manage"),
 		domainWritable("automation", "max_concurrent_runs", "Concurrent runs", "Maximum simultaneous runs.", "integer", owner, "workspace.manage"),
 		domainWritable("automation", "continuation_policy", "Continuation policy", "How automation runs reuse tasks.", "string", owner, "workspace.manage"),
+		domainWritable("automation", "retry_policy", "Automatic retries", "Set mode (disabled, finite or infinite), decimal strings max_retries and delay_seconds, backoff (fixed or exponential) and history_mode (attempts or timeline).", "object", owner, "workspace.manage"),
+		domainWritable("automation", "follow_up_prompt", "Follow-up instructions", "Instructions for continuing a task with reuse_per_pr.", "string", owner, "workspace.manage"),
+		domainWritable("automation", "pr_continuation_step_id", "Continuation step", "Workflow step for a continued normal task with reuse_per_pr.", "string", owner, "workspace.manage"),
+		domainWritable("automation", "pr_merged_action", "When merged", "Keep, archive or delete the task when its pull request merges (keep, archive, delete).", "string", owner, "workspace.manage"),
+		domainWritable("automation", "pr_closed_action", "When closed", "Keep, archive or delete the task when its pull request closes without merging (keep, archive, delete).", "string", owner, "workspace.manage"),
 		domainWritable("automation", "task_mode", "Task mode", "Whether runs create visible tasks.", "string", owner, "workspace.manage"),
 		domainWritable("automation", "repository_mode", "Repository mode", "How runs select repositories.", "string", owner, "workspace.manage"),
 	)

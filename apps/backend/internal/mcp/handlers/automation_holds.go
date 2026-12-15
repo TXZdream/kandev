@@ -76,7 +76,32 @@ func (h *Handlers) holdAutomationCreation(ctx context.Context, msg *ws.Message) 
 	for _, trigger := range req.Triggers {
 		affected = append(affected, wf.HoldObject{Kind: "trigger_state", ID: automationState(trigger.Enabled), Name: triggerLabel(trigger.Type)})
 	}
-	return h.storeAssistantHold(ctx, msg, p, irreversibleActions[msg.Action], affected)
+	policies, ok := creationPolicies(req)
+	if !ok {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "invalid automation policies", nil)
+	}
+	return h.storeAssistantHold(ctx, msg, p, irreversibleActions[msg.Action], append(affected, policies...))
+}
+
+func creationPolicies(req automation.CreateAutomationRequest) ([]wf.HoldObject, bool) {
+	var fields []wf.HoldObject
+	for _, field := range []wf.HoldObject{
+		{Kind: "automation_field", ID: "pr_merged_action", Name: string(req.PRMergedAction)},
+		{Kind: "automation_field", ID: "pr_closed_action", Name: string(req.PRClosedAction)},
+	} {
+		if field.Name == "" {
+			continue
+		}
+		if !validEndAction(automation.PREndAction(field.Name)) {
+			return nil, false
+		}
+		fields = append(fields, field)
+	}
+	policy, err := automation.NormalizeRetryPolicy(req.RetryPolicy)
+	if policy.Mode != automation.RetryModeDisabled {
+		fields = append(fields, wf.HoldObject{Kind: "automation_field", ID: "retry_policy", Name: string(policy.Mode)})
+	}
+	return fields, err == nil
 }
 
 func (h *Handlers) automationSnapshot(ctx context.Context, workspace string, req settingsUpdateRequest) (automation.ReviewedEdit, []wf.HoldObject, error) {
@@ -106,6 +131,43 @@ func (h *Handlers) automationSnapshot(ctx context.Context, workspace string, req
 	return rev, append([]wf.HoldObject{{Kind: target.ResourceType, ID: a.ID, Name: a.Name}}, objects...), nil
 }
 
+func automationFieldValue(path string, value json.RawMessage) (string, bool) {
+	if strings.TrimSpace(string(value)) == "null" {
+		return "", false
+	}
+	switch path {
+	case settingsEnabledField:
+		var enabled bool
+		if json.Unmarshal(value, &enabled) != nil {
+			return "", false
+		}
+		return automationState(enabled), true
+	case settingsNameField:
+		var name string
+		err := json.Unmarshal(value, &name)
+		return name, err == nil && strings.TrimSpace(name) != ""
+	case "pr_merged_action", "pr_closed_action":
+		var action automation.PREndAction
+		if json.Unmarshal(value, &action) != nil {
+			return "", false
+		}
+		return string(action), validEndAction(action)
+	case "retry_policy":
+		var policy automation.RetryPolicy
+		if json.Unmarshal(value, &policy) != nil {
+			return "", false
+		}
+		normalized, err := automation.NormalizeRetryPolicy(policy)
+		return string(normalized.Mode), err == nil
+	default:
+		return "", true
+	}
+}
+
+func validEndAction(action automation.PREndAction) bool {
+	return action == automation.PREndActionKeep || action == automation.PREndActionArchive || action == automation.PREndActionDelete
+}
+
 func (h *Handlers) automationPatch(req settingsUpdateRequest) ([]wf.HoldObject, bool) {
 	fields := make([]wf.HoldObject, 0, len(req.Changes))
 	seen := map[string]bool{}
@@ -115,20 +177,11 @@ func (h *Handlers) automationPatch(req settingsUpdateRequest) ([]wf.HoldObject, 
 			return nil, false
 		}
 		seen[field.FieldPath] = true
-		item := wf.HoldObject{Kind: "automation_field", ID: field.FieldPath}
-		switch field.FieldPath {
-		case settingsEnabledField:
-			var enabled bool
-			if json.Unmarshal(value, &enabled) != nil {
-				return nil, false
-			}
-			item.Name = automationState(enabled)
-		case settingsNameField:
-			if json.Unmarshal(value, &item.Name) != nil || strings.TrimSpace(item.Name) == "" {
-				return nil, false
-			}
+		name, ok := automationFieldValue(field.FieldPath, value)
+		if !ok {
+			return nil, false
 		}
-		fields = append(fields, item)
+		fields = append(fields, wf.HoldObject{Kind: "automation_field", ID: field.FieldPath, Name: name})
 	}
 	sort.Slice(fields, func(i, j int) bool { return fields[i].ID < fields[j].ID })
 	return fields, len(fields) > 0
