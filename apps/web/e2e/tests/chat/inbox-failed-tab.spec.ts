@@ -105,17 +105,12 @@ test.describe("Inbox Failed tab", () => {
     await expect(testPage.getByRole("tab", { name: /Failed/ })).toBeVisible();
     await expect(failedBadge).toHaveCount(0);
 
-    // Switch back to workspace A (still client-side; the store is never torn
-    // down) and delay only the next failed-inbox read, so the in-flight
-    // "loading" window is observable instead of resolving instantly.
-    await testPage.getByTestId("sidebar-workspace-trigger").click();
-    await testPage.getByTestId(`sidebar-workspace-item-${seedData.workspaceId}`).click();
-    await expect(testPage).toHaveURL((url) => url.pathname === "/");
-
-    let delayNextFailedInboxRead = false;
+    // Today re-reads the Inbox as soon as A is active again, so hold every read
+    // for A until the badge has been checked during the in-flight window.
+    let delayReadsForA = true;
     await testPage.route("**/api/v1/failed-inbox*", async (route) => {
-      if (delayNextFailedInboxRead) {
-        delayNextFailedInboxRead = false;
+      const workspaceId = new URL(route.request().url()).searchParams.get("workspace_id");
+      if (delayReadsForA && workspaceId === seedData.workspaceId) {
         await injectLatency(
           1500,
           "make the re-visited workspace's loading window observable before it resolves",
@@ -123,11 +118,15 @@ test.describe("Inbox Failed tab", () => {
       }
       await route.continue();
     });
-    delayNextFailedInboxRead = true;
     const rereadForA = waitForHttp(testPage, "GET", /\/failed-inbox$/, {
       predicate: (response) =>
         new URL(response.url()).searchParams.get("workspace_id") === seedData.workspaceId,
     });
+    // Switch back to workspace A (still client-side; the store is never torn
+    // down).
+    await testPage.getByTestId("sidebar-workspace-trigger").click();
+    await testPage.getByTestId(`sidebar-workspace-item-${seedData.workspaceId}`).click();
+    await expect(testPage).toHaveURL((url) => url.pathname === "/");
 
     await testPage.getByTestId("sidebar-needs-you-inbox").click();
     await expect(testPage).toHaveURL(/\/needs-you-inbox$/);
@@ -138,6 +137,7 @@ test.describe("Inbox Failed tab", () => {
     // first visit, so the badge kept showing its stale "1" immediately
     // instead of clearing while this re-read is in flight.
     await expect(failedBadge).toHaveCount(0);
+    delayReadsForA = false;
 
     await rereadForA;
     await expect(failedBadge).toHaveText("1", { timeout: 15_000 });
@@ -176,9 +176,8 @@ test.describe("Inbox Failed tab", () => {
     await testPage.goto("/needs-you-inbox");
     await expect(failedBadge).toHaveText("1", { timeout: 30_000 });
 
-    // Switch to workspace B but never open its Inbox -- stay on the landing
-    // page. Nothing here calls the failed-inbox read for B at all, unlike
-    // the sibling test above. The switcher is a controlled Radix dropdown
+    // Switch to workspace B but never open its Inbox -- stay on Today. The
+    // switcher is a controlled Radix dropdown
     // (app-sidebar-header.tsx wires its open state through the store) whose
     // content has a CSS exit animation (dropdown-menu.tsx's
     // `data-closed:animate-out ... duration-100`); Radix keeps the departing
@@ -196,6 +195,23 @@ test.describe("Inbox Failed tab", () => {
     await expect(testPage).toHaveURL((url) => url.pathname === "/");
     await expect(itemB).toHaveCount(0);
 
+    // Today re-reads the Inbox as soon as A is active again, so hold every read
+    // for A until the badge has been checked during the in-flight window.
+    let delayReadsForA = true;
+    await testPage.route("**/api/v1/failed-inbox*", async (route) => {
+      const workspaceId = new URL(route.request().url()).searchParams.get("workspace_id");
+      if (delayReadsForA && workspaceId === seedData.workspaceId) {
+        await injectLatency(
+          1500,
+          "make the re-visited workspace's loading window observable before it resolves",
+        );
+      }
+      await route.continue();
+    });
+    const rereadForA = waitForHttp(testPage, "GET", /\/failed-inbox$/, {
+      predicate: (response) =>
+        new URL(response.url()).searchParams.get("workspace_id") === seedData.workspaceId,
+    });
     // Switch back to workspace A, still without ever having opened the Inbox
     // on B.
     const itemA = testPage.getByTestId(`sidebar-workspace-item-${seedData.workspaceId}`);
@@ -204,23 +220,6 @@ test.describe("Inbox Failed tab", () => {
     await expect(testPage).toHaveURL((url) => url.pathname === "/");
     await expect(itemA).toHaveCount(0);
     await expect(workspaceTrigger).toHaveAttribute("aria-expanded", "false");
-
-    let delayNextFailedInboxRead = false;
-    await testPage.route("**/api/v1/failed-inbox*", async (route) => {
-      if (delayNextFailedInboxRead) {
-        delayNextFailedInboxRead = false;
-        await injectLatency(
-          1500,
-          "make the re-visited workspace's loading window observable before it resolves",
-        );
-      }
-      await route.continue();
-    });
-    delayNextFailedInboxRead = true;
-    const rereadForA = waitForHttp(testPage, "GET", /\/failed-inbox$/, {
-      predicate: (response) =>
-        new URL(response.url()).searchParams.get("workspace_id") === seedData.workspaceId,
-    });
 
     await testPage.getByTestId("sidebar-needs-you-inbox").click();
     await expect(testPage).toHaveURL(/\/needs-you-inbox$/);
@@ -232,6 +231,7 @@ test.describe("Inbox Failed tab", () => {
     // kept showing its stale "1" instead of clearing while this re-read is
     // in flight.
     await expect(failedBadge).toHaveCount(0);
+    delayReadsForA = false;
 
     await rereadForA;
     await expect(failedBadge).toHaveText("1", { timeout: 15_000 });

@@ -67,7 +67,7 @@ test("keeps Quick Chat's rendered panel within a host below 120px", async ({ tes
 
   const container = dialog.getByTestId("clarification-overlay-container");
   await expect(container).toBeVisible({ timeout: 30_000 });
-  await testPage.setViewportSize({ width: 1280, height: 400 });
+  await testPage.setViewportSize({ width: 1280, height: 360 });
   await expect
     .poll(async () => {
       const value = await container.getAttribute("data-host-max-height");
