@@ -431,3 +431,20 @@ an empty queue across reload. Confirmation delivered the new instruction
 to that session. The 34 focused orchestrator cases include a stale turn
 and cancellation races. The 25 web tests, locale validation, scoped web
 lint and fast type check passed.
+
+### Workflow entry during service shutdown
+
+The transition commits before the destination can start. Keep entry
+asynchronous so a stream reader can still deliver responses. Legacy
+turn completion, workflow engine entry and the implicit profile launch
+share a service generation. The caller may disconnect after commit.
+Service shutdown stops admission, cancels waits for session ownership
+and joins the workers before stopping the scheduler and watcher. Nested
+launches retain their original owner across a restart.
+
+A step completion run logged 14 closed-database errors during test
+teardown. The affected fixtures now wait for accepted entries before
+closing SQLite. The expanded set of 88 orchestrator tests passed three
+times with no closed-database errors. Tests covered shutdown under a
+held session lock, restart, delayed delivery, profile reuse, queueing,
+child completion and cancellation of the originating request.

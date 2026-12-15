@@ -669,7 +669,7 @@ type reservedPromptTurn struct {
 }
 
 type reservedPromptCallback struct {
-	owner *reservedPromptCallbackOwner
+	owner *callbackOwner
 	run   func(context.Context)
 }
 
@@ -713,10 +713,10 @@ func (r *reservedPromptTurn) deferUntilResolved(callback reservedPromptCallback)
 	return true
 }
 
-// reservedPromptCallbackOwner gives deferred reservation reconciliation one
+// callbackOwner gives a group of asynchronous callbacks one
 // lifecycle owner. Stop prevents new launches, cancels the shared context, and
 // waits until every callback has observed cancellation and returned.
-type reservedPromptCallbackOwner struct {
+type callbackOwner struct {
 	mu      sync.Mutex
 	ctx     context.Context
 	cancel  context.CancelFunc
@@ -724,12 +724,12 @@ type reservedPromptCallbackOwner struct {
 	workers sync.WaitGroup
 }
 
-func newReservedPromptCallbackOwner() *reservedPromptCallbackOwner {
+func newCallbackOwner() *callbackOwner {
 	ctx, cancel := context.WithCancel(context.Background())
-	return &reservedPromptCallbackOwner{ctx: ctx, cancel: cancel}
+	return &callbackOwner{ctx: ctx, cancel: cancel}
 }
 
-func (o *reservedPromptCallbackOwner) launch(callback func(context.Context)) bool {
+func (o *callbackOwner) launch(callback func(context.Context)) bool {
 	if o == nil || callback == nil {
 		return false
 	}
@@ -748,7 +748,7 @@ func (o *reservedPromptCallbackOwner) launch(callback func(context.Context)) boo
 	return true
 }
 
-func (o *reservedPromptCallbackOwner) stop() {
+func (o *callbackOwner) close() {
 	if o == nil {
 		return
 	}
@@ -758,6 +758,13 @@ func (o *reservedPromptCallbackOwner) stop() {
 		o.cancel()
 	}
 	o.mu.Unlock()
+}
+
+func (o *callbackOwner) stop() {
+	if o == nil {
+		return
+	}
+	o.close()
 	o.workers.Wait()
 }
 
@@ -1081,6 +1088,7 @@ type Service struct {
 	// lock's lifetime silently affect the other.
 	agentErrorOperationLocksMu sync.Mutex
 	agentErrorOperationLocks   map[string]*agentErrorOperationLock
+	workflowEntries            *callbackOwner
 	// onProcessOnEnterComplete is a package-test hook for synchronizing with
 	// applyEngineTransition's asynchronous processOnEnter goroutine.
 	onProcessOnEnterComplete func()
@@ -1380,7 +1388,7 @@ type Service struct {
 	// a prompt reservation settles. The owner is replaced on Start and drained
 	// before scheduler/watcher teardown on Stop.
 	reservedPromptCallbacksMu sync.Mutex
-	reservedPromptCallbacks   *reservedPromptCallbackOwner
+	reservedPromptCallbacks   *callbackOwner
 
 	// dispatchingQueued tracks the pre-acceptance reservation for the exact
 	// queued message handed to an async worker. acceptedQueuedDispatch keeps
@@ -1951,7 +1959,7 @@ func NewService(
 		clarificationWatchdogTimeout: 15 * time.Second,
 		gitSnapshotCache:             newGitSnapshotCache(),
 		dynamicRecoveryTimers:        make(map[string]*time.Timer),
-		reservedPromptCallbacks:      newReservedPromptCallbackOwner(),
+		reservedPromptCallbacks:      newCallbackOwner(),
 		sendNowCtx:                   sendNowCtx,
 		sendNowCancel:                sendNowCancel,
 		sendNowWorkers:               &sync.WaitGroup{},
@@ -2991,7 +2999,7 @@ func (s *Service) deferReservedPromptCallback(
 	s.reservedPromptCallbacksMu.Lock()
 	owner := s.reservedPromptCallbacks
 	if owner == nil {
-		owner = newReservedPromptCallbackOwner()
+		owner = newCallbackOwner()
 		s.reservedPromptCallbacks = owner
 	}
 	s.reservedPromptCallbacksMu.Unlock()
@@ -2999,7 +3007,7 @@ func (s *Service) deferReservedPromptCallback(
 }
 
 func (s *Service) resetReservedPromptCallbacks() {
-	next := newReservedPromptCallbackOwner()
+	next := newCallbackOwner()
 	s.reservedPromptCallbacksMu.Lock()
 	previous := s.reservedPromptCallbacks
 	s.reservedPromptCallbacks = next
@@ -3487,6 +3495,10 @@ func (s *Service) Start(ctx context.Context) (startErr error) {
 	// racing Start reset it after Stop has already returned. Keep this after
 	// the already-running check so a rejected duplicate Start cannot reopen a
 	// sweep while the service is active.
+	if s.workflowEntries == nil || s.workflowEntries.ctx.Err() != nil {
+		s.workflowEntries = newCallbackOwner()
+	}
+	entries := s.workflowEntries
 	s.resetLifecycleSweepWorkers()
 	s.resetSilentRestoreRecovery()
 	s.resetTransientLaunchRetries()
@@ -3502,6 +3514,7 @@ func (s *Service) Start(ctx context.Context) (startErr error) {
 		if startErr == nil {
 			return
 		}
+		entries.stop()
 		stopRecoveryParent()
 		recoveryLifecycleCancel()
 		s.mu.Lock()
@@ -3728,6 +3741,8 @@ func (s *Service) Stop() error {
 		return ErrServiceNotRunning
 	}
 	s.running = false
+	entries := s.workflowEntries
+	entries.close()
 	cancelLaunchRetries, launchRetryWorkers := s.closeTransientLaunchRetries()
 	recoveryLifecycleCancel := s.recoveryLifecycleCancel
 	stopRecoveryParent := s.stopRecoveryParent
@@ -3762,6 +3777,7 @@ func (s *Service) Stop() error {
 	s.stopIdleSessionReaper()
 	s.stopCeilingSweeper()
 	s.stopReservedPromptCallbacks()
+	entries.stop()
 
 	if err := s.scheduler.Stop(); err != nil {
 		s.logger.Error("failed to stop scheduler", zap.Error(err))

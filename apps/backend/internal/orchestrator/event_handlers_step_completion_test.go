@@ -40,6 +40,7 @@ func TestProcessOnTurnComplete_ExplicitSignalGating(t *testing.T) {
 		}
 
 		svc = createTestService(repo, stepGetter, newMockTaskRepo())
+		t.Cleanup(svc.waitForWorkflowEntries)
 
 		if withSignal {
 			signal := models.PendingStepCompletionSignal{
@@ -467,6 +468,7 @@ func TestOnStepCompletionSignaled(t *testing.T) {
 			ID: "step2", WorkflowID: "wf1", Name: "Step 2", Position: 1,
 		}
 		svc := createTestService(repo, stepGetter, newMockTaskRepo())
+		t.Cleanup(svc.waitForWorkflowEntries)
 
 		svc.onStepCompletionSignaled(ctx, buildEvent("t1", "s1", "step1"))
 
@@ -716,7 +718,9 @@ func newGatedStepFailureService(t *testing.T) (*Service, *sqliterepo.Repository)
 
 	taskRepo := newMockTaskRepo()
 	agentMgr := &mockAgentManager{repoForExecutionLookup: repo}
-	return createTestServiceWithScheduler(repo, stepGetter, taskRepo, agentMgr), repo
+	svc := createTestServiceWithScheduler(repo, stepGetter, taskRepo, agentMgr)
+	t.Cleanup(svc.waitForWorkflowEntries)
+	return svc, repo
 }
 
 func seedPendingStepCompletionSignal(t *testing.T, repo *sqliterepo.Repository, stepID, summary string) {

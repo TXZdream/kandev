@@ -155,6 +155,7 @@ func newProfileSwitchFixture(t *testing.T, startPolicy models.WorkflowProfileSes
 		},
 	}
 	svc := createTestServiceWithScheduler(repo, stepGetter, taskRepo, agentMgr)
+	t.Cleanup(svc.waitForWorkflowEntries)
 	svc.messageQueue = newAuthoritativeMemoryQueue(repo, svc.logger)
 	return &profileSwitchFixture{
 		repo: repo, stepGetter: stepGetter, current: current, agentMgr: agentMgr, startPolicy: startPolicy, endPolicy: endPolicy,

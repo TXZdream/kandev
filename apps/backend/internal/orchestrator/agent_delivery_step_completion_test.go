@@ -33,6 +33,7 @@ func TestDeliveryFallbackStepCompletionStaleEntry(t *testing.T) {
 			getter.steps["step1"] = &wfmodels.WorkflowStep{ID: "step1", WorkflowID: "wf1", AutoAdvanceRequiresSignal: true, Events: wfmodels.StepEvents{OnTurnComplete: []wfmodels.OnTurnCompleteAction{{Type: wfmodels.OnTurnCompleteMoveToStep, Config: map[string]interface{}{"step_id": "step2"}}}}}
 			getter.steps["step2"] = &wfmodels.WorkflowStep{ID: "step2", WorkflowID: "wf1", Position: 1}
 			svc := createTestService(repo, getter, newMockTaskRepo())
+			t.Cleanup(svc.waitForWorkflowEntries)
 			if enginePath {
 				svc.initWorkflowEngine()
 			}
@@ -109,6 +110,7 @@ func TestDeliveryFallbackStepCompletionMoveRace(t *testing.T) {
 			getter.steps["step1"] = &wfmodels.WorkflowStep{ID: "step1", WorkflowID: "wf1", AutoAdvanceRequiresSignal: true, Events: wfmodels.StepEvents{OnTurnComplete: []wfmodels.OnTurnCompleteAction{{Type: wfmodels.OnTurnCompleteMoveToStep, Config: map[string]interface{}{"step_id": "step2"}}}}}
 			getter.steps["step2"] = &wfmodels.WorkflowStep{ID: "step2", WorkflowID: "wf1", Position: 1}
 			svc := createTestService(repo, getter, newMockTaskRepo())
+			t.Cleanup(svc.waitForWorkflowEntries)
 			raced := false
 			svc.repo = &completionMoveRaceRepo{Repository: repo, beforeMove: func() {
 				require.False(t, raced)
@@ -182,6 +184,7 @@ func TestDeliveryFallbackStepCompletionAdvancesOnce(t *testing.T) {
 			getter.steps["step1"] = &wfmodels.WorkflowStep{ID: "step1", WorkflowID: "wf1", AutoAdvanceRequiresSignal: true, Events: wfmodels.StepEvents{OnTurnComplete: []wfmodels.OnTurnCompleteAction{{Type: wfmodels.OnTurnCompleteMoveToStep, Config: map[string]interface{}{"step_id": "step2"}}}}}
 			getter.steps["step2"] = &wfmodels.WorkflowStep{ID: "step2", WorkflowID: "wf1", Position: 1}
 			svc := createTestService(repo, getter, newMockTaskRepo())
+			t.Cleanup(svc.waitForWorkflowEntries)
 			if path != "legacy" {
 				svc.initWorkflowEngine()
 			}

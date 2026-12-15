@@ -13,20 +13,20 @@ var errQueuedDispatchSupersededBySendNow = errors.New("queued dispatch supersede
 
 type queuedRecoveryOwnerContextKey struct{}
 
-func (s *Service) queuedRecoveryOwner(ctx context.Context) *reservedPromptCallbackOwner {
-	if owner, ok := ctx.Value(queuedRecoveryOwnerContextKey{}).(*reservedPromptCallbackOwner); ok {
+func (s *Service) queuedRecoveryOwner(ctx context.Context) *callbackOwner {
+	if owner, ok := ctx.Value(queuedRecoveryOwnerContextKey{}).(*callbackOwner); ok {
 		return owner
 	}
 	s.reservedPromptCallbacksMu.Lock()
 	defer s.reservedPromptCallbacksMu.Unlock()
 	if s.reservedPromptCallbacks == nil {
-		s.reservedPromptCallbacks = newReservedPromptCallbackOwner()
+		s.reservedPromptCallbacks = newCallbackOwner()
 	}
 	return s.reservedPromptCallbacks
 }
 
 func (s *Service) queuedRecoveryContext(ctx context.Context, reservation *queuedDispatchReservation) context.Context {
-	var owner *reservedPromptCallbackOwner
+	var owner *callbackOwner
 	if reservation != nil {
 		owner = reservation.recoveryOwner
 	}
@@ -110,7 +110,7 @@ type queuedDispatchReservation struct {
 	phase               atomic.Uint32
 	providerAccepted    atomic.Bool
 	// Recovery and deferred drains remain owned by the generation that took the row.
-	recoveryOwner *reservedPromptCallbackOwner
+	recoveryOwner *callbackOwner
 	// successorTurn is the replacement turn this dispatch opened. A late
 	// complete of the cancelled predecessor must not close that turn or
 	// drop this reservation; only the successor's own ready-path settlement

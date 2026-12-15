@@ -86,7 +86,10 @@ func (s *Service) parkSessionForProfileSwitch(
 	}
 
 	lock, release := s.acquireCancelInFlightGuard(session.ID)
-	lock.Lock()
+	if err := lock.LockContext(ctx); err != nil {
+		release()
+		return false, err
+	}
 	ctx = withWorkflowProfileSwitchGuardHeld(ctx, session.ID, "")
 	parked, executionID, err := s.parkSessionForProfileSwitchClaimLocked(ctx, taskID, session)
 	lock.Unlock()
@@ -119,7 +122,9 @@ func (s *Service) parkSessionForProfileSwitchClaimLocked(
 	if !workflowProfileSwitchGuardIsHeld(ctx, session.ID) {
 		lock, release := s.acquireCancelInFlightGuard(session.ID)
 		defer release()
-		lock.Lock()
+		if err := lock.LockContext(ctx); err != nil {
+			return false, "", err
+		}
 		defer lock.Unlock()
 		ctx = withWorkflowProfileSwitchGuardHeld(ctx, session.ID, "")
 	}

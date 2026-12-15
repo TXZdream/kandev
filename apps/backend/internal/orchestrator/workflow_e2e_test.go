@@ -458,6 +458,7 @@ func createEngineServiceWithTaskRepo(t *testing.T, repo *sqliterepo.Repository, 
 		messageQueue: newAuthoritativeMemoryQueue(repo, log),
 		executor:     withTestCapabilities(executor.NewExecutor(agentMgr, repo, log, executor.ExecutorConfig{})),
 	}
+	t.Cleanup(svc.waitForWorkflowEntries)
 	svc.SetWorkflowStepGetter(sg)
 	return svc
 }

@@ -695,15 +695,10 @@ func (s *Service) executeStepTransition(ctx context.Context, taskID, sessionID s
 		// asynchronous on_enter dispatch: terminal-event handlers own the
 		// session cancel guard through this transition, and inline auto-start
 		// would re-enter that non-reentrant guard from PromptTask.
-		go s.finalizeStepEnter(
-			context.WithoutCancel(ctx),
-			taskID,
-			sessionID,
-			targetStep,
-			task.Description,
-			true,
-			fromStep,
-		)
+		description := task.Description
+		s.launchWorkflowEntry(ctx, func(entryCtx context.Context) {
+			_ = s.finalizeStepEnter(entryCtx, taskID, sessionID, targetStep, description, true, fromStep)
+		})
 	} else {
 		// on_turn_start transitions: user is about to send a message, no on_enter needed.
 		// However, we still need to switch the agent profile if the target step requires
@@ -4804,7 +4799,9 @@ func (s *Service) processOnEnterWithCompletion(
 	// The step transition is already durable before on_enter runs. Its effects
 	// must finish even if the request or agent-event context that triggered the
 	// transition is cancelled.
-	ctx = context.WithoutCancel(ctx)
+	if ctx.Value(workflowEntryOwnerKey{}) == nil {
+		ctx = context.WithoutCancel(ctx)
+	}
 	// One GetWorkflowMeta read shared by profile resolution and prompt build.
 	ctx = withWorkflowMetaCache(ctx)
 	if !s.workflowEntryDispatchIsCurrentForSession(ctx, taskID, session.ID, step, transitionID) {
@@ -5036,13 +5033,14 @@ func (s *Service) launchAfterOnEnterDispatchWithCompletion(
 			// to atomically detect concurrent terminalization. If the session is
 			// already terminal, create a replacement directly for automatic recovery states instead of attempting
 			// an auto-start that will fail and lose the hand-off. An explicit cancellation remains terminal.
-			deferred = true
-			go func() {
+			deferred = s.launchWorkflowEntry(ctx, func(asyncCtx context.Context) {
 				asyncCompleted := false
 				defer func() { complete(asyncCompleted) }()
-				asyncCtx := context.WithoutCancel(ctx)
 				lock, release := s.acquireCancelInFlightGuard(sessionID)
-				lock.Lock()
+				if err := lock.LockContext(asyncCtx); err != nil {
+					release()
+					return
+				}
 				fresh, reloadErr := s.repo.GetTaskSession(asyncCtx, sessionID)
 				if reloadErr != nil || fresh == nil || isTerminalSessionState(fresh.State) {
 					lock.Unlock()
@@ -5146,7 +5144,7 @@ func (s *Service) launchAfterOnEnterDispatchWithCompletion(
 					return
 				}
 				asyncCompleted = true
-			}()
+			})
 			return
 		}
 		if session.State == models.TaskSessionStateRunning || session.State == models.TaskSessionStateStarting {
@@ -6832,7 +6830,11 @@ func (s *Service) dispatchAutoStartStepPrompt(state *autoStartStepPromptState) e
 
 func (s *Service) launchCreatedAutoStartStepPrompt(state *autoStartStepPromptState) error {
 	lock, release := s.acquireCancelInFlightGuard(state.sessionID)
-	lock.Lock()
+	if err := lock.LockContext(state.ctx); err != nil {
+		release()
+		s.requeueAutoStartStepMessage(state)
+		return err
+	}
 	fresh, reloadErr := s.repo.GetTaskSession(state.ctx, state.sessionID)
 	if reloadErr != nil {
 		lock.Unlock()
@@ -9115,7 +9117,7 @@ func (s *Service) applyEngineTransitionWithCommitResultMode(
 	// asynchronously after that guard is released. Clear the synchronous
 	// ownership marker so profile-switch parking acquires its own guard.
 	s.launchProcessOnEnter(
-		withoutWorkflowProfileSwitchGuard(context.WithoutCancel(ctx)), taskID, session, targetStep,
+		withoutWorkflowProfileSwitchGuard(ctx), taskID, session, targetStep,
 		taskDescription, transitionID, fromStep, onEnterComplete,
 	)
 	return true
@@ -9197,14 +9199,15 @@ func (s *Service) launchProcessOnEnter(
 	sourceStep *wfmodels.WorkflowStep,
 	onComplete func(bool),
 ) {
-	go func() {
-		defer func() {
-			if s.onProcessOnEnterComplete != nil {
-				s.onProcessOnEnterComplete()
-			}
-		}()
-		s.processOnEnterWithCompletion(ctx, taskID, session, targetStep, taskDescription, transitionID, sourceStep, onComplete)
-	}()
+	done := s.onProcessOnEnterComplete
+	if !s.launchWorkflowEntry(ctx, func(entryCtx context.Context) {
+		if done != nil {
+			defer done()
+		}
+		s.processOnEnterWithCompletion(entryCtx, taskID, session, targetStep, taskDescription, transitionID, sourceStep, onComplete)
+	}) && onComplete != nil {
+		onComplete(false)
+	}
 }
 
 // processOnTurnStartViaEngine uses the workflow engine to evaluate on_turn_start

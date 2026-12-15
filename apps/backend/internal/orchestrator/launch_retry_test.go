@@ -535,18 +535,8 @@ func TestTransientLaunchRetriesSurviveStartBetweenCloseAndAwait(t *testing.T) {
 
 // A real Stop then Start keeps automatic retries available.
 func TestServiceRestartReopensTransientLaunchRetries(t *testing.T) {
-	log := testLogger()
-	repo := setupTestRepo(t)
-	svc := NewService(DefaultServiceConfig(), bus.NewMemoryEventBus(log), &mockAgentManager{repoForExecutionLookup: repo},
-		newMockTaskRepo(), repo, nil, nil, nil, log)
-	svc.SetWorkflowStepGetter(newMockStepGetter())
-	svc.SetBackgroundProbe(&spyBackgroundProbe{})
-	svc.SetTurnService(taskservice.NewService(taskservice.Repos{
-		Tasks: repo, TaskRepos: repo, Workspaces: repo, Workflows: repo, Messages: repo,
-		Turns: repo, Sessions: repo, Executors: repo, TaskEnvironments: repo,
-	}, bus.NewMemoryEventBus(log), log, taskservice.RepositoryDiscoveryConfig{}))
+	svc := newRestartableOrchestrator(t)
 	ctx := context.Background()
-
 	require.NoError(t, svc.Start(ctx))
 	require.NoError(t, svc.Stop())
 	_, _, open := svc.beginTransientLaunchRetryWorker()
@@ -558,4 +548,19 @@ func TestServiceRestartReopensTransientLaunchRetries(t *testing.T) {
 	require.True(t, open, "a restarted service accepts automatic retries")
 	workers.Done()
 	require.NoError(t, workerCtx.Err(), "the restarted worker context is live")
+}
+
+func newRestartableOrchestrator(t *testing.T) *Service {
+	t.Helper()
+	log := testLogger()
+	repo := setupTestRepo(t)
+	svc := NewService(DefaultServiceConfig(), bus.NewMemoryEventBus(log), &mockAgentManager{repoForExecutionLookup: repo},
+		newMockTaskRepo(), repo, nil, nil, nil, log)
+	svc.SetWorkflowStepGetter(newMockStepGetter())
+	svc.SetBackgroundProbe(&spyBackgroundProbe{})
+	svc.SetTurnService(taskservice.NewService(taskservice.Repos{
+		Tasks: repo, TaskRepos: repo, Workspaces: repo, Workflows: repo, Messages: repo,
+		Turns: repo, Sessions: repo, Executors: repo, TaskEnvironments: repo,
+	}, bus.NewMemoryEventBus(log), log, taskservice.RepositoryDiscoveryConfig{}))
+	return svc
 }

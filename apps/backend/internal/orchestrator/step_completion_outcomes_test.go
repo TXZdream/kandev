@@ -79,6 +79,7 @@ func TestStepCompletionOutcome_SupersededConsumerRetryThroughHandler(t *testing.
 	getter.steps["step2"] = &wfmodels.WorkflowStep{ID: "step2", WorkflowID: "wf1", Position: 1}
 	blocking := &blockingAdmissionRepo{Repository: repo, entered: make(chan struct{}), release: make(chan struct{})}
 	svc := createTestService(repo, getter, newMockTaskRepo())
+	t.Cleanup(svc.waitForWorkflowEntries)
 	svc.repo = blocking
 	recorder := &mockEventBus{}
 	svc.eventBus = recorder
@@ -157,6 +158,7 @@ func TestStepCompletionOutcome_LegacyAndEngine(t *testing.T) {
 				}
 				getter.steps["step2"] = &wfmodels.WorkflowStep{ID: "step2", WorkflowID: "wf1", Position: 1, WIPLimit: 1}
 				svc := createTestService(repo, getter, newMockTaskRepo())
+				t.Cleanup(svc.waitForWorkflowEntries)
 				session, err := repo.GetTaskSession(t.Context(), "session")
 				require.NoError(t, err)
 				task, err := repo.GetTask(t.Context(), "task")
@@ -236,6 +238,7 @@ func TestStepCompletionOutcome_SupersededConsumerReconcilesLatest(t *testing.T) 
 	}
 	getter.steps["step2"] = &wfmodels.WorkflowStep{ID: "step2", WorkflowID: "wf1", Position: 1}
 	svc := createTestService(repo, getter, newMockTaskRepo())
+	t.Cleanup(svc.waitForWorkflowEntries)
 	require.NoError(t, repo.UpdateTaskSessionState(t.Context(), "session", models.TaskSessionStateWaitingForInput, ""))
 	retry := svc.onStepCompletionSignaled(t.Context(), bus.NewEvent("workflow.step_completion_signaled", "test", map[string]interface{}{
 		"task_id": "task", "session_id": "session", "step_id": "step1", "signal_id": first.SignalID,
@@ -286,6 +289,7 @@ func TestStepCompletionOutcome_NativeVerificationKeepsAcceptedSource(t *testing.
 	}
 	getter.steps["step2"] = &wfmodels.WorkflowStep{ID: "step2", WorkflowID: "wf1", Position: 1}
 	svc := createTestService(repo, getter, newMockTaskRepo())
+	t.Cleanup(svc.waitForWorkflowEntries)
 	session, err := repo.GetTaskSession(t.Context(), "session")
 	require.NoError(t, err)
 	task, err := repo.GetTask(t.Context(), "task")
@@ -329,6 +333,7 @@ func TestStepCompletionOutcome_ProofFailureRetriesSameSignal(t *testing.T) {
 	require.NoError(t, err)
 	failing := &failOnceAdmissionRepo{Repository: repo, remaining: 1}
 	svc := createTestService(repo, getter, newMockTaskRepo())
+	t.Cleanup(svc.waitForWorkflowEntries)
 	svc.repo = failing
 	svc.initWorkflowEngine()
 
