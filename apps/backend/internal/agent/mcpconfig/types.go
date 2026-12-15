@@ -1,5 +1,7 @@
 package mcpconfig
 
+import "time"
+
 type ServerType string
 
 type ServerMode string
@@ -30,6 +32,7 @@ type ServerDef struct {
 }
 
 type ProfileConfig struct {
+	UpdatedAt   time.Time            `json:"-"`
 	ProfileID   string               `json:"profile_id"`
 	ProfileName string               `json:"profile_name,omitempty"`
 	AgentID     string               `json:"agent_id,omitempty"`

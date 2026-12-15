@@ -1,7 +1,7 @@
 ---
 id: task-01-assistant-parity-and-change-journal
 title: Assistant capability parity and change journal with undo
-status: done
+status: in_progress
 wave: 1
 depends_on: []
 plan: plan.md
@@ -135,3 +135,10 @@ Chromium changed the name through the settings catalog and the model through
 the profile tool, reloaded the task and restored each field independently.
 MCP server documents, command prefixes, provider configuration, environment
 variables and arbitrary configuration maps are outside this receipt format.
+
+MCP switch-only edits preserve the server document on undo. Chromium
+verified that a settings catalog edit could be undone after a reload.
+Workflow name and description changes and task repository base branch
+changes have no registered inverse. A base branch edit also clears the
+comparison target and updates live sessions. Restoring only the branch
+string would leave the comparison state inconsistent.

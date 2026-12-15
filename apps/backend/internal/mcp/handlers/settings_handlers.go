@@ -501,11 +501,16 @@ func (h *Handlers) handleUpdateSettings(ctx context.Context, msg *ws.Message) (*
 	if held, err := h.holdExecutorSettings(ctx, msg, request); held != nil || err != nil {
 		return held, err
 	}
-	ctx, commitReceipt := h.observeProfileEdit(ctx, request.Target)
+	prepared, err := h.prepareMCPChange(ctx, msg, request)
+	if err != nil || prepared.response != nil {
+		return prepared.response, err
+	}
+	ctx, commitReceipt := h.observeProfileEdit(prepared.ctx, request.Target)
 	result, err := h.settingsOperations.UpdateSettings(ctx, request.Target, request.Changes, request.Options)
 	if err != nil {
 		return h.settingsOperationError(msg, err)
 	}
+	prepared.commit()
 	commitReceipt()
 	return ws.NewResponse(msg.ID, msg.Action, result)
 }

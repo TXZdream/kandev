@@ -50,6 +50,8 @@ When the Assistant edits a task or its configuration, the conversation shows a r
 
 For an agent profile, a receipt shows the previous and new values of the preferences it covers. These include the profile name, model, fallback settings, availability and automatic approval. Undo applies only to the fields shown. It leaves later edits to other fields intact. You need permission to manage agent settings to undo a profile edit.
 
+If you ask the Assistant to turn MCP on or off for an agent profile, use **Undo** to restore the previous switch value. The server list stays intact.
+
 - Reopening the conversation restores its three most recent receipts. You can also undo changes from the Task Thread.
 - Undo restores only the fields that changed. For example, if the Assistant renamed a task and you later changed its priority, undoing the rename keeps your new priority.
 - If the same thing changed again afterwards, Undo is refused. Undo the newer change first.
@@ -62,6 +64,8 @@ Select **Change history** in the Today header to see workspace changes, newest f
 Deleting a task, workflow, workflow step, agent profile, executor profile, or task plan cannot be undone. When the Assistant wants to do one of these, it stops and shows a card marked **Needs confirmation** instead.
 
 The Assistant also asks before changing an executor or creating or updating an executor profile, including changes made through general settings. Check the executor or profile name and the list of settings involved. The card hides scripts and environment values. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.
+
+Replacing the MCP server list requires confirmation. The card shows the profile, any change to the MCP switch, and the names of servers to set or remove. Commands, environment variables and headers stay hidden. If the configuration changed after the request, ask the Assistant to prepare a new one.
 
 In task conversations, plugin tools that can write data or have no read-only declaration also wait for confirmation. Check the plugin and tool names. The card hides tool arguments. If the intended destination or changes are unclear, cancel and ask for details. Changing the plugin installation or its policy invalidates a pending confirmation.
 

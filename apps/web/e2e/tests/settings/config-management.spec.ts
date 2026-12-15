@@ -354,6 +354,16 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
       await expect(page.chat.getByText("Kandev: Update MCP Config")).toBeVisible({
         timeout: 10_000,
       });
+      const before = await apiClient.getAgentProfileMcpConfig(seedData.agentProfileId);
+      expect(before.servers).not.toHaveProperty("test-server");
+      const card = testPage
+        .getByTestId("task-thread-decisions")
+        .getByTestId("confirmation-card")
+        .filter({ hasText: "test-server" });
+      await expect(card).toContainText("Replace MCP servers");
+      await expect(card).not.toContainText("server.js");
+      await card.getByTestId("hold-confirm").click();
+      await expect(card).toHaveCount(0);
       const config = await apiClient.getAgentProfileMcpConfig(seedData.agentProfileId);
       expect(config.enabled).toBe(true);
       expect(config.servers).toHaveProperty("test-server");
@@ -381,6 +391,31 @@ test("agent and profile lifecycle preserves model, name and MCP configuration", 
     });
     // Restore runtime inputs before the next prompt starts another real turn.
     await apiClient.updateAgentProfileMcpConfig(seedData.agentProfileId, originalMcp);
+    await test.step("a standalone MCP switch can be undone without replacing the servers", async () => {
+      await runConfig(
+        [
+          [
+            "kandev-configuration",
+            "update_settings_kandev",
+            {
+              target: { resource_type: "agent_profile_mcp", resource_id: seedData.agentProfileId },
+              changes: { enabled: !originalMcp.enabled },
+            },
+          ],
+        ],
+        "MCP switch changed",
+      );
+      await testPage.reload();
+      const receipt = testPage
+        .getByTestId("change-receipt")
+        .filter({ hasText: originalMcp.enabled ? "Disabled MCP for" : "Enabled MCP for" });
+      await expect(receipt).toBeVisible();
+      await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+      await expect(receipt).toHaveAttribute("data-status", "undone");
+      const restored = await apiClient.getAgentProfileMcpConfig(seedData.agentProfileId);
+      expect(restored.enabled).toBe(originalMcp.enabled);
+      expect(restored.servers).toEqual(originalMcp.servers);
+    });
     await test.step("agent can create and delete an agent profile", async () => {
       const getProfiles = async () => {
         const { agents: current } = await apiClient.listAgents();

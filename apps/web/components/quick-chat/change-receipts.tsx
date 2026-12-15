@@ -34,6 +34,12 @@ export function useReceiptSummary(change: WorkspaceChange): string {
   if (change.kind === "workflow_step.create") {
     return t("changeReceiptStepCreated", { name: stepName(change) });
   }
+  if (change.kind === "agent_profile_mcp.enabled") {
+    const enabled = (change.after as { enabled?: boolean } | null)?.enabled;
+    return t(enabled ? "changeReceiptMCPEnabled" : "changeReceiptMCPDisabled", {
+      name: snapshotText(change.after, "profile_name"),
+    });
+  }
   if (change.kind === "agent_profile.update") {
     return t("changeReceiptAgentProfile", { name: snapshotText(change.after, "profile_name") });
   }

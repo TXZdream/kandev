@@ -143,6 +143,9 @@ func executorChangeFields(raw map[string]json.RawMessage) []workflowmodels.HoldO
 }
 
 func restoreHeldCall(ctx context.Context, hold *workflowmodels.AssistantHold) (context.Context, json.RawMessage, error) {
+	if isMCPConfigHold(hold) {
+		return restoreMCPCall(ctx, hold)
+	}
 	switch hold.Action {
 	case ws.ActionMCPInvokePluginTool:
 		return restorePluginCall(ctx, hold)

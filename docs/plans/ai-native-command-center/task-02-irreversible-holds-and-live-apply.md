@@ -1,7 +1,7 @@
 ---
 id: task-02-irreversible-holds-and-live-apply
 title: Irreversible action holds and live application of changes
-status: done
+status: in_progress
 wave: 2
 depends_on:
   - task-01-assistant-parity-and-change-journal
@@ -130,4 +130,16 @@ settings tool left the old profile name intact until the user approved the
 new name in Today. The plugin RPC test exercised a read-only tool, an unannotated
 write, rejection after a policy change and replay of the original arguments.
 The backend tests check that scripts and plugin arguments stay out of public
-hold representations. The private payload remains in the workflow database.
+hold representations. The workflow database retains the private request while the
+hold is pending or executing. New terminal transitions clear it atomically.
+
+MCP server replacements through the dedicated tool and settings catalog
+require approval of the entire edit. The card lists server names and
+switch intent. Confirmation rejects stale documents, including concurrent
+creation of a previously absent configuration. Switch-only edits support
+undo without storing the server document in the journal.
+
+The profile update tool and settings catalog can combine preferences
+with provider credentials, environment variables or a command prefix.
+The preference receipt does not reverse those effects. Review the entire
+request before execution and avoid partially applying mixed requests.

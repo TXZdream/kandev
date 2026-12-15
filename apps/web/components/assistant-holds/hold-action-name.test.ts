@@ -32,3 +32,22 @@ it("localizes executor changes while keeping names and plugin IDs as data", () =
   expect(holdActionName(plugin, t)).toBe("chat:holdActionRunPluginTool");
   expect(holdAffectedNames(plugin, t)).toBe("deploy/publish");
 });
+
+it("identifies replacements and removals through both MCP settings tools", () => {
+  const t = (key: string) => key;
+  for (const action of ["mcp.update_settings", "mcp.update_mcp_config"]) {
+    const hold = {
+      action,
+      affected: [
+        { kind: "agent_profile_mcp", id: "p", name: "Builder" },
+        { kind: "mcp_enabled", id: "off" },
+        { kind: "mcp_remove", id: "old" },
+        { kind: "mcp_set", id: "reports" },
+      ],
+    } as AssistantHold;
+    expect(holdActionName(hold, t)).toBe("chat:holdMCPReplace");
+    expect(holdAffectedNames(hold, t)).toBe(
+      "Builder, settings:mcpDisabled, chat:holdMCPRemove old, chat:holdMCPSet reports",
+    );
+  }
+});

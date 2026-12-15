@@ -2,6 +2,7 @@ import type { AssistantHold } from "@/lib/types/assistant-hold";
 
 /** Localized action names; unknown actions fall back to the backend summary. */
 const ACTION_KEYS: Record<string, string> = {
+  "mcp.update_mcp_config": "chat:holdMCPReplace",
   "mcp.invoke_plugin_tool": "chat:holdActionRunPluginTool",
   "mcp.create_executor_profile": "chat:holdActionCreateExecutorProfile",
   "mcp.update_executor_profile": "chat:holdActionUpdateExecutorProfile",
@@ -15,6 +16,7 @@ const ACTION_KEYS: Record<string, string> = {
 
 export function holdActionName(hold: AssistantHold, t: (key: string) => string): string {
   if (hold.action === "mcp.update_settings") {
+    if (hold.affected[0]?.kind === "agent_profile_mcp") return t("chat:holdMCPReplace");
     if (hold.affected[0]?.kind === "executor") return t("chat:holdActionUpdateExecutor");
     if (hold.affected[0]?.kind === "executor_profile")
       return t("chat:holdActionUpdateExecutorProfile");
@@ -38,6 +40,10 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
   return hold.affected
     .map((item) => {
+      if (item.kind === "mcp_enabled")
+        return t(item.id === "on" ? "settings:mcpEnabled" : "settings:mcpDisabled");
+      if (item.kind === "mcp_set") return `${t("chat:holdMCPSet")} ${item.id}`;
+      if (item.kind === "mcp_remove") return `${t("chat:holdMCPRemove")} ${item.id}`;
       if (
         item.kind === "executor_field" &&
         item.id === "owner_user_id" &&

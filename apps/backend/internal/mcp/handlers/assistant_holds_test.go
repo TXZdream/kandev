@@ -119,6 +119,9 @@ func TestCancelledHoldTellsTheAgentAndKeepsTheObject(t *testing.T) {
 
 	cancelled := holdFromBody(t, f.routes(http.MethodPost, "/api/v1/workspaces/ws-parity/holds/"+holdID+"/cancel", http.StatusOK))
 	require.Equal(t, workflowmodels.HoldStatusCancelled, cancelled.Status)
+	stored, err := f.handlers.workflowSvc.GetHold(context.Background(), holdID)
+	require.NoError(t, err)
+	require.JSONEq(t, "{}", string(stored.Payload))
 	require.True(t, f.stepExists(stepID))
 	require.Len(t, f.queue.calls, 1)
 	require.Contains(t, f.queue.calls[0].Content, "The user cancelled")

@@ -103,9 +103,10 @@ func (r *Repository) ListHolds(ctx context.Context, workspaceID string, status m
 // happen at most once.
 func (r *Repository) TransitionHold(ctx context.Context, id string, from, to models.HoldStatus, resolvedBy, errText string, at time.Time) (bool, error) {
 	result, err := r.db.ExecContext(ctx, r.db.Rebind(`UPDATE assistant_holds
-		SET status = ?, resolved_by = CASE WHEN ? = '' THEN resolved_by ELSE ? END, error = ?, resolved_at = ?
+		SET status = ?, resolved_by = CASE WHEN ? = '' THEN resolved_by ELSE ? END, error = ?, resolved_at = ?,
+		    payload_json = CASE WHEN ? = 'executing' THEN payload_json ELSE '{}' END
 		WHERE id = ? AND status = ?`),
-		to, resolvedBy, resolvedBy, errText, at, id, from)
+		to, resolvedBy, resolvedBy, errText, at, to, id, from)
 	if err != nil {
 		return false, err
 	}

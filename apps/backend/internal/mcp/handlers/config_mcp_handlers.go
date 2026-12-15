@@ -5,6 +5,7 @@ import (
 	"encoding/json"
 
 	"github.com/kandev/kandev/internal/agent/mcpconfig"
+	"github.com/kandev/kandev/internal/settingscatalog"
 	ws "github.com/kandev/kandev/pkg/websocket"
 	"go.uber.org/zap"
 )
@@ -39,7 +40,16 @@ func (h *Handlers) handleUpdateMcpConfig(ctx context.Context, msg *ws.Message) (
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "profile_id is required", nil)
 	}
 
-	updated, err := h.mcpConfigSvc.PatchConfigByProfileID(ctx, req.ProfileID, mcpconfig.ConfigPatch{
+	var fields map[string]json.RawMessage
+	if err := msg.ParsePayload(&fields); err != nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "invalid MCP request", nil)
+	}
+	delete(fields, "profile_id")
+	prepared, err := h.prepareMCPChange(ctx, msg, settingsUpdateRequest{Target: settingscatalog.ResourceTarget{ResourceType: mcpResource, ResourceID: &req.ProfileID}, Changes: fields})
+	if err != nil || prepared.response != nil {
+		return prepared.response, err
+	}
+	updated, err := h.mcpConfigSvc.PatchConfigByProfileID(prepared.ctx, req.ProfileID, mcpconfig.ConfigPatch{
 		Enabled: req.Enabled,
 		Servers: serverDefsPointer(req.Servers),
 	})
@@ -47,6 +57,7 @@ func (h *Handlers) handleUpdateMcpConfig(ctx context.Context, msg *ws.Message) (
 		h.logger.Error("failed to update MCP config", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to update MCP config", nil)
 	}
+	prepared.commit()
 	h.broadcastProfileMCPConfigUpdated(req.ProfileID, updated.WorkspaceID)
 	return ws.NewResponse(msg.ID, msg.Action, updated)
 }

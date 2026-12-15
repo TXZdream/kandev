@@ -242,16 +242,18 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 Work order results describe the implemented slices. Check the following
 cross-cutting requirements before closing the initiative.
 
-- **Receipts and confirmation (001.3–001.6).** The eight inverse operations
+- **Receipts and confirmation (001.3–001.6).** The nine inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
   reorder, task fields, stage and workflow moves, the workspace default
-  agent and agent profile preferences. Confirmation covers six deletion
-  actions, executor profile creation and updates, executor settings changes
-  and attended plugin writes. Profile changes outside the scalar preferences
-  and other settings writes still need a coverage audit. Check those
-  operations for actual snapshots, exact undo or confirmation of irreversible
-  effects. A registration check alone cannot verify that
-  contract. Keep the step-only live application scope agreed with the user.
+  agent, agent profile preferences and the MCP switch. Confirmation covers
+  six deletion actions, executor profile creation and updates, executor
+  settings changes, MCP server replacement and attended plugin writes.
+  Work orders 01 and 02 remain open. Workflow metadata, repository
+  base branch and comparison target, agent MCP paths and mixed profile
+  edits still need exact undo or confirmation before execution. Audit
+  other settings writes against their actual effects. Registration alone
+  cannot verify that contract. Keep live application scoped to workflow
+  stage agent and model changes as agreed with the user.
 - **Visual coverage (005).** Verify the complete decision flow across
   themes and narrow layouts. Distinguish the dedicated Inbox count from
   the merged Today count. Keep the collapsed Integrations entry for

@@ -2,7 +2,9 @@ package store
 
 import (
 	"context"
+	"errors"
 	"testing"
+	"time"
 
 	"github.com/kandev/kandev/internal/agent/settings/models"
 )
@@ -30,6 +32,10 @@ func TestUpdateAgentProfileMcpConfigPatchPreservesUnchangedFields(t *testing.T) 
 		t.Fatalf("seed MCP config: %v", err)
 	}
 
+	observed, err := repo.GetAgentProfileMcpConfig(ctx, profile.ID)
+	if err != nil {
+		t.Fatal(err)
+	}
 	servers := map[string]interface{}{"after": map[string]interface{}{"command": "two"}}
 	updated, err := repo.UpdateAgentProfileMcpConfigPatch(ctx, profile.ID, nil, &servers)
 	if err != nil {
@@ -46,6 +52,11 @@ func TestUpdateAgentProfileMcpConfigPatchPreservesUnchangedFields(t *testing.T) 
 	updated, err = repo.UpdateAgentProfileMcpConfigPatch(ctx, profile.ID, &enabled, nil)
 	if err != nil {
 		t.Fatalf("patch enabled: %v", err)
+	}
+	for _, stale := range []time.Time{{}, observed.UpdatedAt} {
+		if _, err := repo.UpdateAgentProfileMcpConfigPatch(WithMCPConfigVersion(ctx, stale), profile.ID, nil, &servers); !errors.Is(err, ErrProfileChanged) {
+			t.Fatalf("stale MCP write: %v", err)
+		}
 	}
 	if updated.Enabled {
 		t.Fatal("enabled patch was not applied")

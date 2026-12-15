@@ -814,13 +814,17 @@ func (r *sqliteRepository) UpdateAgentProfileMcpConfigPatch(
 	}
 	updates = append(updates, "updated_at = excluded.updated_at")
 	now := time.Now().UTC()
-	_, err = tx.ExecContext(ctx, tx.Rebind(`
+	if version, ok := ctx.Value(mcpVersionKey{}).(time.Time); ok {
+		err = writeObservedMCPConfig(ctx, tx, profileID, enabledValue, serversJSON, enabled != nil, servers != nil, version, now)
+	} else {
+		_, err = tx.ExecContext(ctx, tx.Rebind(`
 		INSERT INTO agent_profile_mcp_configs (profile_id, enabled, servers_json, meta_json, created_at, updated_at)
 		VALUES (?, ?, ?, ?, ?, ?)
 		ON CONFLICT(profile_id) DO UPDATE SET
 			`+strings.Join(updates, ",\n\t\t\t")+
-		`
+			`
 	`), profileID, enabledValue, serversJSON, emptyJSON, now, now)
+	}
 	if err != nil {
 		return nil, err
 	}

@@ -109,6 +109,11 @@ workspace_changes:
   changed fields against the recorded result, then reuses profile validation
   and applies just those fields against the observed database timestamp.
   A newer write during validation also blocks undo.
+- Both the MCP configuration tool and the settings catalog journal an
+  isolated enable or disable operation as `agent_profile_mcp.enabled`.
+  The receipt contains the profile name and the old and new switch values.
+  Undo reauthorizes the caller and patches only the enabled column when
+  the observed value still matches. Other server settings remain untouched.
 - The UI renders the summary from `kind` and the after snapshot, so it is
   localized at render time.
 - Each kind has one inverse operation:
@@ -191,6 +196,18 @@ workspace_changes:
   again when applying the stored request. The server passes the observed
   timestamp to the conditional executor or profile database update. The
   original settings response stays out of the conversation.
+- When a hold becomes confirmed, failed or cancelled, clear its private
+  request in the same conditional update. Preserve the request during
+  execution and keep public metadata for history. This transition does
+  not rewrite previously resolved rows.
+- Replacing a profile's MCP server map can change executable commands
+  and external destinations. In an attended conversation, hold the entire
+  request, including any accompanying enable or disable switch. Expose
+  the profile name, switch intent, server names to set and names to remove.
+  Store the request and observed document version privately. Confirmation
+  repeats authorization and checks the document version again at the write.
+  An absent document requires an insert with conflict rejection. The
+  confirmation result omits the returned server document.
 - `plugin_tool` resolves the effect after validating the input against the
   active declaration under the plugin dispatch lease. In attended task
   conversations, only explicitly read-only tools without a destructive

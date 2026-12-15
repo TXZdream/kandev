@@ -92,6 +92,7 @@ func (s *Service) GetConfigByProfileID(ctx context.Context, profileID string) (*
 		AgentName:   agent.Name,
 		WorkspaceID: profile.WorkspaceID,
 		Enabled:     config.Enabled,
+		UpdatedAt:   config.UpdatedAt,
 		Servers:     castServerDefs(config.Servers),
 		Meta:        config.Meta,
 	}, nil
@@ -211,6 +212,7 @@ func (s *Service) PatchConfigByProfileID(ctx context.Context, profileID string, 
 		AgentName:   agent.Name,
 		WorkspaceID: profile.WorkspaceID,
 		Enabled:     config.Enabled,
+		UpdatedAt:   config.UpdatedAt,
 		Servers:     castServerDefs(config.Servers),
 		Meta:        config.Meta,
 	}, nil
