@@ -1,8 +1,32 @@
 import AxeBuilder from "@axe-core/playwright";
-import type { Page } from "@playwright/test";
+import type { Locator, Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test-base";
 import { assertNoDocumentHorizontalOverflow } from "../../helpers/layout-assertions";
+import { activeSessionId, seedClarificationSession } from "../../helpers/clarification";
+import { SessionPage } from "../../pages/session-page";
 import { waitForAgentMessage } from "../../helpers/session";
+
+async function checkAccessibility(page: Page, selector: string) {
+  const scan = await new AxeBuilder({ page })
+    .include(selector)
+    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
+    .analyze();
+  expect(scan.violations).toEqual([]);
+}
+
+async function choose(action: Locator, mobile: boolean) {
+  await expect(action).toBeVisible();
+  const reduced = await action.evaluate((element) => {
+    const style = getComputedStyle(element);
+    return style.transitionProperty === "none" || style.transitionDuration === "0s";
+  });
+  expect(reduced).toBe(true);
+  if (!mobile) return action.click();
+  const box = await action.boundingBox();
+  expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
+  expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
+  await action.tap();
+}
 
 async function checkDecision(page: Page, region: string, mobile: boolean) {
   const card = page.getByTestId(region).getByTestId("confirmation-card");
@@ -16,11 +40,7 @@ async function checkDecision(page: Page, region: string, mobile: boolean) {
       expect(box?.width ?? 0).toBeGreaterThanOrEqual(44);
     }
   }
-  const scan = await new AxeBuilder({ page })
-    .include(`[data-testid="${region}"] [data-testid="confirmation-card"]`)
-    .withTags(["wcag2a", "wcag2aa", "wcag21a", "wcag21aa"])
-    .analyze();
-  expect(scan.violations).toEqual([]);
+  await checkAccessibility(page, `[data-testid="${region}"] [data-testid="confirmation-card"]`);
   return card;
 }
 
@@ -73,3 +93,103 @@ for (const colorScheme of ["light", "dark"] as const) {
     ).toHaveCount(0);
   });
 }
+
+for (const colorScheme of ["light", "dark"] as const) {
+  test(`answers a pinned question from Today in ${colorScheme} mode`, async ({
+    testPage,
+    apiClient,
+    seedData,
+    isMobile,
+  }) => {
+    test.setTimeout(90_000);
+    await testPage.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+    const title = "Choose a database";
+    const session = await seedClarificationSession(testPage, apiClient, seedData, title, {
+      scenario: "clarification",
+    });
+    await expect(session.clarificationOverlay()).toBeVisible({ timeout: 30_000 });
+    const id = await activeSessionId(testPage);
+    if (!id) throw new Error("Missing question session");
+    await expect(testPage.locator("html")).toHaveClass(new RegExp(`\\b${colorScheme}\\b`));
+    await checkAccessibility(
+      testPage,
+      '[data-testid="task-thread"] [data-testid="clarification-overlay"]',
+    );
+    await testPage.goto("/");
+    const row = testPage
+      .getByTestId("today-needs-you-list")
+      .getByTestId("needs-you-inbox-row")
+      .filter({ hasText: title });
+    await expect(row).toBeVisible({ timeout: 30_000 });
+    await choose(row.getByTestId("needs-you-inbox-row-toggle"), isMobile);
+    const overlay = row.getByTestId("clarification-overlay");
+    await expect(overlay).toBeVisible();
+    await choose(
+      overlay.getByTestId("clarification-option").filter({ hasText: "PostgreSQL" }),
+      isMobile,
+    );
+    await assertNoDocumentHorizontalOverflow(testPage, "Today question");
+    await checkAccessibility(
+      testPage,
+      '[data-testid="today-needs-you-list"] [data-testid="needs-you-inbox-row"]',
+    );
+    await choose(overlay.getByTestId("clarification-custom-submit"), isMobile);
+    await expect(row).toHaveCount(0, { timeout: 15_000 });
+    await waitForAgentMessage(apiClient, id, "You answered:", 30_000);
+  });
+}
+
+test.describe("Permission decisions", () => {
+  test.beforeAll(async ({ backend }) => {
+    await backend.restart({ AGENTCTL_AUTO_APPROVE_PERMISSIONS: "false" });
+  });
+  test.afterAll(async ({ backend }) => {
+    await backend.restart({ AGENTCTL_AUTO_APPROVE_PERMISSIONS: "true" });
+  });
+  for (const colorScheme of ["light", "dark"] as const) {
+    test(`resolves a pending permission in ${colorScheme} mode`, async ({
+      testPage,
+      apiClient,
+      seedData,
+      isMobile,
+    }) => {
+      test.setTimeout(90_000);
+      await testPage.emulateMedia({ colorScheme, reducedMotion: "reduce" });
+      const task = await apiClient.createTaskWithAgent(
+        seedData.workspaceId,
+        "Check command access",
+        seedData.agentProfileId,
+        {
+          description: "/e2e:permission-flow",
+          workflow_id: seedData.workflowId,
+          workflow_step_id: seedData.startStepId,
+          repository_ids: [seedData.repositoryId],
+        },
+      );
+      if (!task.session_id) throw new Error("Missing permission session");
+      await testPage.goto(`/t/${task.id}`);
+      const session = new SessionPage(testPage);
+      await session.waitForLoad();
+      await expect(session.permissionActionRows()).toHaveCount(1, { timeout: 30_000 });
+      await expect(testPage.locator("html")).toHaveClass(new RegExp(`\\b${colorScheme}\\b`));
+      await assertNoDocumentHorizontalOverflow(testPage, "Thread permission");
+      await checkAccessibility(testPage, '[data-testid="permission-action-row"]');
+      const approve = colorScheme === "light";
+      await choose(
+        session
+          .permissionActionRows()
+          .getByTestId(approve ? "permission-approve" : "permission-reject"),
+        isMobile,
+      );
+      await waitForAgentMessage(
+        apiClient,
+        task.session_id,
+        approve ? "Permission was granted" : "Permission was denied",
+        30_000,
+      );
+      await testPage.reload();
+      await session.waitForLoad();
+      await expect(session.permissionActionRows()).toHaveCount(0);
+    });
+  }
+});

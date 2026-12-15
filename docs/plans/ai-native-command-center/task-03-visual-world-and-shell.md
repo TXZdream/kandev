@@ -132,3 +132,12 @@ With reduced motion enabled, Chromium and mobile Chrome verified both
 themes, 44px phone actions, no page overflow, successful confirmation and
 persisted deletion. Axe found no WCAG 2.1 A/AA violations in the scoped
 confirmation cards after the dark confirmation text contrast fix.
+
+Desktop Chromium and mobile Chrome also verified answering a pinned
+question in Today, approving a permission request in light mode and
+denying one in dark mode. The agent received each answer and permission
+outcomes survived reload. With reduced motion enabled the tested controls
+had no effective transitions. Phone actions measured at least 44px in
+both dimensions. Axe reported no WCAG 2.1 A/AA violations in the tested
+question panels, Today rows or permission controls after the contrast
+fixes. This coverage excludes review and failure rows.

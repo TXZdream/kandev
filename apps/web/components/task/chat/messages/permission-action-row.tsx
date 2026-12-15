@@ -22,9 +22,9 @@ type PermissionActionRowProps = {
 };
 
 const ACTION_BUTTON_CLASS =
-  "h-6 px-3 text-foreground border-border bg-background hover:bg-muted hover:border-foreground/40 transition-colors cursor-pointer max-md:h-auto max-md:min-h-11 pointer-coarse:h-auto pointer-coarse:min-h-11";
+  "h-6 px-3 text-foreground border-border bg-background hover:bg-muted hover:border-foreground/40 transition-colors motion-reduce:transition-none cursor-pointer max-md:h-auto max-md:min-h-11 pointer-coarse:h-auto pointer-coarse:min-h-11";
 const OFFERED_CHOICE_BUTTON_CLASS =
-  "h-7 min-h-7 px-3 leading-tight text-foreground border-border bg-background hover:bg-muted hover:border-foreground/40 transition-colors cursor-pointer max-w-full whitespace-normal max-md:h-auto max-md:min-h-11 pointer-coarse:h-auto pointer-coarse:min-h-11";
+  "h-7 min-h-7 px-3 leading-tight text-foreground border-border bg-background hover:bg-muted hover:border-foreground/40 transition-colors motion-reduce:transition-none cursor-pointer max-w-full whitespace-normal max-md:h-auto max-md:min-h-11 pointer-coarse:h-auto pointer-coarse:min-h-11";
 
 export const PermissionActionRow = memo(function PermissionActionRow({
   onApprove,
@@ -39,7 +39,7 @@ export const PermissionActionRow = memo(function PermissionActionRow({
   if (offeredChoices?.length && onChooseOfferedChoice) {
     return (
       <div
-        className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-sm bg-amber-500/10"
+        className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-sm bg-slip-question text-slip-question-foreground"
         data-testid="permission-action-row"
       >
         {offeredChoices.map((choice, index) => (
@@ -60,12 +60,10 @@ export const PermissionActionRow = memo(function PermissionActionRow({
   }
   return (
     <div
-      className="flex flex-wrap items-center gap-2 px-3 py-2  rounded-sm bg-amber-500/10"
+      className="flex flex-wrap items-center gap-2 px-3 py-2 rounded-sm bg-slip-question text-slip-question-foreground"
       data-testid="permission-action-row"
     >
-      <span className="text-xs text-amber-600 dark:text-amber-400 flex-1 min-w-0">
-        {t("task:approveThisAction")}
-      </span>
+      <span className="text-xs flex-1 min-w-0">{t("task:approveThisAction")}</span>
       <Button
         size="xs"
         variant="outline"

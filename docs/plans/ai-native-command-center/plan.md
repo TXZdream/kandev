@@ -255,9 +255,9 @@ cross-cutting requirements before closing the initiative.
   source attachment.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
-- **Visual coverage (005).** Deletion confirmations passed desktop and
-  phone checks in both themes with reduced motion. Extend the same contrast
-  and interaction checks to other decision types. The dedicated Inbox retains its separate
+- **Visual coverage (005).** Deletion confirmations, clarification questions and
+  permission controls passed desktop and phone checks in both themes
+  with reduced motion. Verify review and failure rows next. The dedicated Inbox retains its separate
   count. The Today badge follows the active workspace across routes. Keep the collapsed Integrations entry for
   provider and plugin pages.
 - **Delivery (003.6).** Local pushes and simulated provider association

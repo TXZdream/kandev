@@ -89,7 +89,7 @@ export function ClarificationStepper({
               data-active={active ? "true" : "false"}
               data-answered={answered ? "true" : "false"}
               className={cn(
-                "h-6 w-6 rounded-full text-[11px] font-semibold flex items-center justify-center transition-colors border cursor-pointer",
+                "h-6 w-6 rounded-full text-[11px] font-semibold flex items-center justify-center transition-colors motion-reduce:transition-none border cursor-pointer",
                 stepClassName(active, answered),
                 isSubmitting ? "opacity-60 cursor-not-allowed" : "",
               )}
@@ -145,9 +145,9 @@ export function ClarificationOptions({
             data-testid="clarification-option"
             data-selected={isSelected ? "true" : "false"}
             className={cn(
-              "group flex items-start gap-3 w-full text-left text-sm rounded-lg px-3 py-2 transition-colors border",
+              "group flex items-start gap-3 max-md:min-h-11 pointer-coarse:min-h-11 w-full text-left text-sm rounded-lg px-3 py-2 transition-colors motion-reduce:transition-none border",
               isSelected
-                ? "bg-blue-500/15 border-blue-500/50 text-foreground"
+                ? "bg-primary/10 border-primary/60 text-foreground"
                 : "border-border hover:bg-muted/40 hover:border-border/80 text-foreground/90",
               isSubmitting ? "opacity-60 cursor-not-allowed" : "cursor-pointer",
             )}
@@ -170,7 +170,7 @@ export function ClarificationOptions({
               {option.description && (
                 <span
                   data-testid="clarification-option-description"
-                  className="block text-muted-foreground/80 mt-0.5 text-xs leading-snug"
+                  className="block text-foreground/80 mt-0.5 text-xs leading-snug"
                 >
                   <ClarificationMarkdown variant="inline" linkBehavior="passive">
                     {option.description}
@@ -179,7 +179,7 @@ export function ClarificationOptions({
               )}
             </span>
             {renderOptionBadge?.(option)}
-            {isSelected && <IconCheck className="h-3.5 w-3.5 text-blue-500 mt-1 flex-shrink-0" />}
+            {isSelected && <IconCheck className="h-3.5 w-3.5 text-primary mt-1 flex-shrink-0" />}
           </button>
         );
         const preview = renderOptionPreview?.(option);
@@ -249,9 +249,9 @@ function CustomInputControls({
         data-testid="clarification-custom-submit"
         aria-label={t("task:sendAnswer")}
         className={cn(
-          "flex h-7 flex-shrink-0 items-center gap-1 rounded px-2 text-xs font-medium transition-colors [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:px-3",
+          "flex h-7 max-md:min-h-11 max-md:min-w-11 pointer-coarse:min-w-11 flex-shrink-0 items-center gap-1 rounded px-2 text-xs font-medium transition-colors motion-reduce:transition-none [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:px-3",
           canSubmit
-            ? "bg-blue-500 text-white hover:bg-blue-500/90 cursor-pointer"
+            ? "bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
             : "bg-muted text-muted-foreground cursor-not-allowed",
         )}
       >
@@ -285,9 +285,9 @@ function CustomInputControls({
       data-testid="clarification-custom-submit"
       aria-label={t("task:sendAnswer")}
       className={cn(
-        "flex h-7 flex-shrink-0 items-center gap-1 rounded px-2 text-xs font-medium transition-colors [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:px-3",
+        "flex h-7 max-md:min-h-11 max-md:min-w-11 pointer-coarse:min-w-11 flex-shrink-0 items-center gap-1 rounded px-2 text-xs font-medium transition-colors motion-reduce:transition-none [@media(pointer:coarse)]:h-11 [@media(pointer:coarse)]:px-3",
         canSend
-          ? "bg-blue-500 text-white hover:bg-blue-500/90 cursor-pointer"
+          ? "bg-primary text-primary-foreground hover:bg-primary/90 cursor-pointer"
           : "bg-muted text-muted-foreground cursor-not-allowed",
       )}
     >
@@ -457,9 +457,9 @@ export function ClarificationCustomInput({
         textareaRef.current?.focus({ preventScroll: true });
       }}
       className={cn(
-        "mt-2.5 flex min-h-11 flex-nowrap items-center gap-2 px-3 py-0 rounded-lg border transition-colors",
+        "mt-2.5 flex min-h-11 flex-nowrap items-center gap-2 px-3 py-0 rounded-lg border transition-colors motion-reduce:transition-none",
         active
-          ? "bg-blue-500/15 border-blue-500/50 text-foreground"
+          ? "bg-primary/10 border-primary/60 text-foreground"
           : "border-dashed border-border/70 bg-muted/30",
         isSubmitting ? "cursor-not-allowed" : "cursor-text",
       )}
@@ -504,7 +504,7 @@ export function ClarificationCustomInput({
         finalSubmitDisabled={finalSubmitDisabled}
         onFinalSubmit={onFinalSubmit}
       />
-      {active && <IconCheck className="h-3.5 w-3.5 text-blue-500 flex-shrink-0" />}
+      {active && <IconCheck className="h-3.5 w-3.5 text-primary flex-shrink-0" />}
       {showCounter && (
         <div className="w-full">
           <ClarificationRuneCounter runeCount={runeCount} overLimit={overLimit} />
