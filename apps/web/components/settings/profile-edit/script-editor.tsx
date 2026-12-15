@@ -5,7 +5,7 @@ import CodeMirror from "@uiw/react-codemirror";
 import { vscodeDark, vscodeLight } from "@uiw/codemirror-theme-vscode";
 import { autocompletion, type CompletionSource } from "@codemirror/autocomplete";
 import { EditorView } from "@codemirror/view";
-import type { Extension } from "@codemirror/state";
+import { Prec, type Extension } from "@codemirror/state";
 import { useTheme } from "@/components/theme/app-theme";
 import { getCodeMirrorExtension } from "@/lib/languages";
 import { EDITOR_FONT_FAMILY, EDITOR_FONT_SIZE } from "@/lib/theme/editor-theme";
@@ -69,9 +69,10 @@ const BASE_THEME = EditorView.theme({
 });
 
 // Read-only editors sit one step off the theme's editor background, keeping its text contrast.
+// Highest precedence so the surface wins over the editor theme's own background.
 const READ_ONLY_THEMES = {
-  dark: EditorView.theme({ "&": { backgroundColor: "#2a2a2a" } }, { dark: true }),
-  light: EditorView.theme({ "&": { backgroundColor: "#f3f3f3" } }),
+  dark: Prec.highest(EditorView.theme({ "&": { backgroundColor: "#2a2a2a" } }, { dark: true })),
+  light: Prec.highest(EditorView.theme({ "&": { backgroundColor: "#f3f3f3" } })),
 };
 
 function useScriptEditorExtensions({
