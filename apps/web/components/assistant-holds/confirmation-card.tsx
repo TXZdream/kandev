@@ -26,7 +26,7 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
           type="button"
           variant="ghost"
           size="sm"
-          className="h-8 cursor-pointer px-3 pointer-coarse:min-h-11 pointer-coarse:px-4"
+          className="h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
           disabled={pending !== null}
           onClick={() => void resolve("cancel")}
         >
@@ -34,8 +34,9 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
         </Button>
         <Button
           type="button"
+          variant="destructive"
           size="sm"
-          className="h-8 cursor-pointer px-3 pointer-coarse:min-h-11 pointer-coarse:px-4"
+          className="h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
           disabled={pending !== null}
           onClick={() => void resolve("confirm")}
           data-testid="hold-confirm"

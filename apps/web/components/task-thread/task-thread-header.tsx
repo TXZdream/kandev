@@ -82,7 +82,10 @@ export function TaskThreadHeader({
           <TaskThreadOutcome state={outcome} />
           <TaskThreadTitle task={task} />
           {summary && (
-            <p className="truncate text-xs text-muted-foreground" data-testid="task-thread-summary">
+            <p
+              className="max-w-[72ch] truncate text-xs text-muted-foreground"
+              data-testid="task-thread-summary"
+            >
               {summary}
             </p>
           )}

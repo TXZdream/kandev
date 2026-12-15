@@ -215,8 +215,10 @@ settings tree.
   not, shall keep the route, scroll position, selection, and unsent composer
   text.
 - **AC-TASKS-COMMAND-CENTER-004.4:** The navigation rail shall contain only the
-  Today Inbox, the board, the list of active tasks, and one `System Setup`
-  entry; standalone configuration chat, threads, canvases, office, and IDE
+  Today Inbox, the board, the list of active tasks, collapsed Integrations
+  for provider dashboards and plugin pages (user decision, 2026-12-10),
+  and one `System Setup` entry. Standalone configuration chat, threads,
+  canvases, office, and IDE
   preference destinations shall not appear in the rail. This supersedes, for
   the default desktop kanban rail, AC-UI-NAV-HIERARCHY-001.2,
   AC-UI-NAV-HIERARCHY-001.7, AC-OFFICE-AUTOMATION-RUNS-001.1,

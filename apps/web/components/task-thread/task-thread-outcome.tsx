@@ -36,7 +36,7 @@ const OUTCOME_ICONS = {
 
 const OUTCOME_TONES: Record<TaskOutcomeState, string> = {
   working: "text-primary",
-  needs_you: "text-amber-800 dark:text-amber-400",
+  needs_you: "rounded-sm bg-slip-question px-1.5 py-0.5 text-slip-question-foreground",
   ready_for_review: "text-emerald-800 dark:text-emerald-400",
   done: "text-muted-foreground",
   failed: "text-destructive",

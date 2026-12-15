@@ -237,6 +237,31 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 | Task thread has no IDE DOM; legacy params open cleanly | 003.5, 003.7 | `task-thread.spec.ts` (chromium) |
 | Overlay apply keeps route and draft; `/settings/...` link opens overlay | 004.1-004.3, 004.7 | `in-place-config.spec.ts` (chromium + mobile-chrome) |
 
+## Integration review (2026-12-15)
+
+Work order results describe the implemented slices. Check the following
+cross-cutting requirements before closing the initiative.
+
+- **Receipts and confirmation (001.3–001.6).** The seven inverse operations
+  in `internal/workflow/models/change.go` cover step create, update and
+  reorder, task fields, stage and workflow moves, and the workspace default
+  agent. The six confirmation entries in `internal/mcp/handlers/effect_class.go`
+  cover deletion of tasks, workflows, steps, agent and executor profiles,
+  and task plans. The reversible action list also includes agent and
+  executor profile updates, settings writes and plugin invocations. Audit
+  these operations for actual snapshots, exact undo or confirmation of
+  irreversible effects. A registration check alone cannot verify that
+  contract. Keep the step-only live application scope agreed with the user.
+- **Visual coverage (005).** Verify the complete decision flow across
+  themes and narrow layouts. Distinguish the dedicated Inbox count from
+  the merged Today count. Keep the collapsed Integrations entry for
+  provider and plugin pages.
+- **Delivery (003.6).** Local pushes and simulated provider association
+  exercise discovery. Verify creation and opening of a new pull request
+  from a completed task separately.
+- **Release evidence.** The assistant parity ADR is still proposed.
+  PostgreSQL conformance and fork CI results remain unverified locally.
+
 ## Risks
 
 - **Task agents hold configuration tools.** Untrusted repository text can

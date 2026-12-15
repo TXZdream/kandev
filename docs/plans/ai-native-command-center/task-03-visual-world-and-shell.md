@@ -77,15 +77,13 @@ cd apps && pnpm --filter @kandev/web test -- app-sidebar
 
 ## Results
 
-In progress.
-
 - Direction contract recorded in the surface brief; replacement tokens and
   fonts shipped (`177c51eef7`).
 - Rail: Automations and Canvases left the default desktop kanban rail; they
   stay reachable from workspace settings, the phone menu, saved custom
   layouts, and the command palette. Integrations stays in the rail, folded by
-  default, until work order 06 decides where provider dashboards and plugin
-  integration pages live (user decision, 2026-12-10).
+  default, for provider dashboards and plugin
+  integration pages (user decision, 2026-12-10).
 - Assistant host: one shell-owned panel replaces the quick chat dialog, the
   Settings configuration popover, and the copilot's own panel. Quick chat and
   the copilot render into it, one at a time. Configuration restart moved to a
@@ -108,3 +106,16 @@ Today's header. Optional rows remain available through customization.
 Desktop Chromium verified the default rail, saved coordinator visibility
 and the Assistant across navigation. Mobile Chrome verified the full menu,
 first customization and saving the same layout in Settings.
+
+The product and design guides describe the single conversation and external
+review flow. Today uses the question and review colors, outlined confirmation
+cards and receipt stamps. The available content width determines when the
+360px Done and Running column stacks below Needs you. Within Needs you, a
+single ordered list preserves time order and space for inline answers.
+
+At 1440px and 390px, light and dark Chromium checks found no document
+overflow. The desktop sidebar reflects the merged count while Today is
+mounted and reverts to the shared Inbox sources on other routes. The
+blocked-task test verified the badge and its removal after the task resumed.
+The five mobile journeys passed. Full status contrast and reduced-motion
+coverage across all decision types remain open.

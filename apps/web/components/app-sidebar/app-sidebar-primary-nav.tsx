@@ -34,7 +34,12 @@ export function AppSidebarHomeItem({ collapsed }: { collapsed: boolean }) {
   const pathname = usePathname();
   const inOffice = mode === "office";
   const today = mode === "kanban" && startupPage !== "threads";
-  const count = useAppStore(selectAttentionCount);
+  const count = useAppStore((state) => {
+    const visible = state.needsYouInbox.today;
+    return visible && visible.workspaceId === workspaceId
+      ? visible.count
+      : selectAttentionCount(state);
+  });
   const capped = useAppStore(selectAttentionTruncated);
   const homeHref =
     mode === "unknown" ? undefined : homeDestinationHref({ workspaceId, inOffice, startupPage });

@@ -156,7 +156,9 @@ export function ChangeReceipt({
           {summary}
         </span>
         {undone ? (
-          <span className="shrink-0 text-xs text-muted-foreground">{t("changeReceiptUndone")}</span>
+          <span className="-rotate-3 rounded-sm border-2 border-stamp px-1.5 text-xs font-semibold text-stamp">
+            {t("changeReceiptUndone")}
+          </span>
         ) : (
           <Button
             type="button"

@@ -32,6 +32,18 @@ function bundle(overrides: Partial<ClarificationInboxBundle> = {}): Clarificatio
   };
 }
 
+describe("Today count", () => {
+  it("ignores cleanup from the previous workspace after a switch", () => {
+    const { getState } = newStore();
+    getState().setTodayCount("a", 2);
+    getState().setTodayCount("b", 0);
+    getState().setTodayCount("a", null);
+    expect(getState().needsYouInbox.today).toEqual({ workspaceId: "b", count: 0 });
+    getState().setTodayCount("b", null);
+    expect(getState().needsYouInbox.today).toBeUndefined();
+  });
+});
+
 describe("needs-you-inbox slice retry signals", () => {
   it("keeps explicit retry requests separate from WebSocket refresh ticks", () => {
     const store = newStore();

@@ -34,6 +34,8 @@ export type NeedsYouInboxWorkspaceState = {
 
 export type NeedsYouInboxSliceState = {
   needsYouInbox: {
+    // The visible Today list also counts holds, failures and blocked tasks.
+    today?: { workspaceId: string; count: number };
     byWorkspaceId: Record<string, NeedsYouInboxWorkspaceState>;
     // Latest generation ISSUED per workspace (bumped once per read this
     // client starts). A response is applied only when its generation still
@@ -49,6 +51,7 @@ export type NeedsYouInboxSliceState = {
 };
 
 export type NeedsYouInboxSliceActions = {
+  setTodayCount: (workspaceId: string, count: number | null) => void;
   /** Bumps and returns the new request generation for a workspace read. */
   beginNeedsYouInboxRead: (workspaceId: string) => number;
   /** Applies a successful page read if its generation is still current. */

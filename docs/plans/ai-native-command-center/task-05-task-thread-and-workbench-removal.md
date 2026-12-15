@@ -164,3 +164,8 @@ The branch link requires a single verified repository and matching origin
 tracking information. Unit tests cover both providers, branch encoding,
 unpublished branches and mismatched remotes. Chromium verified the blocked
 outcome before the task resumed.
+
+The targeted CreatePR and PRCreate tests passed in the agentctl process and
+agent handler packages. They exercise provider requests, retries and
+association callbacks independently of the browser. No external request
+was published during validation.

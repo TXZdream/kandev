@@ -9,7 +9,7 @@ related_targets: ["src/app-shell.tsx"]
 
 Scope: the app shell (top bar, navigation) and the Today Inbox at `/`, which replaces Home. Visitor mode: Operate. Later surfaces (task thread, board, change history, System Setup) inherit this world.
 
-Audience and job: people who direct AI agents and rarely read code, at a desk in daylight, glancing back between other work. Job: see what needs them, decide it in place, check what finished and what is running, and start new work with one sentence. Developers are secondary; diff, terminal and editor surfaces are restyled into this world, layout unchanged.
+Audience and job: people who direct AI agents and rarely read code, at a desk in daylight, glancing back between other work. Job: see what needs them, decide it in place, check what finished and what is running, and start new work with one sentence. Developers are secondary. The subsequent task thread decision moves review to the code host and retains terminals only for CLI agents and agent sign-in.
 
 Constraints: light and dark themes both ship (light leads); shadcn components from `@kandev/ui`; i18next copy in every locale; phone parity with native mobile patterns; WCAG AA, status never by colour alone.
 

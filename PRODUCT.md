@@ -12,7 +12,7 @@ The desktop app is a Tauri shell around the same web UI. Phones get full capabil
 
 **Primary:** people who direct AI agents to build and change software but rarely read code themselves. They state goals, answer the agent's questions, and judge results by whether the feature works. Their recurring questions are "is my feature done?" and "what needs me to decide or confirm?". They should never have to remember operating context or hunt through settings to get work moving.
 
-**Secondary:** developers who want to inspect diffs, terminals, branches, and worktrees. Those capabilities stay available, in a secondary position; they never set the default experience.
+**Secondary:** developers who follow branches and worktrees and inspect changes on the linked code host.
 
 ## Product Purpose
 
@@ -40,7 +40,7 @@ An AI-native command center: one assistant with the same authority as the user, 
 
 - The assistant's tools match what the user can do in the UI and the HTTP API, with the same authorization.
 - Changes are recorded in a workspace change journal with per-change undo. Irreversible actions (currently deletes) are held until the user confirms them.
-- Developer surfaces (diffs, terminals, editors, worktree controls) remain in the product as secondary capabilities.
+- The task thread links to external code review. Only CLI agents and agent sign-in keep terminal surfaces.
 - All user-facing copy is localized through i18next in every supported locale (en, zh-cn, zh-hk, zh-tw, ja, ko, pt-pt).
 
 ## Brand Commitments
@@ -77,7 +77,7 @@ The user never has to remember where a setting lives or carry context between pa
 
 ### Outcomes over code
 
-Report whether the work is done and what to decide, in plain language. Code, diffs, and execution details stay available for those who want them, without crowding the default view.
+Report whether the work is done and what to decide, in plain language. Keep execution details expandable and link to the code host for diffs.
 
 ## Accessibility & Inclusion
 

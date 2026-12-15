@@ -4,7 +4,7 @@ import { useTranslation } from "react-i18next";
 import { useVisibleTaskOutcome } from "@/hooks/domains/today-inbox/use-task-outcomes";
 import TaskLink from "@/components/routing/task-link";
 import { formatRelativeTime } from "@/lib/i18n/formats";
-import { getTaskStateIcon } from "@/lib/ui/state-icons";
+import { IconAlertCircle, IconCircleCheck, IconLoader2 } from "@tabler/icons-react";
 import type { Task } from "@/lib/types/http";
 
 /** The first sentence of the task's description, as the row's one-line summary. */
@@ -28,17 +28,18 @@ export function TodayTaskRow({
   const permission =
     (task.task_pending_action ?? task.primary_session_pending_action) === "permission";
   const reason = permission ? t("task:permissionRequested") : t("task:blocked");
+  const Icon = attention ? IconAlertCircle : showOutcome ? IconCircleCheck : IconLoader2;
   const summary = attention ? reason : (outcome ?? firstSentence(task.description ?? ""));
   return (
     <TaskLink
       ref={ref}
       taskId={task.id}
-      className="flex items-center gap-3 px-4 py-2.5 outline-none transition-colors hover:bg-accent/60 focus-visible:bg-accent/60 focus-visible:ring-2 focus-visible:ring-ring/50 max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
+      className="flex items-center gap-3 px-4 py-2.5 outline-none motion-safe:transition-colors hover:bg-foreground/5 focus-visible:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring/50 max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
       data-testid="today-task-row"
       data-task-id={task.id}
     >
       <span className="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
-        {getTaskStateIcon(task.state)}
+        <Icon className="size-4" />
       </span>
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{task.title}</span>

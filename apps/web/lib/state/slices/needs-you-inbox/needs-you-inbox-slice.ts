@@ -41,6 +41,13 @@ type ImmerSet = Parameters<
 export const createNeedsYouInboxSlice = (set: ImmerSet): NeedsYouInboxSlice => ({
   ...defaultNeedsYouInboxState,
 
+  setTodayCount: (workspaceId, count) =>
+    set((draft) => {
+      const inbox = draft.needsYouInbox;
+      if (count !== null) inbox.today = { workspaceId, count };
+      else if (inbox.today?.workspaceId === workspaceId) delete inbox.today;
+    }),
+
   beginNeedsYouInboxRead: (workspaceId) => {
     let generation = 0;
     set((draft) => {

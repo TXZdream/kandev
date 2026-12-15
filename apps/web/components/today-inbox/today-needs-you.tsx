@@ -1,6 +1,6 @@
 "use client";
 
-import { useMemo, type RefObject } from "react";
+import { useEffect, useMemo, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/components/state-provider";
 import type { Task } from "@/lib/types/http";
@@ -16,7 +16,16 @@ import { selectAttentionCount, selectPRAttention } from "@/lib/needs-you-inbox/a
 import { selectNeedsYouInboxBundles } from "@/lib/state/slices/needs-you-inbox/selectors";
 import { selectFailedInboxRows } from "@/lib/state/slices/failed-inbox/selectors";
 import { mergeNeedsYou, type NeedsYouItem } from "@/lib/today-inbox/merge-needs-you";
-import { TodayEmptyLine, TodayGroup, TodayRowList } from "./today-group";
+import { TodayEmptyLine, TodayGroup } from "./today-group";
+
+const slipClasses = {
+  task: "bg-slip-question text-slip-question-foreground [--muted-foreground:var(--slip-question-foreground)]",
+  clarification:
+    "bg-slip-question text-slip-question-foreground [--muted-foreground:var(--slip-question-foreground)]",
+  pr: "bg-slip-ready text-slip-ready-foreground [--muted-foreground:var(--slip-ready-foreground)]",
+  hold: "border-2 border-ink-rule bg-card",
+  failed: "border border-border bg-card",
+};
 
 function NeedsYouRow({
   item,
@@ -74,16 +83,24 @@ export function TodayNeedsYou({
   const { t } = useTranslation();
   const workspaceId = useAppStore((state) => state.workspaces.activeId);
   const { items, count } = useNeedsYouItems(workspaceId, tasks);
+  const setTodayCount = useAppStore((state) => state.setTodayCount);
+  useEffect(() => {
+    if (!workspaceId) return;
+    setTodayCount(workspaceId, count);
+    return () => setTodayCount(workspaceId, null);
+  }, [workspaceId, count, setTodayCount]);
 
   return (
     <TodayGroup id="needs-you" title={t("today:needsYou")} count={count}>
       <PRAttentionStatusBlock>
         {items.length > 0 && (
-          <TodayRowList testId="today-needs-you-list">
+          <div className="grid grid-cols-1 gap-3" data-testid="today-needs-you-list">
             {items.map((item) => (
-              <NeedsYouRow key={item.key} item={item} allocationRef={allocationRef} />
+              <div key={item.key} className={`min-w-0 rounded-lg ${slipClasses[item.kind]}`}>
+                <NeedsYouRow item={item} allocationRef={allocationRef} />
+              </div>
             ))}
-          </TodayRowList>
+          </div>
         )}
       </PRAttentionStatusBlock>
       {count === 0 && <TodayEmptyLine>{t("today:nothingNeedsYou")}</TodayEmptyLine>}

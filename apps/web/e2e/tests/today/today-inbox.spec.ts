@@ -42,6 +42,8 @@ test.describe("Today Inbox", () => {
       .getByTestId("today-task-row")
       .filter({ hasText: "Waiting for access" });
     await expect(row).toContainText("Blocked");
+    const today = testPage.getByTestId("sidebar-today");
+    await expect(today).toContainText("1");
     await row.click();
     await expect(testPage).toHaveURL(new RegExp(task.task_id));
     await expect(testPage.getByTestId("task-thread-outcome")).toHaveAttribute(
@@ -52,6 +54,7 @@ test.describe("Today Inbox", () => {
     await testPage.getByTestId("task-thread-back").click();
     await expect(testPage.getByTestId("today-group-running")).toContainText("Waiting for access");
     await expect(row).toHaveCount(0);
+    await expect(today).not.toContainText("1");
   });
 
   test("lists a task finished today and opens the change history", async ({

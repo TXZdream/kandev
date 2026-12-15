@@ -56,4 +56,4 @@ to the parent gitlink. The focused contract tests are in
 | `gitlab.com`, configured self-managed host | `glab mr create` or REST v4 | `KANDEV_GITLAB_HOST` binds detection/auth to the workspace origin. `GITLAB_TOKEN` is used only for that exact host; the REST fallback resolves the project default branch and reuses an existing open source/target MR on retry. |
 | Other hosts | — | Returns an unsupported-remote error. Plugin-owned providers, such as Azure Repos through `kandev-plugin-azure-devops`, create pull requests through the plugin's `createChangeRequest` callback or agent tools, not agentctl. |
 
-GitHub PR and GitLab MR URLs trigger backend association callbacks. The web UI keeps a session-scoped pending URL so the changes panel hides the create action after any successful provider response.
+GitHub PR and GitLab MR URLs trigger backend association callbacks. The Task Thread shows linked PRs and MRs in its header. Users open the linked code host for review.
