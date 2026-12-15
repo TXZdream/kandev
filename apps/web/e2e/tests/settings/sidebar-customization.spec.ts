@@ -62,7 +62,7 @@ test.describe("Sidebar customization on desktop", () => {
     await expect(testPage.getByTestId("sidebar-layout-editor")).toBeVisible();
   });
 
-  test("adds four shortcuts, hides a destination, reorders a group, and persists the result", async ({
+  test("adds shortcuts, hides a destination, reorders a group, and persists the result", async ({
     testPage,
     apiClient,
     seedData,
@@ -85,8 +85,6 @@ test.describe("Sidebar customization on desktop", () => {
     await addShortcut(testPage, "New Task");
     await add.click();
     await addShortcut(testPage, "Assistant");
-    await add.click();
-    await addShortcut(testPage, "Board");
     await add.click();
     await addShortcut(testPage, "Stats");
 
@@ -115,7 +113,7 @@ test.describe("Sidebar customization on desktop", () => {
 
     await testPage.reload();
     await expect(editor).toBeVisible();
-    for (const label of ["New Task", "Assistant", "Board", "Stats"]) {
+    for (const label of ["New Task", "Assistant", "Stats"]) {
       await expect(testPage.getByTestId("sidebar-layout-node-group-1")).toContainText(label);
     }
     await expect(

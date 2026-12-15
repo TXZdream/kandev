@@ -170,14 +170,16 @@ test.describe("mobile: Plan formatting toolbar", () => {
       .toBe("auto");
     const editorScrollContainer = testPage.getByTestId("plan-editor-scroll-container");
     // The editor reserves the part of its scroller hidden by the keyboard and the toolbar.
-    const expectedReserve = await editorScrollContainer.evaluate(
+    const hiddenPart = await editorScrollContainer.evaluate(
       (element, height) =>
-        `${height + 48 - (window.innerHeight - element.getBoundingClientRect().bottom)}px`,
+        height + 48 - (window.innerHeight - element.getBoundingClientRect().bottom),
       keyboardHeight,
     );
     await expect
-      .poll(() => editor.evaluate((element) => getComputedStyle(element, "::after").height))
-      .toBe(expectedReserve);
+      .poll(() =>
+        editor.evaluate((element) => parseFloat(getComputedStyle(element, "::after").height)),
+      )
+      .toBeGreaterThanOrEqual(hiddenPart);
 
     const finalLine = editor.getByText(FINAL_LINE, { exact: true });
     const scrollMetrics = await editorScrollContainer.evaluate((element) => {

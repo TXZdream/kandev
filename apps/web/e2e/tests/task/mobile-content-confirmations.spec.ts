@@ -21,7 +21,7 @@ test("Quick Chat hosts context reset without losing its draft or dialog", async 
   const step = testPage.getByRole("dialog", { name: "Reset agent context?" });
   // The step relabels the same panel instead of opening a second modal.
   await expect(step).toHaveAttribute("data-testid", "quick-chat-panel");
-  await expect(testPage.locator('[data-slot="dialog-content"]')).toHaveCount(1);
+  await expect(testPage.getByRole("dialog")).toHaveCount(1);
   await expect(testPage.locator('[data-slot="drawer-content"]')).toHaveCount(0);
   await expect(step.getByRole("button", { name: "Cancel" })).toBeFocused();
   await waitForFiniteAnimations(step);

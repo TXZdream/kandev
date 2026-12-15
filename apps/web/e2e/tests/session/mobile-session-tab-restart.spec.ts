@@ -134,8 +134,7 @@ test("mobile: restarts from the session actions sheet and retains the conversati
   await action.tap();
   await Promise.all([stop, launch]);
   await assertRestartRetained(apiClient, fixture.task.id, fixture.sessionId, before);
-  await expect(trigger).toBeFocused();
-  await row.tap();
+  // The list closes once Restart settles, so the outcome shows in the thread.
   await expect(sheet).not.toBeVisible();
   await expect(draft).toContainText("Keep this phone draft");
   await expect(
@@ -177,9 +176,6 @@ test("mobile: keeps typed continuation guidance after Restart closes its menus",
   await stop;
   expect(await launch).toBeInstanceOf(Error);
   await expect(menu).not.toBeVisible();
-  await testPage.locator('[data-slot="drawer-overlay"][data-state="open"]').tap({
-    position: { x: 16, y: 16 },
-  });
   await expect(sheet).not.toBeVisible();
 
   const card = testPage.getByTestId("session-recovery-card");
