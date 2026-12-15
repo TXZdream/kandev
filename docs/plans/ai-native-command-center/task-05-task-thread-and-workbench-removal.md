@@ -157,3 +157,10 @@ Local Git pushes against the test server triggered GitHub PR and GitLab MR
 association and survived reloads. Separate tests verified ready-to-merge
 and merged status. These tests use simulated provider data and do not
 verify creating a pull request on a live provider.
+
+A blocked task shows Needs you. All open pull requests and merge requests
+contribute to the outcome. A failing pipeline overrides a running session.
+The branch link requires a single verified repository and matching origin
+tracking information. Unit tests cover both providers, branch encoding,
+unpublished branches and mismatched remotes. Chromium verified the blocked
+outcome before the task resumed.

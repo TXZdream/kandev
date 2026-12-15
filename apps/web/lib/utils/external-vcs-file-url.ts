@@ -32,8 +32,16 @@ function cleanValue(value: string | null | undefined): string {
   return value?.trim() ?? "";
 }
 
+function hasControlCharacters(value: string): boolean {
+  for (let i = 0; i < value.length; i++) {
+    const code = value.charCodeAt(i);
+    if (code < 32 || code === 127) return true;
+  }
+  return false;
+}
+
 function isSafeRef(value: string): boolean {
-  return value.length > 0 && !/[\u0000-\u001f\u007f]/.test(value);
+  return value.length > 0 && !hasControlCharacters(value);
 }
 
 function isSafeRepositoryPath(value: string): boolean {
@@ -42,7 +50,7 @@ function isSafeRepositoryPath(value: string): boolean {
     value.startsWith("/") ||
     value.startsWith("\\") ||
     value.includes("\\") ||
-    /[\u0000-\u001f\u007f]/.test(value)
+    hasControlCharacters(value)
   ) {
     return false;
   }
@@ -72,7 +80,7 @@ function selectTarget(input: ExternalVcsFileURLInput): ResolvedTarget | null {
 }
 
 function parseHTTPSRemote(rawRemoteURL: string | undefined): URL | null {
-  if (!rawRemoteURL || /[\u0000-\u001f\u007f]/.test(rawRemoteURL)) return null;
+  if (!rawRemoteURL || hasControlCharacters(rawRemoteURL)) return null;
   try {
     const remote = new URL(cleanValue(rawRemoteURL));
     if (
@@ -103,7 +111,9 @@ function decodeSSHPath(rawPath: string): string[] | null {
           !part ||
           part === "." ||
           part === ".." ||
-          /[\\/\u0000-\u001f\u007f]/.test(part) ||
+          part.includes("\\") ||
+          part.includes("/") ||
+          hasControlCharacters(part) ||
           /%[0-9a-f]{2}/i.test(part),
       )
     ) {
@@ -129,7 +139,7 @@ function hasValidSSHPort(value: string): boolean {
 }
 
 function parseSSHCloneIdentity(rawRemoteURL: string | undefined): SSHCloneIdentity | null {
-  if (!rawRemoteURL || /[\u0000-\u001f\u007f]/.test(rawRemoteURL)) return null;
+  if (!rawRemoteURL || hasControlCharacters(rawRemoteURL)) return null;
   const value = cleanValue(rawRemoteURL);
   const scpMatch = /^git@([A-Za-z0-9.-]+):([^?#]+)$/.exec(value);
   if (scpMatch) {
@@ -169,7 +179,7 @@ function decodedRemoteParts(remote: URL): string[] | null {
 }
 
 function parseProviderOrigin(rawProviderHost: string | undefined): string | null {
-  if (!rawProviderHost || /[\u0000-\u001f\u007f]/.test(rawProviderHost)) return null;
+  if (!rawProviderHost || hasControlCharacters(rawProviderHost)) return null;
   try {
     const host = new URL(cleanValue(rawProviderHost));
     if (
@@ -196,7 +206,8 @@ function repositoryPathMatches(parts: string[], owner: string, name: string): bo
         part &&
         part !== "." &&
         part !== ".." &&
-        !/[\\\u0000-\u001f\u007f]/.test(part) &&
+        !part.includes("\\") &&
+        !hasControlCharacters(part) &&
         !/%[0-9a-f]{2}/i.test(part),
     ) &&
     parts.length === expected.length &&
@@ -309,6 +320,22 @@ function buildFileURL(
   const route = provider === "gitlab" ? "-/blob" : "blob";
   const filePath = target.path.split("/").map(encodeURIComponent).join("/");
   return `${remote.origin}/${repositoryPath}/${route}/${encodeURIComponent(target.revision)}/${filePath}`;
+}
+
+/** Link only a branch tracked by the same repository's origin. */
+export function resolveExternalVcsBranchURL(
+  repository: ExternalVcsRepository,
+  branch: string,
+  upstream: string | null,
+): string | null {
+  if (!isSafeRepositoryPath(branch) || upstream !== `origin/${branch}`) return null;
+  const remote = parseRepositoryRemote(repository);
+  if (!remote) return null;
+  const provider = resolveProvider(repository, remote);
+  if (!provider) return null;
+  const path = encodeRepositoryPath(repository.provider_owner, repository.provider_name);
+  const route = provider === "gitlab" ? "-/tree" : "tree";
+  return `${remote.origin}/${path}/${route}/${branch.split("/").map(encodeURIComponent).join("/")}`;
 }
 
 export function resolveExternalVcsFileURL(

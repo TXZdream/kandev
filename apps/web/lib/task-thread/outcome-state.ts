@@ -13,7 +13,8 @@ export type TaskOutcomeInputs = {
   sessionState: TaskSessionState | null | undefined;
   pendingAction: TaskPendingAction | null | undefined;
   openHolds: number;
-  pr: { state: "open" | "closed" | "merged"; checks_state: string } | null | undefined;
+  prs: readonly { state: string; checks_state: string }[];
+  mrs: readonly { state: string; pipeline_state: string }[];
 };
 
 const RUNNING_SESSION = new Set<TaskSessionState>(["STARTING", "RUNNING"]);
@@ -25,16 +26,20 @@ const RUNNING_SESSION = new Set<TaskSessionState>(["STARTING", "RUNNING"]);
  */
 export function taskOutcomeState(input: TaskOutcomeInputs): TaskOutcomeState {
   if (input.taskState === "COMPLETED") return "done";
-  if (input.pendingAction || input.openHolds > 0) return "needs_you";
-  const prOpen = input.pr?.state === "open";
+  if (input.taskState === "BLOCKED" || input.pendingAction || input.openHolds > 0)
+    return "needs_you";
+  const checks = [
+    ...input.prs.filter((pr) => pr.state === "open").map((pr) => pr.checks_state),
+    ...input.mrs.filter((mr) => mr.state === "open").map((mr) => mr.pipeline_state),
+  ];
   if (
     input.taskState === "FAILED" ||
     input.sessionState === "FAILED" ||
-    (prOpen && input.pr?.checks_state === "failure")
+    checks.includes("failure")
   ) {
     return "failed";
   }
   if (input.sessionState && RUNNING_SESSION.has(input.sessionState)) return "working";
-  if (prOpen && input.pr?.checks_state === "success") return "ready_for_review";
+  if (checks.length > 0 && checks.every((check) => check === "success")) return "ready_for_review";
   return "idle";
 }

@@ -266,7 +266,9 @@ workspace_changes:
 - `apps/web/src/task-detail-route.tsx` renders `TaskThread`, replacing
   `TaskLayout`'s Dockview tree. One column, max prose measure 72ch:
   1. Header: title, outcome state, one-sentence summary, stage chip (opens the
-     stage overlay), code-host links from the existing PR status hooks.
+     stage overlay), linked pull requests and merge requests. For a single
+     repository, link its published branch when the remote matches the
+     provider identity and the branch tracks the same name on origin.
   2. Pinned decisions: open clarifications and holds for this task.
   3. Thread: the existing session transcript, with tool calls folded into one
      activity line per agent turn, and verification artifacts (rich output,
@@ -275,9 +277,11 @@ workspace_changes:
      the destination host without fetching or embedding external content.
      Inline citations and links containing credentials keep normal formatting.
   4. Composer, which messages the task's agent.
-- Outcome state mapping: running session → `Working`; open clarification or
-  hold → `Needs you`; PR open with passing checks → `Ready for review`; task
-  completed → `Done`; failed session or failed checks → `Failed`.
+- Completed tasks show `Done`. Otherwise a blocked task, pending action or
+  hold shows `Needs you`. A failed task, session or open PR/MR check shows
+  `Failed` before running sessions show `Working`. With at least one open
+  PR or MR, all open checks and pipelines must pass for `Ready for review`.
+  Other tasks show the idle state.
 - `useTaskThreadSession` owns the session lifecycle of an open task: it picks
   the session to show, ensures the first one, resumes it after a restart, and
   marks it focused. `TaskThreadFeedback` reports task-level failures (stage

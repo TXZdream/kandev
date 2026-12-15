@@ -11,7 +11,8 @@ import {
 import { useTranslation } from "react-i18next";
 import { cn } from "@/lib/utils";
 import { useAppStore } from "@/components/state-provider";
-import { getPrimaryTaskPR, useTaskPR } from "@/hooks/domains/github/use-task-pr";
+import { useTaskMRs } from "@/hooks/domains/gitlab/use-task-mr";
+import { useTaskPR } from "@/hooks/domains/github/use-task-pr";
 import { taskOutcomeState, type TaskOutcomeState } from "@/lib/task-thread/outcome-state";
 import type { Task } from "@/lib/types/http";
 
@@ -49,13 +50,14 @@ export function useTaskOutcomeState(task: Task, openHolds: number): TaskOutcomeS
       : task.primary_session_state,
   );
   const { prs } = useTaskPR(task.id);
-  const pr = getPrimaryTaskPR(Array.isArray(prs) ? prs : undefined);
+  const mrs = useTaskMRs(task.id, task.workspace_id);
   return taskOutcomeState({
     taskState: task.state,
     sessionState,
     pendingAction: task.primary_session_pending_action ?? task.task_pending_action,
     openHolds,
-    pr,
+    prs: Array.isArray(prs) ? prs : [],
+    mrs,
   });
 }
 

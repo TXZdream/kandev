@@ -44,6 +44,10 @@ test.describe("Today Inbox", () => {
     await expect(row).toContainText("Blocked");
     await row.click();
     await expect(testPage).toHaveURL(new RegExp(task.task_id));
+    await expect(testPage.getByTestId("task-thread-outcome")).toHaveAttribute(
+      "data-state",
+      "needs_you",
+    );
     await apiClient.updateTaskState(task.task_id, "IN_PROGRESS");
     await testPage.getByTestId("task-thread-back").click();
     await expect(testPage.getByTestId("today-group-running")).toContainText("Waiting for access");

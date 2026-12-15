@@ -1,5 +1,9 @@
 import { describe, expect, it } from "vitest";
-import { resolveExternalVcsFileURL, type ExternalVcsFileURLInput } from "./external-vcs-file-url";
+import {
+  resolveExternalVcsBranchURL,
+  resolveExternalVcsFileURL,
+  type ExternalVcsFileURLInput,
+} from "./external-vcs-file-url";
 
 const githubRepository = {
   provider: "github",
@@ -22,6 +26,37 @@ function resolve(overrides: Partial<ExternalVcsFileURLInput> = {}) {
     ...overrides,
   });
 }
+
+describe("published branch routes", () => {
+  it("matches origin and encodes each component of the branch", () => {
+    expect(
+      resolveExternalVcsBranchURL(githubRepository, "feature/share#1", "origin/feature/share#1"),
+    ).toBe("https://github.com/acme/web/tree/feature/share%231");
+    const gitlab = {
+      provider: "gitlab",
+      provider_host: "https://gitlab.example.com",
+      provider_owner: gitlabOwner,
+      provider_name: "api",
+      remote_url: "https://gitlab.example.com/platform/tools/api.git",
+    };
+    expect(resolveExternalVcsBranchURL(gitlab, "feat/ui", "origin/feat/ui")).toBe(
+      "https://gitlab.example.com/platform/tools/api/-/tree/feat/ui",
+    );
+  });
+  it("does not link an unpublished branch, a different upstream or an unverified clone", () => {
+    for (const upstream of [null, "origin/main", "fork/topic"]) {
+      expect(resolveExternalVcsBranchURL(githubRepository, "topic", upstream)).toBeNull();
+    }
+    expect(
+      resolveExternalVcsBranchURL(
+        { ...githubRepository, remote_url: "https://github.com/other/web.git" },
+        "topic",
+        "origin/topic",
+      ),
+    ).toBeNull();
+    expect(resolveExternalVcsBranchURL(githubRepository, "../topic", "origin/../topic")).toBeNull();
+  });
+});
 
 describe("resolveExternalVcsFileURL provider routes", () => {
   it.each([

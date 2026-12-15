@@ -70,7 +70,8 @@ Opening a task shows its thread: one column with the task's state, decisions wai
 The header shows:
 
 - the task's state and a one-sentence outcome from the agent's latest reply;
-- the pull request chip once a pull request is linked, with check and review status on hover;
+- links to pull requests and merge requests, with check and review status on hover;
+- a branch link for a single repository when Kandev can match the branch to its upstream on GitHub or GitLab;
 - **Code host unavailable** with the branch name when the task's GitHub or GitLab repository has no signed-in connection;
 - the session picker, task actions, and the workflow stage bar with **Edit stages**.
 
