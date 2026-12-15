@@ -6,6 +6,8 @@ import (
 	"net/http"
 	"testing"
 
+	"github.com/stretchr/testify/require"
+
 	"github.com/kandev/kandev/internal/events"
 	"github.com/kandev/kandev/internal/events/bus"
 	taskmodels "github.com/kandev/kandev/internal/task/models"
@@ -147,5 +149,32 @@ func TestHTTPCreateStepReturnsItsChange(t *testing.T) {
 	if body.Name != "QA review" || body.Change == nil || body.Change.Kind != models.ChangeKindStepCreate ||
 		body.Change.ResourceID != body.ID || body.Change.WorkspaceID != "ws-1" {
 		t.Fatalf("body = %+v, want the step with its create change", body)
+	}
+}
+
+func TestHTTPUndoStartSelectionRefreshesBothSteps(t *testing.T) {
+	for _, action := range []string{"create", "update"} {
+		t.Run(action, func(t *testing.T) {
+			h, _ := setupChangeRouter(t)
+			old := createStepViaHTTP(t, h.router, map[string]any{"workflow_id": "workflow-1", "name": "Original", "position": 0, "is_start_step": true})
+			next := createStepViaHTTP(t, h.router, map[string]any{"workflow_id": "workflow-1", "name": "New", "position": 1, "is_start_step": action == "create"})
+			first := events.WorkflowStepDeleted
+			if action == "update" {
+				first = events.WorkflowStepUpdated
+				r := doJSON(t, h.router, http.MethodPut, "/api/v1/workflow/steps/"+next.ID, map[string]any{"is_start_step": true})
+				require.Equal(t, http.StatusOK, r.Code)
+			}
+			change := listChanges(t, h)[0]
+			renameStep(t, h, old.ID, "Renamed")
+			rec := recordStepEvents(t, h.eventBus)
+			r := doRaw(t, h, http.MethodPost, changesPath+"/"+change.ID+"/undo", "")
+			require.Equal(t, http.StatusOK, r.Code, r.Body.String())
+			require.Equal(t, []string{first, events.WorkflowStepUpdated}, rec.subjects())
+			require.Equal(t, next.ID, rec.events[0].step["id"])
+			restored := rec.events[1].step
+			require.Equal(t, old.ID, restored["id"])
+			require.Equal(t, "Renamed", restored["name"])
+			require.Equal(t, true, restored["is_start_step"])
+		})
 	}
 }

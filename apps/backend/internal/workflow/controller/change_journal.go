@@ -160,23 +160,38 @@ func (c *Controller) unchangedStep(ctx context.Context, change *models.Workspace
 	if err != nil {
 		return nil, err
 	}
-	if got != want {
+	if got != want || !current.CreatedAt.Equal(after.CreatedAt) {
 		return nil, errResourceChanged
 	}
 	return current, nil
 }
 
 func (c *Controller) undoStepCreate(ctx context.Context, change *models.WorkspaceChange) error {
-	if _, err := c.unchangedStep(ctx, change); err != nil {
+	if err := c.svc.AuthorizeStep(ctx, change.ResourceID); err != nil {
 		return err
 	}
-	return c.DeleteStep(ctx, change.ResourceID)
+	current, err := c.unchangedStep(ctx, change)
+	if err != nil {
+		return err
+	}
+	var before StepStartSnapshot
+	if len(change.Before) > 0 {
+		if err := json.Unmarshal(change.Before, &before); err != nil {
+			return err
+		}
+	}
+	return c.svc.UndoStepCreation(ctx, current, before.PreviousStartID)
+}
+
+// StepStartSnapshot identifies the displaced start for undo and board updates.
+type StepStartSnapshot struct {
+	PreviousStartID string `json:"previous_start_step_id,omitempty"`
 }
 
 // Keep the step fields at the top level for existing receipts and live settings.
 type stepUpdateSnapshot struct {
 	models.WorkflowStep
-	PreviousStartID string `json:"previous_start_step_id,omitempty"`
+	StepStartSnapshot
 }
 
 func (c *Controller) undoStepUpdate(ctx context.Context, change *models.WorkspaceChange) error {

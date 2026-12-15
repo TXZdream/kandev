@@ -69,14 +69,27 @@ func (h *Handlers) publishUndoneResource(ctx context.Context, change *models.Wor
 		if json.Unmarshal(change.After, &removed) == nil {
 			h.publishWorkflowStepEvent(ctx, events.WorkflowStepDeleted, &removed)
 		}
+		h.publishRestoredStart(ctx, change)
 	case models.ChangeKindStepUpdate:
 		if resp, err := h.controller.GetStep(ctx, change.ResourceID); err == nil {
 			h.publishWorkflowStepEvent(ctx, events.WorkflowStepUpdated, resp.Step)
 		}
+		h.publishRestoredStart(ctx, change)
 	case models.ChangeKindStepReorder:
 		if resp, err := h.controller.ListStepsByWorkflow(ctx, controller.ListStepsRequest{WorkflowID: change.ContainerID}); err == nil {
 			h.publishWorkflowStepEvents(ctx, events.WorkflowStepUpdated, resp.Steps)
 		}
+	}
+}
+
+func (h *Handlers) publishRestoredStart(ctx context.Context, change *models.WorkspaceChange) {
+	var before controller.StepStartSnapshot
+	if json.Unmarshal(change.Before, &before) != nil || before.PreviousStartID == "" {
+		return
+	}
+	resp, err := h.controller.GetStep(ctx, before.PreviousStartID)
+	if err == nil && resp.Step.WorkflowID == change.ContainerID {
+		h.publishWorkflowStepEvent(ctx, events.WorkflowStepUpdated, resp.Step)
 	}
 }
 

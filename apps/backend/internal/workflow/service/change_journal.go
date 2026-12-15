@@ -236,3 +236,14 @@ func (s *Service) ListHistory(ctx context.Context, workspaceID, before string, l
 	}
 	return page, err
 }
+
+// UndoStepCreation preserves references that were added after the step was created.
+func (s *Service) UndoStepCreation(ctx context.Context, step *models.WorkflowStep, previousStartID string) error {
+	if err := s.EnsureWorkflowMutable(ctx, step.WorkflowID); err != nil {
+		return err
+	}
+	if err := s.authorizeExecutorMutation(ctx, step.WorkflowID); err != nil {
+		return err
+	}
+	return s.repo.UndoStepCreation(ctx, step, previousStartID)
+}

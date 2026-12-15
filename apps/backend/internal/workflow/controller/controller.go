@@ -255,7 +255,11 @@ func (c *Controller) CreateStep(ctx context.Context, req CreateStepRequest) (*Ge
 	if err != nil {
 		return nil, err
 	}
-	change := c.recordStepChange(ctx, models.ChangeKindStepCreate, step, nil)
+	var before *StepStartSnapshot
+	if len(demotedStartSteps) > 0 {
+		before = &StepStartSnapshot{PreviousStartID: demotedStartSteps[0].ID}
+	}
+	change := c.recordStepChange(ctx, models.ChangeKindStepCreate, step, before)
 	return &GetStepResponse{Step: step, DemotedStartSteps: demotedStartSteps, Change: change}, nil
 }
 

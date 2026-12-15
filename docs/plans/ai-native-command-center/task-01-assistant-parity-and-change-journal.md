@@ -476,4 +476,22 @@ one transaction. A missing prior step rolls back the entire change.
 Only its start flag and modification time change, preserving unrelated
 edits. SQLite and PostgreSQL 16.16 covered successful restoration,
 rollback and stale versions. Older receipts lack the displaced ID.
-Verify creation of a new starting stage and its inverse separately.
+
+### Undo creation of a starting stage
+
+A create receipt now keeps the displaced starting stage ID. Its inverse
+checks for assigned and queued tasks, participants, incoming transitions,
+pull sources and session targets under the workspace lock. It deletes
+only the observed version and restores the previous selection in the
+same transaction. A failed restoration rolls back the deletion. Existing
+receipts without a displaced ID cannot reconstruct an earlier selection.
+
+The HTTP undo route publishes the removed or edited stage, then the
+current row of the restored start. Tests verify that both events carry
+the expected IDs and that the latter includes a subsequent rename.
+
+All 301 tests in the workflow repository, controller, handlers and
+service packages passed with race detection and no skips. SQLite and
+isolated PostgreSQL 16.16 exercised assignment, queueing, participants
+and rollback when the former start is missing. SQL guard and scoped
+Go lint passed.

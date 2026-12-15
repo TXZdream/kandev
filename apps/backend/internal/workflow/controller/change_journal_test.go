@@ -85,7 +85,8 @@ func TestStepUndoRefusesToOverwriteLaterChange(t *testing.T) {
 func TestStepCreateAndReorderUndo(t *testing.T) {
 	ctrl := journalController(t)
 	ctx := context.Background()
-	created, err := ctrl.CreateStep(ctx, CreateStepRequest{WorkflowID: "selection", Name: "QA review", Position: 2})
+	promote := true
+	created, err := ctrl.CreateStep(ctx, CreateStepRequest{WorkflowID: "selection", Name: "QA review", Position: 2, IsStartStep: &promote})
 	require.NoError(t, err)
 	require.Equal(t, models.ChangeKindStepCreate, created.Change.Kind)
 	require.Equal(t, []string{"edited", "other", created.Step.ID}, stepOrder(t, ctrl))
@@ -101,6 +102,9 @@ func TestStepCreateAndReorderUndo(t *testing.T) {
 	require.NoError(t, err)
 	require.Equal(t, []string{"edited", "other"}, stepOrder(t, ctrl))
 
+	original, err := ctrl.svc.GetStep(ctx, "edited")
+	require.NoError(t, err)
+	require.True(t, original.IsStartStep)
 	history, err := ctrl.ListChanges(ctx, "ws", models.ChangeListOptions{})
 	require.NoError(t, err)
 	require.Len(t, history, 2)
@@ -157,4 +161,39 @@ func TestUndoClearedStartDoesNotDisplaceNewSelection(t *testing.T) {
 	start, err := ctrl.svc.ResolveStartStep(ctx, "selection")
 	require.NoError(t, err)
 	require.Equal(t, "other", start.ID)
+}
+
+func TestUndoCreatedStepPreservesLaterReferences(t *testing.T) {
+	for _, kind := range []string{"pull", "transition", "session"} {
+		t.Run(kind, func(t *testing.T) {
+			ctrl := journalController(t)
+			ctx := t.Context()
+			profile := "reviewer"
+			created, err := ctrl.CreateStep(ctx, CreateStepRequest{WorkflowID: "selection", Name: "QA", Position: 2, AgentProfileID: &profile})
+			require.NoError(t, err)
+			patch := UpdateStepRequest{ID: "other"}
+			switch kind {
+			case "session":
+				dependent, err := ctrl.CreateStep(ctx, CreateStepRequest{WorkflowID: "selection", Name: "Resume", Position: 3})
+				require.NoError(t, err)
+				patch.ID = dependent.Step.ID
+				patch.SessionTarget = SessionTargetPatch{Set: true, Target: &models.WorkflowSessionTarget{Kind: models.WorkflowSessionTargetStep, StepID: created.Step.ID}}
+			case "pull":
+				patch.PullFromStepID = &created.Step.ID
+			default:
+				patch.Events = &models.StepEvents{OnTurnComplete: []models.OnTurnCompleteAction{{Type: models.OnTurnCompleteMoveToStep, Config: map[string]any{"step_id": created.Step.ID}}}}
+			}
+			updated, err := ctrl.UpdateStep(ctx, patch)
+			require.NoError(t, err)
+			_, err = ctrl.UndoChange(ctx, "ws", created.Change.ID)
+			var conflict *models.ChangeConflictError
+			require.ErrorAs(t, err, &conflict)
+			current, err := ctrl.svc.GetStep(ctx, patch.ID)
+			require.NoError(t, err)
+			require.Equal(t, updated.Step.SessionTarget, current.SessionTarget)
+			require.Equal(t, updated.Step.Events, current.Events)
+			require.Equal(t, updated.Step.PullFromStepID, current.PullFromStepID)
+			require.Contains(t, stepOrder(t, ctrl), created.Step.ID)
+		})
+	}
 }

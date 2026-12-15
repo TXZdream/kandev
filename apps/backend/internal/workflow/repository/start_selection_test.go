@@ -232,3 +232,35 @@ func checkRestoreStep(t *testing.T, repo *Repository) {
 	require.ErrorIs(t, repo.RestoreStepUpdate(ctx, &edited, version, ""), models.ErrChangeResourceChanged)
 	assertSelection(t, repo, "a")
 }
+
+func TestUndoCreatedStep(t *testing.T) {
+	t.Run("sqlite", func(t *testing.T) { checkUndoCreatedStep(t, setupTestRepo(t)) })
+	t.Run("postgres", func(t *testing.T) {
+		checkUndoCreatedStep(t, setupPostgresDecisionTestRepo(t, testutil.PostgresDSNFromEnv(t), 2))
+	})
+}
+
+func checkUndoCreatedStep(t *testing.T, repo *Repository) {
+	ctx := t.Context()
+	seedSelectionSteps(t, repo, "a")
+	repo.db.MustExec(`CREATE TABLE tasks (workflow_step_id TEXT, queued_for_step_id TEXT)`)
+	require.NoError(t, repo.CreateStep(ctx, &models.WorkflowStep{ID: "new", WorkflowID: "wf-test", Name: "New", Position: 2, IsStartStep: true}))
+	step, err := repo.GetStep(ctx, "new")
+	require.NoError(t, err)
+	for _, pair := range [][2]string{{"new", ""}, {"b", "new"}} {
+		repo.db.MustExec(repo.db.Rebind(`INSERT INTO tasks(workflow_step_id,queued_for_step_id) VALUES(?,?)`), pair[0], pair[1])
+		require.ErrorIs(t, repo.UndoStepCreation(ctx, step, "a"), models.ErrChangeResourceChanged)
+		repo.db.MustExec(`DELETE FROM tasks`)
+	}
+	repo.db.MustExec(`INSERT INTO workflow_step_participants(id,step_id,role,agent_profile_id) VALUES ('member','new','watcher','agent')`)
+	require.ErrorIs(t, repo.UndoStepCreation(ctx, step, "a"), models.ErrChangeResourceChanged)
+	repo.db.MustExec(`DELETE FROM workflow_step_participants WHERE id='member'`)
+	require.ErrorIs(t, repo.UndoStepCreation(ctx, step, "missing"), models.ErrChangeResourceChanged)
+	after, err := repo.GetStep(ctx, "new")
+	require.NoError(t, err)
+	require.Equal(t, step, after)
+	require.NoError(t, repo.UndoStepCreation(ctx, step, "a"))
+	assertSelection(t, repo, "a")
+	_, err = repo.GetStep(ctx, "new")
+	require.Error(t, err)
+}
