@@ -176,7 +176,7 @@ test.describe("Sidebar customization on phone", () => {
   }) => {
     await seedMobileLayout(apiClient, seedData.workspaceId);
     await testPage.goto("/settings/preferences/layouts?tab=sidebar");
-    await expect(testPage.getByRole("tab", { name: "Sidebar", exact: true })).toBeVisible();
+    await expect(testPage.getByTestId("settings-layouts-sidebar")).toBeVisible();
 
     const group = testPage.getByTestId("sidebar-layout-node-group-1");
     await group.getByRole("button", { name: "Edit section", exact: true }).tap();

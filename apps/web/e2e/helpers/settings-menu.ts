@@ -27,7 +27,7 @@ export async function openSettingsPageFromSystemSetup(page: Page, href: string):
 
 /** From an open settings page, go back to System Setup and open another page without a reload. */
 export async function leaveForSettingsPage(page: Page, hrefPrefix: string): Promise<void> {
-  await page.getByRole("link", { name: "System Setup", exact: true }).click();
+  await page.getByTestId("page-back-link").click();
   const setup = page.getByTestId(SYSTEM_SETUP_TESTID);
   await setup.locator(`a[href^="${hrefPrefix}"]`).first().click();
 }

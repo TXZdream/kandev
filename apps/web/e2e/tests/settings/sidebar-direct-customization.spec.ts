@@ -112,7 +112,7 @@ test("drags entries without a handle and persists their order", async ({
   await page.reload();
   expect((await home.boundingBox())!.y).toBeGreaterThan((await integrations.boundingBox())!.y);
   expect(await page.evaluate(() => getComputedStyle(document.body).cursor)).not.toBe("grabbing");
-  await home.getByRole("link").focus();
+  await home.focus();
   await page.keyboard.press("Alt+ArrowUp");
   await expect
     .poll(async () => {

@@ -27,7 +27,7 @@ async function save(page: Page, batch: string, phone: boolean) {
 }
 async function reenter(page: Page, phone: boolean) {
   const origin = await page.evaluate(() => performance.timeOrigin);
-  await activate(page.getByRole("link", { name: "System Setup", exact: true }), phone);
+  await activate(page.getByTestId("page-back-link"), phone);
   await expect(page.getByTestId("system-setup")).toBeVisible();
   await activate(page.locator('a[href="/settings/system/storage"]:visible'), phone);
   await expect(page).toHaveURL(/\/settings\/system\/storage/);

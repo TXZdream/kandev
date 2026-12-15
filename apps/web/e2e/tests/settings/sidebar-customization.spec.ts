@@ -50,7 +50,7 @@ async function addShortcut(page: Page, label: string) {
 }
 
 test.describe("Sidebar customization on desktop", () => {
-  test("opens from the Sidebar tab on the Layouts settings page", async ({
+  test("opens the sidebar editor on the Layouts settings page", async ({
     testPage,
     apiClient,
     seedData,
@@ -58,10 +58,7 @@ test.describe("Sidebar customization on desktop", () => {
     await saveSidebarLayout(apiClient, seedData.workspaceId, defaultNodes([]));
 
     await testPage.goto("/settings/preferences/layouts");
-    await expect(testPage.getByRole("tab", { name: "Sidebar", exact: true })).toBeVisible();
-    await testPage.getByRole("tab", { name: "Sidebar", exact: true }).click();
-
-    await expect(testPage).toHaveURL(/\/settings\/preferences\/layouts\?tab=sidebar$/);
+    await expect(testPage.getByTestId("settings-layouts-sidebar")).toBeVisible();
     await expect(testPage.getByTestId("sidebar-layout-editor")).toBeVisible();
   });
 
@@ -87,9 +84,9 @@ test.describe("Sidebar customization on desktop", () => {
     await add.click();
     await addShortcut(testPage, "New Task");
     await add.click();
-    await addShortcut(testPage, "Quick Chat");
+    await addShortcut(testPage, "Assistant");
     await add.click();
-    await addShortcut(testPage, "Quick terminal");
+    await addShortcut(testPage, "Board");
     await add.click();
     await addShortcut(testPage, "Stats");
 
@@ -118,7 +115,7 @@ test.describe("Sidebar customization on desktop", () => {
 
     await testPage.reload();
     await expect(editor).toBeVisible();
-    for (const label of ["New Task", "Quick Chat", "Quick terminal", "Stats"]) {
+    for (const label of ["New Task", "Assistant", "Board", "Stats"]) {
       await expect(testPage.getByTestId("sidebar-layout-node-group-1")).toContainText(label);
     }
     await expect(

@@ -77,7 +77,10 @@ test.describe("Sidebar task open", () => {
     await expect(item).toHaveAttribute("data-active", "true", { timeout: 10_000 });
     await expectActiveTaskRowWithoutColor(item);
     // Back to Home — the global sidebar must drop the selection highlight.
-    await testPage.getByRole("link", { name: "Today", exact: true }).click();
+    await testPage
+      .getByTestId("app-sidebar")
+      .getByRole("link", { name: "Today", exact: true })
+      .click();
     await expect(item).toHaveAttribute("data-active", "false", { timeout: 10_000 });
   });
 });

@@ -6,7 +6,6 @@ const APPEARANCE_PATH = "/settings/preferences/appearance";
 const TERMINAL_PATH = "/settings/preferences/terminal";
 const NOTIFICATIONS_PATH = "/settings/preferences/notifications";
 // The menu row the Terminal page sits on.
-const TERMINAL_ROW = "Terminal";
 const CLARIFICATION_REQUESTED = "session.clarification_requested";
 const PROVIDER_NAME = "E2E semantic notifications";
 
@@ -166,7 +165,7 @@ test.describe("Settings manual save", () => {
 
       await testPage.locator(`#startup-page-${nextStartupPage}`).click();
 
-      await testPage.getByRole("link", { name: TERMINAL_ROW, exact: true }).first().click();
+      await testPage.getByTestId("page-back-link").click();
       const navigationDialog = testPage.getByRole("alertdialog", {
         name: "Save changes before leaving?",
       });
@@ -174,10 +173,10 @@ test.describe("Settings manual save", () => {
       await navigationDialog.getByRole("button", { name: "Continue editing" }).click();
       await expect(testPage).toHaveURL(new RegExp(`${APPEARANCE_PATH}$`));
 
-      await testPage.getByRole("link", { name: TERMINAL_ROW, exact: true }).first().click();
+      await testPage.getByTestId("page-back-link").click();
       await expect(navigationDialog).toBeVisible();
       await navigationDialog.getByRole("button", { name: "Save and leave" }).click();
-      await expect(testPage).toHaveURL(new RegExp(`${TERMINAL_PATH}$`));
+      await expect(testPage).toHaveURL(/\/system-setup$/);
       expect((await apiClient.getUserSettings()).settings.startup_page).toBe(nextStartupPage);
     } finally {
       await apiClient.rawRequest("PATCH", "/api/v1/user/settings", {

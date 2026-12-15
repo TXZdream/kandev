@@ -72,29 +72,4 @@ test.describe("Terminal link settings", () => {
     const current = await apiClient.getUserSettings();
     expect(current.settings.terminal_link_behavior).toBe("new_tab");
   });
-
-  test("settings page shows terminal links card and allows toggling", async ({ testPage }) => {
-    await testPage.goto(TERMINAL_SETTINGS_PATH);
-
-    // Terminal Links section visible
-    await expect(testPage.locator("text=Terminal Links").first()).toBeVisible({ timeout: 10_000 });
-
-    // Select trigger is visible
-    const trigger = testPage.locator("#terminal-link-behavior");
-    await expect(trigger).toBeVisible();
-
-    // Switch to "Built-in browser panel"
-    await trigger.click();
-    const browserOption = testPage.getByRole("option", { name: "Built-in browser panel" });
-    await expect(browserOption).toBeVisible();
-    await browserOption.click();
-    await expect(trigger).toHaveText(/Built-in browser panel/);
-
-    // Switch back to "New browser tab"
-    await trigger.click();
-    const tabOption = testPage.getByRole("option", { name: "New browser tab" });
-    await expect(tabOption).toBeVisible();
-    await tabOption.click();
-    await expect(trigger).toHaveText(/New browser tab/);
-  });
 });

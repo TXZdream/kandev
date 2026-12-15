@@ -304,7 +304,10 @@ test.describe("Startup page", () => {
       await testPage.goto("/");
       await expect(testPage).toHaveURL(new RegExp(`/t/${task.id}$`), { timeout: 15_000 });
 
-      await testPage.getByRole("link", { name: "Today", exact: true }).click();
+      await testPage
+        .getByTestId("app-sidebar")
+        .getByRole("link", { name: "Today", exact: true })
+        .click();
       await expect(testPage).toHaveURL(
         (url) => url.pathname === "/" && url.searchParams.get("home") === "overview",
       );

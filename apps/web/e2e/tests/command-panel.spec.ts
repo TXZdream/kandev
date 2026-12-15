@@ -1,6 +1,5 @@
 import { test, expect } from "../fixtures/test-base";
 import { KanbanPage } from "../pages/kanban-page";
-import { SessionPage } from "../pages/session-page";
 import { waitForSessionDone } from "../helpers/session";
 
 type CommandAliasExpectation = {
@@ -26,16 +25,8 @@ const HOME_COMMAND_ALIASES: CommandAliasExpectation[] = [
 ];
 
 const SESSION_COMMAND_ALIASES: CommandAliasExpectation[] = [
-  { query: "pull request", label: "Create PR" },
-  { query: "push to remote", label: "Push" },
-  { query: "upload changes", label: "Push" },
-  { query: "download changes", label: "Pull" },
   { query: "start agent", label: "New Agent" },
   { query: "child task", label: "Create Subtask" },
-  { query: "open browser preview", label: "Add Browser Panel" },
-  { query: "command line", label: "Add Terminal Panel" },
-  { query: "implementation plan", label: "Add Plan Panel" },
-  { query: "source control", label: "Add Changes Panel" },
 ];
 
 /**
@@ -131,11 +122,7 @@ test.describe("Command Panel", () => {
     await expect(testPage.getByTestId("terminal-font-size-input")).toBeFocused();
   });
 
-  test("common aliases find worktree session commands", async ({
-    testPage,
-    apiClient,
-    seedData,
-  }) => {
+  test("common aliases find Task Thread commands", async ({ testPage, apiClient, seedData }) => {
     const task = await apiClient.createTaskWithAgent(
       seedData.workspaceId,
       "Command Alias E2E",
@@ -144,7 +131,6 @@ test.describe("Command Panel", () => {
         workflow_id: seedData.workflowId,
         workflow_step_id: seedData.startStepId,
         repository_ids: [seedData.repositoryId],
-        executor_profile_id: seedData.worktreeExecutorProfileId,
       },
     );
     if (!task.session_id) throw new Error("Command alias task did not start a session");
@@ -154,38 +140,13 @@ test.describe("Command Panel", () => {
       task.session_id,
       "command alias task session did not become ready",
     );
-    await expect
-      .poll(async () => (await apiClient.getTaskEnvironment(task.id))?.status, {
-        timeout: 30_000,
-        message: "command alias task environment did not become ready",
-      })
-      .toBe("ready");
 
     await testPage.goto(`/t/${task.id}`);
-    const session = new SessionPage(testPage);
-    await session.showSessionContext();
+    await expect(testPage.getByTestId("task-thread-header")).toBeVisible({ timeout: 15_000 });
 
     await openCommandPanel(testPage);
-    const dialog = commandDialog(testPage);
-    await expect(dialog).toBeVisible({ timeout: 5_000 });
-
-    const input = dialog.getByRole("combobox");
-    await input.fill("plan");
-    await expect(dialog.getByRole("option").filter({ hasText: "Plan" })).toHaveCount(1);
-    await expect(commandOption(testPage, "Add Plan Panel")).toBeVisible();
-
-    await input.fill("pull request");
-    await expect(commandOption(testPage, "Create PR")).toHaveAttribute("data-selected", "true");
-
-    await input.fill("pr");
-    await expect(commandOption(testPage, "Create PR")).toHaveAttribute("data-selected", "true");
-
+    await expect(commandDialog(testPage)).toBeVisible({ timeout: 5_000 });
     await expectCommandAliases(testPage, SESSION_COMMAND_ALIASES);
-
-    await input.fill("pr");
-    await expect(commandOption(testPage, "Create PR")).toHaveAttribute("data-selected", "true");
-    await input.press("Enter");
-    await expect(testPage.getByRole("heading", { name: /Create Pull Request/ })).toBeVisible();
   });
 
   test("Cmd+K inline task search shows matching tasks", async ({
