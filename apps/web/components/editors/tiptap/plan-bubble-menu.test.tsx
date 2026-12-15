@@ -204,6 +204,20 @@ describe("PlanBubbleMenu responsive presentation", () => {
     expect(screen.getByRole("toolbar", { name: PLAN_TOOLBAR_LABEL })).toBeTruthy();
     expect(screen.queryByTestId(mocks.bubbleMenu.testId)).toBeNull();
   });
+
+  it("docks the mobile toolbar inside the sheet that hosts the Plan", () => {
+    const editor = createEditor();
+    const sheet = document.createElement("div");
+    sheet.setAttribute("role", "dialog");
+    const container = document.createElement("div");
+    sheet.appendChild(container);
+    document.body.appendChild(sheet);
+
+    render(<PlanBubbleMenu editor={editor} mobileContainerRef={{ current: container }} />);
+
+    expect(sheet.contains(screen.getByRole("toolbar", { name: PLAN_TOOLBAR_LABEL }))).toBe(true);
+    sheet.remove();
+  });
 });
 
 describe("PlanBubbleMenu mobile selection behavior", () => {

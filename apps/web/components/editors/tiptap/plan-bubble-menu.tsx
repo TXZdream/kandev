@@ -399,6 +399,9 @@ function MobileFormattingToolbar({
   });
 
   if (typeof document === "undefined") return null;
+  // A modal sheet hosting the plan blocks pointer events outside itself.
+  const host =
+    mobileContainerRef?.current?.closest<HTMLElement>('[role="dialog"]') ?? document.body;
   return createPortal(
     <div
       data-testid="plan-mobile-formatting-toolbar"
@@ -414,7 +417,7 @@ function MobileFormattingToolbar({
         {content}
       </div>
     </div>,
-    document.body,
+    host,
   );
 }
 
