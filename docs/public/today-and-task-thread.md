@@ -50,6 +50,8 @@ When the Assistant edits a task or its configuration, the conversation shows a r
 
 While a task waits for its dependencies, you can ask the Assistant to update its launch prompt. The receipt hides the prompt text. If you also changed the title in the same request, **Undo** restores both together. Once the task starts or the pending launch changes, the old receipt can no longer restore the prompt.
 
+When the Assistant publishes review findings, the receipt shows the task title and finding count. **Undo** removes that review and brings back any open findings it replaced. If someone has since resolved or dismissed a finding or published another review, the old receipt cannot overwrite their work.
+
 You can undo a plan, walkthrough or handoff document written by the Assistant. Undo removes a newly created item or restores the previous content of an existing one. Plan and document history keep the restoration as a separate revision. The shared receipt shows the title and hides the body. If someone edits the item or adds plan feedback, review the latest version before making another change.
 
 A stage model change can be saved while a session is still replying. The receipt shows **Applying** until the session finishes its turn. If Kandev cannot confirm the change, check the affected tasks. A session that failed to switch tries the current settings again when it becomes ready.

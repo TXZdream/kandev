@@ -226,6 +226,7 @@
   "holdRuntimeEffects": "此更改影响所有用户。部分更改需重启才能生效。",
   "holdBuildCacheKeep": "保留的构建缓存大小",
   "holdGoCacheMax": "Go 缓存上限",
+  "changeReceiptReviewPublished": "已发布「{{title}}」的评审，共 {{total}} 条发现",
   "changeReceiptPlanCreated": "已创建计划《{{title}}》",
   "changeReceiptPlanUpdated": "已更新计划《{{title}}》",
   "changeReceiptWalkthroughCreated": "已创建导览《{{title}}》",

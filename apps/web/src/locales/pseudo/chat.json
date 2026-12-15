@@ -226,6 +226,7 @@
   "holdRuntimeEffects": "Ţĥĩś àƒƒēćţś àĺĺ ũśēŕś. Śōḿē ćĥàńĝēś ŕēqũĩŕē à ŕēśţàŕţ.",
   "holdBuildCacheKeep": "Ɓũĩĺď ćàćĥē ţō ŕēţàĩń",
   "holdGoCacheMax": "Ḿàxĩḿũḿ Ĝō ćàćĥē śĩźē",
+  "changeReceiptReviewPublished": "Ƥũƀĺĩśĥēď ŕēvĩēŵ ƒōŕ {{title}} · Ƒĩńďĩńĝś: {{total}}",
   "changeReceiptPlanCreated": "Ćŕēàţēď ƥĺàń {{title}}",
   "changeReceiptPlanUpdated": "Ũƥďàţēď ƥĺàń {{title}}",
   "changeReceiptWalkthroughCreated": "Ćŕēàţēď ŵàĺķţĥŕōũĝĥ {{title}}",

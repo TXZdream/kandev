@@ -18,6 +18,7 @@ type ChangeListOptions struct {
 type ChangeKind string
 
 const (
+	ChangeKindReviewPublish      ChangeKind = "task_review.publish"
 	ChangeKindPlanWrite          ChangeKind = "task_plan.write"
 	ChangeKindWalkthroughWrite   ChangeKind = "walkthrough.write"
 	ChangeKindDocumentWrite      ChangeKind = "task_document.write"
@@ -145,6 +146,8 @@ func (c WorkspaceChange) MarshalJSON() ([]byte, error) {
 		c.After = publicTaskEdit(c.After)
 	}
 	switch c.Kind {
+	case ChangeKindReviewPublish:
+		c.Before = nil
 	case ChangeKindPlanWrite, ChangeKindWalkthroughWrite, ChangeKindDocumentWrite:
 		c.Before = nil
 		var summary struct {

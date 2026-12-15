@@ -117,7 +117,7 @@ func (h *Handlers) handlePublishReviewFindings(ctx context.Context, msg *ws.Mess
 		})
 	}
 
-	run, findings, err := h.reviewService.PublishFindings(ctx, service.PublishFindingsRequest{
+	run, findings, err := h.publishReview(ctx, service.PublishFindingsRequest{
 		TaskID:    req.TaskID,
 		SessionID: req.SessionID,
 		Trigger:   models.ReviewTriggerAgent,
@@ -125,6 +125,9 @@ func (h *Handlers) handlePublishReviewFindings(ctx context.Context, msg *ws.Mess
 		Findings:  inputs,
 	})
 	if err != nil {
+		if errors.Is(err, service.ErrAccessDenied) {
+			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "You need permission to edit this task.", nil)
+		}
 		if errors.Is(err, service.ErrInvalidReviewFinding) {
 			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, err.Error(), nil)
 		}
@@ -219,6 +222,9 @@ func (h *Handlers) handleGetTaskReview(ctx context.Context, msg *ws.Message) (*w
 	taskID, errMsg, errErr := parseTaskIDPayload(msg)
 	if errMsg != nil || errErr != nil {
 		return errMsg, errErr
+	}
+	if h.taskSvc == nil || h.taskSvc.AuthorizeTaskAccess(ctx, taskID) != nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "Task unavailable", nil)
 	}
 	result, err := h.reviewService.GetTaskReview(ctx, taskID)
 	if err != nil {

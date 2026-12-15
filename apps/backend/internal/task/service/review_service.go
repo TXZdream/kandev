@@ -7,6 +7,7 @@ import (
 	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"go.uber.org/zap"
 
 	"github.com/kandev/kandev/internal/common/logger"
@@ -281,12 +282,13 @@ func (s *ReviewService) mutateRun(ctx context.Context, runID string, apply func(
 // creates a completed run with the given trigger and attributes the findings to
 // it. That keeps every finding traceable to a run regardless of how it arrived.
 type PublishFindingsRequest struct {
-	TaskID    string
-	RunID     string
-	SessionID string
-	Trigger   models.ReviewRunTrigger
-	Summary   string
-	Findings  []ReviewFindingInput
+	Publication *models.ReviewPublication
+	TaskID      string
+	RunID       string
+	SessionID   string
+	Trigger     models.ReviewRunTrigger
+	Summary     string
+	Findings    []ReviewFindingInput
 }
 
 // ReviewFindingInput is one finding as submitted, before anchoring metadata is
@@ -338,6 +340,9 @@ func (s *ReviewService) PublishFindings(ctx context.Context, req PublishFindings
 		findings = append(findings, finding)
 	}
 
+	if req.Publication != nil {
+		return s.publishReviewBatch(ctx, req.Publication, run, findings)
+	}
 	if err := s.repo.CreateTaskReviewFindings(ctx, findings); err != nil {
 		s.logger.Error("create review findings", zap.String(rvFieldTaskID, req.TaskID), zap.Error(err))
 		return nil, nil, err
@@ -366,6 +371,11 @@ func (s *ReviewService) resolvePublishRun(ctx context.Context, req PublishFindin
 		Summary:      strings.TrimSpace(req.Summary),
 		FindingCount: len(req.Findings),
 		CompletedAt:  &now,
+	}
+	if req.Publication != nil {
+		run.ID = uuid.NewString()
+		run.CreatedAt = now
+		return run, nil
 	}
 	if err := s.repo.CreateTaskReviewRun(ctx, run); err != nil {
 		return nil, err

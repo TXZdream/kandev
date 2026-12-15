@@ -138,17 +138,17 @@ workspace_changes:
   The receipt contains the profile name and the old and new switch values.
   Undo reauthorizes the caller and patches only the enabled column when
   the observed value still matches. Other server settings remain untouched.
-- Localize summaries from the kind and saved snapshot. Undo once without
-  journaling the inverse. Undo step creation by deleting the step. Restore
-  edits independently of position and timestamps. Only reorders compare
-  and restore the recorded order.
-- Journal attended plan, walkthrough and handoff document writes as
-  `task_plan.write`, `walkthrough.write` and `task_document.write`.
-  Share titles and creation flags only. Bind the write and its inverse to
-  the task, workspace, workflow and observed version, including plan
-  comments. Undo removes a new head or restores prior content. Append
-  restorations to plan and document history. Recheck task write access
-  and document relationships.
+- Localize receipts at render. Undo once without journaling the inverse.
+  Delete newly created steps. Restore step edits independently of
+  position and timestamps. Only reorders compare and restore order.
+- `task_plan.write`, `walkthrough.write` and `task_document.write` expose
+  titles and creation flags. Check task, workspace, workflow, version,
+  plan comments, write access and document relationships. Remove new
+  heads or restore content. Append plan and document restorations.
+- `task_review.publish` records an atomic batch. Share only task title
+  and count. Restore displaced findings only when placement, runs and
+  findings match. Require task write access. Reject MCP calls to the
+  four operator-only review controls.
 - `POST /api/v1/workspaces/:id/changes/:changeId/undo` returns `200` with the
   undone change. A conflict returns `409` with `error_code: change_conflict`
   and `blocking_change`, the newest applied change to the same resource in the
@@ -196,7 +196,7 @@ workspace_changes:
 ## Irreversible action hold
 
 - Each backend MCP action declares an effect class (`read`, `reversible`,
-  `irreversible`, `settings`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
+  `irreversible`, `review_control`, `settings`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
   Guard raw WebSocket calls too. Fail registration for unclassified actions.
 - `irreversible` covers deleting tasks, workflows, steps, profiles,
   task plans and walkthroughs. Bind plan and walkthrough deletion to task,

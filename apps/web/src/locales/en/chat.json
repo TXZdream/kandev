@@ -226,6 +226,7 @@
   "holdRuntimeEffects": "This affects all users. Some changes require a restart.",
   "holdBuildCacheKeep": "Build cache to retain",
   "holdGoCacheMax": "Maximum Go cache size",
+  "changeReceiptReviewPublished": "Published review for {{title}} · Findings: {{total}}",
   "changeReceiptPlanCreated": "Created plan {{title}}",
   "changeReceiptPlanUpdated": "Updated plan {{title}}",
   "changeReceiptWalkthroughCreated": "Created walkthrough {{title}}",

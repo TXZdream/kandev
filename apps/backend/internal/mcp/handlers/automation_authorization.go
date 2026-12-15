@@ -24,7 +24,7 @@ type guardedMCPDispatcher struct {
 }
 
 func (d *guardedMCPDispatcher) RegisterFunc(action string, handler ws.HandlerFunc) {
-	irreversible := actionEffect(action) == EffectIrreversible
+	effect := actionEffect(action)
 	d.handlers.holdDispatcher = d.Dispatcher
 	d.Dispatcher.RegisterFunc(action, func(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 		if execution, ok := streams.MCPExecutionContextFromContext(ctx); ok && (!execution.BuiltinAuthority.Allows(msg.Action) || (execution.BuiltinAuthority.Required && !mcpscope.BuiltinPrincipalMatches(ctx, execution.BuiltinAuthority.Manifest))) {
@@ -41,7 +41,12 @@ func (d *guardedMCPDispatcher) RegisterFunc(action string, handler ws.HandlerFun
 			d.handlers.recordCoordinatorCall(ctx, msg, false)
 			return guarded, err
 		}
-		if irreversible {
+		if effect == EffectReviewControl {
+			if denied := d.handlers.authorizeReviewControl(ctx, replacement); denied != nil {
+				return denied, nil
+			}
+		}
+		if effect == EffectIrreversible {
 			if held, err := d.handlers.holdIrreversible(ctx, replacement); held != nil || err != nil {
 				return held, err
 			}

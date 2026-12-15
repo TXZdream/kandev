@@ -25,8 +25,13 @@ export function registerReviewHandlers(store: StoreApi<AppState>): WsHandlers {
       store.getState().updateReviewFinding(task_id, finding);
     },
     "task.review.cleared": (message) => {
-      const { task_id } = message.payload;
+      const { task_id, snapshot } = message.payload;
       if (!task_id) return;
+      if (snapshot) {
+        if (Array.isArray(snapshot.runs) && Array.isArray(snapshot.findings))
+          store.getState().setTaskReview(task_id, snapshot);
+        return;
+      }
       store.getState().clearTaskReviewState(task_id);
     },
   };

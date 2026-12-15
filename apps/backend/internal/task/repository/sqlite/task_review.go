@@ -10,6 +10,7 @@ import (
 
 	"github.com/google/uuid"
 	"github.com/jackc/pgx/v5/pgconn"
+	"github.com/jmoiron/sqlx"
 
 	"github.com/kandev/kandev/internal/task/models"
 )
@@ -48,7 +49,11 @@ func (r *Repository) CreateTaskReviewRun(ctx context.Context, run *models.TaskRe
 	if run.Trigger == "" {
 		run.Trigger = models.ReviewTriggerManual
 	}
-	_, err := r.db.ExecContext(ctx, r.db.Rebind(`
+	return r.insertReviewRun(ctx, r.db, run)
+}
+
+func (r *Repository) insertReviewRun(ctx context.Context, db sqlx.ExtContext, run *models.TaskReviewRun) error {
+	_, err := db.ExecContext(ctx, r.db.Rebind(`
 		INSERT INTO task_review_runs (`+reviewRunColumns+`)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
 	`), run.ID, run.TaskID, run.SessionID, string(run.Trigger), run.WorkflowStepID, run.AgentID,
@@ -225,11 +230,23 @@ func (r *Repository) CreateTaskReviewFindings(ctx context.Context, findings []*m
 	}
 	defer func() { _ = tx.Rollback() }()
 
+	if err := insertReviewFindings(ctx, tx, findings, false); err != nil {
+		return err
+	}
+	if err := tx.Commit(); err != nil {
+		return fmt.Errorf("failed to commit task review findings: %w", err)
+	}
+	return nil
+}
+
+func insertReviewFindings(ctx context.Context, tx *sqlx.Tx, findings []*models.TaskReviewFinding, restore bool) error {
 	now := time.Now().UTC()
 	stmt := tx.Rebind(`INSERT INTO task_review_findings (` + reviewFindingColumns + `)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`)
 	for _, f := range findings {
-		applyFindingDefaults(f, now)
+		if !restore {
+			applyFindingDefaults(f, now)
+		}
 		if _, execErr := tx.ExecContext(ctx, stmt,
 			f.ID, f.RunID, f.TaskID, f.RepositoryID, f.RepositoryName, f.FilePath,
 			f.StartLine, f.EndLine, f.Side, string(f.Severity), f.Category, f.Title,
@@ -238,9 +255,6 @@ func (r *Repository) CreateTaskReviewFindings(ctx context.Context, findings []*m
 		); execErr != nil {
 			return fmt.Errorf("failed to insert task review finding: %w", execErr)
 		}
-	}
-	if err := tx.Commit(); err != nil {
-		return fmt.Errorf("failed to commit task review findings: %w", err)
 	}
 	return nil
 }
@@ -340,17 +354,27 @@ func (r *Repository) DeleteSupersededTaskReviewFindings(ctx context.Context, tas
 	}
 	defer func() { _ = tx.Rollback() }()
 
-	// RETURNING id rather than a bare row count: a connected client holds the
-	// old findings in memory and needs the exact ids to drop, otherwise a
-	// re-review shows the superseded finding alongside its replacement.
-	// One statement per key keeps the SQL simple and stays well inside SQLite's
-	// bound-parameter limit even for a large review.
+	displaced, err := removePriorFindings(ctx, tx, taskID, runID, keys)
+	if err != nil {
+		return nil, err
+	}
+	var deleted []string
+	for _, f := range displaced {
+		deleted = append(deleted, f.ID)
+	}
+	if err := tx.Commit(); err != nil {
+		return nil, fmt.Errorf("failed to commit supersede tx: %w", err)
+	}
+	return deleted, nil
+}
+
+func removePriorFindings(ctx context.Context, tx *sqlx.Tx, taskID, runID string, keys []models.ReviewFindingKey) ([]*models.TaskReviewFinding, error) {
 	stmt := tx.Rebind(`DELETE FROM task_review_findings
 		WHERE task_id = ? AND run_id != ? AND status = ?
 			AND repository_name = ? AND file_path = ?
 			AND start_line = ? AND end_line = ? AND title = ?
-		RETURNING id`)
-	var deleted []string
+		RETURNING ` + reviewFindingColumns)
+	var deleted []*models.TaskReviewFinding
 	for _, k := range keys {
 		rows, execErr := tx.QueryContext(ctx, stmt, taskID, runID,
 			string(models.ReviewFindingOpen), k.RepositoryName, k.FilePath,
@@ -359,12 +383,12 @@ func (r *Repository) DeleteSupersededTaskReviewFindings(ctx context.Context, tas
 			return nil, fmt.Errorf("failed to delete superseded task review finding: %w", execErr)
 		}
 		for rows.Next() {
-			var id string
-			if scanErr := rows.Scan(&id); scanErr != nil {
+			finding, scanErr := scanReviewFinding(rows)
+			if scanErr != nil {
 				_ = rows.Close()
 				return nil, fmt.Errorf("failed to scan superseded finding id: %w", scanErr)
 			}
-			deleted = append(deleted, id)
+			deleted = append(deleted, finding)
 		}
 		if rowsErr := rows.Err(); rowsErr != nil {
 			_ = rows.Close()
@@ -372,25 +396,30 @@ func (r *Repository) DeleteSupersededTaskReviewFindings(ctx context.Context, tas
 		}
 		_ = rows.Close()
 	}
-	if err := tx.Commit(); err != nil {
-		return nil, fmt.Errorf("failed to commit supersede tx: %w", err)
-	}
 	return deleted, nil
 }
 
 // DeleteTaskReviewByTask removes every run and finding for a task. Findings go
 // first so the run FK never dangles on a connection without enforced FKs.
 func (r *Repository) DeleteTaskReviewByTask(ctx context.Context, taskID string) error {
+	tx, err := r.db.BeginTxx(ctx, nil)
+	if err != nil {
+		return err
+	}
+	defer func() { _ = tx.Rollback() }()
+	if _, err := r.readLockedTaskForUpdate(ctx, tx.Tx, taskID); err != nil && !errors.Is(err, ErrTaskNotFound) {
+		return err
+	}
 	statements := []string{
 		`DELETE FROM task_review_findings WHERE task_id = ?`,
 		`DELETE FROM task_review_runs WHERE task_id = ?`,
 	}
 	for _, stmt := range statements {
-		if _, err := r.db.ExecContext(ctx, r.db.Rebind(stmt), taskID); err != nil {
+		if _, err := tx.ExecContext(ctx, r.db.Rebind(stmt), taskID); err != nil {
 			return fmt.Errorf("failed to delete task review state: %w", err)
 		}
 	}
-	return nil
+	return tx.Commit()
 }
 
 // DeleteTaskReviewByWorkspace removes review state for every task in a

@@ -13,11 +13,12 @@ import (
 type EffectClass string
 
 const (
-	EffectSettings     EffectClass = "settings"
-	EffectPluginTool   EffectClass = "plugin_tool"
-	EffectRead         EffectClass = "read"
-	EffectReversible   EffectClass = "reversible"
-	EffectIrreversible EffectClass = "irreversible"
+	EffectSettings      EffectClass = "settings"
+	EffectPluginTool    EffectClass = "plugin_tool"
+	EffectReviewControl EffectClass = "review_control"
+	EffectRead          EffectClass = "read"
+	EffectReversible    EffectClass = "reversible"
+	EffectIrreversible  EffectClass = "irreversible"
 )
 
 // irreversibleActions can have effects that Kandev cannot restore.
@@ -84,8 +85,7 @@ var reversibleActions = []string{
 	ws.ActionMCPWriteTaskDocument, ws.ActionMCPMoveTask,
 	ws.ActionMCPUpdateTaskState,
 	ws.ActionMCPAuditTaskTransferAttempt, ws.ActionMCPCreateCanvas, ws.ActionMCPSetCanvasState,
-	ws.ActionMCPPublishCanvas, ws.ActionMCPPublishReviewFindings, ws.ActionTaskReviewCancel,
-	ws.ActionTaskReviewClear, ws.ActionTaskReviewFindingUpdate, ws.ActionTaskReviewRun,
+	ws.ActionMCPPublishCanvas, ws.ActionMCPPublishReviewFindings,
 	coordinator.ActionProposeTask, coordinator.ActionProposeResume, coordinator.ActionProposeMessage,
 	coordinator.ActionProposeMove, coordinator.ActionProposeImprovement,
 }
@@ -100,6 +100,9 @@ func buildActionEffects() map[string]EffectClass {
 	effects[ws.ActionMCPCreateAgentProfile] = EffectSettings
 	effects[ws.ActionMCPUpdateMcpConfig] = EffectSettings
 	effects[ws.ActionMCPInvokePluginTool] = EffectPluginTool
+	for _, action := range []string{ws.ActionTaskReviewCancel, ws.ActionTaskReviewClear, ws.ActionTaskReviewFindingUpdate, ws.ActionTaskReviewRun} {
+		effects[action] = EffectReviewControl
+	}
 	for _, action := range readActions {
 		effects[action] = EffectRead
 	}

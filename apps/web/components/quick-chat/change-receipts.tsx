@@ -112,6 +112,11 @@ function describeContentChange(change: WorkspaceChange, t: TFunction<"chat">) {
   const title = snapshotText(change.after, "title");
   const created = (change.after as { created?: boolean } | null)?.created === true;
   switch (change.kind) {
+    case "task_review.publish":
+      return t("changeReceiptReviewPublished", {
+        title,
+        total: (change.after as { finding_count: number }).finding_count,
+      });
     case "task_plan.write":
       return t(created ? "changeReceiptPlanCreated" : "changeReceiptPlanUpdated", { title });
     case "walkthrough.write":

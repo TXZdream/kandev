@@ -32,6 +32,7 @@ func (h *Handlers) registerContentInverses() {
 	if h.workflowSvc == nil {
 		return
 	}
+	h.workflowSvc.RegisterChangeInverse(wf.ChangeKindReviewPublish, h.undoReviewPublication)
 	for _, kind := range []wf.ChangeKind{wf.ChangeKindPlanWrite, wf.ChangeKindWalkthroughWrite, wf.ChangeKindDocumentWrite} {
 		h.workflowSvc.RegisterChangeInverse(kind, h.undoTaskContent)
 	}

@@ -374,3 +374,10 @@ and mobile Chromium cases passed across Today decisions and transfers.
 The transfer case checks both paths in the thread, the source before
 confirmation, the same task at the destination after confirmation in
 Today and absence of the resolved decision after reload.
+
+The four operator review commands share a dispatcher with the agent
+publication tool. Classify run, cancel, finding status and clear as
+`review_control`. Reject MCP execution and transport callers and check
+task write access for operators. Clear deletes runs and findings in
+one transaction. The refactor keeps the removed IDE review dialog out
+of the Task Thread.

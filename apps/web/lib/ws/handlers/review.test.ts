@@ -10,6 +10,7 @@ function newFakeStore() {
     addReviewFindings: vi.fn(),
     updateReviewFinding: vi.fn(),
     clearTaskReviewState: vi.fn(),
+    setTaskReview: vi.fn(),
   };
   const store = { getState: () => actions } as unknown as StoreApi<AppState>;
   return { store, actions };
@@ -74,6 +75,15 @@ describe("registerReviewHandlers", () => {
     const handlers = registerReviewHandlers(store);
     handlers["task.review.cleared"]!(message("task.review.cleared", { task_id: "t1" }));
     expect(actions.clearTaskReviewState).toHaveBeenCalledWith("t1");
+  });
+
+  it("restores the prior review when a published batch is undone", () => {
+    const { store, actions } = newFakeStore();
+    const handlers = registerReviewHandlers(store);
+    const snapshot = { runs: [run], findings: [finding] };
+    handlers["task.review.cleared"]!(message("task.review.cleared", { task_id: "t1", snapshot }));
+    expect(actions.setTaskReview).toHaveBeenCalledWith("t1", snapshot);
+    expect(actions.clearTaskReviewState).not.toHaveBeenCalled();
   });
 
   it("ignores malformed payloads rather than writing partial state", () => {

@@ -1215,3 +1215,57 @@ test("a waiting task restores its title and launch prompt together", async ({
   ).toBe("Waiting draft");
   await assertNoDocumentHorizontalOverflow(testPage);
 });
+
+test("review receipts restore an earlier finding after reload without sharing review text", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const publish = (body: string) =>
+    `e2e:mcp:kandev:publish_review_findings_kandev(${JSON.stringify({ summary: "private-summary", findings: [{ file: "private-file.ts", line: 1, title: "private-title", category: "correctness", severity: "major", body }] })})`;
+  const task = await apiClient.createTaskWithAgent(
+    seedData.workspaceId,
+    "Check release notes",
+    seedData.agentProfileId,
+    {
+      workflow_id: seedData.workflowId,
+      workflow_step_id: seedData.startStepId,
+      repository_ids: [seedData.repositoryId],
+      description: [
+        publish("private-first"),
+        publish("private-second"),
+        'e2e:message("Review completed")',
+      ].join("\n"),
+    },
+  );
+  await waitForAgentMessage(apiClient, task.session_id!, "Review completed", 30_000);
+  const review = () =>
+    apiClient.wsRequest<{ findings: { body: string }[]; runs: unknown[] }>("task.review.get", {
+      task_id: task.id,
+    });
+  expect((await review()).findings).toMatchObject([{ body: "private-second" }]);
+  const history = await apiClient.rawRequest(
+    "GET",
+    `/api/v1/workspaces/${seedData.workspaceId}/changes?session_id=${task.session_id}`,
+  );
+  expect(history.ok).toBe(true);
+  const text = await history.text();
+  expect(text).toContain("task_review.publish");
+  expect(text).not.toContain("private-");
+  await testPage.goto(`/t/${task.id}`);
+  const receipts = testPage
+    .getByTestId("task-thread")
+    .getByTestId("change-receipt")
+    .filter({ hasText: "Published review for Check release notes" });
+  await expect(receipts).toHaveCount(2);
+  await testPage.reload();
+  await expect(receipts).toHaveCount(2);
+  const latest = receipts.last();
+  await latest.getByRole("button", { name: "Undo", exact: true }).click();
+  await expect(latest).toHaveAttribute("data-status", "undone");
+  const restored = await review();
+  expect(restored.findings).toMatchObject([{ body: "private-first" }]);
+  expect(restored.runs).toHaveLength(1);
+  await assertNoDocumentHorizontalOverflow(testPage);
+});

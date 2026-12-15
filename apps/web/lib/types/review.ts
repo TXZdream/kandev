@@ -101,5 +101,8 @@ export type ReviewBackendMessageMap = {
     "task.review.finding_updated",
     { task_id: string; finding: TaskReviewFinding }
   >;
-  "task.review.cleared": BackendMessage<"task.review.cleared", { task_id: string }>;
+  "task.review.cleared": BackendMessage<
+    "task.review.cleared",
+    { task_id: string; snapshot?: TaskReviewSnapshot }
+  >;
 };

@@ -299,3 +299,20 @@ authorization and replay, review clearing and coordinator policy.
 Work order 02 covers confirmation before an attended cross-workspace
 transfer and preserves actor-bound retries.
 All 36 assistant parity cases passed on desktop and mobile Chromium.
+
+Attended review publication now writes the completed run, findings
+and superseded anchors in one transaction. The private snapshot contains
+only displaced findings and the identity and digest needed to restore
+the batch. Public history shows task title and count. Undo rechecks
+task write authority and placement, compares the complete stored
+review and restores prior IDs, timestamps and human decisions. The
+task-scoped event refreshes connected clients without a page reload.
+
+The selected Go suites passed 57 handler, service and server tests and
+15 storage tests. SQLite and PostgreSQL 16.2 covered insert rollback,
+workflow mismatch, exact restoration and refusal after dismissal.
+All 28 selected web tests, type checks, localization and lint passed.
+The full MCP handler and server suites passed 1,419 top-level tests.
+SQL guard and race-enabled store conformance passed. All 38 desktop
+and mobile Chromium assistant parity cases passed, including review
+redaction and restoration after reload.
