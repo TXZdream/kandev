@@ -241,3 +241,16 @@ changes, including provider store rollback.
 Desktop and mobile Chromium exercised the common tool on a linked GitLab
 MR. The card showed both states. Auto-fix stayed off before confirmation
 and turned on after a reload and approval. Auto-merge stayed off.
+
+Workflow creation and portable imports now require confirmation in
+attended sessions. The import preview and writer use the same name
+selection, including hidden workflows and duplicate names in a document.
+If every name is already present, the tool reports the skipped names
+without a write. Otherwise the service rechecks the accepted names before
+creating anything. Tests cover a conflicting manual creation, successful
+retry with the remaining selection, cancellation, duplicate confirmation,
+workspace scope and private descriptions.
+All 18 desktop and mobile Chromium cases passed. The workflow journey
+created one workflow, then imported a document containing that name and
+one new name. Only the new workflow appeared after reload and approval.
+Full handler and workflow service suites passed.

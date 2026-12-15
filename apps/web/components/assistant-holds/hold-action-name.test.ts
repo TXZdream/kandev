@@ -182,3 +182,18 @@ it("shows the selected review and explicit off switches without prompt text", ()
     "Ship release, GitLab !42 (platform/repo), github:autoMerge chat:holdAutomationOff, GitHub github:taskAutoFixPrompt",
   );
 });
+
+it("separates the workflow import selection from duplicate names", () => {
+  const hold = {
+    action: "mcp.import_workflow",
+    affected: [
+      { kind: "workflow_import", id: "ws", name: "Delivery" },
+      { kind: "workflow_skip", id: "ws", name: "Existing" },
+    ],
+  } as AssistantHold;
+  const t = (key: string) => key;
+  expect(holdActionName(hold, t)).toBe("workflows:importWorkflowsTitle");
+  expect(holdAffectedNames(hold, t)).toBe(
+    "workflows:import Delivery, chat:holdWorkflowSkip Existing",
+  );
+});

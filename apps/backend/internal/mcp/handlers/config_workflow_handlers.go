@@ -34,6 +34,9 @@ func (h *Handlers) handleCreateWorkflow(ctx context.Context, msg *ws.Message) (*
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "name is required", nil)
 	}
 
+	if held, err := h.holdWorkflowCreation(ctx, msg, req.WorkspaceID, req.Name); held != nil || err != nil {
+		return held, err
+	}
 	workflow, err := h.taskSvc.CreateWorkflow(ctx, &service.CreateWorkflowRequest{
 		WorkspaceID: req.WorkspaceID,
 		Name:        req.Name,
@@ -142,12 +145,7 @@ func (h *Handlers) handleImportWorkflow(ctx context.Context, msg *ws.Message) (*
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "Invalid workflow document: "+err.Error(), nil)
 	}
 
-	result, err := h.workflowSvc.ImportWorkflows(ctx, req.WorkspaceID, &export)
-	if err != nil {
-		h.logger.Error("failed to import workflows", zap.Error(err))
-		return h.workflowScopeError(msg, err, "Failed to import workflows")
-	}
-	return ws.NewResponse(msg.ID, msg.Action, result)
+	return h.runWorkflowImport(ctx, msg, req.WorkspaceID, &export)
 }
 
 func (h *Handlers) handleCreateWorkflowStep(ctx context.Context, msg *ws.Message) (*ws.Message, error) {

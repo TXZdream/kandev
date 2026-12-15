@@ -111,6 +111,7 @@ export function ConfirmationCard({
 }
 
 function impactKey(hold: AssistantHold) {
+  if (hold.action === "mcp.import_workflow") return "chat:holdWorkflowImportEffects";
   if (hold.affected[0]?.kind === "review_automation") return "chat:holdReviewAutomationEffects";
   if (isAutomationHold(hold)) return "chat:holdAutomationEffects";
   if (hold.affected[0]?.kind === "shared_prompt") return "chat:holdPromptEffects";

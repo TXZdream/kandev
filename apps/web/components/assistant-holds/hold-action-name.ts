@@ -5,6 +5,8 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.update_task_pr_automation": "chat:holdReviewAutomation",
   "mcp.update_task_mr_automation": "chat:holdReviewAutomation",
   "mcp.update_task_change_request_automation": "chat:holdReviewAutomation",
+  "mcp.create_workflow": "chat:holdWorkflowCreate",
+  "mcp.import_workflow": "workflows:importWorkflowsTitle",
   "mcp.create_automation": "automations:newAutomation",
   "mcp.create_shared_prompt": "chat:holdPromptCreate",
   "mcp.update_shared_prompt": "chat:holdPromptEdit",
@@ -99,6 +101,15 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 };
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
+  if (hold.action === "mcp.import_workflow")
+    return hold.affected
+      .map((item) =>
+        [
+          t(item.kind === "workflow_skip" ? "chat:holdWorkflowSkip" : "workflows:import"),
+          item.name,
+        ].join(" "),
+      )
+      .join(", ");
   if (hold.affected[0]?.kind === "review_automation") return reviewAutomationNames(hold, t);
   if (isAutomationHold(hold)) return automationNames(hold, t);
   if (hold.affected[0]?.kind === "shared_prompt")

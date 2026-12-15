@@ -197,13 +197,14 @@ workspace_changes:
 
 - Each backend MCP action declares an effect class (`read`, `reversible`,
   `irreversible`, `settings`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
-  The guarded MCP dispatcher checks every call, including raw WebSocket
-  requests. Registration panics for unclassified actions.
+  Guard raw WebSocket calls too. Fail registration for unclassified actions.
 - `irreversible` covers deleting tasks, workflows, steps, profiles and
   task plans. Archive binds the task to its workspace because it can
   stop sessions and release worktrees. Workspace source and branch
   attachment can grant file access and create worktrees. Confirm against
   the current caller, target, permissions, resolved paths and branches.
+  Confirm workflow creation and import. Recompute the names to create
+  before import and reject a changed selection.
   Recheck task write access, repository and review links at confirmation.
   PR/MR automation binds each selected provider, target, head, switch
   state and prompt hash. Recheck inside each provider transaction. A

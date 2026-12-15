@@ -5,6 +5,7 @@ import (
 	"context"
 	"errors"
 	"fmt"
+	"slices"
 	"sync"
 	"time"
 
@@ -884,29 +885,18 @@ func filterWorkflowsByID(workflows []*taskmodels.Workflow, ids []string) []*task
 
 // ImportWorkflows imports workflows into a workspace. Deduplicates by name.
 func (s *Service) ImportWorkflows(ctx context.Context, workspaceID string, export *models.WorkflowExport) (*ImportResult, error) {
-	if err := s.AuthorizeWorkspace(ctx, workspaceID); err != nil {
-		return nil, err
-	}
-	if err := s.EnsureWorkspaceMutable(ctx, workspaceID); err != nil {
-		return nil, err
-	}
-	if err := export.NormalizeCompletionPolicy(); err != nil {
-		return nil, fmt.Errorf("invalid export data: %w", err)
-	}
-	if err := export.Validate(); err != nil {
-		return nil, fmt.Errorf("invalid export data: %w", err)
-	}
+	return s.ImportReviewedWorkflows(ctx, workspaceID, export, nil)
+}
 
-	existing, err := s.workflowProvider.ListWorkflows(ctx, workspaceID, true)
+// ImportReviewedWorkflows applies only the reviewed selection when names are supplied.
+func (s *Service) ImportReviewedWorkflows(ctx context.Context, workspaceID string, export *models.WorkflowExport, approved []string) (*ImportResult, error) {
+	selection, err := s.workflowSelection(ctx, workspaceID, export)
 	if err != nil {
-		return nil, fmt.Errorf("failed to list existing workflows: %w", err)
+		return nil, err
 	}
-	existingNames := make(map[string]bool, len(existing))
-	for _, wf := range existing {
-		existingNames[wf.Name] = true
+	if approved != nil && !slices.Equal(approved, selection.names(export)) {
+		return nil, errors.New("workflow import selection changed")
 	}
-
-	selection := selectWorkflowImports(export, existingNames)
 	result := &ImportResult{Skipped: selection.skipped}
 	for _, index := range selection.indexes {
 		pw := export.Workflows[index]

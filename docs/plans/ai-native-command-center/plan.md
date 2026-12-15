@@ -256,8 +256,8 @@ cross-cutting requirements before closing the initiative.
   Manual PR and MR link changes from conversations require confirmation.
   Shared prompt, automation and trigger writes require confirmation.
   PR and MR automation changes require confirmation across all three tools.
-  Audit workflow creation and import
-  and remaining writable settings domains for missing inverses or holds.
+  Workflow creation and import require confirmation. Audit remaining
+  writable settings domains for missing inverses or holds.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
 - **Visual coverage (005).** Desktop and phone checks covered deletion,
@@ -276,10 +276,23 @@ cross-cutting requirements before closing the initiative.
 
 ### Outstanding write coverage
 
+Counting writable fields in `settingscatalog.DefaultDomainDescriptors()`
+on 2026-12-15 yielded 316 fields across 33 resource types. Treat these as
+an inventory, not a pass count. Twelve types (82 fields) have dedicated
+receipt or confirmation paths for at least some fields. Exercise mixed
+patches, cross-workspace attempts and later edits before sign-off.
+The remaining 21 types (234 fields) need field-level review.
+
+| Settings group | Types | Fields | What to verify |
+| --- | ---: | ---: | --- |
+| Repository, scripts, sets and environments | 4 | 30 | Distinguish location, script and credential changes from validation-only requests. Check repository ownership. |
+| Provider settings and issue or review watches | 11 | 89 | Verify the workspace and provider, especially when enabling dispatch or cleanup. |
+| User settings | 1 | 81 | Bind personal preferences to the actor. Avoid putting private preference values into workspace history. |
+| Utility agents, editors and notification providers | 3 | 17 | Check global authority and keep commands, destinations and secrets private. |
+| Runtime overrides and storage maintenance | 2 | 17 | Check organization authority and disclose effects on other users and future cleanup. |
+
 | Entry point | Current behavior | Remaining acceptance check |
 | --- | --- | --- |
-| Workflow creation and YAML import | Both actions are marked reversible. The workflow inverse restores edits to an existing workflow. | Add an inverse safe against later steps and tasks, or hold until one exists. Keep document contents private. |
-| Other settings | The catalog also routes repository configuration, scripts, sets, environments, utility agents, editors, notifications, personal settings, integrations, runtime overrides and storage policy to domain services. | Verify each writable field against its receipt or confirmation path. Preserve read-only validation and redact sensitive values. |
 | Registration | The action table checks that an effect is declared. | Exercise the actual mutation paths. Distinguish orchestration messages and lifecycle events from configuration writes. Require proof of restoration for reversible settings. |
 
 ## Risks

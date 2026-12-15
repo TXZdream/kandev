@@ -73,6 +73,8 @@ Archiving a task can stop its sessions and remove a managed workspace. Restoring
 
 The Assistant also asks before changing an executor or creating or updating an executor profile, including changes made through general settings. Check the executor or profile name and the list of settings involved. The card hides scripts and environment values. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.
 
+The Assistant asks before creating or importing workflows. An import card lists the workflows to add and the duplicate names it will skip. Check the source document before confirming. Imported stages can run instructions when tasks reach them. If someone changes which workflows already exist while the card is open, request a fresh preview. If every name already exists, the Assistant skips the import.
+
 When the Assistant links, unlinks or replaces a pull request or merge request, check the task, repository and review number. A replacement shows the current and proposed links. Confirming changes the task association without merging or closing the review. If a replacement fails, check the task header before retrying. Both links can remain if the code host cannot finish the change or roll it back.
 
 When the Assistant changes review automation, check the linked PRs or MRs and each switch. Auto-merge can merge eligible changes without asking again. Auto-fix and notifications can start agent work. A custom auto-fix prompt applies to the task on the named provider. Its text stays off the card. If confirmation fails, check each provider before retrying. Changes on one provider can succeed even if the other fails.

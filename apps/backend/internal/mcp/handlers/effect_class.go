@@ -22,6 +22,8 @@ const (
 
 // irreversibleActions can have effects that Kandev cannot restore.
 var irreversibleActions = map[string]string{
+	ws.ActionMCPCreateWorkflow:                    "Create workflow",
+	ws.ActionMCPImportWorkflow:                    "Import workflows",
 	ws.ActionMCPUpdateTaskChangeRequestAutomation: "Update review automation",
 	ws.ActionMCPUpdateTaskPRAutomation:            "Update PR automation",
 	ws.ActionMCPUpdateTaskMRAutomation:            "Update MR automation",
@@ -74,7 +76,7 @@ var reversibleActions = []string{
 	ws.ActionMCPRestoreTaskPlanRevision, ws.ActionMCPShowWalkthrough, ws.ActionMCPDeleteWalkthrough,
 	ws.ActionTaskWalkthroughDelete, ws.ActionMCPAskUserQuestion, ws.ActionMCPAskParentQuestion,
 	ws.ActionMCPClarificationTimeout, ws.ActionMCPCancelNativeClarification, ws.ActionMCPAnswerQuestion,
-	ws.ActionMCPCreateWorkflow, ws.ActionMCPUpdateWorkflow, ws.ActionMCPImportWorkflow,
+	ws.ActionMCPUpdateWorkflow,
 	ws.ActionMCPCreateWorkflowStep, ws.ActionMCPUpdateWorkflowStep, ws.ActionMCPReorderWorkflowStep,
 	ws.ActionMCPWriteTaskDocument, ws.ActionMCPMoveTask,
 	ws.ActionMCPUpdateTaskState, ws.ActionMCPTransferTask,

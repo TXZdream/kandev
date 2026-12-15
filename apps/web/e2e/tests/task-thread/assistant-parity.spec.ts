@@ -511,3 +511,71 @@ test("review automation waits for confirmation on the linked MR", async ({
   await expect.poll(async () => (await options()).auto_fix_enabled).toBe(true);
   expect((await options()).auto_merge_enabled).toBe(false);
 });
+
+test("workflow creation and import only add the displayed names", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const workspace_id = seedData.workspaceId;
+  const name = "Release " + workspace_id;
+  const next = "Archive " + workspace_id;
+  const workflows = async () =>
+    (await apiClient.listWorkflows(workspace_id)).workflows.filter(
+      (w) => w.name === name || w.name === next,
+    );
+  const request = async (tool: string, args: Record<string, unknown>) => {
+    const task = await apiClient.createTaskWithAgent(
+      workspace_id,
+      "Prepare delivery",
+      seedData.agentProfileId,
+      {
+        workflow_id: seedData.workflowId,
+        workflow_step_id: seedData.startStepId,
+        repository_ids: [seedData.repositoryId],
+        description: [
+          `e2e:mcp:kandev-configuration:${tool}(${JSON.stringify(args)})`,
+          'e2e:message("Workflow request finished")',
+        ].join("\n"),
+      },
+    );
+    await waitForAgentMessage(apiClient, task.session_id!, "Workflow request finished", 30_000);
+    await testPage.goto(`/t/${task.id}`);
+    const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+    await expect(card).toContainText(name);
+    await expect(card).not.toContainText("Private notes");
+    return card;
+  };
+  try {
+    const create = await request("create_workflow_kandev", {
+      workspace_id,
+      name,
+      description: "Private notes",
+    });
+    expect(await workflows()).toHaveLength(0);
+    await create.getByTestId("hold-confirm").click();
+    await expect.poll(async () => (await workflows()).length).toBe(1);
+    const document = JSON.stringify({
+      type: "kandev_workflow",
+      version: 1,
+      workflows: [name, next].map((title) => ({
+        name: title,
+        description: "Private notes",
+        steps: [{ name: "Prepare", position: 0, color: "#3b82f6", is_start_step: true }],
+      })),
+    });
+    const imported = await request("import_workflow_kandev", { workspace_id, document });
+    await expect(imported).toContainText("Already exists, will skip " + name);
+    await expect(imported).toContainText("Import " + next);
+    await assertNoDocumentHorizontalOverflow(testPage);
+    expect(await workflows()).toHaveLength(1);
+    await testPage.reload();
+    await imported.getByTestId("hold-confirm").click();
+    await expect
+      .poll(async () => (await workflows()).map((w) => w.name).sort())
+      .toEqual([next, name]);
+  } finally {
+    for (const workflow of await workflows()) await apiClient.deleteWorkflow(workflow.id);
+  }
+});
