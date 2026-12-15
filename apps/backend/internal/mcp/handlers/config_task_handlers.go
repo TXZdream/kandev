@@ -688,6 +688,8 @@ func (h *Handlers) handleDeleteTask(ctx context.Context, msg *ws.Message) (*ws.M
 	return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{keySuccess: true})
 }
 
+const keyAlreadyArchived = "already_archived"
+
 func (h *Handlers) handleArchiveTask(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 	taskID, err := unmarshalStringField(msg.Payload, "task_id")
 	if err != nil {
@@ -706,7 +708,7 @@ func (h *Handlers) handleArchiveTask(ctx context.Context, msg *ws.Message) (*ws.
 	}
 
 	if h.handoffSvc != nil {
-		out, err := h.handoffSvc.ArchiveTaskTree(ctx, taskID, false)
+		out, err := h.archiveTaskInScope(ctx, taskID)
 		if err != nil {
 			var postCommitErr *service.CascadePostCommitError
 			if !errors.As(err, &postCommitErr) {
@@ -723,7 +725,7 @@ func (h *Handlers) handleArchiveTask(ctx context.Context, msg *ws.Message) (*ws.
 		}
 		response := map[string]interface{}{keySuccess: true}
 		if out != nil && len(out.ArchivedTaskIDs) == 0 && len(out.SkippedTaskIDs) > 0 {
-			response["already_archived"] = true
+			response[keyAlreadyArchived] = true
 		}
 		return ws.NewResponse(msg.ID, msg.Action, response)
 	}
@@ -735,7 +737,7 @@ func (h *Handlers) handleArchiveTask(ctx context.Context, msg *ws.Message) (*ws.
 		if errors.Is(err, service.ErrTaskAlreadyArchived) {
 			return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{
 				keySuccess:         true,
-				"already_archived": true,
+				keyAlreadyArchived: true,
 			})
 		}
 		var postCommitErr *service.CascadePostCommitError

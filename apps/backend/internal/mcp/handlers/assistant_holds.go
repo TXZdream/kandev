@@ -13,6 +13,7 @@ import (
 	"github.com/kandev/kandev/internal/auth/authn"
 	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
+	"github.com/kandev/kandev/internal/task/service"
 	workflowmodels "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
@@ -58,6 +59,9 @@ func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.M
 	principal, ok := mcpscope.PrincipalFromContext(ctx)
 	if !ok || !holdsInteractiveSurface(principal.Surface) {
 		return nil, nil
+	}
+	if msg.Action == ws.ActionMCPArchiveTask {
+		return h.holdTaskArchive(ctx, msg, principal)
 	}
 	if msg.Action == ws.ActionMCPCreateExecutorProfile || msg.Action == ws.ActionMCPUpdateExecutorProfile {
 		return h.holdExecutorChange(ctx, msg, principal)
@@ -299,4 +303,37 @@ func (h *Handlers) deliverHoldOutcome(ctx context.Context, hold *workflowmodels.
 		hold.ResolvedBy, false, nil); err != nil {
 		h.logger.Warn("failed to deliver held action outcome", zap.String("hold_id", hold.ID), zap.Error(err))
 	}
+}
+
+// Archive can stop running sessions and release a managed worktree. Restoring
+// the task row does not restore those resources.
+func (h *Handlers) holdTaskArchive(ctx context.Context, msg *ws.Message, principal mcpscope.Principal) (*ws.Message, error) {
+	id, err := unmarshalStringField(msg.Payload, "task_id")
+	if err != nil || id == "" {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "task_id is required", nil)
+	}
+	if h.taskSvc == nil || h.handoffSvc == nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Task archive is unavailable", nil)
+	}
+	task, err := h.taskSvc.GetTask(ctx, id)
+	if err != nil || task == nil || task.WorkspaceID != principal.WorkspaceID {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "Task unavailable in this workspace", nil)
+	}
+	if task.ArchivedAt != nil {
+		return ws.NewResponse(msg.ID, msg.Action, map[string]bool{keySuccess: true, keyAlreadyArchived: true})
+	}
+	return h.storeAssistantHold(ctx, msg, principal, irreversibleActions[msg.Action], []workflowmodels.HoldObject{{Kind: "task", ID: task.ID, Name: task.Title}})
+}
+
+func (h *Handlers) archiveTaskInScope(ctx context.Context, taskID string) (*service.CascadeOutcome, error) {
+	if ctx.Value(holdConfirmedKey{}) == nil {
+		return h.handoffSvc.ArchiveTaskTree(ctx, taskID, false)
+	}
+	principal, ok := mcpscope.PrincipalFromContext(ctx)
+	return h.handoffSvc.ArchiveTaskTreeForExternalManagement(ctx, taskID, false, func(_ context.Context, id, workspaceID string) error {
+		if !ok || id != taskID || workspaceID != principal.WorkspaceID {
+			return errors.New("archive target moved outside the confirmed workspace")
+		}
+		return nil
+	})
 }

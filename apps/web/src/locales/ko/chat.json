@@ -260,5 +260,6 @@
   "changeReceiptDefaultAgentCleared": "{{workspace}}의 기본 에이전트를 해제함",
   "changeReceiptWorkspaceUpdated": "워크스페이스 “{{workspace}}” 업데이트 완료",
   "changeReceiptConfigAgent": "기본 설정 에이전트",
-  "changeReceiptEnvironment": "기본 환경"
+  "changeReceiptEnvironment": "기본 환경",
+  "holdArchiveEffects": "보관하면 진행 중인 세션이 중지되고 관리형 워크스페이스가 삭제될 수 있습니다. 작업을 복원해도 해당 작업 내용은 복구되지 않습니다."
 }

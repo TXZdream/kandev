@@ -247,12 +247,12 @@ cross-cutting requirements before closing the initiative.
   reorder, workflow settings, task fields, stage and workflow moves,
   repository comparison bases, workspace settings, agent profile
   preferences, profile MCP enablement and agent MCP support. Confirmation covers
-  six deletion actions, executor profile creation and updates, executor
+  task archival, six deletion actions, executor profile creation and updates, executor
   settings changes, mixed profile updates, MCP server replacement and
   attended plugin writes, agent MCP path changes and agent profile creation.
   Work orders 01 and 02 remain open. All six workspace catalog
-  fields share one receipt and inverse. Audit repository selection,
-  source attachment and task tree archival.
+  fields share one receipt and inverse. Audit repository selection and
+  source attachment.
   Registration alone cannot verify that contract. Keep live application scoped to workflow
   stage agent and model changes as agreed with the user.
 - **Visual coverage (005).** Deletion confirmations passed desktop and

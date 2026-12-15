@@ -653,9 +653,21 @@ test("task listing, movement, archive and deletion use config-mode MCP", async (
     await expect(receipt).toHaveAttribute("data-status", "undone");
     expect(await readAttachment()).toMatchObject({ id: attachment.id, base_branch: "main" });
   });
-  await test.step("agent can archive a task", async () => {
-    const { tasks } = await apiClient.listTasks(seedData.workspaceId);
-    expect(tasks.find((t) => t.id === archived.id)).toBeUndefined();
+  await test.step("archive waits for confirmation and explains workspace cleanup", async () => {
+    const exists = async () =>
+      (await apiClient.listTasks(seedData.workspaceId)).tasks.some(
+        (task) => task.id === archived.id,
+      );
+    const archive = testPage
+      .getByTestId("task-thread-decisions")
+      .getByTestId("confirmation-card")
+      .filter({ hasText: "Archivable Task" });
+    await expect(archive).toContainText("Archive task");
+    await expect(archive).toContainText("may remove a managed workspace");
+    expect(await exists()).toBe(true);
+    await archive.getByTestId("hold-confirm").click();
+    await expect(archive).toHaveCount(0);
+    await expect.poll(exists).toBe(false);
   });
   await test.step("task deletion waits for confirmation in Today", async () => {
     await testPage.reload();

@@ -8,6 +8,7 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.invoke_plugin_tool": "chat:holdActionRunPluginTool",
   "mcp.create_executor_profile": "chat:holdActionCreateExecutorProfile",
   "mcp.update_executor_profile": "chat:holdActionUpdateExecutorProfile",
+  "mcp.archive_task": "tasks:archiveTask",
   "mcp.delete_task": "chat:holdActionDeleteTask",
   "mcp.delete_workflow": "chat:holdActionDeleteWorkflow",
   "mcp.delete_workflow_step": "chat:holdActionDeleteWorkflowStep",

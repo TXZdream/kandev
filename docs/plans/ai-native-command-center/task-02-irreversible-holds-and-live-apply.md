@@ -164,3 +164,11 @@ Chromium verified profile creation only after confirmation, independent
 undo of the MCP support switch and cancellation of a private path change.
 The cancellation card did not expose the proposed path and the stored
 path remained unchanged.
+
+Task archive in an attended conversation waits for confirmation because
+it can stop sessions and release managed workspaces. Replay uses the
+workspace-fenced archive path for the named task only. Already archived
+tasks remain no-ops. Handler tests covered cross-workspace denial, replay
+through the handoff service, duplicate requests and automation behavior.
+Chromium confirmed the task was still active while the cleanup warning
+was visible, then verified its removal after confirmation.

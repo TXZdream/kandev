@@ -207,8 +207,9 @@ workspace_changes:
   than on the agentctl tool registration. Registering an unclassed action
   panics at startup, so a new tool cannot silently bypass the hold.
 - `irreversible` covers deletion of a task, workflow, workflow step, agent
-  profile, executor profile or task plan. It also covers creating and
-  updating executor profiles, which can change where and how commands run.
+  profile, executor profile or task plan. Archive can stop sessions and
+  release worktrees, so confirmation binds the task to its workspace.
+  Creating and updating executor profiles also require confirmation.
   The card lists the target and field names. The private request captures
   the observed executor or profile version. Confirmation checks that version
   before applying the change. Profile updates also use the existing

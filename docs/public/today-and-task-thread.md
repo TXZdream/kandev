@@ -67,6 +67,8 @@ Select **Change history** in the Today header to see workspace changes, newest f
 
 Deleting a task, workflow, workflow step, agent profile, executor profile, or task plan cannot be undone. When the Assistant wants to do one of these, it stops and shows a card marked **Needs confirmation** instead.
 
+Archiving a task can stop its sessions and remove a managed workspace. Restoring the task cannot bring back that work. In a conversation, the Assistant asks before archiving the named task. Its subtasks stay where they are.
+
 The Assistant also asks before changing an executor or creating or updating an executor profile, including changes made through general settings. Check the executor or profile name and the list of settings involved. The card hides scripts and environment values. If the executor or profile has changed since the request, ask the Assistant to prepare a fresh change.
 
 Creating an agent profile requires confirmation. Check the agent, the new profile name and the automatic approval choice before confirming. You can also cancel to keep the existing profiles.

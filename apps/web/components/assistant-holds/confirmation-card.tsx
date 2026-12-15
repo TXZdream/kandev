@@ -85,7 +85,11 @@ export function ConfirmationCard({
       {names && <p className="mt-1 break-words text-sm text-muted-foreground">{names}</p>}
       {outcomeKey === null ? (
         <>
-          <p className="mt-1 text-xs text-muted-foreground">{t("chat:holdIrreversible")}</p>
+          <p className="mt-1 text-xs text-muted-foreground">
+            {hold.action === "mcp.archive_task"
+              ? t("chat:holdArchiveEffects")
+              : t("chat:holdIrreversible")}
+          </p>
           <HoldActions hold={hold} />
         </>
       ) : (

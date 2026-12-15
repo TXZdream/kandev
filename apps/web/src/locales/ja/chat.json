@@ -260,5 +260,6 @@
   "changeReceiptDefaultAgentCleared": "{{workspace}} の既定のエージェントを解除しました",
   "changeReceiptWorkspaceUpdated": "ワークスペース「{{workspace}}」を更新しました",
   "changeReceiptConfigAgent": "既定の設定エージェント",
-  "changeReceiptEnvironment": "既定の環境"
+  "changeReceiptEnvironment": "既定の環境",
+  "holdArchiveEffects": "アーカイブすると実行中のセッションは停止し、管理対象のワークスペースが削除されることがあります。タスクを復元しても作業内容は戻りません。"
 }

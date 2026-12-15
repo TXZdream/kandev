@@ -260,5 +260,6 @@
   "changeReceiptDefaultAgentCleared": "Default agent for {{workspace}} cleared",
   "changeReceiptWorkspaceUpdated": "Updated workspace “{{workspace}}”",
   "changeReceiptConfigAgent": "Default configuration agent",
-  "changeReceiptEnvironment": "Default environment"
+  "changeReceiptEnvironment": "Default environment",
+  "holdArchiveEffects": "Archiving stops active sessions and may remove a managed workspace. Restoring the task cannot recover that work."
 }

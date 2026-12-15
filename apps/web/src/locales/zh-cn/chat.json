@@ -260,5 +260,6 @@
   "changeReceiptDefaultAgentCleared": "已清除 {{workspace}} 的默认智能体",
   "changeReceiptWorkspaceUpdated": "已更新工作区“{{workspace}}”",
   "changeReceiptConfigAgent": "默认配置智能体",
-  "changeReceiptEnvironment": "默认环境"
+  "changeReceiptEnvironment": "默认环境",
+  "holdArchiveEffects": "归档会停止运行中的会话，还可能删除托管工作区。恢复任务无法找回这些工作内容。"
 }

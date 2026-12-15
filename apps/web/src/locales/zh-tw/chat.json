@@ -260,5 +260,6 @@
   "changeReceiptDefaultAgentCleared": "已清除 {{workspace}} 的預設代理程式",
   "changeReceiptWorkspaceUpdated": "已更新工作區「{{workspace}}」",
   "changeReceiptConfigAgent": "預設設定代理程式",
-  "changeReceiptEnvironment": "預設環境"
+  "changeReceiptEnvironment": "預設環境",
+  "holdArchiveEffects": "封存會停止執行中的工作階段，並可能刪除受管理的工作區。還原任務無法復原這些工作內容。"
 }

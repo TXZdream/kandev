@@ -260,5 +260,6 @@
   "changeReceiptDefaultAgentCleared": "Agente predefinido de {{workspace}} removido",
   "changeReceiptWorkspaceUpdated": "Espaço de trabalho «{{workspace}}» atualizado",
   "changeReceiptConfigAgent": "Agente de configuração predefinido",
-  "changeReceiptEnvironment": "Ambiente predefinido"
+  "changeReceiptEnvironment": "Ambiente predefinido",
+  "holdArchiveEffects": "O arquivo interrompe as sessões ativas e pode eliminar um espaço de trabalho gerido. Restaurar a tarefa não recupera esse trabalho."
 }

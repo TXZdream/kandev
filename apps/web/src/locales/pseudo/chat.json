@@ -260,5 +260,6 @@
   "changeReceiptDefaultAgentCleared": "Ďēƒàũĺţ àĝēńţ ƒōŕ {{workspace}} ćĺēàŕēď",
   "changeReceiptWorkspaceUpdated": "Ũƥďàţēď ŵōŕķśƥàćē “{{workspace}}”",
   "changeReceiptConfigAgent": "Ďēƒàũĺţ ćōńƒĩĝũŕàţĩōń àĝēńţ",
-  "changeReceiptEnvironment": "Ďēƒàũĺţ ēńvĩŕōńḿēńţ"
+  "changeReceiptEnvironment": "Ďēƒàũĺţ ēńvĩŕōńḿēńţ",
+  "holdArchiveEffects": "Àŕćĥĩvĩńĝ śţōƥś àćţĩvē śēśśĩōńś àńď ḿàŷ ŕēḿōvē à ḿàńàĝēď ŵōŕķśƥàćē. Ŕēśţōŕĩńĝ ţĥē ţàśķ ćàńńōţ ŕēćōvēŕ ţĥàţ ŵōŕķ."
 }

@@ -10,6 +10,8 @@ import (
 	"time"
 
 	"github.com/kandev/kandev/internal/common/logger"
+	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/orchestrator/messagequeue"
 	"github.com/kandev/kandev/internal/task/dto"
 	"github.com/kandev/kandev/internal/task/models"
@@ -630,20 +632,34 @@ func TestHandleArchiveTask_MissingTaskID(t *testing.T) {
 func TestHandleArchiveTask_UsesHandoffCascadeWhenConfigured(t *testing.T) {
 	svc, repo := newTestTaskService(t)
 	ctx := context.Background()
-	require.NoError(t, repo.CreateWorkspace(ctx, &models.Workspace{ID: "ws-handoff", Name: "Handoff"}))
-	require.NoError(t, repo.CreateWorkflow(ctx, &models.Workflow{ID: "wf-handoff", WorkspaceID: "ws-handoff", Name: "Board"}))
-	task := &models.Task{ID: "handoff-archive", WorkspaceID: "ws-handoff", WorkflowID: "wf-handoff", Title: "Archive", State: v1.TaskStateTODO}
+	require.NoError(t, repo.CreateWorkspace(ctx, &models.Workspace{ID: "ws-parity", Name: "Handoff"}))
+	require.NoError(t, repo.CreateWorkflow(ctx, &models.Workflow{ID: "wf-handoff", WorkspaceID: "ws-parity", Name: "Board"}))
+	task := &models.Task{ID: "handoff-archive", WorkspaceID: "ws-parity", WorkflowID: "wf-handoff", Title: "Archive", State: v1.TaskStateTODO}
 	require.NoError(t, repo.CreateTask(ctx, task))
 
-	h := &Handlers{
-		taskSvc:    svc,
-		handoffSvc: service.NewHandoffService(repo, repo, nil, nil, nil, testLogger(t)),
-		logger:     testLogger(t).WithFields(),
-	}
+	f := newHoldFixture(t)
+	f.handlers.taskSvc = svc
+	f.handlers.handoffSvc = service.NewHandoffService(repo, repo, nil, nil, nil, testLogger(t))
+	f.dispatcher = ws.NewDispatcher()
+	f.handlers.RegisterHandlers(f.dispatcher)
+	ctx = mcpscope.WithPrincipal(ctx, mcpscope.Principal{
+		WorkspaceID: task.WorkspaceID, CallerTaskID: "caller", CallerSessionID: "session-1", Surface: mcpprofile.SurfaceConfiguration,
+	})
 	msg := makeWSMessage(t, ws.ActionMCPArchiveTask, map[string]string{"task_id": task.ID})
-	resp, err := h.handleArchiveTask(ctx, msg)
+	resp, err := f.dispatcher.Dispatch(ctx, msg)
 	require.NoError(t, err)
-	require.Equal(t, ws.MessageTypeResponse, resp.Type)
+	holdID := holdIDFrom(t, resp)
+	other := mcpscope.WithPrincipal(ctx, mcpscope.Principal{WorkspaceID: "ws-other", CallerTaskID: "foreign", CallerSessionID: "session-2", Surface: mcpprofile.SurfaceKanbanTask})
+	denied, err := f.dispatcher.Dispatch(other, msg)
+	require.NoError(t, err)
+	assertWSError(t, denied, ws.ErrorCodeNotFound)
+	stored, err := repo.GetTask(ctx, task.ID)
+	require.NoError(t, err)
+	require.Nil(t, stored.ArchivedAt)
+	confirmed, err := f.handlers.ConfirmHold(ctx, task.WorkspaceID, holdID)
+	require.NoError(t, err)
+	require.Equal(t, workflowmodels.HoldStatusConfirmed, confirmed.Status)
+	require.Equal(t, []workflowmodels.HoldObject{{ID: task.ID, Kind: "task", Name: task.Title}}, confirmed.Affected)
 
 	var cascadeID string
 	require.NoError(t, repo.DB().QueryRowContext(ctx,
@@ -651,6 +667,9 @@ func TestHandleArchiveTask_UsesHandoffCascadeWhenConfigured(t *testing.T) {
 	if cascadeID == "" {
 		t.Fatal("MCP archive did not use HandoffService cascade path")
 	}
+	again, err := f.dispatcher.Dispatch(ctx, msg)
+	require.NoError(t, err)
+	require.JSONEq(t, `{"success":true,"already_archived":true}`, string(again.Payload))
 }
 
 func TestHandleArchiveTask_InvalidPayload(t *testing.T) {

@@ -20,8 +20,9 @@ const (
 	EffectIrreversible EffectClass = "irreversible"
 )
 
-// irreversibleActions destroy user data that Kandev cannot restore.
+// irreversibleActions can have effects that Kandev cannot restore.
 var irreversibleActions = map[string]string{
+	ws.ActionMCPArchiveTask:           "Archive task",
 	ws.ActionMCPDeleteTask:            "Delete task",
 	ws.ActionMCPDeleteWorkflow:        "Delete workflow",
 	ws.ActionMCPDeleteWorkflowStep:    "Delete workflow step",
@@ -67,7 +68,7 @@ var reversibleActions = []string{
 	ws.ActionMCPCreateWorkflow, ws.ActionMCPUpdateWorkflow, ws.ActionMCPImportWorkflow,
 	ws.ActionMCPCreateWorkflowStep, ws.ActionMCPUpdateWorkflowStep, ws.ActionMCPReorderWorkflowStep,
 	ws.ActionMCPWriteTaskDocument, ws.ActionMCPMoveTask,
-	ws.ActionMCPArchiveTask, ws.ActionMCPUpdateTaskState, ws.ActionMCPTransferTask,
+	ws.ActionMCPUpdateTaskState, ws.ActionMCPTransferTask,
 	ws.ActionMCPAuditTaskTransferAttempt, ws.ActionMCPCreateCanvas, ws.ActionMCPSetCanvasState,
 	ws.ActionMCPPublishCanvas, ws.ActionMCPPublishReviewFindings, ws.ActionTaskReviewCancel,
 	ws.ActionTaskReviewClear, ws.ActionTaskReviewFindingUpdate, ws.ActionTaskReviewRun,
