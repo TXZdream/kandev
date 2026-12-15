@@ -28,7 +28,11 @@ export async function expectLiveJobSurvivesSnapshot(
   let releaseSnapshot!: () => void;
   const started = new Promise<void>((resolve) => (snapshotStarted = resolve));
   const released = new Promise<void>((resolve) => (releaseSnapshot = resolve));
+  let held = false;
   await page.route(`**/api/v1/task-sessions/${sessionId}/background-work`, async (route) => {
+    // Only the first snapshot is held; later reads may already include the job.
+    if (held) return route.continue();
+    held = true;
     const response = await route.fetch();
     expect((await response.json()).workloads).toEqual([]);
     snapshotStarted();
