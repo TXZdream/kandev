@@ -320,6 +320,10 @@ workspace_changes:
   and automation ID. Reuse latest run outcomes, failure links, invalidations
   and independent retries. Link management to /automations. Avoid stale
   counts during workspace switches. Stack columns when narrow.
+- Gate question and PR inputs, counts and PRAttentionStatusBlock on
+  needsYouInbox. Always render independent rows. Derive counts and empty
+  state together. Distinguish idle, loading and error. Respect pagination
+  and treat complete not_configured reads as settled.
 - The shell refreshes holds and failures even without the dedicated Inbox.
   `GET /api/v1/workspaces/:id/tasks/attention` checks access and returns
   blocked and permission task IDs. Exclude archived, ephemeral and non-board

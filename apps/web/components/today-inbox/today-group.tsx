@@ -19,7 +19,7 @@ export function TodayGroup({
 }: {
   id: keyof typeof groupIcons;
   title: string;
-  count: number | null;
+  count: number | string | null;
   children: ReactNode;
 }) {
   const Icon = groupIcons[id];

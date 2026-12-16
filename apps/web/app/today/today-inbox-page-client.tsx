@@ -19,7 +19,11 @@ import {
   TodayGroup,
   TodayRowList,
 } from "@/components/today-inbox/today-group";
-import { TodayNeedsYou, useNeedsYouItems } from "@/components/today-inbox/today-needs-you";
+import {
+  TodayNeedsYou,
+  useTodayAttentionCount,
+  useNeedsYouItems,
+} from "@/components/today-inbox/today-needs-you";
 import { TodayTaskRow } from "@/components/today-inbox/today-task-row";
 import { useTodayTasks } from "@/hooks/domains/today-inbox/use-today-tasks";
 import { useNow } from "@/hooks/use-now";
@@ -117,7 +121,7 @@ function TodayLoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-type Metric = { id: keyof typeof groupIcons; title: string; count: number | null };
+type Metric = { id: keyof typeof groupIcons; title: string; count: number | string | null };
 function Summary({
   metrics,
   onSelect,
@@ -161,6 +165,7 @@ function TodayDashboard({ workspaceId }: { workspaceId: string }) {
   const items = useNeedsYouItems(workspaceId, state.tasks);
   const automations = useTodayAutomations(workspaceId);
   const ready = state.status === "ready";
+  const attentionCount = useTodayAttentionCount(items.length, ready);
   function select(id: Metric["id"]) {
     if (id === "automations") automations.filter(true);
     const target = document.getElementById("today-content-" + id);
@@ -177,7 +182,7 @@ function TodayDashboard({ workspaceId }: { workspaceId: string }) {
         <Summary
           onSelect={select}
           metrics={[
-            { id: "needs-you", title: t("today:needsYou"), count: ready ? items.length : null },
+            { id: "needs-you", title: t("today:needsYou"), count: attentionCount },
             {
               id: "running",
               title: t("today:running"),
@@ -191,7 +196,7 @@ function TodayDashboard({ workspaceId }: { workspaceId: string }) {
         <div className="grid gap-5 @min-[820px]:grid-cols-[3fr_2fr]">
           <div className="min-w-0 space-y-5">
             {ready || items.length > 0 ? (
-              <TodayNeedsYou items={items} allocationRef={scrollRef} />
+              <TodayNeedsYou count={attentionCount} items={items} allocationRef={scrollRef} />
             ) : (
               state.status === "loading" && (
                 <div className="h-28 rounded-xl bg-muted motion-safe:animate-pulse" />

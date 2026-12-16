@@ -36,11 +36,10 @@ export function AppSidebarHomeItem({ collapsed }: { collapsed: boolean }) {
   const today = mode === "kanban" && startupPage !== "threads";
   const count = useAppStore((state) => {
     const visible = state.needsYouInbox.today;
-    return visible && visible.workspaceId === workspaceId
-      ? visible.count
-      : selectAttentionCount(state);
+    if (visible && visible.workspaceId === workspaceId) return visible.count;
+    return state.features.needsYouInbox ? selectAttentionCount(state) : 0;
   });
-  const capped = useAppStore(selectAttentionTruncated);
+  const capped = useAppStore((s) => s.features.needsYouInbox && selectAttentionTruncated(s));
   const homeHref =
     mode === "unknown" ? undefined : homeDestinationHref({ workspaceId, inOffice, startupPage });
 

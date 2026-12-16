@@ -143,7 +143,9 @@ point has fewer powers than another.
 - **AC-TASKS-COMMAND-CENTER-002.14:** Keep one active control per decision.
   Count panel-owned actions on Today and restore pending controls on close.
   Remove resolved actions immediately.
-
+- **AC-TASKS-COMMAND-CENTER-002.15:** Omit disabled Inbox sources and
+  controls. Keep other actions usable. Qualify partial counts and show
+  empty only when enabled sources confirm no work remains.
 
 ### REQ-TASKS-COMMAND-CENTER-003: Task Thread without an embedded IDE
 

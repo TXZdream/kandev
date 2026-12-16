@@ -11,10 +11,20 @@ import { PRAttentionStatusBlock } from "@/components/needs-you-inbox/pr-attentio
 import { PRAttentionRow } from "@/components/needs-you-inbox/pr-attention-row";
 import { FailedInboxRow } from "@/components/needs-you-inbox/failed-inbox-row";
 import { NeedsYouInboxRowWithLateAnswer } from "@/components/needs-you-inbox/needs-you-inbox-row-with-late-answer";
-import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
-import { selectPRAttention } from "@/lib/needs-you-inbox/attention-count";
-import { selectNeedsYouInboxBundles } from "@/lib/state/slices/needs-you-inbox/selectors";
-import { selectFailedInboxRows } from "@/lib/state/slices/failed-inbox/selectors";
+import { useTodaySources } from "./use-today-sources";
+import {
+  selectPRAttention,
+  selectTodayAttentionStatus,
+  formatAttentionCountLabel,
+} from "@/lib/needs-you-inbox/attention-count";
+import {
+  selectNeedsYouInboxStatus,
+  selectNeedsYouInboxHasMore,
+} from "@/lib/state/slices/needs-you-inbox/selectors";
+import {
+  selectFailedInboxStatus,
+  selectFailedInboxTruncated,
+} from "@/lib/state/slices/failed-inbox/selectors";
 import { mergeNeedsYou, type NeedsYouItem } from "@/lib/today-inbox/merge-needs-you";
 import { TodayEmptyLine, TodayGroup } from "./today-group";
 
@@ -48,14 +58,59 @@ function NeedsYouRow({
   }
 }
 
-export function useNeedsYouItems(workspaceId: string | null, tasks: Task[]) {
-  const bundles = useAppStore(selectNeedsYouInboxBundles);
-  const failedRows = useAppStore(selectFailedInboxRows);
-  const prTasks = useAppStore((state) => selectPRAttention(state).tasks);
-  const holds = useOpenAssistantHolds(workspaceId);
+export function useNeedsYouItems(workspaceId: string, tasks: Task[]) {
+  const { bundles, holds, failedRows, prTasks } = useTodaySources(workspaceId);
   return useMemo(
     () => mergeNeedsYou({ bundles, holds, failedRows, prTasks, tasks }),
     [bundles, holds, failedRows, prTasks, tasks],
+  );
+}
+
+export function useTodayAttentionCount(total: number, ready: boolean) {
+  const status = useAppStore(selectTodayAttentionStatus);
+  if (!ready || status === "loading") return total ? total + "+" : null;
+  if (status === "incomplete" || status === "truncated")
+    return formatAttentionCountLabel(total, status === "incomplete", true) ?? "!";
+  return total;
+}
+
+function InboxStatus() {
+  const { t } = useTranslation();
+  const pr = useAppStore(selectPRAttention);
+  const loading = useAppStore(selectTodayAttentionStatus) === "loading";
+  const questions = useAppStore(selectNeedsYouInboxStatus);
+  const failed = useAppStore(selectFailedInboxStatus);
+  const moreQuestions = useAppStore(selectNeedsYouInboxHasMore);
+  const moreFailures = useAppStore(selectFailedInboxTruncated);
+  const retry = useAppStore((s) => s.requestNeedsYouInboxRetry);
+  return (
+    <>
+      {loading && (
+        <p role="status" className="text-xs text-muted-foreground">
+          {t("common:loading")}
+        </p>
+      )}
+      {(pr.status === "ready" || pr.status === "error") && <PRAttentionStatusBlock />}
+      {questions === "error" && (
+        <p role="alert" className="text-sm">
+          {t("needsYouInbox:errorDescription")}{" "}
+          <button
+            type="button"
+            className="min-h-11 cursor-pointer underline"
+            onClick={() => retry()}
+          >
+            {t("needsYouInbox:retry")}
+          </button>
+        </p>
+      )}
+      {failed === "error" && (
+        <p role="alert" className="text-sm">
+          {t("failedInbox:errorDescription")}
+        </p>
+      )}
+      {moreQuestions && <p className="text-sm">{t("needsYouInbox:truncatedNotice")}</p>}
+      {moreFailures && <p className="text-sm">{t("failedInbox:truncatedNotice")}</p>}
+    </>
   );
 }
 
@@ -84,26 +139,28 @@ function Decision({ item }: { item: Extract<NeedsYouItem, { kind: "hold" }> }) {
  */
 export function TodayNeedsYou({
   allocationRef,
+  count,
   items,
 }: {
   allocationRef: RefObject<HTMLElement | null>;
+  count: number | string | null;
   items: NeedsYouItem[];
 }) {
   const { t } = useTranslation();
-  const count = items.length;
+  const enabled = useAppStore((s) => s.features.needsYouInbox);
   return (
     <TodayGroup id="needs-you" title={t("today:needsYou")} count={count}>
-      <PRAttentionStatusBlock>
-        {items.length > 0 && (
-          <div className="grid grid-cols-1 gap-3" data-testid="today-needs-you-list">
-            {items.map((item) => (
-              <div key={item.key} className={`min-w-0 rounded-lg ${slipClasses[item.kind]}`}>
-                <NeedsYouRow item={item} allocationRef={allocationRef} />
-              </div>
-            ))}
-          </div>
-        )}
-      </PRAttentionStatusBlock>
+      {enabled && <InboxStatus />}
+      {items.length > 0 && (
+        <div className="grid grid-cols-1 gap-3" data-testid="today-needs-you-list">
+          {items.map((item) => (
+            <div key={item.key} className={`min-w-0 rounded-lg ${slipClasses[item.kind]}`}>
+              <NeedsYouRow item={item} allocationRef={allocationRef} />
+            </div>
+          ))}
+        </div>
+      )}
+
       {count === 0 && <TodayEmptyLine>{t("today:nothingNeedsYou")}</TodayEmptyLine>}
     </TodayGroup>
   );

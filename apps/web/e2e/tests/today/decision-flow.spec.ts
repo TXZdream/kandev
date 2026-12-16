@@ -270,3 +270,47 @@ for (const colorScheme of ["light", "dark"] as const) {
     );
   });
 }
+
+test("Today omits disabled Inbox status and keeps blocked tasks", async ({
+  testPage,
+  backend,
+  apiClient,
+  seedData,
+}) => {
+  test.setTimeout(90000);
+  await backend.restart({ KANDEV_FEATURES_NEEDS_YOU_INBOX: "false" });
+  try {
+    await testPage.goto("/");
+    const section = testPage.getByTestId("today-group-needs-you");
+    await expect(section).toContainText("Nothing needs you right now.");
+    await expect(testPage.getByTestId("today-inbox-link")).toHaveCount(0);
+    await expect(section.getByTestId("pr-attention-status")).toHaveCount(0);
+    await apiClient.seedTask(seedData.workspaceId, "Waiting for input", {
+      workflow_id: seedData.workflowId,
+      workflow_step_id: seedData.startStepId,
+      state: "BLOCKED",
+    });
+    await testPage.reload();
+    await expect(section).toContainText("Waiting for input");
+    await expect(section.getByTestId("pr-attention-status")).toHaveCount(0);
+    await expect(testPage.getByTestId("today-toggle-needs-you")).toContainText("1");
+  } finally {
+    await backend.restart();
+  }
+});
+test("Today suppresses the empty message until a failed PR read recovers", async ({ testPage }) => {
+  const url = "**/github/inbox-attention?*";
+  await testPage.route(url, (route) =>
+    route.fulfill({ status: 503, json: { error: "unavailable" } }),
+  );
+  await testPage.goto("/");
+  const section = testPage.getByTestId("today-group-needs-you");
+  const status = section.getByTestId("pr-attention-status");
+  await expect(status).toHaveAttribute("data-read-status", "error");
+  await expect(section).not.toContainText("Nothing needs you right now.");
+  await expect(testPage.getByTestId("today-toggle-needs-you")).toContainText("!");
+  await testPage.unroute(url);
+  await status.getByRole("button", { name: "Retry" }).click();
+  await expect(section).toContainText("Nothing needs you right now.");
+  await expect(status).toHaveCount(0);
+});

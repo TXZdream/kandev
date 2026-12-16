@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { createAppStore } from "@/lib/state/store";
 import { attentionPage } from "@/lib/state/slices/pr-attention/test-helpers";
 import {
+  selectTodayAttentionStatus,
   selectAttentionCount,
   selectAttentionIncomplete,
   selectAttentionTruncated,
@@ -126,4 +127,48 @@ it("shows incomplete attention when the boot scan ends before finding any PR row
       selectAttentionTruncated(state),
     ),
   ).toBe("!");
+});
+
+it("distinguishes disabled Today sources, initial reads, partial evidence and workspace changes", () => {
+  const store = createAppStore({ workspaces: { activeId: "w1", items: [] } });
+  const status = () => selectTodayAttentionStatus(store.getState());
+  const s = store.getState();
+  s.setPRAttentionError("w1", s.beginPRAttentionRead("w1"));
+  expect(status()).toBe("disabled");
+  store.setState({ features: { ...s.features, needsYouInbox: true } });
+  expect(status()).toBe("incomplete");
+  const pr = s.beginPRAttentionRead("w1");
+  expect(status()).toBe("loading");
+  s.setNeedsYouInboxPage("w1", s.beginNeedsYouInboxRead("w1"), {
+    bundles: [],
+    count: 0,
+    hiddenCount: 0,
+    nextSnoozeExpiry: null,
+    hasMore: false,
+  });
+  s.setFailedInboxPage("w1", s.beginFailedInboxRead("w1"), {
+    rows: [],
+    count: 0,
+    truncated: false,
+  });
+  s.setPRAttentionPage("w1", pr, attentionPage({ has_more: true }));
+  expect(status()).toBe("truncated");
+  s.setPRAttentionPage(
+    "w1",
+    s.beginPRAttentionRead("w1"),
+    attentionPage({ tasks: [], count: 0, complete: true, health: { state: "not_configured" } }),
+  );
+  expect(status()).toBe("ready");
+  s.clearPRAttention();
+  s.seedPRAttentionBoot({
+    workspaceId: "w1",
+    count: 1,
+    complete: true,
+    hasMore: false,
+    health: { state: "ready" },
+  });
+  s.beginPRAttentionRead("w1");
+  expect(status()).toBe("loading");
+  store.setState({ workspaces: { ...s.workspaces, activeId: "w2" } });
+  expect(status()).toBe("loading");
 });
