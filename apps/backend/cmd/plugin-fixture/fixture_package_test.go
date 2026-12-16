@@ -77,7 +77,9 @@ func TestFixtureManifest_ParsesAndValidates(t *testing.T) {
 	require.Equal(t, "pull_request", m.ReferenceSources[0].Kind)
 	require.Len(t, m.AgentTools, 3)
 	require.Equal(t, "test_echo", m.AgentTools[0].Name)
-	require.Equal(t, []string{manifest.AgentToolSurfaceAutomation}, m.AgentTools[1].Surfaces)
+	for _, tool := range m.AgentTools[1:] {
+		require.ElementsMatch(t, []string{manifest.AgentToolSurfaceAutomation, manifest.AgentToolSurfaceKanban}, tool.Surfaces)
+	}
 	require.Equal(t, "list_findings", m.AgentTools[1].Name)
 	require.Equal(t, "complete_report", m.AgentTools[2].Name)
 

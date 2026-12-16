@@ -1,18 +1,6 @@
-import type { Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test-base";
-import { openQuickChatSetup, selectAgentIfNeeded } from "../chat/quick-chat-helpers";
+import { entries, openConversation, sendFromToday } from "./conversation-helpers";
 import { KanbanPage } from "../../pages/kanban-page";
-
-async function sendFromToday(testPage: Page, prompt: string) {
-  await testPage.goto("/");
-  await testPage.getByTestId("today-composer-input").fill(prompt);
-  await testPage.getByTestId("today-composer-send").click();
-  const panel = testPage.getByTestId("quick-chat-panel");
-  await expect(panel.getByTestId("task-description-input")).toHaveValue(prompt);
-  await selectAgentIfNeeded(panel, testPage);
-  await panel.getByTestId("quick-chat-send").click();
-  return panel;
-}
 
 test("Today creates a task card after a lookup and the Board reflects the task", async ({
   testPage,
@@ -110,14 +98,14 @@ test("Today changes a workflow and undoes the new stage from the assistant", asy
   ).toBe(false);
 });
 
-for (const entry of ["Today", "Board", "Task Thread"]) {
+for (const entry of entries) {
   test(`${entry} applies a mixed workflow edit and holds creation separately`, async ({
     testPage,
     apiClient,
     seedData,
   }) => {
     test.setTimeout(90_000);
-    const { workspaceId, workflowId, startStepId, agentProfileId, repositoryId } = seedData;
+    const { workspaceId } = seedData;
     const original = await apiClient.createWorkflow(workspaceId, "Before delivery");
     const changes = { name: "Delivery review", description: "Check the release notes" };
     const target = {
@@ -131,34 +119,11 @@ for (const entry of ["Today", "Board", "Task Thread"]) {
       `e2e:mcp:kandev-configuration:create_workflow_kandev(${JSON.stringify(create)})`,
       'e2e:message("Workflow requests finished")',
     ].join("\n");
-    const openConversation = async () => {
-      if (entry === "Today") return sendFromToday(testPage, prompt);
-      if (entry === "Board") {
-        const panel = await openQuickChatSetup(testPage);
-        await selectAgentIfNeeded(panel, testPage);
-        await panel.getByTestId("task-description-input").fill(prompt);
-        await panel.getByTestId("quick-chat-send").click();
-        return panel;
-      }
-      const task = await apiClient.createTaskWithAgent(
-        workspaceId,
-        "Review delivery",
-        agentProfileId,
-        {
-          workflow_id: workflowId,
-          workflow_step_id: startStepId,
-          repository_ids: [repositoryId],
-          description: prompt,
-        },
-      );
-      await testPage.goto(`/t/${task.id}`);
-      return testPage.getByTestId("task-thread");
-    };
     const workflows = async () => (await apiClient.listWorkflows(workspaceId)).workflows;
     const created = async () => (await workflows()).filter((item) => item.name === create.name);
     const edited = async () => (await workflows()).find((item) => item.id === original.id);
     try {
-      const panel = await openConversation();
+      const panel = await openConversation(entry, testPage, apiClient, seedData, prompt);
       const receipt = panel.getByTestId("change-receipt").filter({ hasText: changes.name });
       await expect(receipt).toContainText(changes.description, { timeout: 30_000 });
       await expect(receipt).toContainText(original.name);

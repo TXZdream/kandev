@@ -34,3 +34,18 @@ export async function installPluginArchive(
   await expect(page.getByTestId("install-plugin-dialog")).toBeHidden({ timeout: 30_000 });
   await expect(page.getByTestId(`plugin-row-${pluginId}`)).toBeVisible({ timeout: 30_000 });
 }
+
+export async function saveFixtureSettings(testPage: Page): Promise<void> {
+  const saveBar = testPage.getByTestId("settings-floating-save");
+  await saveBar.getByRole("button", { name: "Save changes" }).click();
+  await expect(saveBar).toHaveAttribute("data-status", "saved", { timeout: 15_000 });
+}
+
+export async function configureFixturePlugin(testPage: Page): Promise<void> {
+  await installFixturePlugin(testPage);
+  await testPage.goto(`/settings/plugins/${PLUGIN_ID}`);
+  const tokenInput = testPage.getByTestId("plugin-config-field-api_token").locator("input");
+  await tokenInput.fill("plugin-tools-e2e");
+  await saveFixtureSettings(testPage);
+  await expect(tokenInput).toHaveValue("********", { timeout: 15_000 });
+}

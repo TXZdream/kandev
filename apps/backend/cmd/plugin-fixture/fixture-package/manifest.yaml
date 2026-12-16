@@ -253,8 +253,8 @@ agent_tools:
       destructive_hint: false
       idempotent_hint: true
   - name: list_findings
-    description: Lists findings in the workspace for private automations
-    surfaces: [automation]
+    description: Lists findings in the workspace
+    surfaces: [automation, kanban-task]
     input_schema:
       type: object
       additionalProperties: false
@@ -279,8 +279,8 @@ agent_tools:
       destructive_hint: false
       idempotent_hint: true
   - name: complete_report
-    description: Records a completed report from a private automation
-    surfaces: [automation]
+    description: Records a completed report
+    surfaces: [automation, kanban-task]
     input_schema:
       type: object
       additionalProperties: false

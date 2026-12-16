@@ -374,7 +374,10 @@ reversible. The last column records audit results and remaining checks.
 Today, Board and Task Thread passed the same mixed workflow update,
 Undo and separate creation approval on desktop and mobile. The direct
 and generic workflow tools distinguish viewers from owners on both MCP
-surfaces. Extend these checks to other settings and plugins. Keep
+surfaces. All three entry points also passed a plugin read and a
+separately confirmed write on desktop and mobile. The plugin process
+recorded the original conversation identity. Compare remaining settings
+and permission denials across the same entry points. Keep
 workflow session changes pending until acknowledged. Undo now retires
 outstanding acknowledgements and restores the model and options in the
 launch input for stopped sessions. Desktop and mobile Chromium verified a

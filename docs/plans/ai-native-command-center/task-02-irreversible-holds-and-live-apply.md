@@ -136,6 +136,11 @@ environment values and omit operator settings from the profile response.
 
 The plugin RPC test exercised a read-only tool, an unannotated
 write, rejection after a policy change and replay of the original arguments.
+In `today/plugin-approval.spec.ts`, desktop and mobile Chromium each
+invoked the installed fixture plugin from Today, Board and Task Thread.
+The plugin recorded the read immediately. Neither the card nor the public
+hold list exposed the report body. The write reached the plugin only on
+approval, with the original workspace, task, session and report body.
 The backend tests check that scripts and plugin arguments stay out of public
 hold representations. The workflow database retains the private request while the
 hold is pending or executing. New terminal transitions clear it atomically.
