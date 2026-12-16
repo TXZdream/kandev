@@ -30,11 +30,13 @@ On desktop, **Automations** appears after **Board** by default. Right-click a na
 
 ## Start a task from a goal
 
-Open **Assistant** on Today or Board. The conversation takes the right half of the work area on desktop and opens from the bottom on phones. Select **Full screen** to expand it or **Restore** to return to the previous size. On phones, you can also swipe up or down on the conversation tabs. Closing the panel keeps your draft. Reopen it to continue.
+Open **Assistant** on Today or Board. The conversation takes the right half of the work area on desktop (and remembers your dragged width across reopens) and opens as a bottom sheet on phones. Select **Full screen** to expand it or **Restore** to return to the previous size. On phones, drag the top sheet handle up or down to resize or dismiss the sheet. Pressing **Escape** closes any open overlay or dialog first, then closes the Assistant panel in one keypress. Closing the panel keeps your draft. Reopen it to continue.
 
-Choose an agent if prompted. Type a goal or select a starter to fill the draft, then send it. Follow up in the same conversation or use the plus button to start another. Opening a task card takes you to that task's thread.
+Switch between conversations from the collapsible left **Conversations** sidebar on desktop (open beside the conversation when the panel is wide or full screen, or toggled as an overlay in a narrow split) or from the **Conversations** bottom drawer on phones. Conversations stay sorted by most recent activity. Use the row menu (`...`) or desktop right-click to rename or delete a saved conversation, or use the plus button to start a new one.
 
-A confirmation appears in the active conversation or under **Needs you**. Once resolved, it disappears. Open **Change history** to check recorded changes and available undo actions.
+Choose an agent if prompted. Type a goal or select a starter to fill the draft, then send it. Follow up in the same conversation or start another from the history list. Opening a task card takes you to that task's thread.
+
+A confirmation appears pinned at the top of the active conversation and under **Needs you**. Once resolved, it disappears. Open **Change history** to check recorded changes and available undo actions.
 
 The Assistant creates the task from your words. It chooses:
 
@@ -48,7 +50,7 @@ If the workspace has no repository or workflow yet, the Assistant says so and cr
 
 ## Undo assistant changes
 
-When the Assistant edits a task or its configuration, the conversation shows a receipt under **Changes made in this chat**, with **Undo** beside each change. Receipts cover task titles, descriptions, priorities and states, moves between stages or workflows, stage additions, edits and reordering, and workspace settings. A single workspace edit can change the name, description, default task agent, configuration agent, executor and environment. Undo restores those changes together. A later edit to any of the changed fields blocks the whole undo.
+When the Assistant edits a task or its configuration, the conversation shows a collapsed **Recent changes** disclosure with the count of recorded edits. Expand it to inspect each receipt and select **Undo** beside a change. Receipts cover task titles, descriptions, priorities and states, moves between stages or workflows, stage additions, edits and reordering, and workspace settings. A single workspace edit can change the name, description, default task agent, configuration agent, executor and environment. Undo restores those changes together. A later edit to any of the changed fields blocks the whole undo.
 
 If the Assistant changes the starting stage, **Undo** restores the previous starting stage and keeps later edits to its name and instructions. If someone removed the previous stage or selected a different starting stage, review the current workflow before trying again.
 
@@ -153,21 +155,25 @@ In task conversations, plugin tools that can write data or have no read-only dec
 
 ## Follow a task in its thread
 
-Opening a task shows its thread: one column with the task's state, decisions waiting on you, and the conversation with the agent.
+Opening a task shows its thread: a compact header, any decisions waiting on you pinned at the top, the conversation transcript, and a focused composer.
 
-The header shows:
+The single-row header keeps the task title, state badge, **Conversation | Details** switch, session picker, and task actions visible while leaving the viewport for the conversation. Select **Details** to inspect or act on:
 
-- the task's state and a one-sentence outcome from the agent's latest reply;
+- the one-sentence outcome from the agent's latest reply;
 - links to pull requests and merge requests, with check and review status on hover or tap;
 - a branch link for a single repository when Kandev can match the branch to its upstream on GitHub or GitLab;
 - **Code host unavailable** with the branch name when the task's GitHub or GitLab repository has no signed-in connection;
-- the session picker, task actions, and the workflow stage bar with **Edit stages**.
+- the workflow stage bar with **Edit stages**, plus repository, agent, and task metadata.
 
-On a touch screen, tap the current stage to see all stages in a bottom sheet. Select **Move here** beside an available destination to move the task. Tap a review status in the header to open its details and follow the link to GitHub or GitLab.
+Switching between **Conversation** and **Details** keeps your scroll position, active stream, draft text, and attachments intact.
 
-Questions that need your answer stay above the conversation. You can collapse a question while you read the thread. On desktop, drag the lower edge of the question down to give it more space. After you answer, the thread keeps a record of your reply.
+On a touch screen, open **Details** and tap the current stage to see all stages in a bottom sheet. Select **Move here** beside an available destination to move the task. Tap a review status in Details to open its details and follow the link to GitHub or GitLab.
 
-The conversation folds each agent turn's tool calls into one expandable summary. File edits and per-turn changed files appear as read-only rows with their paths and line counts. Review the code itself on the pull request or merge request.
+Questions and confirmations that need your answer stay pinned above the conversation. You can collapse a question while you read the thread. On desktop, drag the lower edge of the question down to give it more space. After you answer, the thread keeps a record of your reply.
+
+The composer keeps four controls visible by default: attach, model, **Options** (opening session mode, effort, context usage, and related controls in a popover on desktop or a bottom drawer on phones), and send or stop.
+
+The conversation folds each agent turn's tool calls into one expandable summary. File edits and per-turn changed files appear as read-only rows with their paths and line counts. Each message keeps copy, a compact timestamp, and a **More** menu for favorite, raw text, details, and fork. Review the code itself on the pull request or merge request.
 
 Ask the agent to put a preview link on its own line, separated from other text by blank lines. The thread shows the link and its destination host in a card. Open the link to inspect the preview.
 

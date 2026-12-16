@@ -1,7 +1,14 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { IconAlertTriangle, IconArrowBackUp, IconCheck, IconLoader2 } from "@tabler/icons-react";
+import {
+  IconAlertTriangle,
+  IconArrowBackUp,
+  IconCheck,
+  IconChevronDown,
+  IconChevronRight,
+  IconLoader2,
+} from "@tabler/icons-react";
 import type { TFunction } from "i18next";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
@@ -64,7 +71,7 @@ function useRepositoryBaseLabel() {
   };
 }
 
-function describeSettingsChange(change: WorkspaceChange, t: TFunction<"chat">) {
+function describeSettingsChange(change: WorkspaceChange, t: TFunction<"chat">, emptyValue: string) {
   if (change.kind === "github.presets") return t("changeReceiptGitHubPresets");
   if (change.kind === NOTIFICATION_EDIT) return t("changeReceiptNotification");
   if (change.kind === METADATA_EDIT)
@@ -75,8 +82,8 @@ function describeSettingsChange(change: WorkspaceChange, t: TFunction<"chat">) {
   if (change.kind === SET_EDIT)
     return t("changeReceiptSetUpdated", { name: snapshotText(change.after, "set_name") });
   if (change.kind === "integration.default") {
-    const from = snapshotText(change.before, "value") || "∅";
-    const to = snapshotText(change.after, "value") || "∅";
+    const from = snapshotText(change.before, "value") || emptyValue;
+    const to = snapshotText(change.after, "value") || emptyValue;
     switch (snapshotText(change.after, "kind")) {
       case "jira_settings":
         return t("changeReceiptJiraProject", { from, to });
@@ -168,6 +175,7 @@ function describeTaskChange(change: WorkspaceChange, t: TFunction<"chat">) {
 /** One-line localized summary of a journaled change. */
 export function useReceiptSummary(change: WorkspaceChange): string {
   const { t } = useTranslation("chat");
+  const { t: tTask } = useTranslation("task");
   const baseLabel = useRepositoryBaseLabel();
   if (change.kind === "task_repository.base") {
     return t("changeReceiptRepositoryBase", {
@@ -176,7 +184,7 @@ export function useReceiptSummary(change: WorkspaceChange): string {
       to: baseLabel(change.after),
     });
   }
-  const settingsSummary = describeSettingsChange(change, t);
+  const settingsSummary = describeSettingsChange(change, t, tTask("none"));
   if (settingsSummary !== undefined) return settingsSummary;
   if (change.kind === "workflow.update") {
     return t("changeReceiptWorkflowUpdated", { name: snapshotText(change.after, "workflow_name") });
@@ -274,11 +282,12 @@ function EditDetails({ change }: { change: WorkspaceChange }) {
           after = snapshotText(change.after, field);
         }
         if (before === after) return null;
+        const emptyValue = t("task:none");
         return (
           <div key={field} className="flex min-w-0 gap-2 py-0.5">
             <dt className="shrink-0">{label}</dt>
             <dd className="min-w-0 whitespace-pre-wrap break-words">
-              {before || "∅"} → {after || "∅"}
+              {before || emptyValue} → {after || emptyValue}
             </dd>
           </div>
         );
@@ -413,7 +422,7 @@ export function ChangeReceipt({
   );
 }
 
-/** Reversible changes this conversation made, each with its own Undo. */
+/** Reversible changes this conversation made, folded behind one disclosure per session. */
 export function ChangeReceipts({
   sessionId,
   workspaceId,
@@ -425,14 +434,34 @@ export function ChangeReceipts({
   useConversationReceipts(workspaceId ?? activeWorkspace, sessionId, VISIBLE_RECEIPTS);
   const { t } = useTranslation("chat");
   const changes = useAppStore((state) => state.workspaceChanges.bySession[sessionId] ?? EMPTY);
+  const [expandedBySession, setExpandedBySession] = useState<Record<string, boolean>>({});
   if (changes.length === 0) return null;
+  const visible = changes.slice(-VISIBLE_RECEIPTS);
+  const expanded = expandedBySession[sessionId] === true;
+  const Chevron = expanded ? IconChevronDown : IconChevronRight;
   return (
-    <section aria-label={t("changeReceiptLabel")} className="border-t border-border px-3 py-1">
-      <ul>
-        {changes.slice(-VISIBLE_RECEIPTS).map((change) => (
-          <ChangeReceipt key={change.id} change={change} />
-        ))}
-      </ul>
+    <section
+      aria-label={t("changeReceiptLabel")}
+      className="border-b border-border/70 px-3 py-1"
+      data-testid="change-receipts"
+    >
+      <button
+        type="button"
+        aria-expanded={expanded}
+        data-testid="change-receipts-toggle"
+        onClick={() => setExpandedBySession((current) => ({ ...current, [sessionId]: !expanded }))}
+        className="flex min-h-7 w-full cursor-pointer items-center gap-1.5 rounded-sm py-0.5 text-left text-xs font-medium text-muted-foreground transition-colors hover:text-foreground focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11 pointer-coarse:min-h-11"
+      >
+        <Chevron className="size-3.5 shrink-0" aria-hidden="true" />
+        <span>{t("recentChangesCount", { count: visible.length })}</span>
+      </button>
+      {expanded && (
+        <ul className="mt-1 space-y-0.5">
+          {visible.map((change) => (
+            <ChangeReceipt key={change.id} change={change} />
+          ))}
+        </ul>
+      )}
     </section>
   );
 }

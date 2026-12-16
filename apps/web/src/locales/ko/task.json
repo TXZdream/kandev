@@ -2993,5 +2993,13 @@
   "taskThreadOutcomeFailed": "실패",
   "taskThreadOutcomeIdle": "대기 중",
   "taskThreadCodeHostUnavailable": "코드 호스트를 사용할 수 없음",
-  "openTaskSwitcherFor": "작업 전환기 열기: {{title}}"
+  "openTaskSwitcherFor": "작업 전환기 열기: {{title}}",
+  "conversation": "대화",
+  "taskDetailsOutcome": "결과",
+  "taskDetailsStages": "단계",
+  "taskDetailsCodeHost": "코드 호스트",
+  "taskDetailsInfo": "작업 정보",
+  "composerOptions": "옵션",
+  "messageMoreActions": "더 많은 작업",
+  "cancelTurnFailed": "에이전트 응답 중지에 실패했습니다"
 }

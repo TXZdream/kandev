@@ -8,6 +8,7 @@ import {
   IconCode,
   IconChevronLeft,
   IconChevronRight,
+  IconDots,
   IconEyeCode,
   IconHourglass,
   IconInfoCircle,
@@ -33,7 +34,6 @@ import {
   DialogFooter,
   DialogHeader,
   DialogTitle,
-  DialogTrigger,
 } from "@kandev/ui/dialog";
 import {
   Drawer,
@@ -41,17 +41,27 @@ import {
   DrawerDescription,
   DrawerHeader,
   DrawerTitle,
-  DrawerTrigger,
 } from "@kandev/ui/drawer";
+import {
+  DropdownMenu,
+  DropdownMenuContent,
+  DropdownMenuItem,
+  DropdownMenuLabel,
+  DropdownMenuSeparator,
+  DropdownMenuTrigger,
+} from "@kandev/ui/dropdown-menu";
 import { useTouchDrawer } from "@/hooks/use-compact-task-chrome";
 import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { forkConversation } from "@/lib/services/session-launch-service";
 import { generateUUID } from "@/lib/uuid";
 
-const ACTION_BUTTON_SIZE = "h-5 w-5 p-1";
-const ACTION_BUTTON_HOVER = "hover:bg-muted rounded";
+const ACTION_BUTTON_SIZE =
+  "inline-flex size-6 items-center justify-center p-1 max-md:size-11 max-md:p-2.5 pointer-coarse:size-11 pointer-coarse:p-2.5";
+const ACTION_BUTTON_HOVER =
+  "hover:bg-muted rounded cursor-pointer text-muted-foreground hover:text-foreground";
 const ACTION_BUTTON_TRANSITION = "transition-colors duration-200";
+const MENU_ITEM_TOUCH = "min-h-7 cursor-pointer max-md:min-h-11 pointer-coarse:min-h-11";
 const FORK_CONVERSATION_LABEL = "task:forkConversation";
 // The JS value `null`, rendered verbatim in the debug-metadata dialog. Not copy.
 const NULL_LITERAL = "null";
@@ -74,46 +84,22 @@ type MessageActionsProps = {
   onToggleFavorite?: () => void;
 };
 
-/** Renders the accessible favorite toggle in a message action row. */
-function FavoriteButton({ isFavorite, onToggle }: { isFavorite: boolean; onToggle: () => void }) {
-  const { t } = useTranslation();
-  return (
-    <button
-      type="button"
-      onClick={onToggle}
-      aria-pressed={isFavorite}
-      className={cn(
-        ACTION_BUTTON_SIZE,
-        ACTION_BUTTON_HOVER,
-        ACTION_BUTTON_TRANSITION,
-        "cursor-pointer",
-        isFavorite && "text-yellow-500",
-      )}
-      title={isFavorite ? t("task:removeFromFavorites") : t("task:markAsFavorite")}
-      aria-label={
-        isFavorite ? t("task:removeMessageFromFavorites") : t("task:markMessageAsFavorite")
-      }
-    >
-      <IconStar className={cn("h-full w-full", isFavorite && "fill-yellow-500")} />
-    </button>
-  );
-}
-
 function CopyButton({ copied, onCopy }: { copied: boolean; onCopy: () => void }) {
   const { t } = useTranslation();
   return (
     <button
+      type="button"
       onClick={onCopy}
       className={cn(
         ACTION_BUTTON_SIZE,
         ACTION_BUTTON_HOVER,
         ACTION_BUTTON_TRANSITION,
-        copied && "text-green-400",
+        copied && "text-[var(--done,var(--primary))]",
       )}
       title={t("task:copyMessage")}
       aria-label={t("task:copyMessageToClipboard")}
     >
-      {copied ? <IconCheck className="h-full w-full" /> : <IconCopy className="h-full w-full" />}
+      {copied ? <IconCheck className="size-3.5" /> : <IconCopy className="size-3.5" />}
     </button>
   );
 }
@@ -164,35 +150,6 @@ function NavigationButtons({
   );
 }
 
-function RawToggleButton({
-  isRawView,
-  onToggleRaw,
-  hasHiddenPrompts,
-}: {
-  isRawView: boolean;
-  onToggleRaw: () => void;
-  hasHiddenPrompts?: boolean;
-}) {
-  const { t } = useTranslation();
-  return (
-    <button
-      onClick={onToggleRaw}
-      className={cn(
-        "flex items-center gap-0.5 rounded",
-        ACTION_BUTTON_HOVER,
-        ACTION_BUTTON_TRANSITION,
-        hasHiddenPrompts ? "h-5 px-1 py-1" : ACTION_BUTTON_SIZE,
-        isRawView && "bg-muted text-foreground",
-      )}
-      title={isRawView ? t("task:showFormatted") : t("task:showRawText")}
-      aria-label={isRawView ? t("task:showFormattedMessage") : t("task:showRawText")}
-    >
-      <IconCode className="h-3 w-3" />
-      {hasHiddenPrompts && <IconEyeCode className="h-3 w-3" />}
-    </button>
-  );
-}
-
 function MetadataValue({ value }: { value: unknown }) {
   if (value == null) return <span className="text-muted-foreground">{NULL_LITERAL}</span>;
   if (typeof value === "string" || typeof value === "number" || typeof value === "boolean") {
@@ -214,27 +171,21 @@ function MessageDebugDialog({
   message,
   turn,
   usageMultiplier,
+  open,
+  onOpenChange,
 }: {
   message: Message;
   turn: Turn | null;
   usageMultiplier?: string | null;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
 }) {
   const { t } = useTranslation();
-  const [open, setOpen] = useState(false);
   const context = { usageMultiplier };
   if (!hasMessageDebugMetadata(message, turn, context)) return null;
   const entries = buildMessageDebugEntries(message, turn, context);
   return (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>
-        <button
-          className={cn(ACTION_BUTTON_SIZE, ACTION_BUTTON_HOVER, ACTION_BUTTON_TRANSITION)}
-          title={t("task:messageMetadata")}
-          aria-label={t("task:showMessageMetadata")}
-        >
-          <IconInfoCircle className="h-full w-full" />
-        </button>
-      </DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent className="flex max-h-[85vh] flex-col overflow-hidden sm:max-w-2xl">
         <DialogHeader className="shrink-0">
           <DialogTitle>{t("task:messageMetadataTitle")}</DialogTitle>
@@ -247,7 +198,7 @@ function MessageDebugDialog({
         >
           {Object.entries(entries).map(([key, value]) => (
             <div key={key} className="grid gap-1">
-              <div className="font-mono text-[10px] uppercase text-muted-foreground">{key}</div>
+              <div className="font-mono text-xs uppercase text-muted-foreground">{key}</div>
               <MetadataValue value={value} />
             </div>
           ))}
@@ -304,11 +255,20 @@ function useMessageTurnAndUsage(message: Message): {
   return useAppStore(useShallow((state) => selectMessageTurnAndUsage(state, message)));
 }
 
-function ForkConversationAction({ message, turn }: { message: Message; turn: Turn }) {
+function ForkConversationDialog({
+  message,
+  turn,
+  open,
+  onOpenChange,
+}: {
+  message: Message;
+  turn: Turn;
+  open: boolean;
+  onOpenChange: (open: boolean) => void;
+}) {
   const { t } = useTranslation();
   const usesTouchDrawer = useTouchDrawer();
   const setActiveSession = useAppStore((state) => state.setActiveSession);
-  const [open, setOpen] = useState(false);
   const [pending, setPending] = useState(false);
   const [failed, setFailed] = useState(false);
   const requestId = useRef<string | null>(null);
@@ -327,7 +287,7 @@ function ForkConversationAction({ message, turn }: { message: Message; turn: Tur
       });
       setActiveSession(response.task_id, response.session_id);
       requestId.current = null;
-      setOpen(false);
+      onOpenChange(false);
     } catch {
       setFailed(true);
     } finally {
@@ -335,35 +295,20 @@ function ForkConversationAction({ message, turn }: { message: Message; turn: Tur
     }
   };
 
-  const trigger = (
-    <button
-      type="button"
-      data-testid="fork-conversation-trigger"
-      className={cn(
-        "h-11 w-11 p-3 sm:h-5 sm:w-5 sm:p-1",
-        ACTION_BUTTON_HOVER,
-        ACTION_BUTTON_TRANSITION,
-      )}
-      title={t(FORK_CONVERSATION_LABEL)}
-      aria-label={t(FORK_CONVERSATION_LABEL)}
-    >
-      <IconGitFork className="h-full w-full" />
-    </button>
-  );
   const confirmationActions = (
     <div className="flex flex-col-reverse gap-2 sm:flex-row sm:justify-end">
       <Button
         variant="outline"
-        onClick={() => setOpen(false)}
+        onClick={() => onOpenChange(false)}
         disabled={pending}
-        className="min-h-11"
+        className="max-md:min-h-11 pointer-coarse:min-h-11"
       >
         {t("common:cancel")}
       </Button>
       <Button
         onClick={() => void handleFork()}
         disabled={pending}
-        className="min-h-11"
+        className="max-md:min-h-11 pointer-coarse:min-h-11"
         data-testid="fork-conversation-confirm"
       >
         {t("task:forkConversationConfirm")}
@@ -372,14 +317,13 @@ function ForkConversationAction({ message, turn }: { message: Message; turn: Tur
   );
 
   return usesTouchDrawer ? (
-    <Drawer open={open} onOpenChange={setOpen}>
-      <DrawerTrigger asChild>{trigger}</DrawerTrigger>
+    <Drawer open={open} onOpenChange={onOpenChange}>
       <DrawerContent>
         <DrawerHeader>
           <DrawerTitle>{t(FORK_CONVERSATION_LABEL)}</DrawerTitle>
           <DrawerDescription>{t("task:forkConversationSharedFiles")}</DrawerDescription>
         </DrawerHeader>
-        <div className="px-4 pb-4">
+        <div className="px-4 pb-4 pb-safe">
           {failed && (
             <p role="alert" className="mb-3 text-sm text-destructive">
               {t("task:forkConversationFailed")}
@@ -390,8 +334,7 @@ function ForkConversationAction({ message, turn }: { message: Message; turn: Tur
       </DrawerContent>
     </Drawer>
   ) : (
-    <Dialog open={open} onOpenChange={setOpen}>
-      <DialogTrigger asChild>{trigger}</DialogTrigger>
+    <Dialog open={open} onOpenChange={onOpenChange}>
       <DialogContent>
         <DialogHeader>
           <DialogTitle>{t(FORK_CONVERSATION_LABEL)}</DialogTitle>
@@ -408,26 +351,104 @@ function ForkConversationAction({ message, turn }: { message: Message; turn: Tur
   );
 }
 
-function MessageMetaInfo({
-  showModel,
-  sessionConfigText,
-  showTimestamp,
-  createdAt,
-}: {
-  showModel: boolean;
-  sessionConfigText: string | null;
-  showTimestamp: boolean;
-  createdAt: string;
-}) {
+function MessageMoreMetaFooter({ metaFooter }: { metaFooter: string | null }) {
+  if (!metaFooter) return null;
   return (
     <>
-      {showModel && sessionConfigText && (
-        <span className="min-w-0 truncate text-[10px] text-muted-foreground/60 font-mono">
-          {sessionConfigText}
-        </span>
-      )}
-      {showTimestamp && <MessageTimestamp createdAt={createdAt} />}
+      <DropdownMenuSeparator />
+      <DropdownMenuLabel
+        data-testid="message-more-meta"
+        className="flex items-center gap-1.5 text-xs font-normal text-muted-foreground"
+      >
+        <IconHourglass className="size-3.5 shrink-0" aria-hidden="true" />
+        <span className="truncate">{metaFooter}</span>
+      </DropdownMenuLabel>
     </>
+  );
+}
+
+function MessageMoreMenu({
+  hasMetadata,
+  canFork,
+  showRawToggle,
+  isRawView,
+  hasHiddenPrompts,
+  onToggleRaw,
+  isFavorite,
+  onToggleFavorite,
+  onOpenMetadata,
+  onOpenFork,
+  metaFooter,
+}: {
+  hasMetadata: boolean;
+  canFork: boolean;
+  showRawToggle: boolean;
+  isRawView: boolean;
+  hasHiddenPrompts: boolean;
+  onToggleRaw?: () => void;
+  isFavorite: boolean;
+  onToggleFavorite?: () => void;
+  onOpenMetadata: () => void;
+  onOpenFork: () => void;
+  metaFooter: string | null;
+}) {
+  const { t } = useTranslation();
+  const canToggleRaw = Boolean(showRawToggle && onToggleRaw);
+  const hasAnyItem = Boolean(
+    onToggleFavorite || canToggleRaw || hasMetadata || canFork || metaFooter,
+  );
+  if (!hasAnyItem) return null;
+  const RawIcon = hasHiddenPrompts ? IconEyeCode : IconCode;
+
+  return (
+    <DropdownMenu>
+      <DropdownMenuTrigger asChild>
+        <button
+          type="button"
+          aria-label={t("task:messageMoreActions")}
+          title={t("task:messageMoreActions")}
+          data-testid="message-more-actions"
+          className={cn(ACTION_BUTTON_SIZE, ACTION_BUTTON_HOVER, ACTION_BUTTON_TRANSITION)}
+        >
+          <IconDots className="size-3.5" aria-hidden="true" />
+        </button>
+      </DropdownMenuTrigger>
+      <DropdownMenuContent align="start" className="w-52">
+        {onToggleFavorite && (
+          <DropdownMenuItem className={MENU_ITEM_TOUCH} onSelect={onToggleFavorite}>
+            <IconStar className="size-4" aria-hidden="true" />
+            {isFavorite ? t("task:removeFromFavorites") : t("task:markAsFavorite")}
+          </DropdownMenuItem>
+        )}
+        {canToggleRaw && (
+          <DropdownMenuItem className={MENU_ITEM_TOUCH} onSelect={onToggleRaw}>
+            <RawIcon className="size-4" aria-hidden="true" />
+            {isRawView ? t("task:showFormatted") : t("task:showRawText")}
+          </DropdownMenuItem>
+        )}
+        {hasMetadata && (
+          <DropdownMenuItem
+            className={MENU_ITEM_TOUCH}
+            data-testid="message-metadata-menu-item"
+            onSelect={onOpenMetadata}
+          >
+            <IconInfoCircle className="size-4" aria-hidden="true" />
+            {t("task:messageMetadata")}
+          </DropdownMenuItem>
+        )}
+        {canFork && (
+          <DropdownMenuItem
+            className={MENU_ITEM_TOUCH}
+            data-testid="fork-conversation-trigger"
+            onSelect={onOpenFork}
+          >
+            <IconGitFork className="size-4" aria-hidden="true" />
+            {t(FORK_CONVERSATION_LABEL)}
+          </DropdownMenuItem>
+        )}
+        <MessageMoreMetaFooter metaFooter={metaFooter} />
+      </DropdownMenuContent>
+    </DropdownMenu>
   );
 }
 
@@ -472,87 +493,103 @@ function resolveMessageActionsProps(props: MessageActionsProps): ResolvedMessage
   };
 }
 
-/** Renders available actions and metadata for a chat message. */
+function buildMessageMetaFooter(
+  message: Message,
+  turn: Turn | null,
+  showModel: boolean,
+  t: ReturnType<typeof useTranslation>["t"],
+): string | null {
+  const durationSeconds = messageTurnDurationSeconds(message, turn);
+  const sessionConfigText = formatMessageSessionConfig(message.metadata, turn?.metadata);
+  const durationLabel =
+    durationSeconds !== null
+      ? formatPromptDuration(durationSeconds, {
+          s: t("task:durationUnitSeconds"),
+          m: t("task:durationUnitMinutes"),
+          h: t("task:durationUnitHours"),
+        })
+      : null;
+  const metaParts = [showModel ? sessionConfigText : null, durationLabel].filter(Boolean);
+  return metaParts.length > 0 ? metaParts.join(" · ") : null;
+}
+
+function canForkMessageTurn(
+  nativeCodexForkEnabled: boolean,
+  message: Message,
+  turn: Turn | null,
+): boolean {
+  return Boolean(
+    nativeCodexForkEnabled &&
+    message.author_type === "agent" &&
+    turn?.completed_at &&
+    turn.metadata?.agent_type === "codex-app-server",
+  );
+}
+
+/** Renders trimmed message actions: Copy, compact timestamp, and More menu. */
 export function MessageActions(props: MessageActionsProps) {
-  const {
-    message,
-    showCopy,
-    showTimestamp,
-    showRawToggle,
-    hasHiddenPrompts,
-    showNavigation,
-    showModel,
-    isRawView,
-    onToggleRaw,
-    onNavigatePrev,
-    onNavigateNext,
-    hasPrev,
-    hasNext,
-    isFavorite,
-    onToggleFavorite,
-  } = resolveMessageActionsProps(props);
+  const resolved = resolveMessageActionsProps(props);
+  const { message } = resolved;
   const { t } = useTranslation();
   const { copied, copy } = useCopyToClipboard();
   const { turn, usageMultiplier, nativeCodexForkEnabled } = useMessageTurnAndUsage(message);
   const usesTouchDrawer = useTouchDrawer();
-  const durationSeconds = messageTurnDurationSeconds(message, turn);
-  const sessionConfigText = formatMessageSessionConfig(message.metadata, turn?.metadata);
+  const [metadataOpen, setMetadataOpen] = useState(false);
+  const [forkOpen, setForkOpen] = useState(false);
+
+  const metaFooter = buildMessageMetaFooter(message, turn, resolved.showModel, t);
+  const hasMetadata = hasMessageDebugMetadata(message, turn, { usageMultiplier });
+  const canFork = canForkMessageTurn(nativeCodexForkEnabled, message, turn);
   const actionRowVisibility = usesTouchDrawer
     ? "opacity-100"
-    : "opacity-100 sm:opacity-0 sm:group-hover:opacity-100";
-  const handleCopy = async () => {
-    await copy(message.content);
-  };
+    : "opacity-100 md:opacity-0 md:group-hover:opacity-100";
 
   return (
     <div
       className={cn(
-        "flex items-center gap-2 mt-2 focus-within:opacity-100 transition-opacity",
+        "mt-1.5 flex items-center gap-1.5 transition-opacity focus-within:opacity-100",
         actionRowVisibility,
       )}
     >
-      {showCopy && <CopyButton copied={copied} onCopy={handleCopy} />}
-      {showRawToggle && onToggleRaw && (
-        <RawToggleButton
-          isRawView={isRawView}
-          onToggleRaw={onToggleRaw}
-          hasHiddenPrompts={hasHiddenPrompts}
-        />
+      {resolved.showCopy && (
+        <CopyButton copied={copied} onCopy={() => void copy(message.content)} />
       )}
-      {showNavigation && (
+      {resolved.showNavigation && (
         <NavigationButtons
-          hasPrev={hasPrev}
-          hasNext={hasNext}
-          onNavigatePrev={onNavigatePrev}
-          onNavigateNext={onNavigateNext}
+          hasPrev={resolved.hasPrev}
+          hasNext={resolved.hasNext}
+          onNavigatePrev={resolved.onNavigatePrev}
+          onNavigateNext={resolved.onNavigateNext}
         />
       )}
-      <MessageDebugDialog message={message} turn={turn} usageMultiplier={usageMultiplier} />
-      {nativeCodexForkEnabled &&
-        message.author_type === "agent" &&
-        turn?.completed_at &&
-        turn.metadata?.agent_type === "codex-app-server" && (
-          <ForkConversationAction message={message} turn={turn} />
-        )}
-      {onToggleFavorite && <FavoriteButton isFavorite={isFavorite} onToggle={onToggleFavorite} />}
-      <MessageMetaInfo
-        showModel={showModel}
-        sessionConfigText={sessionConfigText}
-        showTimestamp={showTimestamp}
-        createdAt={message.created_at}
+      {resolved.showTimestamp && <MessageTimestamp createdAt={message.created_at} />}
+      <MessageMoreMenu
+        hasMetadata={hasMetadata}
+        canFork={canFork}
+        showRawToggle={resolved.showRawToggle}
+        isRawView={resolved.isRawView}
+        hasHiddenPrompts={resolved.hasHiddenPrompts}
+        onToggleRaw={resolved.onToggleRaw}
+        isFavorite={resolved.isFavorite}
+        onToggleFavorite={resolved.onToggleFavorite}
+        onOpenMetadata={() => setMetadataOpen(true)}
+        onOpenFork={() => setForkOpen(true)}
+        metaFooter={metaFooter}
       />
-      {durationSeconds !== null && (
-        <span
-          data-testid="message-turn-duration"
-          className="inline-flex items-center gap-1 whitespace-nowrap shrink-0 text-[10px] text-muted-foreground/60 font-mono"
-        >
-          <IconHourglass className="h-3 w-3 shrink-0" aria-hidden="true" />
-          {formatPromptDuration(durationSeconds, {
-            s: t("task:durationUnitSeconds"),
-            m: t("task:durationUnitMinutes"),
-            h: t("task:durationUnitHours"),
-          })}
-        </span>
+      <MessageDebugDialog
+        message={message}
+        turn={turn}
+        usageMultiplier={usageMultiplier}
+        open={metadataOpen}
+        onOpenChange={setMetadataOpen}
+      />
+      {canFork && turn && (
+        <ForkConversationDialog
+          message={message}
+          turn={turn}
+          open={forkOpen}
+          onOpenChange={setForkOpen}
+        />
       )}
     </div>
   );

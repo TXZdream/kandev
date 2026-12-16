@@ -2993,5 +2993,13 @@
   "taskThreadOutcomeFailed": "Ƒàĩĺēď",
   "taskThreadOutcomeIdle": "Ĩďĺē",
   "taskThreadCodeHostUnavailable": "Ćōďē ĥōśţ ũńàvàĩĺàƀĺē",
-  "openTaskSwitcherFor": "Ōƥēń ţàśķ śŵĩţćĥēŕ: {{title}}"
+  "openTaskSwitcherFor": "Ōƥēń ţàśķ śŵĩţćĥēŕ: {{title}}",
+  "conversation": "Ćōńvēŕśàţĩōń",
+  "taskDetailsOutcome": "Ōũţćōḿē",
+  "taskDetailsStages": "Śţàĝēś",
+  "taskDetailsCodeHost": "Ćōďē ĥōśţ",
+  "taskDetailsInfo": "Ţàśķ ĩńƒō",
+  "composerOptions": "Ōƥţĩōńś",
+  "messageMoreActions": "Ḿōŕē àćţĩōńś",
+  "cancelTurnFailed": "Ƒàĩĺēď ţō śţōƥ ţĥē àĝēńţ ţũŕń"
 }

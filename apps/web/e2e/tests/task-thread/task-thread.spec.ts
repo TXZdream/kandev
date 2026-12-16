@@ -18,10 +18,28 @@ test.describe("Task Thread", () => {
     const thread = testPage.getByTestId("task-thread");
     await expect(thread).toBeVisible();
     await expect(testPage.getByTestId("task-thread-title")).toHaveText("Task thread check");
-    const outcome = thread.getByTestId("task-thread-outcome");
+    // Starts in Conversation view with Details hidden until switched.
+    await expect(testPage.getByTestId("task-thread-tab-conversation")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(thread.locator(".tiptap.ProseMirror")).toBeVisible();
+
+    // Switching to Details reveals outcome summary and workflow stages in place.
+    await testPage.getByTestId("task-thread-tab-details").click();
+    await expect(thread.getByTestId("task-thread-tab-details")).toHaveAttribute(
+      "aria-selected",
+      "true",
+    );
+    await expect(thread.getByTestId("task-thread-body")).toBeHidden();
+    const outcome = thread.getByTestId("task-thread-details").getByTestId("task-thread-outcome");
     await expect(outcome).toHaveText(/\S/);
     await expect(outcome.locator('svg[aria-hidden="true"]')).toBeVisible();
     await expect(testPage.getByTestId("task-thread-stage")).toBeVisible();
+
+    // Switching back returns to the preserved Conversation view.
+    await testPage.getByTestId("task-thread-tab-conversation").click();
+    await expect(thread.locator(".tiptap.ProseMirror")).toBeVisible();
 
     await assertThreadWithoutWorkbench(thread);
     await openTaskPanel(testPage, "plan");

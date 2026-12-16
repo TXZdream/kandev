@@ -2993,5 +2993,13 @@
   "taskThreadOutcomeFailed": "失败",
   "taskThreadOutcomeIdle": "空闲",
   "taskThreadCodeHostUnavailable": "代码托管平台不可用",
-  "openTaskSwitcherFor": "打开任务切换器：{{title}}"
+  "openTaskSwitcherFor": "打开任务切换器：{{title}}",
+  "conversation": "对话",
+  "taskDetailsOutcome": "当前结果",
+  "taskDetailsStages": "工作流阶段",
+  "taskDetailsCodeHost": "代码托管",
+  "taskDetailsInfo": "任务信息",
+  "composerOptions": "选项",
+  "messageMoreActions": "更多操作",
+  "cancelTurnFailed": "停止智能体回复失败"
 }

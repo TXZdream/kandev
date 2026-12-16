@@ -101,6 +101,7 @@ function makeStore(overrides: Partial<MockStore> = {}): MockStore {
     ] as MockStore["agentProfiles"],
     agentGeneratedTaskTitles: true,
     taskSessions: {},
+    lastSettledAtBySession: {},
     ...overrides,
   };
 }

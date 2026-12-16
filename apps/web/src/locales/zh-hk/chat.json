@@ -359,5 +359,13 @@
   "holdSources": "掛載工作區資源",
   "holdBranch": "掛載分支工作樹",
   "holdSourceEffects": "智能體將可讀取掛載的檔案。日後移除存取權限也無法收回已讀取的內容，已建立的分支和工作樹亦會保留。",
-  "holdArchiveEffects": "封存會停止執行中的工作階段，並可能刪除受管理的工作區。還原任務無法取回這些工作內容。"
+  "holdArchiveEffects": "封存會停止執行中的工作階段，並可能刪除受管理的工作區。還原任務無法取回這些工作內容。",
+  "conversations": "歷史對話",
+  "showConversations": "展開歷史對話",
+  "hideConversations": "收起歷史對話",
+  "discardDraftChat": "丟棄 {{name}}",
+  "resizeAssistantSheet": "拖動以調整助手面板高度",
+  "noConversationsYet": "暫無歷史對話",
+  "recentChangesCount_one": "最近更改 ({{count}})",
+  "recentChangesCount_other": "最近更改 ({{count}})"
 }

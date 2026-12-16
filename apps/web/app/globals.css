@@ -437,7 +437,7 @@ html[data-rendering-engine="webkit"] [data-webkit-safe-motion="true"][data-state
 /* Radix menus are poppers: their inline transform lives on a generated wrapper,
    not the menu surface. On mobile viewports, pin that wrapper to the
    viewport and let the menu scroll internally like a compact bottom sheet. */
-@media (max-width: 639px) {
+@media (max-width: 767px), (pointer: coarse) {
   [data-radix-popper-content-wrapper]:has(
     > :is(
       [data-slot="context-menu-content"],
@@ -1159,9 +1159,7 @@ html[data-rendering-engine="webkit"] [data-webkit-safe-motion="true"][data-state
   line-height: 1.625;
   color: var(--foreground);
   overflow-wrap: anywhere;
-  font-family:
-    -apple-system, "system-ui", "Segoe UI", "Noto Sans", Helvetica, Arial, "NerdFontLocalGlyphs",
-    "NerdFontBundledGlyphs", sans-serif, "Apple Color Emoji", "Segoe UI Emoji";
+  font-family: var(--font-sans);
 }
 
 .markdown-body h1,

@@ -10,10 +10,8 @@ import {
 import type { DeleteTaskParams } from "@/lib/api/domains/kanban-api";
 import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
 import type { QuickChatSession } from "@/lib/state/slices/ui/types";
-import {
-  adjacentQuickChatTabReference,
-  conversationTabReference,
-} from "./use-quick-chat-tab-order";
+import { nextConversationAfterDelete } from "./quick-chat-history-order";
+import { conversationTabReference } from "./use-quick-chat-tab-order";
 
 export type QuickChatCloseStore = {
   sessions: QuickChatSession[];
@@ -40,20 +38,10 @@ async function deleteQuickChatTask(taskId: string, options: DeleteTaskParams) {
 }
 
 type QuickChatTabCloseNavigation = {
-  tabOrder: string[];
-  activeTabReference: string | undefined;
-  onActivateTabReference: (reference: string) => void;
+  persistedSessions: QuickChatSession[];
+  activeSessionId: string | null;
+  onActivateSession: (sessionId: string) => void;
 };
-
-function activateQuickChatTabReference(
-  store: Pick<QuickChatCloseStore, "setActiveQuickChatSession">,
-  workspaceId: string,
-  reference: string,
-): void {
-  if (!reference.startsWith("conversation:")) return;
-  const sessionId = reference.slice("conversation:".length);
-  if (sessionId) store.setActiveQuickChatSession(sessionId, workspaceId);
-}
 
 function useQuickChatSessionClose(
   store: QuickChatCloseStore,
@@ -63,48 +51,47 @@ function useQuickChatSessionClose(
 ) {
   const { t } = useTranslation();
   const { toast } = useToast();
-  const { activeTabReference, onActivateTabReference, tabOrder } = navigation;
+  const { activeSessionId, onActivateSession, persistedSessions } = navigation;
   const [sessionToClose, setSessionToClose] = useState<string | null>(null);
-  const [replacementReference, setReplacementReference] = useState<string | null>(null);
+  const [replacementSessionId, setReplacementSessionId] = useState<string | null>(null);
 
   const handleCloseTab = useCallback(
     (sessionId: string) => {
       resetPendingStarts();
       if (isQuickChatSetupSessionId(sessionId)) {
-        setReplacementReference(null);
+        setReplacementSessionId(null);
         store.closeQuickChatSession(sessionId);
         return;
       }
-      const reference = conversationTabReference(sessionId);
-      setReplacementReference(
-        activeTabReference === reference
-          ? (adjacentQuickChatTabReference(tabOrder, reference) ?? null)
+      setReplacementSessionId(
+        activeSessionId === sessionId
+          ? nextConversationAfterDelete(persistedSessions, sessionId)
           : null,
       );
       setSessionToClose(sessionId);
     },
-    [activeTabReference, resetPendingStarts, store, tabOrder],
+    [activeSessionId, persistedSessions, resetPendingStarts, store],
   );
 
   const handleConfirmClose = useCallback(
     async (options: DeleteTaskParams = {}) => {
       if (!sessionToClose) return;
       const sessionId = sessionToClose;
-      const replacement = replacementReference;
+      const replacement = replacementSessionId;
       setSessionToClose(null);
-      setReplacementReference(null);
+      setReplacementSessionId(null);
       const taskId = resolveQuickChatTaskId(store, sessionId);
       if (!taskId) {
         store.removeQuickChatSession(sessionId);
         removeTabReference(conversationTabReference(sessionId));
-        if (replacement) onActivateTabReference(replacement);
+        if (replacement) onActivateSession(replacement);
         return;
       }
       try {
         await deleteQuickChatTask(taskId, options);
         store.removeQuickChatSession(sessionId);
         removeTabReference(conversationTabReference(sessionId));
-        if (replacement) onActivateTabReference(replacement);
+        if (replacement) onActivateSession(replacement);
       } catch (error) {
         console.error("Failed to delete quick chat task:", error);
         const dirtyWorktree = isTaskDeleteDirtyWorktreeError(error);
@@ -120,15 +107,7 @@ function useQuickChatSessionClose(
         });
       }
     },
-    [
-      onActivateTabReference,
-      removeTabReference,
-      replacementReference,
-      sessionToClose,
-      store,
-      t,
-      toast,
-    ],
+    [onActivateSession, removeTabReference, replacementSessionId, sessionToClose, store, t, toast],
   );
 
   const taskIdToClose = sessionToClose ? resolveQuickChatTaskId(store, sessionToClose) : undefined;
@@ -140,7 +119,7 @@ type QuickChatCloseActionsOptions = {
   store: QuickChatCloseStore;
   resetPendingStarts: () => void;
   removeTabReference: (reference: string) => void;
-  tabOrder: string[];
+  persistedSessions: QuickChatSession[];
 };
 
 export function useQuickChatCloseActions({
@@ -148,15 +127,16 @@ export function useQuickChatCloseActions({
   store,
   resetPendingStarts,
   removeTabReference,
-  tabOrder,
+  persistedSessions,
 }: QuickChatCloseActionsOptions) {
-  const activeTabReference = store.activeSessionId
-    ? conversationTabReference(store.activeSessionId)
-    : undefined;
-  const onActivateTabReference = useCallback(
-    (reference: string) => activateQuickChatTabReference(store, workspaceId, reference),
+  const onActivateSession = useCallback(
+    (sessionId: string) => store.setActiveQuickChatSession(sessionId, workspaceId),
     [store, workspaceId],
   );
-  const navigation = { tabOrder, activeTabReference, onActivateTabReference };
+  const navigation = {
+    persistedSessions,
+    activeSessionId: store.activeSessionId,
+    onActivateSession,
+  };
   return useQuickChatSessionClose(store, resetPendingStarts, removeTabReference, navigation);
 }

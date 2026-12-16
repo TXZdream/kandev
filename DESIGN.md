@@ -10,7 +10,7 @@ Use the [Today direction contract](apps/web/.impeccable/surfaces/src-kanban-rout
 
 Use the semantic OKLCH variables in `apps/web/app/globals.css` and the base theme in `apps/packages/theme/src/globals.css`. Pair each colored surface with its matching foreground in both themes.
 
-- Cool light gray surrounds white lists in daylight. Dark mode uses a dark ground and muted versions of the same slip colors.
+- Cool light gray surrounds white lists in daylight. Dark mode uses a dark ground and muted versions of the same slip colors. Conversation surfaces (Assistant panel and Task Thread) share a unified warm-paper frame (`#f6f1e7` in light mode, `#201f1c` in dark mode) across their header, history sidebar, pinned area, transcript, and composer.
 - Pink (`--slip-question`) marks an open question, permission request or blocker. Use the same pair for Needs you in a thread. Canary (`--slip-ready`) marks review attention. Reserve these fields for decisions.
 - Keep irreversible actions on the card surface with a two-pixel ink outline and a destructive confirmation button. Give Cancel equal access.
 - Use ink blue (`--stamp`) for the waiting count and receipt marks. Keep the numeral or label legible at a slight angle. Separate the desktop rail with `--ink-rule`.
@@ -26,8 +26,8 @@ Use Schibsted Grotesk with Figtree, system and CJK fallbacks. Bold section label
 
 - The default desktop rail includes Today, Board, Automations, active tasks, collapsed Integrations and System Setup. Keep optional destinations available to custom layouts.
 - Today opens a dashboard. Link four counts to decisions, running work, completions in the past 24 hours and automation failures. Put open decisions first and stack the sections on narrow surfaces.
-- Open Assistant on demand at half the content width or in a half-height phone sheet. Preserve one conversation and composer through expansion, restoration and navigation. Keep resolved decisions out of the active queue.
-- In a task, show the outcome, summary, workflow stage and code host links together. Pin open decisions above the conversation. Collapse tool activity by turn. Review changes on the linked code host.
+- Open Assistant on demand at half the content width (persisting dragged widths across reopens) or in a half-height phone sheet with a top drag handle. Switch conversations from a collapsible left history sidebar on desktop (inline when wide or fullscreen, overlay when narrow) or an inset bottom drawer on phones, sorted by recent activity, with explicit Delete in the row menu rather than unlabeled close buttons. Preserve one conversation and composer through expansion, restoration, and navigation. Keep resolved decisions out of the active queue.
+- In a task, open into a single-row compact header with an in-place Conversation | Details switch so the transcript and composer take the main viewport while outcome summary, workflow stages, code host links, and task metadata remain one click away. Pin open holds and confirmations above the conversation in both Task Thread and Assistant, collapse recent change receipts into a compact disclosure, distill the composer toolbar to Attach, Model, Options (Popover on desktop, Drawer on phones), and Send/Stop, collapse tool activity by turn, and review changes on the linked code host.
 - Keep installation settings in System Setup and common edits in context. A CLI agent and agent sign-in may display their own terminal.
 
 ### Settings

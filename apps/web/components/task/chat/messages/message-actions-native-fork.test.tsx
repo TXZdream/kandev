@@ -73,6 +73,8 @@ function renderNativeFork(touch = false, enabled = true) {
 }
 
 function openConfirmation(touch = false) {
+  const more = screen.getByTestId("message-more-actions");
+  fireEvent.pointerDown(more, { button: 0, ctrlKey: false });
   fireEvent.click(screen.getByTestId("fork-conversation-trigger"));
   const dialog = screen.getByRole("dialog", { name: "Fork conversation" });
   expect(dialog.hasAttribute("data-vaul-drawer")).toBe(touch);

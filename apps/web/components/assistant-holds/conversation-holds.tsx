@@ -9,10 +9,7 @@ export function ConversationHolds({ sessionId }: { sessionId: string }) {
   const holds = useOpenAssistantHolds(workspaceId, sessionId);
   if (holds.length === 0) return null;
   return (
-    <div
-      className="max-h-[30dvh] overflow-y-auto overscroll-contain space-y-2 border-t border-border px-3 py-2"
-      data-testid="conversation-holds"
-    >
+    <div className="space-y-2 border-b border-border px-3 py-2" data-testid="conversation-holds">
       {holds.map((hold) => (
         <div key={hold.id} tabIndex={-1} id={"assistant-hold-" + hold.id}>
           <ConfirmationCard hold={hold} />

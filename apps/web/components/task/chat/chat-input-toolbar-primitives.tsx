@@ -11,6 +11,7 @@ import {
 import { GridSpinner } from "@/components/grid-spinner";
 import { KeyboardShortcutTooltip } from "@/components/keyboard-shortcut-tooltip";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
+import { toast } from "@/lib/toast/sonner";
 import { Button } from "@kandev/ui/button";
 import { SurfaceAction } from "@/components/actions/surface-action";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@kandev/ui/tooltip";
@@ -69,12 +70,7 @@ function submitTooltipDescription(
   return undefined;
 }
 
-function mobileSubmitName(
-  presentation: PluginPresentation,
-  isAgentBusy: boolean,
-  planModeEnabled: boolean,
-) {
-  if (presentation !== "mobile") return undefined;
+function submitAccessibleName(isAgentBusy: boolean, planModeEnabled: boolean) {
   return submitTooltipDescription(isAgentBusy, planModeEnabled) ?? t("task:send");
 }
 
@@ -111,10 +107,10 @@ function SendSubmitButton({
             presentation === "mobile"
               ? "min-h-11 min-w-11 rounded-full cursor-pointer"
               : "h-7 w-7 rounded-full cursor-pointer",
-            planModeEnabled && "bg-violet-600 hover:bg-violet-500",
+            planModeEnabled && "bg-primary text-primary-foreground",
           )}
           disabled={isDisabled}
-          aria-label={mobileSubmitName(presentation, isAgentBusy, planModeEnabled)}
+          aria-label={submitAccessibleName(isAgentBusy, planModeEnabled)}
           onMouseDown={(e) => e.preventDefault()}
           onClick={onSubmit}
           data-testid="submit-message-button"
@@ -178,10 +174,11 @@ export function SubmitButton({
       await onCancel();
     } catch (error) {
       console.error("Failed to cancel agent turn:", error);
+      toast.error(t("task:cancelTurnFailed"));
     } finally {
       storeApi.getState().setCancelTurnPending(sessionId, false);
     }
-  }, [onCancel, sessionId, storeApi]);
+  }, [onCancel, sessionId, storeApi, t]);
 
   return (
     <div className="flex items-center gap-1">
@@ -257,6 +254,8 @@ export function PlanToggleButton({
           type="button"
           variant="ghost"
           size="sm"
+          aria-label={tooltip}
+          aria-pressed={planModeEnabled}
           data-testid="plan-mode-toggle-button"
           data-plan-available={planModeAvailable}
           data-plan-enabled={planModeEnabled}
@@ -264,7 +263,7 @@ export function PlanToggleButton({
             presentation === "mobile"
               ? "min-h-11 min-w-11 gap-1.5 px-2 hover:bg-muted/40 cursor-pointer"
               : "h-7 gap-1.5 px-2 hover:bg-muted/40 cursor-pointer",
-            planModeEnabled && planModeAvailable && "bg-violet-500/15 text-violet-400",
+            planModeEnabled && planModeAvailable && "bg-accent text-foreground",
           )}
           onClick={() => onPlanModeChange(!planModeEnabled)}
         >

@@ -2993,5 +2993,13 @@
   "taskThreadOutcomeFailed": "失敗",
   "taskThreadOutcomeIdle": "待機中",
   "taskThreadCodeHostUnavailable": "コードホストに接続できません",
-  "openTaskSwitcherFor": "タスク切替を開く: {{title}}"
+  "openTaskSwitcherFor": "タスク切替を開く: {{title}}",
+  "conversation": "会話",
+  "taskDetailsOutcome": "結果",
+  "taskDetailsStages": "ステージ",
+  "taskDetailsCodeHost": "コードホスト",
+  "taskDetailsInfo": "タスク情報",
+  "composerOptions": "オプション",
+  "messageMoreActions": "その他の操作",
+  "cancelTurnFailed": "エージェントの応答停止に失敗しました"
 }

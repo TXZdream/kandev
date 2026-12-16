@@ -359,5 +359,13 @@
   "holdSources": "ワークスペースにソースを追加",
   "holdBranch": "ブランチのワークツリーを追加",
   "holdSourceEffects": "エージェントは追加したファイルを読み取れます。後でアクセスを取り消しても、読み取った内容は回収できず、作成したブランチとワークツリーは残ります。",
-  "holdArchiveEffects": "アーカイブすると実行中のセッションは停止し、管理対象のワークスペースが削除されることがあります。タスクを復元しても作業内容は戻りません。"
+  "holdArchiveEffects": "アーカイブすると実行中のセッションは停止し、管理対象のワークスペースが削除されることがあります。タスクを復元しても作業内容は戻りません。",
+  "conversations": "会話履歴",
+  "showConversations": "会話履歴を表示",
+  "hideConversations": "会話履歴を非表示",
+  "discardDraftChat": "{{name}} を破棄",
+  "resizeAssistantSheet": "ドラッグしてアシスタントシートの高さを変更",
+  "noConversationsYet": "会話履歴はまだありません",
+  "recentChangesCount_one": "最近の変更 ({{count}})",
+  "recentChangesCount_other": "最近の変更 ({{count}})"
 }

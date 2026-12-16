@@ -2993,5 +2993,13 @@
   "taskThreadOutcomeFailed": "Falhou",
   "taskThreadOutcomeIdle": "Inativa",
   "taskThreadCodeHostUnavailable": "Alojamento de código indisponível",
-  "openTaskSwitcherFor": "Abrir seletor de tarefas: {{title}}"
+  "openTaskSwitcherFor": "Abrir seletor de tarefas: {{title}}",
+  "conversation": "Conversa",
+  "taskDetailsOutcome": "Resultado",
+  "taskDetailsStages": "Fases",
+  "taskDetailsCodeHost": "Alojamento de código",
+  "taskDetailsInfo": "Informações da tarefa",
+  "composerOptions": "Opções",
+  "messageMoreActions": "Mais ações",
+  "cancelTurnFailed": "Não foi possível parar a resposta do agente"
 }

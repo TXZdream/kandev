@@ -12,8 +12,12 @@ import { QuickChatSessionView } from "./quick-chat-session-view";
 import { QuickChatSetup } from "./quick-chat-setup";
 import { useTodayDraft } from "@/hooks/domains/today-inbox/use-today-draft";
 import { useQuickChatSetupSeedRevision } from "./use-quick-chat-setup-seed";
-import { QuickChatTabs } from "./quick-chat-tab-strip";
+import { QuickChatHeader } from "./quick-chat-header";
+import { QuickChatHistoryDrawer } from "./quick-chat-history-drawer";
+import { QuickChatHistorySidebar, quickChatDisplayName } from "./quick-chat-history-sidebar";
+import { sortQuickChatHistory } from "./quick-chat-history-order";
 import { useQuickChatModal } from "./use-quick-chat-modal";
+import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import {
   useAssistantPresentation,
   useAssistantPanelSurface,
@@ -62,6 +66,40 @@ type QuickChatModalShellProps = QuickChatContentProps & {
   onConfirmDelete: (options: DeleteTaskParams) => void;
 };
 
+const WIDE_SIDEBAR_BREAKPOINT_PX = 760;
+
+function useHistoryLayout(panelWidth: number, isMobile: boolean, expanded: boolean) {
+  const isWide = !isMobile && (expanded || panelWidth >= WIDE_SIDEBAR_BREAKPOINT_PX);
+  const [inlineOpen, setInlineOpen] = useState(true);
+  const [overlayOpen, setOverlayOpen] = useState(false);
+  const [drawerOpen, setDrawerOpen] = useState(false);
+
+  useEffect(() => {
+    if (isWide || isMobile) setOverlayOpen(false);
+    if (!isMobile) setDrawerOpen(false);
+  }, [isMobile, isWide]);
+
+  let historyOpen = overlayOpen;
+  if (isMobile) historyOpen = drawerOpen;
+  else if (isWide) historyOpen = inlineOpen;
+  const toggleHistory = useCallback(() => {
+    if (isMobile) setDrawerOpen((open) => !open);
+    else if (isWide) setInlineOpen((open) => !open);
+    else setOverlayOpen((open) => !open);
+  }, [isMobile, isWide]);
+
+  return {
+    isWide,
+    showInlineSidebar: isWide && inlineOpen,
+    showOverlaySidebar: !isMobile && !isWide && overlayOpen,
+    drawerOpen,
+    setDrawerOpen,
+    setOverlayOpen,
+    historyOpen,
+    toggleHistory,
+  };
+}
+
 function QuickChatContent({
   workspaceId,
   configChat,
@@ -72,41 +110,100 @@ function QuickChatContent({
   discardSetupDraft,
   onCloseModal,
   onRegisterSetupDiscard,
-}: QuickChatContentProps) {
+  panelWidth,
+}: QuickChatContentProps & { panelWidth: number }) {
+  const { t } = useTranslation();
+  const { isMobile } = useResponsiveBreakpoint();
+  const host = useAssistantPresentation();
+  const layout = useHistoryLayout(panelWidth, isMobile, Boolean(host?.expanded));
+
+  const fallbackOrder = useMemo(
+    () => sortQuickChatHistory(quickChat.sessions, {}, {}),
+    [quickChat.sessions],
+  );
+  const setupSessions = quickChat.setupSessions ?? fallbackOrder.setupSessions;
+  const persistedSessions = quickChat.persistedSessions ?? fallbackOrder.persistedSessions;
+
+  const activeTitle = useMemo(() => {
+    if (!quickChat.activeSession) return t("common:commandQuickChat");
+    const index = persistedSessions.findIndex(
+      (item) => item.sessionId === quickChat.activeSession?.sessionId,
+    );
+    return quickChatDisplayName(t, quickChat.activeSession, Math.max(0, index));
+  }, [persistedSessions, quickChat.activeSession, t]);
+
+  const handleSelectSession = useCallback(
+    (sessionId: string) => {
+      quickChat.setActiveQuickChatSession(sessionId);
+      layout.setOverlayOpen(false);
+    },
+    [layout.setOverlayOpen, quickChat],
+  );
+
+  const handleDeleteOrDiscard = useCallback(
+    (sessionId: string) => {
+      if (sessionId === quickChat.activeSessionId && isQuickChatSetupSessionId(sessionId)) {
+        discardSetupDraft();
+      }
+      quickChat.handleCloseTab(sessionId);
+    },
+    [discardSetupDraft, quickChat],
+  );
+
+  const handleNewChat = useCallback(() => {
+    layout.setOverlayOpen(false);
+    if (quickChat.activeSessionId && isQuickChatSetupSessionId(quickChat.activeSessionId)) {
+      return;
+    }
+    quickChat.handleNewChat();
+  }, [layout.setOverlayOpen, quickChat]);
+
+  const historyProps = {
+    setupSessions,
+    persistedSessions,
+    activeSessionId: quickChat.activeSessionId,
+    onSelectSession: handleSelectSession,
+    onDeleteOrDiscard: handleDeleteOrDiscard,
+    onRename: quickChat.handleRename,
+    onNewChat: handleNewChat,
+  };
+
   return (
-    <>
-      <QuickChatTabs
-        sessions={quickChat.sessions}
-        activeSessionId={quickChat.activeSessionId}
-        onTabChange={quickChat.setActiveQuickChatSession}
-        onTabClose={(sessionId) => {
-          if (sessionId === quickChat.activeSessionId && isQuickChatSetupSessionId(sessionId)) {
-            discardSetupDraft();
-          }
-          quickChat.handleCloseTab(sessionId);
-        }}
-        onNewChat={() => {
-          if (quickChat.activeSessionId && isQuickChatSetupSessionId(quickChat.activeSessionId)) {
-            discardSetupDraft();
-          }
-          quickChat.handleNewChat();
-        }}
-        onRename={quickChat.handleRename}
-        onCloseModal={onCloseModal}
-        tabOrderSyncError={quickChat.tabOrderSyncError}
-        tabOrder={quickChat.tabOrder}
-        onTabOrderChange={quickChat.persistTabOrder}
-      />
-      <QuickChatActiveContent
-        workspaceId={workspaceId}
-        configChat={configChat}
-        quickChat={quickChat}
-        setQuickChatInitialPrompt={setQuickChatInitialPrompt}
-        setupDraft={setupDraft}
-        creationActions={creationActions}
-        onRegisterSetupDiscard={onRegisterSetupDiscard}
-      />
-    </>
+    <div className="relative flex min-h-0 flex-1 overflow-hidden">
+      {layout.showInlineSidebar && <QuickChatHistorySidebar variant="inline" {...historyProps} />}
+      {layout.showOverlaySidebar && (
+        <QuickChatHistorySidebar
+          variant="overlay"
+          onDismissOverlay={() => layout.setOverlayOpen(false)}
+          {...historyProps}
+        />
+      )}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col">
+        <QuickChatHeader
+          activeTitle={activeTitle}
+          historyOpen={layout.historyOpen}
+          onToggleHistory={layout.toggleHistory}
+          onNewChat={handleNewChat}
+          onCloseModal={onCloseModal}
+        />
+        <QuickChatActiveContent
+          workspaceId={workspaceId}
+          configChat={configChat}
+          quickChat={quickChat}
+          setQuickChatInitialPrompt={setQuickChatInitialPrompt}
+          setupDraft={setupDraft}
+          creationActions={creationActions}
+          onRegisterSetupDiscard={onRegisterSetupDiscard}
+        />
+      </div>
+      {isMobile && (
+        <QuickChatHistoryDrawer
+          open={layout.drawerOpen}
+          onOpenChange={layout.setDrawerOpen}
+          {...historyProps}
+        />
+      )}
+    </div>
   );
 }
 
@@ -265,6 +362,20 @@ function usePhoneKeyboard(frame: HTMLElement | null, expand?: (value: boolean) =
   }, [frame, expand]);
 }
 
+function usePanelMeasuredWidth(frame: HTMLElement | null): number {
+  const [width, setWidth] = useState(0);
+  useEffect(() => {
+    if (!frame) return;
+    const measure = () => setWidth(frame.clientWidth);
+    measure();
+    if (typeof ResizeObserver === "undefined") return;
+    const observer = new ResizeObserver(measure);
+    observer.observe(frame);
+    return () => observer.disconnect();
+  }, [frame]);
+  return width;
+}
+
 /**
  * Escape is decided in the capture phase: the editor prevents the default of
  * every Escape, so a bubbling handler cannot tell whether an inner layer used it.
@@ -283,10 +394,11 @@ function QuickChatPanelFrame({
   };
   guards: Map<string, ClarificationEscapePredicate>;
   onClose: () => void;
-  children: React.ReactNode;
+  children: (panelWidth: number) => React.ReactNode;
 }) {
   const { t } = useTranslation();
   const [frame, setFrame] = useState<HTMLElement | null>(null);
+  const panelWidth = usePanelMeasuredWidth(frame);
   usePanelFocus(frame);
   const host = useAssistantPresentation();
   usePhoneKeyboard(frame, host?.setExpanded);
@@ -299,18 +411,18 @@ function QuickChatPanelFrame({
       {...ariaProps}
       tabIndex={-1}
       data-testid="quick-chat-panel"
-      className="relative flex h-full min-h-0 flex-col gap-0 pt-safe pb-safe outline-none"
+      className="conversation-paper-frame relative flex h-full min-h-0 flex-col gap-0 pt-safe pb-safe outline-none"
       onKeyDownCapture={(event) => {
         if (event.key !== "Escape" || event.defaultPrevented) return;
         if (!event.currentTarget.contains(event.target as Node)) return;
         const claimed = handleQuickChatEscape(event.nativeEvent, contentProps, guards);
         event.preventDefault();
         if (claimed) return;
-        if (host?.expanded) host.setExpanded(false);
-        else onClose();
+        host?.setExpanded(false);
+        onClose();
       }}
     >
-      {children}
+      {children(panelWidth)}
     </section>
   );
 }
@@ -339,19 +451,6 @@ function QuickChatModalShell({
     [],
   );
   const slot = useAssistantPanelSurface("chat", isOpen, onCloseModal);
-  const content = (
-    <QuickChatContent
-      workspaceId={workspaceId}
-      configChat={configChat}
-      quickChat={quickChat}
-      setQuickChatInitialPrompt={setQuickChatInitialPrompt}
-      setupDraft={setupDraft}
-      creationActions={creationActions}
-      discardSetupDraft={discardSetupDraft}
-      onCloseModal={onCloseModal}
-      onRegisterSetupDiscard={onRegisterSetupDiscard}
-    />
-  );
   return (
     <ClarificationEscapeGuardProvider value={escapeGuardRegistry}>
       <MobileConfirmationHost open={isOpen} key={workspaceId}>
@@ -363,7 +462,22 @@ function QuickChatModalShell({
                   guards={escapeGuardsRef.current}
                   onClose={onCloseModal}
                 >
-                  <MobileConfirmationHostBody>{content}</MobileConfirmationHostBody>
+                  {(panelWidth) => (
+                    <MobileConfirmationHostBody>
+                      <QuickChatContent
+                        workspaceId={workspaceId}
+                        configChat={configChat}
+                        quickChat={quickChat}
+                        setQuickChatInitialPrompt={setQuickChatInitialPrompt}
+                        setupDraft={setupDraft}
+                        creationActions={creationActions}
+                        discardSetupDraft={discardSetupDraft}
+                        onCloseModal={onCloseModal}
+                        onRegisterSetupDiscard={onRegisterSetupDiscard}
+                        panelWidth={panelWidth}
+                      />
+                    </MobileConfirmationHostBody>
+                  )}
                 </QuickChatPanelFrame>,
                 slot,
               )

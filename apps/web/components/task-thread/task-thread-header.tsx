@@ -4,55 +4,110 @@ import { linkToTaskOverview } from "@/lib/links";
 import { IconChevronLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import Link from "@/components/routing/app-link";
+import { Button } from "@kandev/ui/button";
 import { AppNavSheet } from "@/components/navigation/app-nav-sheet";
-import { MRStatusChip } from "@/components/gitlab/mr-status-chip";
 import { TaskTopBarActionsMenu } from "@/components/task/task-top-bar-actions-menu";
 import {
   TaskTopBarPluginActions,
   useHasTaskTopBarPluginActions,
 } from "@/components/task/task-top-bar-plugin-actions";
 import { useTaskActionsMenuBoardRow } from "@/components/task/task-page-content-helpers";
-import { WorkflowStepper } from "@/components/task/workflow-stepper";
 import { MobileSessionsPicker } from "@/components/task/mobile/mobile-sessions-section";
-import { useWorkflowStepsById } from "@/hooks/domains/kanban/use-workflow-steps-by-id";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 import { useTaskSessions } from "@/hooks/use-task-sessions";
-import { useTaskOutcomes } from "@/hooks/domains/today-inbox/use-task-outcomes";
 import type { Task } from "@/lib/types/http";
-import { EditStagesButton } from "@/components/in-place-config/edit-stages-button";
-import { TaskThreadCodeHostNote, TaskThreadPRStatus } from "./task-thread-code-host";
+import type { TaskOutcomeState } from "@/lib/task-thread/outcome-state";
+import { cn } from "@/lib/utils";
 import { TaskThreadOutcome } from "./task-thread-outcome";
 import { TaskThreadPanelsMenu } from "./task-thread-panels";
 import { TaskThreadTitle } from "./task-thread-title";
-import type { TaskOutcomeState } from "@/lib/task-thread/outcome-state";
 
-const TOUCH = "max-md:min-h-11 [@media(pointer:coarse)]:min-h-11";
+export type TaskThreadView = "conversation" | "details";
+
+const TOUCH = "max-md:min-h-11 pointer-coarse:min-h-11";
+
+function TaskThreadViewSwitch({
+  view,
+  onViewChange,
+  isMobile,
+}: {
+  view: TaskThreadView;
+  onViewChange: (next: TaskThreadView) => void;
+  isMobile: boolean;
+}) {
+  const { t } = useTranslation("task");
+  if (isMobile) {
+    const nextView: TaskThreadView = view === "details" ? "conversation" : "details";
+    return (
+      <Button
+        type="button"
+        variant="outline"
+        size="sm"
+        onClick={() => onViewChange(nextView)}
+        aria-pressed={view === "details"}
+        data-testid="task-thread-view-toggle"
+        className={`h-7 shrink-0 cursor-pointer px-2.5 text-xs ${TOUCH}`}
+      >
+        {view === "details" ? t("conversation") : t("details")}
+      </Button>
+    );
+  }
+  return (
+    <div
+      role="tablist"
+      aria-label={t("taskDetails")}
+      data-testid="task-thread-view-switch"
+      className="inline-flex shrink-0 items-center rounded-md border border-border/70 bg-muted/40 p-0.5"
+    >
+      {(["conversation", "details"] as const).map((option) => {
+        const active = view === option;
+        return (
+          <button
+            key={option}
+            type="button"
+            role="tab"
+            aria-selected={active}
+            data-testid={`task-thread-tab-${option}`}
+            onClick={() => onViewChange(option)}
+            className={cn(
+              "h-6 cursor-pointer rounded-sm px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11",
+              active
+                ? "bg-background text-foreground shadow-xs"
+                : "text-muted-foreground hover:text-foreground",
+            )}
+          >
+            {option === "conversation" ? t("conversation") : t("details")}
+          </button>
+        );
+      })}
+    </div>
+  );
+}
 
 /**
- * The task's header: where it stands (outcome), what it is (title), where it
- * is in the workflow (stage), and the few actions that are not conversation.
+ * Single-row compact Task Thread header: back link, editable title with outcome
+ * indicator, in-place Conversation | Details switch, one session picker, and
+ * overflow/panels menus.
  */
 export function TaskThreadHeader({
   task,
   sessionId,
   outcome,
   isPassthrough,
-  onMoveStart,
-  onMoveError,
+  view,
+  onViewChange,
 }: {
   task: Task;
   sessionId: string | null;
   outcome: TaskOutcomeState;
   isPassthrough: boolean;
-  onMoveStart: () => void;
-  onMoveError: (error: unknown) => void;
+  view: TaskThreadView;
+  onViewChange: (next: TaskThreadView) => void;
 }) {
   const { t } = useTranslation();
   const { isMobile } = useResponsiveBreakpoint();
   const boardRow = useTaskActionsMenuBoardRow(task);
   const isArchived = task.archived_at != null;
-  const summary = useTaskOutcomes([task])[task.id];
-  // Before the first session the composer starts one; there is nothing to switch.
   const hasSessions = useTaskSessions(task.id).sessions.length > 0;
   const hasPluginActions = useHasTaskTopBarPluginActions() && !isArchived;
   const pluginActions = hasPluginActions ? (
@@ -64,12 +119,13 @@ export function TaskThreadHeader({
       presentation={isMobile ? "mobile" : "desktop"}
     />
   ) : undefined;
+
   return (
     <header
-      className="shrink-0 border-b border-border/70 px-3 py-2 md:px-6"
+      className="shrink-0 border-b border-border/70 px-3 py-1.5 md:px-6"
       data-testid="task-thread-header"
     >
-      <div className="flex min-w-0 items-center gap-2 max-md:flex-wrap">
+      <div className="flex min-w-0 items-center gap-2">
         <Link
           href={linkToTaskOverview({ workspaceId: task.workspace_id })}
           className={`-ml-1 inline-flex shrink-0 items-center gap-0.5 rounded-sm px-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 ${TOUCH}`}
@@ -78,24 +134,20 @@ export function TaskThreadHeader({
           <IconChevronLeft className="size-4" aria-hidden="true" />
           <span className="max-md:sr-only">{t("today:title")}</span>
         </Link>
-        <div className="min-w-0 flex-1">
-          <TaskThreadOutcome state={outcome} />
-          <TaskThreadTitle task={task} />
-          {summary && (
-            <p
-              className="max-w-[72ch] truncate text-xs text-muted-foreground"
-              data-testid="task-thread-summary"
-            >
-              {summary}
-            </p>
+        <div className="flex min-w-0 flex-1 items-center gap-2">
+          <div className="min-w-0 flex-1">
+            <TaskThreadTitle task={task} />
+          </div>
+          {!isMobile && (
+            <div className="shrink-0">
+              <TaskThreadOutcome state={outcome} />
+            </div>
           )}
         </div>
-        <div className="flex min-w-0 items-center gap-2 empty:hidden max-md:order-last max-md:basis-full">
-          <TaskThreadCodeHostNote task={task} sessionId={sessionId} />
-          <TaskThreadPRStatus taskId={task.id} />
-          <MRStatusChip taskId={task.id} />
-        </div>
-        {hasSessions && <MobileSessionsPicker taskId={task.id} sessionId={sessionId} compact />}
+        <TaskThreadViewSwitch view={view} onViewChange={onViewChange} isMobile={isMobile} />
+        {!isMobile && hasSessions && (
+          <MobileSessionsPicker taskId={task.id} sessionId={sessionId} compact />
+        )}
         {!isMobile && pluginActions && (
           <div className="inline-flex shrink-0 items-center gap-1 empty:hidden [&_button:not([data-slot=surface-action])]:h-7 [&_button:not([data-slot=surface-action])]:text-xs">
             {pluginActions}
@@ -117,38 +169,6 @@ export function TaskThreadHeader({
         />
         {isMobile && <AppNavSheet pluginActions={pluginActions} />}
       </div>
-      <TaskThreadStage task={task} onMoveStart={onMoveStart} onMoveError={onMoveError} />
     </header>
-  );
-}
-
-/** Where the task is in its workflow. */
-function TaskThreadStage({
-  task,
-  onMoveStart,
-  onMoveError,
-}: {
-  task: Task;
-  onMoveStart: () => void;
-  onMoveError: (error: unknown) => void;
-}) {
-  const steps = useWorkflowStepsById(task.workflow_id);
-  if (steps.length === 0) return null;
-  return (
-    <div className="mt-1 flex min-w-0 items-center gap-1" data-testid="task-thread-stage">
-      <div className="min-w-0 flex-1">
-        <WorkflowStepper
-          steps={steps}
-          currentStepId={task.workflow_step_id ?? null}
-          taskId={task.id}
-          workflowId={task.workflow_id ?? null}
-          taskState={task.state}
-          isArchived={task.archived_at != null}
-          onMoveStart={onMoveStart}
-          onMoveError={onMoveError}
-        />
-      </div>
-      <EditStagesButton workflowId={task.workflow_id} testId="task-thread-edit-stages" />
-    </div>
   );
 }

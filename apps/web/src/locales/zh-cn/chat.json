@@ -359,5 +359,13 @@
   "holdSources": "挂载工作区资源",
   "holdBranch": "挂载分支工作树",
   "holdSourceEffects": "智能体将能读取挂载的文件。之后移除访问权限也无法收回已读取的内容，已创建的分支和工作树也会保留。",
-  "holdArchiveEffects": "归档会停止运行中的会话，还可能删除托管工作区。恢复任务无法找回这些工作内容。"
+  "holdArchiveEffects": "归档会停止运行中的会话，还可能删除托管工作区。恢复任务无法找回这些工作内容。",
+  "conversations": "历史对话",
+  "showConversations": "展开历史对话",
+  "hideConversations": "收起历史对话",
+  "discardDraftChat": "丢弃 {{name}}",
+  "resizeAssistantSheet": "拖动以调整助手面板高度",
+  "noConversationsYet": "暂无历史对话",
+  "recentChangesCount_one": "最近更改 ({{count}})",
+  "recentChangesCount_other": "最近更改 ({{count}})"
 }

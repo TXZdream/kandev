@@ -13,6 +13,7 @@ import type { QuickChatOpeningPayload, QuickChatSessionKind } from "@/lib/state/
 import { useQuickChatCloseActions, resolveQuickChatTaskId } from "./use-quick-chat-close-actions";
 import { useQuickChatTabOrder } from "./use-quick-chat-tab-order";
 import { useAgentSelection } from "./use-quick-chat-agent-selection";
+import { sortQuickChatHistory } from "./quick-chat-history-order";
 
 export { useAgentSelection };
 
@@ -37,6 +38,7 @@ function useQuickChatStore(workspaceId: string) {
       agentProfiles: s.agentProfiles.items ?? [],
       agentGeneratedTaskTitles: s.userSettings.agentGeneratedTaskTitles,
       taskSessions: s.taskSessions.items || {},
+      lastSettledAtBySession: s.quickChat.lastSettledAtBySession,
     })),
   );
   return useMemo(
@@ -64,11 +66,11 @@ function useWorkspaceQuickChat(store: QuickChatStore) {
 type QuickChatTabActionsOptions = {
   workspaceId: string;
   sessions: QuickChatStore["sessions"];
+  persistedSessions: QuickChatStore["sessions"];
   activeSession: QuickChatStore["sessions"][number] | undefined;
   store: QuickChatStore;
   resetPendingStarts: () => void;
   removeTabReference: (reference: string) => void;
-  tabOrder: string[];
   setSetupKey: React.Dispatch<React.SetStateAction<number>>;
 };
 
@@ -97,11 +99,11 @@ function useQuickChatRename(store: QuickChatStore) {
 function useQuickChatTabActions({
   workspaceId,
   sessions,
+  persistedSessions,
   activeSession,
   store,
   resetPendingStarts,
   removeTabReference,
-  tabOrder,
   setSetupKey,
 }: QuickChatTabActionsOptions) {
   const { sessionToClose, taskIdToClose, setSessionToClose, handleCloseTab, handleConfirmClose } =
@@ -110,7 +112,7 @@ function useQuickChatTabActions({
       store,
       resetPendingStarts,
       removeTabReference,
-      tabOrder,
+      persistedSessions,
     });
   const handleRename = useQuickChatRename(store);
 
@@ -130,9 +132,12 @@ function useQuickChatTabActions({
 
   const handleNewChat = useCallback(() => {
     resetPendingStarts();
+    if (activeSession && isQuickChatSetupSessionId(activeSession.sessionId)) {
+      return;
+    }
     setSetupKey((key) => key + 1);
     store.openQuickChat("", workspaceId, undefined, "chat");
-  }, [resetPendingStarts, setSetupKey, store, workspaceId]);
+  }, [activeSession, resetPendingStarts, setSetupKey, store, workspaceId]);
 
   const handleSetupKindChange = useCallback(
     (kind: QuickChatSessionKind) => {
@@ -171,7 +176,14 @@ export function useQuickChatModal(workspaceId: string, onSupersedeConfigStart = 
   const store = useQuickChatStore(workspaceId);
   const { sessions: workspaceSessions, activeSession } = useWorkspaceQuickChat(store);
   const tabOrder = useQuickChatTabOrder(workspaceId, workspaceSessions);
-  const sessions = tabOrder.sessions;
+  const { setupSessions, persistedSessions } = useMemo(
+    () => sortQuickChatHistory(workspaceSessions, store.taskSessions, store.lastSettledAtBySession),
+    [store.lastSettledAtBySession, store.taskSessions, workspaceSessions],
+  );
+  const sessions = useMemo(
+    () => [...setupSessions, ...persistedSessions],
+    [persistedSessions, setupSessions],
+  );
   const [setupKey, setSetupKey] = useState(0);
   const {
     pendingAgentId,
@@ -187,11 +199,11 @@ export function useQuickChatModal(workspaceId: string, onSupersedeConfigStart = 
   const tabActions = useQuickChatTabActions({
     workspaceId,
     sessions,
+    persistedSessions,
     activeSession,
     store,
     resetPendingStarts,
     removeTabReference: tabOrder.removeTabReference,
-    tabOrder: tabOrder.order,
     setSetupKey,
   });
   const closeFromLauncher = useCallback(() => {
@@ -213,6 +225,8 @@ export function useQuickChatModal(workspaceId: string, onSupersedeConfigStart = 
   return {
     isOpen: store.isOpen,
     sessions,
+    setupSessions,
+    persistedSessions,
     pendingQuickChatOpen: store.pendingQuickChatOpen,
     activeSessionId: activeSession?.sessionId ?? null,
     activeSession,

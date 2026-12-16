@@ -14,9 +14,9 @@ Kandev's primary user directs AI agents to deliver software outcomes and does
 not read code inside Kandev. That user wants to know whether a feature is done,
 what is waiting on them, and how to start the next piece of work.
 
-Home summarizes workspace activity and prioritizes open decisions. The
-assistant acts within the user's permissions. Task Threads lead with the
-outcome. The tasks system owns work items, workflows and human decisions.
+Home prioritizes decisions. Users direct agents through the Assistant and
+task conversations, then inspect outcomes in Details. Task and workspace
+permissions apply at every entry.
 
 ## Terminology
 
@@ -34,9 +34,7 @@ outcome. The tasks system owns work items, workflows and human decisions.
 - **Confirmation Card:** An inline card that holds an Irreversible Action until
   the user confirms it.
 - **Today Inbox:** The workspace dashboard at Home.
-- **Task Thread:** The task detail surface. One column: an outcome header
-  followed by the conversation with the task's agent, with evidence posted as
-  cards in the thread.
+- **Task Thread:** One task with Conversation and Details views.
 - **System Setup:** The single remaining settings destination, for rare
   installation-level configuration.
 
@@ -62,21 +60,20 @@ point has fewer powers than another.
   user is not permitted to perform, the system shall refuse it and the
   assistant shall state the missing permission in plain language, without
   telling the user to go to another page.
-- **AC-TASKS-COMMAND-CENTER-001.3:** When the assistant applies a reversible
-  change (workflow stages, step instructions, workspace defaults, repository
-  selection, agent or model defaults, task fields, task stage moves), the
-  system shall apply it immediately and post a Change Receipt in the active
-  conversation.
+- **AC-TASKS-COMMAND-CENTER-001.3:** Apply reversible edits immediately.
+  Group recent receipts behind one initially collapsed count; omit empty
+  groups, preserve disclosure state on new edits, and show localized plain
+  text (`None`) instead of `∅`. Expand to inspect and undo eligible edits.
 - **AC-TASKS-COMMAND-CENTER-001.4:** When the user activates `Undo` on a Change
   Receipt and the target has not changed since, the system shall restore the
   prior state and mark the receipt `Undone`.
 - **AC-TASKS-COMMAND-CENTER-001.5:** When the user activates `Undo` and the
   target has changed since the receipt, the system shall not overwrite the
   newer state and shall explain which later change blocks the undo.
-- **AC-TASKS-COMMAND-CENTER-001.6:** When the assistant requests an
-  Irreversible Action, the system shall hold it, show a Confirmation Card with
-  a plain-language summary, the affected objects, and `Confirm` and `Cancel`,
-  and execute only the exact previewed action after `Confirm`.
+- **AC-TASKS-COMMAND-CENTER-001.6:** Hold Irreversible Actions in a top-pinned
+  Confirmation Card (2px ink outline, summary, affected objects, equal-weight
+  `Confirm`/`Cancel`, capped height in Task Thread and Assistant), executing
+  the exact previewed action only after `Confirm`.
 - **AC-TASKS-COMMAND-CENTER-001.7:** Changes affecting running sessions shall
   take effect without a restart. Show `Applied` only once effective. Stage
   agent or model edits show `Applying` until the current turn ends and take
@@ -119,11 +116,12 @@ point has fewer powers than another.
   task.
 - **AC-TASKS-COMMAND-CENTER-002.6:** Empty Today shall retain task creation,
   Assistant, Board, Automations, enabled Inbox, defaults and history. Empty
-  Assistant starters shall fill a blank draft without sending.
-- **AC-TASKS-COMMAND-CENTER-002.7:** Open Assistant at half the desktop
-  content width on the right. Fullscreen and restore shall preserve width
-  choice, route, scroll, stream, attachments and draft. Reopen at half size.
-  Each Send shall submit once.
+  Assistant setup shall offer starters that fill a blank draft without sending.
+- **AC-TASKS-COMMAND-CENTER-002.7:** Open Assistant at half desktop content
+  width on the right when no custom width is saved; persist dragged desktop
+  width within viewport bounds across reopen. Fullscreen/restore preserve width
+  choice, route, scroll, stream, attachments and draft. Single `Escape` closes
+  the panel once no inner overlay claims it. Each Send submits once.
 - **AC-TASKS-COMMAND-CENTER-002.8:** The board shall remain available as a
   secondary view from the navigation rail and on request to the assistant, and
   it shall reflect tasks created or moved from conversation without a reload.
@@ -133,13 +131,18 @@ point has fewer powers than another.
 - **AC-TASKS-COMMAND-CENTER-002.10:** Missing choices and errors shall
   appear inline with draft recovery. Navigation and retry shall never
   replay an accepted request. Activity load errors shall allow chat.
-- **AC-TASKS-COMMAND-CENTER-002.11:** Keep Task Threads independent.
-  Resume one assistant per workspace with its draft, including setup.
-- **AC-TASKS-COMMAND-CENTER-002.12:** Phones shall open a half-height bottom
-  sheet with expand, restore and close. Expand for keyboard space as needed.
+- **AC-TASKS-COMMAND-CENTER-002.11:** Keep Task Threads independent; resume
+  one assistant per workspace with drafts. Show history in a collapsible left
+  sidebar (inline wide/fullscreen, collapsed overlay in narrow split), sorted
+  by recency without horizontal tabs or drag-reordering. Persisted rows put
+  `Delete` in their menu; setup keeps discard, and `+`/kind switch keeps
+  draft/attachments.
+- **AC-TASKS-COMMAND-CENTER-002.12:** Phones open a half-height sheet with a
+  top drag handle, expand, restore, close, and a history trigger opening a
+  bottom drawer of conversations. Expand for keyboard as needed.
 - **AC-TASKS-COMMAND-CENTER-002.13:** Link automation results and management.
-  Count latest failures once per automation, failures first. Distinguish
-  loading, unavailable, no runs and zero failures. Isolate errors.
+  Count failures once per automation, failures first. Distinguish loading,
+  unavailable, no runs and zero failures.
 - **AC-TASKS-COMMAND-CENTER-002.14:** Keep one active control per decision.
   Count panel-owned actions on Today and restore pending controls on close.
   Remove resolved actions immediately.
@@ -149,20 +152,19 @@ point has fewer powers than another.
 
 ### REQ-TASKS-COMMAND-CENTER-003: Task Thread without an embedded IDE
 
-**Intent:** Opening a task answers "is it done and what do you need from me",
-and code inspection happens on the external code host.
+**Intent:** Reserve the thread for conversation and review code externally.
 
-**User story:** As a user directing AI work, I want a task to read as one
-conversation with its outcome at the top and its evidence in the thread, so
-that I never face editors, file trees, or terminals.
+**User story:** As a task owner I can check project context without losing
+my place or draft.
 
 #### Acceptance criteria
 
-- **AC-TASKS-COMMAND-CENTER-003.1:** When the user opens a task, the system
-  shall render a single-column Task Thread whose header shows the title, an
-  outcome state (`Working`, `Needs you`, `Ready for review`, `Done`,
-  `Failed`), a one-sentence summary of the current result, the workflow stage,
-  and links to linked pull requests or branches on the code host.
+- **AC-TASKS-COMMAND-CENTER-003.1:** Open Conversation with a compact title
+  and view switch. Move task description, outcome, result summary, workflow
+  stage and repository, branch and PR/MR links to Details. Switching shall
+  preserve session, streaming, scroll position, draft and attachments.
+  Keep the current outcome states (`Working`, `Needs you`, `Ready for review`,
+  `Done`, `Failed`, idle) and one-sentence result summary in Details.
 - **AC-TASKS-COMMAND-CENTER-003.2:** When the task has open decisions, the
   header shall pin them above the thread with their inline answers, and a
   resolved decision shall leave the pin and remain in the thread history.
@@ -185,9 +187,9 @@ that I never face editors, file trees, or terminals.
 - **AC-TASKS-COMMAND-CENTER-003.7:** When a task URL carries legacy workbench
   query parameters (`layout`, `simple`, `mode`, panel identifiers), the system
   shall open the Task Thread without an error.
-- **AC-TASKS-COMMAND-CENTER-003.8:** When the code host is unreachable, the
-  header shall show the branch name with a `Code host unavailable` note and the
-  rest of the Task Thread shall stay usable.
+- **AC-TASKS-COMMAND-CENTER-003.8:** When the code host is unreachable,
+  Details shall show the branch name with a `Code host unavailable` note and
+  the rest of the Task Thread shall stay usable.
 
 ### REQ-TASKS-COMMAND-CENTER-004: Configuration in place, one System Setup
 
@@ -250,7 +252,7 @@ settings tree.
   Thread. The workbench task top bar and its phone counterpart, layout presets
   and saved layouts, the right-panels toggle, the Open in editor menu, the top
   bar assignee control, and the PR top bar popover shall not exist; task
-  actions stay in the Thread header menu and PR status in its PR chip. A task
+  actions stay in the Thread header menu and PR status in Details. A task
   that cannot be read shall show the task unavailable state. This supersedes
   REQ-UI-MOBILE-TASK-CHROME-001, REQ-TASKS-OPEN-FOLDER-001, and
   REQ-UI-REMOTE-REPO-TOPBAR-001.
@@ -274,8 +276,9 @@ settings tree.
 - **AC-TASKS-COMMAND-CENTER-004.12:** The web app shall open no general
   shell: Quick Terminal, its launchers and shortcut entries, task user shells,
   the bottom terminal and its shortcut, and the host shell dialog shall not
-  exist. The assistant tab strip shall offer only conversation tabs and one
-  new-chat control. Where a CLI or MCP server needs a sign-in, the surface
+  exist. The assistant history list offers only conversations and one new-chat
+  control (superseding REQ-UI-QUICK-CHAT-ACTIVE-VISIBILITY-001). Where a CLI or
+  MCP server needs a sign-in, the surface
   shall tell the user to sign in from the agent's CLI and retry; the agent
   sign-in terminal and the CLI-mode session terminal remain. This supersedes
   REQ-UI-TERMINAL-CLOSE-FEEDBACK-001, REQ-UI-MOBILE-SHELL-ARROWS-001,
@@ -315,23 +318,20 @@ workbench, with the same capabilities on phone and desktop.
 
 #### Acceptance criteria
 
-- **AC-TASKS-COMMAND-CENTER-005.1:** The application shall adopt one
-  replacement visual system, chosen through a recorded visual-direction round
-  and documented in `DESIGN.md`, and remove the workbench styling it replaces.
+- **AC-TASKS-COMMAND-CENTER-005.1:** Adopt `DESIGN.md`: cool light gray with
+  slips/stamps on Today and shell, and one continuous warm-paper frame across
+  conversations (`REQ-UI-ASSISTANT-TIMELINE-002`).
 - **AC-TASKS-COMMAND-CENTER-005.2:** `Needs you` states shall use one
   attention treatment reserved for user-owed decisions and used for nothing
   else.
-- **AC-TASKS-COMMAND-CENTER-005.3:** Every status indicator shall pair color
-  with an icon and a text label and meet WCAG AA contrast in light and dark
-  themes.
-- **AC-TASKS-COMMAND-CENTER-005.4:** Conversation and summary prose shall not
-  exceed a 72-character measure, and monospace type shall be limited to branch
-  names, commit identifiers, and pull request identifiers.
-- **AC-TASKS-COMMAND-CENTER-005.5:** On viewports narrower than 768px, the
-  Today Inbox, Task Thread, board, overlays, and System Setup shall offer every
-  desktop capability in a single column with one scroll owner, no horizontal
-  document overflow, safe-area clearance for any composer, and touch targets of at
-  least 44px.
+- **AC-TASKS-COMMAND-CENTER-005.3:** Every status indicator and icon control
+  shall pair color with an icon and text/accessible name at WCAG AA contrast
+  in light and dark themes.
+- **AC-TASKS-COMMAND-CENTER-005.4:** Prose shall inherit `--font-sans` at <=72ch;
+  monospace stays limited to branch, commit, and PR identifiers.
+- **AC-TASKS-COMMAND-CENTER-005.5:** Below 768px and on coarse pointers, keep
+  single-column parity, one scroll owner, zero horizontal overflow, safe-area
+  clearance, explicit sheet drag handles, and >=44px touch targets.
 - **AC-TASKS-COMMAND-CENTER-005.6:** Motion shall be limited to state changes
   (row resolve, receipt stamp, sheet open) and shall be removed under
   `prefers-reduced-motion`.

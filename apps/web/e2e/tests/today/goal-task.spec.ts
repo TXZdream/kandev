@@ -77,6 +77,9 @@ test("Today changes a workflow and undoes the new stage from the assistant", asy
       'e2e:message("Workflow request finished")',
     ].join("\n"),
   );
+  const receiptsToggle = panel.getByTestId("change-receipts-toggle");
+  await expect(receiptsToggle).toBeVisible({ timeout: 30000 });
+  await receiptsToggle.click();
   const receipt = panel.getByTestId("change-receipt").filter({ hasText: args.name });
   await expect(receipt).toHaveAttribute("data-status", "applied", { timeout: 30000 });
   const { steps } = await apiClient.listWorkflowSteps(seedData.workflowId);
@@ -129,6 +132,9 @@ for (const entry of entries) {
     const edited = async () => (await workflows()).find((item) => item.id === original.id);
     try {
       const panel = await openConversation(entry, testPage, apiClient, seedData, prompt);
+      const receiptsToggle = panel.getByTestId("change-receipts-toggle");
+      await expect(receiptsToggle).toBeVisible({ timeout: 30_000 });
+      await receiptsToggle.click();
       const receipt = panel.getByTestId("change-receipt").filter({ hasText: changes.name });
       await expect(receipt).toContainText(changes.description, { timeout: 30_000 });
       await expect(receipt).toContainText(original.name);

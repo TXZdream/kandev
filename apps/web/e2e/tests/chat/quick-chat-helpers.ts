@@ -20,10 +20,10 @@ const ACTIVE_SESSION_STATES = new Set(["STARTING", "RUNNING"]);
 
 export function quickChatTabReferences(dialog: Locator): Promise<string[]> {
   return dialog
-    .getByTestId("quick-chat-sortable-tab")
-    .evaluateAll((tabs) =>
-      tabs
-        .map((tab) => tab.getAttribute("data-tab-reference"))
+    .locator("[data-tab-reference]")
+    .evaluateAll((rows) =>
+      rows
+        .map((row) => row.getAttribute("data-tab-reference"))
         .filter((reference): reference is string => Boolean(reference)),
     );
 }
@@ -138,7 +138,8 @@ export async function selectAgentIfNeeded(
     if ((await selector.getAttribute("aria-expanded")) !== "true") {
       await selector.click();
     }
-    await expect(selector).toHaveAttribute("aria-expanded", "true", { timeout: 10_000 });
+    // The phone picker hides the parent dialog from the accessibility tree while open.
+    // Wait for the selectable option in the active overlay instead.
     const option = preferredAgentName
       ? page.getByRole("option").filter({ hasText: preferredAgentName }).first()
       : page.getByRole("option").first();

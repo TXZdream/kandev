@@ -41,7 +41,7 @@ export const AgentMessageContent = memo(function AgentMessageContent({
         data-testid="agent-message-highlight"
         className={cn(
           "flex-1 min-w-0 -mx-2 -my-1 rounded-lg px-2 py-1 transition-colors",
-          isFavorite ? "bg-yellow-200/50 dark:bg-yellow-500/10" : "bg-transparent",
+          isFavorite ? "bg-accent/50" : "bg-transparent",
         )}
       >
         <TimelineAuthor sessionId={sessionId} />
@@ -55,7 +55,7 @@ export const AgentMessageContent = memo(function AgentMessageContent({
             sessionId={sessionId}
             isTurnActive={isTurnActive}
           >
-            <div className="markdown-body max-w-none">
+            <div className="markdown-body max-w-[72ch]">
               <MemoizedMarkdown
                 components={agentTaskReferenceComponents}
                 animateText={animateText}

@@ -20,6 +20,8 @@ const CHAT_NAME = "Chat one";
 const WORKSPACE_ID = "ws-1";
 const SECOND_CHAT_NAME = "Chat two";
 const TOGGLE_ESCAPE_GUARD_TESTID = "toggle-escape-guard";
+const HISTORY_SIDEBAR_TESTID = "quick-chat-history-sidebar";
+const HISTORY_TOGGLE_TESTID = "quick-chat-history-toggle";
 const responsiveMock = vi.hoisted(() => ({ isFinePointer: true, isMobile: false }));
 
 vi.mock("@/hooks/use-responsive-breakpoint", () => ({
@@ -196,18 +198,49 @@ afterEach(() => {
   responsiveMock.isFinePointer = true;
 });
 
-describe("QuickChatModal mixed tabs", () => {
-  it("offers a single new-chat control instead of an add menu", () => {
+describe("QuickChatModal history sidebar and header", () => {
+  it("renders a compact header with collapsible left history sidebar and new-chat control", () => {
     renderModal();
 
     expect(screen.getByTestId("quick-chat-panel")).toBeTruthy();
-    expect(screen.getAllByTestId("quick-chat-tab")).toHaveLength(2);
-    expect(screen.queryByTestId("quick-chat-add-menu-trigger")).toBeNull();
+    expect(screen.getByTestId("quick-chat-header")).toBeTruthy();
+    expect(screen.queryByTestId(HISTORY_SIDEBAR_TESTID)).toBeNull();
+
+    // Open overlay sidebar in narrow split mode
+    fireEvent.click(screen.getByTestId(HISTORY_TOGGLE_TESTID));
+    expect(screen.getByTestId(HISTORY_SIDEBAR_TESTID).dataset.sidebarVariant).toBe("overlay");
+    expect(screen.getAllByTestId("quick-chat-history-row")).toHaveLength(2);
+
     fireEvent.click(screen.getByTestId("quick-chat-new-agent"));
     expect(handleNewChat).toHaveBeenCalledOnce();
   });
 
-  it("shows a spinner only for working conversation tabs", () => {
+  it("expands the left history sidebar inline in fullscreen and closes on a single Escape", () => {
+    renderModal();
+
+    fireEvent.click(screen.getByTestId("assistant-size"));
+    expect(screen.getByTestId(HISTORY_SIDEBAR_TESTID).dataset.sidebarVariant).toBe("inline");
+
+    fireEscape();
+    expect(handleOpenChange).toHaveBeenCalledTimes(1);
+    expect(handleOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("closes the narrow overlay sidebar on first Escape before closing the panel", () => {
+    renderModal();
+
+    fireEvent.click(screen.getByTestId(HISTORY_TOGGLE_TESTID));
+    expect(screen.getByTestId(HISTORY_SIDEBAR_TESTID)).toBeTruthy();
+
+    fireEscape();
+    expect(screen.queryByTestId(HISTORY_SIDEBAR_TESTID)).toBeNull();
+    expect(handleOpenChange).not.toHaveBeenCalled();
+
+    fireEscape();
+    expect(handleOpenChange).toHaveBeenCalledWith(false);
+  });
+
+  it("shows a spinner only for working persisted conversation rows", () => {
     quickChatSessionItems["chat-1"] = { state: "RUNNING", task_id: "task-1" };
     quickChatSessionItems["quick-chat-setup:ws-1:chat"] = {
       state: "RUNNING",
@@ -223,13 +256,14 @@ describe("QuickChatModal mixed tabs", () => {
     });
 
     renderModal();
+    fireEvent.click(screen.getByTestId(HISTORY_TOGGLE_TESTID));
 
-    const tabs = screen.getAllByTestId("quick-chat-tab");
-    expect(within(tabs[0]).getByRole("status", { name: "Loading" })).toBeTruthy();
-    expect(tabs[1].querySelector('[role="status"]')).toBeNull();
+    const rows = screen.getAllByTestId("quick-chat-history-row");
+    expect(rows[0].querySelector('[role="status"]')).toBeNull();
+    expect(within(rows[1]).getByRole("status", { name: "Loading" })).toBeTruthy();
   });
 
-  it("does not leave the previous tab content interactive during a pending selection", () => {
+  it("does not leave the previous content interactive during a pending selection", () => {
     useQuickChatModalMock.mockReturnValue({
       ...defaultQuickChatModalState,
       pendingQuickChatOpen: true,
@@ -242,26 +276,25 @@ describe("QuickChatModal mixed tabs", () => {
     expect(screen.queryByTestId("quick-chat-session-view")).toBeNull();
   });
 
-  it("uses the same persisted order callback for coarse-pointer moves", () => {
-    responsiveMock.isFinePointer = false;
+  it("exposes Delete inside the persisted row menu rather than an unlabeled close icon", () => {
     renderModal();
+    fireEvent.click(screen.getByTestId(HISTORY_TOGGLE_TESTID));
 
-    fireEvent.click(screen.getByRole("button", { name: `Actions for ${SECOND_CHAT_NAME}` }));
-    fireEvent.click(screen.getByRole("button", { name: `Move ${SECOND_CHAT_NAME} left` }));
-
-    expect(persistTabOrder).toHaveBeenCalledWith(["conversation:chat-2", "conversation:chat-1"]);
+    const rows = screen.getAllByTestId("quick-chat-history-row");
+    expect(within(rows[0]).queryByTestId("quick-chat-discard-setup")).toBeNull();
+    const deleteButtons = screen.getAllByTestId("quick-chat-row-delete");
+    expect(deleteButtons.length).toBeGreaterThan(0);
+    fireEvent.click(deleteButtons[0]);
+    expect(defaultQuickChatModalState.handleCloseTab).toHaveBeenCalled();
   });
 
-  it("gives coarse-pointer close controls a 44px target", () => {
+  it("renders a 44px phone sheet drag handle and opens the bottom history drawer on mobile", () => {
+    responsiveMock.isMobile = true;
     responsiveMock.isFinePointer = false;
     renderModal();
 
-    expect(screen.getByRole("button", { name: `Actions for ${CHAT_NAME}` }).className).toContain(
-      "h-11 w-11",
-    );
-    expect(
-      screen.getByRole("button", { name: `Actions for ${SECOND_CHAT_NAME}` }).className,
-    ).toContain("h-11 w-11");
+    expect(screen.getByTestId("quick-chat-sheet-handle").className).toContain("min-h-11");
+    expect(screen.getByTestId(HISTORY_TOGGLE_TESTID).className).toContain("max-md:size-11");
   });
 });
 
@@ -269,15 +302,12 @@ describe("QuickChatModal setup draft ownership", () => {
   const setupSessionId = "quick-chat-setup:ws-1:chat";
   const draftId = "quick-chat-setup-draft:local:ws-1";
 
-  function closeSetupTab() {
-    const setupTab = screen
-      .getAllByTestId("quick-chat-tab")
-      .find((tab) => tab.textContent?.includes("New Chat"));
-    if (!setupTab) throw new Error("Quick Chat setup tab was not rendered");
-    fireEvent.click(within(setupTab).getByRole("button", { name: "Close New Chat" }));
+  function discardSetupRow() {
+    fireEvent.click(screen.getByTestId(HISTORY_TOGGLE_TESTID));
+    fireEvent.click(screen.getByTestId("quick-chat-discard-setup"));
   }
 
-  it("preserves the setup draft when closing a setup tab that is not active", () => {
+  it("preserves the setup draft when discarding a setup draft that is not active", () => {
     setChatDraftText(draftId, "Keep the background setup draft");
     useQuickChatModalMock.mockReturnValue({
       ...defaultQuickChatModalState,
@@ -291,13 +321,13 @@ describe("QuickChatModal setup draft ownership", () => {
     });
     renderModal();
 
-    closeSetupTab();
+    discardSetupRow();
 
     expect(getChatDraftText(draftId)).toBe("Keep the background setup draft");
     expect(defaultQuickChatModalState.handleCloseTab).toHaveBeenCalledWith(setupSessionId);
   });
 
-  it("discards the setup draft when closing its active setup tab", () => {
+  it("discards the setup draft when explicitly discarding its active setup row", () => {
     setChatDraftText(draftId, "Discard this setup draft");
     useQuickChatModalMock.mockReturnValue({
       ...defaultQuickChatModalState,
@@ -311,10 +341,30 @@ describe("QuickChatModal setup draft ownership", () => {
     });
     renderModal();
 
-    closeSetupTab();
+    discardSetupRow();
 
     expect(getChatDraftText(draftId)).toBe("");
     expect(defaultQuickChatModalState.handleCloseTab).toHaveBeenCalledWith(setupSessionId);
+  });
+
+  it("preserves the active setup draft when clicking New Chat", () => {
+    setChatDraftText(draftId, "Keep my unsent prompt");
+    useQuickChatModalMock.mockReturnValue({
+      ...defaultQuickChatModalState,
+      activeSessionId: setupSessionId,
+      activeSession: { sessionId: setupSessionId, workspaceId: WORKSPACE_ID, kind: "chat" },
+      activeSessionNeedsAgent: true,
+      sessions: [
+        ...defaultQuickChatModalState.sessions,
+        { sessionId: setupSessionId, workspaceId: WORKSPACE_ID, kind: "chat" },
+      ],
+    });
+    renderModal();
+
+    fireEvent.click(screen.getByTestId("quick-chat-new-agent"));
+
+    expect(getChatDraftText(draftId)).toBe("Keep my unsent prompt");
+    expect(handleNewChat).not.toHaveBeenCalled();
   });
 });
 

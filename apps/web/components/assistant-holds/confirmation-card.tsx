@@ -1,6 +1,7 @@
 "use client";
 
 import { useTranslation } from "react-i18next";
+import { IconAlertTriangle, IconCheck, IconLoader2, IconX } from "@tabler/icons-react";
 import { toast } from "@/lib/toast/sonner";
 import { Button } from "@kandev/ui/button";
 import {
@@ -22,6 +23,14 @@ const OUTCOME_KEYS: Record<Exclude<AssistantHoldStatus, "held">, string> = {
   cancelled: "chat:holdCancelled",
 };
 
+const STATUS_ICONS: Record<AssistantHoldStatus, typeof IconAlertTriangle> = {
+  held: IconAlertTriangle,
+  executing: IconLoader2,
+  confirmed: IconCheck,
+  failed: IconAlertTriangle,
+  cancelled: IconX,
+};
+
 function HoldActions({ hold }: { hold: AssistantHold }) {
   const { t } = useTranslation();
   const { resolve, pending, failure } = useResolveAssistantHold(hold);
@@ -35,11 +44,12 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
       <div className="mt-3 flex items-center justify-end gap-2">
         <Button
           type="button"
-          variant="ghost"
+          variant="outline"
           size="sm"
           className="h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
           disabled={pending !== null}
           onClick={() => void decide("cancel")}
+          data-testid="hold-cancel"
         >
           {t("chat:holdCancel")}
         </Button>
@@ -47,7 +57,7 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
           type="button"
           variant="destructive"
           size="sm"
-          className="dark:text-red-300 h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
+          className="h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
           disabled={pending !== null}
           onClick={() => void decide("confirm")}
           data-testid="hold-confirm"
@@ -81,15 +91,24 @@ export function ConfirmationCard({
   const names = holdAffectedNames(hold, t);
   const failureKey = holdFailureKey(hold);
   const outcomeKey = hold.status === "held" ? null : OUTCOME_KEYS[hold.status];
+  const StatusIcon = STATUS_ICONS[hold.status];
   return (
     <section
-      className={embedded ? "px-4 py-3" : "rounded-lg border border-border bg-card px-4 py-3"}
+      className={embedded ? "px-4 py-3" : "rounded-lg border-2 border-ink-rule bg-card px-4 py-3"}
       aria-label={t("chat:holdLabel")}
       data-testid="confirmation-card"
       data-status={hold.status}
     >
-      <p className="flex items-baseline gap-2 text-sm">
-        <span className="shrink-0 text-xs font-semibold uppercase tracking-wide text-primary">
+      <p className="flex items-center gap-2 text-sm">
+        <span className="inline-flex shrink-0 items-center gap-1 text-xs font-semibold uppercase tracking-wide text-primary">
+          <StatusIcon
+            aria-hidden="true"
+            className={
+              hold.status === "executing"
+                ? "size-3.5 shrink-0 animate-spin motion-reduce:animate-none"
+                : "size-3.5 shrink-0"
+            }
+          />
           {t("chat:holdKicker")}
         </span>
         <span className="min-w-0 font-medium">{holdActionName(hold, t)}</span>

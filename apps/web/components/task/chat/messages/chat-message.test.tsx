@@ -654,7 +654,8 @@ Review this task for durable improvements.</kandev-system>`;
 
     expect(screen.queryByText(/EXPANDED PROMPT REFERENCES/)).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Show raw text" }));
+    openMoreMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: SHOW_RAW_TEXT_LABEL }));
 
     expect(screen.getByText(/This message was sent by an agent/)).not.toBeNull();
     expect(screen.getByText(/EXPANDED PROMPT REFERENCES/)).not.toBeNull();
@@ -684,12 +685,24 @@ Visible agent response.`;
 
     expect(screen.queryByText(/Hidden agent context/)).toBeNull();
 
-    fireEvent.click(screen.getByRole("button", { name: "Show raw text" }));
+    openMoreMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: SHOW_RAW_TEXT_LABEL }));
 
     expect(screen.getByText(/Hidden agent context/)).not.toBeNull();
     expect(screen.getByText(/Visible agent response/)).not.toBeNull();
   });
 });
+
+const MESSAGE_MORE_ACTIONS_TEST_ID = "message-more-actions";
+const SHOW_RAW_TEXT_LABEL = "Show raw text";
+const FAVORITE_HIGHLIGHT_CLASS = "bg-accent/50";
+
+function openMoreMenu(): void {
+  fireEvent.pointerDown(screen.getByTestId(MESSAGE_MORE_ACTIONS_TEST_ID), {
+    button: 0,
+    ctrlKey: false,
+  });
+}
 
 describe("ChatMessage bounded user source", () => {
   it("keeps complete copy and attachment values while shortening the rendered preview", () => {
@@ -840,6 +853,7 @@ describe("ChatMessage agent session config metadata overrides", () => {
       },
     );
 
+    openMoreMenu();
     expect(screen.getByText(`${TURN_MODEL} · Reasoning effort: High`)).not.toBeNull();
     expect(container.textContent).not.toContain("Reasoning effort: low");
     expect(container.textContent).not.toContain("Collaboration mode");
@@ -860,6 +874,7 @@ describe("ChatMessage agent session config metadata overrides", () => {
       {},
     );
 
+    openMoreMenu();
     expect(screen.getByText("gpt-5.5-mini")).not.toBeNull();
     expect(container.textContent).not.toContain("Reasoning effort");
   });
@@ -910,45 +925,52 @@ describe("ChatMessage image attachments", () => {
 });
 
 describe("ChatMessage favorite toggle", () => {
-  it("toggles the star and applies a light-yellow background on the user message bubble", () => {
+  it("toggles favorite from the More menu and applies semantic accent highlight on user messages", () => {
     render(
       <StateProvider>
         <ChatMessage comment={userMessage({ content: "hello" })} label="Message" className="" />
       </StateProvider>,
     );
 
-    const star = screen.getByRole("button", { name: /mark message as favorite/i });
     const bubble = screen.getByTestId("user-message-bubble");
     expect(bubble.className).not.toMatch(/yellow/);
+    expect(bubble.className).not.toContain(FAVORITE_HIGHLIGHT_CLASS);
 
-    fireEvent.click(star);
+    openMoreMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: /mark as favorite/i }));
 
-    expect(screen.getByRole("button", { name: /remove message from favorites/i })).toBe(star);
-    expect(bubble.className).toMatch(/yellow/);
-
-    fireEvent.click(star);
-
-    expect(screen.getByRole("button", { name: /mark message as favorite/i })).toBe(star);
+    expect(bubble.className).toContain(FAVORITE_HIGHLIGHT_CLASS);
     expect(bubble.className).not.toMatch(/yellow/);
+
+    openMoreMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: /remove from favorites/i }));
+
+    expect(bubble.className).not.toContain(FAVORITE_HIGHLIGHT_CLASS);
   });
 
-  it("toggles the star and applies a light-yellow background on an agent message", () => {
+  it("toggles favorite from the More menu and applies semantic accent highlight on agent messages", () => {
     render(
       <StateProvider>
         <ChatMessage
-          comment={userMessage({ author_type: "agent", content: "hello from agent" })}
+          comment={userMessage({
+            id: "msg-fav-agent",
+            author_type: "agent",
+            content: "hello from agent",
+          })}
           label="Message"
           className=""
         />
       </StateProvider>,
     );
 
-    const star = screen.getByRole("button", { name: /mark message as favorite/i });
     const highlight = screen.getByTestId("agent-message-highlight");
     expect(highlight.className).not.toMatch(/yellow/);
+    expect(highlight.className).not.toContain(FAVORITE_HIGHLIGHT_CLASS);
 
-    fireEvent.click(star);
+    openMoreMenu();
+    fireEvent.click(screen.getByRole("menuitem", { name: /mark as favorite/i }));
 
-    expect(highlight.className).toMatch(/yellow/);
+    expect(highlight.className).toContain(FAVORITE_HIGHLIGHT_CLASS);
+    expect(highlight.className).not.toMatch(/yellow/);
   });
 });

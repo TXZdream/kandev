@@ -2,7 +2,7 @@
 
 import { useAppStore } from "@/components/state-provider";
 import { TaskCommands } from "@/components/task-commands";
-import { useCallback, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { ForkReviewTaskStart } from "@/components/task/fork-review-task-start";
 import { TaskArchivedProvider } from "@/components/task/task-archived-context";
 import { TaskLaunchErrorProvider } from "@/components/task/task-launch-error-context";
@@ -20,9 +20,10 @@ import {
 } from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 import type { Task } from "@/lib/types/http";
+import { TaskThreadDetails } from "./task-thread-details";
 import { TaskThreadFeedback } from "./task-thread-feedback";
 import { TaskThreadSessionCommands } from "./task-thread-session-commands";
-import { TaskThreadHeader } from "./task-thread-header";
+import { TaskThreadHeader, type TaskThreadView } from "./task-thread-header";
 import { TaskThreadPanelHost } from "./task-thread-panels";
 import { useTaskOutcomeState } from "./task-thread-outcome";
 import { useLiveTask } from "./use-live-task";
@@ -72,6 +73,7 @@ function TaskThreadBody({ task, session }: { task: Task; session: TaskThreadSess
   return (
     <TaskChatPanel
       pinClarification
+      hideSessionsDropdown
       sessionId={sessionId}
       taskId={sessionId ? task.id : null}
       statusTaskId={task.id}
@@ -112,8 +114,13 @@ export function TaskThread({
   const holds = useTaskHolds(task);
   const outcome = useTaskOutcomeState(task, holds.length);
   const moveError = useMoveError(task.id);
+  const [view, setView] = useState<TaskThreadView>("conversation");
+  useEffect(() => {
+    setView("conversation");
+  }, [task.id]);
   const isArchived = task.archived_at != null;
   const archived = useMemo(() => ({ isArchived }), [isArchived]);
+  const showingDetails = view === "details";
   return (
     <TaskArchivedProvider value={archived}>
       <TaskLaunchErrorProvider
@@ -134,7 +141,7 @@ export function TaskThread({
               isPassthrough={isPassthrough}
             >
               <div
-                className="flex h-full min-h-0 w-full flex-col bg-background"
+                className="conversation-paper-frame flex h-full min-h-0 w-full flex-col bg-background"
                 data-testid="task-thread"
               >
                 <TaskCommands task={task} />
@@ -146,8 +153,8 @@ export function TaskThread({
                   sessionId={sessionId}
                   outcome={outcome}
                   isPassthrough={isPassthrough}
-                  onMoveStart={moveError.clear}
-                  onMoveError={moveError.report}
+                  view={view}
+                  onViewChange={setView}
                 />
                 <TaskThreadFeedback
                   workspaceId={task.workspace_id}
@@ -156,13 +163,26 @@ export function TaskThread({
                   readRecovery={readRecovery}
                 />
                 <div className="mx-auto flex min-h-0 w-full max-w-3xl flex-1 flex-col px-2 md:px-6">
-                  <div className="max-h-[30dvh] shrink-0 overflow-y-auto overscroll-contain">
+                  <div className="max-h-[25dvh] shrink-0 overflow-y-auto overscroll-contain empty:hidden">
                     <PinnedDecisions holds={holds} />
                     {sessionId && (
                       <ChangeReceipts workspaceId={task.workspace_id} sessionId={sessionId} />
                     )}
                   </div>
-                  <div className="flex min-h-0 flex-1 flex-col pb-2" data-testid="task-thread-body">
+                  {showingDetails && (
+                    <TaskThreadDetails
+                      task={task}
+                      sessionId={sessionId}
+                      outcome={outcome}
+                      onMoveStart={moveError.clear}
+                      onMoveError={moveError.report}
+                    />
+                  )}
+                  <div
+                    className={showingDetails ? "hidden" : "flex min-h-0 flex-1 flex-col pb-2"}
+                    inert={showingDetails}
+                    data-testid="task-thread-body"
+                  >
                     <TaskThreadBody task={task} session={session} />
                   </div>
                 </div>

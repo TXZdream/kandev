@@ -111,7 +111,7 @@ function EditorWithTooltip({
           {children}
         </div>
       </TooltipTrigger>
-      <TooltipContent side="top" className="bg-orange-600 text-white border-orange-700">
+      <TooltipContent side="top" className="bg-primary text-primary-foreground border-border">
         <p className="font-medium">{t("task:writeYourChangesHere")}</p>
       </TooltipContent>
     </Tooltip>

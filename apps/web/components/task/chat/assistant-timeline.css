@@ -1,3 +1,4 @@
+.conversation-paper-frame,
 .chat-message-list.assistant-timeline {
   --paper: #f6f1e7;
   --ink: #2b261f;
@@ -6,10 +7,19 @@
   --prompt: #2b261f;
   --done: #216e50;
   --thought: #345c9c;
+  --background: var(--paper);
+  --popover: var(--paper);
+  --card: var(--paper);
+  --foreground: var(--ink);
+  --muted-foreground: var(--umber);
+  --border: var(--guide);
   background-color: var(--paper);
   color: var(--ink);
+}
+.chat-message-list.assistant-timeline {
   container: transcript / inline-size;
 }
+.dark .conversation-paper-frame,
 .dark .chat-message-list.assistant-timeline {
   --paper: #201f1c;
   --ink: #f5eedf;
@@ -18,6 +28,12 @@
   --prompt: #49443c;
   --done: #7ad1aa;
   --thought: #92bafa;
+  --background: var(--paper);
+  --popover: var(--paper);
+  --card: var(--paper);
+  --foreground: var(--ink);
+  --muted-foreground: var(--umber);
+  --border: var(--guide);
 }
 .assistant-timeline {
   & .prompt-width {
@@ -61,6 +77,12 @@
     color: var(--umber);
     margin: 14px 0 6px;
     overflow-wrap: anywhere;
+  }
+  &
+    :has(> * [data-testid="agent-message-highlight"])
+    + :has(> * [data-testid="agent-message-highlight"])
+    [data-testid="timeline-author"] {
+    display: none;
   }
   & .phase-header,
   & .step-line {

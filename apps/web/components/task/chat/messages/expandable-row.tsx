@@ -91,41 +91,45 @@ function ClassicRow({
     if (hasExpandableContent) onToggle();
   }, [hasExpandableContent, onToggle]);
 
-  return (
-    <div className="w-full group/expandable">
-      {/* Clickable header row */}
-      <div
-        className={cn(
-          "flex items-center gap-3 w-full rounded px-2 py-1 -mx-2 transition-colors",
-          hasExpandableContent && "hover:bg-muted/50 cursor-pointer",
-        )}
-        onClick={handleClick}
-      >
-        {/* Icon with hover-to-show chevron */}
-        <div className="flex-shrink-0 relative w-4 h-4">
-          <div
-            className={cn(
-              "absolute inset-0 transition-opacity",
-              hasExpandableContent && "group-hover/expandable:opacity-0",
-            )}
-          >
-            {icon}
-          </div>
-          {hasExpandableContent &&
-            (isExpanded ? (
-              <IconChevronDown className="h-4 w-4 text-muted-foreground absolute inset-0 opacity-0 group-hover/expandable:opacity-100 transition-opacity" />
-            ) : (
-              <IconChevronRight className="h-4 w-4 text-muted-foreground absolute inset-0 opacity-0 group-hover/expandable:opacity-100 transition-opacity" />
-            ))}
+  const rowContent = (
+    <>
+      <div className="relative h-4 w-4 flex-shrink-0">
+        <div
+          className={cn(
+            "absolute inset-0 transition-opacity",
+            hasExpandableContent && "group-hover/expandable:opacity-0",
+          )}
+        >
+          {icon}
         </div>
-
-        {/* Header content */}
-        <div className="flex-1 min-w-0">{header}</div>
+        {hasExpandableContent &&
+          (isExpanded ? (
+            <IconChevronDown className="absolute inset-0 h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover/expandable:opacity-100" />
+          ) : (
+            <IconChevronRight className="absolute inset-0 h-4 w-4 text-muted-foreground opacity-0 transition-opacity group-hover/expandable:opacity-100" />
+          ))}
       </div>
+      <div className="min-w-0 flex-1 text-left">{header}</div>
+    </>
+  );
 
-      {/* Expanded content - outside clickable area */}
+  return (
+    <div className="group/expandable w-full">
+      {hasExpandableContent ? (
+        <button
+          type="button"
+          aria-expanded={isExpanded}
+          onClick={handleClick}
+          className="-mx-2 flex w-[calc(100%+1rem)] cursor-pointer items-center gap-3 rounded px-2 py-1 text-left transition-colors hover:bg-muted/50 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring max-md:min-h-11 pointer-coarse:min-h-11"
+        >
+          {rowContent}
+        </button>
+      ) : (
+        <div className="-mx-2 flex w-full items-center gap-3 rounded px-2 py-1">{rowContent}</div>
+      )}
+
       {isExpanded && hasExpandableContent && children && (
-        <div className="mt-2 ml-7">{children}</div>
+        <div className="ml-7 mt-2">{children}</div>
       )}
     </div>
   );

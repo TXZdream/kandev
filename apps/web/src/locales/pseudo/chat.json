@@ -359,5 +359,13 @@
   "holdSources": "Àţţàćĥ ŵōŕķśƥàćē śōũŕćēś",
   "holdBranch": "Àţţàćĥ à ƀŕàńćĥ ŵōŕķţŕēē",
   "holdSourceEffects": "Ţĥē àĝēńţ ćàń ŕēàď ţĥē àţţàćĥēď ƒĩĺēś. Ŕēḿōvĩńĝ àććēśś ĺàţēŕ ćàńńōţ ũńďō ŕēàďś ōŕ ŕēḿōvē ćŕēàţēď ƀŕàńćĥēś àńď ŵōŕķţŕēēś.",
-  "holdArchiveEffects": "Àŕćĥĩvĩńĝ śţōƥś àćţĩvē śēśśĩōńś àńď ḿàŷ ŕēḿōvē à ḿàńàĝēď ŵōŕķśƥàćē. Ŕēśţōŕĩńĝ ţĥē ţàśķ ćàńńōţ ŕēćōvēŕ ţĥàţ ŵōŕķ."
+  "holdArchiveEffects": "Àŕćĥĩvĩńĝ śţōƥś àćţĩvē śēśśĩōńś àńď ḿàŷ ŕēḿōvē à ḿàńàĝēď ŵōŕķśƥàćē. Ŕēśţōŕĩńĝ ţĥē ţàśķ ćàńńōţ ŕēćōvēŕ ţĥàţ ŵōŕķ.",
+  "conversations": "Ćōńvēŕśàţĩōńś",
+  "showConversations": "Śĥōŵ ćōńvēŕśàţĩōńś",
+  "hideConversations": "Ĥĩďē ćōńvēŕśàţĩōńś",
+  "discardDraftChat": "Ďĩśćàŕď {{name}}",
+  "resizeAssistantSheet": "Ďŕàĝ ţō ŕēśĩźē àśśĩśţàńţ śĥēēţ",
+  "noConversationsYet": "Ńō ćōńvēŕśàţĩōńś ŷēţ",
+  "recentChangesCount_one": "Ŕēćēńţ ćĥàńĝēś ({{count}})",
+  "recentChangesCount_other": "Ŕēćēńţ ćĥàńĝēś ({{count}})"
 }

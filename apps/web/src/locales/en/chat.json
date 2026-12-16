@@ -359,5 +359,13 @@
   "holdSources": "Attach workspace sources",
   "holdBranch": "Attach a branch worktree",
   "holdSourceEffects": "The agent can read the attached files. Removing access later cannot undo reads or remove created branches and worktrees.",
-  "holdArchiveEffects": "Archiving stops active sessions and may remove a managed workspace. Restoring the task cannot recover that work."
+  "holdArchiveEffects": "Archiving stops active sessions and may remove a managed workspace. Restoring the task cannot recover that work.",
+  "conversations": "Conversations",
+  "showConversations": "Show conversations",
+  "hideConversations": "Hide conversations",
+  "discardDraftChat": "Discard {{name}}",
+  "resizeAssistantSheet": "Drag to resize assistant sheet",
+  "noConversationsYet": "No conversations yet",
+  "recentChangesCount_one": "Recent changes ({{count}})",
+  "recentChangesCount_other": "Recent changes ({{count}})"
 }

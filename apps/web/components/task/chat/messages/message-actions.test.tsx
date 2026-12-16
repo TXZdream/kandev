@@ -30,7 +30,7 @@ vi.mock("@/hooks/use-compact-task-chrome", () => ({
 vi.mock("@/lib/utils/copy-to-clipboard", () => ({ copyToClipboard }));
 
 const MESSAGE_TIMESTAMP = "2026-07-20T10:15:00Z";
-const MESSAGE_TURN_DURATION_TEST_ID = "message-turn-duration";
+const MESSAGE_MORE_META_TEST_ID = "message-more-meta";
 const TURN_COMPLETED_AT = "2026-07-20T10:15:05Z";
 
 function assistantMessage(overrides: Partial<Message> = {}): Message {
@@ -228,22 +228,27 @@ describe("MessageActions timestamp tooltip on touch devices", () => {
   });
 });
 
+function openMoreMenu() {
+  const trigger = screen.getByTestId("message-more-actions");
+  fireEvent.pointerDown(trigger, { button: 0, ctrlKey: false });
+  return trigger;
+}
+
 describe("MessageActions action row disclosure", () => {
   it("keeps the action row visible for coarse pointers at tablet widths", () => {
     TOUCH_DRAWER.enabled = true;
 
     renderMessageActions(userMessage(), turn({ completed_at: TURN_COMPLETED_AT }));
 
-    const actions = screen.getByTestId(MESSAGE_TURN_DURATION_TEST_ID).parentElement;
+    const actions = screen.getByTestId("message-more-actions").parentElement;
     expect(actions).not.toBeNull();
     expect(actions?.className).toContain("opacity-100");
-    expect(actions?.className).not.toContain("sm:opacity-0");
-    expect(actions?.className).not.toContain("sm:group-hover:opacity-100");
+    expect(actions?.className).not.toContain("md:opacity-0");
   });
 });
 
 describe("MessageActions favorite toggle", () => {
-  it("renders a star button reflecting isFavorite and calls onToggleFavorite when clicked", () => {
+  it("renders Favorite inside the More menu and calls onToggleFavorite when selected", () => {
     const onToggleFavorite = vi.fn();
     render(
       <StateProvider>
@@ -255,25 +260,14 @@ describe("MessageActions favorite toggle", () => {
       </StateProvider>,
     );
 
-    const star = screen.getByRole("button", { name: /mark message as favorite/i });
-    expect(star.getAttribute("aria-pressed")).toBe("false");
-
-    fireEvent.click(star);
-
+    const more = openMoreMenu();
+    expect(more.className).toContain("max-md:size-11");
+    expect(more.className).toContain("pointer-coarse:size-11");
+    fireEvent.click(screen.getByRole("menuitem", { name: /mark as favorite/i }));
     expect(onToggleFavorite).toHaveBeenCalledTimes(1);
-
-    // The favorite control must match the sibling action buttons' shared
-    // sizing on every viewport instead of the oversized mobile 44px target.
-    expect(star.className).toContain("h-5 w-5 p-1");
-    expect(star.className).not.toMatch(/\bmin-h-11\b/);
-    expect(star.className).not.toMatch(/\bmin-w-11\b/);
-
-    const icon = star.querySelector("svg");
-    expect(icon?.getAttribute("class")).toContain("h-full");
-    expect(icon?.getAttribute("class")).toContain("w-full");
   });
 
-  it("shows a filled star and 'remove from favorites' label when isFavorite is true", () => {
+  it("shows 'Remove from favorites' inside More menu when isFavorite is true", () => {
     render(
       <StateProvider>
         <MessageActions
@@ -284,11 +278,11 @@ describe("MessageActions favorite toggle", () => {
       </StateProvider>,
     );
 
-    const star = screen.getByRole("button", { name: /remove message from favorites/i });
-    expect(star.getAttribute("aria-pressed")).toBe("true");
+    openMoreMenu();
+    expect(screen.getByRole("menuitem", { name: /remove from favorites/i })).toBeTruthy();
   });
 
-  it("omits the favorite button entirely when onToggleFavorite is not provided", () => {
+  it("omits the favorite item when onToggleFavorite is not provided", () => {
     render(
       <StateProvider>
         <MessageActions message={assistantMessage()} />
@@ -300,27 +294,27 @@ describe("MessageActions favorite toggle", () => {
 });
 
 describe("MessageActions turn duration", () => {
-  it("renders the completed user prompt duration with an hourglass", () => {
+  it("renders the completed user prompt duration inside the More menu", () => {
     renderMessageActions(userMessage(), turn({ completed_at: TURN_COMPLETED_AT }));
 
-    const duration = screen.getByTestId(MESSAGE_TURN_DURATION_TEST_ID);
-    expect(duration.textContent).toBe("5s");
-    const hourglass = duration.querySelector("svg");
+    openMoreMenu();
+    const meta = screen.getByTestId(MESSAGE_MORE_META_TEST_ID);
+    expect(meta.textContent).toContain("5s");
+    const hourglass = meta.querySelector("svg");
     expect(hourglass?.getAttribute("aria-hidden")).toBe("true");
-    expect(hourglass?.getAttribute("class")).toContain("h-3");
-    expect(hourglass?.getAttribute("class")).toContain("w-3");
   });
 
   it("omits duration while the prompt turn is running", () => {
     renderMessageActions(userMessage(), turn());
 
-    expect(screen.queryByTestId(MESSAGE_TURN_DURATION_TEST_ID)).toBeNull();
+    expect(screen.queryByTestId(MESSAGE_MORE_META_TEST_ID)).toBeNull();
   });
 
-  it("renders a zero-second completed duration", () => {
+  it("renders a zero-second completed duration inside the More menu", () => {
     renderMessageActions(userMessage(), turn({ completed_at: "2026-07-20T10:14:59Z" }));
 
-    expect(screen.getByTestId(MESSAGE_TURN_DURATION_TEST_ID).textContent).toBe("0s");
+    openMoreMenu();
+    expect(screen.getByTestId(MESSAGE_MORE_META_TEST_ID).textContent).toContain("0s");
   });
 
   it("omits duration for completed agent messages", () => {
@@ -329,19 +323,17 @@ describe("MessageActions turn duration", () => {
       turn({ completed_at: TURN_COMPLETED_AT }),
     );
 
-    expect(screen.queryByTestId(MESSAGE_TURN_DURATION_TEST_ID)).toBeNull();
+    expect(screen.queryByTestId(MESSAGE_MORE_META_TEST_ID)).toBeNull();
   });
 
-  it("keeps a multi-unit duration unwrapped", () => {
+  it("renders multi-unit duration cleanly inside the More menu", () => {
     renderMessageActions(
       userMessage({ created_at: "2026-07-20T10:10:00Z" }),
       turn({ completed_at: "2026-07-20T10:15:23Z" }),
     );
 
-    const duration = screen.getByTestId(MESSAGE_TURN_DURATION_TEST_ID);
-    expect(duration.textContent).toBe("5m 23s");
-    expect(duration.className).toContain("whitespace-nowrap");
-    expect(duration.className).toContain("shrink-0");
+    openMoreMenu();
+    expect(screen.getByTestId(MESSAGE_MORE_META_TEST_ID).textContent).toContain("5m 23s");
   });
 });
 
@@ -360,6 +352,7 @@ describe("MessageActions native conversation fork", () => {
       true,
     );
 
+    openMoreMenu();
     fireEvent.click(screen.getByTestId("fork-conversation-trigger"));
     expect(screen.getByText(/files remain shared/i)).toBeTruthy();
     fireEvent.click(screen.getByTestId("fork-conversation-confirm"));

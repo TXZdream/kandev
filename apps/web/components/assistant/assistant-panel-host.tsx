@@ -12,7 +12,7 @@ import {
 } from "react";
 import { useTranslation } from "react-i18next";
 import { RightSidePanel } from "@/components/right-side-panel";
-import { useAssistantPanelWidth } from "./use-assistant-panel-width";
+import { useAssistantChatWidth, useAssistantPanelWidth } from "./use-assistant-panel-width";
 
 /** A conversation that renders into the shell's one assistant panel. */
 export type AssistantSurface = "chat" | "copilot";
@@ -35,7 +35,7 @@ const AssistantPanelContext = createContext<HostValue | null>(null);
 
 function useHostValue() {
   const [expanded, setExpanded] = useState(false);
-  const [chatWidth, setChatWidth] = useState<number>();
+  const { widthPx: chatWidth, updateWidth: setChatWidth } = useAssistantChatWidth();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [active, setActive] = useState<AssistantSurface | null>(null);
   const closers = useRef(new Map<AssistantSurface, () => void>());
@@ -46,7 +46,6 @@ function useHostValue() {
     const previous = activeRef.current;
     if (previous === surface) return;
     setExpanded(false);
-    setChatWidth(undefined);
     if (previous) closers.current.get(previous)?.();
     activeRef.current = surface;
     setActive(surface);

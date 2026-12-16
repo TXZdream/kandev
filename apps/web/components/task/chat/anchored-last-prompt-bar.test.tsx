@@ -165,7 +165,7 @@ describe("AnchoredLastPromptBar", () => {
     expect(screen.getByTestId(BAR_TESTID).className).toContain("z-20");
   });
 
-  it("aligns its outer controls with the transcript inset without entering scroll flow", () => {
+  it("aligns its outer controls without entering scroll flow", () => {
     renderBar({ isVisible: true });
 
     const bar = screen.getByTestId(BAR_TESTID);
@@ -174,9 +174,8 @@ describe("AnchoredLastPromptBar", () => {
 
     expect(bar.className).toContain("h-0");
     expect(overlay?.className).toContain("absolute");
-    expect(content?.className).not.toMatch(/\b(?:pl|pr)-/);
-    expect(content?.className).toContain("px-4");
-    expect(content?.className).not.toContain("px-2");
+    expect(content?.className).toContain("px-3");
+    expect(screen.queryByTestId("scroll-to-last-prompt-button")).toBeNull();
   });
 
   it("removes hidden controls from the focus order while closed", () => {
@@ -406,11 +405,12 @@ describe("AnchoredLastPromptBar expanded content", () => {
 });
 
 describe("AnchoredLastPromptBar controls", () => {
-  it("calls onScrollUp when the scroll-up button is pressed", () => {
+  it("calls onScrollUp when the prompt preview is clicked without a duplicate scroll button", () => {
     const onScrollUp = vi.fn();
     renderBar({ onScrollUp });
 
-    fireEvent.click(screen.getByRole("button", { name: /scroll to last prompt/i }));
+    expect(screen.queryByTestId("scroll-to-last-prompt-button")).toBeNull();
+    fireEvent.click(screen.getByTestId(TEXT_TESTID));
     expect(onScrollUp).toHaveBeenCalledOnce();
   });
 

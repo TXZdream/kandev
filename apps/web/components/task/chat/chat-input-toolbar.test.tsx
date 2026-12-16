@@ -4,6 +4,7 @@ import { StateProvider } from "@/components/state-provider";
 import type { TaskSession } from "@/lib/types/http";
 
 const MODEL_SELECTOR_TEST_ID = "mock-model-selector";
+const COMPOSER_OPTIONS_TRIGGER_TEST_ID = "composer-options-trigger";
 
 const responsiveMock = vi.hoisted(() => ({
   breakpoint: "desktop" as "mobile" | "tablet" | "compactDesktop" | "desktop",
@@ -236,12 +237,12 @@ function makeRunningSession(cancellationPending: boolean): TaskSession {
   } as TaskSession;
 }
 
-it("keeps phone composer controls mounted while a reset sheet is open", () => {
+it("keeps phone composer controls mounted while Options drawer opens for context reset", () => {
   responsiveMock.breakpoint = "mobile";
   renderFullToolbar();
   const model = screen.getByTestId(MODEL_SELECTOR_TEST_ID);
   const submit = screen.getByTestId(SUBMIT_MESSAGE_BUTTON_TEST_ID);
-  fireEvent.click(screen.getByTestId("reset-context-button"));
+  fireEvent.click(screen.getByTestId(COMPOSER_OPTIONS_TRIGGER_TEST_ID));
   expect(model.isConnected).toBe(true);
   expect(submit.isConnected).toBe(true);
 });
@@ -473,7 +474,7 @@ describe("ChatInputToolbar submit button", () => {
 });
 
 describe("ChatInputToolbar responsive wrapper", () => {
-  it("gives mobile composer controls 44px touch targets", () => {
+  it("gives mobile composer controls 44px touch targets with <=4 default controls", () => {
     responsiveMock.breakpoint = "mobile";
     renderFullToolbar({
       hidePlanMode: false,
@@ -482,9 +483,8 @@ describe("ChatInputToolbar responsive wrapper", () => {
     });
 
     for (const testId of [
-      "plan-mode-toggle-button",
       "chat-attachments-button",
-      "chat-context-button",
+      COMPOSER_OPTIONS_TRIGGER_TEST_ID,
       "cancel-agent-button",
       SUBMIT_MESSAGE_BUTTON_TEST_ID,
     ]) {
@@ -496,14 +496,13 @@ describe("ChatInputToolbar responsive wrapper", () => {
     }
   });
 
-  it("keeps compact composer geometry on desktop", () => {
+  it("keeps compact 28px composer geometry and <=4 default controls on desktop", () => {
     responsiveMock.breakpoint = "desktop";
     renderFullToolbar({ hidePlanMode: false });
 
     for (const testId of [
-      "plan-mode-toggle-button",
       "chat-attachments-button",
-      "chat-context-button",
+      COMPOSER_OPTIONS_TRIGGER_TEST_ID,
       SUBMIT_MESSAGE_BUTTON_TEST_ID,
     ]) {
       const control = screen.getByTestId(testId);
@@ -512,44 +511,34 @@ describe("ChatInputToolbar responsive wrapper", () => {
       expect(classes).not.toContain("min-h-11");
       expect(classes).not.toContain("min-w-11");
     }
+    expect(
+      screen.getByTestId(SUBMIT_MESSAGE_BUTTON_TEST_ID).getAttribute("aria-label"),
+    ).toBeTruthy();
   });
 
-  it("routes mobile breakpoints to the compact toolbar without a duplicate sessions control", () => {
+  it("routes mobile breakpoints to the slim non-scrolling toolbar with Options drawer", () => {
     responsiveMock.breakpoint = "mobile";
     renderFullToolbar();
 
     const mobileToolbar = screen.getByTestId(MOBILE_TOOLBAR_TEST_ID);
     expect(mobileToolbar).toBeTruthy();
     expect(mobileToolbar.getAttribute("data-legacy-testid")).toBe("chat-input-toolbar");
-    expect(screen.getByTestId("mobile-chat-toolbar-left-actions")).toBeTruthy();
-    expect(screen.getByTestId("mobile-chat-toolbar-left-actions").className).toContain("pr-8");
-    expect(screen.getByTestId("mobile-chat-toolbar-scroll-fade").className).toContain(
-      "bg-gradient-to-l",
-    );
-    expect(screen.getByTestId("toolbar-item-mcp")).toBeTruthy();
-    expect(screen.getByTestId("toolbar-item-mode")).toBeTruthy();
+    expect(screen.queryByTestId("mobile-chat-toolbar-scroll-fade")).toBeNull();
     expect(screen.getByTestId("toolbar-item-model")).toBeTruthy();
+    expect(screen.getByTestId(COMPOSER_OPTIONS_TRIGGER_TEST_ID)).toBeTruthy();
     expect(screen.queryByTestId("toolbar-item-sessions")).toBeNull();
     expect(screen.queryByTestId("mock-sessions-dropdown")).toBeNull();
-    expect(screen.getByTestId("toolbar-item-context")).toBeTruthy();
-    expect(screen.getByTestId("toolbar-item-reset-context")).toBeTruthy();
-    expect(screen.getByTestId("reset-context-button").getAttribute("data-reset-presentation")).toBe(
-      "mobile",
-    );
-    expect(screen.getByTestId("toolbar-item-enhance")).toBeTruthy();
-    expect(screen.getByTestId("mock-mode-selector").className).toContain("max-w-[46vw]");
-    expect(screen.getByTestId(MODEL_SELECTOR_TEST_ID).className).toContain("max-w-[56vw]");
     expect(screen.getByTestId(MODEL_SELECTOR_TEST_ID).className).toContain("min-w-0");
     expect(screen.getByTestId(MODEL_SELECTOR_TEST_ID).className).toContain("overflow-hidden");
   });
 
-  it("keeps the compact sessions control on tablet layouts", () => {
+  it("hides secondary controls behind Options on tablet layouts too", () => {
     responsiveMock.breakpoint = "tablet";
     renderFullToolbar();
 
     expect(screen.getByTestId(MOBILE_TOOLBAR_TEST_ID)).toBeTruthy();
-    expect(screen.getByTestId("toolbar-item-sessions")).toBeTruthy();
-    expect(screen.getByTestId("mock-sessions-dropdown")).toBeTruthy();
+    expect(screen.getByTestId(COMPOSER_OPTIONS_TRIGGER_TEST_ID)).toBeTruthy();
+    expect(screen.queryByTestId("toolbar-item-sessions")).toBeNull();
   });
 
   it("hides the compact sessions control when requested", () => {
@@ -562,15 +551,13 @@ describe("ChatInputToolbar responsive wrapper", () => {
   });
 
   it.each(["compactDesktop", "desktop"] as const)(
-    "routes %s breakpoints to the desktop toolbar",
+    "routes %s breakpoints to the desktop toolbar with Options popover",
     (breakpoint) => {
       responsiveMock.breakpoint = breakpoint;
       renderFullToolbar();
 
       expect(screen.getByTestId("chat-input-toolbar")).toBeTruthy();
-      expect(
-        screen.getByTestId("reset-context-button").getAttribute("data-reset-presentation"),
-      ).toBe("desktop");
+      expect(screen.getByTestId(COMPOSER_OPTIONS_TRIGGER_TEST_ID)).toBeTruthy();
       expect(screen.queryByTestId(MOBILE_TOOLBAR_TEST_ID)).toBeNull();
     },
   );

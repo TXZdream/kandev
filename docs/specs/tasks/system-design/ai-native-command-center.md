@@ -136,11 +136,11 @@ workspace_changes:
   workspace; it is null when the resource changed outside the journal
   (AC-001.5). An already undone change returns `409 change_already_undone`; a
   change outside the workspace returns `404`.
-- `GET /api/v1/workspaces/:id/changes?limit=` returns the newest changes
-  first, at most 200 (AC-001.8). The optional `session_id` filter checks
-  session access after workspace access and filters before the limit. Task
-  Thread and Assistant load the latest three receipts on entry and reconnect.
-  A late history read cannot clear a pending application or reverse an undo.
+- `GET /api/v1/workspaces/:id/changes?limit=` returns up to 200 newest
+  changes. Check workspace access before session access. Apply the optional
+  session_id filter before the limit. A late read must not reverse an undo.
+  ChangeReceipts loads three on entry and reconnect. Keep one disclosure
+  per session, initially closed. Preserve pending edits and undo on refresh.
 - `GET /api/v1/workspaces/:id/change-history` lists receipts and confirmed
   holds after workspace authorization, newest effective time and key first.
   A hold takes effect on confirmation. Page through `entries` with the
@@ -177,11 +177,11 @@ workspace_changes:
 
 ## Irreversible action hold
 
-- In ConversationHolds, select only held actions for the current workspace
-  and session using useOpenAssistantHolds. Render no container for an empty
-  selection. React to store updates from decision responses and events.
-  Keep resolved records in the store and preserve history, failure feedback
-  and separate undo receipts. Do not remove a card optimistically on click.
+- In ConversationHolds, select open holds via `useOpenAssistantHolds`; omit
+  when empty. Pin open holds at the top of Task Thread and Assistant
+  (`max-h-[25dvh]`) with `border-2 border-ink-rule`, `outline` Cancel, and AA
+  dark destructive Confirm. Retain resolved history, errors, and receipts
+  without optimistic removal.
 
 - Each backend MCP action declares an effect class (`read`, `reversible`,
   `irreversible`, `review_control`, `settings`, `peer_message`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
@@ -351,20 +351,17 @@ workspace_changes:
 
 ## Task Thread
 
-- `apps/web/src/task-detail-route.tsx` renders `TaskThread`, replacing
-  `TaskLayout`'s Dockview tree. One column, max prose measure 72ch:
-  1. Header: title, outcome state, one-sentence summary, stage chip (opens the
-     stage overlay), linked pull requests and merge requests. For a single
-     repository, link its published branch when the remote matches the
-     provider identity and the branch tracks the same name on origin.
-  2. Pinned decisions: open clarifications and holds for this task.
-  3. Thread: the existing session transcript, with tool calls folded into one
-     activity line per agent turn, and verification artifacts (rich output,
-     walkthroughs, check results, preview URLs) rendered as cards in order.
-     A single plain-label HTTP(S) link in its own agent paragraph shows
-     the destination host without fetching or embedding external content.
-     Inline citations and links containing credentials keep normal formatting.
-  4. Composer, which messages the task's agent.
+- TaskThread owns a single-row header (`Conversation | Details`, one session
+  picker; pass `hideSessionsDropdown`). Details owns outcome, description,
+  summary, stages, branch/PR/MR, dependencies, autopilot, graph, share, and
+  usage. Link a published branch only for one repository with matching provider
+  and same-name origin upstream.
+- Keep top-pinned decisions outside both panels and collapsed `ChangeReceipts`
+  (`None`, not `∅`). Hide the inactive panel without remounting
+  `TaskThreadBody`, keeping scroll, stream, and draft. Shared composer and
+  warm-paper rules live in `ui/system-design/assistant-timeline.md`.
+- Fold tool activity by turn; keep verification cards, plain HTTP(S) host
+  links, and 72ch `--font-sans` prose in order.
 - Completed tasks show `Done`. Otherwise a blocked task, pending action or
   hold shows `Needs you`. A failed task, session or open PR/MR check shows
   `Failed` before running sessions show `Working`. With at least one open
@@ -471,9 +468,9 @@ workspace_changes:
 
 ## Visual system
 
-Follow `DESIGN.md` and `apps/packages/theme`. Reserve attention for
-`Needs you`. Pair color with icons and labels, cap prose at 72ch and use
-monospace only for branch, commit and PR identifiers.
+Follow `DESIGN.md`, `apps/packages/theme`, and `assistant-timeline.md`: reserve
+attention for `Needs you`, `<=72ch` `--font-sans` prose, mono only for
+branch/commit/PR IDs.
 
 ## Default navigation
 
@@ -491,23 +488,30 @@ still advances on reset so stale writes cannot overwrite a newer choice.
 
 ## Assistant panel
 
-- Keep one `AssistantHost` and `QuickChatProvider` subscribed across routes.
-  Share `QuickChatModal` conversation content, setup and `QuickChatSessionView`.
-  Replace InlineChat registration and route shortcuts with one stable
-  AssistantPanel portal. Only explicit launch opens or focuses it. Preserve
-  the timeline, tabs, pending creation recovery and drafts on close.
-- Keep split and fullscreen state in the host. Open chat at half the usable
-  content width. Allow dragging and restore its size after fullscreen.
-  Extend RightSidePanel without remounting the slot or route. Leave copilot
-  arbitration and other owners' widths intact. Make background controls inert
-  in fullscreen. Escape handles overlays, restore then close. Return focus.
+- Keep one `AssistantHost`, `QuickChatProvider`, and `AssistantPanel` portal
+  sharing `QuickChatModal`, setup, and `QuickChatSessionView`. Only explicit
+  launch opens/focuses it; keep timeline, drafts, and creation recovery on
+  close.
+- Replace horizontal `QuickChatTabStrip` and `@dnd-kit` sorting with
+  `QuickChatHeader` and collapsible left `QuickChatHistorySidebar` (~220px):
+  inline when width >= 760px or fullscreen; collapsed overlay in narrow split.
+- Sort persisted chats by recency descending (`lastSettledAtBySession`,
+  `updated_at`, `started_at`). Persisted rows put Rename and destructive
+  `Delete` (`QuickChatDeleteDialog`) in their menu; setup keeps discard `×`,
+  `+` focuses active setup, and kind switch keeps draft/attachments.
+- Keep split/fullscreen in `AssistantPanelProvider`; persist desktop width via
+  `useAssistantPanelWidth` (default half content width, viewport-clamped).
+  Single `Escape` closes the panel once no inner overlay claims it, then
+  restores focus. Keep `RightSidePanel` mounted and background inert in
+  fullscreen.
 
 ## Phone composition
 
-- Stack sections below a two-by-two summary. Start Assistant in a half-height
-  bottom sheet. Expand for keyboard space, clear safe areas, lock background
-  scrolling and restore focus on close. Expose restore and close buttons.
-  Keep Task Thread input independent.
+- Stack Today below a 2x2 summary. Start Assistant as a half-height sheet with
+  top drag handle, compact header, and bottom `Drawer`
+  (`QuickChatHistoryDrawer`) for conversations. Expand for keyboard, clear safe
+  areas, lock scroll, restore focus, use bottom `Drawer` for composer `Options`,
+  and keep 44px targets under `<768px` and coarse pointers.
 - Board: one stage column at a time with a stage switcher, reusing
   `apps/web/components/kanban/mobile-column-tabs.tsx`.
 - Overlays: inset bottom drawers. Shared Zustand slices and WebSocket

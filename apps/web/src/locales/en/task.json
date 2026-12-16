@@ -2993,5 +2993,13 @@
   "taskThreadOutcomeFailed": "Failed",
   "taskThreadOutcomeIdle": "Idle",
   "taskThreadCodeHostUnavailable": "Code host unavailable",
-  "openTaskSwitcherFor": "Open task switcher: {{title}}"
+  "openTaskSwitcherFor": "Open task switcher: {{title}}",
+  "conversation": "Conversation",
+  "taskDetailsOutcome": "Outcome",
+  "taskDetailsStages": "Stages",
+  "taskDetailsCodeHost": "Code host",
+  "taskDetailsInfo": "Task info",
+  "composerOptions": "Options",
+  "messageMoreActions": "More actions",
+  "cancelTurnFailed": "Failed to stop the agent turn"
 }

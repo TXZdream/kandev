@@ -228,6 +228,18 @@ function isQuickChatComposerBlocked(
   );
 }
 
+function QuickChatPinnedTop({ sessionId }: { sessionId: string }) {
+  return (
+    <div
+      className="max-h-[25dvh] shrink-0 overflow-y-auto overscroll-contain empty:hidden"
+      data-testid="quick-chat-pinned-top"
+    >
+      <ConversationHolds sessionId={sessionId} />
+      <ChangeReceipts sessionId={sessionId} />
+    </div>
+  );
+}
+
 export const QuickChatContent = memo(function QuickChatContent({
   sessionId,
   minimalToolbar,
@@ -288,6 +300,7 @@ export const QuickChatContent = memo(function QuickChatContent({
             onCancel={handleCancelTurn}
           />
         </div>
+        <QuickChatPinnedTop sessionId={sessionId} />
         <QuickChatMessageSurface
           activityDisplay={activityDisplay}
           items={items}
@@ -311,8 +324,6 @@ export const QuickChatContent = memo(function QuickChatContent({
         />
         <div ref={activityStatusRef} className="shrink-0">
           <ActivityStatusSlot line={activity.statusLine} />
-          <ChangeReceipts sessionId={sessionId} />
-          <ConversationHolds sessionId={sessionId} />
         </div>
         <div ref={chatInputAreaRef} className="shrink-0">
           <QuickChatInputArea

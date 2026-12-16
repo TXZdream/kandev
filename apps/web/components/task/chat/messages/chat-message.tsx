@@ -368,7 +368,7 @@ function UserMessageContent({
           className={cn(
             "prompt-bubble rounded-2xl px-4 py-2.5 overflow-hidden",
             isFavorite && "prompt-favorite",
-            isFavorite ? "bg-yellow-200/50 dark:bg-yellow-500/10" : "bg-primary/30",
+            isFavorite ? "bg-accent/50" : "bg-primary/30",
           )}
         >
           {hasAttachments && (
@@ -444,7 +444,7 @@ export const ChatMessage = memo(function ChatMessage({
         <div className="flex items-center">
           <p className="text-[11px] uppercase tracking-wide opacity-70">
             {comment.requests_input ? (
-              <span className="ml-2 rounded-full bg-amber-500/20 px-2 py-0.5 text-[10px] text-amber-300">
+              <span className="ml-2 rounded-full bg-slip-question px-2 py-0.5 text-[10px] text-slip-question-foreground">
                 {t("task:needsInput")}
               </span>
             ) : null}

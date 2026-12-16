@@ -38,7 +38,7 @@ export function MessageTimestamp({
         label: formatted.label,
         counterpart: formatted.counterpart,
       })}
-      className={cn("min-w-0 text-[10px] text-muted-foreground/60 font-mono", wrapClassName)}
+      className={cn("min-w-0 text-xs text-muted-foreground tabular-nums", wrapClassName)}
     >
       {formatted.label}
     </time>

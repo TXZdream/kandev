@@ -2993,5 +2993,13 @@
   "taskThreadOutcomeFailed": "失敗",
   "taskThreadOutcomeIdle": "閒置",
   "taskThreadCodeHostUnavailable": "程式碼託管平台無法使用",
-  "openTaskSwitcherFor": "開啟任務切換器：{{title}}"
+  "openTaskSwitcherFor": "開啟任務切換器：{{title}}",
+  "conversation": "對話",
+  "taskDetailsOutcome": "目前結果",
+  "taskDetailsStages": "工作流程階段",
+  "taskDetailsCodeHost": "程式碼託管",
+  "taskDetailsInfo": "任務資訊",
+  "composerOptions": "選項",
+  "messageMoreActions": "更多操作",
+  "cancelTurnFailed": "停止代理程式回覆失敗"
 }

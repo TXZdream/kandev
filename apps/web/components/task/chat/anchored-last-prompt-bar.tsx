@@ -7,7 +7,6 @@ import { cn } from "@/lib/utils";
 import { stripSystemTags } from "@/lib/utils/system-tags";
 import { MemoizedMarkdown } from "@/components/shared/memoized-markdown";
 import { BoundedMessagePreview } from "./messages/bounded-message-preview";
-import { ScrollToLastPromptButton } from "./scroll-to-last-prompt-button";
 import { useTranslation } from "react-i18next";
 import { useCustomPrompts } from "@/hooks/domains/settings/use-custom-prompts";
 import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
@@ -206,7 +205,7 @@ export function AnchoredLastPromptBar({
     >
       <div
         className={cn(
-          "absolute inset-x-0 top-0 grid w-full border-b bg-card",
+          "absolute inset-x-0 top-0 grid w-full border-b border-[var(--guide,var(--border))] bg-[var(--paper,var(--card))]",
           "transition-[grid-template-rows] duration-300 ease-out motion-reduce:transition-none",
           isVisible ? "grid-rows-[1fr]" : "grid-rows-[0fr]",
         )}
@@ -216,38 +215,35 @@ export function AnchoredLastPromptBar({
             ref={contentRef}
             data-anchored-prompt-content=""
             data-testid="anchored-last-prompt-content"
-            className="flex items-start gap-2 px-4 py-4"
+            className="flex items-center gap-2 px-3 py-2"
           >
-            {showScrollToLastPrompt && (
-              <ScrollToLastPromptButton
-                onClick={onScrollUp}
-                className="mt-0.5 shrink-0 cursor-pointer text-muted-foreground hover:text-foreground"
+            <div
+              onClick={showScrollToLastPrompt ? onScrollUp : undefined}
+              className={cn("min-w-0 flex-1", showScrollToLastPrompt && "cursor-pointer")}
+            >
+              <BoundedMessagePreview
+                source={visible}
+                fileName="kandev-last-prompt.txt"
+                previewRef={textRef}
+                previewTestId="anchored-last-prompt-text"
+                previewDataExpanded={expanded}
+                previewStyle={expanded ? { maxHeight: expandedMaxHeight } : undefined}
+                previewClassName={cn(
+                  "prompt-bubble min-w-0 flex-1 break-words rounded-xl px-3 py-1.5 text-sm",
+                  expanded ? "overflow-y-auto" : "max-h-[2.25rem] overflow-hidden leading-5",
+                )}
+                className="min-w-0 flex-1"
+                renderContent={(preview) => (
+                  <div className="markdown-body markdown-body-user max-w-none">
+                    <MemoizedMarkdown
+                      key={isVisible ? "visible" : "hidden"}
+                      content={preview}
+                      components={promptMentionComponents}
+                    />
+                  </div>
+                )}
               />
-            )}
-            {/* Mirrors the real user-message bubble (rounded-2xl bg-primary/30)
-              so the pinned copy reads as "the same prompt", just docked. */}
-            <BoundedMessagePreview
-              source={visible}
-              fileName="kandev-last-prompt.txt"
-              previewRef={textRef}
-              previewTestId="anchored-last-prompt-text"
-              previewDataExpanded={expanded}
-              previewStyle={expanded ? { maxHeight: expandedMaxHeight } : undefined}
-              previewClassName={cn(
-                "min-w-0 flex-1 break-words rounded-2xl bg-primary/30 px-4 py-2.5 text-sm text-foreground/80",
-                expanded ? "overflow-y-auto" : "max-h-[3.75rem] overflow-hidden leading-5",
-              )}
-              className="min-w-0 flex-1"
-              renderContent={(preview) => (
-                <div className="markdown-body markdown-body-user max-w-none">
-                  <MemoizedMarkdown
-                    key={isVisible ? "visible" : "hidden"}
-                    content={preview}
-                    components={promptMentionComponents}
-                  />
-                </div>
-              )}
-            />
+            </div>
             <AnchoredPromptExpandButton
               canExpand={canExpand}
               expanded={expanded}
