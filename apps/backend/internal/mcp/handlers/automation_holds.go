@@ -193,8 +193,8 @@ func (h *Handlers) holdAutomationSettings(ctx context.Context, msg *ws.Message, 
 	if (kind != automationKind && kind != triggerKind) || !ok || !holdsInteractiveSurface(p.Surface) {
 		return nil, nil
 	}
-	if h.settingsOperations == nil || h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes) != nil {
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "automation change is not authorized", nil)
+	if err := h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes); err != nil {
+		return settingsAuthorizationError(msg, err, "automation change is not authorized")
 	}
 	rev, objects, err := h.automationSnapshot(ctx, p.WorkspaceID, req)
 	if err != nil {

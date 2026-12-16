@@ -76,7 +76,7 @@ func (h *Handlers) handleMoveTask(ctx context.Context, msg *ws.Message) (*ws.Mes
 	}
 	req.EntryOptions = entryOptions
 	req.Prompt = ""
-	if response, handled, err := h.completeSameStepMove(ctx, msg, req); handled || err != nil {
+	if response, handled, err := h.authorizeAndCheckMove(ctx, msg, req); handled || err != nil {
 		return response, err
 	}
 	// Agent entry options require work on entry, independently of existing
@@ -117,7 +117,7 @@ func (h *Handlers) handleMoveTask(ctx context.Context, msg *ws.Message) (*ws.Mes
 	return h.applyMoveTaskImmediate(ctx, msg, req, session)
 }
 
-func (h *Handlers) completeSameStepMove(ctx context.Context, msg *ws.Message, req moveTaskRequest) (*ws.Message, bool, error) {
+func (h *Handlers) authorizeAndCheckMove(ctx context.Context, msg *ws.Message, req moveTaskRequest) (*ws.Message, bool, error) {
 	if h.taskSvc == nil {
 		return moveTaskErrorResponse(msg, ws.ErrorCodeInternalError, "task service is not configured")
 	}
@@ -126,6 +126,14 @@ func (h *Handlers) completeSameStepMove(ctx context.Context, msg *ws.Message, re
 		h.logger.Error("move_task: failed to load task for destination classification",
 			zap.String("task_id", req.TaskID), zap.Error(err))
 		return moveTaskErrorResponse(msg, ws.ErrorCodeInternalError, "failed to load task for move validation")
+	}
+	if err := h.taskSvc.AuthorizeWorkspaceScope(ctx, task.WorkspaceID, authz.ScopeTaskWrite); err != nil {
+		if service.IsForbidden(err) {
+			return moveTaskErrorResponse(msg, ws.ErrorCodeForbidden, NewSettingsPermissionError(authz.ScopeTaskWrite).Error())
+		}
+		h.logger.Error("move_task: failed to authorize task before moving",
+			zap.String("task_id", req.TaskID), zap.Error(err))
+		return moveTaskErrorResponse(msg, ws.ErrorCodeInternalError, "failed to authorize task for move")
 	}
 	if task.WorkflowID != req.WorkflowID || task.WorkflowStepID != req.WorkflowStepID {
 		return nil, false, nil
@@ -141,14 +149,6 @@ func (h *Handlers) completeSameStepMove(ctx context.Context, msg *ws.Message, re
 }
 
 func (h *Handlers) validateSameStepMove(ctx context.Context, req moveTaskRequest, task *models.Task) (string, string) {
-	if err := h.taskSvc.AuthorizeWorkspaceScope(ctx, task.WorkspaceID, authz.ScopeTaskWrite); err != nil {
-		if service.IsForbidden(err) {
-			return ws.ErrorCodeForbidden, "task is not writable"
-		}
-		h.logger.Error("move_task: failed to authorize task for same-step completion",
-			zap.String("task_id", req.TaskID), zap.Error(err))
-		return ws.ErrorCodeInternalError, "failed to authorize task for move"
-	}
 	if task.ArchivedAt != nil {
 		return ws.ErrorCodeConflict, "archived tasks cannot be moved"
 	}

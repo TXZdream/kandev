@@ -54,7 +54,7 @@ func (h *Handlers) prepareWatchEdit(ctx context.Context, msg *ws.Message, req se
 	}
 	version, digest, err := h.watchState(ctx, p.WorkspaceID, req)
 	if err != nil {
-		result.response, err = ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "check workspace management permission and the selected watch", nil)
+		result.response, err = settingsAuthorizationError(msg, err, "check workspace management permission and the selected watch")
 		return result, err
 	}
 	fields, err := h.watchFields(req)

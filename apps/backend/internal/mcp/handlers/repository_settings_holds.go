@@ -51,6 +51,9 @@ func (h *Handlers) holdRepositorySettings(ctx context.Context, msg *ws.Message, 
 	if !ok || !holdsInteractiveSurface(p.Surface) || (kind != repositoryResource && !executionSetting(kind)) {
 		return nil, nil
 	}
+	if err := h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes); err != nil {
+		return settingsAuthorizationError(msg, err, "you need permission to manage the selected resource")
+	}
 	if !h.canEditRepositorySettings(ctx, p, req) {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "you need permission to manage the selected resource", nil)
 	}
@@ -101,9 +104,6 @@ func (h *Handlers) reviewSettingsPreview(ctx context.Context, msg *ws.Message, p
 
 func (h *Handlers) canEditRepositorySettings(ctx context.Context, p mcpscope.Principal, req settingsUpdateRequest) bool {
 	if p.WorkspaceID == "" || req.Target.ResourceID == nil || h.taskSvc == nil || (req.Target.WorkspaceID != nil && *req.Target.WorkspaceID != p.WorkspaceID) {
-		return false
-	}
-	if h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes) != nil {
 		return false
 	}
 	switch req.Target.ResourceType {

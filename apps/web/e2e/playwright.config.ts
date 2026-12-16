@@ -126,6 +126,7 @@ export default defineConfig({
         /gitlab\/gitlab-mr-creation\.spec\.ts/,
         /today\/goal-task\.spec\.ts/,
         /today\/plugin-approval\.spec\.ts/,
+        /today\/settings-parity\.spec\.ts/,
         /today\/decision-flow\.spec\.ts/,
         /today\/transfer-confirmation\.spec\.ts/,
         /task-thread\/assistant-parity\.spec\.ts/,

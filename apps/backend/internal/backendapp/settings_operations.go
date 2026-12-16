@@ -17,6 +17,7 @@ import (
 	mcphandlers "github.com/kandev/kandev/internal/mcp/handlers"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/settingscatalog"
+	taskservice "github.com/kandev/kandev/internal/task/service"
 	usercontroller "github.com/kandev/kandev/internal/user/controller"
 	userdto "github.com/kandev/kandev/internal/user/dto"
 	userservice "github.com/kandev/kandev/internal/user/service"
@@ -132,7 +133,7 @@ func (s *settingsOperations) authorizeSettingsMutation(ctx context.Context, targ
 				OrgRole: authz.NormalizeOrgRole(string(identity.Role)),
 			}
 			if !authz.SubjectOrgScopes(subject).Has(scope) {
-				return fmt.Errorf("caller lacks %s", scope)
+				return mcphandlers.NewSettingsPermissionError(scope)
 			}
 			continue
 		}
@@ -144,6 +145,9 @@ func (s *settingsOperations) authorizeSettingsMutation(ctx context.Context, targ
 			return err
 		}
 		if err := s.deps.task.AuthorizeWorkspaceScope(ctx, workspaceID, scope); err != nil {
+			if taskservice.IsForbidden(err) {
+				return mcphandlers.NewSettingsPermissionError(scope)
+			}
 			return err
 		}
 	}

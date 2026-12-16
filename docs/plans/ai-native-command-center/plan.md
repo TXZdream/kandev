@@ -376,8 +376,12 @@ Undo and separate creation approval on desktop and mobile. The direct
 and generic workflow tools distinguish viewers from owners on both MCP
 surfaces. All three entry points also passed a plugin read and a
 separately confirmed write on desktop and mobile. The plugin process
-recorded the original conversation identity. Compare remaining settings
-and permission denials across the same entry points. Keep
+recorded the original conversation identity. The same six entry and device
+combinations verified independent Undo for workspace defaults, task
+titles and personal preferences. Both MCP surfaces rejected viewers for
+eight settings resources. Task moves check permission before immediate or
+queued execution. Browser-level role checks remain separate from the
+dispatcher tests. Keep
 workflow session changes pending until acknowledged. Undo now retires
 outstanding acknowledgements and restores the model and options in the
 launch input for stopped sessions. Desktop and mobile Chromium verified a

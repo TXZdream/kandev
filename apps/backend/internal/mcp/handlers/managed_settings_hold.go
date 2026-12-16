@@ -27,7 +27,7 @@ func (h *Handlers) prepareManagedEdit(ctx context.Context, msg *ws.Message, req 
 	}
 	state, err := h.managedState(ctx, req)
 	if err != nil {
-		result.response, err = ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "check settings permissions and current availability", nil)
+		result.response, err = settingsAuthorizationError(msg, err, "check settings permissions and current availability")
 		return result, err
 	}
 	fields, err := h.managedFields(req)
@@ -44,8 +44,11 @@ func (h *Handlers) prepareManagedEdit(ctx context.Context, msg *ws.Message, req 
 
 func (h *Handlers) managedState(ctx context.Context, req settingsUpdateRequest) (review.State, error) {
 	reader, ok := h.settingsOperations.(managedReader)
-	if !ok || h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes) != nil {
+	if !ok {
 		return review.State{}, review.ErrChanged
+	}
+	if err := h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes); err != nil {
+		return review.State{}, err
 	}
 	state, err := reader.ReadManagedSetting(ctx, req.Target)
 	if err != nil || state.Kind != req.Target.ResourceType || state.ID == "" || (req.Target.ResourceID != nil && state.ID != *req.Target.ResourceID) {

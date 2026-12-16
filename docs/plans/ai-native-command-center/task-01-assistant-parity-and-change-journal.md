@@ -511,3 +511,17 @@ gets a workspace management permission error without changing the row.
 The owner succeeds and the requesting conversation has one receipt.
 The browser cases use local operator access. The role checks run at
 the registered MCP dispatcher.
+
+### Scoped settings denials and independent Undo
+
+Both MCP surfaces report the missing permission for eight representative
+resource types. A viewer cannot create a hold or expose private input.
+Hidden and missing workspace IDs return the same response. Check task
+write access before looking up the destination or queueing a move.
+All four combinations of idle or running tasks and current or different
+stages reject viewers. The task location and pending queue stay unchanged.
+
+Desktop and mobile Chromium covered Today, Board and Task Thread. Each
+conversation changed a workspace description and default profile, a task
+title and a personal preference. Six cases verified three independent
+receipts, redaction of the preference and stored state after each Undo.

@@ -8,7 +8,9 @@ import (
 	"math"
 	"strings"
 
+	"github.com/kandev/kandev/internal/authz"
 	"github.com/kandev/kandev/internal/settingscatalog"
+	"github.com/kandev/kandev/internal/task/repository/repoerrors"
 	"github.com/kandev/kandev/internal/task/service"
 	ws "github.com/kandev/kandev/pkg/websocket"
 	"go.uber.org/zap"
@@ -90,6 +92,44 @@ type settingsResourceListRequest struct {
 	Query        string  `json:"query,omitempty"`
 	Limit        int     `json:"limit,omitempty"`
 	Cursor       string  `json:"cursor,omitempty"`
+}
+
+// Only a settled scope denial may name the permission. Missing resources
+// and failed membership lookups must not expose the target.
+type settingsPermissionError struct {
+	scope authz.Scope
+}
+
+// NewSettingsPermissionError describes a denied field without exposing its value.
+func NewSettingsPermissionError(scope authz.Scope) error {
+	return &settingsPermissionError{scope: scope}
+}
+
+func (e *settingsPermissionError) Unwrap() error { return service.ErrForbidden }
+
+func (e *settingsPermissionError) Error() string {
+	switch e.scope {
+	case authz.ScopeWorkspaceManage:
+		return "You need workspace management permission to change this setting."
+	case authz.ScopeTaskWrite:
+		return "You need permission to edit tasks in this workspace."
+	case authz.ScopeRepositoryManage:
+		return "You need permission to manage repositories in this workspace."
+	case authz.ScopeOrgConfigManage:
+		return "You need organization configuration permission to change this setting."
+	case authz.ScopeOrgSettingsManage:
+		return "You need permission to manage organization settings."
+	default:
+		return service.ErrForbidden.Error()
+	}
+}
+
+func settingsAuthorizationError(msg *ws.Message, err error, fallback string) (*ws.Message, error) {
+	var denied *settingsPermissionError
+	if errors.As(err, &denied) {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, denied.Error(), map[string]any{"scope": denied.scope})
+	}
+	return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, fallback, nil)
 }
 
 type settingsRequestError struct {
@@ -527,9 +567,6 @@ func (h *Handlers) handleUpdateSettings(ctx context.Context, msg *ws.Message) (*
 	ctx, commitReceipt := h.observeProfileEdit(prepared.ctx, request.Target)
 	result, err := h.settingsOperations.UpdateSettings(ctx, request.Target, request.Changes, request.Options)
 	if err != nil {
-		if service.IsForbidden(err) && (request.Target.ResourceType == "workflow" || request.Target.ResourceType == "workflow_step") {
-			return workflowEditDenied(msg)
-		}
 		return h.settingsOperationError(msg, err)
 	}
 	prepared.commit()
@@ -581,6 +618,12 @@ func (h *Handlers) settingsUnavailable(msg *ws.Message) (*ws.Message, error) {
 }
 
 func (h *Handlers) settingsOperationError(msg *ws.Message, err error) (*ws.Message, error) {
+	if errors.Is(err, repoerrors.ErrWorkspaceNotFound) || errors.Is(err, repoerrors.ErrWorkflowNotFound) || errors.Is(err, repoerrors.ErrTaskNotFound) {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "Settings target not found.", nil)
+	}
+	if service.IsForbidden(err) {
+		return settingsAuthorizationError(msg, err, "You do not have permission to change these settings.")
+	}
 	var requestErr *settingsRequestError
 	if errors.As(err, &requestErr) {
 		details := map[string]interface{}{"code": requestErr.Code}

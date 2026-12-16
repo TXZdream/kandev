@@ -53,7 +53,7 @@ func (h *Handlers) holdExecutorSettings(ctx context.Context, msg *ws.Message, re
 		return nil, nil
 	}
 	if err := h.settingsOperations.AuthorizeSettingsMutation(ctx, req.Target, req.Changes); err != nil {
-		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden, "executor settings change is not authorized", nil)
+		return settingsAuthorizationError(msg, err, "executor settings change is not authorized")
 	}
 	if req.Target.ResourceID == nil || h.taskSvc == nil {
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "executor target unavailable", nil)
