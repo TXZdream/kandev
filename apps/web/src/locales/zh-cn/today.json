@@ -27,6 +27,7 @@
   "changeHistoryLoadFailed": "无法加载变更历史。",
   "openConversation": "打开对话",
   "changeByYou": "由你修改",
+  "changeByMember": "由其他成员修改",
   "changeByAssistant": "由助手修改",
   "changeConfirmedIrreversible": "你已确认，无法撤销",
   "workspaceDefaults": "工作区默认设置",

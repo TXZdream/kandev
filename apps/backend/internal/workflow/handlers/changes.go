@@ -11,6 +11,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/kandev/kandev/internal/events"
+	taskservice "github.com/kandev/kandev/internal/task/service"
 	"github.com/kandev/kandev/internal/workflow/controller"
 	"github.com/kandev/kandev/internal/workflow/models"
 )
@@ -46,6 +47,8 @@ func (h *Handlers) httpUndoChange(c *gin.Context) {
 func (h *Handlers) writeUndoError(c *gin.Context, err error) {
 	var conflict *models.ChangeConflictError
 	switch {
+	case taskservice.IsForbidden(err):
+		c.JSON(http.StatusForbidden, gin.H{"error": "You need permission to edit this item to undo the change."})
 	case errors.As(err, &conflict):
 		c.JSON(http.StatusConflict, gin.H{
 			"error": conflict.Error(), "error_code": "change_conflict", "blocking_change": conflict.Blocking,

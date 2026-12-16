@@ -326,6 +326,7 @@ function useApplyState(change: WorkspaceChange): ApplyState {
 const FEEDBACK_KEYS: Record<Exclude<UndoFeedback, null>, string> = {
   conflict: "changeReceiptConflict",
   "conflict-external": "changeReceiptConflictExternal",
+  forbidden: "changeReceiptForbidden",
   failed: "changeReceiptFailed",
 };
 

@@ -27,6 +27,7 @@
   "changeHistoryLoadFailed": "변경 기록을 불러오지 못했습니다.",
   "openConversation": "대화 열기",
   "changeByYou": "내가 변경함",
+  "changeByMember": "다른 멤버가 변경함",
   "changeByAssistant": "어시스턴트가 변경함",
   "changeConfirmedIrreversible": "확인함, 되돌릴 수 없음",
   "workspaceDefaults": "워크스페이스 기본값",

@@ -265,6 +265,7 @@
   "changeReceiptConflict": "無法復原：之後又有新的修改。請先復原較新的那次變更。",
   "changeReceiptConflictExternal": "無法復原：之後又有新的修改。",
   "changeReceiptFailed": "復原失敗，請重試。",
+  "changeReceiptForbidden": "你需要有權編輯此項才能撤銷更改。",
   "holdLabel": "等待確認的操作",
   "holdKicker": "需要確認",
   "holdIrreversible": "此操作無法在這裡復原。",

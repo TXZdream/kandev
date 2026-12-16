@@ -525,3 +525,17 @@ Desktop and mobile Chromium covered Today, Board and Task Thread. Each
 conversation changed a workspace description and default profile, a task
 title and a personal preference. Six cases verified three independent
 receipts, redaction of the preference and stored state after each Undo.
+
+### Shared change history
+
+The authenticated browser test uses two distinct accounts and a shared
+workspace. The viewer sees another member's stage creation and receives a
+permission explanation after trying Undo. The API returns 403 and keeps
+the stage and receipt intact. The owner sees their own attribution and
+can still undo the original change. Desktop Chrome and mobile Chrome
+passed against a local backend with authentication enabled.
+
+The handler test checks refusal without an Undo event and a subsequent
+successful inverse. The client test distinguishes a denial from a server
+failure. The localized history and receipt labels passed the locale
+checks, full web type check and lint.

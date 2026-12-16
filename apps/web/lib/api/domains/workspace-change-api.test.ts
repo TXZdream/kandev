@@ -46,6 +46,13 @@ describe("undoWorkspaceChange", () => {
     });
   });
 
+  it("distinguishes a permission denial from a transient failure", async () => {
+    respond(403, { error: "Not allowed" });
+    await expect(undoWorkspaceChange("ws", "c1")).resolves.toEqual({ status: "forbidden" });
+    respond(500, { error: "Save failed" });
+    await expect(undoWorkspaceChange("ws", "c1")).rejects.toMatchObject({ status: 500 });
+  });
+
   it("reports an already undone change", async () => {
     respond(409, { error: "done", error_code: "change_already_undone" });
     await expect(undoWorkspaceChange("ws", "c1")).resolves.toEqual({ status: "already-undone" });

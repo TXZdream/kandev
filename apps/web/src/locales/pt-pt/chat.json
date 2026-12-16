@@ -265,6 +265,7 @@
   "changeReceiptConflict": "Não é possível anular: foi alterado novamente depois. Anule primeiro a alteração mais recente.",
   "changeReceiptConflictExternal": "Não é possível anular: foi alterado novamente depois.",
   "changeReceiptFailed": "Não foi possível anular. Tente novamente.",
+  "changeReceiptForbidden": "Precisa de permissão para editar este item para anular a alteração.",
   "holdLabel": "Ação a aguardar confirmação",
   "holdKicker": "Requer confirmação",
   "holdIrreversible": "Não pode ser anulado aqui.",

@@ -265,6 +265,7 @@
   "changeReceiptConflict": "Can't undo: this was changed again afterwards. Undo the newer change first.",
   "changeReceiptConflictExternal": "Can't undo: this was changed again afterwards.",
   "changeReceiptFailed": "Undo failed. Try again.",
+  "changeReceiptForbidden": "You need permission to edit this item to undo the change.",
   "holdLabel": "Action waiting for confirmation",
   "holdKicker": "Needs confirmation",
   "holdIrreversible": "Can't be undone here.",

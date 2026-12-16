@@ -27,6 +27,7 @@ export async function listWorkspaceChanges(
 export type UndoWorkspaceChangeResult =
   | { status: "undone"; change: WorkspaceChange }
   | { status: "conflict"; blocking: WorkspaceChange | null }
+  | { status: "forbidden" }
   | { status: "already-undone" };
 
 /** Undoes a journaled change. A later change to the same resource is a
@@ -42,6 +43,7 @@ export async function undoWorkspaceChange(
     );
     return { status: "undone", change: response.change };
   } catch (error) {
+    if (error instanceof ApiError && error.status === 403) return { status: "forbidden" };
     if (error instanceof ApiError && error.errorCode === "change_conflict") {
       const body = error.body as { blocking_change?: WorkspaceChange | null };
       return { status: "conflict", blocking: body.blocking_change ?? null };

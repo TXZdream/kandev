@@ -27,6 +27,7 @@
   "changeHistoryLoadFailed": "Não foi possível carregar o histórico de alterações.",
   "openConversation": "Abrir conversa",
   "changeByYou": "Alterado por si",
+  "changeByMember": "Alterado por outro membro",
   "changeByAssistant": "Alterado pelo assistente",
   "changeConfirmedIrreversible": "Confirmado por si, não pode ser anulado",
   "workspaceDefaults": "Predefinições do espaço de trabalho",

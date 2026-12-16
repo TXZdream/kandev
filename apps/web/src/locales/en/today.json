@@ -27,6 +27,7 @@
   "changeHistoryLoadFailed": "Couldn't load the change history.",
   "openConversation": "Open conversation",
   "changeByYou": "Changed by you",
+  "changeByMember": "Changed by another member",
   "changeByAssistant": "Changed by the assistant",
   "changeConfirmedIrreversible": "Confirmed by you, can't be undone",
   "workspaceDefaults": "Workspace defaults",

@@ -11,7 +11,7 @@ function undoneChange(change: WorkspaceChange, result: UndoResult): WorkspaceCha
   return null;
 }
 
-export type UndoFeedback = "conflict" | "conflict-external" | "failed" | null;
+export type UndoFeedback = "conflict" | "conflict-external" | "forbidden" | "failed" | null;
 
 /**
  * Undoes one journaled change and records the outcome in the store. Changes
@@ -37,6 +37,8 @@ export function useUndoWorkspaceChange(
       if (updated) {
         store.getState().upsertWorkspaceChange(updated);
         onUpdated?.(updated);
+      } else if (result.status === "forbidden") {
+        setFeedback("forbidden");
       } else if (result.status === "conflict") {
         setBlocking(result.blocking);
         setFeedback(result.blocking ? "conflict" : "conflict-external");

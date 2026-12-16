@@ -77,6 +77,9 @@ function HistoryMeta({
 
 function ChangeEntryRow({ change }: { change: WorkspaceChange }) {
   const { t } = useTranslation();
+  const { mode, user } = useAppStore((state) => state.auth);
+  const mine = mode === "disabled" || (!!user && change.actor_user_id === user.id);
+  const attribution = mine ? t("today:changeByYou") : t("today:changeByMember");
   const [updated, setUpdated] = useState<WorkspaceChange>();
   return (
     <div className="px-4 py-2" data-testid="change-history-row">
@@ -87,7 +90,7 @@ function ChangeEntryRow({ change }: { change: WorkspaceChange }) {
         at={change.created_at}
         sessionId={change.session_id}
         taskId={change.task_id}
-        detail={change.source === "user" ? t("today:changeByYou") : t("today:changeByAssistant")}
+        detail={change.source === "user" ? attribution : t("today:changeByAssistant")}
       />
     </div>
   );

@@ -11,6 +11,7 @@ import (
 	"github.com/kandev/kandev/internal/events"
 	"github.com/kandev/kandev/internal/events/bus"
 	taskmodels "github.com/kandev/kandev/internal/task/models"
+	taskservice "github.com/kandev/kandev/internal/task/service"
 	"github.com/kandev/kandev/internal/workflow/models"
 )
 
@@ -89,6 +90,15 @@ func TestHTTPChangeHistoryAndUndo(t *testing.T) {
 	if conflict.ErrorCode != "change_conflict" || conflict.Blocking == nil || conflict.Blocking.ID != newest.ID {
 		t.Fatalf("conflict = %+v, want blocking change %s", conflict, newest.ID)
 	}
+
+	h.service.SetWorkflowMutationReadOnlyChecker(func(context.Context, string) (bool, bool, error) {
+		return false, false, taskservice.ErrForbidden
+	})
+	denied := doRaw(t, h, http.MethodPost, changesPath+"/"+newest.ID+"/undo", "")
+	require.Equal(t, http.StatusForbidden, denied.Code)
+	require.Equal(t, models.ChangeStatusApplied, listChanges(t, h)[0].Status)
+	require.Len(t, *subjects, 3)
+	h.service.SetWorkflowMutationReadOnlyChecker(nil)
 
 	rec = doRaw(t, h, http.MethodPost, changesPath+"/"+newest.ID+"/undo", "")
 	if rec.Code != http.StatusOK {

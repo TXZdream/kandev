@@ -124,6 +124,7 @@ export default defineConfig({
         /mobile-.*\.spec\.ts/,
         /layout\/usage-history-toggle\.spec\.ts/,
         /gitlab\/gitlab-mr-creation\.spec\.ts/,
+        /auth\/change-history-roles\.spec\.ts/,
         /today\/goal-task\.spec\.ts/,
         /today\/plugin-approval\.spec\.ts/,
         /today\/settings-parity\.spec\.ts/,

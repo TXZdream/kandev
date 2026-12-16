@@ -265,6 +265,7 @@
   "changeReceiptConflict": "元に戻せません。その後に再度変更されています。先に新しい変更を元に戻してください。",
   "changeReceiptConflictExternal": "元に戻せません。その後に再度変更されています。",
   "changeReceiptFailed": "元に戻せませんでした。もう一度お試しください。",
+  "changeReceiptForbidden": "変更を元に戻すには、この項目を編集する権限が必要です。",
   "holdLabel": "確認待ちの操作",
   "holdKicker": "確認が必要",
   "holdIrreversible": "この操作はここでは元に戻せません。",

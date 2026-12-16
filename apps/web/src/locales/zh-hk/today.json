@@ -27,6 +27,7 @@
   "changeHistoryLoadFailed": "無法載入變更記錄。",
   "openConversation": "開啟對話",
   "changeByYou": "由你修改",
+  "changeByMember": "由其他成員修改",
   "changeByAssistant": "由助理修改",
   "changeConfirmedIrreversible": "你已確認，無法復原",
   "workspaceDefaults": "工作區預設值",

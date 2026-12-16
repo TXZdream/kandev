@@ -380,8 +380,9 @@ recorded the original conversation identity. The same six entry and device
 combinations verified independent Undo for workspace defaults, task
 titles and personal preferences. Both MCP surfaces rejected viewers for
 eight settings resources. Task moves check permission before immediate or
-queued execution. Browser-level role checks remain separate from the
-dispatcher tests. Keep
+queued execution. An authenticated owner and viewer verified separate attribution
+and Undo permissions from shared history on desktop and mobile.
+The settings tool denial matrix runs at the dispatcher. Keep
 workflow session changes pending until acknowledged. Undo now retires
 outstanding acknowledgements and restores the model and options in the
 launch input for stopped sessions. Desktop and mobile Chromium verified a
