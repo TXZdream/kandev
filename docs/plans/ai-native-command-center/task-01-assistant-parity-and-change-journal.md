@@ -1,7 +1,7 @@
 ---
 id: task-01-assistant-parity-and-change-journal
 title: Assistant capability parity and change journal with undo
-status: in_progress
+status: done
 wave: 1
 depends_on: []
 plan: plan.md
@@ -107,9 +107,8 @@ Slice 2 (change journal and undo) implemented:
   `internal/gateway/websocket`, `internal/persistence/storeconformance`
   (SQLite; v0.93.0 upgrade manifest lists the new table), `sqlguard`; web
   vitest for quick-chat, ws, state, and the API client; `tsc`; i18n check.
-- Not verified locally: PostgreSQL conformance (no DSN), E2E (host git 2.25
-  lacks `init -b`, no Docker), and `internal/backendapp` tests that need
-  `git init -b`.
+- The final review used an isolated PostgreSQL instance and a newer local
+  Git for store conformance, backend app tests and browser coverage.
 
 The change history view (AC-001.8 UI) moved to work order 04, because
 AC-001.8 requires it to be reachable from the Today Inbox; this work order
@@ -262,15 +261,13 @@ after reload and checked that workspace history excludes both bodies.
 The action audit ran 25 additional tests across five Go packages.
 They cover one-shot title claims, manual renames, field and dependency
 edits, comparison bases, workflow metadata, step creation, editing,
-reordering, stage moves, workflow moves and single-use Undo. The
-deferred launch prompt is written separately before the field update.
-Its prior value is missing from Undo. Protect the pending launch and
-its private prompt when addressing this gap.
+reordering, stage moves, workflow moves and single-use Undo. The audit found that Undo omitted the previous deferred launch
+prompt. The shared field transaction described below closes that gap.
 
 A further 257 MCP handler tests passed for goal resolution, task creation,
 deferred launches, session activity, permission decisions, transfers,
 canvas, review and coordinator proposals. These checks exercise existing
-routing and authorization. The action classification audit remains open.
+routing and authorization. See the [action inventory](plan.md#action-review) for the full classification.
 All 34 assistant parity cases passed across desktop and mobile Chromium.
 Go and web lint, web type checks and SQL guard passed. SQLite and
 PostgreSQL 16.2 rejected stale writes and guarded deletion of changed

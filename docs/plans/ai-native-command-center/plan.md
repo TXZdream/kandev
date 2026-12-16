@@ -1,6 +1,6 @@
 ---
 created: 2026-12-10
-status: in_progress
+status: done
 requirements:
   - REQ-TASKS-COMMAND-CENTER-001
   - REQ-TASKS-COMMAND-CENTER-002
@@ -218,7 +218,7 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 
 | Acceptance criteria | Unit / integration |
 | --- | --- |
-| 001.1-001.5, 001.7-001.8 | `apps/backend/internal/agent/mcpconfig/builtin_policy_test.go`; new `changejournal` package tests; handler authz parity tests in `apps/backend/internal/mcp/handlers/` |
+| 001.1-001.5, 001.7-001.8 | `apps/backend/internal/agent/mcpconfig/builtin_policy_test.go`; `apps/backend/internal/workflow/controller/change_journal_test.go`; handler authz parity tests in `apps/backend/internal/mcp/handlers/` |
 | 001.6 | effect-class registration test in `apps/backend/internal/mcp/server/`; hold confirm/cancel idempotency tests |
 | 002.2-002.5 | needs-you merge selector test; `create_task_from_goal` resolution tests (ambiguous repository) |
 | 003.1, 003.4, 003.7 | outcome-state mapping test; tool-call folding test; route loader legacy-param test |
@@ -239,8 +239,17 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 
 ## Integration review (2026-12-16)
 
-Work order results describe the implemented slices. Check the following
-cross-cutting requirements before closing the initiative.
+All six work orders passed local acceptance. Merge still requires review
+of the proposed assistant policy. Fork CI has not been verified.
+
+- **Local verification.** `make -C apps/backend test` passed across 402
+  packages with tests. Backend lint, web type checks, lint and localization
+  checks passed. The complete web suite passed all 3,089 files with 28,140
+  passing tests. Four dormant Office approval submission tests were skipped.
+  In one strict run, all 125 Chromium cases passed across
+  desktop, authenticated and phone projects. Eight additional desktop and
+  phone canvas cases passed. The browser tests use a mock agent and local
+  providers. The settings inventory below records adapter coverage separately.
 
 - **Receipts and confirmation (001.3–001.6).** The twenty-four inverse operations
   in `internal/workflow/models/change.go` cover step create, update and
@@ -257,9 +266,8 @@ cross-cutting requirements before closing the initiative.
   Peer messages verify the sender. Explicit child interrupts require
   confirmation before claiming the send or queueing a message.
   Recheck the running sessions or resolved agent profile before acting.
-  All six workspace catalog
-  fields share one receipt and inverse. Comparison base changes support
-  Undo. Adding sources and branch worktrees requires confirmation.
+  All six workspace catalog fields share one receipt and inverse.
+  Comparison base changes support Undo. Adding sources and branch worktrees requires confirmation.
   Manual PR and MR link changes from conversations require confirmation.
   Shared prompt, automation and trigger writes require confirmation.
   PR and MR automation changes require confirmation across all three tools.
@@ -281,9 +289,8 @@ cross-cutting requirements before closing the initiative.
   association, completion, reopening from Today and external navigation.
   Independent pushes cover GitHub and GitLab discovery. No live provider
   publication was attempted.
-- **Release evidence.** The assistant parity ADR is still proposed.
-  SQL guard and the race-enabled store conformance suite passed with
-  SQLite and an isolated PostgreSQL 16.16 instance. Fork CI is unverified.
+- **Release evidence.** SQL guard and the race-enabled store conformance suite passed with
+  SQLite and an isolated PostgreSQL 16.16 instance.
 
 ### Settings write coverage
 
@@ -355,9 +362,9 @@ Several tools share a single inverse. A registration count cannot measure
 how many actions a user can undo.
 
 The following groups account for all 38 actions currently marked
-reversible. The last column records audit results and remaining checks.
+reversible.
 
-| Group | Actions | Acceptance evidence and remaining checks |
+| Group | Actions | Acceptance evidence |
 | --- | ---: | --- |
 | Workflow and task edits | 10 | Verified task fields, edges, comparison bases, workflow settings, steps and moves at service or controller level. Pending launch prompts share a private, version-checked field receipt. Desktop and mobile verified a single receipt after a turn-end move. Undo checks the committed arrival, including a return to the same step. |
 | Task creation | 3 | Keep the goal-to-task handoff immediate. Both creation routes and the one-shot owner-session title claim passed handler tests. Later renames use the field receipt. Goal resolution checks assistant identity and write access before returning choices. A stale repository selection requires a new answer. Desktop and phone verified a single session and the default agent response. Ordinary external-ID retries skip launch and repository association. |
@@ -380,8 +387,8 @@ titles and personal preferences. Both MCP surfaces rejected viewers for
 eight settings resources. Task moves check permission before immediate or
 queued execution. An authenticated owner and viewer verified separate attribution
 and Undo permissions from shared history on desktop and mobile.
-The settings tool denial matrix runs at the dispatcher. Keep
-workflow session changes pending until acknowledged. Undo now retires
+The dispatcher tests verify settings denials. Changes to a running
+session stay pending until acknowledged. Undo now retires
 outstanding acknowledgements and restores the model and options in the
 launch input for stopped sessions. Desktop and mobile Chromium verified a
 complete stop, edit, Undo and relaunch. The mock ACP agent reported the

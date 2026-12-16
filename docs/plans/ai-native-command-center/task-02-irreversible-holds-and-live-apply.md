@@ -1,7 +1,7 @@
 ---
 id: task-02-irreversible-holds-and-live-apply
 title: Irreversible action holds and live application of changes
-status: in_progress
+status: done
 wave: 2
 depends_on:
   - task-01-assistant-parity-and-change-journal

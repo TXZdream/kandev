@@ -141,8 +141,7 @@ the target. All seven agent reference rendering tests passed. The web store
 no longer consumes `savedLayouts` or `agentTabCloseBehavior`. Legacy wire
 fields remain in the settings discovery contract for compatibility.
 
-The local run did not publish a live pull request. Final validation of the
-end-to-end code-host journey remains open.
+The local provider journey below covers delivery without publishing a live pull request.
 
 Pending clarification forms sit above the transcript in a Task Thread.
 Desktop Chromium verified choice submission, resizing, expansion and
