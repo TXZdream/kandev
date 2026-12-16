@@ -13,7 +13,12 @@ type ImmerSet = Parameters<
 
 function withApplicationResult(change: WorkspaceChange, result?: "effective" | "failed") {
   if (change.status === "undone" || !result) return change;
-  return { ...change, applying: false, apply_failed: result === "failed" };
+  return {
+    ...change,
+    applying: false,
+    apply_failed: result === "failed",
+    apply_effective: result === "effective",
+  };
 }
 
 function recordApplication(set: ImmerSet, id: string, result: "effective" | "failed") {
@@ -26,6 +31,7 @@ function recordApplication(set: ImmerSet, id: string, result: "effective" | "fai
       if (change && change.status !== "undone") {
         change.applying = false;
         change.apply_failed = result === "failed";
+        change.apply_effective = result === "effective";
       }
     }
   });
@@ -43,6 +49,7 @@ export const createWorkspaceChangesSlice = (set: ImmerSet): WorkspaceChangesSlic
       // An undone change never returns to applied.
       if (index >= 0 && list[index].status === "undone") return;
       const results = draft.workspaceChanges.applicationResults;
+      if (change.apply_effective) results[change.id] = "effective";
       if (change.apply_failed && !results[change.id]) results[change.id] = "failed";
       const next = withApplicationResult(change, results[change.id]);
       if (index >= 0) {

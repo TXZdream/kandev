@@ -8,6 +8,7 @@ import (
 
 	"github.com/stretchr/testify/require"
 
+	"github.com/kandev/kandev/internal/testutil"
 	"github.com/kandev/kandev/internal/workflow/models"
 )
 
@@ -70,7 +71,35 @@ func TestChangeJournalRecordsListsAndUndoesOnce(t *testing.T) {
 }
 
 func TestChangeJournalSchemaReplays(t *testing.T) {
-	repo := setupTestRepo(t)
+	checkChangeReplay(t, setupTestRepo(t))
+}
+
+func TestPostgresChangeJournalSchemaReplays(t *testing.T) {
+	checkChangeReplay(t, setupPostgresDecisionTestRepo(t, testutil.PostgresDSNFromEnv(t), 2))
+}
+
+func checkChangeReplay(t *testing.T, repo *Repository) {
+	t.Helper()
+	ctx := t.Context()
+	require.NoError(t, repo.InsertChange(ctx, journalChange("c1", "step", time.Now().UTC())))
+	check := func(want bool) {
+		t.Helper()
+		change, err := repo.GetChange(ctx, "c1")
+		require.NoError(t, err)
+		require.Equal(t, want, change.ApplyEffective)
+	}
+	_, err := repo.db.Exec("ALTER TABLE workspace_changes DROP COLUMN apply_effective")
+	require.NoError(t, err)
 	require.NoError(t, repo.initChangeJournalSchema())
-	require.NoError(t, repo.InsertChange(context.Background(), journalChange("c1", "step", time.Now().UTC())))
+	check(false)
+	require.NoError(t, repo.MarkChangeEffective(ctx, "other", "c1"))
+	check(false)
+	require.NoError(t, repo.MarkChangeEffective(ctx, "ws", "c1"))
+	require.NoError(t, repo.initChangeJournalSchema())
+	check(true)
+	undone, err := repo.MarkChangeUndone(ctx, "c1", time.Now().UTC())
+	require.NoError(t, err)
+	require.True(t, undone)
+	require.NoError(t, repo.MarkChangeEffective(ctx, "ws", "c1"))
+	check(false)
 }

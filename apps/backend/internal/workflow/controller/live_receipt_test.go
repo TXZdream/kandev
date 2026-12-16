@@ -27,6 +27,7 @@ func TestLiveChangeHistoryTracksApplicationAcrossReload(t *testing.T) {
 	require.NoError(t, err)
 	require.Len(t, rows, 1)
 	require.True(t, rows[0].Applying)
+	require.False(t, rows[0].ApplyEffective)
 	publish := func(subject string) {
 		data := map[string]any{"change_id": change.ID, "workspace_id": "ws"}
 		require.NoError(t, b.Publish(ctx, subject, bus.NewEvent(subject, "test", data)))
@@ -44,4 +45,8 @@ func TestLiveChangeHistoryTracksApplicationAcrossReload(t *testing.T) {
 	require.NoError(t, err)
 	require.False(t, loaded.ApplyFailed)
 	require.False(t, loaded.Applying)
+	require.True(t, loaded.ApplyEffective)
+	rows, err = ctrl.ListChanges(ctx, "ws", models.ChangeListOptions{})
+	require.NoError(t, err)
+	require.True(t, rows[0].ApplyEffective)
 }

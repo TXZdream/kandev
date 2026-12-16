@@ -78,20 +78,21 @@ var (
 // the resource snapshots the inverse operation needs; ContainerID is the
 // workflow that owns the resource.
 type WorkspaceChange struct {
-	ID          string          `json:"id" db:"id"`
-	WorkspaceID string          `json:"workspace_id" db:"workspace_id"`
-	ActorUserID string          `json:"actor_user_id" db:"actor_user_id"`
-	SessionID   string          `json:"session_id,omitempty" db:"session_id"`
-	TaskID      string          `json:"task_id,omitempty" db:"task_id"`
-	Source      ChangeSource    `json:"source" db:"source"`
-	Kind        ChangeKind      `json:"kind" db:"kind"`
-	ContainerID string          `json:"container_id" db:"container_id"`
-	ResourceID  string          `json:"resource_id" db:"resource_id"`
-	Before      json.RawMessage `json:"before" db:"-"`
-	After       json.RawMessage `json:"after" db:"-"`
-	Status      ChangeStatus    `json:"status" db:"status"`
-	CreatedAt   time.Time       `json:"created_at" db:"created_at"`
-	UndoneAt    *time.Time      `json:"undone_at,omitempty" db:"undone_at"`
+	ID             string          `json:"id" db:"id"`
+	WorkspaceID    string          `json:"workspace_id" db:"workspace_id"`
+	ActorUserID    string          `json:"actor_user_id" db:"actor_user_id"`
+	SessionID      string          `json:"session_id,omitempty" db:"session_id"`
+	TaskID         string          `json:"task_id,omitempty" db:"task_id"`
+	Source         ChangeSource    `json:"source" db:"source"`
+	Kind           ChangeKind      `json:"kind" db:"kind"`
+	ContainerID    string          `json:"container_id" db:"container_id"`
+	ResourceID     string          `json:"resource_id" db:"resource_id"`
+	Before         json.RawMessage `json:"before" db:"-"`
+	After          json.RawMessage `json:"after" db:"-"`
+	Status         ChangeStatus    `json:"status" db:"status"`
+	CreatedAt      time.Time       `json:"created_at" db:"created_at"`
+	UndoneAt       *time.Time      `json:"undone_at,omitempty" db:"undone_at"`
+	ApplyEffective bool            `json:"apply_effective,omitempty" db:"apply_effective"`
 	// Session application follows the current runtime. A new runtime starts
 	// sessions from persisted workflow settings.
 	Applying    bool `json:"applying,omitempty" db:"-"`

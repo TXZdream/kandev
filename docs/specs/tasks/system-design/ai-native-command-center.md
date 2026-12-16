@@ -292,6 +292,10 @@ workspace_changes:
   Emit `workspace.change.effective` only after all affected sessions
   succeed. Both include `workspace_id` and `change_id`. Handle results
   arriving before the receipt (AC-001.7).
+- Record success in `workspace_changes.apply_effective` for
+  the matching workspace and applied step edit. Undo clears it. History
+  can recover a missed acknowledgement on reconnect. A missing
+  pending flag alone never proves success.
 - Keep [Restart session](../requirements/configuration-chat-restart.md)
   for recovery of stuck conversations.
 

@@ -13,8 +13,10 @@ import (
 	"github.com/kandev/kandev/internal/workflow/models"
 )
 
-const changeColumns = `id, workspace_id, actor_user_id, session_id, task_id, source, kind,
+const changeInsertColumns = `id, workspace_id, actor_user_id, session_id, task_id, source, kind,
 	container_id, resource_id, before_json, after_json, status, created_at, undone_at`
+
+const changeColumns = changeInsertColumns + ", apply_effective"
 
 // changeRow scans TEXT snapshot columns before exposing them as JSON.
 type changeRow struct {
@@ -65,7 +67,16 @@ func (r *Repository) initChangeJournalSchema() error {
 	if err != nil {
 		return fmt.Errorf("failed to create workspace_changes table: %w", err)
 	}
-	return nil
+	return r.migrate.Apply("workspace_changes.apply_effective",
+		`ALTER TABLE workspace_changes ADD COLUMN apply_effective BOOLEAN NOT NULL DEFAULT FALSE`)
+}
+
+// MarkChangeEffective records a live acknowledgement only while the receipt is current.
+func (r *Repository) MarkChangeEffective(ctx context.Context, workspaceID, id string) error {
+	_, err := r.db.ExecContext(ctx, r.db.Rebind(`UPDATE workspace_changes SET apply_effective = TRUE
+		WHERE workspace_id = ? AND id = ? AND status = 'applied' AND kind = ?`),
+		workspaceID, id, models.ChangeKindStepUpdate)
+	return err
 }
 
 // InsertChange appends an applied change to the journal.
@@ -80,7 +91,7 @@ func (r *Repository) InsertChangeTx(ctx context.Context, tx *sqlx.Tx, change *mo
 
 func insertChange(ctx context.Context, db sqlx.ExtContext, change *models.WorkspaceChange) error {
 	change.Status = models.ChangeStatusApplied
-	_, err := db.ExecContext(ctx, db.Rebind(`INSERT INTO workspace_changes (`+changeColumns+`)
+	_, err := db.ExecContext(ctx, db.Rebind(`INSERT INTO workspace_changes (`+changeInsertColumns+`)
 		VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NULL)`),
 		change.ID, change.WorkspaceID, change.ActorUserID, change.SessionID, change.TaskID, change.Source,
 		change.Kind, change.ContainerID, change.ResourceID, string(change.Before), string(change.After),
@@ -131,7 +142,7 @@ func (r *Repository) LatestChangeAfter(ctx context.Context, resourceID, changeID
 // MarkChangeUndone transitions an applied change to undone. It reports false
 // when the change was not in the applied state.
 func (r *Repository) MarkChangeUndone(ctx context.Context, id string, at time.Time) (bool, error) {
-	result, err := r.db.ExecContext(ctx, r.db.Rebind(`UPDATE workspace_changes SET status = 'undone', undone_at = ?
+	result, err := r.db.ExecContext(ctx, r.db.Rebind(`UPDATE workspace_changes SET status = 'undone', apply_effective = FALSE, undone_at = ?
 		WHERE id = ? AND status = 'applied'`), at, id)
 	if err != nil {
 		return false, err

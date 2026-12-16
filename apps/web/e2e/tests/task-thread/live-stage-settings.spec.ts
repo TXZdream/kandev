@@ -100,6 +100,8 @@ for (const mode of ["idle", "stopped", "busy"]) {
     if (turn) {
       await expect(receipt.getByRole("status")).toHaveText("Applying to running sessions");
       await state("RUNNING");
+      await testPage.reload();
+      await expect(receipt.getByRole("status")).toHaveText("Applying to running sessions");
       await turn.release();
     }
     await expect(receipt.getByRole("status")).toHaveText("Applied", { timeout: 15_000 });
@@ -111,6 +113,8 @@ for (const mode of ["idle", "stopped", "busy"]) {
       await waitForAgentMessage(apiClient, sessionId, "utility profile model: mock-smart", 20_000);
       await state("WAITING_FOR_INPUT");
     }
+    await testPage.reload();
+    await expect(receipt.getByRole("status")).toHaveText("Applied");
     await receipt.getByRole("button", { name: "Undo", exact: true }).click();
     await expect(receipt).toHaveAttribute("data-status", "undone");
     await expect(receipt.getByRole("status")).toHaveCount(0);

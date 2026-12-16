@@ -38,7 +38,7 @@ type liveApplication struct {
 	failed      bool
 }
 
-func (s *Service) observeChangeApplication(_ context.Context, event *bus.Event) error {
+func (s *Service) observeChangeApplication(ctx context.Context, event *bus.Event) error {
 	data, _ := event.Data.(map[string]interface{})
 	id, _ := data["change_id"].(string)
 	workspace, _ := data["workspace_id"].(string)
@@ -46,14 +46,22 @@ func (s *Service) observeChangeApplication(_ context.Context, event *bus.Event) 
 	failed := liveApplication{workspaceID: workspace, failed: true}
 	if event.Type == events.WorkspaceChangeApplyFailed {
 		s.changeApplications.CompareAndSwap(id, pending, failed)
-	} else if !s.changeApplications.CompareAndDelete(id, pending) {
-		s.changeApplications.CompareAndDelete(id, failed)
+		return nil
 	}
+	value, ok := s.changeApplications.Load(id)
+	if !ok || (value != pending && value != failed) {
+		return nil
+	}
+	if err := s.repo.MarkChangeEffective(ctx, workspace, id); err != nil {
+		s.logger.Error("failed to record change acknowledgement", zap.String("change_id", id), zap.Error(err))
+		return err
+	}
+	s.changeApplications.Delete(id)
 	return nil
 }
 
 func (s *Service) addApplicationState(change *models.WorkspaceChange) {
-	if change == nil || change.Status != models.ChangeStatusApplied {
+	if change == nil || change.ApplyEffective || change.Status != models.ChangeStatusApplied {
 		return
 	}
 	if value, ok := s.changeApplications.Load(change.ID); ok {

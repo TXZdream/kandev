@@ -85,3 +85,17 @@ it("preserves a failed application across late receipts until a successful retry
   state().upsertWorkspaceChange(change({ status: "undone" }));
   expect(receipt()?.status).toBe("undone");
 });
+
+it("recovers a missed acknowledgement from history despite stale events", () => {
+  const state = makeStore().getState;
+  state().upsertWorkspaceChange(change({ applying: true }));
+  state().markWorkspaceChangeApplyFailed("c1");
+  state().upsertWorkspaceChange(change({ apply_effective: true }));
+  state().upsertWorkspaceChange(change({ applying: true }));
+  expect(state().workspaceChanges.applicationResults.c1).toBe("effective");
+  expect(state().workspaceChanges.bySession.s1?.[0]).toMatchObject({
+    applying: false,
+    apply_failed: false,
+    apply_effective: true,
+  });
+});

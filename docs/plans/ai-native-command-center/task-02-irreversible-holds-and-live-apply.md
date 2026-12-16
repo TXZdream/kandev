@@ -517,8 +517,10 @@ writes. On explicit relaunch the same session reported the manual choice.
 A running turn remained blocked while the editor showed Applying. After
 release, the first queued prompt reported the new model. Undo restored
 the previous selection for the following prompt. The frontend shows
-Applied on a live acknowledgement and drops that label on Undo. A
-reloaded receipt retains its checkmark without replaying that label.
+Applied after acknowledgement and drops that label on Undo. Store the
+acknowledgement on the journal row so reloading or reconnecting can
+recover it even if a client saw only the earlier failure. Leave legacy
+rows unconfirmed. An older failure cannot override a recorded success.
 
 ### GitLab watch settings
 

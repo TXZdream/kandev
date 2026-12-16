@@ -45,6 +45,7 @@ export type WorkspaceChange = {
   /** Set on a live change that running sessions have yet to pick up. */
   applying?: boolean;
   apply_failed?: boolean;
+  apply_effective?: boolean;
 };
 
 export type WorkspaceChangeEventPayload = {
