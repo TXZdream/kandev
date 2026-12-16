@@ -144,6 +144,11 @@ func installRestoreGatedGit(t *testing.T, root string) string {
 	if err := os.MkdirAll(binDir, 0o755); err != nil {
 		t.Fatal(err)
 	}
+	// Bootstrap probes GitHub before cloning. Keep the probe offline even on
+	// hosts with an authenticated GitHub CLI.
+	if err := os.WriteFile(filepath.Join(binDir, "gh"), []byte("#!/bin/sh\nexit 1\n"), 0o755); err != nil {
+		t.Fatal(err)
+	}
 	startedPath := filepath.Join(root, "clone-started")
 	fakeGit := "#!/bin/sh\n" +
 		"if [ \"$1\" = clone ]; then\n" +

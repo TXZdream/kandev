@@ -601,3 +601,12 @@ a live resolver. No builds, notifications or cleanup runs were triggered
 by those settings. Both shuffled runs of 95 selected Go tests and 98 web
 tests passed, along with scoped lint, locale checks, the catalog check
 and the fast type check using the installed static tsrs binary.
+
+### Parent task stop and notification routing
+
+The integration test sends the stop through the scoped parent session.
+It checks that the child remains active until confirmation, then blocks
+runtime shutdown to verify that logical cancellation completes first.
+A repeat request reports that the task is no longer running. The gateway
+test checks each change and hold subscription directly, including failed
+application. Lifecycle and transcript ordering each use one wildcard.

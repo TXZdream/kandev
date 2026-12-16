@@ -34,6 +34,7 @@ import (
 	"github.com/kandev/kandev/internal/workflow"
 	workflowcontroller "github.com/kandev/kandev/internal/workflow/controller"
 	workflowhandlers "github.com/kandev/kandev/internal/workflow/handlers"
+	workflowservice "github.com/kandev/kandev/internal/workflow/service"
 	"github.com/kandev/kandev/internal/worktree"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
@@ -44,6 +45,7 @@ type TestServer struct {
 	Gateway            *gateways.Gateway
 	TaskRepo           *sqliterepo.Repository
 	TaskSvc            *taskservice.Service
+	WorkflowSvc        *workflowservice.Service
 	EventBus           bus.EventBus
 	Logger             *logger.Logger
 	mcpCallerTaskID    string
@@ -159,13 +161,14 @@ func NewTestServer(t *testing.T) *TestServer {
 	server := httptest.NewServer(router)
 
 	return &TestServer{
-		Server:     server,
-		Gateway:    gateway,
-		TaskRepo:   taskRepo,
-		TaskSvc:    taskSvc,
-		EventBus:   eventBus,
-		Logger:     log,
-		cancelFunc: cancel,
+		WorkflowSvc: workflowSvc,
+		Server:      server,
+		Gateway:     gateway,
+		TaskRepo:    taskRepo,
+		TaskSvc:     taskSvc,
+		EventBus:    eventBus,
+		Logger:      log,
+		cancelFunc:  cancel,
 	}
 }
 

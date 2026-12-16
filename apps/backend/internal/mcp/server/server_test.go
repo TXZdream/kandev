@@ -1134,7 +1134,10 @@ func TestServerModeConfig_ToolDescriptions(t *testing.T) {
 
 	assert.Contains(t, toolsMap["create_workflow_step_kandev"].Tool.Description, "Create a new workflow step")
 	assert.Contains(t, toolsMap["list_agents_kandev"].Tool.Description, "List all configured agents")
-	assert.Contains(t, toolsMap["get_mcp_config_kandev"].Tool.Description, "Get MCP server configuration")
+	inventory := toolsMap["get_mcp_config_kandev"].Tool.Description
+	assert.Contains(t, inventory, "List MCP server names")
+	assert.Contains(t, inventory, "Connection details are private")
+	assert.Contains(t, inventory, "Do not resubmit this inventory as a replacement")
 }
 
 func TestServerModeOffice_RegistersCorrectTools(t *testing.T) {

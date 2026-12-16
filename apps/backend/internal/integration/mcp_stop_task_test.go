@@ -17,6 +17,7 @@ import (
 	"github.com/kandev/kandev/internal/orchestrator/executor"
 	"github.com/kandev/kandev/internal/task/models"
 	taskservice "github.com/kandev/kandev/internal/task/service"
+	wf "github.com/kandev/kandev/internal/workflow/models"
 	"github.com/kandev/kandev/pkg/acp/protocol"
 	v1 "github.com/kandev/kandev/pkg/api/v1"
 	ws "github.com/kandev/kandev/pkg/websocket"
@@ -126,13 +127,13 @@ func (m *mcpStopRecordingAgentManager) releaseStop() {
 }
 
 type mcpStopDispatchOutcome struct {
-	response *ws.Message
-	err      error
-	elapsed  time.Duration
+	hold    *wf.AssistantHold
+	err     error
+	elapsed time.Duration
 }
 
 func TestMCPStopTask_DirectParentStopsLongRunningChild(t *testing.T) {
-	ts, parentTaskID, _, _, _ := setupMCPTestServer(t)
+	ts, parentTaskID, workspaceID, _, _ := setupMCPTestServer(t)
 	defer ts.Close()
 
 	manager := newMCPStopRecordingAgentManager(ts.EventBus, ts.Logger)
@@ -177,6 +178,7 @@ func TestMCPStopTask_DirectParentStopsLongRunningChild(t *testing.T) {
 		ts.TaskSvc, nil, nil, nil, nil, nil, nil, nil, nil, nil,
 		orchestratorSvc, orchestratorSvc.GetMessageQueue(), ts.Logger,
 	)
+	mcpHandlers.SetConfigDeps(ts.WorkflowSvc, nil, nil)
 	mcpHandlers.RegisterHandlers(ts.Gateway.Dispatcher)
 
 	parent, err := ts.TaskRepo.GetTask(context.Background(), parentTaskID)
@@ -259,16 +261,26 @@ func TestMCPStopTask_DirectParentStopsLongRunningChild(t *testing.T) {
 	messagesBefore, err := ts.TaskRepo.ListMessages(context.Background(), launch.SessionID)
 	require.NoError(t, err)
 
-	stopRequest, err := ws.NewRequest("mcp-stop-1", ws.ActionMCPStopTask, map[string]interface{}{
+	preview, err := dispatchTrustedMCP(t, ts, "mcp-stop-1", ws.ActionMCPStopTask, map[string]interface{}{
 		"task_id": child.ID, "sender_task_id": parentTaskID,
 	})
 	require.NoError(t, err)
+	require.Equal(t, ws.MessageTypeResponse, preview.Type)
+	var pending struct {
+		HoldID string `json:"hold_id"`
+		Status string `json:"status"`
+	}
+	require.NoError(t, preview.ParsePayload(&pending))
+	require.Equal(t, "awaiting_user_confirmation", pending.Status)
+	require.NotEmpty(t, pending.HoldID)
+	require.Zero(t, manager.stopCalls.Load())
+	require.True(t, manager.IsAgentRunningForSession(t.Context(), launch.SessionID))
 	dispatchDone := make(chan mcpStopDispatchOutcome, 1)
 	dispatchStarted := time.Now()
 	go func() {
-		response, dispatchErr := ts.Gateway.Dispatcher.Dispatch(context.Background(), stopRequest)
+		hold, dispatchErr := mcpHandlers.ConfirmHold(t.Context(), workspaceID, pending.HoldID)
 		dispatchDone <- mcpStopDispatchOutcome{
-			response: response, err: dispatchErr, elapsed: time.Since(dispatchStarted),
+			hold: hold, err: dispatchErr, elapsed: time.Since(dispatchStarted),
 		}
 	}()
 
@@ -276,10 +288,11 @@ func TestMCPStopTask_DirectParentStopsLongRunningChild(t *testing.T) {
 	first := mcpStopAwaitDispatch(t, dispatchDone, mcpStopResponseDeadline)
 	require.NoError(t, first.err)
 	require.Less(t, first.elapsed, mcpStopResponseDeadline)
-	require.Equal(t, ws.MessageTypeResponse, first.response.Type)
-	firstPayload := mcpStopParseResponse(t, first.response)
-	require.Equal(t, child.ID, firstPayload.TaskID)
-	require.Equal(t, orchestrator.CoordinatorTaskStopStatusStopped, firstPayload.Status)
+	require.NotNil(t, first.hold)
+	require.Equal(t, wf.HoldStatusConfirmed, first.hold.Status, "%+v", first.hold)
+	require.Equal(t, child.ID, first.hold.Affected[0].ID)
+	require.Equal(t, launch.SessionID, first.hold.Affected[1].ID)
+	require.EqualValues(t, 1, manager.stopCalls.Load())
 
 	// The response lands while simulated teardown is deliberately blocked,
 	// proving it confirms logical cancellation rather than process exit.
@@ -307,11 +320,9 @@ func TestMCPStopTask_DirectParentStopsLongRunningChild(t *testing.T) {
 	promptsAfterStop := manager.promptCalls.Load()
 	stopCallsAfterStop := manager.stopCalls.Load()
 
-	repeatRequest, err := ws.NewRequest("mcp-stop-2", ws.ActionMCPStopTask, map[string]interface{}{
+	repeatResponse, err := dispatchTrustedMCP(t, ts, "mcp-stop-2", ws.ActionMCPStopTask, map[string]interface{}{
 		"task_id": child.ID, "sender_task_id": parentTaskID,
 	})
-	require.NoError(t, err)
-	repeatResponse, err := ts.Gateway.Dispatcher.Dispatch(context.Background(), repeatRequest)
 	require.NoError(t, err)
 	require.Equal(t, ws.MessageTypeResponse, repeatResponse.Type)
 	repeatPayload := mcpStopParseResponse(t, repeatResponse)

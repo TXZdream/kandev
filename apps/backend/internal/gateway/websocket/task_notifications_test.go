@@ -232,79 +232,33 @@ func TestTaskEventBroadcaster_OrdersTranscriptMutationsAcrossTransportSubjects(t
 	}, actions)
 }
 
-// TestTaskEventBroadcaster_NoDuplicateSubscriptions verifies that
-// RegisterTaskNotifications creates one subscription per routed subject (with
-// lifecycle state events intentionally sharing one ordered wildcard).
-//
-// The old code had a second subscription system (subscribeEventBusHandlers in
-// cmd/kandev/helpers.go) that subscribed to the same routed events, causing
-// duplicate broadcasts. This test counts the broadcaster's internal
-// subscriptions directly to guard against re-introducing duplicates.
 func TestTaskEventBroadcaster_NoDuplicateSubscriptions(t *testing.T) {
 	log := testLogger()
-	eventBus := bus.NewMemoryEventBus(log)
-	ctx, cancel := context.WithCancel(context.Background())
-	defer cancel()
+	eventBus := &subscriptionRecordingEventBus{MemoryEventBus: bus.NewMemoryEventBus(log)}
+	t.Cleanup(eventBus.Close)
+	b := RegisterTaskNotifications(t.Context(), eventBus, NewHub(nil, log), log)
 
-	hub := NewHub(nil, log)
-	go hub.Run(ctx)
-
-	b := RegisterTaskNotifications(ctx, eventBus, hub, log)
-
-	// Count how many subscriptions RegisterTaskNotifications creates. If any
-	// event is subscribed twice, this count will increase and the test will fail.
-	//
-	// Update this number when adding or removing event subscriptions in
-	// RegisterTaskNotifications — it is intentionally exact.
-	const wantSubscriptions = 84
-	if got := len(b.subscriptions); got != wantSubscriptions {
-		t.Errorf("RegisterTaskNotifications created %d subscriptions, want %d — "+
-			"did an event get subscribed twice?", got, wantSubscriptions)
+	// Lifecycle and transcript ordering each require one wildcard subscription.
+	require.Len(t, b.subscriptions, 85)
+	counts := make(map[string]int)
+	for _, subject := range eventBus.subjects {
+		counts[subject]++
 	}
-
-	// Verify no event subject appears more than once by publishing each of
-	// the 4 previously-duplicated events and counting hub broadcasts.
-	// We use a fresh event bus per sub-test so each has exactly
-	// 1 broadcaster subscription + 1 counter subscription.
+	require.Equal(t, 2, counts[">"])
+	delete(counts, ">")
+	for subject, count := range counts {
+		require.Equal(t, 1, count, "duplicate subscription for %s", subject)
+	}
 	for _, subject := range []string{
-		events.MessageAdded,
-		events.MessageUpdated,
-		events.TaskSessionStateChanged,
 		events.TaskSessionActivityChanged,
-		events.GitHubTaskPRUpdated,
-		events.GitHubTaskPRDeleted,
-		events.GitLabTaskMRUpdated,
-		events.GitLabTaskMRDeleted,
+		events.GitHubTaskPRUpdated, events.GitHubTaskPRDeleted,
+		events.GitLabTaskMRUpdated, events.GitLabTaskMRDeleted,
 		events.TaskPreviewFeedbackChanged,
+		events.WorkspaceChangeApplied, events.WorkspaceChangeUndone,
+		events.WorkspaceChangeEffective, events.WorkspaceChangeApplyFailed,
+		events.AssistantHoldCreated, events.AssistantHoldUpdated,
 	} {
-		subject := subject
-		t.Run(subject, func(t *testing.T) {
-			perEventBus := bus.NewMemoryEventBus(log)
-			perHub := NewHub(nil, log)
-			go perHub.Run(ctx)
-
-			_ = RegisterTaskNotifications(ctx, perEventBus, perHub, log)
-
-			var count int
-			_, _ = perEventBus.Subscribe(subject, func(_ context.Context, _ *bus.Event) error {
-				count++
-				return nil
-			})
-
-			data := map[string]interface{}{
-				"session_id": "s1", "task_id": "t1",
-			}
-			evt := bus.NewEvent(subject, "test", data)
-			_ = perEventBus.Publish(context.Background(), subject, evt)
-
-			// This verifies that publishing one event reaches our handler exactly
-			// once. Duplicate-subscription detection is handled by the
-			// len(b.subscriptions) guard above; these sub-tests cover event
-			// delivery correctness for the four previously-duplicated subjects.
-			if count != 1 {
-				t.Errorf("counter handler fired %d times, want 1", count)
-			}
-		})
+		require.Contains(t, counts, subject)
 	}
 }
 
