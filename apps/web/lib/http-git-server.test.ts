@@ -10,7 +10,9 @@ import path from "node:path";
 test("uses a trusted GitLab URL with isolated executor and backend Git rewrites", async () => {
   const root = fs.mkdtempSync(path.join(os.tmpdir(), "kandev-http-git-test-"));
   try {
-    const fixture = await startHTTPGitFixture(root, "rewrite-source");
+    const fixture = await startHTTPGitFixture(root, "rewrite-source", {
+      bridgeGateway: "127.0.0.1",
+    });
     try {
       expect(fixture.remoteURL).toBe("https://gitlab.com/fixture/rewrite-source.git");
       expect(fixture.checkoutPath).toBe(path.join(root, "rewrite-source-checkout"));
@@ -24,7 +26,7 @@ test("uses a trusted GitLab URL with isolated executor and backend Git rewrites"
         { key: "GIT_CONFIG_COUNT", value: "1" },
         {
           key: "GIT_CONFIG_KEY_0",
-          value: expect.stringMatching(/^url\.http:\/\/[^/]+\/.insteadOf$/),
+          value: expect.stringMatching(/^url\.http:\/\/127\.0\.0\.1:\d+\/\.insteadOf$/),
         },
         { key: "GIT_CONFIG_VALUE_0", value: "https://gitlab.com/" },
       ]);
@@ -38,7 +40,7 @@ test("uses a trusted GitLab URL with isolated executor and backend Git rewrites"
         { env: { ...process.env, ...fixture.backendEnv }, encoding: "utf8" },
       ).trim();
       expect(configuredRewrite).toMatch(
-        /^url\.http:\/\/[^/]+\/fixture\/rewrite-source\.git\.insteadof https:\/\/gitlab\.com\/fixture\/rewrite-source\.git$/,
+        /^url\.http:\/\/127\.0\.0\.1:\d+\/fixture\/rewrite-source\.git\.insteadof https:\/\/gitlab\.com\/fixture\/rewrite-source\.git$/,
       );
     } finally {
       await fixture.close();
@@ -54,6 +56,7 @@ test("closes its listener when backend config setup fails after listening", asyn
   try {
     await expect(
       startHTTPGitFixture(root, "config-write-failure", {
+        bridgeGateway: "127.0.0.1",
         onListening: (listeningServer) => {
           server = listeningServer;
         },
@@ -77,6 +80,7 @@ test("aggregates setup and listener-close failures", async () => {
   try {
     await expect(
       startHTTPGitFixture(root, "close-failure", {
+        bridgeGateway: "127.0.0.1",
         writeBackendGitConfig: () => {
           throw setupError;
         },
