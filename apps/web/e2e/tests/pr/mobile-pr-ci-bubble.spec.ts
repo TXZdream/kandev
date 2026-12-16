@@ -110,7 +110,7 @@ test.describe("Mobile PR CI bubble", () => {
     const drawer = testPage.getByTestId(`pr-task-automation-drawer-${targetTaskId}`);
     await expect(drawer).toBeVisible({ timeout: 15_000 });
     await waitForFiniteAnimations(drawer);
-    await expect(drawer.getByTestId("pr-task-status-ci")).toContainText("Failed");
+    await expect(drawer.getByTestId(/^pr-task-status-ci(-ci-state)?$/)).toContainText("Failed");
     await expect(drawer.getByTestId("pr-task-status-merge")).toContainText("Conflicts");
     expect(testPage.url()).toBe(rowURL);
     await assertNoDocumentHorizontalOverflow(testPage);

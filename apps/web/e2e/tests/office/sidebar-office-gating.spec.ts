@@ -33,9 +33,9 @@ test.describe("Sidebar office gating", () => {
     await expect(sidebar).toBeVisible();
     await expect(sidebar.getByText("Projects", { exact: true })).toHaveCount(0);
     await expect(sidebar.getByText("Agents", { exact: true })).toHaveCount(0);
-    // Needs-you Inbox is workspace-scoped, so it remains available outside
-    // Office. Only the Office-specific sections disappear after the switch.
-    await expect(sidebar.getByRole("link", { name: "Inbox", exact: true })).toHaveAttribute(
+    await expect(sidebar.getByTestId("sidebar-today")).toBeVisible();
+    await sidebar.getByTestId("sidebar-today").click();
+    await expect(testPage.getByTestId("today-inbox-link")).toHaveAttribute(
       "href",
       "/needs-you-inbox",
     );

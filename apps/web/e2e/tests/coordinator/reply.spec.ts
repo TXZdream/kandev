@@ -83,7 +83,7 @@ test.describe("Coordinator reply with a condition", () => {
     const { popover, sessionId } = await openCopilot(testPage);
     const proposalId = await proposeTask(popover, seedData, "Reply to me");
 
-    await testPage.getByTestId("coordinator-copilot-popover-backdrop").click();
+    await popover.getByRole("button", { name: /close/i }).first().click();
     await expect(popover).toBeHidden();
 
     const item = testPage.getByTestId(`needs-you-item-${proposalId}`);

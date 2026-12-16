@@ -3,6 +3,7 @@
 // its reason and relative failure time, opening the task from the row, and
 // observing that the sidebar count did not change when the failed task
 // appeared.
+import { saveClassicSidebarLayout } from "../../helpers/sidebar-layout";
 import { test, expect } from "../../fixtures/test-base";
 import { injectLatency, waitForHttp } from "../../helpers/causal-waits";
 
@@ -27,12 +28,13 @@ test.describe("Inbox Failed tab", () => {
     });
     await apiClient.updateTaskState(taskId, "FAILED");
 
+    await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
     await testPage.goto("/needs-you-inbox");
 
     // The sidebar's "someone is blocked on you" count must never move when a
     // failed task exists (AC .14) -- captured before the Failed tab is ever
     // selected, so an accidental read into the shared count would show here.
-    const sidebarInbox = testPage.getByTestId("sidebar-today");
+    const sidebarInbox = testPage.getByTestId("app-sidebar").locator('a[href="/needs-you-inbox"]');
     await expect(sidebarInbox).toBeVisible();
     const sidebarTextBeforeFailedTabSelected = await sidebarInbox.textContent();
 

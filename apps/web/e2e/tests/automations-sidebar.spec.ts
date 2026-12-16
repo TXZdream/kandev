@@ -25,7 +25,9 @@ import { saveClassicSidebarLayout } from "../helpers/sidebar-layout";
 
 type Seed = { workspaceId: string; workflowId: string; startStepId: string };
 
-test.beforeEach(async ({ apiClient, seedData }) => {
+// The page fixture resets workspace navigation before each test.
+test.beforeEach(async ({ apiClient, seedData, testPage }) => {
+  void testPage;
   await saveClassicSidebarLayout(apiClient, seedData.workspaceId);
 });
 

@@ -556,7 +556,7 @@ test.describe("Coordinator copilot", () => {
     await testPage.goto(linkToCoordinatorNeedsYou(seedData.workspaceId, coordinator.id));
     const popover = await openCopilot(testPage);
     const widthOf = async () => (await popover.boundingBox())!.width;
-    expect(Math.round(await widthOf())).toBe(500);
+    expect(Math.round(await widthOf())).toBe(440);
 
     const dragHandle = async (deltaX: number) => {
       const box = await testPage
@@ -571,7 +571,7 @@ test.describe("Coordinator copilot", () => {
     };
 
     await dragHandle(-120);
-    await expect.poll(widthOf).toBeGreaterThan(580);
+    await expect.poll(() => widthOf().then(Math.round)).toBe(560);
     const resized = Math.round(await widthOf());
 
     await testPage.reload();

@@ -52,8 +52,11 @@ export async function checkWrappedPassthrough(
     const receipts = () => readProfileProbeEvidence(evidencePath).filter((item) => item.wrapper);
     expect(receipts()).toHaveLength(1);
     await waitForLatestSessionDone(api, task.id, 1, "passthrough idle before restart", 30_000);
+    // Detach the old terminal before restarting so reconnect and reload
+    // cannot race to acquire the same delivery journal.
+    await page.goto("about:blank");
     await backend.restart();
-    await page.reload();
+    await page.goto(`/t/${task.id}`);
     await session.waitForPassthroughLoad();
     await session.waitForPassthroughLoaded(60_000);
     await session.expectPassthroughHasText("RESUMED", 60_000);
