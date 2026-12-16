@@ -610,3 +610,11 @@ runtime shutdown to verify that logical cancellation completes first.
 A repeat request reports that the task is no longer running. The gateway
 test checks each change and hold subscription directly, including failed
 application. Lifecycle and transcript ordering each use one wildcard.
+
+### Integrated browser pass
+
+The stage test waits for the receipt to return after each page reload
+before checking its pending or applied status. All 28 desktop and mobile
+Chromium cases passed together across live stage settings, goal creation,
+workflow edits, plugin approval and independent settings Undo. The run
+used the mock agent and local plugin fixture.

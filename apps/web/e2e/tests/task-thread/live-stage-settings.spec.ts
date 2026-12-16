@@ -101,6 +101,7 @@ for (const mode of ["idle", "stopped", "busy"]) {
       await expect(receipt.getByRole("status")).toHaveText("Applying to running sessions");
       await state("RUNNING");
       await testPage.reload();
+      await expect(receipt).toBeVisible({ timeout: 15_000 });
       await expect(receipt.getByRole("status")).toHaveText("Applying to running sessions");
       await turn.release();
     }
@@ -114,6 +115,7 @@ for (const mode of ["idle", "stopped", "busy"]) {
       await state("WAITING_FOR_INPUT");
     }
     await testPage.reload();
+    await expect(receipt).toBeVisible({ timeout: 15_000 });
     await expect(receipt.getByRole("status")).toHaveText("Applied");
     await receipt.getByRole("button", { name: "Undo", exact: true }).click();
     await expect(receipt).toHaveAttribute("data-status", "undone");
