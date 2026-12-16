@@ -21,6 +21,9 @@ const (
 // ErrHoldNotFound reports a missing or invisible hold.
 var ErrHoldNotFound = errors.New("assistant hold not found")
 
+// ErrHoldDecisionForbidden preserves an open hold for an authorized participant.
+var ErrHoldDecisionForbidden = errors.New("permission to message this conversation is required")
+
 // HoldObject names one object an irreversible action affects.
 type HoldObject struct {
 	Kind string `json:"kind"`

@@ -269,8 +269,8 @@ workspace_changes:
   the original conversation and confirming identity. Record `confirmed`
   or `failed`. Cancel transitions only `held` to `cancelled`. Repeated
   decisions return the existing state.
-- The outcome reaches the agent as the session's next queued message, which
-  works whether the session is idle, running, or ended.
+- Both decisions queue a message to the originating session. Check
+  `session.prompt` before consuming an open hold.
 - `assistant.hold.created` and `assistant.hold.updated` events carry
   `workspace_id` at the top level for gateway scoping.
 - Held items appear in `Needs you` (AC-002.2).
@@ -527,8 +527,7 @@ still advances on reset so stale writes cannot overwrite a newer choice.
 
 - Handler-level authorization equals HTTP API authorization for every tool.
 - Hold execution uses the stored validated arguments, never re-generated ones.
-- The change journal is append-only apart from the `status`/`undone_at`
-  transition.
+- Journal updates only record acknowledgement and Undo.
 
 ## Observability
 

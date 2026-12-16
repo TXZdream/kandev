@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from "react";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
+import { ApiError } from "@/lib/api/client";
 import { listOpenAssistantHolds, resolveAssistantHold } from "@/lib/api/domains/assistant-hold-api";
 import type { AssistantHold } from "@/lib/types/assistant-hold";
 
@@ -54,18 +55,18 @@ export function useAssistantHold(holdId: string): AssistantHold | undefined {
 export function useResolveAssistantHold(hold: AssistantHold) {
   const store = useAppStoreApi();
   const [pending, setPending] = useState<"confirm" | "cancel" | null>(null);
-  const [failed, setFailed] = useState(false);
+  const [failure, setFailure] = useState<"forbidden" | "failed" | null>(null);
 
   const resolve = useCallback(
     async (decision: "confirm" | "cancel") => {
       setPending(decision);
-      setFailed(false);
+      setFailure(null);
       try {
         const resolved = await resolveAssistantHold(hold.workspace_id, hold.id, decision);
         store.getState().upsertAssistantHold(resolved);
         return resolved;
-      } catch {
-        setFailed(true);
+      } catch (error) {
+        setFailure(error instanceof ApiError && error.status === 403 ? "forbidden" : "failed");
         return null;
       } finally {
         setPending(null);
@@ -74,5 +75,5 @@ export function useResolveAssistantHold(hold: AssistantHold) {
     [hold.id, hold.workspace_id, store],
   );
 
-  return { resolve, pending, failed };
+  return { resolve, pending, failure };
 }

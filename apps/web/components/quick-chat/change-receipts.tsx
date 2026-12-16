@@ -316,6 +316,7 @@ function useApplyState(change: WorkspaceChange): ApplyState {
     return () => window.clearTimeout(timer);
   }, [applying]);
   if (change.status === "undone") return null;
+  if (change.apply_effective) return "effective";
   if (result) return result;
   if (change.apply_failed) return "failed";
   if (!applying) return null;

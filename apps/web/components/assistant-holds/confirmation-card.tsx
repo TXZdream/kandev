@@ -24,7 +24,7 @@ const OUTCOME_KEYS: Record<Exclude<AssistantHoldStatus, "held">, string> = {
 
 function HoldActions({ hold }: { hold: AssistantHold }) {
   const { t } = useTranslation();
-  const { resolve, pending, failed } = useResolveAssistantHold(hold);
+  const { resolve, pending, failure } = useResolveAssistantHold(hold);
   async function decide(decision: "confirm" | "cancel") {
     const result = await resolve(decision);
     if (result?.status === "failed")
@@ -55,9 +55,9 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
           {pending === "confirm" ? t("chat:holdExecuting") : t("chat:holdConfirm")}
         </Button>
       </div>
-      {failed && (
+      {failure && (
         <p role="status" className="mt-2 text-xs text-destructive">
-          {t("chat:holdResolveFailed")}
+          {failure === "forbidden" ? t("chat:holdDecisionForbidden") : t("chat:holdResolveFailed")}
         </p>
       )}
     </>

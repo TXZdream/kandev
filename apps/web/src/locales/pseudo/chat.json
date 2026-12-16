@@ -274,6 +274,7 @@
   "holdConfirmed": "Ďōńē",
   "holdFailed": "Ƒàĩĺēď",
   "holdCancelled": "Ćàńćēĺĺēď. Ńōţĥĩńĝ ćĥàńĝēď.",
+  "holdDecisionForbidden": "Ŷōũ ńēēď ƥēŕḿĩśśĩōń ţō ḿēśśàĝē ţĥĩś ćōńvēŕśàţĩōń ţō ćōńƒĩŕḿ ōŕ ćàńćēĺ ţĥĩś àćţĩōń.",
   "holdResolveFailed": "Ćōũĺďń'ţ ŕēàćĥ ţĥē śēŕvēŕ. Ţŕŷ àĝàĩń.",
   "holdCleanWorktree": "Ŕēḿōvē ţĥē ţàśķ ŵōŕķţŕēē ĩƒ ćĺēàń",
   "holdActionDeleteTask": "Ďēĺēţē ţàśķ",

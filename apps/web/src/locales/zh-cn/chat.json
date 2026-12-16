@@ -274,6 +274,7 @@
   "holdConfirmed": "已完成",
   "holdFailed": "失败",
   "holdCancelled": "已取消，没有任何改动。",
+  "holdDecisionForbidden": "你需要有权在此对话中发送消息，才能确认或取消此操作。",
   "holdResolveFailed": "无法连接服务器，请重试。",
   "holdCleanWorktree": "任务工作树无本地修改时移除",
   "holdActionDeleteTask": "删除任务",

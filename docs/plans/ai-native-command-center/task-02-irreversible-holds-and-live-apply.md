@@ -442,6 +442,22 @@ confirmation left the release list empty. The fixture waits for the
 confirmed response before modifying the scaffold. The race-enabled
 store conformance suite passed with SQLite and PostgreSQL 16.2.
 
+### Decision permissions
+
+Confirming or cancelling an open hold sends a message to the originating
+conversation. Check the workspace session prompt scope before changing
+the hold. A viewer gets HTTP 403 and the hold stays open. Recheck the
+individual action under the confirming identity during dispatch.
+
+The plugin test verifies that a viewer can neither publish nor discard
+a pending report. No decision message is queued. The owner can approve a
+current request and a policy change still invalidates an older request.
+The shared prompt test distinguishes a collaborator's ability to send
+messages from the organization permission to edit a shared prompt.
+The confirmation card test covers permission feedback and retry.
+The receipt test checks pending, failed, confirmed and undone states
+on a history row without a conversation subscription.
+
 ### Disconnect during confirmation
 
 A committed claim owns execution and finalization. Read back each

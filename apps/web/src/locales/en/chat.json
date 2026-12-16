@@ -274,6 +274,7 @@
   "holdConfirmed": "Done",
   "holdFailed": "Failed",
   "holdCancelled": "Cancelled. Nothing changed.",
+  "holdDecisionForbidden": "You need permission to message this conversation to confirm or cancel this action.",
   "holdResolveFailed": "Couldn't reach the server. Try again.",
   "holdCleanWorktree": "Remove the task worktree if clean",
   "holdActionDeleteTask": "Delete task",

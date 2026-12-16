@@ -31,6 +31,10 @@ func (h *Handlers) httpListHolds(c *gin.Context) {
 func (h *Handlers) httpResolveHold(confirm bool) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		hold, err := h.controller.ResolveHold(c.Request.Context(), c.Param("id"), c.Param("holdId"), confirm)
+		if errors.Is(err, models.ErrHoldDecisionForbidden) {
+			c.JSON(http.StatusForbidden, gin.H{"error": err.Error()})
+			return
+		}
 		if errors.Is(err, models.ErrHoldNotFound) {
 			c.JSON(http.StatusNotFound, gin.H{"error": "Held action not found"})
 			return

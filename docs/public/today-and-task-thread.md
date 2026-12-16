@@ -145,7 +145,7 @@ Replacing the MCP server list requires confirmation. The card shows the profile,
 
 In task conversations, plugin tools that can write data or have no read-only declaration also wait for confirmation. Check the plugin and tool names. The card hides tool arguments. If the intended destination or changes are unclear, cancel and ask for details. Changing the plugin installation or its policy invalidates a pending confirmation.
 
-- Select **Confirm** to run the action, or **Cancel** to leave everything unchanged.
+- Select **Confirm** to run the action, or **Cancel** to leave everything unchanged. Both choices require permission to message the conversation. If you only have view access, the request stays open for someone who can respond.
 - Open cards also appear under **Needs you** and pinned at the top of the affected task's thread.
 - A confirmed action appears in **Change history** as confirmed by you and cannot be undone.
 

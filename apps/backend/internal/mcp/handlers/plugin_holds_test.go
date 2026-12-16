@@ -6,6 +6,8 @@ import (
 	"testing"
 
 	"github.com/kandev/kandev/internal/agentctl/types/streams"
+	"github.com/kandev/kandev/internal/auth/authn"
+	"github.com/kandev/kandev/internal/authz"
 	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/plugins/manifest"
@@ -59,13 +61,29 @@ func TestPluginHoldPinsTheValidatedInvocation(t *testing.T) {
 	require.NotContains(t, string(public), "private-content")
 	require.Contains(t, string(public), "publisher")
 	require.Contains(t, string(public), "publish")
+	_, err = repo.DB().ExecContext(ctx, "UPDATE workspaces SET owner_id = ? WHERE id = ?", "owner", principal.WorkspaceID)
+	require.NoError(t, err)
+	require.NoError(t, repo.UpsertWorkspaceMember(ctx, &models.WorkspaceMember{
+		WorkspaceID: principal.WorkspaceID, UserID: "viewer", Role: string(authz.WorkspaceRoleViewer),
+	}))
+	viewer := authn.WithIdentity(t.Context(), authn.Identity{UserID: "viewer", Role: authn.RoleMember})
+	_, err = h.ConfirmHold(viewer, principal.WorkspaceID, id)
+	require.ErrorIs(t, err, workflowmodels.ErrHoldDecisionForbidden)
+	_, err = h.CancelHold(viewer, principal.WorkspaceID, id)
+	require.ErrorIs(t, err, workflowmodels.ErrHoldDecisionForbidden)
+	unchanged, err := h.workflowSvc.GetHold(ctx, id)
+	require.NoError(t, err)
+	require.Equal(t, workflowmodels.HoldStatusHeld, unchanged.Status)
+	require.Nil(t, impl.recorded())
+	require.Empty(t, f.queue.calls)
 	install("v2")
 	stale, err := h.ConfirmHold(context.Background(), principal.WorkspaceID, id)
 	require.NoError(t, err)
 	require.Equal(t, workflowmodels.HoldStatusFailed, stale.Status)
 	require.Nil(t, impl.recorded())
 	id = holdIDFrom(t, call("publisher", "publish", args))
-	confirmed, err := h.ConfirmHold(context.Background(), principal.WorkspaceID, id)
+	owner := authn.WithIdentity(t.Context(), authn.Identity{UserID: "owner", Role: authn.RoleMember})
+	confirmed, err := h.ConfirmHold(owner, principal.WorkspaceID, id)
 	require.NoError(t, err)
 	require.Equal(t, workflowmodels.HoldStatusConfirmed, confirmed.Status, confirmed.Error)
 	got := impl.recorded()

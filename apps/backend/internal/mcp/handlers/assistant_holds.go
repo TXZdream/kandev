@@ -11,6 +11,7 @@ import (
 	"go.uber.org/zap"
 
 	"github.com/kandev/kandev/internal/auth/authn"
+	"github.com/kandev/kandev/internal/authz"
 	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/task/service"
@@ -220,6 +221,12 @@ func (h *Handlers) visibleHold(ctx context.Context, workspaceID, holdID string) 
 	}
 	if hold.WorkspaceID != workspaceID {
 		return nil, workflowmodels.ErrHoldNotFound
+	}
+	// Both decisions send a new message to the original conversation.
+	if user, ok := authn.IdentityFromContext(ctx); ok && !user.Synthetic && hold.Status == workflowmodels.HoldStatusHeld {
+		if h.taskSvc == nil || h.taskSvc.AuthorizeWorkspaceScope(ctx, workspaceID, authz.ScopeSessionPrompt) != nil {
+			return nil, workflowmodels.ErrHoldDecisionForbidden
+		}
 	}
 	return hold, nil
 }

@@ -274,6 +274,7 @@
   "holdConfirmed": "完了",
   "holdFailed": "失敗",
   "holdCancelled": "キャンセルしました。変更はありません。",
+  "holdDecisionForbidden": "この操作を確定またはキャンセルするには、この会話でメッセージを送信する権限が必要です。",
   "holdResolveFailed": "サーバーに接続できません。もう一度お試しください。",
   "holdCleanWorktree": "ローカル変更がなければタスクの作業ツリーを削除",
   "holdActionDeleteTask": "タスクを削除",

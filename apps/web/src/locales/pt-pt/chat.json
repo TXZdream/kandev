@@ -274,6 +274,7 @@
   "holdConfirmed": "Concluído",
   "holdFailed": "Falhou",
   "holdCancelled": "Cancelado. Nada foi alterado.",
+  "holdDecisionForbidden": "Para confirmar ou cancelar esta ação, precisa de permissão para enviar mensagens nesta conversa.",
   "holdResolveFailed": "Não foi possível contactar o servidor. Tente novamente.",
   "holdCleanWorktree": "Remover a árvore de trabalho da tarefa se não houver alterações locais",
   "holdActionDeleteTask": "Eliminar tarefa",

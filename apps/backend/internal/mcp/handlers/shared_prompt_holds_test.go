@@ -8,15 +8,23 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/kandev/kandev/internal/auth/authn"
+	"github.com/kandev/kandev/internal/authz"
 	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	promptservice "github.com/kandev/kandev/internal/prompts/service"
+	"github.com/kandev/kandev/internal/task/models"
 	wf "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
 
 func TestSharedPromptHoldConfirmsOnlyCurrentRevision(t *testing.T) {
 	f := newHoldFixture(t)
+	tasks, repo := newTestTaskService(t)
+	f.handlers.taskSvc = tasks
+	require.NoError(t, repo.CreateWorkspace(t.Context(), &models.Workspace{ID: "ws-parity", Name: "Team", OwnerID: "admin"}))
+	require.NoError(t, repo.UpsertWorkspaceMember(t.Context(), &models.WorkspaceMember{
+		WorkspaceID: "ws-parity", UserID: "member", Role: string(authz.WorkspaceRoleCollaborator),
+	}))
 	_, svc, _ := newPromptWriteFixture(t)
 	f.handlers.SetPromptReader(svc)
 	f.handlers.SetPromptWriter(svc, func() bool { return true })
