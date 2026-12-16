@@ -14,25 +14,9 @@ Kandev's primary user directs AI agents to deliver software outcomes and does
 not read code inside Kandev. That user wants to know whether a feature is done,
 what is waiting on them, and how to start the next piece of work.
 
-Today the product works against that user in four ways:
-
-1. The same AI has different permissions depending on where it is opened. The
-   configuration tool package is required only on the configuration surface,
-   so asking the assistant on Home or in a task to change a workflow fails.
-2. Work starts from forms and pages. The conversation is a side feature and the
-   user has no obvious first step.
-3. Task detail defaults to a multi-pane IDE workbench (editors, file trees,
-   terminals, diff panes) that this user never needs.
-4. Routine changes jump to a deep `/settings` tree, and some changes only apply
-   after a manual session restart. The user must remember where they were and
-   whether a change took effect.
-
-This specification defines an inbox-first, conversation-driven command center.
-The user opens Kandev to see what needs them, talks to one assistant that can
-do anything the user can do, and opens a task as a single conversation thread
-that leads with its outcome. The `tasks` system owns this vertical contract
-because it owns work items, workflows, sessions, human decisions, and delivery
-state.
+Home brings the workspace conversation and task activity together. The
+assistant acts within the user's permissions. Task Threads lead with the
+outcome. The tasks system owns work items, workflows and human decisions.
 
 ## Terminology
 
@@ -49,8 +33,7 @@ state.
   messages to an external system.
 - **Confirmation Card:** An inline card that holds an Irreversible Action until
   the user confirms it.
-- **Today Inbox:** The Home surface. It lists work by what it needs from the
-  user: `Needs you`, `Done`, `Running`.
+- **Today Inbox:** The Home conversation with collapsible task activity.
 - **Task Thread:** The task detail surface. One column: an outcome header
   followed by the conversation with the task's agent, with evidence posted as
   cards in the thread.
@@ -103,21 +86,19 @@ point has fewer powers than another.
   reachable from the Today Inbox, newest first, each linking to the
   conversation that produced it.
 
-### REQ-TASKS-COMMAND-CENTER-002: Today Inbox as the starting point
+### REQ-TASKS-COMMAND-CENTER-002: Conversation on Today
 
-**Intent:** Opening Kandev answers "what needs me" first, and starting new work
-is one sentence typed into an always-present composer.
+**Intent:** Direct work and check its progress in one place.
 
-**User story:** As a user directing AI work, I want to land on a list of what
-needs my decision, what finished, and what is running, with a box to tell the
-AI what to do next, so that I always know where to start.
+**User story:** As a workspace user, I want to ask a question, see the reply
+and follow up in place while keeping work that needs me visible.
 
 #### Acceptance criteria
 
-- **AC-TASKS-COMMAND-CENTER-002.1:** When the user opens a workspace, the
-  default route shall show the Today Inbox with three groups in this order:
-  `Needs you`, `Done`, `Running`, each with a count, and a composer anchored
-  at the bottom of the viewport.
+- **AC-TASKS-COMMAND-CENTER-002.1:** Home shall show one main conversation
+  and one bottom composer. Above the thread, activity shall show counts for
+  `Needs you`, `Done` and `Running` in that order. Each group shall expand
+  and collapse without losing the draft or position in the conversation.
 - **AC-TASKS-COMMAND-CENTER-002.2:** `Needs you` shall include clarification
   questions, held Confirmation Cards, pull requests ready to merge, failed
   tasks, and tasks blocked on the user, oldest first.
@@ -135,20 +116,26 @@ AI what to do next, so that I always know where to start.
   required choice (for example, several repositories match equally), it shall
   ask one question with the candidates as options instead of creating the
   task.
-- **AC-TASKS-COMMAND-CENTER-002.6:** When the workspace has no tasks, the inbox
-  shall replace the empty groups with three starter prompts derived from the
-  workspace's connected repositories and workflow, and selecting one shall
-  place it in the composer for editing.
-- **AC-TASKS-COMMAND-CENTER-002.7:** When the user sends from the Home
-  composer, the assistant conversation shall open beside the inbox on desktop
-  and as a full-height sheet on phone, and closing it shall return to the
-  inbox with the scroll position kept.
+- **AC-TASKS-COMMAND-CENTER-002.6:** With no work or messages, Home shall
+  show a greeting and three editable starters based on available repositories.
+  A starter shall fill the composer without sending. Hide starters during chat.
+- **AC-TASKS-COMMAND-CENTER-002.7:** On desktop and phone one Send shall
+  submit once and display replies inline on Home. Follow-ups shall use the
+  same conversation until the user switches or starts another. No second
+  composer, side panel or chat sheet shall open on Home.
 - **AC-TASKS-COMMAND-CENTER-002.8:** The board shall remain available as a
   secondary view from the navigation rail and on request to the assistant, and
   it shall reflect tasks created or moved from conversation without a reload.
 - **AC-TASKS-COMMAND-CENTER-002.9:** `Done` shall list tasks completed in the
   last 24 hours with a one-sentence outcome each, and older completions shall
   be reachable from the group's `Show earlier` control.
+- **AC-TASKS-COMMAND-CENTER-002.10:** Missing choices and errors shall
+  appear inline with draft recovery. Navigation and retry shall never
+  replay an accepted request. Activity load errors shall allow chat.
+- **AC-TASKS-COMMAND-CENTER-002.11:** Opening a task shall show its own
+  Thread. Elsewhere the assistant shall open on demand beside the page or
+  full screen on phone. Returning Home shall preserve the workspace chat
+  and draft. Switching workspaces shall isolate conversations and drafts.
 
 ### REQ-TASKS-COMMAND-CENTER-003: Task Thread without an embedded IDE
 

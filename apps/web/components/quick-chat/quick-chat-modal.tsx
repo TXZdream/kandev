@@ -1,8 +1,9 @@
 "use client";
 
-import { memo, useCallback, useMemo, useRef, useState } from "react";
+import { useEffect, useContext, memo, useCallback, useMemo, useRef, useState } from "react";
 import { createPortal } from "react-dom";
 import { useTranslation } from "react-i18next";
+import { InlineChatActivity } from "./inline-chat";
 import { usePanelFocus } from "./use-panel-focus";
 import { useAppStore } from "@/components/state-provider";
 import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
@@ -10,6 +11,7 @@ import { ConfigChatSessionBar } from "@/components/config-chat/config-chat-sessi
 import { QuickChatDeleteDialog } from "./quick-chat-delete-dialog";
 import { QuickChatSessionView } from "./quick-chat-session-view";
 import { QuickChatSetup } from "./quick-chat-setup";
+import { useTodayDraft } from "@/hooks/domains/today-inbox/use-today-draft";
 import { useQuickChatSetupSeedRevision } from "./use-quick-chat-setup-seed";
 import { QuickChatTabs } from "./quick-chat-tab-strip";
 import { useQuickChatModal } from "./use-quick-chat-modal";
@@ -69,30 +71,33 @@ function QuickChatContent({
   onCloseModal,
   onRegisterSetupDiscard,
 }: QuickChatContentProps) {
+  const inline = useContext(InlineChatActivity);
   return (
     <>
-      <QuickChatTabs
-        sessions={quickChat.sessions}
-        activeSessionId={quickChat.activeSessionId}
-        onTabChange={quickChat.setActiveQuickChatSession}
-        onTabClose={(sessionId) => {
-          if (sessionId === quickChat.activeSessionId && isQuickChatSetupSessionId(sessionId)) {
-            discardSetupDraft();
-          }
-          quickChat.handleCloseTab(sessionId);
-        }}
-        onNewChat={() => {
-          if (quickChat.activeSessionId && isQuickChatSetupSessionId(quickChat.activeSessionId)) {
-            discardSetupDraft();
-          }
-          quickChat.handleNewChat();
-        }}
-        onRename={quickChat.handleRename}
-        onCloseModal={onCloseModal}
-        tabOrderSyncError={quickChat.tabOrderSyncError}
-        tabOrder={quickChat.tabOrder}
-        onTabOrderChange={quickChat.persistTabOrder}
-      />
+      {(!inline || quickChat.sessions.length > 1 || !quickChat.activeSessionNeedsAgent) && (
+        <QuickChatTabs
+          sessions={quickChat.sessions}
+          activeSessionId={quickChat.activeSessionId}
+          onTabChange={quickChat.setActiveQuickChatSession}
+          onTabClose={(sessionId) => {
+            if (sessionId === quickChat.activeSessionId && isQuickChatSetupSessionId(sessionId)) {
+              discardSetupDraft();
+            }
+            quickChat.handleCloseTab(sessionId);
+          }}
+          onNewChat={() => {
+            if (quickChat.activeSessionId && isQuickChatSetupSessionId(quickChat.activeSessionId)) {
+              discardSetupDraft();
+            }
+            quickChat.handleNewChat();
+          }}
+          onRename={quickChat.handleRename}
+          onCloseModal={inline ? undefined : onCloseModal}
+          tabOrderSyncError={quickChat.tabOrderSyncError}
+          tabOrder={quickChat.tabOrder}
+          onTabOrderChange={quickChat.persistTabOrder}
+        />
+      )}
       <QuickChatActiveContent
         workspaceId={workspaceId}
         configChat={configChat}
@@ -158,6 +163,7 @@ function QuickChatConversationContent({
   onRegisterSetupDiscard,
   canCreateConfigurationChat,
 }: QuickChatActiveContentProps & { canCreateConfigurationChat: boolean }) {
+  const inline = useContext(InlineChatActivity);
   if (!quickChat.activeSessionId || !quickChat.activeSession) return null;
   const setupKind = isQuickChatSetupSessionId(quickChat.activeSession.sessionId)
     ? quickChat.activeSession.kind
@@ -174,6 +180,7 @@ function QuickChatConversationContent({
           />
         )}
         <QuickChatSessionView
+          hideStartupRows={Boolean(inline)}
           session={quickChat.activeSession}
           onInitialPromptAttempted={() => {
             const sessionId = quickChat.activeSessionId!;
@@ -295,37 +302,43 @@ function QuickChatModalShell({
     }),
     [],
   );
-  const slot = useAssistantPanelSurface("chat", isOpen, onCloseModal);
+  const inline = useContext(InlineChatActivity);
+  const slot = useAssistantPanelSurface("chat", isOpen && !inline, onCloseModal);
+  const content = (
+    <QuickChatContent
+      workspaceId={workspaceId}
+      configChat={configChat}
+      quickChat={quickChat}
+      setQuickChatInitialPrompt={setQuickChatInitialPrompt}
+      setupDraft={setupDraft}
+      creationActions={creationActions}
+      discardSetupDraft={discardSetupDraft}
+      onCloseModal={onCloseModal}
+      onRegisterSetupDiscard={onRegisterSetupDiscard}
+    />
+  );
   return (
     <ClarificationEscapeGuardProvider value={escapeGuardRegistry}>
-      <MobileConfirmationHost open={isOpen} key={workspaceId}>
-        {({ contentProps }) =>
-          isOpen && slot
-            ? createPortal(
-                <QuickChatPanelFrame
-                  contentProps={contentProps}
-                  guards={escapeGuardsRef.current}
-                  onClose={onCloseModal}
-                >
-                  <MobileConfirmationHostBody>
-                    <QuickChatContent
-                      workspaceId={workspaceId}
-                      configChat={configChat}
-                      quickChat={quickChat}
-                      setQuickChatInitialPrompt={setQuickChatInitialPrompt}
-                      setupDraft={setupDraft}
-                      creationActions={creationActions}
-                      discardSetupDraft={discardSetupDraft}
-                      onCloseModal={onCloseModal}
-                      onRegisterSetupDiscard={onRegisterSetupDiscard}
-                    />
-                  </MobileConfirmationHostBody>
-                </QuickChatPanelFrame>,
-                slot,
-              )
-            : null
-        }
-      </MobileConfirmationHost>
+      {inline ? (
+        content
+      ) : (
+        <MobileConfirmationHost open={isOpen} key={workspaceId}>
+          {({ contentProps }) =>
+            isOpen && slot
+              ? createPortal(
+                  <QuickChatPanelFrame
+                    contentProps={contentProps}
+                    guards={escapeGuardsRef.current}
+                    onClose={onCloseModal}
+                  >
+                    <MobileConfirmationHostBody>{content}</MobileConfirmationHostBody>
+                  </QuickChatPanelFrame>,
+                  slot,
+                )
+              : null
+          }
+        </MobileConfirmationHost>
+      )}
       <QuickChatDeleteDialog
         sessionToDelete={sessionToDelete}
         taskId={quickChat.taskIdToClose}
@@ -355,6 +368,21 @@ function handleQuickChatEscape(
   return false;
 }
 
+function useLegacyTodayDraft(
+  workspaceId: string,
+  draft: ReturnType<typeof useQuickChatSetupDraft>,
+  setup: boolean,
+) {
+  const inline = useContext(InlineChatActivity);
+  const [goal, clear] = useTodayDraft(workspaceId);
+  const seed = useAppStore((s) => s.seedQuickChatSetup);
+  useEffect(() => {
+    if (!inline || !setup || !goal || draft.draft.message || draft.pendingCreation) return;
+    seed(workspaceId, goal);
+    clear("");
+  }, [clear, draft.draft.message, draft.pendingCreation, goal, inline, seed, setup, workspaceId]);
+}
+
 export const QuickChatModal = memo(function QuickChatModal({ workspaceId }: QuickChatModalProps) {
   const configChat = useConfigChat(workspaceId);
   const setupDraftUserId = useAppStore((state) => state.auth?.user?.id ?? "local");
@@ -375,6 +403,11 @@ export const QuickChatModal = memo(function QuickChatModal({ workspaceId }: Quic
     else setupDraft.clear(true);
   }, [setupDraft.clear, setupDraft.pendingCreation]);
   const quickChat = useQuickChatModal(workspaceId, configChat.reset, discardSetupDraft);
+  useLegacyTodayDraft(
+    workspaceId,
+    storedSetupDraft,
+    quickChat.activeSessionNeedsAgent && quickChat.activeSession?.kind === "chat",
+  );
   const creationActions = useQuickChatCreation({
     workspaceId,
     userId: setupDraftUserId,

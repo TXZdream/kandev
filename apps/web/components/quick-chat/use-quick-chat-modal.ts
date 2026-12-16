@@ -1,6 +1,7 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useState } from "react";
+import { InlineChatActivity } from "./inline-chat";
+import { useContext, useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/components/state-provider";
@@ -196,10 +197,12 @@ export function useQuickChatModal(
     tabOrder: tabOrder.order,
     setSetupKey,
   });
+  const inline = useContext(InlineChatActivity);
   const closeFromLauncher = useCallback(() => {
+    if (inline) return;
     onDiscardSetupDraft();
     tabActions.handleOpenChange(false);
-  }, [onDiscardSetupDraft, tabActions.handleOpenChange]);
+  }, [inline, onDiscardSetupDraft, tabActions.handleOpenChange]);
   useEffect(() => registerQuickChatCloseHandler(closeFromLauncher), [closeFromLauncher]);
 
   const handleSelectAgent = useCallback(

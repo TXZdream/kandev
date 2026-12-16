@@ -1,5 +1,6 @@
 "use client";
 
+import { IconAlertTriangle } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAgentProfileOptions } from "@/components/task-create-dialog-options";
 import type { AgentProfileOption } from "@/lib/state/slices";
@@ -60,5 +61,23 @@ export function QuickChatAgentField({
         ariaDescribedBy="quick-chat-agent-help"
       />
     </section>
+  );
+}
+
+export function QuickChatSetupError({ error }: { error: string | null }) {
+  const { t } = useTranslation();
+  if (!error) return null;
+  return (
+    <div
+      className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
+      data-testid="quick-chat-setup-error"
+      role="alert"
+    >
+      <IconAlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
+      <div className="min-w-0 space-y-1 break-words">
+        <p className="font-medium">{t("chat:failedToStartQuickChat")}</p>
+        <p className="text-muted-foreground">{error}</p>
+      </div>
+    </div>
   );
 }

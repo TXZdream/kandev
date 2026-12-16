@@ -941,6 +941,7 @@ export const NativeMessageList = memo(
   // eslint-disable-next-line max-lines-per-function -- native transcript composition owns scrolling.
   forwardRef<MessageListHandle, MessageListProps>(function NativeMessageList(
     {
+      beforeMessages,
       items,
       messages,
       footerActionMessages,
@@ -1091,6 +1092,7 @@ export const NativeMessageList = memo(
             : "[overflow-anchor:none]"
         }`}
       >
+        {beforeMessages}
         {stickyPromptBar}
         <ChatMotionProvider
           sessionId={sessionId}

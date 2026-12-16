@@ -17,11 +17,12 @@ test.describe("Today Inbox on a phone", () => {
     await apiClient.updateTaskState(task.id, "COMPLETED");
 
     await testPage.goto("/");
+    await testPage.getByTestId("today-toggle-done").tap();
     const row = testPage.locator(`[data-testid=today-task-row][data-task-id="${task.id}"]`);
     await expect(row).toBeVisible();
     expect((await row.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
 
-    const send = testPage.getByTestId("today-composer-send");
+    const send = testPage.getByTestId("quick-chat-send");
     expect((await send.boundingBox())?.height ?? 0).toBeGreaterThanOrEqual(MIN_TOUCH_TARGET_PX);
     await assertNoDocumentHorizontalOverflow(testPage, "Today Inbox on a phone");
 

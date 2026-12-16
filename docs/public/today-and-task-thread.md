@@ -16,7 +16,7 @@ This guide is for anyone who directs agents rather than reading their code. It s
 
 ## Work from Today
 
-Today has three lists for the current workspace:
+Today opens the workspace conversation. Select a count above the messages to expand or collapse a group. You can check a result or answer a question without clearing your draft.
 
 - **Needs you:** clarification questions, actions waiting for your confirmation, blocked tasks, permission requests, failed tasks, and pull requests that need attention. It is one list, oldest first, so the longest wait is at the top. Answering a question or resolving an action removes its row in place.
 - **Done:** tasks finished in the last 24 hours, with a summary from the latest agent reply when available. Otherwise the row shows the start of the task description. Select **Show earlier** for older ones.
@@ -32,7 +32,9 @@ An empty workspace shows starter goals named after its first repository. Selecti
 
 ## Start a task from a goal
 
-Type what you want built or changed in the composer, then send it. The **Assistant** opens beside the page with your goal ready to send.
+Choose an agent if prompted. Type your goal and send it once. The reply appears on Today, where you can ask a follow-up. Use the plus button beside the conversation tabs to start another chat.
+
+Opening a task card takes you to that task's thread. On **Board**, open **Assistant** to continue the workspace conversation beside the board or full screen on your phone. Return to **Today** to continue inline.
 
 The Assistant creates the task from your words. It chooses:
 

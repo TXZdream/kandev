@@ -46,7 +46,6 @@ test("Today creates a task card after a lookup and the Board reflects the task",
     .toBe(true);
   await expect(card.getByRole("link", { name: title })).toHaveAttribute("href", `/t/${task.id}`);
   if (isMobile) {
-    await panel.getByTestId("quick-chat-close").tap();
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage
       .getByTestId("app-nav-sheet")
@@ -87,10 +86,15 @@ test("Today changes a workflow and undoes the new stage from the assistant", asy
   if (!isMobile) {
     await board.openFromSidebar();
     await expect(column).toContainText(args.name);
+    await expect(testPage.getByTestId("assistant-panel")).toBeHidden();
+    await testPage.getByTestId("sidebar-today").click();
   }
   await receipt.getByRole("button", { name: "Undo", exact: true }).click();
   await expect(receipt).toHaveAttribute("data-status", "undone");
-  if (!isMobile) await expect(column).toHaveCount(0);
+  if (!isMobile) {
+    await board.openFromSidebar();
+    await expect(column).toHaveCount(0);
+  }
   expect(
     (await apiClient.listWorkflowSteps(seedData.workflowId)).steps.some(
       (step) => step.id === stage!.id,

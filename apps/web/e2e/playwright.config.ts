@@ -127,6 +127,7 @@ export default defineConfig({
         /auth\/change-history-roles\.spec\.ts/,
         /auth\/assistant-actor\.spec\.ts/,
         /today\/goal-task\.spec\.ts/,
+        /today\/home-conversation\.spec\.ts/,
         /today\/plugin-approval\.spec\.ts/,
         /today\/settings-parity\.spec\.ts/,
         /today\/decision-flow\.spec\.ts/,

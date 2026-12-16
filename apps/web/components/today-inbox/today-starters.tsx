@@ -1,5 +1,13 @@
 "use client";
 
+import {
+  IconActivityHeartbeat,
+  IconBug,
+  IconBook,
+  IconGitBranch,
+  IconListCheck,
+  IconBulb,
+} from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/components/state-provider";
 
@@ -18,6 +26,9 @@ export function TodayStarters({
     (state) => state.repositories.itemsByWorkspaceId[workspaceId] ?? EMPTY_REPOSITORIES,
   );
   const repo = repositories[0]?.name;
+  const icons = repo
+    ? [IconActivityHeartbeat, IconBug, IconBook]
+    : [IconGitBranch, IconListCheck, IconBulb];
   const prompts = repo
     ? [
         t("today:starterHealthCheck", { repo }),
@@ -27,21 +38,25 @@ export function TodayStarters({
     : [t("today:starterConnectRepo"), t("today:starterWorkflow"), t("today:starterIdea")];
 
   return (
-    <section className="space-y-3" data-testid="today-starters">
+    <section className="w-full space-y-5" data-testid="today-starters">
       <p className="text-sm text-muted-foreground">{t("today:startersIntro")}</p>
-      <ul className="flex flex-col gap-2">
-        {prompts.map((prompt) => (
-          <li key={prompt}>
-            <button
-              type="button"
-              onClick={() => onPick(prompt)}
-              className="w-full cursor-pointer rounded-lg border border-border bg-card px-4 py-2.5 text-left text-sm transition-colors hover:bg-accent/60 focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
-              data-testid="today-starter"
-            >
-              {prompt}
-            </button>
-          </li>
-        ))}
+      <ul className="grid gap-3 @min-[36rem]:grid-cols-3">
+        {prompts.map((prompt, i) => {
+          const Icon = icons[i];
+          return (
+            <li className="min-w-0" key={prompt}>
+              <button
+                type="button"
+                onClick={() => onPick(prompt)}
+                className="flex h-full w-full cursor-pointer items-center gap-3 rounded-xl border border-border bg-card p-4 text-left text-sm leading-relaxed [overflow-wrap:anywhere] transition-colors hover:bg-accent/60 motion-reduce:transition-none @min-[36rem]:flex-col @min-[36rem]:items-start focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-ring/50 max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
+                data-testid="today-starter"
+              >
+                <Icon aria-hidden className="size-5 shrink-0 text-muted-foreground" />
+                {prompt}
+              </button>
+            </li>
+          );
+        })}
       </ul>
     </section>
   );

@@ -301,28 +301,26 @@ workspace_changes:
 
 ## Today Inbox
 
-- `apps/web/src/today-inbox-route.tsx` owns Home. The board lives at
-  `/board`. Explicit board selections on legacy root links still open Board.
-- `Needs you` merges clarifications, PR attention, failed tasks, assistant
-  holds and task links oldest first (AC-002.2, AC-002.3). Today reads
-  workspace tasks in pages of 100 and deduplicates by ID.
-- The shell loads workspace holds and refreshes failures when the dedicated
-  Inbox is absent. For the Today badge, `GET /api/v1/workspaces/:id/tasks/attention`
-  checks workspace access and returns blocked and permission task IDs.
-  It excludes archived, ephemeral and non-board tasks and reads pending
-  actions only for input-capable sessions. Both views skip tasks represented
-  by a dedicated row and defer clarification visibility to the Inbox.
-  Both coalesce invalidations during reads. The separate Inbox badge
-  counts only clarification and PR attention.
-- The 24-hour Done window uses the task update timestamp and refreshes every
-  30 seconds. Rows approaching the viewport load the newest agent reply from
-  the latest 20 messages. The task description supplies the fallback.
-- The composer docks at the bottom of the inbox. Sending opens the assistant
-  thread as a right-side panel on desktop (inbox stays visible and
-  interactive) and as a full-height sheet on phone. The thread panel is owned
-  by the shell, so it survives navigation between inbox, board, and tasks.
-- Empty workspace: starter prompts are built client-side from connected
-  repositories and the default workflow's first stage name (AC-002.6).
+- `apps/web/src/today-inbox-route.tsx` owns Home. Keep `/board` and legacy
+  board links. `TodayInboxPageClient` places activity above the shared chat.
+  Use the quick chat setup draft for starters and the first message. Retire
+  the Today draft handoff. Send through the existing creation and pending
+  request recovery path. Show missing choices inline. Never submit on mount.
+- `Needs you` merges questions, PR attention, failures, holds and task
+  links oldest first. Read workspace tasks in pages of 100, deduplicate by
+  ID and retain inline decisions. Keep counts visible while groups collapse.
+  Start with outstanding decisions expanded before chat. Collapse other
+  groups. Preserve explicit toggles while streaming. Derive starters from
+  the first repository or use the disconnected set.
+- The shell refreshes holds and failures even without the dedicated Inbox.
+  `GET /api/v1/workspaces/:id/tasks/attention` checks access and returns
+  blocked and permission task IDs. Exclude archived, ephemeral and non-board
+  tasks and check only input-capable sessions for actions. Both projections
+  coalesce invalidations, skip represented tasks and defer question visibility
+  to Inbox. Its own badge counts questions and PR attention only.
+- Refresh the 24-hour Done window by task update time every 30 seconds.
+  Near-visible rows use the latest agent reply among 20 messages, falling
+  back to the description.
 
 ## Goal-to-task resolution
 
@@ -461,12 +459,9 @@ workspace_changes:
 
 ## Visual system
 
-- The replacement world is chosen through a recorded Impeccable direction
-  round before UI implementation and written to `DESIGN.md` and the
-  `apps/packages/theme` tokens. This design fixes only the contracts the
-  requirements name: one reserved attention role for `Needs you`, status =
-  color + icon + label, 72ch prose measure, monospace limited to branch, commit,
-  and PR identifiers.
+Follow `DESIGN.md` and `apps/packages/theme`. Reserve attention for
+`Needs you`. Pair color with icons and labels, cap prose at 72ch and use
+monospace only for branch, commit and PR identifiers.
 
 ## Default navigation
 
@@ -484,30 +479,24 @@ still advances on reset so stale writes cannot overwrite a newer choice.
 
 ## Assistant panel
 
-- `AssistantHost` (`apps/web/components/assistant/`) replaces
-  `ConfigChatProvider` and `QuickChatProvider` in the shell. It owns which
-  conversation holds the one assistant panel and keeps quick-chat sessions
-  subscribed while the panel is closed.
-- `AssistantPanel` wraps the page beside the rail in a `RightSidePanel`
-  (`fluid` sizing, full-screen below the phone breakpoint) with one persisted
-  width. Assistant and task panels each start at 440px and remember their
-  sizes independently. The shell keeps the Assistant open across routes.
-- Conversations are surfaces that portal into the panel through
-  `useAssistantPanelSurface`: quick chat (including configuration
-  conversations) and the coordinator copilot. At most one surface owns the
-  panel; showing one closes the other through that surface's own close path.
-  Each surface handles Escape itself, since React events follow the portal's
-  owner rather than the panel frame.
-- Settings no longer carries a floating configuration popover. Its header
-  button opens the assistant on the workspace's configuration conversation;
-  a bar above that conversation offers Restart session for recovery.
+- Keep one `AssistantHost` and `QuickChatProvider` subscribed across routes.
+  Share `QuickChatModal` conversation content, setup and `QuickChatSessionView`.
+  Mount exactly one destination. Home renders inline without modal focus,
+  Escape-to-close or panel chrome. The shell routes workspace chat actions
+  to that destination while Today is mounted.
+- Keep selection and drafts scoped to workspace and session across outlet
+  changes. Opening Home absorbs the active workspace conversation. Leaving
+  Home keeps the panel closed until requested. Never redirect task input.
+- Elsewhere `useAssistantPanelSurface` arbitrates quick chat and coordinator
+  copilot. The previous owner closes on replacement. Preserve Escape guards,
+  focus return and independent assistant and task widths (440px default).
+  Setup retains configuration chat and recovery Restart.
 
 ## Phone composition
 
-- Inbox: top bar (workspace, overflow), grouped list as the single scroll
-  owner, bottom composer clearing `env(safe-area-inset-bottom)`.
-- Assistant thread and Task Thread: full-height sheets/routes with a fixed
-  header, one scroll body, and a bottom composer.
+- Today uses one full-height route with compact activity disclosures above
+  messages, one scroll body and a composer above the keyboard and safe area.
+  Other pages keep full-screen assistant sheets and independent Task Threads.
 - Board: one stage column at a time with a stage switcher, reusing
   `apps/web/components/kanban/mobile-column-tabs.tsx`.
 - Overlays: inset bottom drawers. Shared Zustand slices and WebSocket

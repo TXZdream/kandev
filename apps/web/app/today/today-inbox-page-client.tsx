@@ -11,8 +11,9 @@ import { CHANGE_HISTORY_HREF } from "@/lib/links";
 import { PageShell } from "@/components/page-shell";
 import { WorkspaceDefaultsButton } from "@/components/in-place-config/workspace-defaults-overlay";
 import { useAppStore } from "@/components/state-provider";
-import { TodayComposer } from "@/components/today-inbox/today-composer";
-import { useTodayDraft } from "@/hooks/domains/today-inbox/use-today-draft";
+import { InlineChat } from "@/components/quick-chat/inline-chat";
+import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
+
 import { TodayEmptyLine, TodayGroup, TodayRowList } from "@/components/today-inbox/today-group";
 import { TodayNeedsYou } from "@/components/today-inbox/today-needs-you";
 import { TodayStarters } from "@/components/today-inbox/today-starters";
@@ -115,12 +116,11 @@ function TodayLoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-export function TodayInboxPageClient() {
+function TodayActivity({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const composerRef = useRef<HTMLTextAreaElement>(null);
-  const workspaceId = useAppStore((state) => state.workspaces.activeId);
-  const [goal, setGoal] = useTodayDraft(workspaceId);
+  const seed = useAppStore((s) => s.seedQuickChatSetup);
+  const setup = useAppStore((s) => isQuickChatSetupSessionId(s.quickChat.activeSessionId ?? ""));
   const attentionCount = useAppStore(selectAttentionCount);
   const openHolds = useOpenAssistantHolds(workspaceId).length;
   const { state, retry } = useTodayTasks(workspaceId);
@@ -129,11 +129,39 @@ export function TodayInboxPageClient() {
   const emptyWorkspace =
     state.status === "ready" && state.tasks.length === 0 && attentionCount + openHolds === 0;
 
-  const pickStarter = (prompt: string) => {
-    setGoal(prompt);
-    composerRef.current?.focus();
-  };
+  return (
+    <div
+      ref={scrollRef}
+      className="@container mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-4 py-4 md:px-6"
+    >
+      {setup && (
+        <h2 className="w-full pb-2 pt-4 text-balance text-2xl font-semibold tracking-tight md:pt-12 md:text-3xl">
+          {t("today:greeting")}
+        </h2>
+      )}
+      {emptyWorkspace ? (
+        setup && (
+          <TodayStarters workspaceId={workspaceId} onPick={(goal) => seed(workspaceId, goal)} />
+        )
+      ) : (
+        <>
+          <TodayNeedsYou allocationRef={scrollRef} tasks={state.tasks} />
+          <TodayDoneGroup today={groups.doneToday} earlier={groups.doneEarlier} />
+          <TodayRunningGroup tasks={groups.running} />
+        </>
+      )}
+      {state.status === "error" && <TodayLoadError onRetry={retry} />}
+    </div>
+  );
+}
 
+export function TodayInboxPageClient() {
+  const { t } = useTranslation();
+  const workspaceId = useAppStore((s) => s.workspaces.activeId);
+  const activity = useMemo(
+    () => workspaceId && <TodayActivity key={workspaceId} workspaceId={workspaceId} />,
+    [workspaceId],
+  );
   return (
     <PageShell
       title={t("today:title")}
@@ -146,40 +174,8 @@ export function TodayInboxPageClient() {
         </>
       }
     >
-      <div className="flex min-h-0 flex-1 flex-col" data-testid="today-inbox">
-        <div
-          ref={scrollRef}
-          className="@container min-h-0 flex-1 overflow-y-auto overscroll-contain"
-        >
-          <div className="mx-auto flex w-full max-w-3xl flex-col gap-8 @min-[64rem]:max-w-7xl px-4 py-6 md:px-6">
-            {workspaceId && emptyWorkspace ? (
-              <TodayStarters workspaceId={workspaceId} onPick={pickStarter} />
-            ) : (
-              <div className="grid grid-cols-1 gap-8 @min-[64rem]:grid-cols-[minmax(0,1fr)_360px]">
-                <div className="min-w-0 space-y-4">
-                  <TodayNeedsYou allocationRef={scrollRef} tasks={state.tasks} />
-                  {state.status === "error" && <TodayLoadError onRetry={retry} />}
-                </div>
-                <div className="min-w-0 space-y-8">
-                  <TodayDoneGroup today={groups.doneToday} earlier={groups.doneEarlier} />
-                  <TodayRunningGroup tasks={groups.running} />
-                </div>
-              </div>
-            )}
-          </div>
-        </div>
-        {workspaceId && (
-          <div className="shrink-0 border-t border-border bg-background px-4 pt-3 pb-[max(0.75rem,env(safe-area-inset-bottom))] md:px-6">
-            <div className="mx-auto w-full max-w-3xl">
-              <TodayComposer
-                workspaceId={workspaceId}
-                value={goal}
-                onChange={setGoal}
-                inputRef={composerRef}
-              />
-            </div>
-          </div>
-        )}
+      <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-testid="today-inbox">
+        {workspaceId && <InlineChat workspaceId={workspaceId} activity={activity} />}
       </div>
     </PageShell>
   );

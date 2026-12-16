@@ -80,6 +80,7 @@ test("creates a draft through the runtime and opens the linked MR from the threa
   await finishDelivery(testPage, thread, delivered.id, isMobile);
   await expect(thread.getByTestId("task-thread-outcome")).toHaveAttribute("data-state", "done");
   await thread.getByTestId("task-thread-back").click();
+  await testPage.getByTestId("today-toggle-done").click();
   const done = testPage.getByTestId("today-group-done").locator(`[data-task-id="${task.id}"]`);
   await expect(done).toBeVisible();
   await done.click();

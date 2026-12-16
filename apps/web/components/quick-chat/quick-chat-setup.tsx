@@ -1,8 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef } from "react";
+import { InlineChatActivity } from "./inline-chat";
+import { useContext, useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
-import { IconAlertTriangle, IconLoader2, IconSend2 } from "@tabler/icons-react";
+import { IconLoader2, IconSend2 } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { useAppStore } from "@/components/state-provider";
 import { useRepositories } from "@/hooks/domains/workspace/use-repositories";
@@ -25,7 +26,11 @@ import { generateUUID } from "@/lib/utils";
 import type { QuickChatSetupDraft } from "./use-quick-chat-setup-draft";
 import type { PendingQuickChatCreation } from "./quick-chat-creation";
 import { QuickChatCreationStatus } from "./quick-chat-creation-status";
-import { QuickChatAgentField, type QuickChatSetupRepositoryState } from "./quick-chat-setup-fields";
+import {
+  QuickChatSetupError,
+  QuickChatAgentField,
+  type QuickChatSetupRepositoryState,
+} from "./quick-chat-setup-fields";
 import {
   buildOpeningPayload,
   hasUnavailableAttachment,
@@ -107,24 +112,6 @@ function QuickChatSendButton({
         <IconSend2 className="h-4 w-4" aria-hidden />
       )}
     </Button>
-  );
-}
-
-function QuickChatSetupError({ error }: { error: string | null }) {
-  const { t } = useTranslation();
-  if (!error) return null;
-  return (
-    <div
-      className="flex items-start gap-2 rounded-md border border-destructive/30 bg-destructive/10 p-3 text-xs text-destructive"
-      data-testid="quick-chat-setup-error"
-      role="alert"
-    >
-      <IconAlertTriangle className="mt-0.5 h-4 w-4 shrink-0 text-destructive" />
-      <div className="min-w-0 space-y-1 break-words">
-        <p className="font-medium">{t("chat:failedToStartQuickChat")}</p>
-        <p className="text-muted-foreground">{error}</p>
-      </div>
-    </div>
   );
 }
 
@@ -505,6 +492,44 @@ function QuickChatSetupLayout(props: QuickChatSetupLayoutProps) {
     onDraftChange,
   } = props;
   const { t } = useTranslation();
+  const activity = useContext(InlineChatActivity);
+  const options = (
+    <>
+      {" "}
+      <QuickChatSetupError error={kind === "config" ? configurationError : quickChatError} />
+      {kind === "chat" ? (
+        <QuickChatCreationStatus
+          pending={pendingCreation}
+          checking={checkingCreation}
+          onCheck={() => void onCheckCreation()}
+          onRetry={() => void onRetryCreation()}
+          onDelete={(options) => void onDeleteCreation(options)}
+        />
+      ) : null}
+      <QuickChatAgentField
+        kind={kind}
+        profiles={profiles}
+        draft={draft}
+        disabled={isStarting}
+        onDraftChange={onDraftChange}
+      />
+    </>
+  );
+  if (activity)
+    return (
+      <div className="flex min-h-0 flex-1 flex-col" data-testid="quick-chat-setup">
+        <div
+          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
+          data-testid="quick-chat-setup-scroll"
+        >
+          {activity}
+        </div>
+        <div className="mx-auto flex w-full max-w-3xl shrink-0 flex-col gap-2 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-6">
+          {options}
+          <QuickChatSetupComposer {...props} />
+        </div>
+      </div>
+    );
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-popover" data-testid="quick-chat-setup">
       <div
@@ -516,23 +541,7 @@ function QuickChatSetupLayout(props: QuickChatSetupLayoutProps) {
             {t("chat:quickChatIntro")}
           </h2>
           <QuickChatSetupComposer {...props} />
-          <QuickChatSetupError error={kind === "config" ? configurationError : quickChatError} />
-          {kind === "chat" ? (
-            <QuickChatCreationStatus
-              pending={pendingCreation}
-              checking={checkingCreation}
-              onCheck={() => void onCheckCreation()}
-              onRetry={() => void onRetryCreation()}
-              onDelete={(options) => void onDeleteCreation(options)}
-            />
-          ) : null}
-          <QuickChatAgentField
-            kind={kind}
-            profiles={profiles}
-            draft={draft}
-            disabled={isStarting}
-            onDraftChange={onDraftChange}
-          />
+          {options}
         </div>
       </div>
     </div>

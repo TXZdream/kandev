@@ -15,15 +15,15 @@ test.describe("Today Inbox", () => {
     await expect(starter).toBeVisible();
     const goal = await starter.innerText();
     await starter.click();
-    const composer = testPage.getByTestId("today-composer-input");
+    const composer = testPage.getByTestId("task-description-input");
     await expect(composer).toHaveValue(goal);
-    await testPage.getByTestId("today-composer-send").click();
-    const assistant = testPage.getByTestId("quick-chat-panel");
-    const draft = assistant.getByTestId("task-description-input");
-    await expect(draft).toHaveValue(goal);
-    await expect(composer).toHaveValue("");
+    await testPage.keyboard.press("ControlOrMeta+Shift+q");
+    await expect(composer).toHaveValue(goal);
+    await expect(testPage.getByTestId("assistant-panel")).toBeHidden();
     await new KanbanPage(testPage).openFromSidebar();
-    await expect(draft).toHaveValue(goal);
+    await expect(testPage.getByTestId("assistant-panel")).toBeHidden();
+    await testPage.getByTestId("sidebar-today").click();
+    await expect(composer).toHaveValue(goal);
   });
 
   test("opens a blocked task from Needs you and removes it after it resumes", async ({
@@ -56,6 +56,7 @@ test.describe("Today Inbox", () => {
     await apiClient.updateTaskState(task.task_id, "IN_PROGRESS");
     await expect(today).not.toContainText("1");
     await testPage.getByTestId("task-thread-back").click();
+    await testPage.getByTestId("today-toggle-running").click();
     await expect(testPage.getByTestId("today-group-running")).toContainText("Waiting for access");
     await expect(row).toHaveCount(0);
     await expect(today).not.toContainText("1");
@@ -76,8 +77,11 @@ test.describe("Today Inbox", () => {
 
     await testPage.goto("/");
     await expect(testPage.getByTestId("today-inbox")).toBeVisible();
-    await expect(testPage.getByTestId("today-composer-input")).toBeVisible();
+    await expect(testPage.getByTestId("task-description-input")).toBeVisible();
 
+    const toggle = testPage.getByTestId("today-toggle-done");
+    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+    await toggle.click();
     const row = testPage.locator(`[data-testid=today-task-row][data-task-id="${task.id}"]`);
     await expect(row).toBeVisible();
     await expect(row).toContainText("Today inbox finished task");
@@ -88,6 +92,7 @@ test.describe("Today Inbox", () => {
     await expect(testPage.getByTestId("change-history")).toBeVisible();
 
     await testPage.goBack();
+    await toggle.click();
     await row.click();
     await expect(testPage).toHaveURL(new RegExp(task.id));
   });

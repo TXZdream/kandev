@@ -51,7 +51,13 @@ function useNeedsYouItems(workspaceId: string | null, tasks: Task[]) {
   const bundles = useAppStore(selectNeedsYouInboxBundles);
   const failedRows = useAppStore(selectFailedInboxRows);
   const prTasks = useAppStore((state) => selectPRAttention(state).tasks);
-  const holds = useOpenAssistantHolds(workspaceId);
+  // The open thread already shows its own holds above the composer.
+  const sessionId = useAppStore((state) => state.quickChat.activeSessionId);
+  const pending = useOpenAssistantHolds(workspaceId);
+  const holds = useMemo(
+    () => pending.filter((item) => item.session_id !== sessionId),
+    [pending, sessionId],
+  );
   const attentionCount = useAppStore(selectAttentionCount);
   const items = useMemo(
     () => mergeNeedsYou({ bundles, holds, failedRows, prTasks, tasks }),

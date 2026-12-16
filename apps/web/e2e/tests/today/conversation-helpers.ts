@@ -7,13 +7,13 @@ export const entries = ["Today", "Board", "Task Thread"] as const;
 
 export async function sendFromToday(testPage: Page, prompt: string) {
   await testPage.goto("/");
-  await testPage.getByTestId("today-composer-input").fill(prompt);
-  await testPage.getByTestId("today-composer-send").click();
-  const panel = testPage.getByTestId("quick-chat-panel");
-  await expect(panel.getByTestId("task-description-input")).toHaveValue(prompt);
-  await selectAgentIfNeeded(panel, testPage);
-  await panel.getByTestId("quick-chat-send").click();
-  return panel;
+  const home = testPage.getByTestId("today-conversation");
+  await expect(home).toBeVisible();
+  await selectAgentIfNeeded(home, testPage);
+  await home.getByTestId("task-description-input").fill(prompt);
+  await home.getByTestId("quick-chat-send").click();
+  await expect(testPage.getByTestId("assistant-panel")).toBeHidden();
+  return home;
 }
 
 export async function sendFromBoard(testPage: Page, prompt: string) {

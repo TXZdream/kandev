@@ -32,6 +32,7 @@ import {
 import { TASK_DESCRIPTION_SYNTHETIC_ID } from "@/hooks/initial-prompt-preview";
 
 export type MessageListProps = {
+  beforeMessages?: ReactNode;
   items: RenderItem[];
   messages: Message[];
   /** Action messages rendered after the env prep error status in the footer. */

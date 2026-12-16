@@ -1,7 +1,8 @@
 "use client";
 
 import { SelectionActionSlotProvider } from "@/components/shared/selection-action-slot";
-import { memo, useCallback, useEffect, useRef, useState } from "react";
+import { InlineChatActivity } from "./inline-chat";
+import { useContext, memo, useCallback, useEffect, useRef, useState } from "react";
 import { useSettingsData } from "@/hooks/domains/settings/use-settings-data";
 import {
   type ChatInputContainerHandle,
@@ -188,9 +189,11 @@ type QuickChatMessageSurfaceProps = {
 };
 
 function QuickChatMessageSurface({ items, panelState, taskId }: QuickChatMessageSurfaceProps) {
+  const activity = useContext(InlineChatActivity);
   return (
     <div className="flex-1 min-h-0 overflow-hidden bg-popover" data-testid="quick-chat-messages">
       <MessageList
+        beforeMessages={activity}
         items={items}
         messages={panelState.allMessages}
         footerActionMessages={panelState.footerActionMessages}

@@ -213,7 +213,7 @@ type QuickChatTabStripProps = {
   onNewChat: () => void;
   onRename: (sessionId: string, name: string) => void;
   moveTab: (reference: string, delta: -1 | 1) => void;
-  onCloseModal: () => void;
+  onCloseModal?: () => void;
 };
 
 function QuickChatTabStrip({
@@ -278,18 +278,18 @@ function QuickChatTabStrip({
         ))}
         <QuickChatNewChatButton onNewChat={onNewChat} />
       </div>
-      {/* The panel sits beside the page, so it always carries its own close
-          control; touch sizes it to a full target. */}
-      <Button
-        size="sm"
-        variant="ghost"
-        className="size-7 shrink-0 cursor-pointer p-0 max-sm:size-11 [@media(pointer:coarse)]:size-11"
-        onClick={onCloseModal}
-        aria-label={t("sidebar:quickChatClose")}
-        data-testid="quick-chat-close"
-      >
-        <IconX className="h-3.5 w-3.5" />
-      </Button>
+      {onCloseModal && (
+        <Button
+          size="sm"
+          variant="ghost"
+          className="size-7 shrink-0 cursor-pointer p-0 max-sm:size-11 [@media(pointer:coarse)]:size-11"
+          onClick={onCloseModal}
+          aria-label={t("sidebar:quickChatClose")}
+          data-testid="quick-chat-close"
+        >
+          <IconX className="h-3.5 w-3.5" />
+        </Button>
+      )}
     </div>
   );
 }
@@ -301,7 +301,7 @@ type QuickChatTabsProps = {
   onTabClose: (sessionId: string) => void;
   onNewChat: () => void;
   onRename: (sessionId: string, name: string) => void;
-  onCloseModal: () => void;
+  onCloseModal?: () => void;
   tabOrderSyncError: string | null;
   tabOrder?: string[];
   onTabOrderChange?: (order: string[]) => void;
