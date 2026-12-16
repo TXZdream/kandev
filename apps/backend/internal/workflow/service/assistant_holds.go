@@ -63,6 +63,10 @@ func (s *Service) TransitionHold(ctx context.Context, id string, from, to models
 	if err != nil {
 		return nil, false, err
 	}
+	if moved {
+		// A committed transition must be read back even if the caller disconnects.
+		ctx = context.WithoutCancel(ctx)
+	}
 	hold, err := s.repo.GetHold(ctx, id)
 	if err != nil {
 		return nil, false, err

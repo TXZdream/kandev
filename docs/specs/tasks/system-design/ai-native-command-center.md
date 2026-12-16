@@ -229,10 +229,9 @@ workspace_changes:
 - Confirm attended transfers in the source workspace. Show both paths,
   repeat authorization and compare the preview. Bind the reviewed step
   ID and name at commit. Preserve the original request for audited retries.
-- When a hold becomes confirmed, failed or cancelled, clear its private
-  request in the same conditional update. Preserve the request during
-  execution and keep public metadata for history. This transition does
-  not rewrite previously resolved rows.
+- After claim, client disconnects cannot cancel execution or finalization.
+  Clear private arguments atomically on confirmation, failure or cancellation.
+  Retain public metadata and leave previously resolved rows unchanged.
 - Journal the agent MCP support switch as `agent.supports_mcp`. Hold a
   path edit with its accompanying switch, or a profile creation, against
   the parent agent revision. Check organization configuration permission

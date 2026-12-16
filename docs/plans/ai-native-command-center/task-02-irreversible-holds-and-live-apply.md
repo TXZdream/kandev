@@ -442,6 +442,15 @@ confirmation left the release list empty. The fixture waits for the
 confirmed response before modifying the scaffold. The race-enabled
 store conformance suite passed with SQLite and PostgreSQL 16.2.
 
+### Disconnect during confirmation
+
+A committed claim owns execution and finalization. Read back each
+committed transition even after a client disconnects. The regression
+test cancels the request during guarded dispatch of a workflow stage
+deletion. The stage is removed, the final status is confirmed, private
+arguments are cleared and a second confirmation returns the stored
+result without another message to the conversation.
+
 ### Child stops and additional sessions
 
 In attended conversations, confirm the active sessions of a direct

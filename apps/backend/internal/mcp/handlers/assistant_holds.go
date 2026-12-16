@@ -179,7 +179,9 @@ func (h *Handlers) ConfirmHold(ctx context.Context, workspaceID, holdID string) 
 	if err != nil || !moved {
 		return claimed, err
 	}
-	result, execErr := h.executeHold(context.WithoutCancel(ctx), claimed)
+	// Once claimed, both the action and its outcome belong to the conversation.
+	ctx = context.WithoutCancel(ctx)
+	result, execErr := h.executeHold(ctx, claimed)
 	final, errText := workflowmodels.HoldStatusConfirmed, ""
 	if execErr != nil {
 		final, errText = workflowmodels.HoldStatusFailed, execErr.Error()

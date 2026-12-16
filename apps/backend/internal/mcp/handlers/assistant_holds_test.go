@@ -145,3 +145,27 @@ func TestUnclassedActionFailsRegistration(t *testing.T) {
 		d.RegisterFunc("mcp.unclassed_tool", func(context.Context, *ws.Message) (*ws.Message, error) { return nil, nil })
 	})
 }
+
+// @covers AC-TASKS-COMMAND-CENTER-001.6
+func TestConfirmedActionSurvivesClientDisconnect(t *testing.T) {
+	f := newHoldFixture(t)
+	stepID := f.createStep(t, "Deliver")
+	id := holdIDFrom(t, f.deleteStepAs(t, mcpprofile.SurfaceKanbanTask, stepID))
+	ctx, disconnect := context.WithCancel(t.Context())
+	defer disconnect()
+	dispatch := ws.NewDispatcher()
+	dispatch.RegisterFunc(ws.ActionMCPDeleteWorkflowStep, func(call context.Context, msg *ws.Message) (*ws.Message, error) {
+		disconnect()
+		return f.dispatcher.Dispatch(call, msg)
+	})
+	f.handlers.holdDispatcher = dispatch
+	done, err := f.handlers.ConfirmHold(ctx, "ws-parity", id)
+	require.False(t, f.stepExists(stepID))
+	require.NoError(t, err)
+	require.Equal(t, workflowmodels.HoldStatusConfirmed, done.Status)
+	again, err := f.handlers.ConfirmHold(t.Context(), "ws-parity", id)
+	require.NoError(t, err)
+	require.Equal(t, workflowmodels.HoldStatusConfirmed, again.Status)
+	require.JSONEq(t, "{}", string(again.Payload))
+	require.Len(t, f.queue.calls, 1)
+}
