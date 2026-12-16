@@ -1,6 +1,6 @@
 import type { Page } from "@playwright/test";
 import { test, expect } from "../../fixtures/test-base";
-import { selectAgentIfNeeded } from "../chat/quick-chat-helpers";
+import { openQuickChatSetup, selectAgentIfNeeded } from "../chat/quick-chat-helpers";
 import { KanbanPage } from "../../pages/kanban-page";
 
 async function sendFromToday(testPage: Page, prompt: string) {
@@ -109,3 +109,73 @@ test("Today changes a workflow and undoes the new stage from the assistant", asy
     ),
   ).toBe(false);
 });
+
+for (const entry of ["Today", "Board", "Task Thread"]) {
+  test(`${entry} applies a mixed workflow edit and holds creation separately`, async ({
+    testPage,
+    apiClient,
+    seedData,
+  }) => {
+    test.setTimeout(90_000);
+    const { workspaceId, workflowId, startStepId, agentProfileId, repositoryId } = seedData;
+    const original = await apiClient.createWorkflow(workspaceId, "Before delivery");
+    const changes = { name: "Delivery review", description: "Check the release notes" };
+    const target = {
+      resource_type: "workflow",
+      resource_id: original.id,
+      workspace_id: workspaceId,
+    };
+    const create = { workspace_id: workspaceId, name: "Separate rollout" };
+    const prompt = [
+      `e2e:mcp:kandev-configuration:update_settings_kandev(${JSON.stringify({ target, changes })})`,
+      `e2e:mcp:kandev-configuration:create_workflow_kandev(${JSON.stringify(create)})`,
+      'e2e:message("Workflow requests finished")',
+    ].join("\n");
+    const openConversation = async () => {
+      if (entry === "Today") return sendFromToday(testPage, prompt);
+      if (entry === "Board") {
+        const panel = await openQuickChatSetup(testPage);
+        await selectAgentIfNeeded(panel, testPage);
+        await panel.getByTestId("task-description-input").fill(prompt);
+        await panel.getByTestId("quick-chat-send").click();
+        return panel;
+      }
+      const task = await apiClient.createTaskWithAgent(
+        workspaceId,
+        "Review delivery",
+        agentProfileId,
+        {
+          workflow_id: workflowId,
+          workflow_step_id: startStepId,
+          repository_ids: [repositoryId],
+          description: prompt,
+        },
+      );
+      await testPage.goto(`/t/${task.id}`);
+      return testPage.getByTestId("task-thread");
+    };
+    const workflows = async () => (await apiClient.listWorkflows(workspaceId)).workflows;
+    const created = async () => (await workflows()).filter((item) => item.name === create.name);
+    const edited = async () => (await workflows()).find((item) => item.id === original.id);
+    try {
+      const panel = await openConversation();
+      const receipt = panel.getByTestId("change-receipt").filter({ hasText: changes.name });
+      await expect(receipt).toContainText(changes.description, { timeout: 30_000 });
+      await expect(receipt).toContainText(original.name);
+      expect(await edited()).toMatchObject(changes);
+      const card = panel.getByTestId("confirmation-card").filter({ hasText: create.name });
+      await expect(card).toBeVisible({ timeout: 30_000 });
+      expect(await created()).toHaveLength(0);
+      await receipt.getByRole("button", { name: "Undo", exact: true }).click();
+      await expect(receipt).toHaveAttribute("data-status", "undone");
+      const restored = await edited();
+      expect(restored?.name).toBe(original.name);
+      expect(restored?.description ?? "").toBe(original.description ?? "");
+      await card.getByTestId("hold-confirm").click();
+      await expect.poll(async () => (await created()).length).toBe(1);
+    } finally {
+      for (const workflow of await created()) await apiClient.deleteWorkflow(workflow.id);
+      await apiClient.deleteWorkflow(original.id);
+    }
+  });
+}

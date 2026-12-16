@@ -495,3 +495,19 @@ service packages passed with race detection and no skips. SQLite and
 isolated PostgreSQL 16.16 exercised assignment, queueing, participants
 and rollback when the former start is missing. SQL guard and scoped
 Go lint passed.
+
+### Workflow edits across conversations
+
+Desktop and mobile Chromium ran the same pair of requests from Today,
+Board and Task Thread in `today/goal-task.spec.ts`. One settings patch
+renamed a workflow and changed its description. The second request
+proposed creating a workflow. All six cases verified the stored patch,
+restored both fields from one receipt while the proposal was still
+pending and checked that only approval created the new workflow.
+
+`TestConversationWorkflowPermission` dispatches direct workflow and
+generic settings edits on the task and configuration surfaces. A viewer
+gets a workspace management permission error without changing the row.
+The owner succeeds and the requesting conversation has one receipt.
+The browser cases use local operator access. The role checks run at
+the registered MCP dispatcher.

@@ -371,15 +371,19 @@ reversible. The last column records audit results and remaining checks.
 | Canvas data | 1 | 22 existing tests cover conditional state writes, tombstones, release authority and retained rollback candidates. SQLite and PostgreSQL verify private per-key Undo and atomic receipts. Creation and publication require confirmation before writing source files or publishing runnable code. |
 | Coordinator proposals | 5 | All five require coordinator identity. Only eligible non-starting task creation supports automatic approval. Resume, message and move require manager approval and recheck the target. Approving an improvement stages a separate change. SQLite and PostgreSQL covered claim races, pause, limits and concurrent application. |
 
-For settings and plugins, compare identical requests from Today, Board
-and Task Thread, including permission denial and mixed patches. Keep
+Today, Board and Task Thread passed the same mixed workflow update,
+Undo and separate creation approval on desktop and mobile. The direct
+and generic workflow tools distinguish viewers from owners on both MCP
+surfaces. Extend these checks to other settings and plugins. Keep
 workflow session changes pending until acknowledged. Undo now retires
 outstanding acknowledgements and restores the model and options in the
 launch input for stopped sessions. Desktop and mobile Chromium verified a
 complete stop, edit, Undo and relaunch. The mock ACP agent reported the
 original manual selection after resuming the same session. Both devices
 also verified the pending receipt while a turn was running and the new
-model on the first queued prompt after the turn ended.
+model on the first queued prompt after the turn ended. Reloads preserve
+pending receipts and acknowledged results. Undo clears the stored
+acknowledgement and rejects late application events.
 
 ## Risks
 

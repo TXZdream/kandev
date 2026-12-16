@@ -49,6 +49,11 @@ func (h *Handlers) handleCreateWorkflow(ctx context.Context, msg *ws.Message) (*
 	return ws.NewResponse(msg.ID, msg.Action, workflow)
 }
 
+func workflowEditDenied(msg *ws.Message) (*ws.Message, error) {
+	return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeForbidden,
+		"You need workspace management permission to edit workflows.", nil)
+}
+
 func (h *Handlers) handleUpdateWorkflow(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 	var req struct {
 		WorkflowID  string  `json:"workflow_id"`
@@ -67,6 +72,9 @@ func (h *Handlers) handleUpdateWorkflow(ctx context.Context, msg *ws.Message) (*
 		Description: req.Description,
 	})
 	if err != nil {
+		if service.IsForbidden(err) {
+			return workflowEditDenied(msg)
+		}
 		h.logger.Error("failed to update workflow", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to update workflow", nil)
 	}

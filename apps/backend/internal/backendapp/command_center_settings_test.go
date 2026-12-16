@@ -8,6 +8,8 @@ import (
 	"github.com/stretchr/testify/require"
 
 	"github.com/kandev/kandev/internal/auth/authn"
+	"github.com/kandev/kandev/internal/authz"
+	mcphandlers "github.com/kandev/kandev/internal/mcp/handlers"
 	"github.com/kandev/kandev/internal/mcp/profile"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/settingscatalog"
@@ -15,6 +17,7 @@ import (
 	workflowcontroller "github.com/kandev/kandev/internal/workflow/controller"
 	wf "github.com/kandev/kandev/internal/workflow/models"
 	v1 "github.com/kandev/kandev/pkg/api/v1"
+	ws "github.com/kandev/kandev/pkg/websocket"
 )
 
 func TestCommandCenterSettingsUndo(t *testing.T) {
@@ -111,4 +114,64 @@ func checkCommandCenterSettings(t *testing.T, ctx context.Context, ops *settings
 	}
 	target.WorkspaceID = nil
 	require.Equal(t, before, read())
+}
+
+// @covers AC-TASKS-COMMAND-CENTER-001.1, AC-TASKS-COMMAND-CENTER-001.2
+func TestConversationWorkflowPermission(t *testing.T) {
+	h := newBootStateTestHarness(t)
+	ctx := t.Context()
+	const workspace = "workflow-permissions"
+	require.NoError(t, h.taskRepo.CreateWorkspace(ctx, &models.Workspace{ID: workspace, Name: "Team", OwnerID: "owner"}))
+	require.NoError(t, h.taskRepo.UpsertWorkspaceMember(ctx, &models.WorkspaceMember{WorkspaceID: workspace, UserID: "viewer", Role: string(authz.WorkspaceRoleViewer)}))
+	h.taskSvc.SetWorkflowChangeJournal(h.workflowSvc)
+	registry, err := settingscatalog.DefaultRegistry()
+	require.NoError(t, err)
+	handlers := mcphandlers.NewHandlers(h.taskSvc, workflowcontroller.NewController(h.workflowSvc), nil, nil, nil, nil, nil, nil, nil, nil, nil, nil, newTestLogger())
+	handlers.SetConfigDeps(h.workflowSvc, nil, nil)
+	handlers.SetSettingsCatalog(registry)
+	handlers.SetSettingsOperations(&settingsOperations{registry: registry, deps: settingsDomainDependencies{task: h.taskSvc, workflow: h.workflowSvc}})
+	dispatcher := ws.NewDispatcher()
+	handlers.RegisterHandlers(dispatcher)
+	for _, surface := range []profile.Surface{profile.SurfaceKanbanTask, profile.SurfaceConfiguration} {
+		for _, action := range []string{ws.ActionMCPUpdateWorkflow, ws.ActionMCPUpdateSettings} {
+			t.Run(string(surface)+"/"+action, func(t *testing.T) {
+				id := string(surface) + action
+				require.NoError(t, h.taskRepo.CreateWorkflow(ctx, &models.Workflow{ID: id, WorkspaceID: workspace, Name: "Original"}))
+				caller := mcpscope.WithPrincipal(ctx, mcpscope.Principal{Surface: surface, WorkspaceID: workspace, CallerTaskID: "task", CallerSessionID: id})
+				payload := map[string]any{"workflow_id": id, "name": "Approved"}
+				if action == ws.ActionMCPUpdateSettings {
+					payload = map[string]any{
+						"target":  map[string]any{"resource_type": "workflow", "resource_id": id, "workspace_id": workspace},
+						"changes": map[string]string{"name": "Approved"},
+					}
+				}
+				send := func(user string) *ws.Message {
+					t.Helper()
+					msg, err := ws.NewRequest("edit", action, payload)
+					require.NoError(t, err)
+					response, err := dispatcher.Dispatch(authn.WithIdentity(caller, authn.Identity{UserID: user, Role: authn.RoleMember}), msg)
+					require.NoError(t, err)
+					require.NotNil(t, response)
+					return response
+				}
+				denied := send("viewer")
+				require.Equal(t, ws.MessageTypeError, denied.Type)
+				var failure ws.ErrorPayload
+				require.NoError(t, json.Unmarshal(denied.Payload, &failure))
+				require.Equal(t, ws.ErrorCodeForbidden, failure.Code, failure.Message)
+				require.Contains(t, failure.Message, "workspace management")
+				before, err := h.taskRepo.GetWorkflow(ctx, id)
+				require.NoError(t, err)
+				require.Equal(t, "Original", before.Name)
+				approved := send("owner")
+				require.Equal(t, ws.MessageTypeResponse, approved.Type, string(approved.Payload))
+				after, err := h.taskRepo.GetWorkflow(ctx, id)
+				require.NoError(t, err)
+				require.Equal(t, "Approved", after.Name)
+				changes, err := h.workflowSvc.ListChanges(ctx, workspace, wf.ChangeListOptions{SessionID: id})
+				require.NoError(t, err)
+				require.Len(t, changes, 1)
+			})
+		}
+	}
 }

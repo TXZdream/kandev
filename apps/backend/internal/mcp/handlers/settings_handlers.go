@@ -9,6 +9,7 @@ import (
 	"strings"
 
 	"github.com/kandev/kandev/internal/settingscatalog"
+	"github.com/kandev/kandev/internal/task/service"
 	ws "github.com/kandev/kandev/pkg/websocket"
 	"go.uber.org/zap"
 )
@@ -526,6 +527,9 @@ func (h *Handlers) handleUpdateSettings(ctx context.Context, msg *ws.Message) (*
 	ctx, commitReceipt := h.observeProfileEdit(prepared.ctx, request.Target)
 	result, err := h.settingsOperations.UpdateSettings(ctx, request.Target, request.Changes, request.Options)
 	if err != nil {
+		if service.IsForbidden(err) && (request.Target.ResourceType == "workflow" || request.Target.ResourceType == "workflow_step") {
+			return workflowEditDenied(msg)
+		}
 		return h.settingsOperationError(msg, err)
 	}
 	prepared.commit()

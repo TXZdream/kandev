@@ -68,8 +68,10 @@ export function waitForSessionSettled(ws: WsWatcher, sessionId: string) {
   return ws.waitForEvent("session.state_changed", {
     where: (payload) =>
       payload.session_id === sessionId &&
-      ACTIVE_SESSION_STATES.has(payload.old_state ?? "") &&
-      SETTLED_SESSION_STATES.has(payload.new_state ?? ""),
+      typeof payload.old_state === "string" &&
+      ACTIVE_SESSION_STATES.has(payload.old_state) &&
+      typeof payload.new_state === "string" &&
+      SETTLED_SESSION_STATES.has(payload.new_state),
   });
 }
 
