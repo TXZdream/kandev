@@ -1,20 +1,7 @@
-// Package scope resolves the authenticated identity that owns an agent
-// session's task, so the MCP tools an agent gets automatically inside its own
-// session carry the same per-user scope an HTTP request from that user would.
-//
-// Why this exists: an agent can reach Kandev's MCP two ways. The external
-// /mcp endpoint authenticates the caller with a personal access token, so the
-// global auth middleware puts a real identity on the request context and the
-// task service's authorize* checks apply. In-session MCP calls instead arrive
-// over the agent's own WebSocket stream, which carries no credential — the
-// dispatch context had no identity at all, which the task service reads as
-// "internal caller" (event bus, pollers, office schedulers) and therefore
-// serves unscoped. An agent that supplied another user's task_id or
-// workflow_id was given their data.
-//
-// The owning user is derived from the stream's own execution
-// (task → workspace → owner), never from the agent-supplied request payload,
-// so an agent cannot widen its scope by naming a different session.
+// Package scope derives in-session MCP identities from trusted execution
+// records. Scope attaches the workspace owner. ScopePrincipal then binds
+// attended task and configuration calls to the active turn sender or the
+// stored session actor. Payload identifiers cannot select another caller.
 package scope
 
 import (

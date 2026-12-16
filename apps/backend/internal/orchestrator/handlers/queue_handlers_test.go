@@ -5,6 +5,7 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"errors"
+	"github.com/kandev/kandev/internal/auth/authn"
 	"github.com/kandev/kandev/internal/common/logger"
 	"github.com/kandev/kandev/internal/entityrefs"
 	"github.com/kandev/kandev/internal/events/bus"
@@ -780,7 +781,7 @@ func TestWsUpdateMessage(t *testing.T) {
 		}})
 		require.NoError(t, err)
 
-		response, err := handlers.wsUpdateMessage(ctx,
+		response, err := handlers.wsUpdateMessage(authn.WithIdentity(ctx, authn.Identity{UserID: "editor", Role: authn.RoleMember}),
 			createTestMessage(t, ws.ActionMessageQueueUpdate, map[string]interface{}{
 				"session_id": "s", "entry_id": queued.ID, "content": "edited", "user_id": "u",
 				"attachments": []messagequeue.MessageAttachment{{
@@ -789,6 +790,7 @@ func TestWsUpdateMessage(t *testing.T) {
 			}))
 		require.NoError(t, err)
 		assert.Equal(t, ws.MessageTypeResponse, response.Type)
+		require.Equal(t, "editor", svc.GetStatus(ctx, "s").Entries[0].Metadata[messagequeue.MetadataTurnActor])
 		assert.Equal(t, []string{"new-attachment"}, claimer.claims)
 		assert.Equal(t, []string{"old-attachment"}, claimer.releases)
 	})

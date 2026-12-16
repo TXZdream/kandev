@@ -42,6 +42,10 @@ func IsReservedQueuedBy(queuedBy string) bool {
 	}
 }
 
+// MetadataTurnActor records the authenticated sender independently of the
+// client-provided queue label. Only server admission and edits set it.
+const MetadataTurnActor = "queued_turn_actor_id"
+
 // MetadataCoalesceKey identifies queued entries that should be replaced rather
 // than appended when a newer pending message supersedes an older one.
 const MetadataCoalesceKey = "coalesce_key"

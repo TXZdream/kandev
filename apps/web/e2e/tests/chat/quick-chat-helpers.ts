@@ -1,5 +1,4 @@
-import { type Locator, type Page, type Response } from "@playwright/test";
-import { expect } from "../../fixtures/test-base";
+import { expect, type Locator, type Page, type Response } from "@playwright/test";
 import type { ApiClient } from "../../helpers/api-client";
 import type { WsWatcher } from "../../helpers/causal-waits";
 import type { BackendContext } from "../../fixtures/backend";

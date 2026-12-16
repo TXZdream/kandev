@@ -80,6 +80,12 @@ func (r *Resolver) ScopePrincipal(ctx context.Context, taskID, sessionID string)
 			return nil, fmt.Errorf("resolve MCP principal task %s: %w", taskID, err)
 		}
 	}
+	if surface == mcpprofile.SurfaceKanbanTask || surface == mcpprofile.SurfaceConfiguration {
+		ctx, err = r.conversationActor(ctx, session)
+		if err != nil {
+			return nil, err
+		}
+	}
 	return WithPrincipal(ctx, Principal{
 		AutomationID:    automationID,
 		WorkspaceID:     workspaceID,

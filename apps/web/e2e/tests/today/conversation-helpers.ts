@@ -1,5 +1,5 @@
-import type { Page } from "@playwright/test";
-import { expect, type SeedData } from "../../fixtures/test-base";
+import { expect, type Page } from "@playwright/test";
+import type { SeedData } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
 import { openQuickChatSetup, selectAgentIfNeeded } from "../chat/quick-chat-helpers";
 
@@ -16,6 +16,14 @@ export async function sendFromToday(testPage: Page, prompt: string) {
   return panel;
 }
 
+export async function sendFromBoard(testPage: Page, prompt: string) {
+  const panel = await openQuickChatSetup(testPage);
+  await selectAgentIfNeeded(panel, testPage);
+  await panel.getByTestId("task-description-input").fill(prompt);
+  await panel.getByTestId("quick-chat-send").click();
+  return panel;
+}
+
 export async function openConversation(
   entry: (typeof entries)[number],
   testPage: Page,
@@ -26,13 +34,7 @@ export async function openConversation(
   const { workspaceId, workflowId, startStepId, agentProfileId, repositoryId } = seedData;
 
   if (entry === "Today") return sendFromToday(testPage, prompt);
-  if (entry === "Board") {
-    const panel = await openQuickChatSetup(testPage);
-    await selectAgentIfNeeded(panel, testPage);
-    await panel.getByTestId("task-description-input").fill(prompt);
-    await panel.getByTestId("quick-chat-send").click();
-    return panel;
-  }
+  if (entry === "Board") return sendFromBoard(testPage, prompt);
   const task = await apiClient.createTaskWithAgent(workspaceId, "Review delivery", agentProfileId, {
     workflow_id: workflowId,
     workflow_step_id: startStepId,

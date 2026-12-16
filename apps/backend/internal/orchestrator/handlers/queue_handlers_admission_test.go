@@ -6,6 +6,7 @@ import (
 	"errors"
 	"testing"
 
+	"github.com/kandev/kandev/internal/auth/authn"
 	"github.com/kandev/kandev/internal/common/logger"
 	"github.com/kandev/kandev/internal/entityrefs"
 	"github.com/kandev/kandev/internal/orchestrator/messagequeue"
@@ -107,12 +108,15 @@ func TestWsQueueMessagePreservesOrdinaryClientAdmissionIdentity(t *testing.T) {
 		nil,
 	)
 
-	response, err := handlers.wsQueueMessage(context.Background(), createTestMessage(t, ws.ActionMessageQueueAdd, map[string]interface{}{
+	ctx := authn.WithIdentity(t.Context(), authn.Identity{UserID: "sender", Role: authn.RoleMember})
+	response, err := handlers.wsQueueMessage(ctx, createTestMessage(t, ws.ActionMessageQueueAdd, map[string]interface{}{
 		"task_id":                "task-1",
 		"session_id":             "session-1",
 		"session_incarnation_id": "memory:session-1",
 		"client_queue_id":        "ordinary-admission-1",
 		"content":                "send once",
+		"user_id":                "client-label",
+		"metadata":               map[string]any{messagequeue.MetadataTurnActor: "not-the-sender"},
 	}))
 
 	require.NoError(t, err)
@@ -123,6 +127,7 @@ func TestWsQueueMessagePreservesOrdinaryClientAdmissionIdentity(t *testing.T) {
 	entries, _, err := queue.SnapshotSession(context.Background(), "session-1")
 	require.NoError(t, err)
 	require.Len(t, entries, 1)
+	require.Equal(t, "sender", entries[0].Metadata[messagequeue.MetadataTurnActor])
 	require.Equal(t, []string{"ordinary-admission-1"}, entries[0].Metadata[messagequeue.MetadataQueueAdmissionIDs])
 }
 

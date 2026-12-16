@@ -142,6 +142,12 @@ func TestExecutorOwnershipSessionRetainsAuthenticatedActor(t *testing.T) {
 	require.Equal(t, "alice", actor)
 }
 
+type executorSessionIdentities struct{}
+
+func (executorSessionIdentities) IdentityForUser(_ context.Context, id string) (authn.Identity, bool) {
+	return authn.Identity{UserID: "bob", Role: authn.RoleMember}, id == "bob"
+}
+
 func TestExecutorOwnershipMCPDoesNotBorrowWorkspaceOwner(t *testing.T) {
 	svc, _, repo := createTestService(t)
 	seedExecutorSession(t, repo, "mcp-actor", "")
@@ -151,7 +157,7 @@ func TestExecutorOwnershipMCPDoesNotBorrowWorkspaceOwner(t *testing.T) {
 	require.NoError(t, repo.CreateExecutor(t.Context(), parent))
 	profile := &models.ExecutorProfile{ID: "mcp-private", ExecutorID: parent.ID, Name: "Private", OwnerUserID: "alice"}
 	require.NoError(t, repo.CreateExecutorProfile(t.Context(), profile))
-	resolver := mcpscope.NewResolver(repo, nil, func() bool { return true }, svc.logger)
+	resolver := mcpscope.NewResolver(repo, executorSessionIdentities{}, func() bool { return true }, svc.logger)
 	workspaceOwner := authn.WithIdentity(t.Context(), authn.Identity{UserID: "alice", Role: authn.RoleAdmin})
 	scoped, err := resolver.ScopePrincipal(workspaceOwner, "task-mcp-actor", "bob-stream")
 	require.NoError(t, err)

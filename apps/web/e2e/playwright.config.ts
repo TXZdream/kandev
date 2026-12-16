@@ -125,6 +125,7 @@ export default defineConfig({
         /layout\/usage-history-toggle\.spec\.ts/,
         /gitlab\/gitlab-mr-creation\.spec\.ts/,
         /auth\/change-history-roles\.spec\.ts/,
+        /auth\/assistant-actor\.spec\.ts/,
         /today\/goal-task\.spec\.ts/,
         /today\/plugin-approval\.spec\.ts/,
         /today\/settings-parity\.spec\.ts/,

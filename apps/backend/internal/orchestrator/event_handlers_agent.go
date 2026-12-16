@@ -1622,7 +1622,7 @@ func (s *Service) recordQueuedUserMessageWithPromptContent(
 	}
 	turnID := s.getActiveTurnID(queuedMsg.SessionID)
 	if turnID == "" {
-		s.startTurnForSession(ctx, queuedMsg.SessionID)
+		s.startTurnForSession(queuedTurnContext(ctx, queuedMsg), queuedMsg.SessionID)
 		turnID = s.getActiveTurnID(queuedMsg.SessionID)
 	}
 	record, err := queuedUserMessageRecordFor(queuedMsg, attachments, preparedPromptContent, sourceIDs)
@@ -1704,7 +1704,7 @@ func (s *Service) executeQueuedPassthroughMessageWithReservation(
 	queuedMsg *messagequeue.QueuedMessage,
 	reservation *queuedDispatchReservation,
 ) {
-	ctx := s.queuedRecoveryContext(context.Background(), reservation)
+	ctx := s.queuedRecoveryContext(queuedTurnContext(context.Background(), queuedMsg), reservation)
 	state := queuedPassthroughExecutionState{}
 	state.userMessageRecorded, _ = queuedMsg.Metadata[metaKeyUserMessageRecorded].(bool)
 	defer s.finishQueuedPassthroughExecution(ctx, identity, queuedMsg, reservation, &state)
@@ -1929,7 +1929,7 @@ func (s *Service) executeQueuedMessageWithReservation(
 	queuedMsg *messagequeue.QueuedMessage,
 	reservation *queuedDispatchReservation,
 ) {
-	promptCtx := context.Background() // Use a fresh context for async execution
+	promptCtx := queuedTurnContext(context.Background(), queuedMsg)
 	reservedSessionID := queuedMsg.SessionID
 	if reservation == nil {
 		reservation = s.queuedDispatchReservationForEntry(reservedSessionID, queuedMsg.ID)

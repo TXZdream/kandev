@@ -50,6 +50,17 @@ type sessionRuntimeConfigRouteWriter interface {
 	) (bool, error)
 }
 
+type queuedTurnActorKey struct{ sessionID string }
+
+// WithQueuedTurnActor carries attribution across asynchronous delivery without
+// granting the queue worker the sender's credentials or changing executor ownership.
+func WithQueuedTurnActor(ctx context.Context, sessionID, userID string) context.Context {
+	if userID == "" {
+		return ctx
+	}
+	return context.WithValue(ctx, queuedTurnActorKey{sessionID}, userID)
+}
+
 // StartTurn creates a new turn for a session and publishes the turn.started event.
 // Returns the created turn.
 func (s *Service) StartTurn(ctx context.Context, sessionID string) (*models.Turn, error) {
@@ -86,7 +97,9 @@ func (s *Service) createTurn(
 	defer unlock()
 
 	metadata := turnStartRuntimeMetadata(session)
-	if identity, ok := authn.IdentityFromContext(ctx); ok {
+	if actor, ok := ctx.Value(queuedTurnActorKey{sessionID}).(string); ok {
+		metadata[models.TurnMetaKeyTurnChangeActorUserID] = actor
+	} else if identity, ok := authn.IdentityFromContext(ctx); ok {
 		if identity.Synthetic {
 			metadata[models.TurnMetaKeyTurnChangeSyntheticActor] = true
 		} else if identity.UserID != "" {

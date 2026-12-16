@@ -586,6 +586,18 @@ type wsQueueMessageRequest struct {
 	ObservedTurnErrorStamp string `json:"observed_turn_error_stamp,omitempty"`
 }
 
+func bindQueueActor(ctx context.Context, metadata map[string]interface{}) map[string]interface{} {
+	identity, ok := authn.IdentityFromContext(ctx)
+	if !ok || identity.Synthetic || identity.UserID == "" {
+		return metadata
+	}
+	if metadata == nil {
+		metadata = make(map[string]interface{})
+	}
+	metadata[messagequeue.MetadataTurnActor] = identity.UserID
+	return metadata
+}
+
 // wsQueueMessage handles ActionMessageQueueAdd, appending a new entry to the session queue.
 func (h *QueueHandlers) wsQueueMessage(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 	var req wsQueueMessageRequest
@@ -671,6 +683,7 @@ func (h *QueueHandlers) wsQueueMessage(ctx context.Context, msg *ws.Message) (*w
 	if metadata == nil {
 		metadata = make(map[string]interface{})
 	}
+	metadata = bindQueueActor(ctx, metadata)
 	if req.ObservedTurnErrorStamp != "" {
 		metadata[messagequeue.MetadataObservedTurnErrorStamp] = req.ObservedTurnErrorStamp
 	}
@@ -798,7 +811,7 @@ func (h *QueueHandlers) admitIdentifiedOrdinaryQueuedMessage(
 		metadata = make(map[string]interface{})
 	}
 	metadata[messagequeue.MetadataQueueAdmissionIDs] = []string{req.ClientQueueID}
-	queued, err = h.admitIdentifiedQueuedMessage(ctx, req, queuedBy, metadata)
+	queued, err = h.admitIdentifiedQueuedMessage(ctx, req, queuedBy, bindQueueActor(ctx, metadata))
 	return queued, false, err
 }
 
@@ -1476,6 +1489,7 @@ func (h *QueueHandlers) wsUpdateMessage(ctx context.Context, msg *ws.Message) (*
 		}
 		metadataUpdates = map[string]interface{}{messagequeue.MetadataEntityReferences: referenceMetadata}
 	}
+	metadataUpdates = bindQueueActor(ctx, metadataUpdates)
 	identity := messagequeue.QueueSessionIdentity{
 		TaskID: req.TaskID, SessionID: req.SessionID, SessionIncarnationID: req.SessionIncarnationID,
 	}

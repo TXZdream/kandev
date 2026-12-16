@@ -539,3 +539,17 @@ The handler test checks refusal without an Undo event and a subsequent
 successful inverse. The client test distinguishes a denial from a server
 failure. The localized history and receipt labels passed the locale
 checks, full web type check and lint.
+
+### Shared conversations and queued prompts
+
+Resolve the sender from the active server-side turn. With no recorded
+turn sender, use the session actor. Reject invalid identities and lookup
+failures. Keep executor ownership independent. Stamp queue messages on
+admission and edit, and keep messages from different actors separate.
+
+All 14 authenticated desktop and phone cases passed. They cover a
+collaborator starting a task, following up immediately or through the
+queue in an owner's thread, and using Today, Board and Configuration.
+The collaborator cannot change the workspace workflow. Personal settings
+and Undo affect the sender's account. The shared history case also checks
+the actor label and the viewer's denied Undo.

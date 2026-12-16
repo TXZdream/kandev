@@ -7,9 +7,15 @@ import (
 	"time"
 
 	"github.com/kandev/kandev/internal/orchestrator/messagequeue"
+	taskservice "github.com/kandev/kandev/internal/task/service"
 )
 
 var errQueuedDispatchSupersededBySendNow = errors.New("queued dispatch superseded by send now")
+
+func queuedTurnContext(ctx context.Context, msg *messagequeue.QueuedMessage) context.Context {
+	actor, _ := msg.Metadata[messagequeue.MetadataTurnActor].(string)
+	return taskservice.WithQueuedTurnActor(ctx, msg.SessionID, actor)
+}
 
 type queuedRecoveryOwnerContextKey struct{}
 

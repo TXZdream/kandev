@@ -47,7 +47,8 @@ func mergeAllowed(source, target *QueuedMessage, queuedBy string) bool {
 		return false
 	}
 	return queuedBy != "" && !IsReservedQueuedBy(queuedBy) &&
-		source.QueuedBy == queuedBy && target.QueuedBy == queuedBy
+		source.QueuedBy == queuedBy && target.QueuedBy == queuedBy &&
+		metadataString(source.Metadata, MetadataTurnActor) == metadataString(target.Metadata, MetadataTurnActor)
 }
 
 func hasPlanCommentAdmission(metadata map[string]interface{}) bool {

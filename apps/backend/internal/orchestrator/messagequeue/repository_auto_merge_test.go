@@ -630,3 +630,18 @@ func TestBuiltinIntentSurvivesSendAll(t *testing.T) {
 		}
 	}
 }
+
+func TestQueueMergeRespectsTurnActor(t *testing.T) {
+	target := &QueuedMessage{QueuedBy: QueuedByUser, Content: "first", Metadata: map[string]any{MetadataTurnActor: "first"}}
+	for _, actor := range []string{"first", "second", ""} {
+		source := &QueuedMessage{QueuedBy: QueuedByUser, Content: "second"}
+		if actor != "" {
+			source.Metadata = map[string]any{MetadataTurnActor: actor}
+		}
+		_, auto := buildAutoMergedEntry(target, source)
+		manual := mergeAllowed(source, target, QueuedByUser)
+		if auto != (actor == "first") || manual != (actor == "first") {
+			t.Errorf("actor %q: auto %v, manual %v", actor, auto, manual)
+		}
+	}
+}
