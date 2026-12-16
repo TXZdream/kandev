@@ -1,6 +1,6 @@
 # ADR-2026-12-10-user-parity-assistant-tools: User-parity assistant tools with journaled undo and irreversible-action holds
 
-**Status:** proposed
+**Status:** accepted
 **Date:** 2026-12-10
 **Area:** backend
 

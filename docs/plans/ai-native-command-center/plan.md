@@ -239,8 +239,9 @@ rail: Today (count) | Board | ACTIVE task list | ... | Setup (footer)
 
 ## Integration review (2026-12-16)
 
-All six work orders passed local acceptance. Merge still requires review
-of the proposed assistant policy. Fork CI has not been verified.
+All six work orders passed local acceptance. The [assistant permission
+policy](../../decisions/2026-12-10-user-parity-assistant-tools.md) was
+accepted on 2026-12-16. Fork CI was triggered for `656e5b2cc1`.
 
 - **Local verification.** `make -C apps/backend test` passed across 402
   packages with tests. Backend lint, web type checks, lint and localization
@@ -411,8 +412,7 @@ live acknowledgement only once. See [operational metrics](../../agent-observabil
 
 - **Task agents hold configuration tools.** Untrusted repository text can
   steer a reversible change. Mitigation is journaled undo, holds for
-  irreversible actions, and a visible change history. An ADR must accept this
-  before work order 01 merges.
+  irreversible actions, and a visible change history.
 - **Undo coverage.** Only registered resource kinds are reversible. A
   mutating tool without a snapshot reader must be classed `irreversible`
   until one exists. The registration check alone does not prove coverage.

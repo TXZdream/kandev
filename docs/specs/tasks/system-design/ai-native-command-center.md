@@ -540,6 +540,6 @@ and time to live acknowledgement. See [expvar counters and latency buckets](../.
 ## Related decisions
 
 - [Assistant parity ADR](../../../decisions/2026-12-10-user-parity-assistant-tools.md)
-  records the proposed capability and confirmation policy.
+  records the accepted capability and confirmation policy.
 - [ADR 0046: Settings Route Save Coordinator](../../../decisions/0046-settings-route-save-coordinator.md)
   continues to govern `/setup` form saves.

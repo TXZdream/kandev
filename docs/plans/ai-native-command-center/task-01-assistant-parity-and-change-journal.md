@@ -78,7 +78,7 @@ cd apps && pnpm --filter @kandev/web test -- change-receipt
 
 Slice 1 (capability parity):
 
-- ADR `docs/decisions/2026-12-10-user-parity-assistant-tools.md` (proposed).
+- ADR `docs/decisions/2026-12-10-user-parity-assistant-tools.md` (accepted on 2026-12-16).
 - Configuration is a catalog-required package on `kanban-task`
   (`RequiredSurfaces`); `ResolveBuiltinPackages` resolves required packages
   generically and ignores stored Configuration choices. Persisted manifests with
