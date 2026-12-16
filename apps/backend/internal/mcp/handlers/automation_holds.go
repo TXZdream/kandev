@@ -132,7 +132,7 @@ func (h *Handlers) automationSnapshot(ctx context.Context, workspace string, req
 }
 
 func automationFieldValue(path string, value json.RawMessage) (string, bool) {
-	if strings.TrimSpace(string(value)) == "null" {
+	if strings.TrimSpace(string(value)) == jsonNull {
 		return "", false
 	}
 	switch path {
