@@ -1,6 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { sessionId as toSessionId, taskId as toTaskId, type Message } from "@/lib/types/http";
+import { roundHeadings } from "../assistant-timeline";
 import { TurnGroupMessage } from "./turn-group-message";
 
 function toolExecute(
@@ -203,4 +204,18 @@ describe("TurnGroupMessage collapsed label", () => {
     expect(renderLabel(2)).toContain('aria-expanded="false"');
     expect(renderLabel(2, true)).toContain('aria-expanded="true"');
   });
+});
+
+it("labels only the first activity in each turn and avoids numbering partial history", () => {
+  const first = toolExecute("a");
+  const group = { type: "turn_group" as const, id: "group", turnId: "turn-1", messages: [first] };
+  const items = [
+    { type: "message" as const, message: first },
+    group,
+    { ...group, turnId: "turn-2", id: "next" },
+  ];
+  const complete = roundHeadings(items, false);
+  expect([...complete.keys()]).toEqual([0, 2]);
+  expect([...complete.values()].map((r) => r.number)).toEqual([1, 2]);
+  expect(roundHeadings(items, true).get(0)?.number).toBeNull();
 });

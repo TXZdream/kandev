@@ -1,7 +1,6 @@
 "use client";
 
-import { InlineChatActivity } from "./inline-chat";
-import { useContext, useCallback, useEffect, useMemo, useState } from "react";
+import { useCallback, useEffect, useMemo, useState } from "react";
 import { useShallow } from "zustand/react/shallow";
 import { useTranslation } from "react-i18next";
 import { useAppStore } from "@/components/state-provider";
@@ -120,11 +119,13 @@ function useQuickChatTabActions({
       if (open) return;
       resetPendingStarts();
       sessions
-        .filter((session) => isQuickChatSetupSessionId(session.sessionId))
+        .filter(
+          (session) => session !== activeSession && isQuickChatSetupSessionId(session.sessionId),
+        )
         .forEach((session) => store.closeQuickChatSession(session.sessionId));
       store.closeQuickChat();
     },
-    [resetPendingStarts, sessions, store],
+    [resetPendingStarts, sessions, store, activeSession],
   );
 
   const handleNewChat = useCallback(() => {
@@ -166,11 +167,7 @@ function useQuickChatTabActions({
   };
 }
 
-export function useQuickChatModal(
-  workspaceId: string,
-  onSupersedeConfigStart = noop,
-  onDiscardSetupDraft = noop,
-) {
+export function useQuickChatModal(workspaceId: string, onSupersedeConfigStart = noop) {
   const store = useQuickChatStore(workspaceId);
   const { sessions: workspaceSessions, activeSession } = useWorkspaceQuickChat(store);
   const tabOrder = useQuickChatTabOrder(workspaceId, workspaceSessions);
@@ -197,12 +194,9 @@ export function useQuickChatModal(
     tabOrder: tabOrder.order,
     setSetupKey,
   });
-  const inline = useContext(InlineChatActivity);
   const closeFromLauncher = useCallback(() => {
-    if (inline) return;
-    onDiscardSetupDraft();
     tabActions.handleOpenChange(false);
-  }, [inline, onDiscardSetupDraft, tabActions.handleOpenChange]);
+  }, [tabActions.handleOpenChange]);
   useEffect(() => registerQuickChatCloseHandler(closeFromLauncher), [closeFromLauncher]);
 
   const handleSelectAgent = useCallback(

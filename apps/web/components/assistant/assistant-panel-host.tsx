@@ -18,6 +18,10 @@ import { useAssistantPanelWidth } from "./use-assistant-panel-width";
 export type AssistantSurface = "chat" | "copilot";
 
 type HostValue = {
+  expanded: boolean;
+  setExpanded: (next: boolean) => void;
+  chatWidth?: number;
+  setChatWidth: (next: number) => void;
   active: AssistantSurface | null;
   slot: HTMLElement | null;
   setSlot: (slot: HTMLElement | null) => void;
@@ -30,6 +34,8 @@ type HostValue = {
 const AssistantPanelContext = createContext<HostValue | null>(null);
 
 function useHostValue() {
+  const [expanded, setExpanded] = useState(false);
+  const [chatWidth, setChatWidth] = useState<number>();
   const [slot, setSlot] = useState<HTMLElement | null>(null);
   const [active, setActive] = useState<AssistantSurface | null>(null);
   const closers = useRef(new Map<AssistantSurface, () => void>());
@@ -39,6 +45,8 @@ function useHostValue() {
   const show = useCallback((surface: AssistantSurface) => {
     const previous = activeRef.current;
     if (previous === surface) return;
+    setExpanded(false);
+    setChatWidth(undefined);
     if (previous) closers.current.get(previous)?.();
     activeRef.current = surface;
     setActive(surface);
@@ -63,8 +71,20 @@ function useHostValue() {
   }, []);
 
   return useMemo<HostValue>(
-    () => ({ active, slot, setSlot, closeActive, show, hide, registerClose }),
-    [active, slot, closeActive, show, hide, registerClose],
+    () => ({
+      expanded,
+      setExpanded,
+      chatWidth,
+      setChatWidth,
+      active,
+      slot,
+      setSlot,
+      closeActive,
+      show,
+      hide,
+      registerClose,
+    }),
+    [expanded, chatWidth, active, slot, closeActive, show, hide, registerClose],
   );
 }
 
@@ -79,7 +99,7 @@ export function AssistantPanelProvider({ children }: { children: ReactNode }) {
 
 /**
  * The assistant panel frame around the page. It sits beside the page on
- * desktop and covers the viewport on phones, and it belongs to the shell so it
+ * desktop and overlays the page on phones, and it belongs to the shell so it
  * stays open across route changes. Surfaces portal into it, so each surface
  * handles its own Escape: React events follow the portal's owner, not this frame.
  */
@@ -88,12 +108,14 @@ export function AssistantPanel({ children }: { children: ReactNode }) {
   const host = useContext(AssistantPanelContext);
   const { widthPx, updateWidth } = useAssistantPanelWidth();
   if (!host) return <>{children}</>;
+  const chat = host.active === "chat";
   return (
     <RightSidePanel
       open={host.active !== null}
       onClose={host.closeActive}
+      chatPresentation={chat ? { expanded: host.expanded, width: host.chatWidth } : undefined}
       widthPx={widthPx}
-      onWidthChange={updateWidth}
+      onWidthChange={chat ? host.setChatWidth : updateWidth}
       backdropLabel={t("common:assistantClose")}
       mainSizing="fluid"
       mobileFullScreen
@@ -127,4 +149,8 @@ export function useAssistantPanelSurface(
   useEffect(() => () => hide?.(surface), [hide, surface]);
 
   return host && host.active === surface ? host.slot : null;
+}
+
+export function useAssistantPresentation() {
+  return useContext(AssistantPanelContext);
 }

@@ -2,6 +2,7 @@
 
 import { useMemo, type RefObject } from "react";
 import { useTranslation } from "react-i18next";
+import { useAssistantPresentation } from "@/components/assistant/assistant-panel-host";
 import { useAppStore } from "@/components/state-provider";
 import type { Task } from "@/lib/types/http";
 import { TodayTaskRow } from "./today-task-row";
@@ -11,7 +12,7 @@ import { PRAttentionRow } from "@/components/needs-you-inbox/pr-attention-row";
 import { FailedInboxRow } from "@/components/needs-you-inbox/failed-inbox-row";
 import { NeedsYouInboxRowWithLateAnswer } from "@/components/needs-you-inbox/needs-you-inbox-row-with-late-answer";
 import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
-import { selectAttentionCount, selectPRAttention } from "@/lib/needs-you-inbox/attention-count";
+import { selectPRAttention } from "@/lib/needs-you-inbox/attention-count";
 import { selectNeedsYouInboxBundles } from "@/lib/state/slices/needs-you-inbox/selectors";
 import { selectFailedInboxRows } from "@/lib/state/slices/failed-inbox/selectors";
 import { mergeNeedsYou, type NeedsYouItem } from "@/lib/today-inbox/merge-needs-you";
@@ -39,7 +40,7 @@ function NeedsYouRow({
     case "clarification":
       return <NeedsYouInboxRowWithLateAnswer bundle={item.bundle} allocationRef={allocationRef} />;
     case "hold":
-      return <ConfirmationCard hold={item.hold} embedded />;
+      return <Decision item={item} />;
     case "failed":
       return <FailedInboxRow row={item.row} />;
     case "pr":
@@ -47,30 +48,34 @@ function NeedsYouRow({
   }
 }
 
-function useNeedsYouItems(workspaceId: string | null, tasks: Task[]) {
+export function useNeedsYouItems(workspaceId: string | null, tasks: Task[]) {
   const bundles = useAppStore(selectNeedsYouInboxBundles);
   const failedRows = useAppStore(selectFailedInboxRows);
   const prTasks = useAppStore((state) => selectPRAttention(state).tasks);
-  // The open thread already shows its own holds above the composer.
-  const sessionId = useAppStore((state) => state.quickChat.activeSessionId);
-  const pending = useOpenAssistantHolds(workspaceId);
-  const holds = useMemo(
-    () => pending.filter((item) => item.session_id !== sessionId),
-    [pending, sessionId],
-  );
-  const attentionCount = useAppStore(selectAttentionCount);
-  const items = useMemo(
+  const holds = useOpenAssistantHolds(workspaceId);
+  return useMemo(
     () => mergeNeedsYou({ bundles, holds, failedRows, prTasks, tasks }),
     [bundles, holds, failedRows, prTasks, tasks],
   );
-  return {
-    items,
-    count:
-      attentionCount +
-      failedRows.length +
-      holds.length +
-      items.filter((item) => item.kind === "task").length,
-  };
+}
+
+function Decision({ item }: { item: Extract<NeedsYouItem, { kind: "hold" }> }) {
+  const { t } = useTranslation();
+  const host = useAssistantPresentation();
+  const inPanel = useAppStore(
+    (s) => s.quickChat.isOpen && s.quickChat.activeSessionId === item.hold.session_id,
+  );
+  if (host?.active !== "chat" || !host.slot || !inPanel)
+    return <ConfirmationCard hold={item.hold} embedded />;
+  return (
+    <button
+      type="button"
+      className="w-full cursor-pointer px-4 py-3 text-left text-sm font-semibold hover:underline"
+      onClick={() => document.getElementById("assistant-hold-" + item.hold.id)?.focus()}
+    >
+      {t("today:reviewInAssistant")}
+    </button>
+  );
 }
 
 /**
@@ -79,14 +84,13 @@ function useNeedsYouItems(workspaceId: string | null, tasks: Task[]) {
  */
 export function TodayNeedsYou({
   allocationRef,
-  tasks,
+  items,
 }: {
   allocationRef: RefObject<HTMLElement | null>;
-  tasks: Task[];
+  items: NeedsYouItem[];
 }) {
   const { t } = useTranslation();
-  const workspaceId = useAppStore((state) => state.workspaces.activeId);
-  const { items, count } = useNeedsYouItems(workspaceId, tasks);
+  const count = items.length;
   return (
     <TodayGroup id="needs-you" title={t("today:needsYou")} count={count}>
       <PRAttentionStatusBlock>

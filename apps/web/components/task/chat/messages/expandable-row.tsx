@@ -1,12 +1,16 @@
 "use client";
 
-import { ReactNode, memo, useCallback } from "react";
+import { Timeline, StepTime } from "../assistant-timeline";
+import type { Message } from "@/lib/types/http";
+import { useId, useContext, ReactNode, memo, useCallback } from "react";
 import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
 
 type ExpandableRowProps = {
   /** The icon to display (will transition to chevron on hover when expandable) */
   icon: ReactNode;
+  message?: Message;
+  pinned?: boolean;
   /** Header content displayed next to the icon */
   header: ReactNode;
   /** Whether there is expandable content */
@@ -19,7 +23,63 @@ type ExpandableRowProps = {
   children?: ReactNode;
 };
 
-export const ExpandableRow = memo(function ExpandableRow({
+export const ExpandableRow = memo(function ExpandableRow(props: ExpandableRowProps) {
+  const timeline = useContext(Timeline);
+  return timeline ? <TimelineRow {...props} /> : <ClassicRow {...props} />;
+});
+
+function TimelineRow({
+  icon,
+  message,
+  pinned,
+  header,
+  hasExpandableContent,
+  isExpanded,
+  onToggle,
+  children,
+}: ExpandableRowProps) {
+  const labelId = useId();
+  const Chevron = isExpanded ? IconChevronDown : IconChevronRight;
+  return (
+    <div className="timeline-step group/expandable">
+      <div
+        className="step-line"
+        onClick={(event) => {
+          if (
+            hasExpandableContent &&
+            !pinned &&
+            !(event.target as Element).closest("button, a, [role='button']")
+          )
+            onToggle();
+        }}
+      >
+        <span aria-hidden="true">{icon}</span>
+        <div id={labelId} className="step-label">
+          {header}
+        </div>
+        {message && <StepTime message={message} />}
+        {hasExpandableContent && !pinned && (
+          <button
+            type="button"
+            aria-expanded={isExpanded}
+            aria-labelledby={labelId}
+            onClick={(event) => {
+              event.stopPropagation();
+              onToggle();
+            }}
+          >
+            <Chevron size={16} aria-hidden="true" />
+          </button>
+        )}
+      </div>
+      {(pinned || isExpanded) && hasExpandableContent && (
+        <div className="step-detail">{children}</div>
+      )}
+    </div>
+  );
+}
+
+function ClassicRow({
   icon,
   header,
   hasExpandableContent,
@@ -69,4 +129,4 @@ export const ExpandableRow = memo(function ExpandableRow({
       )}
     </div>
   );
-});
+}

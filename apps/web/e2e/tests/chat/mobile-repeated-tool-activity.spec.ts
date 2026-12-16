@@ -49,6 +49,8 @@ test.describe("mobile: repeated tool activity", () => {
     const chat = session.activeChat();
     const groupToggle = chat.getByRole("button", { name: /6\s+tool calls/i });
     await expect(groupToggle).toBeVisible({ timeout: 15_000 });
+    await expect(chat.getByTestId("timeline-round")).toHaveCount(1);
+    expect((await groupToggle.boundingBox())?.height).toBeGreaterThanOrEqual(44);
     const repeatedToolSummary = chat.getByTestId("repeated-tool-summary");
     await expect(repeatedToolSummary).toHaveCount(0);
     await groupToggle.click();

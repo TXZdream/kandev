@@ -4,24 +4,25 @@ import { useMemo, useRef, useState } from "react";
 import { useTranslation } from "react-i18next";
 import { useFeature } from "@/hooks/domains/features/use-feature";
 import { NEEDS_YOU_INBOX_HREF } from "@/lib/navigation/needs-you-inbox-destination";
-import { IconInbox, IconHistory } from "@tabler/icons-react";
+import { IconSparkles, IconInbox, IconHistory } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import Link from "@/components/routing/app-link";
 import { CHANGE_HISTORY_HREF } from "@/lib/links";
 import { PageShell } from "@/components/page-shell";
 import { WorkspaceDefaultsButton } from "@/components/in-place-config/workspace-defaults-overlay";
 import { useAppStore } from "@/components/state-provider";
-import { InlineChat } from "@/components/quick-chat/inline-chat";
-import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
-
-import { TodayEmptyLine, TodayGroup, TodayRowList } from "@/components/today-inbox/today-group";
-import { TodayNeedsYou } from "@/components/today-inbox/today-needs-you";
-import { TodayStarters } from "@/components/today-inbox/today-starters";
+import { useQuickChatLauncher } from "@/hooks/use-quick-chat-launcher";
+import { TodayAutomations, useTodayAutomations } from "@/components/today-inbox/today-automations";
+import {
+  groupIcons,
+  TodayEmptyLine,
+  TodayGroup,
+  TodayRowList,
+} from "@/components/today-inbox/today-group";
+import { TodayNeedsYou, useNeedsYouItems } from "@/components/today-inbox/today-needs-you";
 import { TodayTaskRow } from "@/components/today-inbox/today-task-row";
 import { useTodayTasks } from "@/hooks/domains/today-inbox/use-today-tasks";
 import { useNow } from "@/hooks/use-now";
-import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
-import { selectAttentionCount } from "@/lib/needs-you-inbox/attention-count";
 import { groupTodayTasks } from "@/lib/today-inbox/group-today-tasks";
 import type { Task } from "@/lib/types/http";
 
@@ -30,7 +31,7 @@ function TodayDoneGroup({ today, earlier }: { today: Task[]; earlier: Task[] }) 
   const [showEarlier, setShowEarlier] = useState(false);
   const rows = showEarlier ? [...today, ...earlier] : today;
   return (
-    <TodayGroup id="done" title={t("today:done")} count={today.length}>
+    <TodayGroup id="done" title={t("today:done24")} count={today.length}>
       {rows.length > 0 ? (
         <TodayRowList>
           {rows.map((task) => (
@@ -116,41 +117,94 @@ function TodayLoadError({ onRetry }: { onRetry: () => void }) {
   );
 }
 
-function TodayActivity({ workspaceId }: { workspaceId: string }) {
+type Metric = { id: keyof typeof groupIcons; title: string; count: number | null };
+function Summary({
+  metrics,
+  onSelect,
+}: {
+  metrics: Metric[];
+  onSelect: (id: Metric["id"]) => void;
+}) {
+  return (
+    <div className="grid grid-cols-2 gap-3 @min-[680px]:grid-cols-4">
+      {metrics.map(({ id, title, count }) => {
+        const Icon = groupIcons[id];
+        const urgent = count && (id === "needs-you" || id === "automations");
+        return (
+          <button
+            key={id}
+            type="button"
+            data-testid={"today-toggle-" + id}
+            onClick={() => onSelect(id)}
+            className="flex cursor-pointer flex-col justify-between gap-2 rounded-xl border bg-card p-4 @max-[360px]:px-2 text-left shadow-xs hover:border-primary/50 focus-visible:ring-2 focus-visible:ring-ring"
+          >
+            <span className="flex w-full items-center justify-between gap-1 text-sm font-medium text-muted-foreground">
+              {title}
+              <Icon
+                aria-hidden
+                className={urgent ? "size-5 shrink-0 text-stamp" : "size-5 shrink-0"}
+              />
+            </span>
+            <span className="text-3xl font-semibold tabular-nums">{count ?? "…"}</span>
+          </button>
+        );
+      })}
+    </div>
+  );
+}
+function TodayDashboard({ workspaceId }: { workspaceId: string }) {
   const { t } = useTranslation();
   const scrollRef = useRef<HTMLDivElement>(null);
-  const seed = useAppStore((s) => s.seedQuickChatSetup);
-  const setup = useAppStore((s) => isQuickChatSetupSessionId(s.quickChat.activeSessionId ?? ""));
-  const attentionCount = useAppStore(selectAttentionCount);
-  const openHolds = useOpenAssistantHolds(workspaceId).length;
   const { state, retry } = useTodayTasks(workspaceId);
   const now = useNow(30_000);
   const groups = useMemo(() => groupTodayTasks(state.tasks, now), [state.tasks, now]);
-  const emptyWorkspace =
-    state.status === "ready" && state.tasks.length === 0 && attentionCount + openHolds === 0;
-
+  const items = useNeedsYouItems(workspaceId, state.tasks);
+  const automations = useTodayAutomations(workspaceId);
+  const ready = state.status === "ready";
+  function select(id: Metric["id"]) {
+    if (id === "automations") automations.filter(true);
+    const target = document.getElementById("today-content-" + id);
+    target?.focus({ preventScroll: true });
+    target?.scrollIntoView({ block: "start" });
+  }
   return (
     <div
       ref={scrollRef}
-      className="@container mx-auto flex w-full max-w-3xl flex-wrap items-center gap-2 px-4 py-4 md:px-6"
+      data-testid="today-dashboard"
+      className="@container min-h-0 flex-1 overflow-y-auto bg-muted/20"
     >
-      {setup && (
-        <h2 className="w-full pb-2 pt-4 text-balance text-2xl font-semibold tracking-tight md:pt-12 md:text-3xl">
-          {t("today:greeting")}
-        </h2>
-      )}
-      {emptyWorkspace ? (
-        setup && (
-          <TodayStarters workspaceId={workspaceId} onPick={(goal) => seed(workspaceId, goal)} />
-        )
-      ) : (
-        <>
-          <TodayNeedsYou allocationRef={scrollRef} tasks={state.tasks} />
-          <TodayDoneGroup today={groups.doneToday} earlier={groups.doneEarlier} />
-          <TodayRunningGroup tasks={groups.running} />
-        </>
-      )}
-      {state.status === "error" && <TodayLoadError onRetry={retry} />}
+      <div className="mx-auto max-w-6xl space-y-5 p-4 @min-[680px]:p-6">
+        <Summary
+          onSelect={select}
+          metrics={[
+            { id: "needs-you", title: t("today:needsYou"), count: ready ? items.length : null },
+            {
+              id: "running",
+              title: t("today:running"),
+              count: ready ? groups.running.length : null,
+            },
+            { id: "done", title: t("today:done24"), count: ready ? groups.doneToday.length : null },
+            { id: "automations", title: t("today:automationFailures"), count: automations.count },
+          ]}
+        />
+        {state.status === "error" && <TodayLoadError onRetry={retry} />}
+        <div className="grid gap-5 @min-[820px]:grid-cols-[3fr_2fr]">
+          <div className="min-w-0 space-y-5">
+            {ready || items.length > 0 ? (
+              <TodayNeedsYou items={items} allocationRef={scrollRef} />
+            ) : (
+              state.status === "loading" && (
+                <div className="h-28 rounded-xl bg-muted motion-safe:animate-pulse" />
+              )
+            )}
+            {ready && <TodayRunningGroup tasks={groups.running} />}
+          </div>
+          <div className="min-w-0 space-y-5">
+            <TodayAutomations data={automations} />
+            {ready && <TodayDoneGroup today={groups.doneToday} earlier={groups.doneEarlier} />}
+          </div>
+        </div>
+      </div>
     </div>
   );
 }
@@ -158,25 +212,36 @@ function TodayActivity({ workspaceId }: { workspaceId: string }) {
 export function TodayInboxPageClient() {
   const { t } = useTranslation();
   const workspaceId = useAppStore((s) => s.workspaces.activeId);
-  const activity = useMemo(
-    () => workspaceId && <TodayActivity key={workspaceId} workspaceId={workspaceId} />,
-    [workspaceId],
-  );
+  const launch = useQuickChatLauncher(workspaceId);
   return (
-    <PageShell
-      title={t("today:title")}
-      scroll="none"
-      actions={
-        <>
-          <InboxLink />
-          <WorkspaceDefaultsButton />
-          <ChangeHistoryLink />
-        </>
-      }
-    >
-      <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-testid="today-inbox">
-        {workspaceId && <InlineChat workspaceId={workspaceId} activity={activity} />}
-      </div>
-    </PageShell>
+    <div className="@container/today flex min-h-0 min-w-0 flex-1 flex-col">
+      <PageShell
+        title={t("today:title")}
+        scroll="none"
+        className="@max-[360px]/today:px-1 @max-[360px]/today:gap-1"
+        actionsClassName="@max-[360px]/today:gap-0 @max-[690px]/today:[&_span]:sr-only"
+        actions={
+          <>
+            <InboxLink />
+            <WorkspaceDefaultsButton />
+            <ChangeHistoryLink />
+            <Button
+              data-testid="today-assistant"
+              aria-label={t("common:commandQuickChat")}
+              className="cursor-pointer max-md:size-11 max-md:p-0"
+              onClick={launch}
+              disabled={!workspaceId}
+            >
+              <IconSparkles aria-hidden className="size-4" />
+              <span className="max-md:sr-only">{t("common:commandQuickChat")}</span>
+            </Button>
+          </>
+        }
+      >
+        <div className="flex min-h-0 min-w-0 flex-1 flex-col" data-testid="today-inbox">
+          {workspaceId && <TodayDashboard key={workspaceId} workspaceId={workspaceId} />}
+        </div>
+      </PageShell>
+    </div>
   );
 }

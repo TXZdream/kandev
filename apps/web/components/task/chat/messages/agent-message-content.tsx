@@ -1,5 +1,6 @@
 "use client";
 
+import { TimelineAuthor } from "../assistant-timeline";
 import { memo } from "react";
 import type { Message } from "@/lib/types/http";
 import { RichBlocks } from "@/components/task/chat/messages/rich-blocks";
@@ -43,6 +44,7 @@ export const AgentMessageContent = memo(function AgentMessageContent({
           isFavorite ? "bg-yellow-200/50 dark:bg-yellow-500/10" : "bg-transparent",
         )}
       >
+        <TimelineAuthor sessionId={sessionId} />
         {showRaw ? (
           <pre className="whitespace-pre-wrap font-mono text-xs bg-muted/20 p-3 rounded-md">
             {comment.raw_content || comment.content || t("task:empty")}

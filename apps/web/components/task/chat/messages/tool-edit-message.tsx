@@ -131,11 +131,12 @@ export const ToolEditMessage = memo(function ToolEditMessage({
 
   return (
     <ExpandableRow
+      message={comment}
       icon={<Icon className="h-4 w-4 text-muted-foreground" />}
       header={
         <div className="flex items-center gap-2 text-xs min-w-0">
           <span className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-            <span className="font-mono text-xs text-muted-foreground">{summary}</span>
+            <span className="step-action font-mono text-xs text-muted-foreground">{summary}</span>
             {status !== "complete" && <EditStatusIcon status={status} />}
           </span>
           {lineCounts && (

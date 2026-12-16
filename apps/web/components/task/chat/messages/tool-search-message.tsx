@@ -103,11 +103,12 @@ export const ToolSearchMessage = memo(function ToolSearchMessage({
 
   return (
     <ExpandableRow
+      message={comment}
       icon={<IconSearch className="h-4 w-4 text-muted-foreground" />}
       header={
         <div className="flex items-center gap-2 text-xs">
           <span className="inline-flex items-center gap-1.5">
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="step-action font-mono text-xs text-muted-foreground">
               {getSearchSummary(t, searchOutput)}
             </span>
             {!isSuccess && <SearchStatusIcon status={status} />}

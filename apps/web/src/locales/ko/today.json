@@ -1,4 +1,11 @@
 {
+  "restore": "복원",
+  "expand": "전체 화면",
+  "reviewInAssistant": "도우미에서 확인",
+  "done24": "지난 24시간 완료",
+  "automationFailures": "실패한 자동화",
+  "showAll": "모든 자동화 표시",
+  "noFailures": "실패한 자동화가 없습니다.",
   "greeting": "오늘은 어떤 작업을 할까요?",
   "title": "오늘",
   "needsYou": "확인 필요",

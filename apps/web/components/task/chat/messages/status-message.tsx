@@ -455,7 +455,7 @@ function ConfigurationCommandStatus({
 
 function CancelledStatusMessage({ message }: { message: string }) {
   return (
-    <div className="flex items-center gap-3 w-full py-2">
+    <div className="timeline-stop flex items-center gap-3 w-full py-2">
       <div className="flex-1 h-px bg-amber-500/30" />
       <div className="flex items-center gap-1.5 text-xs text-amber-600 dark:text-amber-400">
         <IconHandStop className="h-3 w-3" />

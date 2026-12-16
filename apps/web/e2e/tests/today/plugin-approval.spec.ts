@@ -58,6 +58,8 @@ for (const entry of entries) {
     expect(records("findings")).toEqual([binding]);
     expect(records("reports")).toEqual([]);
     await card.getByTestId("hold-confirm").click();
+    await expect(card).toHaveCount(0);
+    await expect(panel.getByTestId("conversation-holds")).toHaveCount(0);
     await expect.poll(() => records("reports")).toEqual([{ ...binding, report }]);
   });
 }

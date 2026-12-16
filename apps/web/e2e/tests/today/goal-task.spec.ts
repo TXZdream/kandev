@@ -45,6 +45,7 @@ test("Today creates a task card after a lookup and the Board reflects the task",
     )
     .toBe(true);
   await expect(card.getByRole("link", { name: title })).toHaveAttribute("href", `/t/${task.id}`);
+  await panel.getByTestId("quick-chat-close").click();
   if (isMobile) {
     await testPage.getByTestId("app-nav-trigger").tap();
     await testPage
@@ -86,7 +87,7 @@ test("Today changes a workflow and undoes the new stage from the assistant", asy
   if (!isMobile) {
     await board.openFromSidebar();
     await expect(column).toContainText(args.name);
-    await expect(testPage.getByTestId("assistant-panel")).toBeHidden();
+    await expect(testPage.getByTestId("assistant-panel")).toBeVisible();
     await testPage.getByTestId("sidebar-today").click();
   }
   await receipt.getByRole("button", { name: "Undo", exact: true }).click();
@@ -141,6 +142,8 @@ for (const entry of entries) {
       expect(restored?.name).toBe(original.name);
       expect(restored?.description ?? "").toBe(original.description ?? "");
       await card.getByTestId("hold-confirm").click();
+      await expect(card).toHaveCount(0);
+      await expect(receipt).toHaveAttribute("data-status", "undone");
       await expect.poll(async () => (await created()).length).toBe(1);
     } finally {
       for (const workflow of await created()) await apiClient.deleteWorkflow(workflow.id);
@@ -148,3 +151,45 @@ for (const entry of entries) {
     }
   });
 }
+
+test("pending decisions move between Today and Assistant and survive a failed request", async ({
+  testPage,
+  seedData,
+}) => {
+  test.setTimeout(90_000);
+  const prompt = ["First approval", "Second approval"]
+    .map(
+      (name) =>
+        `e2e:mcp:kandev-configuration:create_workflow_kandev(${JSON.stringify({ workspace_id: seedData.workspaceId, name })})`,
+    )
+    .join("\n");
+  const panel = await sendFromToday(testPage, prompt);
+  const cards = testPage.getByTestId("confirmation-card");
+  const count = testPage.getByTestId("today-toggle-needs-you");
+  await expect(panel.getByTestId("confirmation-card")).toHaveCount(2, { timeout: 30000 });
+  await expect(cards).toHaveCount(2);
+  await expect(count).toContainText("2");
+  await panel.getByTestId("quick-chat-close").click();
+  await expect(
+    testPage.getByTestId("today-dashboard").getByTestId("confirmation-card"),
+  ).toHaveCount(2);
+  await testPage.getByTestId("today-assistant").click();
+  const first = panel.getByTestId("confirmation-card").filter({ hasText: "First approval" });
+  const cancel = first.getByRole("button", { name: "Cancel", exact: true });
+  await testPage.route(
+    "**/holds/*/cancel",
+    (route) => route.fulfill({ status: 503, json: { error: "offline" } }),
+    { times: 1 },
+  );
+  await cancel.click();
+  await expect(first.getByRole("status")).toBeVisible();
+  await expect(cancel).toBeEnabled();
+  await cancel.click();
+  await expect(first).toHaveCount(0);
+  await expect(count).toContainText("1");
+  await expect(cards).toHaveCount(1);
+  await expect(cards).toContainText("Second approval");
+  await cards.getByRole("button", { name: "Cancel", exact: true }).click();
+  await expect(testPage.getByTestId("conversation-holds")).toHaveCount(0);
+  await expect(count).toContainText("0");
+});

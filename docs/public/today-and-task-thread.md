@@ -10,13 +10,13 @@ This guide is for anyone who directs agents rather than reading their code. It s
 ## Quick path
 
 1. Open **Today** (the first rail entry, at `/`) and answer anything under **Needs you**.
-2. Type a goal in the composer and send it to the **Assistant**, which creates the task.
+2. Open **Assistant**, type a goal and send it to the **Assistant**, which creates the task.
 3. Open the task from **Running** or **Done** to follow it in its thread.
 4. Review the finished change on its pull request or merge request.
 
 ## Work from Today
 
-Today opens the workspace conversation. Select a count above the messages to expand or collapse a group. You can check a result or answer a question without clearing your draft.
+Today shows the current workspace at a glance. Select a count to jump to its section. Select **Failed automations** to see automations whose latest run failed. Open a row to investigate its runs, or select **Show all automations** to clear the filter.
 
 - **Needs you:** clarification questions, actions waiting for your confirmation, blocked tasks, permission requests, failed tasks, and pull requests that need attention. It is one list, oldest first, so the longest wait is at the top. Answering a question or resolving an action removes its row in place.
 - **Done:** tasks finished in the last 24 hours, with a summary from the latest agent reply when available. Otherwise the row shows the start of the task description. Select **Show earlier** for older ones.
@@ -24,17 +24,17 @@ Today opens the workspace conversation. Select a count above the messages to exp
 
 The number beside **Today** follows **Needs you** while you work on the board or in a task. A blocked task with a pending question counts once for that question. Use the inbox icon in the Today header for the full **Inbox**, including the Failed tab.
 
-On desktop, right-click a navigation item to show **Inbox**, **Coordinators**, **Automations** or **Canvases** in the rail. **Integrations** starts collapsed. Your saved choices take precedence over these defaults. The phone menu keeps the full set of available tools until you customize it.
+On desktop, **Automations** appears after **Board** by default. Right-click a navigation item to show **Inbox**, **Coordinators** or **Canvases** in the rail. **Integrations** starts collapsed. Your saved choices take precedence over these defaults. The phone menu keeps the full set of available tools until you customize it.
 
 **Board** in the rail opens the workflow board when you want to see every task by stage. Links that select a board item open the board.
 
-An empty workspace shows starter goals named after its first repository. Selecting one fills the composer.
-
 ## Start a task from a goal
 
-Choose an agent if prompted. Type your goal and send it once. The reply appears on Today, where you can ask a follow-up. Use the plus button beside the conversation tabs to start another chat.
+Open **Assistant** on Today or Board. The conversation takes the right half of the work area on desktop and opens from the bottom on phones. Select **Full screen** to expand it or **Restore** to return to the previous size. On phones, you can also swipe up or down on the conversation tabs. Closing the panel keeps your draft. Reopen it to continue.
 
-Opening a task card takes you to that task's thread. On **Board**, open **Assistant** to continue the workspace conversation beside the board or full screen on your phone. Return to **Today** to continue inline.
+Choose an agent if prompted. Type a goal or select a starter to fill the draft, then send it. Follow up in the same conversation or use the plus button to start another. Opening a task card takes you to that task's thread.
+
+A confirmation appears in the active conversation or under **Needs you**. Once resolved, it disappears. Open **Change history** to check recorded changes and available undo actions.
 
 The Assistant creates the task from your words. It chooses:
 

@@ -31,6 +31,7 @@ const AGENT_SELECTOR_TEST_ID = "agent-profile-selector";
 vi.mock("@/components/state-provider", () => ({
   useAppStore: (selector: (state: unknown) => unknown) =>
     selector({
+      repositories: { itemsByWorkspaceId: {} },
       features: { dynamicAgentRouting: true },
       userSettings: { chatSubmitKey },
       agentProfiles: { items: agentProfiles },

@@ -1,4 +1,11 @@
 {
+  "restore": "還原",
+  "expand": "全屏",
+  "reviewInAssistant": "在助手中查看",
+  "done24": "近 24 小時完成",
+  "automationFailures": "自動化失敗",
+  "showAll": "顯示全部自動化",
+  "noFailures": "暫無失敗的自動化。",
   "greeting": "今天想推進什麼？",
   "title": "今天",
   "needsYou": "需要你處理",

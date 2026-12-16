@@ -21,7 +21,7 @@ OWN-WORLD: Cool white ground (#F4F5F7) with white panels, a heavy ink rule (#1A1
 
 STORY: The visitor sees how many notes are waiting, answers each one with a button on the slip, sees the slip stamped and filed into Done, scans what is running, and types the next goal into the composer under the greeting.
 
-FIRST VIEWPORT: The slim rail frames one workspace conversation. A greeting and editable starters introduce an empty workspace. Needs you, Done and Running show counts and disclose rows above the messages. Reserve the attention treatment for outstanding decisions. The bottom composer sends directly into this thread. See the Today conversation plan, UI-02 through UI-04.
+FIRST VIEWPORT: Four counts lead to open decisions, running tasks, recent completions and automation failures. Show decisions first. Open the workspace conversation on demand alongside the dashboard or in a phone sheet.
 
 FORM: Message slip and receipt stamp (pick card, grounded position 1 of 7); seed:f74e99dd99003eda. Raises carried: state shown by fixed marks and text, not colour alone; colour quarantined to slips and stamps; empty space around the irreversible confirm; the next slip slides into the resolved slip's place. Signature move: resolving a slip stamps it and files it into Done with one short motion (reduced motion: instant).
 

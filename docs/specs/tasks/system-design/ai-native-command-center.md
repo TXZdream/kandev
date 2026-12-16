@@ -1,5 +1,5 @@
 ---
-status: draft
+status: current
 system: tasks
 requirements:
   - REQ-TASKS-COMMAND-CENTER-001
@@ -177,6 +177,12 @@ workspace_changes:
 
 ## Irreversible action hold
 
+- In ConversationHolds, select only held actions for the current workspace
+  and session using useOpenAssistantHolds. Render no container for an empty
+  selection. React to store updates from decision responses and events.
+  Keep resolved records in the store and preserve history, failure feedback
+  and separate undo receipts. Do not remove a card optimistically on click.
+
 - Each backend MCP action declares an effect class (`read`, `reversible`,
   `irreversible`, `review_control`, `settings`, `peer_message`, or `plugin_tool`) in `apps/backend/internal/mcp/handlers/effect_class.go`.
   Guard raw WebSocket calls too. Fail registration for unclassified actions.
@@ -302,16 +308,18 @@ workspace_changes:
 ## Today Inbox
 
 - `apps/web/src/today-inbox-route.tsx` owns Home. Keep `/board` and legacy
-  board links. `TodayInboxPageClient` places activity above the shared chat.
-  Use the quick chat setup draft for starters and the first message. Retire
-  the Today draft handoff. Send through the existing creation and pending
-  request recovery path. Show missing choices inline. Never submit on mount.
-- `Needs you` merges questions, PR attention, failures, holds and task
-  links oldest first. Read workspace tasks in pages of 100, deduplicate by
-  ID and retain inline decisions. Keep counts visible while groups collapse.
-  Start with outstanding decisions expanded before chat. Collapse other
-  groups. Preserve explicit toggles while streaming. Derive starters from
-  the first repository or use the disconnected set.
+  board links. TodayInboxPageClient renders a scrollable dashboard.
+  Move TodayStarters and legacy draft recovery into empty assistant setup.
+- Link groupTodayTasks counts to matching lists. Merge questions, failures,
+  holds, PRs and blocked tasks via mergeNeedsYou, oldest first. Reconcile
+  with todayBadgeCount. Keep inline decisions above running and done lists.
+  Only replace a row's controls with a focus link while the visible panel
+  owns that hold. Selection alone never hides it. Keep task paging at 100
+  and deduplicate by ID.
+- Join useWorkspaceAutomations with useAutomationSummaries by workspace
+  and automation ID. Reuse latest run outcomes, failure links, invalidations
+  and independent retries. Link management to /automations. Avoid stale
+  counts during workspace switches. Stack columns when narrow.
 - The shell refreshes holds and failures even without the dedicated Inbox.
   `GET /api/v1/workspaces/:id/tasks/attention` checks access and returns
   blocked and permission task IDs. Exclude archived, ephemeral and non-board
@@ -466,13 +474,13 @@ monospace only for branch, commit and PR identifiers.
 ## Default navigation
 
 The default desktop kanban rail shows Today with its attention count,
-Board, active tasks and System Setup. New Task and Assistant are actions.
+Board, Automations, active tasks and System Setup. New Task and Assistant are actions.
 Integrations remains collapsed by default for access to provider and plugin
 destinations. The Today header links to the full Inbox.
 
 The user service marks a new or reset workspace layout with
 `use_default_visibility`. The desktop projection hides the separate Inbox,
-Coordinators, Automations and Canvases rows, while Office, the phone menu
+Coordinators and Canvases rows, while Office, the phone menu
 and a selected Threads home keep their existing navigation. A saved layout
 clears the marker and uses explicit visibility on all surfaces. The revision
 still advances on reset so stale writes cannot overwrite a newer choice.
@@ -481,22 +489,21 @@ still advances on reset so stale writes cannot overwrite a newer choice.
 
 - Keep one `AssistantHost` and `QuickChatProvider` subscribed across routes.
   Share `QuickChatModal` conversation content, setup and `QuickChatSessionView`.
-  Mount exactly one destination. Home renders inline without modal focus,
-  Escape-to-close or panel chrome. The shell routes workspace chat actions
-  to that destination while Today is mounted.
-- Keep selection and drafts scoped to workspace and session across outlet
-  changes. Opening Home absorbs the active workspace conversation. Leaving
-  Home keeps the panel closed until requested. Never redirect task input.
-- Elsewhere `useAssistantPanelSurface` arbitrates quick chat and coordinator
-  copilot. The previous owner closes on replacement. Preserve Escape guards,
-  focus return and independent assistant and task widths (440px default).
-  Setup retains configuration chat and recovery Restart.
+  Replace InlineChat registration and route shortcuts with one stable
+  AssistantPanel portal. Only explicit launch opens or focuses it. Preserve
+  the timeline, tabs, pending creation recovery and drafts on close.
+- Keep split and fullscreen state in the host. Open chat at half the usable
+  content width. Allow dragging and restore its size after fullscreen.
+  Extend RightSidePanel without remounting the slot or route. Leave copilot
+  arbitration and other owners' widths intact. Make background controls inert
+  in fullscreen. Escape handles overlays, restore then close. Return focus.
 
 ## Phone composition
 
-- Today uses one full-height route with compact activity disclosures above
-  messages, one scroll body and a composer above the keyboard and safe area.
-  Other pages keep full-screen assistant sheets and independent Task Threads.
+- Stack sections below a two-by-two summary. Start Assistant in a half-height
+  bottom sheet. Expand for keyboard space, clear safe areas, lock background
+  scrolling and restore focus on close. Expose restore and close buttons.
+  Keep Task Thread input independent.
 - Board: one stage column at a time with a stage switcher, reusing
   `apps/web/components/kanban/mobile-column-tabs.tsx`.
 - Overlays: inset bottom drawers. Shared Zustand slices and WebSocket

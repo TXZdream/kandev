@@ -32,7 +32,7 @@ import {
 import { TASK_DESCRIPTION_SYNTHETIC_ID } from "@/hooks/initial-prompt-preview";
 
 export type MessageListProps = {
-  beforeMessages?: ReactNode;
+  timeline?: "assistant" | "task";
   items: RenderItem[];
   messages: Message[];
   /** Action messages rendered after the env prep error status in the footer. */

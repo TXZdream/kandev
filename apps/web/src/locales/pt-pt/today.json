@@ -1,4 +1,11 @@
 {
+  "restore": "Restaurar",
+  "expand": "Ecrã inteiro",
+  "reviewInAssistant": "Rever no assistente",
+  "done24": "Concluídas nas últimas 24 h",
+  "automationFailures": "Automações com falhas",
+  "showAll": "Mostrar todas as automações",
+  "noFailures": "Nenhuma automação com falhas.",
   "greeting": "Em que quer trabalhar hoje?",
   "title": "Hoje",
   "needsYou": "Precisa de si",

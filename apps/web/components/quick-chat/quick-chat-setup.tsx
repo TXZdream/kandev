@@ -1,7 +1,7 @@
 "use client";
 
-import { InlineChatActivity } from "./inline-chat";
-import { useContext, useCallback, useEffect, useMemo, useRef } from "react";
+import { TodayStarters } from "@/components/today-inbox/today-starters";
+import { useCallback, useEffect, useMemo, useRef } from "react";
 import { useTranslation } from "react-i18next";
 import { IconLoader2, IconSend2 } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
@@ -492,7 +492,6 @@ function QuickChatSetupLayout(props: QuickChatSetupLayoutProps) {
     onDraftChange,
   } = props;
   const { t } = useTranslation();
-  const activity = useContext(InlineChatActivity);
   const options = (
     <>
       {" "}
@@ -515,21 +514,7 @@ function QuickChatSetupLayout(props: QuickChatSetupLayoutProps) {
       />
     </>
   );
-  if (activity)
-    return (
-      <div className="flex min-h-0 flex-1 flex-col" data-testid="quick-chat-setup">
-        <div
-          className="min-h-0 flex-1 overflow-y-auto overscroll-contain"
-          data-testid="quick-chat-setup-scroll"
-        >
-          {activity}
-        </div>
-        <div className="mx-auto flex w-full max-w-3xl shrink-0 flex-col gap-2 px-4 pt-2 pb-[max(1rem,env(safe-area-inset-bottom))] md:px-6 md:pb-6">
-          {options}
-          <QuickChatSetupComposer {...props} />
-        </div>
-      </div>
-    );
+  const seed = useAppStore((s) => s.seedQuickChatSetup);
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-popover" data-testid="quick-chat-setup">
       <div
@@ -542,6 +527,12 @@ function QuickChatSetupLayout(props: QuickChatSetupLayoutProps) {
           </h2>
           <QuickChatSetupComposer {...props} />
           {options}
+          {kind === "chat" && !draft.message && !pendingCreation && !isStarting && (
+            <TodayStarters
+              workspaceId={props.workspaceId}
+              onPick={(goal) => seed(props.workspaceId, goal)}
+            />
+          )}
         </div>
       </div>
     </div>

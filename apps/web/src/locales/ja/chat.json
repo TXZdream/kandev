@@ -1,4 +1,11 @@
 {
+  "timelineThinking": "思考過程",
+  "timelineFiles_one": "読み込んだファイル {{count}} 件",
+  "timelineFiles_other": "読み込んだファイル {{count}} 件",
+  "timelineReadFiles": "ファイルの読み込み",
+  "timelineRound": "第{{number}}ラウンド",
+  "timelineSteps_one": "{{count}} ステップ",
+  "timelineSteps_other": "{{count}} ステップ",
   "aboutRepositoryContext": "リポジトリコンテキストについて",
   "addRepository": "リポジトリを追加",
   "agentProfile": "エージェントプロファイル",

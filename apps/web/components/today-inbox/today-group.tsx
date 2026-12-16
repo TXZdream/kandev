@@ -1,15 +1,15 @@
 "use client";
 
-import {
-  IconChevronDown,
-  IconAlertCircle,
-  IconCircleCheck,
-  IconLoader2,
-} from "@tabler/icons-react";
+import { IconBolt, IconAlertCircle, IconCircleCheck, IconLoader2 } from "@tabler/icons-react";
 import { cn } from "@/lib/utils";
-import { useState, type ReactNode } from "react";
+import { type ReactNode } from "react";
 
-const groupIcons = { "needs-you": IconAlertCircle, done: IconCircleCheck, running: IconLoader2 };
+export const groupIcons = {
+  automations: IconBolt,
+  "needs-you": IconAlertCircle,
+  done: IconCircleCheck,
+  running: IconLoader2,
+};
 
 export function TodayGroup({
   id,
@@ -19,41 +19,39 @@ export function TodayGroup({
 }: {
   id: keyof typeof groupIcons;
   title: string;
-  count: number;
+  count: number | null;
   children: ReactNode;
 }) {
   const Icon = groupIcons[id];
   const headingId = `today-group-${id}-heading`;
-  const [expanded, setExpanded] = useState<boolean>();
-  const attention = id === "needs-you" && count > 0;
-  const open = expanded ?? attention;
-  const regionId = `today-content-${id}`;
+  const attention = id === "needs-you" && !!count;
   return (
-    <section aria-labelledby={headingId} data-testid={`today-group-${id}`} className="contents">
-      <h3 id={headingId}>
-        <button
-          type="button"
-          aria-expanded={open}
-          aria-controls={regionId}
-          onClick={() => setExpanded(!open)}
-          data-testid={`today-toggle-${id}`}
-          className={cn(
-            "flex h-7 cursor-pointer items-center gap-1.5 rounded-full border px-3 text-sm font-medium hover:bg-accent focus-visible:ring-2 focus-visible:ring-ring max-md:h-11 pointer-coarse:h-11",
-            attention ? "border-stamp text-stamp" : "border-border text-muted-foreground",
-            open && "bg-muted",
-          )}
-        >
-          <Icon aria-hidden className="size-4 shrink-0" />
-          {title}
-          <span className="font-semibold tabular-nums" data-testid="today-count">
+    <section
+      aria-labelledby={headingId}
+      id={"today-content-" + id}
+      tabIndex={-1}
+      data-testid={"today-group-" + id}
+      className="min-w-0 scroll-mt-4 rounded-xl border bg-card p-4 shadow-xs focus-visible:ring-2 focus-visible:ring-ring"
+    >
+      <h2 id={headingId} className="mb-3 flex items-center gap-2 text-base font-semibold">
+        <Icon
+          aria-hidden
+          className={cn("size-5", attention ? "text-stamp" : "text-muted-foreground")}
+        />
+        {title}
+        {count !== null && (
+          <span
+            className={cn(
+              "ml-auto rounded-full px-2 py-0.5 text-xs tabular-nums",
+              attention ? "bg-stamp/10 text-stamp" : "bg-muted text-muted-foreground",
+            )}
+            data-testid="today-count"
+          >
             {count}
           </span>
-          <IconChevronDown aria-hidden className={cn("size-3.5", open && "rotate-180")} />
-        </button>
-      </h3>
-      <div id={regionId} hidden={!open} className="order-last w-full space-y-2 py-1">
-        {open && children}
-      </div>
+        )}
+      </h2>
+      <div className="space-y-2">{children}</div>
     </section>
   );
 }

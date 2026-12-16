@@ -1,4 +1,11 @@
 {
+  "timelineThinking": "思考過程",
+  "timelineFiles_one": "已讀 {{count}} 個檔案",
+  "timelineFiles_other": "已讀 {{count}} 個檔案",
+  "timelineReadFiles": "讀取檔案",
+  "timelineRound": "第 {{number}} 輪",
+  "timelineSteps_one": "{{count}} 個步驟",
+  "timelineSteps_other": "{{count}} 個步驟",
   "aboutRepositoryContext": "關於儲存庫上下文",
   "addRepository": "新增儲存庫",
   "agentProfile": "代理程式設定檔",

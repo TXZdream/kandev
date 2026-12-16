@@ -500,6 +500,8 @@ export const i18nGuardFiles = [
   // `status`, the routing `tier`, the permission `apply_method`, the watcher
   // `kind`, and every model/mode `id` — only their labels are copy, and those
   // travel as catalog keys and resolve at render.
+  "app/settings/agents/[[]agentId[]]/use-profile-mcp-config.ts",
+  "app/settings/agents/[[]agentId[]]/profiles/[[]profileId[]]/command-preview-card.tsx",
   "app/settings/agents/**/*.{ts,tsx}",
   "components/settings/agents/**/*.{ts,tsx}",
   "components/settings/add-tui-agent-dialog.tsx",
@@ -919,6 +921,7 @@ export const i18nGuardFiles = [
   // workspace's own name, so there is no translatable type-to-confirm token
   // here to break; the name travels into the sentence as an interpolated value.
   "app/settings/workspace/page.tsx",
+  "app/settings/workspace/[[]id[]]/page.tsx",
   "app/settings/workspace/workspace-edit-client.tsx",
   "app/settings/workspace/workspace-not-found-card.tsx",
   "app/settings/workspace/workspace-repositories-client.tsx",

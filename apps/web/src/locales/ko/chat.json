@@ -1,4 +1,11 @@
 {
+  "timelineThinking": "사고 과정",
+  "timelineFiles_one": "읽은 파일 {{count}}개",
+  "timelineFiles_other": "읽은 파일 {{count}}개",
+  "timelineReadFiles": "파일 읽기",
+  "timelineRound": "{{number}}번째 라운드",
+  "timelineSteps_one": "{{count}}단계",
+  "timelineSteps_other": "{{count}}단계",
   "aboutRepositoryContext": "리포지토리 컨텍스트 정보",
   "addRepository": "리포지토리 추가",
   "agentProfile": "에이전트 프로필",

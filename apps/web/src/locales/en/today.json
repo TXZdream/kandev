@@ -1,4 +1,11 @@
 {
+  "restore": "Restore",
+  "expand": "Full screen",
+  "reviewInAssistant": "Review in Assistant",
+  "done24": "Done in 24h",
+  "automationFailures": "Failed automations",
+  "showAll": "Show all automations",
+  "noFailures": "No failed automations.",
   "greeting": "What would you like to work on today?",
   "title": "Today",
   "needsYou": "Needs you",

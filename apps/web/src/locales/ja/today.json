@@ -1,4 +1,11 @@
 {
+  "restore": "元に戻す",
+  "expand": "全画面",
+  "reviewInAssistant": "アシスタントで確認",
+  "done24": "過去24時間の完了",
+  "automationFailures": "失敗した自動化",
+  "showAll": "すべての自動化を表示",
+  "noFailures": "失敗した自動化はありません。",
   "greeting": "今日は何に取り組みますか？",
   "title": "今日",
   "needsYou": "要対応",

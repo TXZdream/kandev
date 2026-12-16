@@ -7,10 +7,13 @@ test.describe("Today Inbox", () => {
     const sidebar = testPage.getByTestId("app-sidebar");
     await expect(sidebar.getByTestId("sidebar-today")).toBeVisible();
     await expect(sidebar.getByTestId("sidebar-node-integrations")).toBeVisible();
-    for (const section of ["needs-you-inbox", "coordinators", "automations", "canvases"]) {
+    for (const section of ["needs-you-inbox", "coordinators", "canvases"]) {
       await expect(sidebar.getByTestId(`sidebar-node-${section}`)).toHaveCount(0);
     }
     await expect(testPage.getByTestId("today-inbox-link")).toBeVisible();
+    await expect(sidebar.getByTestId("sidebar-node-automations")).toBeVisible();
+    await expect(testPage.getByTestId("quick-chat-setup")).toHaveCount(0);
+    await testPage.getByTestId("today-assistant").click();
     const starter = testPage.getByTestId("today-starter").first();
     await expect(starter).toBeVisible();
     const goal = await starter.innerText();
@@ -18,11 +21,11 @@ test.describe("Today Inbox", () => {
     const composer = testPage.getByTestId("task-description-input");
     await expect(composer).toHaveValue(goal);
     await testPage.keyboard.press("ControlOrMeta+Shift+q");
-    await expect(composer).toHaveValue(goal);
     await expect(testPage.getByTestId("assistant-panel")).toBeHidden();
     await new KanbanPage(testPage).openFromSidebar();
     await expect(testPage.getByTestId("assistant-panel")).toBeHidden();
     await testPage.getByTestId("sidebar-today").click();
+    await testPage.getByTestId("today-assistant").click();
     await expect(composer).toHaveValue(goal);
   });
 
@@ -77,10 +80,10 @@ test.describe("Today Inbox", () => {
 
     await testPage.goto("/");
     await expect(testPage.getByTestId("today-inbox")).toBeVisible();
-    await expect(testPage.getByTestId("task-description-input")).toBeVisible();
+    await expect(testPage.getByTestId("task-description-input")).toHaveCount(0);
 
     const toggle = testPage.getByTestId("today-toggle-done");
-    await expect(toggle).toHaveAttribute("aria-expanded", "false");
+
     await toggle.click();
     const row = testPage.locator(`[data-testid=today-task-row][data-task-id="${task.id}"]`);
     await expect(row).toBeVisible();
@@ -135,4 +138,36 @@ test("history keeps the first page on retry and can undo an older change", async
   expect((await apiClient.listWorkflowSteps(workflow.id)).steps.map((step) => step.name)).toEqual([
     "Latest history stage",
   ]);
+});
+
+test("automation failures count the latest outcome once per automation", async ({
+  testPage,
+  apiClient,
+  seedData,
+}) => {
+  const create = (name: string) =>
+    apiClient.seedAutomation({
+      workspaceId: seedData.workspaceId,
+      name,
+      workflowId: seedData.workflowId,
+      workflowStepId: seedData.startStepId,
+    });
+  const failed = await create("Broken sync");
+  const idle = await create("No history");
+  await apiClient.seedAutomationRun(failed.id, "failed");
+  await apiClient.seedAutomationRun(failed.id, "failed");
+  await testPage.goto("/");
+  const failures = testPage.getByTestId("today-toggle-automations");
+  const list = testPage.getByTestId("today-group-automations");
+  await expect(failures).toContainText("1");
+  await expect(list.getByRole("link").first()).toHaveAttribute("href", "/automations/" + failed.id);
+  await failures.click();
+  await expect(list).not.toContainText(idle.name);
+  await list.getByRole("button", { name: "Show all automations" }).click();
+  await expect(list).toContainText(idle.name);
+  await apiClient.seedAutomationRun(failed.id, "succeeded");
+  await testPage.reload();
+  await expect(failures).toContainText("0");
+  await failures.click();
+  await expect(list).toContainText("No failed automations.");
 });

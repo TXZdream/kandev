@@ -2,7 +2,9 @@
 
 /* eslint-disable max-lines -- native transcript composition owns scrolling. */
 
+import { Timeline, RoundHeading, roundHeadings, type Round } from "./assistant-timeline";
 import {
+  useContext,
   useCallback,
   useEffect,
   useMemo,
@@ -376,6 +378,7 @@ function useNativeMessageListScroll(params: NativeMessageListScrollParams) {
 }
 
 type MessageRowProps = {
+  round?: Round;
   item: RenderItem;
   sessionId: string | null;
   permissionsByToolCallId: Map<string, Message>;
@@ -398,6 +401,7 @@ function getItemTurnId(item: RenderItem): string | undefined {
 /** One transcript row, keyed and DOM-id'd by `getItemKey` so the scroll
  * affordances (and `scrollToMessage`) can locate it directly. */
 function MessageRow({
+  round,
   item,
   sessionId,
   permissionsByToolCallId,
@@ -420,6 +424,7 @@ function MessageRow({
       style={{ overflowAnchor: "none" }}
     >
       {dividerBeforeItemKey === key && <UnreadDivider />}
+      {round !== undefined && <RoundHeading {...round} />}
       <MessageItem
         item={item}
         sessionId={sessionId}
@@ -744,6 +749,11 @@ function TranscriptMessageItems({
   onScrollToMessage,
   dividerBeforeItemKey,
 }: TranscriptMessageItemsProps) {
+  const timeline = useContext(Timeline);
+  const headings = useMemo(
+    () => (timeline ? roundHeadings(items, messageHistoryHasMore) : null),
+    [timeline, items, messageHistoryHasMore],
+  );
   const fallbackByItem = new Map<number, NonNullable<MessageListProps["turnChangeSummaries"]>>();
   if (sessionId) {
     turnChangeSummaries.forEach((summary) => {
@@ -767,6 +777,7 @@ function TranscriptMessageItems({
   return items.map((item, itemIndex) => (
     <div key={getItemKey(item)}>
       <MessageRow
+        round={headings?.get(itemIndex)}
         item={item}
         sessionId={sessionId}
         permissionsByToolCallId={permissionsByToolCallId}
@@ -941,11 +952,15 @@ function getTranscriptHistoryPresentation(
  * tracking, and the session's auto-scroll toggle (freeze/resume/catch-up)
  * via {@link useNativeScrollManagement}.
  */
+function transcriptClass(timeline: MessageListProps["timeline"]) {
+  return timeline ? "assistant-timeline" : "";
+}
+
 export const NativeMessageList = memo(
   // eslint-disable-next-line max-lines-per-function -- native transcript composition owns scrolling.
   forwardRef<MessageListHandle, MessageListProps>(function NativeMessageList(
     {
-      beforeMessages,
+      timeline,
       items,
       messages,
       footerActionMessages,
@@ -1089,58 +1104,59 @@ export const NativeMessageList = memo(
         selectionDockHost
         wrapperClassName="relative"
         overlay={historyPresentation.overlay}
-        className={`relative chat-message-list p-0 ${
+        className={`relative chat-message-list p-0 ${transcriptClass(timeline)} ${
           autoScrollEnabled &&
           (!motionEnabled || messagesLoading || historyRefreshPending || isLoadingMore)
             ? "[overflow-anchor:auto]"
             : "[overflow-anchor:none]"
         }`}
       >
-        {beforeMessages}
         {stickyPromptBar}
-        <ChatMotionProvider
-          sessionId={sessionId}
-          messages={visibleMessages}
-          live={isVisible && !messagesLoading && !historyRefreshPending && !isLoadingMore}
-        >
-          <NativeMessageListBody
-            items={visibleItems}
-            messages={visibleMessages}
-            footerActionMessages={visibleFooterActionMessages}
-            permissionsByToolCallId={permissionsByToolCallId}
-            childrenByParentToolCallId={childrenByParentToolCallId}
-            taskId={taskId}
+        <Timeline.Provider value={timeline}>
+          <ChatMotionProvider
             sessionId={sessionId}
-            isWorking={isWorking}
-            messagesLoading={messagesLoading}
-            sessionState={sessionState}
-            worktreePath={worktreePath}
-            turnChangeSummaries={turnChanges.summaries.filter((summary) =>
-              isTurnChangeCardVisible(summary),
-            )}
-            messageHistoryHasMore={hasMore}
-            showTurnChangedFiles={showTurnChangedFiles}
-            hasMore={hasMore}
-            isLoadingMore={isLoadingMore}
-            isInitialLoading={isInitialLoading}
-            showLoadingState={showLoadingState}
-            historyStatus={historyPresentation.historyStatus}
-            historyError={historyError}
-            onRetryHistory={onRetryHistory}
-            retryLoadMore={retryLoadMore}
-            showRecovery={showRecovery}
-            sentinelRef={sentinelRef}
-            lastTurnGroupId={lastTurnGroupId}
-            activeTurnId={effectiveActiveTurnId}
-            streamingMessageId={streamingMessageId}
-            onScrollToMessage={handleScrollToMessage}
-            autoScrollEnabled={autoScrollEnabled}
-            dividerBeforeItemKey={dividerBeforeItemKey}
-            launchErrorOwned={launchErrorOwned}
-            launchErrorStamp={launchErrorStamp}
-            launchErrorOccurredAt={launchErrorOccurredAt}
-          />
-        </ChatMotionProvider>
+            messages={visibleMessages}
+            live={isVisible && !messagesLoading && !historyRefreshPending && !isLoadingMore}
+          >
+            <NativeMessageListBody
+              items={visibleItems}
+              messages={visibleMessages}
+              footerActionMessages={visibleFooterActionMessages}
+              permissionsByToolCallId={permissionsByToolCallId}
+              childrenByParentToolCallId={childrenByParentToolCallId}
+              taskId={taskId}
+              sessionId={sessionId}
+              isWorking={isWorking}
+              messagesLoading={messagesLoading}
+              sessionState={sessionState}
+              worktreePath={worktreePath}
+              turnChangeSummaries={turnChanges.summaries.filter((summary) =>
+                isTurnChangeCardVisible(summary),
+              )}
+              messageHistoryHasMore={hasMore}
+              showTurnChangedFiles={showTurnChangedFiles}
+              hasMore={hasMore}
+              isLoadingMore={isLoadingMore}
+              isInitialLoading={isInitialLoading}
+              showLoadingState={showLoadingState}
+              historyStatus={historyPresentation.historyStatus}
+              historyError={historyError}
+              onRetryHistory={onRetryHistory}
+              retryLoadMore={retryLoadMore}
+              showRecovery={showRecovery}
+              sentinelRef={sentinelRef}
+              lastTurnGroupId={lastTurnGroupId}
+              activeTurnId={effectiveActiveTurnId}
+              streamingMessageId={streamingMessageId}
+              onScrollToMessage={handleScrollToMessage}
+              autoScrollEnabled={autoScrollEnabled}
+              dividerBeforeItemKey={dividerBeforeItemKey}
+              launchErrorOwned={launchErrorOwned}
+              launchErrorStamp={launchErrorStamp}
+              launchErrorOccurredAt={launchErrorOccurredAt}
+            />
+          </ChatMotionProvider>
+        </Timeline.Provider>
       </SessionPanelContent>
     );
   }),

@@ -1,26 +1,12 @@
 "use client";
 
-import { useMemo } from "react";
 import { useAppStore } from "@/components/state-provider";
-import type { AssistantHold } from "@/lib/types/assistant-hold";
+import { useOpenAssistantHolds } from "@/hooks/domains/assistant-holds/use-assistant-holds";
 import { ConfirmationCard } from "./confirmation-card";
 
-/** Resolved holds beyond this count stay in the workspace history, not the chat. */
-const VISIBLE_HOLDS = 3;
-
-/** This conversation's held actions, open ones with Confirm and Cancel. */
 export function ConversationHolds({ sessionId }: { sessionId: string }) {
-  const holdsById = useAppStore((state) => state.workspaceChanges.holdsById);
-  const holds = useMemo(
-    () =>
-      Object.values(holdsById)
-        .filter((hold): hold is AssistantHold => hold?.session_id === sessionId)
-        .sort((a, b) => a.created_at.localeCompare(b.created_at))
-        .reverse()
-        .filter((hold, index) => hold.status === "held" || index < VISIBLE_HOLDS)
-        .reverse(),
-    [holdsById, sessionId],
-  );
+  const workspaceId = useAppStore((s) => s.workspaces.activeId);
+  const holds = useOpenAssistantHolds(workspaceId, sessionId);
   if (holds.length === 0) return null;
   return (
     <div
@@ -28,7 +14,9 @@ export function ConversationHolds({ sessionId }: { sessionId: string }) {
       data-testid="conversation-holds"
     >
       {holds.map((hold) => (
-        <ConfirmationCard key={hold.id} hold={hold} />
+        <div key={hold.id} tabIndex={-1} id={"assistant-hold-" + hold.id}>
+          <ConfirmationCard hold={hold} />
+        </div>
       ))}
     </div>
   );

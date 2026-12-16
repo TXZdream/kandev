@@ -1,4 +1,11 @@
 {
+  "timelineThinking": "Ţĥĩńķĩńĝ",
+  "timelineFiles_one": "{{count}} ƒĩĺē ŕēàď",
+  "timelineFiles_other": "{{count}} ƒĩĺēś ŕēàď",
+  "timelineReadFiles": "Ŕēàď ƒĩĺēś",
+  "timelineRound": "Ŕōũńď {{number}}",
+  "timelineSteps_one": "{{count}} śţēƥ",
+  "timelineSteps_other": "{{count}} śţēƥś",
   "aboutRepositoryContext": "Àƀōũţ ŕēƥōśĩţōŕŷ ćōńţēxţ",
   "addRepository": "Àďď ŕēƥōśĩţōŕŷ",
   "agentProfile": "Àĝēńţ ƥŕōƒĩĺē",

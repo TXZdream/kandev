@@ -120,11 +120,12 @@ export const ToolReadMessage = memo(function ToolReadMessage({
 
   return (
     <ExpandableRow
+      message={comment}
       icon={<IconFileCode2 className="h-4 w-4 text-muted-foreground" />}
       header={
         <div className="flex items-center gap-2 text-xs min-w-0">
           <span className="inline-flex items-center gap-1.5 shrink-0 whitespace-nowrap">
-            <span className="font-mono text-xs text-muted-foreground">
+            <span className="step-action font-mono text-xs text-muted-foreground">
               {getReadSummary(t, readOutput?.line_count)}
             </span>
             {!isSuccess && <ReadStatusIcon status={status} />}

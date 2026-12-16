@@ -1,6 +1,7 @@
 "use client";
 
-import { useState, memo } from "react";
+import { Timeline } from "../assistant-timeline";
+import { useContext, useState, memo } from "react";
 import { IconBrain } from "@tabler/icons-react";
 import type { Message } from "@/lib/types/http";
 import type { RichMetadata } from "@/components/task/chat/types";
@@ -53,6 +54,7 @@ export const ThinkingMessage = memo(function ThinkingMessage({
   worktreePath?: string;
 }) {
   const { t } = useTranslation();
+  const timeline = useContext(Timeline);
   const animateText = useChatTextMotion();
   const [isExpanded, setIsExpanded] = useState(false);
   const metadata = comment.metadata as RichMetadata | undefined;
@@ -68,12 +70,13 @@ export const ThinkingMessage = memo(function ThinkingMessage({
 
   return (
     <ExpandableRow
-      icon={<IconBrain className="h-4 w-4 text-muted-foreground" />}
+      message={comment}
+      icon={<IconBrain className="timeline-thinking h-4 w-4 text-muted-foreground" />}
       header={
         <div className="flex min-w-0 items-center gap-2 text-xs">
           <span className="inline-flex min-w-0 items-center gap-1.5">
-            <span className="shrink-0 font-mono text-xs text-muted-foreground">
-              {t("task:thinking")}
+            <span className="shrink-0 step-action font-mono text-xs text-muted-foreground">
+              {timeline ? t("chat:timelineThinking") : t("task:thinking")}
             </span>
             {isShort && (
               <span className="min-w-0 break-words whitespace-normal text-xs text-muted-foreground/80">

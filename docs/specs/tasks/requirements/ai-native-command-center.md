@@ -1,5 +1,5 @@
 ---
-status: draft
+status: active
 system: tasks
 created: 2026-12-10
 owners:
@@ -14,14 +14,14 @@ Kandev's primary user directs AI agents to deliver software outcomes and does
 not read code inside Kandev. That user wants to know whether a feature is done,
 what is waiting on them, and how to start the next piece of work.
 
-Home brings the workspace conversation and task activity together. The
+Home summarizes workspace activity and prioritizes open decisions. The
 assistant acts within the user's permissions. Task Threads lead with the
 outcome. The tasks system owns work items, workflows and human decisions.
 
 ## Terminology
 
 - **Workspace Assistant:** The one assistant identity for a workspace. Every
-  conversational entry point (Home composer, task thread, board) reaches an
+  conversational entry point (Assistant panel, task thread, board) reaches an
   agent with the same tool capability, bounded by the user's own permissions.
 - **Change Receipt:** An inline record in a conversation, written when the
   assistant applies a reversible change. It states what changed, from what, to
@@ -33,7 +33,7 @@ outcome. The tasks system owns work items, workflows and human decisions.
   messages to an external system.
 - **Confirmation Card:** An inline card that holds an Irreversible Action until
   the user confirms it.
-- **Today Inbox:** The Home conversation with collapsible task activity.
+- **Today Inbox:** The workspace dashboard at Home.
 - **Task Thread:** The task detail surface. One column: an outcome header
   followed by the conversation with the task's agent, with evidence posted as
   cards in the thread.
@@ -55,7 +55,7 @@ point has fewer powers than another.
 #### Acceptance criteria
 
 - **AC-TASKS-COMMAND-CENTER-001.1:** When the user sends a message from the
-  Home composer, a Task Thread, or the board, the receiving agent shall have
+  Assistant panel, a Task Thread, or the board, the receiving agent shall have
   the task-orchestration and workspace-configuration tool sets, limited to
   actions the user's own workspace permissions allow.
 - **AC-TASKS-COMMAND-CENTER-001.2:** When the assistant requests an action the
@@ -85,20 +85,21 @@ point has fewer powers than another.
   and confirmed Irreversible Action for the workspace in one change history
   reachable from the Today Inbox, newest first, each linking to the
   conversation that produced it.
+- **AC-TASKS-COMMAND-CENTER-001.9:** On desktop and phone the assistant
+  shall pin only actions awaiting a decision. When an action leaves that
+  state, its card shall disappear immediately without reserving space.
+  Other pending actions shall remain available. If the decision request
+  fails and the action is still pending, retain its controls and error.
 
-### REQ-TASKS-COMMAND-CENTER-002: Conversation on Today
+### REQ-TASKS-COMMAND-CENTER-002: Today dashboard and on-demand Assistant
 
-**Intent:** Direct work and check its progress in one place.
-
-**User story:** As a workspace user, I want to ask a question, see the reply
-and follow up in place while keeping work that needs me visible.
+**Intent:** Review work first and open chat on demand.
 
 #### Acceptance criteria
 
-- **AC-TASKS-COMMAND-CENTER-002.1:** Home shall show one main conversation
-  and one bottom composer. Above the thread, activity shall show counts for
-  `Needs you`, `Done` and `Running` in that order. Each group shall expand
-  and collapse without losing the draft or position in the conversation.
+- **AC-TASKS-COMMAND-CENTER-002.1:** Today shall open a dashboard without
+  chat or composer. Link counts to open decisions, running tasks, 24-hour
+  completions and automation failures. Expand decisions first.
 - **AC-TASKS-COMMAND-CENTER-002.2:** `Needs you` shall include clarification
   questions, held Confirmation Cards, pull requests ready to merge, failed
   tasks, and tasks blocked on the user, oldest first.
@@ -116,13 +117,13 @@ and follow up in place while keeping work that needs me visible.
   required choice (for example, several repositories match equally), it shall
   ask one question with the candidates as options instead of creating the
   task.
-- **AC-TASKS-COMMAND-CENTER-002.6:** With no work or messages, Home shall
-  show a greeting and three editable starters based on available repositories.
-  A starter shall fill the composer without sending. Hide starters during chat.
-- **AC-TASKS-COMMAND-CENTER-002.7:** On desktop and phone one Send shall
-  submit once and display replies inline on Home. Follow-ups shall use the
-  same conversation until the user switches or starts another. No second
-  composer, side panel or chat sheet shall open on Home.
+- **AC-TASKS-COMMAND-CENTER-002.6:** Empty Today shall retain task creation,
+  Assistant, Board, Automations, enabled Inbox, defaults and history. Empty
+  Assistant starters shall fill a blank draft without sending.
+- **AC-TASKS-COMMAND-CENTER-002.7:** Open Assistant at half the desktop
+  content width on the right. Fullscreen and restore shall preserve width
+  choice, route, scroll, stream, attachments and draft. Reopen at half size.
+  Each Send shall submit once.
 - **AC-TASKS-COMMAND-CENTER-002.8:** The board shall remain available as a
   secondary view from the navigation rail and on request to the assistant, and
   it shall reflect tasks created or moved from conversation without a reload.
@@ -132,10 +133,17 @@ and follow up in place while keeping work that needs me visible.
 - **AC-TASKS-COMMAND-CENTER-002.10:** Missing choices and errors shall
   appear inline with draft recovery. Navigation and retry shall never
   replay an accepted request. Activity load errors shall allow chat.
-- **AC-TASKS-COMMAND-CENTER-002.11:** Opening a task shall show its own
-  Thread. Elsewhere the assistant shall open on demand beside the page or
-  full screen on phone. Returning Home shall preserve the workspace chat
-  and draft. Switching workspaces shall isolate conversations and drafts.
+- **AC-TASKS-COMMAND-CENTER-002.11:** Keep Task Threads independent.
+  Resume one assistant per workspace with its draft, including setup.
+- **AC-TASKS-COMMAND-CENTER-002.12:** Phones shall open a half-height bottom
+  sheet with expand, restore and close. Expand for keyboard space as needed.
+- **AC-TASKS-COMMAND-CENTER-002.13:** Link automation results and management.
+  Count latest failures once per automation, failures first. Distinguish
+  loading, unavailable, no runs and zero failures. Isolate errors.
+- **AC-TASKS-COMMAND-CENTER-002.14:** Keep one active control per decision.
+  Count panel-owned actions on Today and restore pending controls on close.
+  Remove resolved actions immediately.
+
 
 ### REQ-TASKS-COMMAND-CENTER-003: Task Thread without an embedded IDE
 
@@ -204,9 +212,9 @@ settings tree.
   not, shall keep the route, scroll position, selection, and unsent composer
   text.
 - **AC-TASKS-COMMAND-CENTER-004.4:** The navigation rail shall contain only the
-  Today Inbox, the board, the list of active tasks, collapsed Integrations
+  Today Inbox, the board, Automations, active tasks, collapsed Integrations
   for provider dashboards and plugin pages (user decision, 2026-12-10),
-  and one `System Setup` entry. Standalone configuration chat, threads,
+  and one `System Setup` entry. Preserve explicit custom layouts. Standalone configuration chat, threads,
   canvases, office, and IDE
   preference destinations shall not appear in the rail. This supersedes, for
   the default desktop kanban rail, AC-UI-NAV-HIERARCHY-001.2,
@@ -320,7 +328,7 @@ workbench, with the same capabilities on phone and desktop.
 - **AC-TASKS-COMMAND-CENTER-005.5:** On viewports narrower than 768px, the
   Today Inbox, Task Thread, board, overlays, and System Setup shall offer every
   desktop capability in a single column with one scroll owner, no horizontal
-  document overflow, a safe-area-aware bottom composer, and touch targets of at
+  document overflow, safe-area clearance for any composer, and touch targets of at
   least 44px.
 - **AC-TASKS-COMMAND-CENTER-005.6:** Motion shall be limited to state changes
   (row resolve, receipt stamp, sheet open) and shall be removed under

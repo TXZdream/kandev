@@ -286,6 +286,16 @@ function isStandaloneToolCard(message: Message) {
   return stem === "show_rich_output" || stem === "create_task_from_goal";
 }
 
+export function isTurnActivity(message: Message) {
+  return (
+    message.type &&
+    ACTIVITY_MESSAGE_TYPES.has(message.type) &&
+    !isSubagentMessage(message) &&
+    !isContextCompactionMessage(message) &&
+    !isStandaloneToolCard(message)
+  );
+}
+
 function groupActivityMessages(allMessages: Message[]): RenderItem[] {
   const items: RenderItem[] = [];
   let currentGroup: Message[] = [];
@@ -307,12 +317,7 @@ function groupActivityMessages(allMessages: Message[]): RenderItem[] {
   };
 
   for (const message of allMessages) {
-    const isActivity =
-      message.type &&
-      ACTIVITY_MESSAGE_TYPES.has(message.type) &&
-      !isSubagentMessage(message) &&
-      !isContextCompactionMessage(message) &&
-      !isStandaloneToolCard(message);
+    const isActivity = isTurnActivity(message);
     const messageTurnId = message.turn_id ?? null;
     if (isActivity && messageTurnId) {
       if (currentGroup.length > 0 && currentTurnId === messageTurnId) {

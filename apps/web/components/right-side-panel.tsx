@@ -16,6 +16,7 @@ export type RightSidePanelProps = {
   /** Content beside which the panel sits. */
   main: ReactNode;
   children: ReactNode;
+  chatPresentation?: { expanded: boolean; width?: number };
   /**
    * "measured" sizes the main content to the layout hook's width and swaps between
    * an inline and a floating tree. "fluid" never sizes it and keeps one tree, so the
@@ -99,9 +100,11 @@ function escapeHandler(closeOnEscape: boolean | undefined, onClose: () => void) 
   };
 }
 
-type PanelMode = "inline" | "floating" | "fullscreen";
+type PanelMode = "sheet" | "inline" | "floating" | "fullscreen";
 
 const PANEL_MODE_CLASS: Record<PanelMode, string> = {
+  sheet:
+    "fixed inset-x-0 bottom-0 z-40 flex h-[54dvh] min-w-0 rounded-t-2xl overflow-hidden bg-background shadow-2xl",
   inline: "flex-shrink-0 border-l bg-background flex",
   floating:
     "fixed top-0 right-0 bottom-[var(--app-status-bar-height)] z-40 flex bg-background shadow-2xl",
@@ -122,7 +125,7 @@ function PanelFrame({
   children,
 }: PanelFrameProps & { mode: PanelMode }) {
   const style =
-    mode === "fullscreen"
+    mode === "fullscreen" || mode === "sheet"
       ? undefined
       : {
           width: `${widthPx}px`,
@@ -130,7 +133,7 @@ function PanelFrame({
         };
   return (
     <>
-      {mode === "floating" && (
+      {(mode === "floating" || mode === "sheet") && (
         <div
           data-testid={suffixed(panelTestId, "backdrop")}
           className="fixed inset-0 bg-black/30 z-30"
@@ -140,11 +143,12 @@ function PanelFrame({
       )}
       <div
         data-testid={panelTestId}
+        data-mode={mode}
         className={PANEL_MODE_CLASS[mode]}
         style={style}
         onKeyDown={escapeHandler(closeOnEscape, onClose)}
       >
-        {mode !== "fullscreen" && (
+        {mode !== "fullscreen" && mode !== "sheet" && (
           <ResizeHandle
             onMouseDown={onResizeMouseDown}
             testId={suffixed(panelTestId, "resize-handle")}
@@ -156,11 +160,25 @@ function PanelFrame({
   );
 }
 
-function renderPanel(frame: PanelFrameProps, fullScreen: boolean, shouldFloat: boolean) {
+function chatFrame(
+  chat: NonNullable<RightSidePanelProps["chatPresentation"]>,
+  mobile: boolean,
+  width: number,
+): { mode: PanelMode; size: number } {
+  const size = Math.min(
+    Math.max(320, chat.width ?? Math.round(width / 2)),
+    Math.max(320, width - 280),
+  );
+  if (chat.expanded) return { mode: "fullscreen", size };
+  if (mobile) return { mode: "sheet", size };
+  return { mode: width < 620 ? "floating" : "inline", size };
+}
+
+function defaultPanelLayout(rendered: number, fullScreen: boolean, shouldFloat: boolean) {
   let mode: PanelMode = "inline";
   if (fullScreen) mode = "fullscreen";
   else if (shouldFloat) mode = "floating";
-  return <PanelFrame mode={mode} {...frame} />;
+  return { mode, size: rendered };
 }
 
 export function RightSidePanel({
@@ -171,6 +189,7 @@ export function RightSidePanel({
   backdropLabel,
   main,
   children,
+  chatPresentation,
   mainSizing = "measured",
   mobileFullScreen = false,
   closeOnEscape,
@@ -178,26 +197,37 @@ export function RightSidePanel({
 }: RightSidePanelProps) {
   const { isMobile, isFinePointer } = useResponsiveBreakpoint();
   const { renderedWidthPx, minWidthPxRef } = usePanelWidth(widthPx, isFinePointer);
-  const { containerRef, shouldFloat, kanbanWidth } = useKanbanLayout(open, renderedWidthPx);
-  const onResizeMouseDown = useResizeHandler(renderedWidthPx, onWidthChange, minWidthPxRef);
+  const { containerRef, shouldFloat, kanbanWidth, containerWidth } = useKanbanLayout(
+    open,
+    renderedWidthPx,
+  );
   const fullScreen = mobileFullScreen && isMobile;
+  const { mode, size } = chatPresentation
+    ? chatFrame(chatPresentation, isMobile, containerWidth)
+    : defaultPanelLayout(renderedWidthPx, fullScreen, shouldFloat);
+  const onResizeMouseDown = useResizeHandler(size, onWidthChange, minWidthPxRef);
   const frame: PanelFrameProps = {
     onClose,
     backdropLabel,
     closeOnEscape,
     panelTestId,
-    widthPx: renderedWidthPx,
+    widthPx: size,
     onResizeMouseDown,
     children,
   };
-  const panel = open ? renderPanel(frame, fullScreen, shouldFloat) : null;
+  const panel = open ? <PanelFrame mode={mode} {...frame} /> : null;
   const containerClass = "relative flex h-full min-h-0 w-full flex-col bg-background";
 
   if (mainSizing === "fluid") {
     return (
       <div ref={containerRef} className={containerClass}>
         <div className="flex-1 flex min-h-0 overflow-hidden">
-          <div className="flex min-w-0 flex-1 flex-col overflow-hidden">{main}</div>
+          <div
+            inert={open && (mode === "fullscreen" || mode === "sheet")}
+            className="flex min-w-0 flex-1 flex-col overflow-hidden"
+          >
+            {main}
+          </div>
           {panel}
         </div>
       </div>

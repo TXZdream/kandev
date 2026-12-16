@@ -1,6 +1,6 @@
 "use client";
 
-import { useCallback, useMemo, type ReactNode } from "react";
+import { useCallback, useMemo, useRef, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import {
   DndContext,
@@ -21,7 +21,8 @@ import {
 } from "@dnd-kit/sortable";
 import { CSS } from "@dnd-kit/utilities";
 import { Button } from "@kandev/ui/button";
-import { IconPlus, IconX } from "@tabler/icons-react";
+import { useAssistantPresentation } from "@/components/assistant/assistant-panel-host";
+import { IconMaximize, IconMinimize, IconPlus, IconX } from "@tabler/icons-react";
 import { useAppStore } from "@/components/state-provider";
 import { selectQuickChatSessionIsWorking } from "@/lib/state/slices/ui/quick-chat-activity-selectors";
 import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
@@ -216,6 +217,29 @@ type QuickChatTabStripProps = {
   onCloseModal?: () => void;
 };
 
+function SizeButton() {
+  const host = useAssistantPresentation();
+  const { t } = useTranslation();
+  if (!host) return null;
+  const Icon = host.expanded ? IconMinimize : IconMaximize;
+  const label = host.expanded ? t("today:restore") : t("today:expand");
+  return (
+    <Button
+      type="button"
+      variant="ghost"
+      size="sm"
+      className="size-7 shrink-0 cursor-pointer p-0 max-md:size-11 pointer-coarse:size-11"
+      aria-label={label}
+      title={label}
+      aria-pressed={host.expanded}
+      data-testid="assistant-size"
+      onClick={() => host.setExpanded(!host.expanded)}
+    >
+      <Icon className="size-4" />
+    </Button>
+  );
+}
+
 function QuickChatTabStrip({
   sessions,
   sortableOrder,
@@ -229,13 +253,30 @@ function QuickChatTabStrip({
   onCloseModal,
 }: QuickChatTabStripProps) {
   const { t } = useTranslation();
+  const host = useAssistantPresentation();
+  const start = useRef<{ x: number; y: number } | null>(null);
   const setupSessions = sessions.filter((session) => isQuickChatSetupSessionId(session.sessionId));
   const stripRef = useActiveQuickChatTabReveal(
     activeSessionId ? conversationTabReference(activeSessionId) : null,
   );
 
   return (
-    <div className="flex min-w-0 items-center gap-1 border-b bg-muted/20 px-2 py-1">
+    <div
+      className="flex min-w-0 items-center gap-1 border-b bg-muted/20 px-2 py-1 max-md:touch-pan-x"
+      onTouchStart={(event) => {
+        const touch = event.touches[0];
+        start.current = event.touches.length === 1 ? { x: touch.clientX, y: touch.clientY } : null;
+      }}
+      onTouchEnd={(event) => {
+        const origin = start.current;
+        start.current = null;
+        if (!origin || window.innerWidth >= 768 || !host || !onCloseModal) return;
+        const touch = event.changedTouches[0];
+        const delta = origin.y - touch.clientY;
+        if (Math.abs(delta) > 50 && Math.abs(delta) > Math.abs(origin.x - touch.clientX))
+          host.setExpanded(delta > 0);
+      }}
+    >
       <div
         ref={stripRef}
         className="flex min-w-0 flex-1 items-center gap-1 overflow-x-auto scrollbar-hide"
@@ -278,6 +319,7 @@ function QuickChatTabStrip({
         ))}
         <QuickChatNewChatButton onNewChat={onNewChat} />
       </div>
+      {onCloseModal && <SizeButton />}
       {onCloseModal && (
         <Button
           size="sm"

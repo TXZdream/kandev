@@ -24,9 +24,9 @@ Use Schibsted Grotesk with Figtree, system and CJK fallbacks. Bold section label
 
 ### Today and task threads
 
-- The default desktop rail includes Today, Board, active tasks, collapsed Integrations and System Setup. Keep optional destinations available to custom layouts.
-- Today presents one workspace conversation. Put the three activity counts above the messages. Wrap them on phones and expand their rows in reading order in the same scroll region. Show editable starters in an empty workspace.
-- Keep one composer above the bottom safe area. Other routes can open the assistant in a side panel or a phone sheet. Preserve selection and drafts across navigation.
+- The default desktop rail includes Today, Board, Automations, active tasks, collapsed Integrations and System Setup. Keep optional destinations available to custom layouts.
+- Today opens a dashboard. Link four counts to decisions, running work, completions in the past 24 hours and automation failures. Put open decisions first and stack the sections on narrow surfaces.
+- Open Assistant on demand at half the content width or in a half-height phone sheet. Preserve one conversation and composer through expansion, restoration and navigation. Keep resolved decisions out of the active queue.
 - In a task, show the outcome, summary, workflow stage and code host links together. Pin open decisions above the conversation. Collapse tool activity by turn. Review changes on the linked code host.
 - Keep installation settings in System Setup and common edits in context. A CLI agent and agent sign-in may display their own terminal.
 

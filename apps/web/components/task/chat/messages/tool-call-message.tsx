@@ -225,6 +225,8 @@ export const ToolCallMessage = memo(function ToolCallMessage({
   return (
     <>
       <ExpandableRow
+        message={comment}
+        pinned={effectivePermissionPending}
         icon={getToolIcon(
           toolName,
           cn(
@@ -242,7 +244,7 @@ export const ToolCallMessage = memo(function ToolCallMessage({
                 effectivePermissionPending && "text-amber-600 dark:text-amber-400",
               )}
             >
-              <span className="font-mono text-xs text-muted-foreground">{title}</span>
+              <span className="step-action font-mono text-xs text-muted-foreground">{title}</span>
               {inlineOutput && (
                 <span
                   className={cn(

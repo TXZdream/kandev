@@ -44,12 +44,7 @@ export type SidebarLayout = {
 
 export type SidebarBuiltinNodeId = BuiltinLayoutNodeId;
 
-const OPTIONAL_DESKTOP_SECTIONS = new Set([
-  "needs_you_inbox",
-  "coordinators",
-  "automations",
-  "canvases",
-]);
+const OPTIONAL_DESKTOP_SECTIONS = new Set(["needs_you_inbox", "coordinators", "canvases"]);
 
 export function defaultSidebarLayout(fullMenu = false): SidebarLayout {
   return {

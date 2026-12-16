@@ -1,5 +1,7 @@
 "use client";
 
+import { useContext } from "react";
+import { Timeline, StepTime } from "../assistant-timeline";
 import { payloadRetentionMarker } from "@/lib/utils/tool-payload-retention";
 import { ToolPayloadRemovedNotice } from "./tool-payload-removed-message";
 import { memo } from "react";
@@ -64,6 +66,7 @@ export const ToolExecuteMessage = memo(function ToolExecuteMessage({
   worktreePath,
 }: ToolExecuteMessageProps) {
   const { t } = useTranslation();
+  const timeline = useContext(Timeline);
   const { status, shellExec } = parseExecuteMetadata(comment);
   const command = shellExec?.command || comment.content;
   const displayCommand = transformPathsInText(command, worktreePath);
@@ -75,12 +78,14 @@ export const ToolExecuteMessage = memo(function ToolExecuteMessage({
       <IconTerminal className="mt-0.5 h-4 w-4 shrink-0 text-muted-foreground" aria-hidden />
       <div className="min-w-0 flex-1 space-y-1.5">
         <div className="flex min-w-0 items-start gap-2">
+          {timeline && <strong className="step-action">{t("task:command")}</strong>}
           <pre
             className="min-w-0 flex-1 whitespace-pre-wrap break-words [overflow-wrap:anywhere] text-left font-mono text-xs text-muted-foreground"
             data-testid="tool-execute-command"
           >
             {displayCommand}
           </pre>
+          {timeline && <StepTime message={comment} />}
           <ExecuteStatusIcon status={status} exitCode={shellExec?.output?.exit_code} />
         </div>
         {displayWorkDir && (

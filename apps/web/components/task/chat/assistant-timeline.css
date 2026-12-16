@@ -1,0 +1,229 @@
+.chat-message-list.assistant-timeline {
+  --paper: #f6f1e7;
+  --ink: #2b261f;
+  --umber: #716553;
+  --guide: #d9cfbe;
+  --prompt: #2b261f;
+  --done: #216e50;
+  --thought: #345c9c;
+  background-color: var(--paper);
+  color: var(--ink);
+  container: transcript / inline-size;
+}
+.dark .chat-message-list.assistant-timeline {
+  --paper: #201f1c;
+  --ink: #f5eedf;
+  --umber: #cabea9;
+  --guide: #514b41;
+  --prompt: #49443c;
+  --done: #7ad1aa;
+  --thought: #92bafa;
+}
+.assistant-timeline {
+  & .prompt-width {
+    max-width: 84%;
+    margin-block: 12px 4px;
+  }
+  & .prompt-bubble {
+    background: var(--prompt);
+    color: #faf7ef;
+    border-radius: 16px 16px 4px 16px;
+    padding: 12px 17px;
+    --foreground: #faf7ef;
+    --muted-foreground: #e1d9cb;
+    --muted: #635b50;
+    --primary: #c8ddff;
+  }
+  & .prompt-favorite {
+    box-shadow: inset 0 0 0 2px #e6b464;
+  }
+  & .prompt-bubble .markdown-body,
+  & [data-testid="agent-message-highlight"] .markdown-body {
+    font-size: 15px;
+    line-height: 1.65;
+    color: inherit;
+  }
+  & .round-heading {
+    display: flex;
+    justify-content: space-between;
+    gap: 8px;
+    flex-wrap: wrap;
+    font-size: 13px;
+    color: var(--umber);
+    padding: 10px 0 14px;
+    border-bottom: 1px solid var(--guide);
+    margin-bottom: 18px;
+  }
+  & .timeline-author {
+    font-size: 14px;
+    line-height: 1.5;
+    font-weight: 600;
+    color: var(--umber);
+    margin: 14px 0 6px;
+    overflow-wrap: anywhere;
+  }
+  & .phase-header,
+  & .step-line {
+    display: flex;
+    align-items: center;
+    width: 100%;
+    gap: 10px;
+    min-height: 36px;
+    border-radius: 6px;
+    color: var(--umber);
+    font-size: 14px;
+    overflow-wrap: anywhere;
+  }
+  & .phase-header {
+    font-size: 15px;
+    font-weight: 600;
+    text-align: left;
+    padding: 0 6px;
+    cursor: pointer;
+  }
+  & .phase-header svg,
+  & .step-line svg {
+    flex-shrink: 0;
+  }
+  & .phase-summary {
+    font-size: 13px;
+    font-weight: 400;
+    margin-left: auto;
+    font-variant-numeric: tabular-nums;
+  }
+  & .phase-header[data-state="complete"] svg:first-child {
+    color: var(--done);
+  }
+  & .phase-header[data-state="error"] svg:first-child {
+    color: var(--destructive);
+  }
+  & .phase-header[data-state="waiting"] {
+    cursor: default;
+  }
+  & .phase-steps {
+    margin: 4px 0 10px 14px;
+    padding-left: 22px;
+    border-left: 1px solid var(--guide);
+  }
+  & .timeline-thinking {
+    color: var(--thought);
+  }
+  & .step-label {
+    flex: 1;
+    min-width: 0;
+  }
+  & .step-label > div {
+    font-size: 14px;
+    row-gap: 2px;
+  }
+  & .step-action {
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+    color: var(--ink);
+  }
+  & .step-label > div > span {
+    min-width: 0;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  & .step-label span[title].font-mono,
+  & .step-label > div > span.font-mono:not(.step-action) {
+    color: var(--umber);
+    background: transparent;
+    padding: 0;
+    font: inherit;
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+  & .step-label > div > span:first-child:has(+ span) .step-action::after,
+  & .step-action:has(+ span)::after {
+    content: " ·";
+    font-weight: 400;
+    color: var(--umber);
+  }
+  & .step-label [data-testid="thinking-message-preview"],
+  & .step-action + span {
+    font-size: 14px;
+    color: var(--umber);
+  }
+  & .step-line:has(> button) {
+    cursor: pointer;
+  }
+  & .step-line > button {
+    display: grid;
+    place-items: center;
+    cursor: pointer;
+    min-width: 28px;
+    min-height: 28px;
+  }
+  & .step-line:has(:focus-visible),
+  & .phase-header:focus-visible {
+    outline: 2px solid var(--thought);
+    outline-offset: 2px;
+  }
+  & .phase-header:hover,
+  & .step-line:has(> button):hover {
+    background: color-mix(in srgb, var(--umber) 8%, transparent);
+  }
+  & .step-detail {
+    margin: 6px 0 8px 26px;
+    overflow-wrap: anywhere;
+  }
+  & .step-time {
+    color: var(--umber);
+    font-size: 13px;
+    font-variant-numeric: tabular-nums;
+    white-space: nowrap;
+  }
+  & .timeline-stop > div:first-child,
+  & .timeline-stop > div:last-child {
+    background: none;
+  }
+  & .timeline-stop > div:nth-child(2) {
+    color: var(--ink);
+    font-size: 14px;
+    font-weight: 600;
+  }
+}
+@container transcript (max-width: 510px) {
+  .assistant-timeline .prompt-width {
+    max-width: 92%;
+  }
+  .assistant-timeline .phase-steps {
+    padding-left: 12px;
+  }
+  .assistant-timeline .step-label > div > span:first-child:has(+ span) .step-action::after {
+    content: none;
+  }
+  .assistant-timeline .step-label > div {
+    flex-wrap: wrap;
+  }
+  .assistant-timeline .step-label [data-testid="thinking-message-preview"] {
+    flex-basis: 100%;
+    white-space: nowrap;
+  }
+  .assistant-timeline .step-line {
+    gap: 6px;
+  }
+  .assistant-timeline .step-detail {
+    margin-left: 0;
+  }
+}
+@media (pointer: coarse), (max-width: 767px) {
+  .assistant-timeline
+    :is(
+      .phase-header,
+      .step-line,
+      .step-line > button,
+      [data-testid="repeated-tool-summary"] > button
+    ) {
+    min-height: 44px;
+    min-width: 44px;
+  }
+  .assistant-timeline .step-label button {
+    min-width: 44px;
+    min-height: 44px;
+    opacity: 1;
+  }
+}

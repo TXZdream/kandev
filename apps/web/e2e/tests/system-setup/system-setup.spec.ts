@@ -35,10 +35,10 @@ test.describe("System Setup", () => {
 
   test("searches settings and returns to Today with the unsent goal", async ({ testPage }) => {
     await testPage.goto("/");
-    const composer = testPage
-      .getByTestId("today-conversation")
-      .getByTestId("task-description-input");
+    await testPage.getByTestId("today-assistant").click();
+    const composer = testPage.getByTestId("quick-chat-panel").getByTestId("task-description-input");
     await composer.fill("Unsent goal");
+    await testPage.getByTestId("quick-chat-close").click();
 
     await testPage.getByTestId("sidebar-system-setup").click();
     await testPage.getByRole("searchbox").fill("Appearance");
@@ -47,6 +47,7 @@ test.describe("System Setup", () => {
 
     await testPage.getByTestId("settings-close-button").click();
     await expect(testPage).toHaveURL(/\/$/);
+    await testPage.getByTestId("today-assistant").click();
     await expect(composer).toHaveValue("Unsent goal");
   });
 });

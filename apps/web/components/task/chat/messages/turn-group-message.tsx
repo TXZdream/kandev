@@ -1,6 +1,10 @@
 "use client";
 
-import { useState, useCallback, memo, useMemo } from "react";
+import { Timeline } from "../assistant-timeline";
+import { parsePermission } from "./use-permission-handlers";
+import { PhaseHeader } from "./phase-header";
+import { isTerminalToolCallStatus } from "./tool-status";
+import { useContext, useState, useCallback, memo, useMemo } from "react";
 import { useTranslation } from "react-i18next";
 import { IconChevronDown, IconChevronRight } from "@tabler/icons-react";
 import { GridSpinner } from "@/components/grid-spinner";
@@ -48,9 +52,7 @@ function hasPendingPermission(
     const toolCallId = (msg.metadata as { tool_call_id?: string } | undefined)?.tool_call_id;
     if (!toolCallId) continue;
     const permissionMsg = permissionsByToolCallId.get(toolCallId);
-    if (!permissionMsg) continue;
-    const permStatus = (permissionMsg.metadata as { status?: string } | undefined)?.status;
-    if (permStatus !== "approved" && permStatus !== "rejected") return true;
+    if (parsePermission(permissionMsg).isPermissionPending) return true;
   }
   return false;
 }
@@ -82,7 +84,7 @@ function isMessageRunning(msg: Message, isContainingTurnActive: boolean): boolea
   }
   if (!msg.type || !TOOL_MESSAGE_TYPES.has(msg.type)) return false;
   const status = metadata?.status;
-  return status !== "complete" && status !== "error" && status !== "cancelled";
+  return !isTerminalToolCallStatus(status);
 }
 
 function hasRunningTool(messages: Message[], isContainingTurnActive: boolean): boolean {
@@ -327,7 +329,7 @@ export function TurnGroupContent({
   };
   const compacted = useMemo(() => compactTurnGroupMessages(group.messages), [group.messages]);
   return (
-    <div className="ml-2 pl-4 border-l-2 border-border/30 mt-1 space-y-2">
+    <div className="phase-steps ml-2 pl-4 border-l-2 border-border/30 mt-1 space-y-2">
       {compacted.map((entry) =>
         entry.kind === "message" ? (
           renderMessageEntry(entry.message, renderProps)
@@ -337,6 +339,33 @@ export function TurnGroupContent({
       )}
     </div>
   );
+}
+
+function usePhaseExpansion({
+  isGroupRunning,
+  hasPending,
+  isTurnActive,
+  isLastGroup,
+}: {
+  isGroupRunning: boolean;
+  hasPending: boolean;
+  isTurnActive: boolean;
+  isLastGroup: boolean;
+}) {
+  const [manualExpandState, setManualExpandState] = useState<boolean | null>(null);
+
+  const timeline = useContext(Timeline);
+  const running = isTurnActive && (isGroupRunning || isLastGroup);
+  const autoExpanded = timeline
+    ? timeline === "assistant" && running
+    : isGroupRunning || (isTurnActive && isLastGroup) || hasPending;
+  const isExpanded = (timeline && hasPending) || (manualExpandState ?? autoExpanded);
+
+  const handleToggle = useCallback(() => {
+    setManualExpandState((prev) => !(prev ?? autoExpanded));
+  }, [autoExpanded]);
+
+  return { timeline, running, isExpanded, handleToggle };
 }
 
 export const TurnGroupMessage = memo(function TurnGroupMessage({
@@ -355,15 +384,12 @@ export const TurnGroupMessage = memo(function TurnGroupMessage({
   const isGroupRunning = hasRunningTool(group.messages, isTurnActive);
   const hasPending = hasPendingPermission(group.messages, permissionsByToolCallId);
 
-  const [manualExpandState, setManualExpandState] = useState<boolean | null>(null);
-
-  // Auto behavior: expand if running, has pending, or is the last group while turn is active
-  const autoExpanded = isGroupRunning || hasPending || (isTurnActive && isLastGroup);
-  const isExpanded = manualExpandState ?? autoExpanded;
-
-  const handleToggle = useCallback(() => {
-    setManualExpandState((prev) => !(prev ?? autoExpanded));
-  }, [autoExpanded]);
+  const { timeline, running, isExpanded, handleToggle } = usePhaseExpansion({
+    isGroupRunning,
+    hasPending,
+    isTurnActive,
+    isLastGroup,
+  });
 
   // The count badge beside this label renders `messages.length`, so the label
   // has to agree with that same number. Subagents are hoisted out of turn
@@ -377,13 +403,23 @@ export const TurnGroupMessage = memo(function TurnGroupMessage({
 
   return (
     <div className="w-full">
-      <TurnGroupHeader
-        isExpanded={isExpanded}
-        count={count}
-        description={description}
-        isGroupRunning={isGroupRunning}
-        onToggle={handleToggle}
-      />
+      {timeline ? (
+        <PhaseHeader
+          group={group}
+          pending={hasPending}
+          running={running}
+          expanded={isExpanded}
+          toggle={handleToggle}
+        />
+      ) : (
+        <TurnGroupHeader
+          isExpanded={isExpanded}
+          count={count}
+          description={description}
+          isGroupRunning={isGroupRunning}
+          onToggle={handleToggle}
+        />
+      )}
       {isExpanded && (
         <TurnGroupContent
           group={group}

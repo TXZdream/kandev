@@ -1,13 +1,11 @@
 "use client";
 
-import { useState, useEffect, useRef, useSyncExternalStore } from "react";
+import { useEffect, useRef, useSyncExternalStore } from "react";
 import { useAppStore } from "@/components/state-provider";
 import { useSettingsData } from "@/hooks/domains/settings/use-settings-data";
 import { useQuickChatResync } from "@/hooks/use-quick-chat-resync";
 import { getWebSocketClient } from "@/lib/ws/connection";
 import { restoreQuickChatLauncherFocus } from "./quick-chat-focus";
-import { createPortal } from "react-dom";
-import { RegisterInlineChat, InlineChatActivity, type InlineDestination } from "./inline-chat";
 import { QuickChatModal } from "./quick-chat-modal";
 
 // SSR-safe client mount detection without useEffect setState
@@ -41,7 +39,7 @@ export function getWorkspaceId({
 
 /**
  * Global provider for Quick Chat functionality.
- * Today owns the inline destination. Other pages use the shell panel.
+ * The shell panel owns the conversation across routes.
  * Preloads agent profiles so they're available when quick chat is opened.
  */
 export function QuickChatProvider({ children }: { children: React.ReactNode }) {
@@ -50,7 +48,6 @@ export function QuickChatProvider({ children }: { children: React.ReactNode }) {
   const activeSessionId = useAppStore((s) => s.quickChat.activeSessionId);
   const activeWorkspace = useAppStore((s) => s.workspaces.activeId);
   const mounted = useIsMounted();
-  const [destination, register] = useState<InlineDestination | null>(null);
   const wasOpen = useRef(false);
 
   // Preload agent profiles so they're available when quick chat is opened
@@ -87,19 +84,10 @@ export function QuickChatProvider({ children }: { children: React.ReactNode }) {
     wasOpen.current = isOpen;
   }, [isOpen]);
 
-  const chat = mounted && workspaceId ? <QuickChatModal workspaceId={workspaceId} /> : null;
   return (
-    <RegisterInlineChat.Provider value={register}>
+    <>
       {children}
-      {destination
-        ? destination.workspaceId === workspaceId &&
-          createPortal(
-            <InlineChatActivity.Provider value={destination.activity}>
-              {chat}
-            </InlineChatActivity.Provider>,
-            destination.element,
-          )
-        : chat}
-    </RegisterInlineChat.Provider>
+      {mounted && workspaceId && <QuickChatModal workspaceId={workspaceId} />}
+    </>
   );
 }

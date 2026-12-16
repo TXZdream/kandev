@@ -1,4 +1,5 @@
-import { useState, useCallback } from "react";
+import { Timeline } from "../assistant-timeline";
+import { useContext, useState, useCallback } from "react";
 
 /**
  * Manages expandable row state for tool message components.
@@ -11,12 +12,13 @@ import { useState, useCallback } from "react";
  * @param autoExpanded - Whether the row should be auto-expanded (e.g. when running)
  */
 export function useExpandState(status: string | undefined, autoExpanded: boolean) {
+  const timeline = useContext(Timeline);
   const [manualExpandState, setManualExpandState] = useState<boolean | null>(null);
   const [prevStatus, setPrevStatus] = useState(status);
 
   // Reset manual state when status changes (allows auto-expand behavior to resume)
   // This uses React's recommended pattern for deriving state from props changes.
-  if (prevStatus !== status) {
+  if (!timeline && prevStatus !== status) {
     setPrevStatus(status);
     if (manualExpandState !== null) {
       setManualExpandState(null);

@@ -1,8 +1,7 @@
 "use client";
 
 import { SelectionActionSlotProvider } from "@/components/shared/selection-action-slot";
-import { InlineChatActivity } from "./inline-chat";
-import { useContext, memo, useCallback, useEffect, useRef, useState } from "react";
+import { memo, useCallback, useEffect, useRef, useState } from "react";
 import { useSettingsData } from "@/hooks/domains/settings/use-settings-data";
 import {
   type ChatInputContainerHandle,
@@ -183,17 +182,22 @@ function useQuickChatClarificationHost() {
 }
 
 type QuickChatMessageSurfaceProps = {
+  activityDisplay: boolean;
   items: ReturnType<typeof useVisibleItems>;
   panelState: ReturnType<typeof useChatPanelState>;
   taskId: string | null;
 };
 
-function QuickChatMessageSurface({ items, panelState, taskId }: QuickChatMessageSurfaceProps) {
-  const activity = useContext(InlineChatActivity);
+function QuickChatMessageSurface({
+  activityDisplay,
+  items,
+  panelState,
+  taskId,
+}: QuickChatMessageSurfaceProps) {
   return (
     <div className="flex-1 min-h-0 overflow-hidden bg-popover" data-testid="quick-chat-messages">
       <MessageList
-        beforeMessages={activity}
+        timeline={activityDisplay ? undefined : "assistant"}
         items={items}
         messages={panelState.allMessages}
         footerActionMessages={panelState.footerActionMessages}
@@ -284,7 +288,12 @@ export const QuickChatContent = memo(function QuickChatContent({
             onCancel={handleCancelTurn}
           />
         </div>
-        <QuickChatMessageSurface items={items} panelState={panelState} taskId={taskId} />
+        <QuickChatMessageSurface
+          activityDisplay={activityDisplay}
+          items={items}
+          panelState={panelState}
+          taskId={taskId}
+        />
         <ClarificationPanelSection
           key={sessionId}
           pending={Boolean(pendingClarification)}

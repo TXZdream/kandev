@@ -1,4 +1,11 @@
 {
+  "timelineThinking": "Thinking",
+  "timelineFiles_one": "{{count}} file read",
+  "timelineFiles_other": "{{count}} files read",
+  "timelineReadFiles": "Read files",
+  "timelineRound": "Round {{number}}",
+  "timelineSteps_one": "{{count}} step",
+  "timelineSteps_other": "{{count}} steps",
   "aboutRepositoryContext": "About repository context",
   "addRepository": "Add repository",
   "agentProfile": "Agent profile",

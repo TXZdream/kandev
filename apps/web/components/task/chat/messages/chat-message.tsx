@@ -352,7 +352,7 @@ function UserMessageContent({
 
   return (
     <div className="flex justify-end w-full overflow-hidden">
-      <div className="max-w-[85%] sm:max-w-[75%] md:max-w-2xl overflow-hidden group">
+      <div className="prompt-width max-w-[85%] sm:max-w-[75%] md:max-w-2xl overflow-hidden group">
         <UserContextBadges
           destinationTaskId={comment.task_id}
           hasPlanMode={hasPlanMode}
@@ -366,7 +366,8 @@ function UserMessageContent({
         <div
           data-testid="user-message-bubble"
           className={cn(
-            "rounded-2xl px-4 py-2.5 overflow-hidden",
+            "prompt-bubble rounded-2xl px-4 py-2.5 overflow-hidden",
+            isFavorite && "prompt-favorite",
             isFavorite ? "bg-yellow-200/50 dark:bg-yellow-500/10" : "bg-primary/30",
           )}
         >

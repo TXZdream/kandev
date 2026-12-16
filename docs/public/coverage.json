@@ -189,7 +189,7 @@
       ],
       "sources": [
         "apps/web/components/today-inbox/today-needs-you.tsx",
-        "apps/web/components/quick-chat/inline-chat.tsx",
+        "apps/web/components/assistant/assistant-panel-host.tsx",
         "apps/web/components/task-thread/task-thread.tsx",
         "apps/web/components/task-thread/task-thread-panels.tsx",
         "apps/web/components/assistant-holds/confirmation-card.tsx",

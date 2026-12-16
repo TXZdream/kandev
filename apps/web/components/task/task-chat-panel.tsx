@@ -1177,6 +1177,7 @@ export const TaskChatPanel = memo(function TaskChatPanel({
                   detailActive={detailActive}
                 >
                   <MessageList
+                    timeline="task"
                     ref={messageListRef}
                     items={groupedItems}
                     messages={allMessages}

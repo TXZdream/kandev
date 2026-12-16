@@ -1,4 +1,11 @@
 {
+  "timelineThinking": "思考过程",
+  "timelineFiles_one": "已读 {{count}} 个文件",
+  "timelineFiles_other": "已读 {{count}} 个文件",
+  "timelineReadFiles": "读取文件",
+  "timelineRound": "第 {{number}} 轮",
+  "timelineSteps_one": "{{count}} 个步骤",
+  "timelineSteps_other": "{{count}} 个步骤",
   "aboutRepositoryContext": "关于仓库上下文",
   "addRepository": "添加仓库",
   "agentProfile": "智能体配置",
