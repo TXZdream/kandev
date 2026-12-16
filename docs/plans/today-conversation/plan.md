@@ -144,7 +144,9 @@ The starter case in `today/today-inbox.spec.ts` passed with the launcher
 shortcut and a round trip to Board. The host run passed 133 tests on freshly
 built binaries with `--no-build`, including GitLab MR creation. The four
 System Setup tests passed separately after updating the draft selector to
-target the inline editor. The 12 previously failing CI cases also passed.
+target the inline editor. All 11 mobile menu cases passed, including draft
+retention on Home and the separate task assistant dialog. The 12 previously
+failing CI cases also passed.
 
 ## Risks
 

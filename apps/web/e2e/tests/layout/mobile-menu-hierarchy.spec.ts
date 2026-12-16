@@ -104,6 +104,10 @@ for (const surface of ["home", "workbench"]) {
           })
         : null;
     await testPage.goto(task ? `/t/${task.task_id}` : "/");
+    const composer = testPage
+      .getByTestId("today-conversation")
+      .getByTestId("task-description-input");
+    if (surface === "home") await composer.fill("Unsent goal");
     await testPage.getByTestId("app-nav-trigger").tap();
     const menu = testPage.getByTestId("app-nav-sheet");
     const chat = menu.getByTestId("mobile-quick-chat-button");
@@ -147,7 +151,14 @@ for (const surface of ["home", "workbench"]) {
     expect((await settings.boundingBox())!.y).toBeLessThan((await stats.boundingBox())!.y);
     await chat.tap();
     await expect(menu).toBeHidden();
-    await expect(testPage.getByRole("dialog", { name: "Assistant", exact: true })).toBeVisible();
+    const assistant = testPage.getByRole("dialog", { name: "Assistant", exact: true });
+    if (surface === "home") {
+      await expect(assistant).toBeHidden();
+      await expect(composer).toBeVisible();
+      await expect(composer).toHaveValue("Unsent goal");
+    } else {
+      await expect(assistant).toBeVisible();
+    }
   });
 }
 

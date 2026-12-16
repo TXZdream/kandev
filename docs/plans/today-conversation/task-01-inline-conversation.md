@@ -160,7 +160,7 @@ Run from the repository root after implementation.
 (cd apps && pnpm --filter @kandev/web typecheck)
 (cd apps && pnpm --filter @kandev/web lint)
 (cd apps && pnpm --filter @kandev/web i18n:check)
-(cd apps && pnpm --filter @kandev/web e2e:run --host -- --project=chromium --project=mobile-chrome --project=auth 'tests/(today|task-thread|in-place-config|system-setup)/|tests/gitlab/gitlab-mr-creation.spec.ts|tests/settings/config-management.spec.ts|tests/auth/(assistant-actor|change-history-roles).spec.ts|tests/chat/(mobile-)?quick-chat-entry.spec.ts')
+(cd apps && pnpm --filter @kandev/web e2e:run --host -- --project=chromium --project=mobile-chrome --project=auth 'tests/(today|task-thread|in-place-config|system-setup)/|tests/gitlab/gitlab-mr-creation.spec.ts|tests/layout/mobile-menu-hierarchy.spec.ts|tests/settings/config-management.spec.ts|tests/auth/(assistant-actor|change-history-roles).spec.ts|tests/chat/(mobile-)?quick-chat-entry.spec.ts')
 python3 scripts/list-docs.py validate
 python3 scripts/lint-spec-files.py --all
 node scripts/validate-public-docs.mjs
@@ -183,4 +183,6 @@ The starter case in `today/today-inbox.spec.ts` passed with the launcher
 shortcut and a round trip to Board. The host run passed 133 tests on freshly
 built binaries with `--no-build`, including GitLab MR creation. The four
 System Setup tests passed separately after updating the draft selector to
-target the inline editor. The 12 previously failing CI cases also passed.
+target the inline editor. All 11 mobile menu cases passed, including draft
+retention on Home and the separate task assistant dialog. The 12 previously
+failing CI cases also passed.
