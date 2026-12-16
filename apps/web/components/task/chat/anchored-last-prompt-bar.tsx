@@ -214,6 +214,7 @@ export function AnchoredLastPromptBar({
         <div className="min-h-0 overflow-hidden">
           <div
             ref={contentRef}
+            data-anchored-prompt-content=""
             data-testid="anchored-last-prompt-content"
             className="flex items-start gap-2 px-4 py-4"
           >

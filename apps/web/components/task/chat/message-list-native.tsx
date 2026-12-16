@@ -260,7 +260,11 @@ function applyInitialDividerPosition(params: {
       const containerRect = element.getBoundingClientRect();
       const dividerRect = dividerElement.getBoundingClientRect();
       cancelChatScrollMotion(element);
-      element.scrollTop += dividerRect.top - containerRect.top - anchoredBarOffsetPx;
+      // A slow first load can outlast the settling window before the bar
+      // reports its height to React. Reserve its mounted content immediately.
+      const bar = element.querySelector<HTMLElement>("[data-anchored-prompt-content]");
+      const offset = bar?.offsetHeight || anchoredBarOffsetPx;
+      element.scrollTop += dividerRect.top - containerRect.top - offset;
       onDividerScroll?.();
       didScrollToDivider.current = true;
       didInitialScroll.current = true;

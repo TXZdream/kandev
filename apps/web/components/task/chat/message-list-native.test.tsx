@@ -1976,6 +1976,19 @@ describe("useScrollToDividerOrBottom — anchored-bar offset", () => {
     }
   });
 
+  it("reserves the mounted prompt on first placement before its height reaches state", () => {
+    const { rerender } = render(<Harness itemCount={0} anchoredBarOffsetPx={0} />);
+    const container = screen.getByTestId(DIVIDER_SCROLL_CONTAINER_TEST_ID);
+    const content = document.createElement("div");
+    content.setAttribute("data-anchored-prompt-content", "");
+    Object.defineProperty(content, "offsetHeight", { value: 92 });
+    container.prepend(content);
+
+    rerender(<Harness itemCount={2} anchoredBarOffsetPx={0} />);
+
+    expect(container.scrollTop).toBe(58);
+  });
+
   it("re-scrolls the divider when the anchored bar's measured height arrives", () => {
     const { rerender } = render(<Harness itemCount={2} anchoredBarOffsetPx={0} />);
     const scrollContainer = document.querySelector<HTMLElement>(
