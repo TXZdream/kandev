@@ -161,7 +161,7 @@ test("workflow CRUD and cross-resource setup preserve every config tool result",
           "create_workflow_kandev",
           {
             workspace_id: seedData.workspaceId,
-            name: "E2E Workflow",
+            name: "Release checks",
             description: "Created by E2E test",
           },
         ],
@@ -249,11 +249,23 @@ test("workflow CRUD and cross-resource setup preserve every config tool result",
       expect(deploy!.show_in_command_panel).toBe(true);
       expect(deploy!.events?.on_enter).toEqual([{ type: "auto_start_agent" }]);
     });
-    await test.step("agent can create a workflow", async () => {
+    await test.step("workflow creation waits for its own approval", async () => {
+      const create = testPage
+        .getByTestId("task-thread-decisions")
+        .getByTestId("confirmation-card")
+        .filter({ hasText: "Release checks" });
+      await expect(create).toHaveAttribute("data-status", "held");
+      const before = await apiClient.listWorkflows(seedData.workspaceId);
+      expect(before.workflows.some((w) => w.name === "Release checks")).toBe(false);
+      await create.getByTestId("hold-confirm").click();
+      await expect(create).toHaveCount(0);
       const { workflows } = await apiClient.listWorkflows(seedData.workspaceId);
       expect(
-        workflows.find((w) => w.name === "E2E Workflow" && w.description === "Created by E2E test"),
+        workflows.find(
+          (w) => w.name === "Release checks" && w.description === "Created by E2E test",
+        ),
       ).toBeTruthy();
+      expect(workflows.some((w) => w.id === deleted.id)).toBe(true);
     });
     await test.step("agent can update a workflow", async () => {
       const { workflows } = await apiClient.listWorkflows(seedData.workspaceId);
