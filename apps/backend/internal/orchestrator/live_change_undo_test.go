@@ -29,13 +29,16 @@ func undoLiveStep(t *testing.T, f liveChangeFixture, event *bus.Event) {
 }
 
 func TestLiveChangeUndoRestoresSessionSelections(t *testing.T) {
-	for _, mode := range []string{"idle", "busy", "stopped", "later edit"} {
+	for _, mode := range []string{"idle", "busy", "offline", "stopped", "later edit"} {
 		t.Run(mode, func(t *testing.T) {
 			var ready atomic.Bool
-			ready.Store(mode == "idle" || mode == "later edit")
+			ready.Store(mode == "idle" || mode == "later edit" || mode == "stopped")
 			state := models.TaskSessionStateWaitingForInput
-			if mode == "busy" {
+			switch mode {
+			case "busy":
 				state = models.TaskSessionStateRunning
+			case "stopped":
+				state = models.TaskSessionStateCancelled
 			}
 			f := newLiveChangeFixture(t, state, &ready)
 			f.agent.setSessionConfigSupported = true
@@ -75,7 +78,7 @@ func TestLiveChangeUndoRestoresSessionSelections(t *testing.T) {
 				require.Empty(t, f.effective)
 				require.Empty(t, f.svc.liveChanges.pending(liveSessionID))
 			}
-			if mode == "stopped" {
+			if mode == "stopped" || mode == "offline" {
 				require.Empty(t, f.agent.setSessionModelCalls)
 				return
 			}

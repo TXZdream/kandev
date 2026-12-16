@@ -375,8 +375,11 @@ For settings and plugins, compare identical requests from Today, Board
 and Task Thread, including permission denial and mixed patches. Keep
 workflow session changes pending until acknowledged. Undo now retires
 outstanding acknowledgements and restores the model and options in the
-launch input for stopped sessions. Verify a complete stop, edit, undo
-and relaunch against an agent.
+launch input for stopped sessions. Desktop and mobile Chromium verified a
+complete stop, edit, Undo and relaunch. The mock ACP agent reported the
+original manual selection after resuming the same session. Both devices
+also verified the pending receipt while a turn was running and the new
+model on the first queued prompt after the turn ended.
 
 ## Risks
 

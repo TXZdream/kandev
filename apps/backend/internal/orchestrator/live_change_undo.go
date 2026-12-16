@@ -163,6 +163,10 @@ func (s *Service) restoreLiveStepValues(ctx context.Context, session *models.Tas
 		s.warnWorkflowSessionConfig(ctx, session.TaskID, session.ID, b.StepID, "The session changed before its previous settings could be restored.")
 		return
 	}
+	if session.State == models.TaskSessionStateCancelled {
+		s.liveChanges.restores.Delete(session.ID)
+		return
+	}
 	if len(values) == 0 {
 		return
 	}

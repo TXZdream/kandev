@@ -258,6 +258,7 @@
   "changeReceiptUndo": "Undo",
   "changeReceiptUndoing": "Undoing…",
   "changeReceiptUndone": "Undone",
+  "changeReceiptApplied": "Applied",
   "changeReceiptApplying": "Applying to running sessions",
   "changeReceiptAppliesNextReply": "Settings saved. Waiting for running sessions to finish their current reply.",
   "changeReceiptApplyFailed": "Settings saved. Could not confirm that all sessions are using them. Check the affected tasks.",

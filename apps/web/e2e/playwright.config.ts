@@ -128,6 +128,7 @@ export default defineConfig({
         /today\/decision-flow\.spec\.ts/,
         /today\/transfer-confirmation\.spec\.ts/,
         /task-thread\/assistant-parity\.spec\.ts/,
+        /task-thread\/live-stage-settings\.spec\.ts/,
       ],
       testIgnore: [
         /ssh\/.*\.spec\.ts/,

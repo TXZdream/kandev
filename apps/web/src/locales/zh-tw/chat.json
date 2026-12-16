@@ -258,6 +258,7 @@
   "changeReceiptUndo": "復原",
   "changeReceiptUndoing": "正在復原…",
   "changeReceiptUndone": "已復原",
+  "changeReceiptApplied": "已套用",
   "changeReceiptApplying": "正在套用至執行中的工作階段",
   "changeReceiptAppliesNextReply": "設定已儲存，正在等候執行中的工作階段完成目前的回覆。",
   "changeReceiptApplyFailed": "設定已儲存，無法確認所有工作階段都已套用新設定。請檢查相關任務。",

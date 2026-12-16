@@ -258,6 +258,7 @@
   "changeReceiptUndo": "元に戻す",
   "changeReceiptUndoing": "元に戻しています…",
   "changeReceiptUndone": "元に戻しました",
+  "changeReceiptApplied": "適用済み",
   "changeReceiptApplying": "実行中のセッションに適用しています",
   "changeReceiptAppliesNextReply": "設定を保存しました。実行中のセッションが現在の返信を終えるのを待っています。",
   "changeReceiptApplyFailed": "設定を保存しましたが、すべてのセッションに反映されたか確認できませんでした。関連するタスクを確認してください。",

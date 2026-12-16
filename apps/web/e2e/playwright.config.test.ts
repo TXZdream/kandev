@@ -1,3 +1,4 @@
+// @vitest-environment node
 import { afterEach, expect, it, vi } from "vitest";
 
 const original = process.argv;
@@ -15,6 +16,14 @@ it("ordinary Playwright discovery excludes upgrade workloads", async () => {
   expect(config.projects?.map((p) => p.name)).not.toContain("upgrade-desktop");
   expect(config.projects?.map((p) => p.name)).not.toContain("upgrade-mobile");
   expect(config.globalSetup).toBe("./global-setup.ts");
+  const mobile = config.projects?.find((project) => project.name === "mobile-chrome");
+  const matches = [mobile?.testMatch].flat();
+  expect(
+    matches.some(
+      (pattern) =>
+        pattern instanceof RegExp && pattern.test("task-thread/live-stage-settings.spec.ts"),
+    ),
+  ).toBe(true);
 });
 
 it.each(["upgrade-desktop", "upgrade-mobile"])(

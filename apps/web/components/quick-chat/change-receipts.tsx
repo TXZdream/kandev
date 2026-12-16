@@ -292,28 +292,32 @@ function BlockingChange({ change }: { change: WorkspaceChange }) {
   return <span className="block break-words">{summary}</span>;
 }
 
-type ApplyState = "applying" | "late" | "failed" | null;
+type ApplyState = "applying" | "late" | "failed" | "effective" | null;
 const APPLY_MESSAGE = {
   applying: "changeReceiptApplying",
+  effective: "changeReceiptApplied",
   late: "changeReceiptAppliesNextReply",
   failed: "changeReceiptApplyFailed",
 } as const;
 
 function receiptIcon(state: ApplyState) {
   if (state === "failed") return IconAlertTriangle;
-  return state ? IconLoader2 : IconCheck;
+  return state === "applying" || state === "late" ? IconLoader2 : IconCheck;
 }
 
 /** Whether running sessions are still picking up the change. */
 function useApplyState(change: WorkspaceChange): ApplyState {
-  const applying = change.applying === true && change.status === "applied";
+  const result = useAppStore((state) => state.workspaceChanges.applicationResults[change.id]);
+  const applying = change.applying === true && change.status === "applied" && !result;
   const [late, setLate] = useState(false);
   useEffect(() => {
     if (!applying) return;
     const timer = window.setTimeout(() => setLate(true), APPLY_ACK_TIMEOUT_MS);
     return () => window.clearTimeout(timer);
   }, [applying]);
-  if (change.apply_failed && change.status === "applied") return "failed";
+  if (change.status === "undone") return null;
+  if (result) return result;
+  if (change.apply_failed) return "failed";
   if (!applying) return null;
   return late ? "late" : "applying";
 }

@@ -159,7 +159,7 @@ func (s *Service) applyLiveStepChange(ctx context.Context, change *wfmodels.Work
 	}
 	for _, session := range sessions {
 		busy := session.State == models.TaskSessionStateRunning
-		saved := s.applyEditedSessionConfig(ctx, session, step, !busy)
+		saved := s.applyEditedSessionConfig(ctx, session, step, !busy && session.State != models.TaskSessionStateCancelled)
 		if change.Applying && (!busy || !saved) {
 			s.finishLiveAttempt(ctx, session.ID, map[string]string{change.ID: change.WorkspaceID}, saved)
 		}
@@ -202,8 +202,9 @@ func (s *Service) liveSettingsSession(ctx context.Context, taskID string) (*mode
 	if err != nil || session == nil {
 		return nil, err
 	}
+	// A user-stopped session can resume with its saved settings on the same route.
 	switch session.State {
-	case models.TaskSessionStateCompleted, models.TaskSessionStateFailed, models.TaskSessionStateCancelled:
+	case models.TaskSessionStateCompleted, models.TaskSessionStateFailed:
 		return nil, nil
 	}
 	return session, nil

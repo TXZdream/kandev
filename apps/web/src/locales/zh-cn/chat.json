@@ -258,6 +258,7 @@
   "changeReceiptUndo": "撤销",
   "changeReceiptUndoing": "正在撤销…",
   "changeReceiptUndone": "已撤销",
+  "changeReceiptApplied": "已应用",
   "changeReceiptApplying": "正在应用到运行中的会话",
   "changeReceiptAppliesNextReply": "设置已保存，正在等待运行中的会话完成当前回复。",
   "changeReceiptApplyFailed": "设置已保存，无法确认所有会话都已采用新设置。请检查相关任务。",

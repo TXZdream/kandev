@@ -503,7 +503,22 @@ The stopped-session check reads the model and options through
 All 29 selected model and orchestrator tests passed three shuffled
 runs. Separate mock ACP tests passed for model-scoped option replay
 and explicit provider recovery. The latter retains its own model.
-The combined stop, edit, undo and relaunch still needs an agent run.
+The original offline fixture kept the session waiting for input. A user
+stop sets it to cancelled, which the live settings lookup used to skip.
+The new regression checks a cancelled session even while its retiring
+process reports readiness. Save the edit and Undo for the next launch
+without contacting or restarting that process.
+
+Desktop and mobile Chromium ran `task-thread/live-stage-settings.spec.ts`
+against the mock ACP process. A separate task changed a workflow stage.
+The idle agent reported the new model on its next prompt and the previous
+manual choice after Undo. A stopped session stayed cancelled during both
+writes. On explicit relaunch the same session reported the manual choice.
+A running turn remained blocked while the editor showed Applying. After
+release, the first queued prompt reported the new model. Undo restored
+the previous selection for the following prompt. The frontend shows
+Applied on a live acknowledgement and drops that label on Undo. A
+reloaded receipt retains its checkmark without replaying that label.
 
 ### GitLab watch settings
 

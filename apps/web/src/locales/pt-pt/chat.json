@@ -258,6 +258,7 @@
   "changeReceiptUndo": "Anular",
   "changeReceiptUndoing": "A anular…",
   "changeReceiptUndone": "Anulado",
+  "changeReceiptApplied": "Aplicado",
   "changeReceiptApplying": "A aplicar às sessões em execução",
   "changeReceiptAppliesNextReply": "Definições guardadas. A aguardar que as sessões em curso concluam a resposta atual.",
   "changeReceiptApplyFailed": "Definições guardadas. Não foi possível confirmar a aplicação a todas as sessões. Verifique as tarefas afetadas.",
