@@ -4,9 +4,11 @@ import { expect, type Page } from "@playwright/test";
 import type { BackendContext } from "../../fixtures/backend";
 import type { SeedData } from "../../fixtures/test-base";
 import type { ApiClient } from "../../helpers/api-client";
-import { waitForHttp } from "../../helpers/causal-waits";
 import { waitForSessionDone } from "../../helpers/session";
 import { SessionPage } from "../../pages/session-page";
+import { confirmCanvasAction } from "./canvas-confirmation";
+
+export { confirmCanvasAction };
 
 export class CanvasFixtureUnavailable extends Error {
   constructor(message: string) {
@@ -534,24 +536,6 @@ export function writeCanvasSource(
       "",
     ].join("\n"),
   );
-}
-
-export async function confirmCanvasAction(
-  page: Page,
-  title: string,
-  action: "Create canvas" | "Publish canvas",
-) {
-  const card = page
-    .getByTestId("task-thread-decisions")
-    .getByTestId("confirmation-card")
-    .filter({ hasText: title })
-    .filter({ hasText: action });
-  await expect(card).toBeVisible({ timeout: 30_000 });
-  const completed = waitForHttp(page, "POST", /\/holds\/[^/]+\/confirm$/);
-  await card.getByTestId("hold-confirm").click();
-  const response = await completed;
-  expect(await response.json()).toMatchObject({ hold: { status: "confirmed" } });
-  await expect(card).toHaveCount(0, { timeout: 30_000 });
 }
 
 export async function createTaskCanvas(

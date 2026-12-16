@@ -5,18 +5,24 @@ import type { SeedData } from "../fixtures/test-base";
 import { seedTaskCanvas } from "../tests/canvas/canvas-fixture";
 
 const fixture = vi.hoisted(() => ({
+  confirm: vi.fn(),
   mkdir: vi.fn(),
   write: vi.fn(),
   remove: vi.fn(),
   send: vi.fn(),
   sendMobile: vi.fn(),
 }));
+vi.mock("../tests/canvas/canvas-confirmation", () => ({ confirmCanvasAction: fixture.confirm }));
 vi.mock("node:fs", () => ({
   default: { mkdirSync: fixture.mkdir, writeFileSync: fixture.write, rmSync: fixture.remove },
 }));
 vi.mock("@playwright/test", async () => ({ expect: (await import("vitest")).expect }));
 vi.mock("../pages/session-page", () => ({
   SessionPage: class {
+    chat: { page: () => Page };
+    constructor(page: Page) {
+      this.chat = { page: () => page };
+    }
     async waitForLoad() {}
     async waitForChatIdle() {}
     sendMessage = fixture.send;
@@ -48,11 +54,9 @@ it.each([false, true])(
         },
       ],
     }));
-    const publish = async () => {
-      published = true;
-    };
-    fixture.send.mockImplementation(publish);
-    fixture.sendMobile.mockImplementation(publish);
+    fixture.confirm.mockImplementation(async (_page, _title, action) => {
+      if (action === "Publish canvas") published = true;
+    });
     const api = {
       createTaskWithAgent: vi.fn(async () => ({ id: "task", session_id: "session" })),
       listTaskSessions: sessions,
@@ -84,6 +88,7 @@ it.each([false, true])(
       await expect
         .poll(() => fixture.write.mock.calls.length > 0 || sessions.mock.calls.length >= 2)
         .toBe(true);
+      expect(fixture.confirm.mock.calls).toEqual([[page, canvas.title, "Create canvas"]]);
       expect(fixture.write.mock.calls.length).toBe(0);
       expect(fixture.send).not.toHaveBeenCalled();
       expect(fixture.sendMobile).not.toHaveBeenCalled();
@@ -91,6 +96,7 @@ it.each([false, true])(
       creationFinished = true;
     }
     const result = await seed;
+    expect(fixture.confirm).toHaveBeenNthCalledWith(2, page, canvas.title, "Publish canvas");
     expect(result.canvas.pending_release?.id).toBe("release");
     expect(fixture.write).toHaveBeenCalled();
     expect(mobile ? fixture.sendMobile : fixture.send).toHaveBeenCalledOnce();
