@@ -35,7 +35,9 @@ test.describe("System Setup", () => {
 
   test("searches settings and returns to Today with the unsent goal", async ({ testPage }) => {
     await testPage.goto("/");
-    const composer = testPage.getByTestId("today-inbox").locator("form textarea");
+    const composer = testPage
+      .getByTestId("today-conversation")
+      .getByTestId("task-description-input");
     await composer.fill("Unsent goal");
 
     await testPage.getByTestId("sidebar-system-setup").click();

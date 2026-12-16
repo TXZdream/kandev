@@ -122,7 +122,7 @@ Use Chromium and mobile Chrome for each flow, plus auth for identity checks.
 | 002.1-3, 002.9, 005.2-7 | UI-02/03, today/decision-flow.spec.ts and today/mobile-today-inbox.spec.ts | Expand each group, answer, check counts, older results, theme, reduced motion, keyboard and overflow. |
 | 002.4-8, 002.10-11 | UI-01 to UI-04, today/today-inbox.spec.ts and today/goal-task.spec.ts | One send, follow-up, missing choice, retry, card, Board, return and workspace isolation. |
 | 001.1, 001.3-4, 001.6 | UI-02/03, auth/assistant-actor.spec.ts, today/settings-parity.spec.ts and today/plugin-approval.spec.ts | Actor scope, receipts, Undo and held actions in both destinations. |
-| 004.3, 004.6 | UI-02/03, tests under in-place-config | Preserve drafts across overlays and System Setup. |
+| 004.3, 004.6 | UI-02/03, tests under in-place-config and system-setup | Preserve drafts across overlays and System Setup. |
 
 ## Work orders
 
@@ -141,8 +141,10 @@ The desktop and phone cases in `today/home-conversation.spec.ts` verified
 one creation request, a follow-up in the same session, draft recovery and
 an explicit new chat. The desktop case also verified the Board panel.
 The starter case in `today/today-inbox.spec.ts` passed with the launcher
-shortcut and a round trip to Board. The broader host run uses freshly
-built binaries with `--no-build` and includes GitLab MR creation.
+shortcut and a round trip to Board. The host run passed 133 tests on freshly
+built binaries with `--no-build`, including GitLab MR creation. The four
+System Setup tests passed separately after updating the draft selector to
+target the inline editor. The 12 previously failing CI cases also passed.
 
 ## Risks
 
