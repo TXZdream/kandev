@@ -92,12 +92,13 @@ func TestHandleCreateTask_ExternalIDCrossWorkspaceDeniedByIdentityScope(t *testi
 		Title: "Stream owner task", State: v1.TaskStateInProgress, CreatedAt: now, UpdatedAt: now,
 	}))
 	require.NoError(t, repo.CreateTaskSession(ctx, &models.TaskSession{
-		ID:        "session-a-stream",
-		TaskID:    "task-a-stream",
-		State:     models.TaskSessionStateRunning,
-		IsPrimary: true,
-		StartedAt: now,
-		UpdatedAt: now,
+		ID:                  "session-a-stream",
+		ExecutorActorUserID: "user-a",
+		TaskID:              "task-a-stream",
+		State:               models.TaskSessionStateRunning,
+		IsPrimary:           true,
+		StartedAt:           now,
+		UpdatedAt:           now,
 	}))
 
 	// Workspace B, owned by a different user, already holds a settled task
