@@ -9,6 +9,7 @@ import (
 	"time"
 
 	"github.com/kandev/kandev/internal/workflow/models"
+	"github.com/kandev/kandev/internal/workflow/signalmetrics"
 )
 
 // recordChange journals a committed reversible mutation and returns the
@@ -93,6 +94,7 @@ func (c *Controller) UndoChange(ctx context.Context, workspaceID, changeID strin
 			return nil, err
 		}
 		if later != nil {
+			signalmetrics.RecordChange(change, "undo_conflict")
 			return nil, &models.ChangeConflictError{Blocking: later}
 		}
 	}
@@ -113,6 +115,7 @@ func (c *Controller) explainConflict(ctx context.Context, change *models.Workspa
 	if lookupErr != nil {
 		return lookupErr
 	}
+	signalmetrics.RecordChange(change, "undo_conflict")
 	return &models.ChangeConflictError{Blocking: blocking}
 }
 

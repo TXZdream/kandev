@@ -16,6 +16,7 @@ import (
 	"github.com/kandev/kandev/internal/events"
 	"github.com/kandev/kandev/internal/events/bus"
 	"github.com/kandev/kandev/internal/workflow/models"
+	"github.com/kandev/kandev/internal/workflow/signalmetrics"
 )
 
 const changeEventSource = "workflow-change-journal"
@@ -34,6 +35,7 @@ func (s *Service) SetChangeEventBus(eventBus bus.EventBus) {
 }
 
 type liveApplication struct {
+	started     time.Time
 	workspaceID string
 	failed      bool
 }
@@ -42,21 +44,26 @@ func (s *Service) observeChangeApplication(ctx context.Context, event *bus.Event
 	data, _ := event.Data.(map[string]interface{})
 	id, _ := data["change_id"].(string)
 	workspace, _ := data["workspace_id"].(string)
-	pending := liveApplication{workspaceID: workspace}
-	failed := liveApplication{workspaceID: workspace, failed: true}
-	if event.Type == events.WorkspaceChangeApplyFailed {
-		s.changeApplications.CompareAndSwap(id, pending, failed)
+	value, ok := s.changeApplications.Load(id)
+	if !ok {
 		return nil
 	}
-	value, ok := s.changeApplications.Load(id)
-	if !ok || (value != pending && value != failed) {
+	state := value.(liveApplication)
+	if state.workspaceID != workspace {
+		return nil
+	}
+	if event.Type == events.WorkspaceChangeApplyFailed {
+		state.failed = true
+		s.changeApplications.CompareAndSwap(id, value, state)
 		return nil
 	}
 	if err := s.repo.MarkChangeEffective(ctx, workspace, id); err != nil {
 		s.logger.Error("failed to record change acknowledgement", zap.String("change_id", id), zap.Error(err))
 		return err
 	}
-	s.changeApplications.Delete(id)
+	if _, present := s.changeApplications.LoadAndDelete(id); present {
+		signalmetrics.ObserveRefresh(state.started)
+	}
 	return nil
 }
 
@@ -74,7 +81,11 @@ func (s *Service) addApplicationState(change *models.WorkspaceChange) {
 // publishChange announces a change to its workspace. The payload carries
 // workspace_id at the top level, which the gateway uses to scope delivery.
 func (s *Service) publishChange(ctx context.Context, eventType string, change *models.WorkspaceChange) {
-	if s.changeEvents == nil || change == nil {
+	if change == nil {
+		return
+	}
+	signalmetrics.RecordChange(change, string(change.Status))
+	if s.changeEvents == nil {
 		return
 	}
 	data := map[string]interface{}{"workspace_id": change.WorkspaceID, "change": change}
@@ -98,7 +109,7 @@ func (s *Service) RecordChange(ctx context.Context, change *models.WorkspaceChan
 	change.Applying = change.Kind == models.ChangeKindStepUpdate &&
 		models.StepSessionSettingsChanged(change.Before, change.After)
 	if change.Applying && s.changeEvents != nil {
-		s.changeApplications.Store(change.ID, liveApplication{workspaceID: change.WorkspaceID})
+		s.changeApplications.Store(change.ID, liveApplication{workspaceID: change.WorkspaceID, started: time.Now()})
 	}
 	s.publishChange(ctx, events.WorkspaceChangeApplied, change)
 	return true

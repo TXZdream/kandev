@@ -2,6 +2,7 @@ package controller
 
 import (
 	"context"
+	"expvar"
 	"testing"
 
 	"github.com/stretchr/testify/require"
@@ -32,6 +33,9 @@ func stepOrder(t *testing.T, ctrl *Controller) []string {
 func TestStepUpdateIsJournaledAndUndoneOnce(t *testing.T) {
 	ctrl := journalController(t)
 	ctx := context.Background()
+	const prefix = "kind=workflow_step.update;source=user;outcome="
+	applied := journalMetric(t, "workspace_change_total", prefix+"applied")
+	reverted := journalMetric(t, "workspace_change_total", prefix+"undone")
 	name := "QA review"
 	resp, err := ctrl.UpdateStep(ctx, UpdateStepRequest{ID: "edited", Name: &name})
 	require.NoError(t, err)
@@ -51,12 +55,16 @@ func TestStepUpdateIsJournaledAndUndoneOnce(t *testing.T) {
 	require.ErrorIs(t, err, models.ErrChangeNotUndoable)
 	_, err = ctrl.UndoChange(ctx, "other-workspace", resp.Change.ID)
 	require.ErrorIs(t, err, models.ErrChangeNotFound)
+	require.Equal(t, applied+1, journalMetric(t, "workspace_change_total", prefix+"applied"))
+	require.Equal(t, reverted+1, journalMetric(t, "workspace_change_total", prefix+"undone"))
 }
 
 // @covers AC-TASKS-COMMAND-CENTER-001.5
 func TestStepUndoRefusesToOverwriteLaterChange(t *testing.T) {
 	ctrl := journalController(t)
 	ctx := context.Background()
+	const conflictLabel = "kind=workflow_step.update;source=user;outcome=undo_conflict"
+	before := journalMetric(t, "workspace_change_total", conflictLabel)
 	first, second := "First", "Second"
 	earlier, err := ctrl.UpdateStep(ctx, UpdateStepRequest{ID: "edited", Name: &first})
 	require.NoError(t, err)
@@ -67,6 +75,7 @@ func TestStepUndoRefusesToOverwriteLaterChange(t *testing.T) {
 	var conflict *models.ChangeConflictError
 	require.ErrorAs(t, err, &conflict)
 	require.NotNil(t, conflict.Blocking)
+	require.Equal(t, before+1, journalMetric(t, "workspace_change_total", conflictLabel))
 	require.Equal(t, later.Change.ID, conflict.Blocking.ID)
 	step, err := ctrl.svc.GetStep(ctx, "edited")
 	require.NoError(t, err)
@@ -196,4 +205,14 @@ func TestUndoCreatedStepPreservesLaterReferences(t *testing.T) {
 			require.Contains(t, stepOrder(t, ctrl), created.Step.ID)
 		})
 	}
+}
+
+func journalMetric(t *testing.T, name, key string) int64 {
+	t.Helper()
+	counter, ok := expvar.Get(name).(*expvar.Map)
+	require.True(t, ok, name)
+	if value := counter.Get(key); value != nil {
+		return value.(*expvar.Int).Value()
+	}
+	return 0
 }

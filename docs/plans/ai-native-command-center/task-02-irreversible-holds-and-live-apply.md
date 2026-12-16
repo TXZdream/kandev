@@ -618,3 +618,10 @@ before checking its pending or applied status. All 28 desktop and mobile
 Chromium cases passed together across live stage settings, goal creation,
 workflow edits, plugin approval and independent settings Undo. The run
 used the mock agent and local plugin fixture.
+
+### Operational checks
+
+Count journal outcomes and hold transitions. Measure the first confirmation
+claim and successful application acknowledgement. Replaying a confirmation
+or repeating an acknowledgement must not add another observation. The
+controller and dispatcher tests exercise these transitions and stale Undo.

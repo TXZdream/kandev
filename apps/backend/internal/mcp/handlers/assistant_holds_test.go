@@ -3,6 +3,7 @@ package handlers
 import (
 	"context"
 	"encoding/json"
+	"expvar"
 	"net/http"
 	"testing"
 
@@ -84,6 +85,9 @@ func holdFromBody(t *testing.T, body []byte) workflowmodels.AssistantHold {
 // @covers AC-TASKS-COMMAND-CENTER-001.6
 func TestIrreversibleActionWaitsForConfirmationAndRunsOnce(t *testing.T) {
 	f := newHoldFixture(t)
+	const label = "tool=" + ws.ActionMCPDeleteWorkflowStep + ";outcome=confirmed"
+	before := journalMetric(t, "assistant_hold_total", label)
+	timings := journalMetric(t, "assistant_hold_confirmation_seconds", "count")
 	stepID := f.createStep(t, "Review")
 
 	holdID := holdIDFrom(t, f.deleteStepAs(t, mcpprofile.SurfaceKanbanTask, stepID))
@@ -104,6 +108,8 @@ func TestIrreversibleActionWaitsForConfirmationAndRunsOnce(t *testing.T) {
 
 	again := holdFromBody(t, f.routes(http.MethodPost, confirmPath, http.StatusOK))
 	require.Equal(t, workflowmodels.HoldStatusConfirmed, again.Status)
+	require.Equal(t, before+1, journalMetric(t, "assistant_hold_total", label))
+	require.Equal(t, timings+1, journalMetric(t, "assistant_hold_confirmation_seconds", "count"))
 	require.Len(t, f.queue.calls, 1, "a second confirm must not execute or deliver again")
 	require.Equal(t, "session-1", f.queue.calls[0].SessionID)
 	require.Contains(t, f.queue.calls[0].Content, `The user confirmed: Delete workflow step "Review"`)
@@ -168,4 +174,14 @@ func TestConfirmedActionSurvivesClientDisconnect(t *testing.T) {
 	require.Equal(t, workflowmodels.HoldStatusConfirmed, again.Status)
 	require.JSONEq(t, "{}", string(again.Payload))
 	require.Len(t, f.queue.calls, 1)
+}
+
+func journalMetric(t *testing.T, name, key string) int64 {
+	t.Helper()
+	counter, ok := expvar.Get(name).(*expvar.Map)
+	require.True(t, ok, name)
+	if value := counter.Get(key); value != nil {
+		return value.(*expvar.Int).Value()
+	}
+	return 0
 }

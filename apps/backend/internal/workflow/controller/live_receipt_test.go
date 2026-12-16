@@ -14,6 +14,7 @@ import (
 
 func TestLiveChangeHistoryTracksApplicationAcrossReload(t *testing.T) {
 	ctrl := journalController(t)
+	before := journalMetric(t, "session_refresh_seconds", "count")
 	ctx := context.Background()
 	b := bus.NewMemoryEventBus(logger.Default())
 	t.Cleanup(b.Close)
@@ -39,7 +40,10 @@ func TestLiveChangeHistoryTracksApplicationAcrossReload(t *testing.T) {
 	require.NotNil(t, page.Entries[0].Change)
 	require.True(t, page.Entries[0].Change.ApplyFailed)
 	require.False(t, page.Entries[0].Change.Applying)
+	require.Equal(t, before, journalMetric(t, "session_refresh_seconds", "count"))
 	publish(events.WorkspaceChangeEffective)
+	publish(events.WorkspaceChangeEffective)
+	require.Equal(t, before+1, journalMetric(t, "session_refresh_seconds", "count"))
 	publish(events.WorkspaceChangeApplyFailed)
 	loaded, err := ctrl.svc.GetChange(ctx, change.ID)
 	require.NoError(t, err)

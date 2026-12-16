@@ -257,7 +257,7 @@ cross-cutting requirements before closing the initiative.
   Peer messages verify the sender. Explicit child interrupts require
   confirmation before claiming the send or queueing a message.
   Recheck the running sessions or resolved agent profile before acting.
-  Work orders 01 and 02 remain open. All six workspace catalog
+  All six workspace catalog
   fields share one receipt and inverse. Comparison base changes support
   Undo. Adding sources and branch worktrees requires confirmation.
   Manual PR and MR link changes from conversations require confirmation.
@@ -269,10 +269,8 @@ cross-cutting requirements before closing the initiative.
   require approval and a matching stored version. Issue and review watches
   check configuration independently of polling timestamps, then bind
   the write to the latest reviewed row. GitHub repository scope and task
-  credential routing require confirmation for the entire patch. Audit remaining
-  writable settings domains for missing inverses or holds.
-  Registration alone cannot verify that contract. Keep live application scoped to workflow
-  stage agent and model changes as agreed with the user.
+  credential routing require confirmation for the entire patch. The settings and action tables below record the coverage.
+  Live application covers workflow stage agent and model changes.
 - **Visual coverage (005).** Desktop and phone checks covered deletion,
   clarification, permissions, review requests and failed tasks in both
   themes with reduced motion. The dedicated Inbox retains its separate
@@ -392,6 +390,15 @@ also verified the pending receipt while a turn was running and the new
 model on the first queued prompt after the turn ended. Reloads preserve
 pending receipts and acknowledged results. Undo clears the stored
 acknowledgement and rejects late application events.
+
+### Shared sessions and runtime checks
+
+All 14 authenticated desktop and phone cases passed across task launches,
+immediate and queued follow-ups, Today, Board, Configuration and shared
+history. The authenticated sender controls workflow access and personal
+preferences. The executor owner remains unchanged. Two shuffled runs of
+the journal and hold checks counted a repeated confirmation and a repeated
+live acknowledgement only once. See [operational metrics](../../agent-observability.md).
 
 ## Risks
 

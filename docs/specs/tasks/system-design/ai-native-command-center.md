@@ -29,17 +29,18 @@ Route mutations through permission checks, receipts and confirmation.
 
 ## Capability parity
 
-- `ResolveBuiltinPackages` adds `PackageConfiguration` with origin `required`
-  for every user-facing conversational surface: `SurfaceKanbanTask` sessions
-  that the user messages directly, quick chat, and `SurfaceConfiguration`. The
-  per-task `available` toggle for this package is removed from
-  `BuiltinTaskPreferences` validation; stored preferences that disable it are
-  ignored on read.
-- Each configuration handler resolves the acting user and enforces the
-  same scopes as HTTP, including workspace management for workflows.
-- `ConfigChatProvider` and the separate configuration chat session kind are
-  retired. Every assistant entry point uses the quick-chat session path with
-  the unified manifest. One assistant identity, many entry points.
+- `ResolveBuiltinPackages` requires `PackageConfiguration` for attended
+  `SurfaceKanbanTask`, quick chat and `SurfaceConfiguration`. Ignore stored
+  opt-outs and remove the toggle from `BuiltinTaskPreferences`.
+- Match HTTP scopes, including workflow management. On authenticated task
+  and configuration streams, `ScopePrincipal` uses the recorded turn sender,
+  falling back to the session actor only when absent. Reject mismatches,
+  lookup failures and inactive users. Keep executor ownership unchanged.
+- Queue adds and edits stamp the authenticated sender independently of client
+  labels. Never merge across senders. Bind attribution to the dispatch
+  session and retain worker credentials.
+- All entries share quick chat and its manifest. Retire `ConfigChatProvider`
+  and the separate configuration chat session kind.
 - Prompt-injection exposure: task agents read untrusted repository content and
   now hold configuration tools. Containment comes from three properties, not
   from withholding tools: every reversible change is journaled and undoable,
@@ -514,6 +515,8 @@ still advances on reset so stale writes cannot overwrite a newer choice.
 
 ## Failure and recovery
 
+- Denied Undo returns `403` and explains the permission on the applied
+  receipt. Hidden resources appear missing.
 - Undo conflict: `409` with the blocking change; receipt stays `Applied` and
   shows the blocker.
 - Hold confirm after the agent session ended: the action still executes and
@@ -531,16 +534,12 @@ still advances on reset so stale writes cannot overwrite a newer choice.
 
 ## Observability
 
-- `workspace_change_total{kind,source,outcome}` with outcomes `applied`,
-  `undone`, `undo_conflict`.
-- `assistant_hold_total{tool,outcome}` and hold confirmation latency.
-- `session_refresh_seconds` from change applied to refresh acknowledgement.
+Track journal outcomes, hold transitions, time to first confirmation claim
+and time to live acknowledgement. See [expvar counters and latency buckets](../../../agent-observability.md).
 
 ## Related decisions
 
-- A new ADR is required before implementation: "User-parity assistant tools
-  with journaled undo and irreversible-action holds". It records the rejected
-  alternatives (withholding configuration tools from task agents; confirming
-  every write).
+- [Assistant parity ADR](../../../decisions/2026-12-10-user-parity-assistant-tools.md)
+  records the proposed capability and confirmation policy.
 - [ADR 0046: Settings Route Save Coordinator](../../../decisions/0046-settings-route-save-coordinator.md)
   continues to govern `/setup` form saves.

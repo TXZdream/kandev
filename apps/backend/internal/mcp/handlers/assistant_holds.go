@@ -16,6 +16,7 @@ import (
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/task/service"
 	workflowmodels "github.com/kandev/kandev/internal/workflow/models"
+	"github.com/kandev/kandev/internal/workflow/signalmetrics"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
 
@@ -120,6 +121,7 @@ func (h *Handlers) storeAssistantHold(ctx context.Context, msg *ws.Message, prin
 		h.logger.Error("failed to hold irreversible action", zap.String("action", msg.Action), zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to ask the user to confirm this action", nil)
 	}
+	signalmetrics.RecordHold(hold.Action, workflowmodels.HoldStatusHeld)
 	const notice = "Kandev cannot undo this action. Wait for the user to confirm it. " +
 		"Do not retry it. You will receive the outcome as a message."
 	return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{
@@ -180,6 +182,7 @@ func (h *Handlers) ConfirmHold(ctx context.Context, workspaceID, holdID string) 
 	if err != nil || !moved {
 		return claimed, err
 	}
+	signalmetrics.ObserveConfirmation(claimed.CreatedAt)
 	// Once claimed, both the action and its outcome belong to the conversation.
 	ctx = context.WithoutCancel(ctx)
 	result, execErr := h.executeHold(ctx, claimed)
@@ -187,10 +190,14 @@ func (h *Handlers) ConfirmHold(ctx context.Context, workspaceID, holdID string) 
 	if execErr != nil {
 		final, errText = workflowmodels.HoldStatusFailed, execErr.Error()
 	}
-	done, _, err := h.workflowSvc.TransitionHold(ctx, hold.ID, workflowmodels.HoldStatusExecuting, final, "", errText)
+	done, moved, err := h.workflowSvc.TransitionHold(ctx, hold.ID, workflowmodels.HoldStatusExecuting, final, "", errText)
 	if err != nil {
 		return nil, err
 	}
+	if !moved {
+		return done, nil
+	}
+	signalmetrics.RecordHold(done.Action, final)
 	h.deliverHoldOutcome(ctx, done, holdOutcomeMessage(done, result))
 	return done, nil
 }
@@ -207,6 +214,7 @@ func (h *Handlers) CancelHold(ctx context.Context, workspaceID, holdID string) (
 	if err != nil || !moved {
 		return cancelled, err
 	}
+	signalmetrics.RecordHold(cancelled.Action, workflowmodels.HoldStatusCancelled)
 	h.deliverHoldOutcome(ctx, cancelled, holdOutcomeMessage(cancelled, nil))
 	return cancelled, nil
 }
