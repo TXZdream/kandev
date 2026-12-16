@@ -89,7 +89,7 @@ test("contains the mobile change form and preserves native swiping after dismiss
     .first()
     .getAttribute("data-thread-column-id");
   if (!firstId) throw new Error("No first thread");
-  await expect(ui.trigger(firstId)).toBeVisible();
+  await ui.trigger(firstId).tap({ trial: true });
   await ui.expectHeaderActionAlignment(firstId);
   await testPage.screenshot({ path: testInfo.outputPath("phone-header-360.png") });
   await ui.open(firstId);
@@ -144,7 +144,7 @@ test("contains the mobile change form and preserves native swiping after dismiss
   await expect(ui.trigger(firstId)).toBeFocused();
   for (const width of [320, 700, 820]) {
     await testPage.setViewportSize({ width, height: 640 });
-    await ui.trigger(firstId).scrollIntoViewIfNeeded();
+    await ui.trigger(firstId).tap({ trial: true });
     await ui.expectHeaderActionAlignment(firstId, width < 640);
     const hitTarget = await ui.trigger(firstId).evaluate((button) => {
       const rect = button.getBoundingClientRect();
