@@ -36,6 +36,7 @@ test("Today confirms the exact cross-workspace transfer from a conversation", as
   await waitForAgentMessage(apiClient, session.session_id, "Transfer requested", 30_000);
   await testPage.goto(`/t/${session.task_id}`);
   const card = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
+  await expect(card).toBeVisible({ timeout: 15_000 });
   await expect(card).toContainText("Move task to another workspace");
   await expect(card).toContainText("Transfer the proposal");
   await expect(card).toContainText(

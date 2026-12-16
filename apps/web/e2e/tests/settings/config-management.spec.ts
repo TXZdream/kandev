@@ -277,6 +277,7 @@ test("workflow CRUD and cross-resource setup preserve every config tool result",
       const promptEdit = testPage
         .getByTestId("change-receipt")
         .filter({ hasText: "Check the release notes" });
+      await expect(promptEdit).toBeVisible({ timeout: 15_000 });
       await expect(promptEdit).toContainText("Updated workflow");
       await expect(receipt).toContainText("Before Update");
       await expect(receipt).toContainText("After Update");

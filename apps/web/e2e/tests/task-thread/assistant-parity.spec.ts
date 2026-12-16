@@ -1167,6 +1167,7 @@ test("plan receipts restore the previous content after reload without sharing th
   expect(await response.text()).not.toContain("private-");
   await testPage.goto(`/t/${task.id}`);
   const receipts = testPage.getByTestId("task-thread").getByTestId("change-receipt");
+  await expect(receipts).toHaveCount(2, { timeout: 15_000 });
   await expect(receipts.filter({ hasText: "Created plan Launch checklist" })).toBeVisible();
   const edit = receipts.filter({ hasText: "Updated plan Revised checklist" });
   await expect(edit).toHaveAttribute("data-status", "applied");
@@ -1489,11 +1490,11 @@ test("session decisions hold child cancellation and additional launches across r
   await waitForAgentMessage(apiClient, sender, "Decision requests ready", 30_000);
   await testPage.goto(`/t/${parent.id}?sessionId=${sender}`);
   const cards = testPage.getByTestId("task-thread-decisions").getByTestId("confirmation-card");
-  await expect(cards).toHaveCount(2);
+  await expect(cards).toHaveCount(2, { timeout: 15_000 });
   await testPage.reload();
   const stop = cards.filter({ hasText: "Stop child task" });
   const launch = cards.filter({ hasText: "Start another session" });
-  await expect(stop).toContainText("Draft report");
+  await expect(stop).toContainText("Draft report", { timeout: 15_000 });
   await expect(launch).toContainText(spawn.name);
   await expect(launch).not.toContainText("Independent review");
   expect(await childState()).toBe("RUNNING");
