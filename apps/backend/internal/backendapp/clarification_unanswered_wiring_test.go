@@ -11,6 +11,7 @@ import (
 	"github.com/kandev/kandev/internal/db"
 	"github.com/kandev/kandev/internal/events/bus"
 	gateways "github.com/kandev/kandev/internal/gateway/websocket"
+	mcporigin "github.com/kandev/kandev/internal/mcp/origin"
 	"github.com/kandev/kandev/internal/startup"
 	"github.com/kandev/kandev/internal/system/sessioncapacity"
 	"github.com/kandev/kandev/internal/task/models"
@@ -68,7 +69,10 @@ func checkUnansweredInboxWiring(t *testing.T, enabled bool) {
 		"include_unanswered": true, "workspace_id": "ws-inbox",
 	})
 	require.NoError(t, err)
-	response, err := gateway.Dispatcher.Dispatch(ctx, request)
+	denied, err := gateway.Dispatcher.Dispatch(ctx, request)
+	require.NoError(t, err)
+	require.Equal(t, ws.MessageTypeError, denied.Type)
+	response, err := gateway.Dispatcher.Dispatch(mcporigin.WithTrustedExternalTransport(ctx), request)
 	require.NoError(t, err)
 	require.Equal(t, ws.MessageTypeResponse, response.Type, "payload=%s", response.Payload)
 	var listed struct {

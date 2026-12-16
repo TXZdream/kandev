@@ -287,7 +287,7 @@ cross-cutting requirements before closing the initiative.
   SQL guard and the race-enabled store conformance suite passed with
   SQLite and an isolated PostgreSQL 16.16 instance. Fork CI is unverified.
 
-### Outstanding write coverage
+### Settings write coverage
 
 Use the composed runtime registry and the checked discovery snapshot
 for this audit. The default registry alone counted 316 writable fields
@@ -310,10 +310,12 @@ repository set members with branches brings the composed registry to
 | Repositories | 19 | `TestRepositorySettingsParityFields` saves 18 fields together in SQLite and checks qualified reads and secret references. `TestRepositoryRemoteURLGuardedMCP` covers remote URL changes separately, including preview and provider identity. |
 | Repository sets, scripts and environments | 12 | `TestRepositorySettingsParity` checks ordered branches, legacy resets, script and environment edits and stale replay in SQLite and PostgreSQL. `TestExecutionSettingsHold` checks authority and rejects contradictory or invalid selections. |
 | Executors and executor profiles | 13 | `TestExecutorSettingsParity` checks the six executor fields and seven profile fields on SQLite and PostgreSQL. It covers foreign access, sharing, retained operator settings, redacted values and concurrent saves. |
+| Agent definitions, profiles and profile MCP | 28 | `TestProfileSettingsParity` exercises two agent settings, 24 profile fields and two MCP settings against the composed registry on SQLite and PostgreSQL. Cases cover dynamic routing revisions, provider credentials, plugin selection, clearing paths and mixed edits. |
 
-Reconcile the remaining 28 agent, agent profile and profile MCP fields
-with existing results. Some already have tests. Confirm equivalent access and outcomes across conversational
-entry points separately from the adapter checks.
+All 326 writable fields have adapter or service evidence. This count
+includes fields exercised in mixed patches and compatibility fields.
+It does not establish end-to-end equivalence. Compare conversational
+entry points, permissions, Undo and live effects independently.
 
 The six routing fields cover execution grade, provider kind, base URL,
 secret reference, MCP selection mode and selected servers. Both backend

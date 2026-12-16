@@ -109,7 +109,7 @@ func assistantExecutorProfile(profile *models.ExecutorProfile) dto.ExecutorProfi
 	projected.EnvVars = slices.Clone(projected.EnvVars)
 	for i := range projected.EnvVars {
 		if projected.EnvVars[i].Value != "" {
-			projected.EnvVars[i].Value = "[redacted]"
+			projected.EnvVars[i].Value = assistantRedactedValue
 		}
 	}
 	return projected

@@ -222,7 +222,11 @@ func TestAgentProfileCollectionsRedactEmbeddedEnvironmentValues(t *testing.T) {
 			},
 		},
 	}
-	redactAgentProfileCollections(values)
+	registry, err := buildSettingsRegistry()
+	if err != nil {
+		t.Fatal(err)
+	}
+	redactAgentProfileCollections(values, registry)
 
 	profile := values["profiles"].([]any)[0].(map[string]any)
 	entry := profile["env_vars"].([]any)[0].(map[string]any)

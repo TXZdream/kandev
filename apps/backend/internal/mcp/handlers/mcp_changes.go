@@ -37,9 +37,14 @@ func decodeMCPChange(fields map[string]json.RawMessage) (mcpChange, error) {
 				return patch, errors.New("invalid MCP enabled setting")
 			}
 		case "servers":
-			if patch.servers != nil || json.Unmarshal(value, &patch.servers) != nil || patch.servers == nil {
-				return patch, errors.New("invalid MCP servers")
+			if patch.servers != nil {
+				return patch, errors.New("duplicate MCP servers")
 			}
+			servers, err := DecodeMCPServers(value)
+			if err != nil {
+				return patch, err
+			}
+			patch.servers = servers
 		default:
 			return patch, errors.New("unknown MCP setting")
 		}

@@ -9,7 +9,10 @@ import (
 	"github.com/kandev/kandev/internal/common/logger"
 	"github.com/kandev/kandev/internal/events/bus"
 	gateways "github.com/kandev/kandev/internal/gateway/websocket"
+	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/orchestrator"
+	"github.com/kandev/kandev/internal/task/models"
 	taskservice "github.com/kandev/kandev/internal/task/service"
 	ws "github.com/kandev/kandev/pkg/websocket"
 	"github.com/stretchr/testify/require"
@@ -35,8 +38,8 @@ func TestRegisterMCPAndDebugRoutesWiresCoordinatorTaskStopper(t *testing.T) {
 		WorkflowStepID: steps[0].ID,
 		Title:          "Stop coordinator",
 	})
-	parent := parentResult.Task
 	require.NoError(t, err)
+	parent := parentResult.Task
 	childID, err := harness.taskSvc.CreateChildTask(ctx, parent, taskservice.ChildTaskSpec{
 		Title: "Unneeded child",
 	})
@@ -81,7 +84,13 @@ func TestRegisterMCPAndDebugRoutesWiresCoordinatorTaskStopper(t *testing.T) {
 		"sender_task_id": parent.ID,
 	})
 	require.NoError(t, err)
-	response, err := gateway.Dispatcher.Dispatch(ctx, request)
+	denied, err := gateway.Dispatcher.Dispatch(ctx, request)
+	require.NoError(t, err)
+	require.Equal(t, ws.MessageTypeError, denied.Type)
+	session := &models.TaskSession{ID: "parent-session", TaskID: parent.ID, State: models.TaskSessionStateRunning}
+	require.NoError(t, harness.taskRepo.CreateTaskSession(ctx, session))
+	caller := mcpscope.WithPrincipal(ctx, mcpscope.Principal{WorkspaceID: parent.WorkspaceID, CallerTaskID: parent.ID, CallerSessionID: session.ID, Surface: mcpprofile.SurfaceKanbanTask})
+	response, err := gateway.Dispatcher.Dispatch(caller, request)
 	require.NoError(t, err)
 	require.Equal(t, ws.MessageTypeResponse, response.Type, "payload=%s", response.Payload)
 	var payload struct {

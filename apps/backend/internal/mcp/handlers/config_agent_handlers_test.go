@@ -318,3 +318,26 @@ func TestHandleAgentProfileCopilotPluginSelection(t *testing.T) {
 	require.NoError(t, err)
 	require.Empty(t, stored.CopilotSelectedPlugins)
 }
+
+func TestAssistantProfileReadAndEditHideCredentials(t *testing.T) {
+	h, repo, _ := newAgentSettingsHandlers(t)
+	ctx := t.Context()
+	require.NoError(t, repo.CreateAgent(ctx, &settingsmodels.Agent{ID: "agent-1", Name: "codex-acp"}))
+	profile := &settingsmodels.AgentProfile{AgentID: "agent-1", Name: "Hidden", EnvVars: []settingsmodels.ProfileEnvVar{{Key: "MODE", Value: "private-env"}}, ProviderAPIKeySecretID: "private-ref"}
+	require.NoError(t, repo.CreateAgentProfile(ctx, profile))
+	agents, err := h.handleListAgents(ctx, makeWSMessage(t, ws.ActionMCPListAgents, map[string]any{}))
+	require.NoError(t, err)
+	profiles, err := h.handleListAgentProfiles(ctx, makeWSMessage(t, ws.ActionMCPListAgentProfiles, map[string]string{"agent_id": profile.AgentID}))
+	require.NoError(t, err)
+	update, err := h.handleUpdateAgentProfile(ctx, makeWSMessage(t, ws.ActionMCPUpdateAgentProfile, map[string]any{"profile_id": profile.ID, "model": "new-model"}))
+	require.NoError(t, err)
+	for _, response := range []*ws.Message{agents, profiles, update} {
+		require.Equal(t, ws.MessageTypeResponse, response.Type, string(response.Payload))
+		require.Contains(t, string(response.Payload), "MODE")
+		require.NotContains(t, string(response.Payload), "private-")
+	}
+	saved, err := repo.GetAgentProfile(ctx, profile.ID)
+	require.NoError(t, err)
+	require.Equal(t, "private-ref", saved.ProviderAPIKeySecretID)
+	require.Equal(t, "private-env", saved.EnvVars[0].Value)
+}

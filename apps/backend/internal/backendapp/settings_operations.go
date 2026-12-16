@@ -314,6 +314,9 @@ func (s *settingsOperations) ReadSettings(ctx context.Context, target settingsca
 		if err != nil {
 			return nil, err
 		}
+		if !mcpscope.AgentSettingsVisible(ctx, config.WorkspaceID) {
+			return nil, agentsettingscontroller.ErrAgentProfileNotFound
+		}
 		values := projectJSON(config, s.registry, target.ResourceType, keys)
 		redactSettingsValues(values, s.registry, target.ResourceType)
 		return map[string]any{"target": target, "values": values, "source": "profile_mcp"}, nil
@@ -545,6 +548,11 @@ func (s *settingsOperations) UpdateSettings(ctx context.Context, target settings
 		if s.profiles == nil || target.ResourceID == nil {
 			return nil, fmt.Errorf("profile settings are unavailable")
 		}
+		if target.WorkspaceID != nil {
+			if _, err := s.findProfile(ctx, target); err != nil {
+				return nil, err
+			}
+		}
 		request, err := decodeProfileUpdate(*target.ResourceID, changes, options)
 		if err != nil {
 			return nil, err
@@ -590,7 +598,7 @@ func (s *settingsOperations) ListSettingsResources(ctx context.Context, resource
 		resources := make([]map[string]any, 0, len(response.Agents))
 		needle := strings.ToLower(strings.TrimSpace(query))
 		for _, agent := range response.Agents {
-			if workspaceID != nil && *workspaceID != "" && (agent.WorkspaceID == nil || *agent.WorkspaceID != *workspaceID) {
+			if !mcpscope.AgentSettingsVisible(ctx, agentWorkspaceID(agent)) || (workspaceID != nil && *workspaceID != "" && agentWorkspaceID(agent) != *workspaceID) {
 				continue
 			}
 			if needle != "" && !strings.Contains(strings.ToLower(agent.ID), needle) && !strings.Contains(strings.ToLower(agent.Name), needle) {
@@ -604,7 +612,7 @@ func (s *settingsOperations) ListSettingsResources(ctx context.Context, resource
 		sort.Slice(resources, func(i, j int) bool { return resources[i]["label"].(string) < resources[j]["label"].(string) })
 		return pageSettingsResources(resources, limit, cursor), nil
 	}
-	if resourceType != "agent_profile" || s.profiles == nil {
+	if (resourceType != "agent_profile" && resourceType != "agent_profile_mcp") || s.profiles == nil {
 		return s.listDomainSettingsResources(ctx, resourceType, workspaceID, query, limit, cursor)
 	}
 	response, err := s.profiles.ListAgents(ctx)
@@ -614,6 +622,9 @@ func (s *settingsOperations) ListSettingsResources(ctx context.Context, resource
 	resources := make([]map[string]any, 0)
 	needle := strings.ToLower(strings.TrimSpace(query))
 	for _, agent := range response.Agents {
+		if !mcpscope.AgentSettingsVisible(ctx, agentWorkspaceID(agent)) || (resourceType == "agent_profile_mcp" && !agent.SupportsMCP) {
+			continue
+		}
 		for _, profile := range agent.Profiles {
 			if workspaceID != nil && *workspaceID != "" && profile.WorkspaceID != *workspaceID {
 				continue
@@ -660,18 +671,23 @@ func (s *settingsOperations) readAgentSettings(ctx context.Context, target setti
 	if err != nil {
 		return nil, err
 	}
-	if target.WorkspaceID != nil && (agent.WorkspaceID == nil || *agent.WorkspaceID != *target.WorkspaceID) {
+	if !mcpscope.AgentSettingsVisible(ctx, agentWorkspaceID(*agent)) || (target.WorkspaceID != nil && agentWorkspaceID(*agent) != *target.WorkspaceID) {
 		return nil, fmt.Errorf("agent is not visible in the requested workspace")
 	}
 	values := projectJSON(agent, s.registry, target.ResourceType, keys)
 	redactSettingsValues(values, s.registry, target.ResourceType)
-	redactAgentProfileCollections(values)
+	redactAgentProfileCollections(values, s.registry)
 	return map[string]any{"target": target, "values": values, "source": "agent", "updated_at": agent.UpdatedAt}, nil
 }
 
 func (s *settingsOperations) updateAgentSettings(ctx context.Context, target settingscatalog.ResourceTarget, changes map[string]json.RawMessage) (any, error) {
 	if s.profiles == nil || target.ResourceID == nil {
 		return nil, fmt.Errorf("agent settings are unavailable")
+	}
+	if target.WorkspaceID != nil {
+		if _, err := s.readAgentSettings(ctx, target, nil); err != nil {
+			return nil, err
+		}
 	}
 	normalized, err := normalizeChangeMap(changes, "agent")
 	if err != nil {
@@ -720,7 +736,7 @@ func (s *settingsOperations) findProfile(ctx context.Context, target settingscat
 		for index := range agent.Profiles {
 			profile := &agent.Profiles[index]
 			if profile.ID == *target.ResourceID {
-				if target.WorkspaceID != nil && profile.WorkspaceID != *target.WorkspaceID {
+				if !mcpscope.AgentSettingsVisible(ctx, agentWorkspaceID(agent)) || (target.WorkspaceID != nil && profile.WorkspaceID != *target.WorkspaceID) {
 					return nil, fmt.Errorf("profile is not visible in the requested workspace")
 				}
 				return profile, nil
@@ -836,9 +852,9 @@ func (s *settingsOperations) updateProfileMCP(ctx context.Context, target settin
 			if string(value) == "null" {
 				return nil, fmt.Errorf("servers must be an object")
 			}
-			var servers map[string]mcpconfig.ServerDef
-			if err := json.Unmarshal(value, &servers); err != nil || servers == nil {
-				return nil, fmt.Errorf("servers must be an object")
+			servers, err := mcphandlers.DecodeMCPServers(value)
+			if err != nil {
+				return nil, err
 			}
 			request.Servers = &servers
 		default:
@@ -881,6 +897,20 @@ func (s *settingsOperations) broadcastProfileMCPConfigUpdated(profileID, workspa
 	s.deps.broadcaster.Broadcast(notification)
 }
 
+func projectProfileDefaults(payload map[string]any) {
+	for _, field := range []string{"provider_kind", "provider_base_url", "provider_api_key_secret_id", "command_prefix", "mode", "fallback_model"} {
+		if _, ok := payload[field]; !ok {
+			payload[field] = ""
+		}
+	}
+	if _, ok := payload["env_vars"]; !ok {
+		payload["env_vars"] = []any{}
+	}
+	if _, ok := payload["config_options"]; !ok {
+		payload["config_options"] = map[string]any{}
+	}
+}
+
 func projectJSON(value any, registry *settingscatalog.Registry, resourceType string, keys []string) map[string]any {
 	payload := map[string]any{}
 	encoded, err := json.Marshal(value)
@@ -888,6 +918,14 @@ func projectJSON(value any, registry *settingscatalog.Registry, resourceType str
 		return payload
 	}
 	_ = json.Unmarshal(encoded, &payload)
+	if resourceType == "agent_profile" {
+		projectProfileDefaults(payload)
+	}
+	if resourceType == "agent" {
+		if _, ok := payload["mcp_config_path"]; !ok {
+			payload["mcp_config_path"] = nil
+		}
+	}
 	if resourceType == "executor" || resourceType == "executor_profile" {
 		if _, owned := payload["owner_user_id"]; !owned {
 			payload["owner_user_id"] = nil
@@ -984,14 +1022,14 @@ func (s *settingsOperations) sanitizeSettingsValue(resourceType string, value an
 	if object, ok := decoded.(map[string]any); ok {
 		redactSettingsValues(object, s.registry, resourceType)
 		if resourceType == "agent" {
-			redactAgentProfileCollections(object)
+			redactAgentProfileCollections(object, s.registry)
 		}
 		return object
 	}
 	return decoded
 }
 
-func redactAgentProfileCollections(values map[string]any) {
+func redactAgentProfileCollections(values map[string]any, registry *settingscatalog.Registry) {
 	profiles, ok := values["profiles"].([]any)
 	if !ok {
 		return
@@ -1001,9 +1039,7 @@ func redactAgentProfileCollections(values map[string]any) {
 		if !ok {
 			continue
 		}
-		if envVars, exists := profile["env_vars"]; exists {
-			profile["env_vars"] = redactSensitiveValue(envVars)
-		}
+		redactSettingsValues(profile, registry, "agent_profile")
 	}
 }
 
@@ -1022,6 +1058,13 @@ func redactSettingsValues(values map[string]any, registry *settingscatalog.Regis
 			continue
 		}
 		if current, exists := lookupJSONPath(values, field.FieldPath); exists {
+			if resourceType == "agent_profile" && field.FieldPath == "provider_api_key_secret_id" && current == "" {
+				continue
+			}
+			if resourceType == "agent_profile_mcp" && field.FieldPath == "servers" {
+				redactMCPServers(current)
+				continue
+			}
 			_ = setJSONPath(values, field.FieldPath, redactSensitiveValue(current))
 		}
 	}
@@ -1042,6 +1085,16 @@ func setJSONPath(payload map[string]any, path string, value any) error {
 	}
 	current[parts[len(parts)-1]] = value
 	return nil
+}
+
+func redactMCPServers(value any) {
+	servers, _ := value.(map[string]any)
+	for name, raw := range servers {
+		def, _ := raw.(map[string]any)
+		kind, _ := def["type"].(string)
+		mode, _ := def["mode"].(string)
+		servers[name] = mcphandlers.MCPServerSummary{Type: mcpconfig.ServerType(kind), Mode: mcpconfig.ServerMode(mode), Redacted: true}
+	}
 }
 
 func redactSensitiveValue(value any) any {

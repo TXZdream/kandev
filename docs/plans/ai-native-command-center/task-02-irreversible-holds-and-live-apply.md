@@ -144,7 +144,24 @@ MCP server replacements through the dedicated tool and settings catalog
 require approval of the entire edit. The card lists server names and
 switch intent. Confirmation rejects stale documents, including concurrent
 creation of a previously absent configuration. Switch-only edits support
-undo without storing the server document in the journal.
+undo without storing the server document in the journal. The settings
+catalog lists profiles that support MCP. The dedicated tool and catalog
+return server names, types and modes and reject replay of these redacted
+summaries. A path clear travels through the dedicated tool as an explicit
+empty string and through settings as a nullable field.
+
+`TestProfileSettingsParity` exercises the composed agent catalog against
+both databases. A concrete profile rejects dynamic candidates before
+applying any sibling edits. A stale dynamic revision cannot rename its
+parent. Agent lists and individual profile responses redact environment
+values and provider key references. Generic reads distinguish a cleared
+provider reference from a configured one.
+
+Two shuffled runs of the targeted suite passed across six backend
+packages, including the task-session and external question transport
+fixtures. Desktop Chromium verified agent, profile and executor changes,
+task listing, movement, archive and deletion. Both desktop and mobile
+verified workflow Undo after a reload.
 
 Profile updates through either handler require catalog authorization.
 The dedicated MCP tool forwards name, model and automatic approval.

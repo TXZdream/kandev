@@ -181,3 +181,10 @@ func (r *Resolver) principalSurface(ctx context.Context, task *models.Task) (aut
 	}
 	return automationID, "", mcpprofile.SurfaceAutomation, nil
 }
+
+// AgentSettingsVisible limits a bound conversation to global settings
+// and the agent definitions and profiles owned by its own workspace.
+func AgentSettingsVisible(ctx context.Context, workspaceID string) bool {
+	principal, bound := PrincipalFromContext(ctx)
+	return !bound || workspaceID == "" || principal.WorkspaceID == workspaceID
+}

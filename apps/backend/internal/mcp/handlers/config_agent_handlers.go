@@ -6,21 +6,51 @@ import (
 	"encoding/json"
 	"errors"
 	"io"
+	"slices"
 	"strings"
 
 	agentsettingscontroller "github.com/kandev/kandev/internal/agent/settings/controller"
 	agentsettingsdto "github.com/kandev/kandev/internal/agent/settings/dto"
 	"github.com/kandev/kandev/internal/events"
 	"github.com/kandev/kandev/internal/events/bus"
+	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	ws "github.com/kandev/kandev/pkg/websocket"
 	"go.uber.org/zap"
 )
+
+const assistantRedactedValue = "[redacted]"
+
+func assistantProfile(profile agentsettingsdto.AgentProfileDTO) agentsettingsdto.AgentProfileDTO {
+	if profile.ProviderAPIKeySecretID != "" {
+		profile.ProviderAPIKeySecretID = assistantRedactedValue
+	}
+	profile.EnvVars = slices.Clone(profile.EnvVars)
+	for i := range profile.EnvVars {
+		if profile.EnvVars[i].Value != "" {
+			profile.EnvVars[i].Value = assistantRedactedValue
+		}
+	}
+	return profile
+}
+
+func redactAgentProfiles(agent *agentsettingsdto.AgentDTO) {
+	for i, profile := range agent.Profiles {
+		agent.Profiles[i] = assistantProfile(profile)
+	}
+}
 
 func (h *Handlers) handleListAgents(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 	resp, err := h.agentSettingsCtrl.ListAgents(ctx)
 	if err != nil {
 		h.logger.Error("failed to list agents", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to list agents", nil)
+	}
+	resp.Agents = slices.DeleteFunc(resp.Agents, func(a agentsettingsdto.AgentDTO) bool {
+		return a.WorkspaceID != nil && !mcpscope.AgentSettingsVisible(ctx, *a.WorkspaceID)
+	})
+	resp.Total = len(resp.Agents)
+	for i := range resp.Agents {
+		redactAgentProfiles(&resp.Agents[i])
 	}
 	return ws.NewResponse(msg.ID, msg.Action, resp)
 }
@@ -38,13 +68,12 @@ func (h *Handlers) handleUpdateAgent(ctx context.Context, msg *ws.Message) (*ws.
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeValidation, "agent_id is required", nil)
 	}
 
-	fields := map[string]json.RawMessage{}
-	if req.SupportsMCP != nil {
-		fields["supports_mcp"], _ = json.Marshal(*req.SupportsMCP)
+	var fields map[string]json.RawMessage
+	if err := msg.ParsePayload(&fields); err != nil {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "Invalid agent payload", nil)
 	}
-	if req.MCPConfigPath != nil {
-		fields["mcp_config_path"], _ = json.Marshal(*req.MCPConfigPath)
-	}
+	delete(fields, "agent_id")
+	_, pathSet := fields["mcp_config_path"]
 	prepared, err := h.prepareAgentUpdate(ctx, msg, settingsUpdateRequest{Target: agentTarget(req.AgentID), Changes: fields})
 	if err != nil || prepared.response != nil {
 		return prepared.response, err
@@ -52,13 +81,14 @@ func (h *Handlers) handleUpdateAgent(ctx context.Context, msg *ws.Message) (*ws.
 	agent, err := h.agentSettingsCtrl.UpdateAgent(prepared.ctx, agentsettingscontroller.UpdateAgentRequest{
 		ID:            req.AgentID,
 		SupportsMCP:   req.SupportsMCP,
-		MCPConfigPath: req.MCPConfigPath,
+		MCPConfigPath: req.MCPConfigPath, MCPConfigPathSet: pathSet,
 	})
 	if err != nil {
 		h.logger.Error("failed to update agent", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to update agent", nil)
 	}
 	prepared.commit()
+	redactAgentProfiles(agent)
 	return ws.NewResponse(msg.ID, msg.Action, agent)
 }
 
@@ -76,6 +106,10 @@ func (h *Handlers) handleListAgentProfiles(ctx context.Context, msg *ws.Message)
 		h.logger.Error("failed to get agent profiles", zap.Error(err))
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to get agent profiles", nil)
 	}
+	if agent.WorkspaceID != nil && !mcpscope.AgentSettingsVisible(ctx, *agent.WorkspaceID) {
+		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "Agent unavailable", nil)
+	}
+	redactAgentProfiles(agent)
 	return ws.NewResponse(msg.ID, msg.Action, map[string]interface{}{
 		"profiles": agent.Profiles,
 		"total":    len(agent.Profiles),
@@ -152,7 +186,7 @@ func (h *Handlers) handleCreateAgentProfile(ctx context.Context, msg *ws.Message
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to create agent profile: "+err.Error(), nil)
 	}
 	h.publishAgentProfileEvent(ctx, events.AgentProfileCreated, profile)
-	return ws.NewResponse(msg.ID, msg.Action, profile)
+	return ws.NewResponse(msg.ID, msg.Action, assistantProfile(*profile))
 }
 
 func (h *Handlers) handleDeleteAgentProfile(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
@@ -180,7 +214,7 @@ func (h *Handlers) handleDeleteAgentProfile(ctx context.Context, msg *ws.Message
 		return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, "Failed to delete agent profile: "+err.Error(), nil)
 	}
 	h.publishAgentProfileEvent(ctx, events.AgentProfileDeleted, profile)
-	return ws.NewResponse(msg.ID, msg.Action, profile)
+	return ws.NewResponse(msg.ID, msg.Action, assistantProfile(*profile))
 }
 
 // Resolve catalog keys before decoding the DTO so approval and execution
@@ -263,7 +297,7 @@ func (h *Handlers) applyAgentProfileUpdate(ctx context.Context, msg *ws.Message,
 	}
 	commitReceipt()
 	h.publishAgentProfileEvent(ctx, events.AgentProfileUpdated, profile)
-	return ws.NewResponse(msg.ID, msg.Action, profile)
+	return ws.NewResponse(msg.ID, msg.Action, assistantProfile(*profile))
 }
 
 // publishAgentProfileEvent publishes an agent profile event to the event bus.

@@ -141,7 +141,7 @@ You can undo a change to an agent’s MCP support switch. Setting or clearing th
 
 If a profile edit includes a command prefix, CLI flags, environment variables, dynamic routing or other settings without Undo, the Assistant waits for you to approve the whole request. For example, if you ask for a new name and a command prefix together, the name stays unchanged until you confirm. The card shows the affected fields and hides their values. Cancel and ask for a separate change if you only want part of the request.
 
-Replacing the MCP server list requires confirmation. The card shows the profile, any change to the MCP switch, and the names of servers to set or remove. Commands, environment variables and headers stay hidden. If the configuration changed after the request, ask the Assistant to prepare a new one.
+Replacing the MCP server list requires confirmation. The card shows the profile, any change to the MCP switch, and the names of servers to set or remove. The Assistant can list server names, types and modes. It cannot reuse this summary as a complete configuration. Commands, environment variables and headers stay hidden. To keep the current servers, ask the Assistant to change only the MCP switch. If the configuration changed after the request, ask the Assistant to prepare a new one.
 
 In task conversations, plugin tools that can write data or have no read-only declaration also wait for confirmation. Check the plugin and tool names. The card hides tool arguments. If the intended destination or changes are unclear, cancel and ask for details. Changing the plugin installation or its policy invalidates a pending confirmation.
 

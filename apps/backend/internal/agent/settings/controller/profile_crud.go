@@ -581,6 +581,9 @@ func (c *Controller) UpdateProfile(ctx context.Context, req UpdateProfileRequest
 		dynamic       *models.DynamicAgentProfile
 		dynamicRoutes []models.DynamicAgentRoute
 	)
+	if !isDynamic && req.Dynamic != nil {
+		return nil, fmt.Errorf("%w: routing candidates require a dynamic profile", ErrDynamicProfileRule)
+	}
 	if isDynamic && req.Dynamic != nil {
 		if req.Dynamic.Version <= 0 {
 			return nil, fmt.Errorf("dynamic profile version is required")

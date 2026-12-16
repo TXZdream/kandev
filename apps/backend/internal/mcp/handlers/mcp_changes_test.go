@@ -73,6 +73,17 @@ func TestMCPServerHoldProtectsPrivateValuesAndRejectsStaleApproval(t *testing.T)
 	require.NoError(t, err)
 	require.True(t, saved.Enabled)
 	require.Equal(t, private, saved.Servers["reports"].Command)
+	inventory, err := d.Dispatch(ctx, makeWSMessage(t, ws.ActionMCPGetMcpConfig, map[string]string{"profile_id": id}))
+	require.NoError(t, err)
+	require.Contains(t, string(inventory.Payload), "reports")
+	require.NotContains(t, string(inventory.Payload), private)
+	var summary struct {
+		Servers json.RawMessage `json:"servers"`
+	}
+	require.NoError(t, json.Unmarshal(inventory.Payload, &summary))
+	invalid, err := d.Dispatch(ctx, makeWSMessage(t, ws.ActionMCPUpdateMcpConfig, map[string]any{"profile_id": id, "servers": summary.Servers}))
+	require.NoError(t, err)
+	assertWSError(t, invalid, ws.ErrorCodeValidation)
 	stale, err := h.ConfirmHold(context.Background(), wsID, second)
 	require.NoError(t, err)
 	require.Equal(t, wfmodels.HoldStatusFailed, stale.Status)

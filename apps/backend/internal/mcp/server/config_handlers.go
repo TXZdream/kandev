@@ -157,7 +157,7 @@ func (s *Server) registerConfigAgentTools() {
 			mcp.WithDescription("Update an existing agent."),
 			mcp.WithString("agent_id", mcp.Required(), mcp.Description("The agent ID")),
 			mcp.WithBoolean("supports_mcp", mcp.Description("Whether the agent supports MCP")),
-			mcp.WithString("mcp_config_path", mcp.Description("Path to MCP config file")),
+			mcp.WithString("mcp_config_path", mcp.Description("Path to MCP config file. An empty string clears the saved path.")),
 		),
 		s.wrapHandler("update_agent_kandev", s.updateAgentHandler()),
 	)
@@ -204,7 +204,7 @@ func (s *Server) registerConfigMcpTools() {
 	)
 	s.mcpServer.AddTool(
 		mcp.NewTool("get_mcp_config_kandev",
-			mcp.WithDescription("Get MCP server configuration for an agent profile."),
+			mcp.WithDescription("List MCP server names, types, modes and profile enablement. Connection details are private. Do not resubmit this inventory as a replacement."),
 			mcp.WithString("profile_id", mcp.Required(), mcp.Description("The agent profile ID")),
 		),
 		s.wrapHandler("get_mcp_config_kandev", s.getMcpConfigHandler()),
@@ -214,7 +214,7 @@ func (s *Server) registerConfigMcpTools() {
 	}
 	s.mcpServer.AddTool(
 		mcp.NewTool("update_mcp_config_kandev",
-			mcp.WithDescription("Update MCP server configuration for an agent profile. Pass the full servers map."),
+			mcp.WithDescription("Update MCP configuration. Omit servers for a switch-only edit. Replacing servers requires complete definitions for the entire list."),
 			mcp.WithString("profile_id", mcp.Required(), mcp.Description("The agent profile ID")),
 			mcp.WithBoolean("enabled", mcp.Description("Whether MCP is enabled for this profile")),
 			mcp.WithObject("servers", mcp.Description("Full MCP servers map to set. Each key is a server name, value is the server configuration object.")),
@@ -482,7 +482,7 @@ func (s *Server) updateAgentHandler() server.ToolHandlerFunc {
 		if args := req.GetArguments(); args["supports_mcp"] != nil {
 			payload["supports_mcp"] = args["supports_mcp"]
 		}
-		if path := req.GetString("mcp_config_path", ""); path != "" {
+		if path, ok := req.GetArguments()["mcp_config_path"]; ok {
 			payload["mcp_config_path"] = path
 		}
 		return s.forwardToBackend(ctx, ws.ActionMCPUpdateAgent, payload)

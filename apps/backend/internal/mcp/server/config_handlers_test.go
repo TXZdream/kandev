@@ -702,6 +702,10 @@ func TestUpdateAgentHandler_Success(t *testing.T) {
 
 	assert.False(t, result.IsError)
 	assert.Equal(t, ws.ActionMCPUpdateAgent, backend.lastAction)
+	assert.NotContains(t, backend.lastPayload, "mcp_config_path")
+	result = callTool(t, s, "update_agent_kandev", map[string]any{"agent_id": "agent-1", "mcp_config_path": ""})
+	assert.False(t, result.IsError)
+	assert.Equal(t, map[string]any{"agent_id": "agent-1", "mcp_config_path": ""}, backend.lastPayload)
 }
 
 func TestUpdateAgentHandler_MissingAgentID(t *testing.T) {
