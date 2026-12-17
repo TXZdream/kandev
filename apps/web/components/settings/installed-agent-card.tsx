@@ -79,6 +79,7 @@ type Props = {
   /** Opens the install catalogue focused on a missing managed OpenCode runtime. */
   reinstallHref?: string;
   /** The agent's profiles sub-list, rendered inside the group card. */
+  locations?: ReactNode;
   children?: ReactNode;
 };
 
@@ -101,6 +102,7 @@ function safelyToggleCollapsedAgent(
 }
 
 function InstalledAgentIdentity({
+  hasWorker,
   agent,
   displayName,
   configured,
@@ -115,6 +117,7 @@ function InstalledAgentIdentity({
 }: {
   agent: AgentDiscovery;
   displayName: string;
+  hasWorker: boolean;
   configured: boolean;
   probing: boolean;
   authRequired: boolean;
@@ -135,7 +138,8 @@ function InstalledAgentIdentity({
         {configured && <Badge variant="outline">{t("agents:configured")}</Badge>}
         {/* Its profiles are still listed and editable below, so the card has to
             say why none of them can run. */}
-        {!agent.available && <NotInstalledBadge />}
+        {!agent.available && !hasWorker && <NotInstalledBadge />}
+        {hasWorker && agent.available && <Badge variant="outline">{t("executors:host")}</Badge>}
         <div className="ml-auto flex shrink-0 items-center gap-1">
           {probing && (
             <Tooltip>
@@ -354,6 +358,7 @@ export function InstalledAgentCard(props: Props) {
       >
         <div className="min-w-0 w-full md:w-auto md:flex-1">
           <InstalledAgentIdentity
+            hasWorker={!!props.locations}
             agent={agent}
             displayName={displayName}
             configured={configured}
@@ -390,6 +395,7 @@ export function InstalledAgentCard(props: Props) {
       </div>
       {/* Profiles area: full-bleed below the header, split off by a 1px border.
           Hidden while the card is collapsed. */}
+      {props.locations}
       <Collapsible open={!isCollapsed}>
         <CollapsibleContent>{children}</CollapsibleContent>
       </Collapsible>

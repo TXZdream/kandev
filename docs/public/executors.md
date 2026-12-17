@@ -164,6 +164,25 @@ the worker, request a cleanup challenge in Workers, feed it to
 `~/.local/bin/kandev-worker confirm-stop` and paste the signed response.
 Review local files under `~/.kandev-worker` before deleting any data.
 
+#### Find agents on a registered worker
+
+Open **Settings > Agents** and select the private workspace. Each agent
+lists its linked devices alongside any host installation. The worker
+reports tools on its PATH when connecting. Restart an idle worker after
+changing its tools. Refresh the page to see the new report.
+
+A supported tool gets an initial agent profile automatically. Reconnecting
+preserves custom profiles and leaves disabled or deliberately deleted
+profiles alone. If setup fails, retry from the device row. Open the device
+name to change its credential source. In native mode, sign in on the row.
+
+In **New Task**, select the device under **Executor** and choose a compatible
+agent profile. For example, choose the WSL device and Codex. The host does
+not need Codex. Sign-in verifies the account. Launching a task also requires
+the corresponding adapter and its dependencies in the worker sandbox, such
+as Node.js and npx for npm-based adapters. Check these on the device if
+startup fails. An offline worker cannot start a task.
+
 #### Sign in on a registered worker
 
 Managed credentials remain the default. To use a provider account on a

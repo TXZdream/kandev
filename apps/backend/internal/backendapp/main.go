@@ -3337,6 +3337,7 @@ func buildHTTPServer(
 	// auth is enabled and the database is unhealthy.
 	router.Use(requiredPersistenceMiddleware(requiredHealth))
 	workers := newWorkerAdministration(cfg, services, addCleanup)
+	workers.SetAgentDiscovery(func(id string) bool { a, ok := agentRegistry.Get(id); return ok && a.Enabled() }, agentSettingsController.EnsureWorkerAgent, services.Auth.IdentityForUser)
 	workers.MountTransport(router)
 	// Opt-in authentication. In disabled mode it only injects the synthetic
 	// single-user identity (behavior unchanged).

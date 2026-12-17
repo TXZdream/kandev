@@ -295,6 +295,10 @@ func exerciseWorker(t *testing.T, prefix, runtimePrefix string) {
 	token = auth.Token
 	workspace := filepath.Join(dir, h.resource.ResourceHandle, "workspace")
 	check(exec.Command("cp", "../../../../apps/backend/bin/mock-agent", filepath.Join(workspace, "mock-agent")).Run())
+	if prefix != "" {
+		check(os.Rename(filepath.Join(workspace, "mock-agent"), filepath.Join(workspace, "adapter")))
+		check(os.WriteFile(filepath.Join(workspace, "mock-agent"), []byte("#!/bin/sh\nset -eu\ntest -e \"$HOME/.codex/proof\"\ncommand -v codex >/workspace/worker-marker\nexec /workspace/adapter \"$@\"\n"), 0700))
+	}
 	var created struct {
 		ID   string
 		Port int
@@ -305,6 +309,7 @@ func exerciseWorker(t *testing.T, prefix, runtimePrefix string) {
 	check(e)
 	request("/health", "", 200)
 	if prefix != "" {
+		request("/api/v1/start", "{}", 200)
 		state, err := r.Auth(ctx, "installation", "workspace", "admin", id, wire.Auth{Agent: "codex", Action: "logout"})
 		check(err)
 		if state.State != "busy" {
@@ -333,6 +338,9 @@ func exerciseWorker(t *testing.T, prefix, runtimePrefix string) {
 	ws.Close()
 	ws, _, e = dialer.DialContext(ctx, "wss"+srv.URL[5:]+runtimePrefix+"/api/v1/agent/stream?stage=1", headers)
 	check(e)
+	if prefix != "" {
+		exercisePrompt(t, ws, workspace)
+	}
 	ws.Close()
 	disconnect()
 	for {
@@ -399,6 +407,44 @@ func exerciseWorker(t *testing.T, prefix, runtimePrefix string) {
 	}
 	request("/health", "", 403)
 	if _, e := os.Stat(filepath.Join(workspace, "proof.txt")); e != nil {
+		t.Fatal(e)
+	}
+}
+
+func exercisePrompt(t *testing.T, ws *websocket.Conn, workspace string) {
+	t.Helper()
+	if err := ws.SetReadDeadline(time.Now().Add(15 * time.Second)); err != nil {
+		t.Fatal(err)
+	}
+	for _, step := range []struct {
+		action  string
+		payload map[string]string
+	}{
+		{"agent.initialize", map[string]string{"client_name": "test", "client_version": "1.0.0"}},
+		{"agent.session.new", map[string]string{"cwd": "/workspace"}},
+		{"agent.prompt", map[string]string{"text": "hello"}},
+	} {
+		if err := ws.WriteJSON(map[string]any{"type": "request", "id": step.action, "action": step.action, "payload": step.payload}); err != nil {
+			t.Fatal(err)
+		}
+		for {
+			var msg struct {
+				ID, Type string
+				Payload  json.RawMessage
+			}
+			if err := ws.ReadJSON(&msg); err != nil {
+				t.Fatal(step.action, err)
+			}
+			if msg.ID != step.action {
+				continue
+			}
+			if msg.Type != "response" || strings.Contains(string(msg.Payload), `"success":false`) {
+				t.Fatalf("%s: %.220s", step.action, msg.Payload)
+			}
+			break
+		}
+	}
+	if _, e := os.Stat(filepath.Join(workspace, "worker-marker")); e != nil {
 		t.Fatal(e)
 	}
 }

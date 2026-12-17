@@ -8,6 +8,7 @@ import (
 	"embed"
 	"errors"
 	"fmt"
+	"github.com/kandev/kandev/internal/auth/authn"
 	"net/http"
 	"os"
 	"path/filepath"
@@ -45,6 +46,10 @@ func validPublicOrigin(origin string) bool {
 }
 
 type Manager struct {
+	ownerIdentity                  func(context.Context, string) (authn.Identity, bool)
+	seed                           func(context.Context, string) error
+	failed                         map[string][]string
+	enabledAgent                   func(string) bool
 	multiTenant                    bool
 	mu                             sync.Mutex
 	registry                       *plugins.Service
@@ -137,6 +142,7 @@ func (m *Manager) resume(ctx context.Context) {
 	}
 	r, err := managed.Open(m.dir, m.origin+managed.Prefix, rec.InstallationID, token)
 	if err == nil {
+		r.OnReport(m.onReport)
 		m.relay = r
 		m.installation = rec.InstallationID
 		m.pin = digest([]byte(rec.InstallationID + config))

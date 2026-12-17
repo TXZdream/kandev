@@ -8,6 +8,7 @@ import (
 	"os"
 	"os/exec"
 	"runtime"
+	"sync"
 	"time"
 
 	"github.com/kandev/kandev/internal/agent/agents"
@@ -515,7 +516,45 @@ func (c *Controller) updateExistingProfiles(ctx context.Context, profiles []*mod
 	return nil
 }
 
+// Serialize default creation across host discovery, capability probes and worker reconnects.
+var profileSeedMu sync.Mutex
+
+func (c *Controller) EnsureWorkerAgent(ctx context.Context, id string) error {
+	a, ok := c.agentRegistry.Get(id)
+	if !ok || !a.Enabled() {
+		return errors.New("worker agent disabled")
+	}
+	profileSeedMu.Lock()
+	defer profileSeedMu.Unlock()
+	existing, err := c.repo.GetAgentByName(ctx, id)
+	if err != nil && !errors.Is(err, sql.ErrNoRows) {
+		return err
+	}
+	if existing != nil {
+		profiles, e := c.repo.ListAgentProfiles(ctx, existing.ID)
+		if e != nil || len(profiles) > 0 {
+			return e
+		}
+		deleted, e := c.repo.HasDeletedAgentProfiles(ctx, existing.ID)
+		if e != nil || deleted {
+			return e
+		}
+	}
+	result := discovery.Availability{Name: id, SupportsMCP: true}
+	if existing != nil {
+		result.MCPConfigPath = existing.MCPConfigPath
+		result.SupportsMCP = existing.SupportsMCP
+	}
+	return c.syncDiscoveredAgent(ctx, result)
+}
+
 func (c *Controller) syncAgentFromDiscovery(ctx context.Context, result discovery.Availability) error {
+	profileSeedMu.Lock()
+	defer profileSeedMu.Unlock()
+	return c.syncDiscoveredAgent(ctx, result)
+}
+
+func (c *Controller) syncDiscoveredAgent(ctx context.Context, result discovery.Availability) error {
 	agentConfig, ok := c.agentRegistry.Get(result.Name)
 	if !ok {
 		// Agent detected on filesystem but not in registry (e.g. KANDEV_MOCK_AGENT=only

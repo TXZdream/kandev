@@ -19,6 +19,7 @@ import (
 )
 
 type Relay struct {
+	onReport      func(workspace, owner, device string)
 	authMu        sync.Mutex
 	db            *sql.DB
 	mu            sync.Mutex
@@ -154,6 +155,7 @@ func (r *Relay) connect(w http.ResponseWriter, req *http.Request) {
 			delete(r.live, h.ID)
 		}
 	}()
+	r.notifyReport(h.ID)
 	tick := time.NewTicker(15 * time.Second)
 	defer tick.Stop()
 	for {

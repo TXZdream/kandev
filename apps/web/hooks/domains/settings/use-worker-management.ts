@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from "react";
+import { useMemo, useCallback, useEffect, useRef, useState } from "react";
 import type { Executor } from "@/lib/types/http";
 import { useTranslation } from "react-i18next";
 import { ApiError, fetchJson } from "@/lib/api/client";
@@ -15,6 +15,9 @@ export type Machine = {
   linked: boolean;
   version: string;
   tools: string;
+  agents?: string[];
+  native?: boolean;
+  failed?: string[];
   profile?: string;
 };
 type Snapshot = {
@@ -34,7 +37,8 @@ type Snapshot = {
   gitlabProfile?: string;
 };
 export function useWorkerManagement(workspace: string) {
-  const [data, setData] = useState<Snapshot>();
+  const [snapshot, setSnapshot] = useState<{ workspace: string; data: Snapshot }>();
+  const data = snapshot?.workspace === workspace ? snapshot.data : undefined;
   const [error, setError] = useState<"private" | "failed">();
   const [busy, setBusy] = useState(false);
   const generation = useRef(0);
@@ -64,7 +68,7 @@ export function useWorkerManagement(workspace: string) {
           },
         );
         if (seq !== generation.current) return;
-        setData(snapshot);
+        setSnapshot({ workspace, data: snapshot });
         setError(undefined);
         if (["setup", "approve", "retry", "rename", "revoke"].includes(action)) {
           const catalog = await listExecutors({ cache: "no-store" });
@@ -73,7 +77,7 @@ export function useWorkerManagement(workspace: string) {
         return snapshot;
       } catch (e) {
         if (seq !== generation.current) return;
-        setData(undefined);
+        setSnapshot(undefined);
         setError(e instanceof ApiError && e.status === 403 ? "private" : "failed");
       } finally {
         if (seq === generation.current) {
@@ -109,7 +113,7 @@ function workerSelection(executors: Executor[], profile: string | null | undefin
         e.profiles?.some((p) => p.id === profile),
     )
     ?.profiles?.find((p) => p.id === profile);
-  if (!selected) return;
+  if (!selected?.id.split("-")[2]?.startsWith("5")) return;
   return { nativeId: selected.config?.auth_mode === "executor" ? selected.id : "" };
 }
 
@@ -122,36 +126,31 @@ export function useWorkerAvailability(
   const { t } = useTranslation();
   const selected = workerSelection(executors, profile);
   const key = selected && workspace ? workspace : "";
-  const [snapshot, setSnapshot] = useState<{ key: string; data: Snapshot }>();
-  useEffect(() => {
-    if (!key) return;
-    let active = true;
-    let timer: ReturnType<typeof setTimeout>;
-    const check = async () => {
-      try {
-        const data = await fetchJson<Snapshot>(
-          "/api/v1/workspaces/" + encodeURIComponent(key) + "/workers",
-          { cache: "no-store" },
-        );
-        if (active) setSnapshot({ key, data });
-      } catch {
-        if (active) setSnapshot(undefined);
-      } finally {
-        if (active) timer = setTimeout(check, 15000);
-      }
-    };
-    void check();
-    return () => {
-      active = false;
-      clearTimeout(timer);
-    };
-  }, [key]);
-  const readiness = useNativeReadiness(key, selected ? selected.nativeId : "", agent?.agent_name);
-  if (!key || snapshot?.key !== key || snapshot.data.mode !== "ready") return;
-  const device = snapshot.data.devices?.find((d) => d.profile === profile);
-  if (!device) return t("executors:workerPrivate");
-  if (device.state === "revoked") return t("gitlab:workerRevoked");
-  if (device.busy) return t("executors:workerBusy");
-  if (device.state !== "online") return t("gitlab:workerOffline");
-  return readiness;
+  const { data, error } = useWorkerManagement(key);
+  const device = selectedDevice(data, profile);
+  const native = selected ? selected.nativeId : "";
+  const readiness = useNativeReadiness(
+    key,
+    device?.state === "online" ? native : "",
+    agent?.agent_name,
+  );
+  const agents = useSupportedAgents(device, native);
+  if (!key) return {};
+  if (error) return { agents, reason: t("executors:workerFailed") };
+  if (!data) return { agents, reason: t("common:loading") };
+  if (!device) return { agents, reason: t("executors:workerPrivate") };
+  if (device.busy) return { agents, reason: t("executors:workerBusy") };
+  if (device.state !== "online") return { agents, reason: t("gitlab:workerOffline") };
+  return { agents, reason: readiness };
+}
+
+function useSupportedAgents(device: Machine | undefined, native: string) {
+  return useMemo(
+    () => device?.agents?.filter((id) => !native || id !== "opencode-acp") ?? [],
+    [device?.agents, native],
+  );
+}
+
+function selectedDevice(data: Snapshot | undefined, profile: string | null | undefined) {
+  return data?.devices?.find((d) => d.profile === profile);
 }

@@ -73,3 +73,10 @@ func TestWorkerAdminUsesHostOriginPolicy(t *testing.T) {
 		}
 	}
 }
+
+func TestWorkerAgentDiscovery(t *testing.T) {
+	got := workerAgents("codex bad codex agy claude gemini opencode", func(id string) bool { return id != "gemini" })
+	if strings.Join(got, ",") != "codex-acp,antigravity-acp,claude-acp,opencode-acp" {
+		t.Fatal(got)
+	}
+}

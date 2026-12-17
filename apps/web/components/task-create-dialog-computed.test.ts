@@ -198,6 +198,27 @@ describe("computeSelectedRepoCount", () => {
 });
 
 describe("filterCompatibleAgentProfiles", () => {
+  it("uses only the selected worker's adapters and native identity", () => {
+    const profiles = ["codex-acp", "claude-acp"].map((agent_name) => ({
+      agent_name,
+      id: agent_name,
+      label: agent_name,
+      agent_id: agent_name,
+      enabled: true,
+      cli_passthrough: false,
+    }));
+    const target = {
+      executor_type: "plugin_remote",
+      config: { auth_mode: "executor" },
+      workerAgents: ["codex-acp"],
+    } as unknown as ExecutorProfile;
+    expect(filterCompatibleAgentProfiles(profiles, target, true, [])).toEqual([profiles[0]]);
+    expect(filterCompatibleAgentProfiles(profiles, target, false, [])).toEqual([profiles[0]]);
+    expect(filterCompatibleAgentProfiles(profiles, { ...target, config: {} }, true, [])).toEqual(
+      [],
+    );
+  });
+
   it("removes disabled raw profiles before compatibility and autopick", () => {
     const profiles = [
       {

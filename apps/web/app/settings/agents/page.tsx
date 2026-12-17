@@ -1,5 +1,9 @@
 "use client";
 
+import {
+  WorkerAgentLocations,
+  useWorkerLocations,
+} from "@/components/settings/worker-agent-locations";
 import { useMemo, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { settingsActionClassName } from "@/components/settings/settings-control";
@@ -94,6 +98,7 @@ function agentCards(
   installedAgents: AgentDiscovery[],
   savedAgents: Agent[],
   discoveryOrder: DiscoveredAgent[],
+  names: Iterable<string>,
 ): AgentCard[] {
   const detected: AgentCard[] = installedAgents.map((agent) => ({
     key: agent.name,
@@ -114,16 +119,33 @@ function agentCards(
       },
       detected: false,
     }));
+  const cards = [...detected, ...orphans];
+  for (const name of names) {
+    if (cards.some((c) => c.key === name)) continue;
+    cards.push({
+      key: name,
+      detected: false,
+      agent: {
+        name,
+        available: false,
+        supports_mcp: true,
+        installation_paths: [],
+        matched_path: null,
+        mcp_config_path: null,
+      },
+    });
+  }
   // Rank by name against the same list the menu ranks against, so the two
   // surfaces cannot order the same agents differently.
   const ordered = orderAgentsForDisplay(
     discoveryOrder,
-    [...detected, ...orphans].map((card) => ({ name: card.agent.name, profiles: [], card })),
+    cards.map((card) => ({ name: card.agent.name, profiles: [], card })),
   );
   return ordered.map((entry) => entry.card);
 }
 
 function renderInstalledAgentCards({
+  locations,
   cards,
   savedAgentsByName,
   resolveDisplayName,
@@ -160,6 +182,7 @@ function renderInstalledAgentCards({
   | "handleRescan"
   | "onOpenRuntime"
 > & {
+  locations: ReturnType<typeof useWorkerLocations>;
   cards: AgentCard[];
   nativeCodexAvailable: boolean;
   requestProfileOrder: (agentId: string, profileIds: string[]) => void;
@@ -169,6 +192,11 @@ function renderInstalledAgentCards({
       {cards.map(({ key, agent, detected }) => (
         <InstalledAgentCard
           key={key}
+          locations={
+            locations.groups.has(agent.name) ? (
+              <WorkerAgentLocations agent={agent.name} locations={locations} />
+            ) : undefined
+          }
           agent={agent}
           savedAgent={savedAgentsByName.get(agent.name)}
           displayName={resolveDisplayName(agent.name)}
@@ -236,7 +264,8 @@ function InstalledAgentsSection({
   // whose CLI happened to be absent. Undetected agents still render, via a
   // synthetic discovery record, so their profiles never vanish; they just keep
   // their rank. The settings menu ranks the same way — see `agent-display-order`.
-  const cards = agentCards(installedAgents, savedAgents, discoveryOrder);
+  const locations = useWorkerLocations(canManage);
+  const cards = agentCards(installedAgents, savedAgents, discoveryOrder, locations.groups.keys());
   const dynamicAgent = savedAgentsByName.get(DYNAMIC_AGENT_NAME);
 
   return (
@@ -247,11 +276,15 @@ function InstalledAgentsSection({
         <InstalledAgentsHeader
           rescanning={rescanning}
           onOpenTuiDialog={canManage ? () => setTuiDialogOpen(true) : undefined}
-          onRescan={() => void handleRescan()}
+          onRescan={() => {
+            void locations.refresh();
+            void handleRescan();
+          }}
         />
       }
       contentClassName="space-y-4 divide-y-0"
     >
+      {locations.toolbar}
       <DynamicAgentsCard agent={dynamicAgent} />
 
       {cards.length === 0 && (
@@ -272,6 +305,7 @@ function InstalledAgentsSection({
       )}
 
       {renderInstalledAgentCards({
+        locations,
         cards,
         savedAgentsByName,
         resolveDisplayName,

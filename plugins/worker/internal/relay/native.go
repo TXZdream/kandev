@@ -16,7 +16,10 @@ import (
 var codePattern = regexp.MustCompile(`^[A-Z0-9]{4,6}-[A-Z0-9]{4,6}$`)
 var tokenPattern = regexp.MustCompile("^[a-f0-9]{64}$")
 
-type NativeLaunch struct{ Installation, Device, Profile, Operation, Task, Session, Digest, Agent string }
+type NativeLaunch struct {
+	Installation, Device, Profile, Operation, Task, Session, Digest, Agent string
+	ManagedCredentials                                                     bool
+}
 
 func (r *Relay) Auth(ctx context.Context, installation, ws, owner, id string, q wire.Auth) (wire.AuthState, error) {
 	if q.Agent == "" || wire.NativeAgent(q.Agent) != q.Agent {

@@ -123,6 +123,7 @@ export function buildDialogFormBodyProps(
     // applying a set writes fs.repositories just as they would.
     repositorySets: repoLocked ? undefined : setup.repositorySets,
     isLocalExecutor: computed.isLocalExecutor,
+    workerReason: computed.workerReason,
     agentCompatState: computed.agentCompatState,
     selectedAgentProfileName: computed.selectedAgentProfileName,
     effectiveWorkflowName: resolveWorkflowName(setup.workflows, computed.effectiveWorkflowId),

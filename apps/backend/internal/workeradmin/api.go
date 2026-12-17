@@ -79,14 +79,11 @@ func (m *Manager) inventory(ctx context.Context, s scope, out gin.H) error {
 	if err != nil {
 		return err
 	}
-	for i, d := range devices {
-		profile, e := m.tasks.GetExecutorProfile(ctx, taskservice.ManagedWorkerID(d.ID))
-		if e == nil && profile.OwnerUserID == s.owner && profile.Config[deviceKey] == d.ID {
-			devices[i].Profile = profile.ID
-			devices[i].Name = profile.Name
-		}
+	rows := make([]agentMachine, 0, len(devices))
+	for _, d := range devices {
+		rows = append(rows, m.project(ctx, s, d))
 	}
-	out["devices"] = devices
+	out["devices"] = rows
 	if m.gitlab != nil {
 		cfg, e := m.gitlab.GetConfigForWorkspace(ctx, s.workspace)
 		if e == nil && cfg != nil {
@@ -131,7 +128,7 @@ func (m *Manager) mutate(ctx context.Context, s scope, action string, in request
 }
 
 func (m *Manager) change(ctx context.Context, s scope, action string, in request, d managed.Machine, out gin.H) error {
-	if d.State == "revoked" {
+	if d.State == revokedState {
 		return m.cleanup(action, d.ID, in.Receipt, out)
 	}
 	if action == "revoke" {
@@ -151,15 +148,13 @@ func (m *Manager) change(ctx context.Context, s scope, action string, in request
 		_, err = m.tasks.UpdateExecutorProfile(ctx, id, &taskservice.UpdateExecutorProfileRequest{Name: &name})
 		return err
 	case "retry":
-		if err != nil {
-			if d.Linked {
-				return errDenied
-			}
-			if err = m.create(ctx, s, d); err != nil {
-				return err
-			}
+		return m.linkDevice(ctx, s, d, err != nil)
+	case "profiles":
+		if err != nil || !d.Linked {
+			return errDenied
 		}
-		return m.relay.Linked(s.workspace, s.owner, d.ID)
+		m.seedDevice(ctx, s, d)
+		return nil
 	}
 	return errDenied
 }
@@ -206,4 +201,21 @@ func bindMutation(c *gin.Context, in *request) bool {
 		return false
 	}
 	return true
+}
+
+func (m *Manager) linkDevice(ctx context.Context, s scope, d managed.Machine, missing bool) error {
+	if missing {
+		if d.Linked {
+			return errDenied
+		}
+		if err := m.create(ctx, s, d); err != nil {
+			return err
+		}
+	}
+	if err := m.relay.Linked(s.workspace, s.owner, d.ID); err != nil {
+		return err
+	}
+	d.Linked = true
+	m.seedDevice(ctx, s, d)
+	return nil
 }

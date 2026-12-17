@@ -1,5 +1,6 @@
 "use client";
 
+import { useWorkerAvailability } from "@/hooks/domains/settings/use-worker-management";
 import { useMemo } from "react";
 import type { ExecutorProfile } from "@/lib/types/http";
 import type {
@@ -130,15 +131,19 @@ export function computeSelectedRepoCount(fs: DialogFormState): number {
 /** Filter raw store profiles before executor compatibility or autopick runs. */
 export function filterCompatibleAgentProfiles(
   agentProfiles: AgentProfileOption[],
-  selectedExecutorProfile: ExecutorProfile | null,
+  selectedExecutorProfile: (ExecutorProfile & { workerAgents?: string[] }) | null,
   authLoaded: boolean,
   authSpecs: RemoteAuthSpec[],
   dynamicRoutingEnabled = true,
 ): AgentProfileOption[] {
-  const selectable = agentProfiles.filter((profile) =>
-    isSelectableAgentProfile(profile, dynamicRoutingEnabled),
+  const supported = selectedExecutorProfile?.workerAgents;
+  const selectable = agentProfiles.filter(
+    (profile) =>
+      isSelectableAgentProfile(profile, dynamicRoutingEnabled) &&
+      (!supported || supported.includes(profile.agent_name)),
   );
   if (!selectedExecutorProfile || !authLoaded) return selectable;
+  if (supported && selectedExecutorProfile.config?.auth_mode === "executor") return selectable;
   return selectable.filter((profile) =>
     isAgentConfiguredOnExecutor(profile, selectedExecutorProfile, authSpecs),
   );
@@ -190,6 +195,7 @@ export function computeAgentCompatState(input: AgentCompatInput): AgentCompatSta
 }
 
 type AgentSelectionInput = {
+  workerAgents?: string[];
   /** Effective selection: the user's pick or the workflow override. */
   agentProfileId: string;
   agentProfiles: DialogComputedArgs["agentProfiles"];
@@ -215,12 +221,21 @@ function useExecutorProfileCompat(
   const compatibleAgentProfiles = useMemo(() => {
     return filterCompatibleAgentProfiles(
       agentProfiles,
-      selectedExecutorProfile,
+      selectedExecutorProfile
+        ? { ...selectedExecutorProfile, workerAgents: selection.workerAgents }
+        : null,
       authLoaded,
       authSpecs,
       dynamicRoutingEnabled,
     );
-  }, [agentProfiles, selectedExecutorProfile, authSpecs, authLoaded, dynamicRoutingEnabled]);
+  }, [
+    agentProfiles,
+    selectedExecutorProfile,
+    authSpecs,
+    authLoaded,
+    dynamicRoutingEnabled,
+    selection.workerAgents,
+  ]);
   // The agent column renders per state and the submit gate reads the derived
   // boolean, so both "no compatible agent at all" and "selected agent is not
   // compatible" block submission while only the former hides the selector.
@@ -260,6 +275,27 @@ function useExecutorProfileCompat(
     agentCompatState,
     selectedAgentProfileName,
   };
+}
+
+function useDialogSources(fs: DialogFormState, executors: DialogComputedArgs["executors"]) {
+  const firstRemoteUrl = fs.remoteRepos[0]?.url.trim() ?? "";
+  const hasRepositorySelection = computeHasRepositorySelection(fs);
+  // Branch options are only used by the URL-mode flow now (the chip's branch
+  // pill loads branches per-repo). Keep the computed value but always feed it
+  // the URL branches when in URL mode — sourced from the per-URL hook cache.
+  const branchOptions = useBranchOptions(
+    fs.useRemote ? fs.branchesByUrl.branches(firstRemoteUrl) : [],
+  );
+  const allExecutorProfiles = useMemo<ExecutorProfile[]>(() => {
+    return executors.flatMap((executor) =>
+      (executor.profiles ?? []).map((p) => ({
+        ...p,
+        executor_type: p.executor_type ?? executor.type,
+        executor_name: p.executor_name ?? executor.name,
+      })),
+    );
+  }, [executors]);
+  return { hasRepositorySelection, branchOptions, allExecutorProfiles };
 }
 
 export function useDialogComputed({
@@ -306,38 +342,32 @@ export function useDialogComputed({
     snapshots,
   });
   const workspaceDefaults = workspaceId ? workspaces.find((ws) => ws.id === workspaceId) : null;
-  const firstRemoteUrl = fs.remoteRepos[0]?.url.trim() ?? "";
-  const hasRepositorySelection = computeHasRepositorySelection(fs);
-  // Branch options are only used by the URL-mode flow now (the chip's branch
-  // pill loads branches per-repo). Keep the computed value but always feed it
-  // the URL branches when in URL mode — sourced from the per-URL hook cache.
-  const branchOptions = useBranchOptions(
-    fs.useRemote ? fs.branchesByUrl.branches(firstRemoteUrl) : [],
+  const { hasRepositorySelection, branchOptions, allExecutorProfiles } = useDialogSources(
+    fs,
+    executors,
   );
-  const allExecutorProfiles = useMemo<ExecutorProfile[]>(() => {
-    return executors.flatMap((executor) =>
-      (executor.profiles ?? []).map((p) => ({
-        ...p,
-        executor_type: p.executor_type ?? executor.type,
-        executor_name: p.executor_name ?? executor.name,
-      })),
-    );
-  }, [executors]);
-  // Gate only runtimes whose launch path cannot project sibling repositories.
-  // Count BOTH workspace/local rows AND remote-URL rows (each non-empty row is
-  // a distinct repo the task will operate on) so a 2-row Remote selection
-  // applies the same capability check.
+  // Apply the same multi-repository gate to local paths and remote URLs.
   const selectedRepoCount = computeSelectedRepoCount(fs);
-  const isMultiRepoSelection = selectedRepoCount > 1;
   // Use the effective agent ID (form value OR the workflow-locked override)
   // so the compatibility gate catches the override case too — passing the
   // raw fs.agentProfileId would let workflow-locked sessions slip past with
   // an empty selection.
+  const worker = useWorkerAvailability(
+    open ? workspaceId : undefined,
+    fs.executorProfileId,
+    executors,
+    agentProfiles.find((p) => p.id === effectiveAgentProfileId),
+  );
   const exec = useExecutorProfileCompat(
     allExecutorProfiles,
     fs.executorProfileId,
-    { agentProfileId: effectiveAgentProfileId, agentProfiles, workflowAgentLocked },
-    pickExecutorDisabledReason(fs.noRepository, isMultiRepoSelection),
+    {
+      agentProfileId: effectiveAgentProfileId,
+      agentProfiles,
+      workflowAgentLocked,
+      workerAgents: worker.agents,
+    },
+    pickExecutorDisabledReason(fs.noRepository, selectedRepoCount > 1),
   );
   const agentProfileOptions = useAgentProfileOptions(
     exec.compatibleAgentProfiles,
@@ -353,7 +383,6 @@ export function useDialogComputed({
   // labels missing the model badge.
   const agentProfilesLoading =
     open && (!settingsData.agentsLoaded || !settingsData.capabilitiesLoaded);
-  const executorsLoading = open && !settingsData.executorsLoaded;
   return {
     isPassthroughProfile,
     effectiveWorkflowId,
@@ -367,7 +396,7 @@ export function useDialogComputed({
     isLocalExecutor,
     headerRepositoryOptions,
     agentProfilesLoading,
-    executorsLoading,
+    executorsLoading: open && !settingsData.executorsLoaded,
     workflowAgentLocked,
     workflowAgentProfileId,
     effectiveAgentProfileId,
@@ -376,6 +405,7 @@ export function useDialogComputed({
     authLoaded: exec.authLoaded,
     noCompatibleAgent: exec.noCompatibleAgent,
     agentCompatState: exec.agentCompatState,
+    workerReason: worker.reason,
     selectedAgentProfileName: exec.selectedAgentProfileName,
   };
 }

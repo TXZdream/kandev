@@ -319,6 +319,8 @@ func (r *ProfileReconciler) reconcileAgent(ctx context.Context, ag agents.Agent)
 		return
 	}
 
+	profileSeedMu.Lock()
+	defer profileSeedMu.Unlock()
 	dbAgent, err := r.ensureDBAgent(ctx, ag)
 	if err != nil {
 		r.logReconcileError("reconcile: ensure db agent failed", err,

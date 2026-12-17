@@ -151,13 +151,15 @@ function ActionDialog({
   );
 }
 
-function RuntimeRow({
+export function RuntimeRow({
+  compact,
   workspace,
   id,
   agent,
 }: {
   workspace: string;
   id: string;
+  compact?: boolean;
   agent: keyof typeof tools;
 }) {
   const { t } = useTranslation();
@@ -171,9 +173,9 @@ function RuntimeRow({
   );
   const open = (dialog === "login" && waiting) || (dialog === "logout" && !!value.generation);
   return (
-    <div className="flex flex-wrap items-center justify-between gap-2 py-3">
+    <div className="flex min-w-0 flex-wrap items-center justify-between gap-2 py-1">
       <div>
-        <div className="font-medium">{tools[agent]}</div>
+        {!compact && <div className="font-medium">{tools[agent]}</div>}
         <div role="status" className="text-sm text-muted-foreground">
           {label}
         </div>

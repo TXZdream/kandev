@@ -1,4 +1,6 @@
 "use client";
+import Link from "@/components/routing/app-link";
+import { executorProfileSettingsPath } from "@/lib/settings/executor-settings-routes";
 import { TaskCreateBuiltinPackages } from "./task-create-builtin-packages";
 
 import {
@@ -143,6 +145,14 @@ function CreateModeBody(props: DialogFormBodyProps) {
         onComposerSubmit={props.onComposerSubmit}
       />
       <CreateModeAgentSelectors {...props} />
+      {props.workerReason && !isTaskStarted && (
+        <Link
+          className="text-xs text-primary underline underline-offset-4"
+          href={executorProfileSettingsPath(props.fs.executorProfileId)}
+        >
+          {props.workerReason}
+        </Link>
+      )}
       {props.bottomSlot}
     </>
   );

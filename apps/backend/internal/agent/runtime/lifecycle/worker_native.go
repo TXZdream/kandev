@@ -17,20 +17,21 @@ type nativeWorkerPreparer interface {
 func (r *PluginRemoteExecutor) prepareNativeWorker(ctx context.Context, launch *pluginExecutorLaunchState) error {
 	req := launch.request
 	p := launch.profile
-	if p.Provider.Identity != "plugin:kandev-plugin-worker:worker" || !executorOwnsAgentAuth(req) {
+	if p.Provider.Identity != "plugin:kandev-plugin-worker:worker" || p.ProfileID != managed.ProfileID(p.Config["worker_id"]) {
 		return nil
 	}
 	op := launch.operationContext
 	prepare, ok := r.operations.(nativeWorkerPreparer)
-	if !ok || req.LLMProxy != nil {
+	native := executorOwnsAgentAuth(req)
+	if !ok || (native && req.LLMProxy != nil) {
 		return errors.New("native worker authentication unavailable")
 	}
 	err := prepare.PrepareNativeWorker(ctx, managed.NativeLaunch{
-		Installation: p.Provider.InstallationID, Device: p.Config["worker_id"], Profile: p.ProfileID, Operation: op.OperationId,
+		ManagedCredentials: !native, Installation: p.Provider.InstallationID, Device: p.Config["worker_id"], Profile: p.ProfileID, Operation: op.OperationId,
 		Task: op.TaskId, Session: op.SessionId, Digest: op.InputDigest, Agent: agentTypeFromReq(req),
 	})
 	if err != nil {
-		return errors.New("sign in on the selected worker before starting a task")
+		return errors.New("check the selected worker, agent installation and sign-in before starting a task")
 	}
 	return nil
 }

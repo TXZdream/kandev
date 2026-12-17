@@ -321,6 +321,7 @@ export type DialogComputedValues = {
   /** Compatibility state of the effective agent profile with the selected executor profile. */
   agentCompatState: AgentCompatState;
   /** Label of the effective agent profile (null when none is selected or it is unknown). */
+  workerReason?: string;
   selectedAgentProfileName: string | null;
   /** Subset of agent profiles that pass the executor's auth-credential check. See `StoreSelections.compatibleAgentProfiles`. */
   compatibleAgentProfiles: AgentProfileOption[];
@@ -761,6 +762,7 @@ export type DialogFormBodyProps = {
    * branch for local execution; fresh-branch mode unlocks it).
    */
   isLocalExecutor: boolean;
+  workerReason?: string;
   agentCompatState: AgentCompatState;
   /** Label of the effective agent profile, for the incompatible-agent note. */
   selectedAgentProfileName: string | null;

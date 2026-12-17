@@ -187,3 +187,16 @@ func (r *Relay) report(h wire.Hello) {
 	}
 	r.db.Exec("INSERT OR REPLACE INTO reports VALUES(?,?,?)", h.ID, h.Version, strings.Join(tools, " "))
 }
+
+// OnReport installs a host observer before exposing the managed listener.
+func (r *Relay) OnReport(fn func(workspace, owner, device string)) { r.onReport = fn }
+
+func (r *Relay) notifyReport(id string) {
+	if r.onReport == nil {
+		return
+	}
+	var ws, owner string
+	if err := r.db.QueryRow("SELECT workspace,owner FROM pairing WHERE device=? AND linked=1", id).Scan(&ws, &owner); err == nil {
+		r.onReport(ws, owner, id)
+	}
+}

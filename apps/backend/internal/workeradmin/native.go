@@ -3,6 +3,7 @@ package workeradmin
 import (
 	"context"
 	"net/http"
+	"slices"
 
 	"github.com/gin-gonic/gin"
 	"github.com/kandev/kandev/internal/auth/authn"
@@ -26,7 +27,7 @@ func (m *Manager) native(c *gin.Context, s scope, in request) {
 		return
 	}
 	p, e := m.tasks.GetExecutorProfile(ctx, in.ID)
-	if e != nil || p.OwnerUserID != s.owner || p.ID != managed.ProfileID(p.Config[deviceKey]) || p.Config["auth_mode"] != "executor" {
+	if e != nil || p.OwnerUserID != s.owner || p.ID != managed.ProfileID(p.Config[deviceKey]) || p.Config["auth_mode"] != nativeMode {
 		c.AbortWithStatus(http.StatusForbidden)
 		return
 	}
@@ -54,12 +55,31 @@ func (m *Manager) prepareNative(ctx context.Context, l managed.NativeLaunch) err
 		return errDenied
 	}
 	p, e := m.tasks.GetExecutorProfile(ctx, l.Profile)
-	if e != nil || p.Config[deviceKey] != l.Device || p.Config["auth_mode"] != "executor" {
+	if e != nil || p.Config[deviceKey] != l.Device || l.Profile != managed.ProfileID(l.Device) || (p.Config["auth_mode"] == nativeMode) == l.ManagedCredentials {
 		return errDenied
 	}
 	task, e := m.tasks.GetTask(ctx, l.Task)
 	if e != nil || !m.tasks.PrivateWorkerWorkspace(ctx, task.WorkspaceID, p.OwnerUserID) {
 		return errDenied
 	}
-	return r.PrepareNative(ctx, task.WorkspaceID, p.OwnerUserID, l)
+	return m.checkDevice(ctx, r, scope{task.WorkspaceID, p.OwnerUserID}, l)
+}
+func (m *Manager) checkDevice(ctx context.Context, r *managed.Server, s scope, l managed.NativeLaunch) error {
+	devices, e := r.Machines(s.workspace, s.owner)
+	if e != nil {
+		return errDenied
+	}
+	for _, d := range devices {
+		if d.ID != l.Device || !d.Linked || d.State != "online" {
+			continue
+		}
+		if !slices.Contains(workerAgents(d.Tools, m.enabledAgent), l.Agent) {
+			return errDenied
+		}
+		if l.ManagedCredentials {
+			return nil
+		}
+		return r.PrepareNative(ctx, s.workspace, s.owner, l)
+	}
+	return errDenied
 }
