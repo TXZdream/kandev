@@ -383,6 +383,7 @@ export type AppState = KanbanSlice & {
   syncQuickChatSessions: UIA["syncQuickChatSessions"];
   upsertQuickChatSessionFromEvent: UIA["upsertQuickChatSessionFromEvent"];
   removeQuickChatSessionsForTask: UIA["removeQuickChatSessionsForTask"];
+  acknowledgeQuickChatResult: UIA["acknowledgeQuickChatResult"];
   markQuickChatUnseenIdle: UIA["markQuickChatUnseenIdle"];
   recordQuickChatSettled: UIA["recordQuickChatSettled"];
   removeQuickChatSession: UIA["removeQuickChatSession"];

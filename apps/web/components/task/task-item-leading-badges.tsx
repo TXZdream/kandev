@@ -9,7 +9,7 @@ import { TaskAutopilotIcon } from "@/components/task/task-autopilot-icon";
 import type { TaskPriority } from "@/lib/types/http";
 import { TaskContributionIcons } from "./task-contribution-icons";
 import { TaskPriorityIndicator } from "./task-priority-indicator";
-import { TaskUnreadDot } from "./task-unread-dot";
+import { TaskUpdateIndicator } from "@/components/task/task-updates";
 
 export function TaskItemLeadingBadges({
   autopilot,
@@ -48,7 +48,7 @@ export function TaskItemLeadingBadges({
       ) : null}
       {issueInfo && <IssueTaskIcon issueInfo={issueInfo} />}
       {agentErrorMessage && <TaskAgentErrorIcon message={agentErrorMessage} />}
-      {hasUnreadMessages && <TaskUnreadDot />}
+      {taskId && <TaskUpdateIndicator id={taskId} sidebarUnread={hasUnreadMessages ?? false} />}
     </>
   );
 }

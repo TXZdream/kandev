@@ -30,6 +30,7 @@ test("opens the phone picker and delivers the opening prompt", async ({
   );
   try {
     const dialog = await openMobileQuickChatSetup(testPage);
+    await dialog.getByTestId("quick-chat-sheet-handle").tap();
     await expect
       .poll(async () => {
         const box = await dialog.boundingBox();

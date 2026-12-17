@@ -1,5 +1,6 @@
 "use client";
 
+import { useViewedTask } from "@/components/task/task-updates";
 import { useAppStore } from "@/components/state-provider";
 import { TaskCommands } from "@/components/task-commands";
 import { useCallback, useEffect, useMemo, useState } from "react";
@@ -121,6 +122,7 @@ export function TaskThread({
   const isArchived = task.archived_at != null;
   const archived = useMemo(() => ({ isArchived }), [isArchived]);
   const showingDetails = view === "details";
+  useViewedTask(task.id, showingDetails ? null : sessionId);
   return (
     <TaskArchivedProvider value={archived}>
       <TaskLaunchErrorProvider

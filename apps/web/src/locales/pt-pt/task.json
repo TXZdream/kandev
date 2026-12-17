@@ -1653,6 +1653,8 @@
   "taskCount_other": "{{count}} tarefas",
   "taskDetails": "Detalhes da tarefa",
   "taskHasAnAgentError": "A tarefa tem um erro de agente",
+  "taskStatusChanged": "O estado da tarefa mudou",
+  "taskHasBothUpdates": "A tarefa tem mensagens por ler e uma mudança de estado",
   "taskHasUnreadMessages": "A tarefa tem mensagens não lidas",
   "taskLinkCopied": "Ligação da tarefa copiada",
   "taskName": "Nome da tarefa",

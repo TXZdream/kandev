@@ -3,6 +3,7 @@ status: current
 system: ui
 requirements:
   - REQ-UI-TASK-NAVIGATION-001
+  - REQ-UI-TASK-NAVIGATION-002
 ---
 
 # Task navigation system design
@@ -18,6 +19,7 @@ identity and dependency semantics remain in the task system.
 | Requirement | Design sections |
 | --- | --- |
 | REQ-UI-TASK-NAVIGATION-001 | URL authority, Link authority, Enforcement, Responsive behavior |
+| REQ-UI-TASK-NAVIGATION-002 | In-place task conversation |
 
 ## URL authority
 
@@ -118,3 +120,52 @@ thin wrapper and lint enforcement addresses these distinct failure modes.
 ## Implementation plans
 
 - [Task link navigation](../../../plans/task-link-navigation/plan.md)
+
+## In-place task conversation
+
+Limit the new activation policy to the four listed origins. Keep `linkToTask` as
+the canonical destination. Route unmodified primary clicks and equivalent keyboard
+actions through one shell command accepting workspace, task, optional session and
+return-focus target. Use `tasks-page-client.tsx` row activation, `useSidebarTaskSelection`,
+TodayTaskRow and other Today task links, and the board's preview callback.
+Check nested controls, drag and default prevention before claiming an event.
+Do not intercept application-wide TaskLink, Office editing or explicit full-page links.
+
+### Host and lifecycle
+
+Extend the existing shell right-panel owner in `assistant-panel-host.tsx` with a
+task target. Reuse `RightSidePanel` fluid layout and the board's width constraints.
+Start at about half available width, reserving source space. When split minima
+cannot fit, switch to a dismissible right drawer or the existing phone sheet
+pattern. Keep the source tree stable. Reuse the single active-surface close
+guard and park drafts before switching between Assistant and tasks.
+A task is never added to Quick Chat history. No second board preview may mount.
+
+Extract the existing TaskThread content from full-route dependencies and supply
+panel close and maximize callbacks. Reuse session resolution, composer, activity,
+decisions and Details. Migrate the existing board preview's URL handling, step
+actions, menu guards, session focus and resize behavior to this owner. Preserve
+supported board preview links and avoid duplicate ensure-session calls.
+Use existing task/session data and authorization. Do not create an execution
+on a selection that currently requires manual start. Resolve an explicit session
+first, then actionable or unread session evidence where unambiguous, otherwise
+use the task's normal selection. Validate ownership before attaching the composer.
+
+### Navigation and recovery
+
+Keep the origin URL and put a transient panel entry in router history on first
+open. Merge existing history state. Replace that entry on task changes. Back
+closes it, Forward revalidates ownership, and explicit close unwinds only a
+matching entry. Preserve existing board URL parameters via its URL adapter.
+Maximize navigates to the canonical task/session URL. Return to the exact source
+when leaving it. Preserve scroll and focus on the invoking row or list fallback.
+Mobile Back first consumes nested controls and then dismisses the sheet.
+Keyboard resize keeps the composer above the safe area. Retain one transcript
+owner across breakpoint changes.
+
+Key asynchronous work by workspace, task, session and current selection generation.
+Invalidate stale loads on switch, close, deletion and workspace change. Hide prior
+content immediately. Show a localized retry or unavailable state within the panel.
+Only a visible resolved transcript advances read state. Do not clear a decision
+on view. Keep existing task diagnostics and avoid logging transcript data.
+No change to saved task records, route permissions or remote execution contracts.

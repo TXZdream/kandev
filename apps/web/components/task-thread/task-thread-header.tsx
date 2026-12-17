@@ -1,5 +1,7 @@
 "use client";
 
+import { useContext } from "react";
+import { InTaskPanel } from "@/components/task/task-conversation-context";
 import { linkToTaskOverview } from "@/lib/links";
 import { IconChevronLeft } from "@tabler/icons-react";
 import { useTranslation } from "react-i18next";
@@ -70,7 +72,7 @@ function TaskThreadViewSwitch({
             data-testid={`task-thread-tab-${option}`}
             onClick={() => onViewChange(option)}
             className={cn(
-              "h-6 cursor-pointer rounded-sm px-2.5 text-xs font-medium transition-colors outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11",
+              "h-6 cursor-pointer rounded-sm px-2.5 text-xs font-medium transition-colors motion-reduce:transition-none outline-none focus-visible:ring-2 focus-visible:ring-ring pointer-coarse:min-h-11",
               active
                 ? "bg-background text-foreground shadow-xs"
                 : "text-muted-foreground hover:text-foreground",
@@ -106,6 +108,7 @@ export function TaskThreadHeader({
 }) {
   const { t } = useTranslation();
   const { isMobile } = useResponsiveBreakpoint();
+  const inPanel = useContext(InTaskPanel);
   const boardRow = useTaskActionsMenuBoardRow(task);
   const isArchived = task.archived_at != null;
   const hasSessions = useTaskSessions(task.id).sessions.length > 0;
@@ -126,19 +129,21 @@ export function TaskThreadHeader({
       data-testid="task-thread-header"
     >
       <div className="flex min-w-0 items-center gap-2">
-        <Link
-          href={linkToTaskOverview({ workspaceId: task.workspace_id })}
-          className={`-ml-1 inline-flex shrink-0 items-center gap-0.5 rounded-sm px-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 ${TOUCH}`}
-          data-testid="task-thread-back"
-        >
-          <IconChevronLeft className="size-4" aria-hidden="true" />
-          <span className="max-md:sr-only">{t("today:title")}</span>
-        </Link>
+        {!inPanel && (
+          <Link
+            href={linkToTaskOverview({ workspaceId: task.workspace_id })}
+            className={`-ml-1 inline-flex shrink-0 items-center gap-0.5 rounded-sm px-1 text-xs text-muted-foreground outline-none hover:text-foreground focus-visible:ring-2 focus-visible:ring-ring/50 ${TOUCH}`}
+            data-testid="task-thread-back"
+          >
+            <IconChevronLeft className="size-4" aria-hidden="true" />
+            <span className="max-md:sr-only">{t("today:title")}</span>
+          </Link>
+        )}
         <div className="flex min-w-0 flex-1 items-center gap-2">
           <div className="min-w-0 flex-1">
             <TaskThreadTitle task={task} />
           </div>
-          {!isMobile && (
+          {!isMobile && !inPanel && (
             <div className="shrink-0">
               <TaskThreadOutcome state={outcome} />
             </div>
@@ -167,7 +172,7 @@ export function TaskThreadHeader({
           isArchived={isArchived}
           subjectWorkflowStepId={task.workflow_step_id}
         />
-        {isMobile && <AppNavSheet pluginActions={pluginActions} />}
+        {isMobile && !inPanel && <AppNavSheet pluginActions={pluginActions} />}
       </div>
     </header>
   );

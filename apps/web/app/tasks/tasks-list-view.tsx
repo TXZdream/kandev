@@ -1,5 +1,6 @@
 "use client";
 
+import { useTaskConversation } from "@/components/task/task-conversation-context";
 import type { TasksListArchiveMode } from "@/lib/tasks/tasks-list-query";
 import type { DeleteTaskParams } from "@/lib/api/domains/kanban-api";
 
@@ -327,6 +328,7 @@ function TaskListRow({
 }) {
   const [showDeleteConfirm, setShowDeleteConfirm] = useState(false);
   const [showArchiveConfirm, setShowArchiveConfirm] = useState(false);
+  const selected = useTaskConversation()?.target?.taskId === task.id;
   const isDeleting = deletingTaskId === task.id;
   const isArchived = !!task.archived_at;
 
@@ -335,8 +337,9 @@ function TaskListRow({
       role="button"
       tabIndex={0}
       data-testid="tasks-list-row"
+      aria-current={selected ? "true" : undefined}
       data-level={level}
-      className="grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 text-sm transition-colors hover:bg-muted/60 cursor-pointer"
+      className="aria-current:bg-accent grid min-h-12 grid-cols-[minmax(0,1fr)_auto] items-center gap-3 px-4 py-2 text-sm transition-colors hover:bg-muted/60 cursor-pointer"
       onClick={() => onRowClick(task)}
       onKeyDown={(event) => {
         if (event.target !== event.currentTarget) return;

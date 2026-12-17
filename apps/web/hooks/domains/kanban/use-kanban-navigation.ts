@@ -1,5 +1,6 @@
 "use client";
 
+import { useTaskConversation } from "@/components/task/task-conversation-context";
 import { useCallback } from "react";
 import { useRouter } from "@/lib/routing/client-router";
 import { linkToTask } from "@/lib/links";
@@ -19,6 +20,7 @@ export function useKanbanNavigation({
   onOpenTask,
 }: NavigationOptions) {
   const router = useRouter();
+  const panel = useTaskConversation();
 
   const navigateToTask = useCallback(
     (task: Task) => {
@@ -37,6 +39,10 @@ export function useKanbanNavigation({
 
   const handleCardClick = useCallback(
     (task: Task) => {
+      if (panel && (isMobile || !enablePreviewOnClick || panel.target || !onPreviewTask)) {
+        panel.open(task.id);
+        return;
+      }
       if (isMobile || !enablePreviewOnClick) {
         navigateToTask(task);
       } else if (onPreviewTask) {
@@ -45,7 +51,7 @@ export function useKanbanNavigation({
         navigateToTask(task);
       }
     },
-    [isMobile, enablePreviewOnClick, onPreviewTask, navigateToTask],
+    [isMobile, enablePreviewOnClick, onPreviewTask, navigateToTask, panel],
   );
 
   return { handleOpenTask, handleCardClick };

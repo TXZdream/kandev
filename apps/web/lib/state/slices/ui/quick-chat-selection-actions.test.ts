@@ -55,7 +55,7 @@ describe("Quick Chat remembered selection actions", () => {
     );
   });
 
-  it("resolves a pending open to the remembered tab after the workspace list arrives", () => {
+  it("resolves a pending open to a new composer for idle history after the workspace list arrives", () => {
     const store = makeStore();
     store.getState().setQuickChatSelectionIdentity("user-a");
     store.getState().openQuickChat("chat-remembered", WORKSPACE_A);
@@ -68,7 +68,7 @@ describe("Quick Chat remembered selection actions", () => {
     ]);
 
     expect(store.getState().quickChat).toMatchObject({
-      activeSessionId: "chat-remembered",
+      activeSessionId: "quick-chat-setup:workspace-a:chat",
       pendingOpen: null,
       isOpen: true,
       selectionReadyByWorkspace: { [WORKSPACE_A]: true },
@@ -89,7 +89,7 @@ describe("Quick Chat remembered selection actions", () => {
       ]);
 
     expect(store.getState().quickChat).toMatchObject({
-      activeSessionId: CHAT_FIRST_ID,
+      activeSessionId: "quick-chat-setup:workspace-a:chat",
       pendingOpen: null,
       isOpen: true,
     });
@@ -98,7 +98,7 @@ describe("Quick Chat remembered selection actions", () => {
 });
 
 describe("Quick Chat selection races", () => {
-  it("uses the captured persisted order after a remembered tab is removed", () => {
+  it("selects unread chat over captured order", () => {
     const store = makeStore();
     store.getState().setQuickChatSelectionIdentity("user-a");
     store.getState().openQuickChat("chat-removed", WORKSPACE_A);
@@ -110,16 +110,17 @@ describe("Quick Chat selection races", () => {
         `conversation:${CHAT_FIRST_ID}`,
       ]);
 
+    store.getState().markQuickChatUnseenIdle(CHAT_FIRST_ID, WORKSPACE_A);
     store.getState().syncQuickChatSessions(WORKSPACE_A, [
       { sessionId: CHAT_FIRST_ID, workspaceId: WORKSPACE_A, kind: "chat" },
       { sessionId: CHAT_SECOND_ID, workspaceId: WORKSPACE_A, kind: "chat" },
     ]);
 
-    expect(store.getState().quickChat.activeSessionId).toBe(CHAT_SECOND_ID);
+    expect(store.getState().quickChat.activeSessionId).toBe(CHAT_FIRST_ID);
     expect(store.getState().quickChat.rememberedSelectionByWorkspace).toEqual({});
   });
 
-  it("uses user settings order when a delayed open has no optimistic order", () => {
+  it("selects unread chat over saved order", () => {
     const store = createAppStore();
     store.getState().setUserSettings({
       ...store.getState().userSettings,
@@ -132,12 +133,13 @@ describe("Quick Chat selection races", () => {
     store.getState().closeQuickChat();
     store.getState().requestQuickChatOpen(WORKSPACE_A);
 
+    store.getState().markQuickChatUnseenIdle(CHAT_FIRST_ID, WORKSPACE_A);
     store.getState().syncQuickChatSessions(WORKSPACE_A, [
       { sessionId: CHAT_FIRST_ID, workspaceId: WORKSPACE_A, kind: "chat" },
       { sessionId: CHAT_SECOND_ID, workspaceId: WORKSPACE_A, kind: "chat" },
     ]);
 
-    expect(store.getState().quickChat.activeSessionId).toBe(CHAT_SECOND_ID);
+    expect(store.getState().quickChat.activeSessionId).toBe(CHAT_FIRST_ID);
   });
 
   it("preserves accepted boot readiness while loading the selection identity", () => {

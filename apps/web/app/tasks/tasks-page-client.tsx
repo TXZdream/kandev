@@ -1,5 +1,6 @@
 "use client";
 
+import { useTaskConversation } from "@/components/task/task-conversation-context";
 import { useState, useCallback, useMemo, useEffect, useRef } from "react";
 import { useRouter, useSearchParams } from "@/lib/routing/client-router";
 import type { PaginationState } from "@tanstack/react-table";
@@ -237,7 +238,11 @@ function useTasksPageSetup(props: TasksPageClientProps) {
   });
   const mutations = useTaskMutations(data.fetchTasks);
   const pageCount = Math.ceil(data.total / query.pagination.pageSize);
-  const handleRowClick = useCallback((task: Task) => router.push(linkToTask(task.id)), [router]);
+  const open = useTaskConversation()?.open;
+  const handleRowClick = useCallback(
+    (task: Task) => (open ? open(task.id) : router.push(linkToTask(task.id))),
+    [router, open],
+  );
   return {
     ...query,
     ...data,

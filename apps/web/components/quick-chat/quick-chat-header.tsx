@@ -17,7 +17,7 @@ import { useResponsiveBreakpoint } from "@/hooks/use-responsive-breakpoint";
 const HEADER_ICON_BTN = "size-7 shrink-0 cursor-pointer p-0 max-md:size-11 pointer-coarse:size-11";
 const DRAG_THRESHOLD_PX = 40;
 
-function QuickChatSheetHandle() {
+export function QuickChatSheetHandle({ testId = "quick-chat-sheet-handle" }: { testId?: string }) {
   const { t } = useTranslation();
   const host = useAssistantPresentation();
   const startY = useRef<number | null>(null);
@@ -28,7 +28,7 @@ function QuickChatSheetHandle() {
     <button
       type="button"
       aria-label={t("chat:resizeAssistantSheet")}
-      data-testid="quick-chat-sheet-handle"
+      data-testid={testId}
       onClick={() => host.setExpanded(!host.expanded)}
       onTouchStart={(event) => {
         startY.current = event.touches.length === 1 ? event.touches[0].clientY : null;

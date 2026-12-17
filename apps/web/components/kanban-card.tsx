@@ -1,5 +1,6 @@
 "use client";
 
+import { useTaskConversation } from "@/components/task/task-conversation-context";
 import { useDraggable } from "@dnd-kit/core";
 import { KanbanCardContextMenu } from "@/components/kanban-card-context-menu";
 import { KanbanCardShell } from "@/components/kanban-card-content";
@@ -217,7 +218,10 @@ export function KanbanCard({
     id: task.id,
     disabled: presentation === "mobile" || isMultiSelectMode,
   });
-  const isPreviewed = useAppStore((state) => state.kanbanPreviewedTaskId === task.id);
+  const panel = useTaskConversation();
+  const isPreviewed =
+    useAppStore((state) => state.kanbanPreviewedTaskId === task.id) ||
+    panel?.target?.taskId === task.id;
   const repositories = useActiveWorkspaceRepositories();
   const menu = useKanbanCardMenus({
     task,

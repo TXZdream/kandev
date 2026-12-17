@@ -1,3 +1,4 @@
+import { selectAssistantConversation } from "./quick-chat-activity-selectors";
 import type { Draft } from "immer";
 import {
   clearMarker,
@@ -41,7 +42,7 @@ import type {
 } from "./types";
 
 type ImmerSet = (recipe: (draft: Draft<UISlice>) => void) => void;
-type ImmerGet = () => Pick<UISlice, "quickChat"> & {
+type ImmerGet = () => Parameters<typeof selectAssistantConversation>[0] & {
   userSettings?: { quickChatTabOrderByWorkspace?: Record<string, string[]> };
 };
 
@@ -186,6 +187,7 @@ function resolvePendingOpen(
   quickChat: Draft<QuickChatState>,
   workspaceId: string,
   sessions: QuickChatSession[],
+  state: ReturnType<ImmerGet>,
   persistedTabOrder?: string[],
 ): void {
   const pending = quickChat.pendingOpen;
@@ -196,13 +198,16 @@ function resolvePendingOpen(
   )
     return;
 
-  const sessionId = restoreQuickChatSession(
-    sessions,
-    quickChat.rememberedSelectionByWorkspace,
-    workspaceId,
-    pending.kind,
-    pending.tabOrder ?? quickChat.tabOrderByWorkspace[workspaceId] ?? persistedTabOrder,
-  );
+  const sessionId =
+    pending.kind === "chat"
+      ? selectAssistantConversation({ ...state, quickChat }, workspaceId, quickChat.sessions)
+      : restoreQuickChatSession(
+          sessions,
+          quickChat.rememberedSelectionByWorkspace,
+          workspaceId,
+          pending.kind,
+          pending.tabOrder ?? quickChat.tabOrderByWorkspace[workspaceId] ?? persistedTabOrder,
+        );
   if (sessionId) {
     quickChat.activeSessionId = sessionId;
   } else {
@@ -241,8 +246,6 @@ function openQuickChat(set: ImmerSet, get: ImmerGet) {
         draft.quickChat.isOpen = true;
         draft.quickChat.activeSessionId = existing?.sessionId ?? setupSessionId;
         bumpSelectionRevision(draft.quickChat, workspaceId);
-        // The dialog is open now, so every workspace's dots are obsolete.
-        draft.quickChat.unseenIdleByWorkspace = {};
         return;
       }
       if (
@@ -260,9 +263,6 @@ function openQuickChat(set: ImmerSet, get: ImmerGet) {
       draft.quickChat.activeSessionId = sessionId;
       const session = draft.quickChat.sessions.find((item) => item.sessionId === sessionId);
       if (session) rememberSelectedSession(draft.quickChat, session);
-      // Only a successful open clears the dots; a rejected cross-workspace open
-      // must not erase markers the user never saw.
-      draft.quickChat.unseenIdleByWorkspace = {};
     });
     persistRememberedSelection(get);
   };
@@ -378,6 +378,7 @@ function syncQuickChatSessionsAction(set: ImmerSet, get: ImmerGet) {
         draft.quickChat,
         workspaceId,
         sessions,
+        get(),
         get().userSettings?.quickChatTabOrderByWorkspace?.[workspaceId],
       );
     });
@@ -396,11 +397,6 @@ function buildQuickChatSessionActions(set: ImmerSet, get: ImmerGet) {
       set((draft) => {
         const session = draft.quickChat.sessions.find((item) => item.sessionId === sessionId);
         if (!session || session.workspaceId !== workspaceId) return;
-        draft.quickChat.unseenIdleByWorkspace = clearMarker(
-          draft.quickChat.unseenIdleByWorkspace,
-          workspaceId,
-          sessionId,
-        );
         draft.quickChat.pendingOpen = null;
         draft.quickChat.activeSessionId = sessionId;
         rememberSelectedSession(draft.quickChat, session);
@@ -443,6 +439,21 @@ function buildQuickChatSessionActions(set: ImmerSet, get: ImmerGet) {
 
 function buildQuickChatActivityActions(set: ImmerSet, get: ImmerGet) {
   return {
+    acknowledgeQuickChatResult: (sessionId: string, workspaceId: string) =>
+      set((draft) => {
+        const chat = draft.quickChat;
+        if (
+          chat.isOpen &&
+          chat.activeSessionId === sessionId &&
+          chat.unseenIdleByWorkspace[workspaceId]?.[sessionId]
+        ) {
+          chat.unseenIdleByWorkspace = clearMarker(
+            chat.unseenIdleByWorkspace,
+            workspaceId,
+            sessionId,
+          );
+        }
+      }),
     markQuickChatUnseenIdle: (sessionId: string, workspaceId: string) =>
       set((draft) => {
         draft.quickChat.unseenIdleByWorkspace[workspaceId] = {
@@ -503,7 +514,6 @@ function buildQuickChatSelectionActions(set: ImmerSet) {
         };
         draft.quickChat.isOpen = true;
         draft.quickChat.activeSessionId = null;
-        draft.quickChat.unseenIdleByWorkspace = {};
       }),
     setQuickChatSelectionIdentity: (identity: string | null) =>
       set((draft) => {

@@ -2,7 +2,7 @@
 status: draft
 system: ui
 created: 2026-08-16
-updated: 2026-08-23
+updated: 2026-12-17
 owners:
   - kandev
 ---
@@ -27,9 +27,9 @@ adding a second notification ledger or changing the backend event contract.
 - **AC-UI-QUICK-CHAT-IDLE-DOT-001.3:** The Quick Chat entry shows an activity bubble only while the Quick Chat dialog is closed. A blue bubble means that at least one Quick Chat agent in the active workspace has live work.
 - **AC-UI-QUICK-CHAT-IDLE-DOT-001.4:** An emerald bubble means that all Quick Chat agents in the active workspace have settled and at least one result is unseen. The running state has priority when some agents are settled and at least one agent still has live work.
 - **AC-UI-QUICK-CHAT-IDLE-DOT-001.5:** The bubble appears on the collapsed sidebar item, expanded sidebar shortcut, tablet header, mobile header, and mobile task-switcher entry.
-- **AC-UI-QUICK-CHAT-IDLE-DOT-001.6:** Opening the Quick Chat dialog clears all unseen completion markers and hides the entry bubble. Closing it re-arms tracking for later work or completions.
+- **AC-UI-QUICK-CHAT-IDLE-DOT-001.6:** Opening hides the entry bubble. Only displaying a conversation in the foreground clears its marker. Other conversations retain theirs on close.
 - **AC-UI-QUICK-CHAT-IDLE-DOT-001.7:** Activity and completion markers are scoped to the active workspace. A tab removal or backing-task deletion removes that session's marker.
-- **AC-UI-QUICK-CHAT-IDLE-DOT-001.8:** Failed, canceled, and abandoned turns count as settled. A completion received while the dialog is open does not create an unseen completion marker.
+- **AC-UI-QUICK-CHAT-IDLE-DOT-001.8:** Failed, canceled, and abandoned turns count as settled. A known conversation settling outside the visible transcript shall retain a marker even while another conversation is open.
 - **AC-UI-QUICK-CHAT-IDLE-DOT-001.9:** Button labels describe the running or finished state. The colored bubble remains decorative and does not change the labels, tooltips, or dialog behavior.
 
 ## Migrated source detail
@@ -56,8 +56,7 @@ to see which tab is active and whether background work is complete.
   agent still has live work.
 - The bubble appears on the collapsed sidebar item, expanded sidebar shortcut,
   tablet header, mobile header, and mobile task-switcher entry.
-- Opening the Quick Chat dialog clears all unseen completion markers and hides
-  the entry bubble.
+- Opening hides the entry bubble. Reading one result leaves other markers intact.
 - If the user closes the dialog while work continues, the blue bubble appears
   again.
 - If the user closes the dialog after all results are seen, no bubble appears
@@ -78,7 +77,7 @@ completion markers.
 | running | At least one Quick Chat agent has live work | The last working agent settles, or the dialog opens |
 | finished | No agent has live work and at least one unseen completion exists | A new turn starts, the dialog opens, or the marked tab is removed |
 
-Opening the dialog clears `unseenIdleByWorkspace` for all workspaces. Live
+Only the foreground session consumes its own marker. Live
 activity remains in the session store and is not copied into a second ledger.
 
 ## Failure modes
@@ -100,10 +99,8 @@ activity remains in the session store and is not copied into a second ledger.
   completion time equals their start time. The marker treats these uniformly
   with live completions because the session settled to idle; filtering them is
   out of scope.
-- Marker timing uses receipt time. An event handled while the dialog is open is
-  seen, even if the turn settled before the dialog opened. Separate event-bus
-  subscriptions do not guarantee relative delivery order, so the marker relies
-  on session-tab membership and the selector for workspace scoping.
+- At receipt, only a visible, loaded transcript for that session counts as seen.
+  Keep the existing duplicate-settlement guard across event subscriptions.
 
 ## Persistence guarantees
 
@@ -123,12 +120,12 @@ browser-memory state and reset on page reload.
 - **GIVEN** the dialog is closed and the last working agent settles, **WHEN**
   the completion arrives, **THEN** the bubble changes from blue to emerald.
 - **GIVEN** an emerald finished bubble, **WHEN** the user opens the dialog,
-  **THEN** the bubble disappears and the results become seen.
-- **GIVEN** the user opens and closes the dialog after all work settles,
+  **THEN** the bubble disappears and unviewed results stay pending.
+- **GIVEN** the user opens and closes the dialog after viewing all results,
   **WHEN** no new work occurs, **THEN** no bubble appears.
 - **GIVEN** the user opens and closes the dialog while an agent still works,
   **WHEN** the dialog closes, **THEN** the blue running bubble appears again.
-- **GIVEN** the dialog is open, **WHEN** a turn completes, **THEN** no finished
+- **GIVEN** the session is visible, **WHEN** its turn completes, **THEN** no finished
   bubble is stored for that completion.
 - **GIVEN** activity belongs to workspace A, **WHEN** the user views workspace B,
   **THEN** workspace B does not show that activity.

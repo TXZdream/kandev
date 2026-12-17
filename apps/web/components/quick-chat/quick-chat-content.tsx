@@ -1,4 +1,5 @@
 "use client";
+import { useAppStore } from "@/components/state-provider";
 
 import { SelectionActionSlotProvider } from "@/components/shared/selection-action-slot";
 import { memo, useCallback, useEffect, useRef, useState } from "react";
@@ -188,12 +189,34 @@ type QuickChatMessageSurfaceProps = {
   taskId: string | null;
 };
 
+function useVisibleResult(id: string | undefined | null, ready: boolean) {
+  const acknowledge = useAppStore((s) => s.acknowledgeQuickChatResult);
+  const workspace = useAppStore((s) => {
+    if (!id || !s.quickChat?.isOpen || s.quickChat.activeSessionId !== id) return;
+    const owner = s.quickChat.sessions.find((item) => item.sessionId === id)?.workspaceId;
+    return owner && s.quickChat.unseenIdleByWorkspace?.[owner]?.[id] ? owner : undefined;
+  });
+  useEffect(() => {
+    if (!workspace || !id || !ready) return;
+    const read = () => {
+      if (document.visibilityState === "visible") acknowledge(id, workspace);
+    };
+    read();
+    document.addEventListener("visibilitychange", read);
+    return () => document.removeEventListener("visibilitychange", read);
+  }, [id, ready, workspace, acknowledge]);
+}
+
 function QuickChatMessageSurface({
   activityDisplay,
   items,
   panelState,
   taskId,
 }: QuickChatMessageSurfaceProps) {
+  useVisibleResult(
+    panelState.resolvedSessionId,
+    !panelState.messagesLoading && !panelState.historyRefreshPending && !!panelState.session,
+  );
   return (
     <div className="flex-1 min-h-0 overflow-hidden bg-popover" data-testid="quick-chat-messages">
       <MessageList

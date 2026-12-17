@@ -330,6 +330,7 @@ export type UISliceActions = {
   upsertQuickChatSessionFromEvent: (session: QuickChatSession) => void;
   /** Drops tabs whose backing task was deleted (possibly on another device). */
   removeQuickChatSessionsForTask: (taskId: string) => void;
+  acknowledgeQuickChatResult: (sessionId: string, workspaceId: string) => void;
   markQuickChatUnseenIdle: (sessionId: string, workspaceId: string) => void;
   /** Records a settle generation and returns whether it was not previously observed. */
   recordQuickChatSettled: (sessionId: string, updatedAt: string) => boolean;

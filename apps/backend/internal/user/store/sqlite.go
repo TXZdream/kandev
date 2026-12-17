@@ -727,7 +727,7 @@ func marshalUserSettingsPayload(settings *models.UserSettings) ([]byte, error) {
 		"confirm_task_archive":                     settings.ConfirmTaskArchive,
 		"prevent_auto_start_agent_on_open":         settings.PreventAutoStartAgentOnOpen,
 		"unread_divider":                           settings.UnreadDivider,
-		"unread_task_dot":                          settings.UnreadTaskDot,
+		"task_update_dot":                          settings.UnreadTaskDot,
 		"unread_task_dot_hide_delay_seconds":       settings.UnreadTaskDotHideDelaySeconds,
 		"agent_generated_task_titles":              settings.AgentGeneratedTaskTitles,
 		"prompt_suggestions":                       settings.PromptSuggestions,
@@ -836,7 +836,7 @@ func defaultUserSettings(userID string) *models.UserSettings {
 		ReviewAutoMarkOnScroll:            true,
 		ConfirmTaskArchive:                true,
 		UnreadDivider:                     false,
-		UnreadTaskDot:                     false,
+		UnreadTaskDot:                     true,
 		UnreadTaskDotHideDelaySeconds:     models.UnreadTaskDotHideDelayDefaultSeconds,
 		AgentGeneratedTaskTitles:          true,
 		AutoFocusNewTasks:                 true,
@@ -930,7 +930,7 @@ func scanUserSettings(scanner interface{ Scan(dest ...any) error }, userID strin
 		ConfirmTaskArchive                *bool                                   `json:"confirm_task_archive"`
 		PreventAutoStartAgentOnOpen       *bool                                   `json:"prevent_auto_start_agent_on_open"`
 		UnreadDivider                     *bool                                   `json:"unread_divider"`
-		UnreadTaskDot                     *bool                                   `json:"unread_task_dot"`
+		UnreadTaskDot                     *bool                                   `json:"task_update_dot"`
 		UnreadTaskDotHideDelaySeconds     json.RawMessage                         `json:"unread_task_dot_hide_delay_seconds"`
 		AgentGeneratedTaskTitles          *bool                                   `json:"agent_generated_task_titles"`
 		PromptSuggestions                 *bool                                   `json:"prompt_suggestions"`

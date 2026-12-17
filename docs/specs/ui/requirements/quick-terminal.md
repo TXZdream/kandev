@@ -2,7 +2,7 @@
 status: active
 system: ui
 created: 2026-08-03
-updated: 2026-12-12
+updated: 2026-12-17
 owners:
   - kandev
 ---
@@ -11,7 +11,7 @@ owners:
 > Terminal tabs were withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12 in
 > [AI-Native Command Center Requirements](../../tasks/requirements/ai-native-command-center.md).
 > The conversation, launcher, ordering, and remembered-selection criteria below
-> remain current for the assistant's Quick Chat tabs.
+> apply to Assistant history where compatible with the command center.
 
 ## Overview
 
@@ -26,11 +26,11 @@ Quick Chat and Quick Terminal are both short-lived utilities reached from the sa
 #### Acceptance criteria
 
 - **AC-UI-QUICK-TERMINAL-001.1:** Quick Chat is the single responsive dialog for ordinary chats and configuration chats.
-- **AC-UI-QUICK-TERMINAL-001.2:** Existing conversation launchers preserve their kind-specific behavior. A generic Quick Chat launcher selects an ordinary chat. A configuration entry point selects the workspace's configuration chat. Each launcher opens its setup when no matching conversation exists. On Settings routes, the Configuration Chat floating launcher remains visible and operable while its panel is open. Another activation closes the panel.
+- **AC-UI-QUICK-TERMINAL-001.2:** Existing conversation launchers preserve their kind-specific behavior. A generic launcher follows REQ-UI-QUICK-TERMINAL-003. A configuration entry point selects the workspace's configuration chat. Each launcher opens its setup when no matching conversation exists. On Settings routes, the Configuration Chat floating launcher remains visible and operable while its panel is open. Another activation closes the panel.
 - **AC-UI-QUICK-TERMINAL-001.3:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; Quick Terminal launchers no longer exist.
 - **AC-UI-QUICK-TERMINAL-001.4:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; the tab strip offers one new-chat control instead of a creation menu.
 - **AC-UI-QUICK-TERMINAL-001.5:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; **New Agent** is the only creation action and keeps the ordinary/configuration setup flow.
-- **AC-UI-QUICK-TERMINAL-001.6:** Conversation tabs share one horizontal tab strip. Configuration indicators remain unchanged.
+- **AC-UI-QUICK-TERMINAL-001.6:** Conversations share the Assistant history list. Configuration indicators remain unchanged.
 - **AC-UI-QUICK-TERMINAL-001.7:** Renameable conversation tabs expose **Rename** from a context menu on fine-pointer devices and from a visible tab action on coarse-pointer devices. The backing-task rename persistence remains unchanged. Terminal labels stay fixed.
 - **AC-UI-QUICK-TERMINAL-001.8:** Withdrawn on 2026-12-12 by AC-TASKS-COMMAND-CENTER-004.12; terminal tabs no longer exist.
 - **AC-UI-QUICK-TERMINAL-001.9:** When Escape closes the shared dialog, the system shall return focus to the launcher without a visible focus indicator. When focus later returns through ordinary keyboard navigation, the launcher shall show its normal focus indicator.
@@ -72,34 +72,20 @@ Quick Chat and Quick Terminal are both short-lived utilities reached from the sa
 - **AC-UI-QUICK-TERMINAL-002.7:** Rename mode visibly distinguishes the tab with an edit-state background and border, shows a focused bordered input with selected text, and omits inline **Save** and **Cancel** actions. Enter commits a trimmed name, Escape restores the previous name, and blur commits without a duplicate rename.
 - **AC-UI-QUICK-TERMINAL-002.8:** On phone and tablet viewports, the tab strip contains its own horizontal overflow. The selected content remains the dialog scroll owner, and the feature does not cause document horizontal overflow.
 
-### REQ-UI-QUICK-TERMINAL-003: Remembered conversation selection
+### REQ-UI-QUICK-TERMINAL-003: Activity-based Assistant selection
 
-**Intent:** Returning to Quick Chat restores the conversation the user was reading.
+**Intent:** Opening Assistant surfaces the ordinary conversation most likely to need attention.
 This presentation preference does not control task or agent lifecycle.
 
 #### Acceptance criteria
 
-- **AC-UI-QUICK-TERMINAL-003.1:** Reopening ordinary Quick Chat shall select
-  the last selected ordinary conversation in that workspace, when it remains available.
-  Visiting another workspace, a configuration conversation, or a terminal shall not replace that choice.
-- **AC-UI-QUICK-TERMINAL-003.2:** The remembered conversation shall survive
-  dialog dismissal, route navigation, page reload, and browser restart for the same user and browser.
-  Configuration launchers shall retain a separate remembered configuration conversation.
-- **AC-UI-QUICK-TERMINAL-003.3:** Explicit conversation opens and tab selections
-  shall take precedence over restoration. Background activity, list refreshes, and title changes
-  shall not replace a valid remembered choice or interrupt the visible conversation.
-- **AC-UI-QUICK-TERMINAL-003.4:** When the remembered conversation is unavailable,
-  reopening shall select the first available conversation of the requested kind in displayed tab order.
-  Without a matching conversation, it shall open the existing setup surface.
-  Restoration shall not recreate deleted conversations or select another workspace or kind.
-- **AC-UI-QUICK-TERMINAL-003.5:** An incomplete or failed chat-list load shall
-  not invalidate a remembered choice. Loading shall not briefly activate a different persisted conversation.
-  A later response shall not override a newer user selection or another workspace's visible surface.
-- **AC-UI-QUICK-TERMINAL-003.6:** Different signed-in users shall have separate
-  remembered choices. Another open client shall not change the currently visible conversation.
-  Without usable browser storage, close and reopen shall still preserve the in-memory choice.
-- **AC-UI-QUICK-TERMINAL-003.7:** Desktop and phone launchers shall restore the
-  same conversation under these rules. Existing dismissal, focus-return, and touch controls shall remain available.
+- **AC-UI-QUICK-TERMINAL-003.1:** On a generic open from closed, choose an accessible ordinary conversation in the current workspace. Rank outstanding requests for action first, live work second and unread results third. Within each group select the most recently active conversation. Viewing a historical chat shall not promote it.
+- **AC-UI-QUICK-TERMINAL-003.2:** Keep configuration launchers separate. Retain remembered configuration selection across dismissal, reload and restart for the same user and browser.
+- **AC-UI-QUICK-TERMINAL-003.3:** Explicit history, session, new-chat and prefilled actions shall win. Background changes shall never retarget a visible conversation, draft or attachment.
+- **AC-UI-QUICK-TERMINAL-003.4:** With no qualifying conversation, show the ordinary new-chat composer, restoring any unsent setup draft without creating a session or sending anything. Idle history remains available by choice.
+- **AC-UI-QUICK-TERMINAL-003.5:** While membership is unresolved, show a dismissible loading or retry state. Never briefly show a historical conversation. A stale response after a close, explicit selection, identity or workspace change shall have no effect.
+- **AC-UI-QUICK-TERMINAL-003.6:** Exclude deleted, setup and configuration entries from ranking. Never use a selection from another account or workspace. Loss of local storage shall not prevent opening.
+- **AC-UI-QUICK-TERMINAL-003.7:** Desktop, phone and keyboard launchers shall apply the same ranking once per open. Resolve ties consistently with history order. Preserve dismissal and focus return.
 
 #### Compatibility
 

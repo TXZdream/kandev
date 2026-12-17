@@ -49,7 +49,7 @@ export function createDefaultUserSettings(): UserSettingsState {
     confirmTaskArchive: true,
     preventAutoStartAgentOnOpen: false,
     unreadDivider: false,
-    unreadTaskDot: false,
+    unreadTaskDot: true,
     unreadTaskDotHideDelaySeconds: 2,
     agentGeneratedTaskTitles: true,
     promptSuggestions: false,

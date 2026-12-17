@@ -518,7 +518,7 @@ function QuickChatSetupLayout(props: QuickChatSetupLayoutProps) {
   return (
     <div className="flex min-h-0 flex-1 flex-col bg-popover" data-testid="quick-chat-setup">
       <div
-        className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-8"
+        className="min-h-0 flex-1 overflow-y-auto px-4 py-5 sm:px-8 sm:py-8 [@media(max-height:400px)]:py-2"
         data-testid="quick-chat-setup-scroll"
       >
         <div className="mx-auto flex min-h-full w-full max-w-2xl flex-col justify-center gap-5">

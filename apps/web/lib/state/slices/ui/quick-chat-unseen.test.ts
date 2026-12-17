@@ -14,7 +14,7 @@ const OTHER_SESSION_ID = "session-2";
 const OTHER_WORKSPACE_ID = "workspace-2";
 
 describe("quick chat unseen idle markers", () => {
-  it("clears all markers when opening quick chat", () => {
+  it("keeps markers until the transcript is visible", () => {
     const store = createAppStore();
     store.setState({
       quickChat: {
@@ -27,7 +27,7 @@ describe("quick chat unseen idle markers", () => {
 
     expect(
       (store.getState().quickChat as unknown as QuickChatWithUnseenMarkers).unseenIdleByWorkspace,
-    ).toEqual({});
+    ).toEqual({ [WORKSPACE_ID]: { [SESSION_ID]: true } });
   });
 });
 
@@ -55,20 +55,21 @@ describe("quick chat unseen idle WebSocket scheduling", () => {
     store.getState().openQuickChat(SESSION_ID, WORKSPACE_ID);
 
     settle(store, SESSION_ID, SETTLED_AT);
+    store.getState().acknowledgeQuickChatResult(SESSION_ID, WORKSPACE_ID);
     store.getState().closeQuickChat();
     settle(store, SESSION_ID, SETTLED_AT);
 
     expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(false);
   });
 
-  it("suppresses a completion outside the visible quick-chat dialog workspace", () => {
+  it("retains a completion outside the visible quick-chat dialog workspace", () => {
     const store = createAppStore();
     store.getState().openQuickChat(SESSION_ID, WORKSPACE_ID);
     store.getState().addQuickChatSession(OTHER_SESSION_ID, OTHER_WORKSPACE_ID);
 
     settle(store, OTHER_SESSION_ID, SETTLED_AT);
 
-    expect(selectQuickChatHasUnseenIdle(store.getState(), OTHER_WORKSPACE_ID)).toBe(false);
+    expect(selectQuickChatHasUnseenIdle(store.getState(), OTHER_WORKSPACE_ID)).toBe(true);
   });
 
   it("does not re-mark the state_changed echo of a turn completion the user viewed", () => {
@@ -78,6 +79,7 @@ describe("quick chat unseen idle WebSocket scheduling", () => {
     store.getState().recordQuickChatSettled(SESSION_ID, "2099-01-01T00:00:00Z");
     store.getState().markQuickChatUnseenIdle(SESSION_ID, WORKSPACE_ID);
     store.getState().openQuickChat(SESSION_ID, WORKSPACE_ID);
+    store.getState().acknowledgeQuickChatResult(SESSION_ID, WORKSPACE_ID);
     store.getState().closeQuickChat();
     // The corresponding state_changed arrives moments later with a newer
     // session updated_at; it is the same logical completion.
@@ -92,6 +94,7 @@ describe("quick chat unseen idle WebSocket scheduling", () => {
     store.getState().recordQuickChatSettled(SESSION_ID, "2099-01-01T00:00:00Z");
     store.getState().markQuickChatUnseenIdle(SESSION_ID, WORKSPACE_ID);
     store.getState().openQuickChat(SESSION_ID, WORKSPACE_ID);
+    store.getState().acknowledgeQuickChatResult(SESSION_ID, WORKSPACE_ID);
     store.getState().closeQuickChat();
 
     settle(store, SESSION_ID, "2099-01-01T00:10:00Z");

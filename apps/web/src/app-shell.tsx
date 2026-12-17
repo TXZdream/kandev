@@ -1,3 +1,6 @@
+import { TaskUpdatesProvider } from "@/components/task/task-updates";
+import { TaskConversationProvider } from "@/components/task/task-conversation-context";
+import { TaskConversationPanel } from "./task-conversation-panel";
 import type { CSSProperties } from "react";
 import { useTranslation } from "react-i18next";
 
@@ -105,18 +108,23 @@ export function AppShell({ children }: AppShellProps) {
                         data-macos-tauri-overlay={titlebar.macTauriOverlay ? "true" : undefined}
                         style={shellStyle}
                       >
-                        <AppSidebar />
-                        <AppStatusSurfaceProvider>
-                          <MobileTaskNavigationProvider>
-                            <AssistantPanel>
-                              <WorkspaceCopilotHost>
-                                <main className="flex min-h-0 min-w-0 flex-1 flex-col">
-                                  {children}
-                                </main>
-                              </WorkspaceCopilotHost>
-                            </AssistantPanel>
-                          </MobileTaskNavigationProvider>
-                        </AppStatusSurfaceProvider>
+                        <TaskUpdatesProvider>
+                          <TaskConversationProvider>
+                            <AppSidebar />
+                            <AppStatusSurfaceProvider>
+                              <MobileTaskNavigationProvider>
+                                <TaskConversationPanel />
+                                <AssistantPanel>
+                                  <WorkspaceCopilotHost>
+                                    <main className="flex min-h-0 min-w-0 flex-1 flex-col">
+                                      {children}
+                                    </main>
+                                  </WorkspaceCopilotHost>
+                                </AssistantPanel>
+                              </MobileTaskNavigationProvider>
+                            </AppStatusSurfaceProvider>
+                          </TaskConversationProvider>
+                        </TaskUpdatesProvider>
                       </div>
                     </SettingsNavigationProvider>
                   </IntegratedControlProvider>

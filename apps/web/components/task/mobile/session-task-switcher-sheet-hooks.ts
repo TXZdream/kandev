@@ -1,6 +1,7 @@
 /* eslint-disable max-lines -- the mobile task switcher owns its complete data and action boundary */
 "use client";
 
+import { useTaskConversation } from "@/components/task/task-conversation-context";
 import { reconcileTaskWorkflowCoverage } from "@/lib/state/slices/task-workflow-coverage";
 import { useCallback, useMemo, useState } from "react";
 import { useAppStore, useAppStoreApi } from "@/components/state-provider";
@@ -705,6 +706,7 @@ export function useSheetActions(
   pageTasks: readonly TaskSwitcherItem[] = [],
 ) {
   const router = useRouter();
+  const openPanel = useTaskConversation()?.open;
   const navigateTask = useCallback(
     (taskId: string, sessionId?: string) => {
       if (navigate) {
@@ -730,6 +732,15 @@ export function useSheetActions(
   const handleNestTask = useSheetNestTask(pageTasks);
   const handleSelectTask = useCallback(
     (taskId: string) => {
+      if (
+        openPanel &&
+        !location.pathname.startsWith("/t/") &&
+        !location.pathname.startsWith("/office/tasks/")
+      ) {
+        onOpenChange(false);
+        openPanel(taskId);
+        return;
+      }
       const state = store.getState();
       selectTaskFromSheet({
         taskId,
@@ -759,6 +770,7 @@ export function useSheetActions(
       onOpenChange,
       selection,
       navigateTask,
+      openPanel,
     ],
   );
 

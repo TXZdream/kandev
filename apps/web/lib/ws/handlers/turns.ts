@@ -18,7 +18,7 @@ function markQuickChatTurnUnseen(
 ) {
   const quickChat = store.getState().quickChat;
   const session = quickChat.sessions.find((item) => item.sessionId === sessionId);
-  if (!session || quickChat.isOpen || wasCompleted) return;
+  if (!session || wasCompleted) return;
   if (!completedAt || store.getState().recordQuickChatSettled(sessionId, completedAt)) {
     store.getState().markQuickChatUnseenIdle(sessionId, session.workspaceId);
   }

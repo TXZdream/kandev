@@ -19,6 +19,7 @@ const requestQuickChatOpen = vi.fn();
 const WORKSPACE_ID = "workspace-1";
 const ACTIVE_CONFIG_ID = "config-active";
 const REMEMBERED_CHAT_ID = "chat-remembered";
+let running = false;
 let activeSessionId: string | null = null;
 let isOpen = false;
 let rememberedSelectionByWorkspace: Record<string, { chat?: string; config?: string }> = {};
@@ -32,8 +33,9 @@ let sessions: Array<{
 }> = [];
 
 vi.mock("@/components/state-provider", () => ({
-  useAppStore: (selector: (state: unknown) => unknown) =>
-    selector({
+  useAppStoreApi: () => ({
+    getState: () => ({
+      taskSessions: { items: running ? { "chat-1": { state: "RUNNING" } } : {} },
       openQuickChat,
       closeQuickChat,
       requestQuickChatOpen,
@@ -48,11 +50,13 @@ vi.mock("@/components/state-provider", () => ({
       },
       userSettings: { quickChatTabOrderByWorkspace },
     }),
+  }),
 }));
 
 import { useQuickChatLauncher } from "./use-quick-chat-launcher";
 
 beforeEach(() => {
+  running = false;
   sessions = [];
   activeSessionId = null;
   isOpen = false;
@@ -92,7 +96,8 @@ describe("useQuickChatLauncher typed sessions", () => {
     expect(openQuickChat).toHaveBeenCalledWith("", WORKSPACE_ID, undefined, "chat");
   });
 
-  it("opens an ordinary session from the generic quick chat launcher", () => {
+  it("opens a running session from the generic quick chat launcher", () => {
+    running = true;
     sessions = [
       { sessionId: "chat-1", workspaceId: WORKSPACE_ID, kind: "chat" },
       { sessionId: ACTIVE_CONFIG_ID, workspaceId: WORKSPACE_ID, kind: "config" },
@@ -105,7 +110,7 @@ describe("useQuickChatLauncher typed sessions", () => {
     expect(openQuickChat).toHaveBeenCalledWith("chat-1", WORKSPACE_ID, undefined, "chat");
   });
 
-  it("opens the matching ordinary session when config and chat tabs coexist", () => {
+  it("ignores idle chats and configuration history", () => {
     sessions = [
       { sessionId: "config-1", workspaceId: WORKSPACE_ID, kind: "config" },
       { sessionId: "chat-1", workspaceId: WORKSPACE_ID, kind: "chat" },
@@ -116,7 +121,7 @@ describe("useQuickChatLauncher typed sessions", () => {
 
     act(() => result.current());
 
-    expect(openQuickChat).toHaveBeenCalledWith("chat-1", WORKSPACE_ID, undefined, "chat");
+    expect(openQuickChat).toHaveBeenCalledWith("", WORKSPACE_ID, undefined, "chat");
   });
 
   it("opens a typed config setup when no config session exists", () => {
@@ -144,7 +149,7 @@ describe("useQuickChatLauncher typed sessions", () => {
     expect(openQuickChat).toHaveBeenCalledWith(ACTIVE_CONFIG_ID, WORKSPACE_ID, undefined, "config");
   });
 
-  it("restores the remembered conversation after visiting another workspace", () => {
+  it("ignores idle remembered conversations after a workspace switch", () => {
     sessions = [
       { sessionId: "chat-a-first", workspaceId: WORKSPACE_ID, kind: "chat" },
       { sessionId: "chat-a-remembered", workspaceId: WORKSPACE_ID, kind: "chat" },
@@ -157,17 +162,12 @@ describe("useQuickChatLauncher typed sessions", () => {
 
     act(() => result.current());
 
-    expect(openQuickChat).toHaveBeenCalledWith(
-      "chat-a-remembered",
-      WORKSPACE_ID,
-      undefined,
-      "chat",
-    );
+    expect(openQuickChat).toHaveBeenCalledWith("", WORKSPACE_ID, undefined, "chat");
   });
 });
 
 describe("useQuickChatLauncher delayed selection", () => {
-  it("launches the tab that hydration restored from browser selection", () => {
+  it("does not reopen idle history after hydration", () => {
     const hydrated = produce(
       structuredClone(defaultUIState) as unknown as AppState,
       (draft: Draft<AppState>) => {
@@ -198,7 +198,7 @@ describe("useQuickChatLauncher delayed selection", () => {
     act(() => result.current());
 
     expect(activeSessionId).toBe(REMEMBERED_CHAT_ID);
-    expect(openQuickChat).toHaveBeenCalledWith(REMEMBERED_CHAT_ID, WORKSPACE_ID, undefined, "chat");
+    expect(openQuickChat).toHaveBeenCalledWith("", WORKSPACE_ID, undefined, "chat");
   });
 
   it("waits for the authoritative workspace list before choosing a fallback", () => {

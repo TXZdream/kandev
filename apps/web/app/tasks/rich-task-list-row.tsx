@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskUpdateIndicator } from "@/components/task/task-updates";
 import { IconAlertCircle, IconSubtask } from "@tabler/icons-react";
 import { Badge } from "@kandev/ui/badge";
 import { PRTaskIcon } from "@/components/github/pr-task-icon";
@@ -57,6 +58,13 @@ function PrimaryTaskLine({
         launchQueue: task.status_summary?.launch_queue,
         quotaWait: task.status_summary?.quota_wait,
       })}
+      <TaskUpdateIndicator
+        id={task.id}
+        state={task.state}
+        step={task.workflow_step_id}
+        updatedAt={task.updated_at}
+        summary={task.status_summary}
+      />{" "}
       <span className="min-w-0 truncate font-medium" data-testid="tasks-list-row-title">
         {task.title}
       </span>

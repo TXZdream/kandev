@@ -37,6 +37,9 @@ function ConnectedHistoryRow({
   onRename: (name: string) => void;
 }) {
   const isSetup = isQuickChatSetupSessionId(session.sessionId);
+  const unseen = useAppStore(
+    (s) => s.quickChat?.unseenIdleByWorkspace?.[session.workspaceId]?.[session.sessionId],
+  );
   const isWorking = useAppStore((state) =>
     selectQuickChatSessionIsWorking(state, session.sessionId),
   );
@@ -46,6 +49,7 @@ function ConnectedHistoryRow({
       isActive={isActive}
       isSetup={isSetup}
       isWorking={!isSetup && isWorking}
+      unseen={unseen}
       kind={session.kind}
       tabReference={isSetup ? undefined : conversationTabReference(session.sessionId)}
       onActivate={onSelect}

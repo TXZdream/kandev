@@ -1,5 +1,7 @@
 "use client";
 
+import { TaskUpdateIndicator } from "@/components/task/task-updates";
+import { useTaskConversation } from "@/components/task/task-conversation-context";
 import { useTranslation } from "react-i18next";
 import { useVisibleTaskOutcome } from "@/hooks/domains/today-inbox/use-task-outcomes";
 import TaskLink from "@/components/routing/task-link";
@@ -23,6 +25,7 @@ export function TodayTaskRow({
   showOutcome?: boolean;
   attention?: boolean;
 }) {
+  const panel = useTaskConversation();
   const { t } = useTranslation();
   const { ref, outcome } = useVisibleTaskOutcome(task, showOutcome);
   const permission =
@@ -34,14 +37,36 @@ export function TodayTaskRow({
   return (
     <TaskLink
       ref={ref}
+      onClick={(e) => {
+        if (
+          panel &&
+          !e.defaultPrevented &&
+          e.button === 0 &&
+          !e.metaKey &&
+          !e.ctrlKey &&
+          !e.altKey &&
+          !e.shiftKey
+        ) {
+          e.preventDefault();
+          panel.open(task.id);
+        }
+      }}
       taskId={task.id}
-      className="flex items-center gap-3 px-4 py-2.5 outline-none motion-safe:transition-colors hover:bg-foreground/5 focus-visible:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring/50 max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
+      aria-current={panel?.target?.taskId === task.id ? "true" : undefined}
+      className="aria-current:bg-accent flex items-center gap-3 px-4 py-2.5 outline-none motion-safe:transition-colors hover:bg-foreground/5 focus-visible:bg-foreground/5 focus-visible:ring-2 focus-visible:ring-ring/50 max-md:min-h-11 [@media(pointer:coarse)]:min-h-11"
       data-testid="today-task-row"
       data-task-id={task.id}
     >
       <span className="flex size-5 shrink-0 items-center justify-center" aria-hidden="true">
         <Icon className="size-4" />
       </span>
+      <TaskUpdateIndicator
+        id={task.id}
+        state={task.state}
+        step={task.workflow_step_id}
+        updatedAt={task.updated_at}
+        summary={task.status_summary}
+      />{" "}
       <span className="min-w-0 flex-1">
         <span className="block truncate text-sm font-medium">{task.title}</span>
         {summary && <span className="block truncate text-xs text-muted-foreground">{summary}</span>}

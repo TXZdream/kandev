@@ -154,3 +154,49 @@ describe("selectQuickChatActivity", () => {
     expect(selectQuickChatActivity(store.getState(), WORKSPACE_A)).toBeNull();
   });
 });
+
+describe("Assistant launch", () => {
+  it("ranks requests above live work above unread, newest first, without selecting idle history", async () => {
+    const { selectAssistantConversation } = await import("./quick-chat-activity-selectors");
+    const store = createAppStore();
+    addSessions(
+      store,
+      [SESSION_A, SESSION_B, "idle", "later"].map((sessionId) => ({
+        sessionId,
+        workspaceId: WORKSPACE_A,
+      })),
+    );
+    const current = store.getState();
+    const state = {
+      ...current,
+      taskSessions: { ...current.taskSessions, items: { ...current.taskSessions.items } },
+      quickChat: {
+        ...current.quickChat,
+        unseenIdleByWorkspace: { ...current.quickChat.unseenIdleByWorkspace },
+      },
+    };
+    state.taskSessions.items[SESSION_A] = {
+      ...session(SESSION_A, "WAITING_FOR_INPUT"),
+      pending_action: "permission",
+    };
+    state.taskSessions.items[SESSION_B] = {
+      ...session(SESSION_B, "RUNNING"),
+      updated_at: "2026-01-01T00:00:00Z",
+    };
+    state.taskSessions.items.later = {
+      ...session("later", "RUNNING"),
+      updated_at: "2026-02-01T00:00:00Z",
+    };
+    state.quickChat.unseenIdleByWorkspace[WORKSPACE_A] = { idle: true };
+    const choose = () => selectAssistantConversation(state, WORKSPACE_A);
+    expect(choose()).toBe(SESSION_A);
+    delete state.taskSessions.items[SESSION_A];
+    expect(choose()).toBe("later");
+    delete state.taskSessions.items.later;
+    expect(choose()).toBe(SESSION_B);
+    delete state.taskSessions.items[SESSION_B];
+    expect(choose()).toBe("idle");
+    delete state.quickChat.unseenIdleByWorkspace[WORKSPACE_A];
+    expect(choose()).toBeUndefined();
+  });
+});

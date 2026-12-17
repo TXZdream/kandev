@@ -1,5 +1,6 @@
 "use client";
 
+import { useTaskConversation } from "@/components/task/task-conversation-context";
 import { forwardRef, type MouseEvent, type RefObject } from "react";
 import { captureQuickChatLauncherFocus } from "@/components/quick-chat/quick-chat-focus";
 import TaskLink, { type TaskLinkProps } from "@/components/routing/task-link";
@@ -25,6 +26,7 @@ function isSameTabActivation(event: MouseEvent<HTMLAnchorElement>): boolean {
 export const InboxOpenTaskLink = forwardRef<HTMLAnchorElement, InboxOpenTaskLinkProps>(
   function InboxOpenTaskLink({ taskId, sessionId, returnFocusRef, onClick, ...props }, ref) {
     const store = useOptionalAppStoreApi();
+    const panel = useTaskConversation();
 
     const handleClick = (event: MouseEvent<HTMLAnchorElement>) => {
       onClick?.(event);
@@ -38,7 +40,13 @@ export const InboxOpenTaskLink = forwardRef<HTMLAnchorElement, InboxOpenTaskLink
           entry.taskId === taskId &&
           (!sessionId || entry.sessionId === sessionId),
       );
-      if (!conversation) return;
+      if (!conversation) {
+        if (panel && ["/", "/today"].includes(window.location.pathname)) {
+          event.preventDefault();
+          panel.open(taskId, sessionId ?? undefined);
+        }
+        return;
+      }
 
       event.preventDefault();
       captureQuickChatLauncherFocus({

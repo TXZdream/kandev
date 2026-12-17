@@ -38,18 +38,21 @@ test.describe("quick chat activity indicators", () => {
       session_id: string;
       task_id: string;
     };
-    const tab = dialog.getByTestId("quick-chat-tab");
+    const toggle = dialog.getByTestId("quick-chat-history-toggle");
     const button = testPage.getByTestId("app-nav-trigger");
     const indicator = button.getByTestId("quick-chat-activity-indicator");
 
-    await expect(tab).toHaveCount(1);
+    await expect(toggle).toBeVisible();
     await waitForSessionSettledBaseline(apiClient, taskId, sessionId);
     const completed = ws.waitForEvent("session.turn.completed", {
       where: (payload) => payload.session_id === sessionId,
     });
     const settled = waitForSessionSettled(ws, sessionId);
     await sendQuickChatMessage(dialog, testPage, "/slow 8s");
-    const gridStatus = tab.getByRole("status");
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    const gridStatus = testPage
+      .locator('[data-testid="quick-chat-history-row"][data-quick-chat-active]')
+      .getByRole("status");
     await expect(gridStatus).toBeVisible();
     await expectCompositorGridMotion(gridStatus);
     await expectReducedStatusMotion(testPage);
@@ -58,6 +61,8 @@ test.describe("quick chat activity indicators", () => {
       await testPage.evaluate(() => document.documentElement.scrollWidth <= window.innerWidth),
     ).toBe(true);
 
+    if (await testPage.getByTestId("quick-chat-history-drawer").isVisible())
+      await testPage.keyboard.press("Escape");
     await dialog.getByTestId("quick-chat-close").tap();
     await expect(indicator).toHaveAttribute("data-state", "running");
 
@@ -69,6 +74,9 @@ test.describe("quick chat activity indicators", () => {
     await waitForFiniteAnimations(menu);
     await testPage.getByTestId("mobile-quick-chat-button").tap();
     await expect(menu).toBeHidden();
+    await expect(
+      dialog.getByTestId("user-message-bubble").filter({ hasText: "/slow 8s" }),
+    ).toBeVisible();
     await expect(indicator).toHaveCount(0);
     await expect(dialog).toBeVisible();
   });
@@ -108,7 +116,13 @@ test.describe("quick chat activity indicators", () => {
     });
     const settled = waitForSessionSettled(ws, sessionId);
     await sendQuickChatMessage(dialog, testPage, "/slow 8s");
-    await expect(dialog.getByTestId("quick-chat-tab").getByRole("status")).toBeVisible();
+    await dialog.getByTestId("quick-chat-history-toggle").tap();
+    await expect(
+      testPage
+        .locator('[data-testid="quick-chat-history-row"][data-quick-chat-active]')
+        .getByRole("status"),
+    ).toBeVisible();
+    await testPage.keyboard.press("Escape");
     await dialog.getByTestId("quick-chat-close").tap();
 
     await testPage.getByTestId("mobile-task-picker-trigger").tap();

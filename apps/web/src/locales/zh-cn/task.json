@@ -1653,6 +1653,8 @@
   "taskCount_other": "{{count}} 个任务",
   "taskDetails": "任务详情",
   "taskHasAnAgentError": "任务存在智能体错误",
+  "taskStatusChanged": "任务状态有变化",
+  "taskHasBothUpdates": "任务有未读消息和状态变化",
   "taskHasUnreadMessages": "任务有未读消息",
   "taskLinkCopied": "任务链接已复制",
   "taskName": "任务名称",

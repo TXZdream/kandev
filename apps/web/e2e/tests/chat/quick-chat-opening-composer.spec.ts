@@ -100,15 +100,15 @@ test.describe("Quick Chat opening composer", () => {
     const [dialogBox, composerBox, setupBox] = desktopGeometry;
     if (!dialogBox || !composerBox || !setupBox) throw new Error("desktop composer bounds missing");
     expect(
-      Math.abs(composerBox.x + composerBox.width / 2 - (dialogBox.x + dialogBox.width / 2)),
+      Math.abs(composerBox.x + composerBox.width / 2 - (setupBox.x + setupBox.width / 2)),
     ).toBeLessThanOrEqual(4);
     expect(composerBox.y).toBeGreaterThan(setupBox.y);
     const introductionBox = await dialog.getByTestId("quick-chat-introduction").boundingBox();
-    const agentBox = await dialog.getByTestId("agent-profile-selector").boundingBox();
-    if (!introductionBox || !agentBox) throw new Error("composer group bounds missing");
+    const lastBox = await scrollRegion.locator(":scope > div > :last-child").boundingBox();
+    if (!introductionBox || !lastBox) throw new Error("composer group bounds missing");
     expect(
       Math.abs(
-        (introductionBox.y + agentBox.y + agentBox.height) / 2 - (setupBox.y + setupBox.height / 2),
+        (introductionBox.y + lastBox.y + lastBox.height) / 2 - (setupBox.y + setupBox.height / 2),
       ),
     ).toBeLessThanOrEqual(4);
     await testInfo.attach("quick-chat-opening-desktop", {

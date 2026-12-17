@@ -59,6 +59,5 @@ export function maybeMarkQuickChatUnseenIdle(
   if (isTurnCompletionEcho(quickChat.lastSettledAtBySession?.[sessionId], updatedAt)) return;
   if (!store.getState().recordQuickChatSettled(sessionId, updatedAt)) return;
   const session = quickChat.sessions.find((item) => item.sessionId === sessionId);
-  if (session && !quickChat.isOpen)
-    store.getState().markQuickChatUnseenIdle(sessionId, session.workspaceId);
+  if (session) store.getState().markQuickChatUnseenIdle(sessionId, session.workspaceId);
 }

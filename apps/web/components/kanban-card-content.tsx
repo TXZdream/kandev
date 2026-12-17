@@ -1,5 +1,6 @@
 "use client";
 
+import { TaskUpdateIndicator } from "@/components/task/task-updates";
 import { type RefObject } from "react";
 import { useTranslation } from "react-i18next";
 import { CSS, type Transform } from "@dnd-kit/utilities";
@@ -80,6 +81,13 @@ export function KanbanCardBody({
         <div className="min-w-0 flex-1">
           <RepoChipRow chips={repositoryChips} />
           <div className="flex items-center gap-1 min-w-0" data-testid="kanban-card-title-row">
+            <TaskUpdateIndicator
+              id={task.id}
+              state={task.state}
+              step={task.workflowStepId}
+              updatedAt={task.updatedAt}
+              summary={task.statusSummary}
+            />
             <CardTitle task={task} enableTitleHover={enableTitleHover} />
             <KanbanCardPriorityIndicator priority={task.priority} />
             <PRTaskIcon taskId={task.id} prInfo={taskPRInfoFromSummary(task.statusSummary)} />

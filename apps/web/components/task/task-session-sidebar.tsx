@@ -1,5 +1,6 @@
 "use client";
 
+import { useTaskConversation } from "@/components/task/task-conversation-context";
 import { useCallback, useEffect, useMemo, useRef, useState, memo } from "react";
 import { useTranslation } from "react-i18next";
 import { usePathname, useRouter } from "@/lib/routing/client-router";
@@ -280,6 +281,7 @@ function useSidebarTaskSelection(params: {
     setActiveTask,
     setPreparingTaskId,
   } = params;
+  const openPanel = useTaskConversation()?.open;
   const switchToSession: SwitchToSessionFn = setActiveSession;
   const selectionControllerRef = useRef<AbortController | null>(null);
   useEffect(() => {
@@ -296,6 +298,10 @@ function useSidebarTaskSelection(params: {
       const task = findSidebarTask(state, taskId, pageTasks);
       const onTaskRoute =
         !!pathname && (pathname.startsWith("/t/") || pathname.startsWith("/office/tasks/"));
+      if (!onTaskRoute && openPanel) {
+        openPanel(taskId);
+        return;
+      }
       if (!onTaskRoute && !task?.isArchived && !effectiveTaskPendingAction(task)) {
         setActiveTask(taskId);
         router.push(linkToTask(taskId));
@@ -327,6 +333,7 @@ function useSidebarTaskSelection(params: {
       setPreparingTaskId,
       store,
       switchToSession,
+      openPanel,
     ],
   );
 }
@@ -458,7 +465,8 @@ export const TaskSessionSidebar = memo(function TaskSessionSidebar({
   // Only highlight while viewing a task route; AppSidebar is global and activeTaskId lingers.
   const onTaskRoute =
     !!pathname && (pathname.startsWith("/t/") || pathname.startsWith("/office/tasks/"));
-  const highlightedTaskId = onTaskRoute ? activeTaskId : null;
+  const panelTaskId = useTaskConversation()?.target?.taskId ?? null;
+  const highlightedTaskId = onTaskRoute ? activeTaskId : panelTaskId;
   const highlightedSelectedTaskId = onTaskRoute ? selectedTaskId : null;
 
   const sidebarActions = useSidebarActions(store, allTasks, workspaceId);

@@ -1764,6 +1764,8 @@
   "taskCount_other": "{{count}}件のタスク",
   "taskDetails": "タスク詳細",
   "taskHasAnAgentError": "タスクにエラーあり",
+  "taskStatusChanged": "タスクの状態が変わりました",
+  "taskHasBothUpdates": "タスクに未読メッセージと状態の変更があります",
   "taskHasUnreadMessages": "タスクに未読メッセージがあります",
   "taskLinkCopied": "タスクリンクをコピーしました",
   "taskName": "タスク名",

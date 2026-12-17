@@ -1725,6 +1725,8 @@
   "taskCount_other": "작업 {{count}}개",
   "taskDetails": "작업 세부 정보",
   "taskHasAnAgentError": "작업에 에이전트 오류가 있습니다",
+  "taskStatusChanged": "작업 상태가 변경되었습니다",
+  "taskHasBothUpdates": "작업에 읽지 않은 메시지와 상태 변경이 있습니다",
   "taskHasUnreadMessages": "작업에 읽지 않은 메시지가 있습니다",
   "taskLinkCopied": "작업 링크를 복사했습니다",
   "taskName": "작업 이름",

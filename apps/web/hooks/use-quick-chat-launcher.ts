@@ -1,10 +1,12 @@
+import type { AppState } from "@/lib/state/store";
 import { useCallback } from "react";
-import { useAppStore } from "@/components/state-provider";
+import { useAppStoreApi } from "@/components/state-provider";
 import {
   captureQuickChatLauncherFocus,
   requestQuickChatClose,
   type QuickChatLauncherFocusOptions,
 } from "@/components/quick-chat/quick-chat-focus";
+import { selectAssistantConversation } from "@/lib/state/slices/ui/quick-chat-activity-selectors";
 import { orderQuickChatTabs } from "@/lib/state/slices/ui/quick-chat-tab-order";
 import type { QuickChatSessionKind } from "@/lib/state/slices/ui/types";
 
@@ -13,10 +15,29 @@ type QuickChatLauncherOptions = Pick<QuickChatLauncherFocusOptions, "returnFocus
   toggleWhenOpen?: boolean;
 };
 
-/**
- * Hook to handle opening quick chat.
- * Just opens the modal - the user will select an agent from the picker.
- */
+function configurationSession(state: AppState, workspaceId: string, tabOrder?: string[]) {
+  const chat = state.quickChat;
+  const matching = chat.sessions.filter(
+    (s) => s.workspaceId === workspaceId && s.kind === "config",
+  );
+  const active = matching.find((s) => s.sessionId === chat.activeSessionId);
+  const selectionReady = chat.selectionReadyByWorkspace[workspaceId];
+  const selected = chat.selectionRevisionByWorkspace[workspaceId] > 0 ? active : undefined;
+  const remembered = matching.find(
+    (s) => s.sessionId === chat.rememberedSelectionByWorkspace[workspaceId]?.config,
+  );
+  const existing =
+    selected ??
+    remembered ??
+    (selectionReady ? orderQuickChatTabs(matching, tabOrder).sessions[0] : undefined);
+  return existing;
+}
+function workspaceOrder(state: AppState, workspaceId: string) {
+  return (
+    state.quickChat.tabOrderByWorkspace[workspaceId] ??
+    state.userSettings.quickChatTabOrderByWorkspace?.[workspaceId]
+  );
+}
 export function useQuickChatLauncher(
   workspaceId?: string | null,
   kind: QuickChatSessionKind = "chat",
@@ -25,80 +46,44 @@ export function useQuickChatLauncher(
   const silentFocusReturn = options.silentFocusReturn ?? true;
   const toggleWhenOpen = options.toggleWhenOpen ?? false;
   const returnFocusRef = options.returnFocusRef;
-  const openQuickChat = useAppStore((state) => state.openQuickChat);
-  const closeQuickChat = useAppStore((state) => state.closeQuickChat);
-  const isQuickChatOpen = useAppStore((state) => state.quickChat.isOpen);
-  const quickChatSessions = useAppStore((state) => state.quickChat.sessions);
-  const activeSessionId = useAppStore((state) => state.quickChat.activeSessionId);
-  const selectionRevision = useAppStore(
-    (state) => state.quickChat.selectionRevisionByWorkspace[workspaceId ?? ""] ?? 0,
-  );
-  const rememberedSelection = useAppStore(
-    (state) => state.quickChat.rememberedSelectionByWorkspace[workspaceId ?? ""],
-  );
-  const selectionReady = useAppStore(
-    (state) => state.quickChat.selectionReadyByWorkspace[workspaceId ?? ""] ?? false,
-  );
-  const tabOrder = useAppStore((state) => {
-    const workspace = workspaceId ?? "";
-    return (
-      state.quickChat.tabOrderByWorkspace[workspace] ??
-      state.userSettings.quickChatTabOrderByWorkspace[workspace]
-    );
-  });
-  const requestQuickChatOpen = useAppStore((state) => state.requestQuickChatOpen);
-
-  const handleOpenQuickChat = useCallback(() => {
+  const store = useAppStoreApi();
+  return useCallback(() => {
     if (!workspaceId) return;
+    const state = store.getState();
+    const { openQuickChat, closeQuickChat, requestQuickChatOpen, quickChat: chat } = state;
+    const { isOpen: isQuickChatOpen, sessions: quickChatSessions, activeSessionId } = chat;
+    const selectionReady = chat.selectionReadyByWorkspace[workspaceId];
+    const tabOrder = workspaceOrder(state, workspaceId);
+    const defer = () =>
+      tabOrder
+        ? requestQuickChatOpen(workspaceId, kind, tabOrder)
+        : requestQuickChatOpen(workspaceId, kind);
     if (toggleWhenOpen && isQuickChatOpen) {
       if (!requestQuickChatClose()) closeQuickChat();
       return;
     }
     captureQuickChatLauncherFocus({ silent: silentFocusReturn, returnFocusRef });
 
-    // If there's an existing session, open it. Otherwise just open the modal with agent picker
-    const matchingSessions = quickChatSessions.filter(
-      (session) => session.workspaceId === workspaceId && (session.kind ?? "chat") === kind,
+    const active = quickChatSessions.some(
+      (s) =>
+        s.workspaceId === workspaceId &&
+        s.sessionId === activeSessionId &&
+        (s.kind ?? "chat") === kind,
     );
-    const existingSession =
-      (selectionRevision > 0
-        ? matchingSessions.find((session) => session.sessionId === activeSessionId)
-        : undefined) ??
-      matchingSessions.find((session) => session.sessionId === rememberedSelection?.[kind]) ??
-      (selectionReady ? orderQuickChatTabs(matchingSessions, tabOrder).sessions[0] : undefined);
-    if (!selectionReady && !existingSession) {
-      if (tabOrder) requestQuickChatOpen(workspaceId, kind, tabOrder);
-      else requestQuickChatOpen(workspaceId, kind);
-      return;
-    }
-    if (existingSession) {
+
+    if (kind === "chat") {
+      if (isQuickChatOpen && active) return;
+      if (!selectionReady) return defer();
       openQuickChat(
-        existingSession.sessionId,
+        selectAssistantConversation(state, workspaceId) ?? "",
         workspaceId,
         undefined,
-        existingSession.kind ?? "chat",
+        kind,
       );
-    } else {
-      // Open modal without a session - will show agent picker
-      openQuickChat("", workspaceId, undefined, kind);
+      return;
     }
-  }, [
-    workspaceId,
-    toggleWhenOpen,
-    isQuickChatOpen,
-    closeQuickChat,
-    silentFocusReturn,
-    returnFocusRef,
-    quickChatSessions,
-    kind,
-    activeSessionId,
-    selectionRevision,
-    rememberedSelection,
-    selectionReady,
-    tabOrder,
-    requestQuickChatOpen,
-    openQuickChat,
-  ]);
-
-  return handleOpenQuickChat;
+    const existing = configurationSession(state, workspaceId, tabOrder);
+    if (!selectionReady && !existing) return defer();
+    openQuickChat(existing?.sessionId ?? "", workspaceId, undefined, kind);
+  }, [workspaceId, store, kind, toggleWhenOpen, silentFocusReturn, returnFocusRef]);
 }

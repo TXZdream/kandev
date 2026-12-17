@@ -26,34 +26,44 @@ test.describe("quick chat activity indicators", () => {
       session_id: string;
       task_id: string;
     };
-    const tab = dialog.getByTestId("quick-chat-tab");
+    const toggle = dialog.getByTestId("quick-chat-history-toggle");
     const shortcut = testPage.getByTestId("sidebar-quick-chat-shortcut");
     const indicator = shortcut.getByTestId("quick-chat-activity-indicator");
 
-    await expect(tab).toHaveCount(1);
+    await expect(toggle).toBeVisible();
     await waitForSessionSettledBaseline(apiClient, taskId, sessionId);
     const completed = ws.waitForEvent("session.turn.completed", {
       where: (payload) => payload.session_id === sessionId,
     });
     const settled = waitForSessionSettled(ws, sessionId);
     await sendQuickChatMessage(dialog, testPage, "/slow 8s");
-    const gridStatus = tab.getByRole("status");
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    const gridStatus = testPage
+      .locator('[data-testid="quick-chat-history-row"][data-quick-chat-active]')
+      .getByRole("status");
     await expect(gridStatus).toBeVisible();
     await expectCompositorGridMotion(gridStatus);
     await expectReducedStatusMotion(testPage);
     await expectCompositorGridMotion(gridStatus);
 
-    await testPage.keyboard.press("Escape");
+    if (await dialog.getByTestId("quick-chat-history-backdrop").isVisible())
+      await dialog.page().keyboard.press("Escape");
+    await dialog.getByTestId("quick-chat-close").click();
+    await expect(dialog).toBeHidden();
     await expect(indicator).toHaveAttribute("data-state", "running");
 
     await Promise.all([completed, settled]);
     await expect(indicator).toHaveAttribute("data-state", "finished");
 
     await shortcut.click();
+    await expect(
+      dialog.getByTestId("user-message-bubble").filter({ hasText: "/slow 8s" }),
+    ).toBeVisible();
     await expect(indicator).toHaveCount(0);
     await expect(testPage.getByRole("dialog", { name: "Assistant" })).toBeVisible();
 
     await testPage.keyboard.press("Escape");
+    await expect(dialog).toBeHidden();
     await expect(indicator).toHaveCount(0);
   });
 
@@ -71,28 +81,37 @@ test.describe("quick chat activity indicators", () => {
       session_id: string;
       task_id: string;
     };
-    const tab = dialog.getByTestId("quick-chat-tab");
+    const toggle = dialog.getByTestId("quick-chat-history-toggle");
     const button = tabletTestPage.getByTestId("tablet-quick-chat-button");
     const indicator = button.getByTestId("quick-chat-activity-indicator");
 
-    await expect(tab).toHaveCount(1);
+    await expect(toggle).toBeVisible();
     await waitForSessionSettledBaseline(apiClient, taskId, sessionId);
     const completed = ws.waitForEvent("session.turn.completed", {
       where: (payload) => payload.session_id === sessionId,
     });
     const settled = waitForSessionSettled(ws, sessionId);
     await sendQuickChatMessage(dialog, tabletTestPage, "/slow 8s");
-    const gridStatus = tab.getByRole("status");
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    const gridStatus = tabletTestPage
+      .locator('[data-testid="quick-chat-history-row"][data-quick-chat-active]')
+      .getByRole("status");
     await expect(gridStatus).toBeVisible();
     await expectCompositorGridMotion(gridStatus);
 
-    await tabletTestPage.keyboard.press("Escape");
+    if (await dialog.getByTestId("quick-chat-history-backdrop").isVisible())
+      await dialog.page().keyboard.press("Escape");
+    await dialog.getByTestId("quick-chat-close").click();
+    await expect(dialog).toBeHidden();
     await expect(indicator).toHaveAttribute("data-state", "running");
 
     await Promise.all([completed, settled]);
     await expect(indicator).toHaveAttribute("data-state", "finished");
 
     await button.click();
+    await expect(
+      dialog.getByTestId("user-message-bubble").filter({ hasText: "/slow 8s" }),
+    ).toBeVisible();
     await expect(indicator).toHaveCount(0);
   });
 });

@@ -28,9 +28,11 @@ On desktop, **Automations** appears after **Board** by default. Right-click a na
 
 **Board** in the rail opens the workflow board when you want to see every task by stage. Links that select a board item open the board.
 
+Open a task from Today, Tasks, the sidebar or Board to read and reply beside the list. On a phone, drag the sheet handle to expand the conversation. Close the conversation to return to your place or choose **Open full page** for a dedicated task page.
+
 ## Start a task from a goal
 
-Open **Assistant** on Today or Board. The conversation takes the right half of the work area on desktop (and remembers your dragged width across reopens) and opens as a bottom sheet on phones. Select **Full screen** to expand it or **Restore** to return to the previous size. On phones, drag the top sheet handle up or down to resize or dismiss the sheet. Pressing **Escape** closes any open overlay or dialog first, then closes the Assistant panel in one keypress. Closing the panel keeps your draft. Reopen it to continue.
+Open **Assistant** on Today or Board. The conversation takes the right half of the work area on desktop (and remembers your dragged width across reopens) and opens as a bottom sheet on phones. Select **Full screen** to expand it or **Restore** to return to the previous size. On phones, drag the top sheet handle up or down to resize or dismiss the sheet. Pressing **Escape** closes any open overlay or dialog first, then closes the Assistant panel in one keypress. Closing the panel keeps your draft. When you reopen the Assistant, it first looks for a conversation waiting for your input, then one running, then one with an unread result. It picks the most recent in that group. If none qualify, you get a new composer. Choose an older conversation from history to resume it.
 
 Switch between conversations from the collapsible left **Conversations** sidebar on desktop (open beside the conversation when the panel is wide or full screen, or toggled as an overlay in a narrow split) or from the **Conversations** bottom drawer on phones. Conversations stay sorted by most recent activity. Use the row menu (`...`) or desktop right-click to rename or delete a saved conversation, or use the plus button to start a new one.
 

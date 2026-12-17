@@ -372,7 +372,7 @@ func TestScanUserSettingsUnreadDividerDefault(t *testing.T) {
 	}
 }
 
-// TestScanUserSettingsUnreadTaskDotDefault verifies unread_task_dot defaults to false
+// TestScanUserSettingsUnreadTaskDotDefault verifies task_update_dot defaults to true
 // independently of unread_divider and honors explicit values.
 func TestScanUserSettingsUnreadTaskDotDefault(t *testing.T) {
 	tests := []struct {
@@ -380,10 +380,10 @@ func TestScanUserSettingsUnreadTaskDotDefault(t *testing.T) {
 		raw  string
 		want bool
 	}{
-		{name: "empty settings disable the dot", raw: `{}`, want: false},
-		{name: "enabled divider leaves the dot disabled", raw: `{"unread_divider":true}`, want: false},
-		{name: "explicit false disables the dot", raw: `{"unread_task_dot":false}`, want: false},
-		{name: "explicit true enables the dot without the divider", raw: `{"unread_divider":false,"unread_task_dot":true}`, want: true},
+		{name: "empty settings enable updates", raw: `{}`, want: true},
+		{name: "legacy default does not disable updates", raw: `{"unread_task_dot":false}`, want: true},
+		{name: "explicit false disables the dot", raw: `{"task_update_dot":false}`, want: false},
+		{name: "explicit true enables the dot without the divider", raw: `{"unread_divider":false,"task_update_dot":true}`, want: true},
 	}
 
 	for _, tt := range tests {

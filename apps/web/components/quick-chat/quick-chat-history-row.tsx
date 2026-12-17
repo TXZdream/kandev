@@ -3,6 +3,7 @@
 import { memo, useCallback, useEffect, useRef, useState } from "react";
 import type { ChangeEvent, KeyboardEvent } from "react";
 import { IconDots, IconSparkles, IconTrash, IconX } from "@tabler/icons-react";
+import { TaskUnreadDot } from "@/components/task/task-unread-dot";
 import { useTranslation } from "react-i18next";
 import {
   ContextMenu,
@@ -188,6 +189,7 @@ export type QuickChatHistoryRowProps = {
   isActive: boolean;
   isSetup: boolean;
   isWorking?: boolean;
+  unseen?: boolean;
   kind?: QuickChatSessionKind;
   tabReference?: string;
   onActivate: () => void;
@@ -200,6 +202,7 @@ export const QuickChatHistoryRow = memo(function QuickChatHistoryRow({
   isActive,
   isSetup,
   isWorking = false,
+  unseen,
   kind = "chat",
   tabReference,
   onActivate,
@@ -249,6 +252,7 @@ export const QuickChatHistoryRow = memo(function QuickChatHistoryRow({
             ROW_TOUCH,
           )}
         >
+          {unseen && <TaskUnreadDot />}
           {isWorking && <GridSpinner className="size-3 shrink-0 text-muted-foreground" />}
           {kind === "config" && (
             <span role="img" aria-label={t("chat:configurationChat")} className="shrink-0">

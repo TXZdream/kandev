@@ -93,8 +93,10 @@ export async function completeQuickChatOpening(
       await page.keyboard.press(`${modifier}+Shift+q`);
     }
     await expect(dialog).toBeVisible({ timeout: 15_000 });
-    const sessionTab = dialog.locator(
-      `[data-tab-reference="conversation:${started.session_id}"] [data-testid="quick-chat-tab"]`,
+    const toggle = dialog.getByTestId("quick-chat-history-toggle");
+    if ((await toggle.getAttribute("aria-expanded")) !== "true") await toggle.click();
+    const sessionTab = page.locator(
+      `[data-tab-reference="conversation:${started.session_id}"] [data-testid="quick-chat-tab-name"]`,
     );
     await expect(sessionTab).toBeVisible({ timeout: 15_000 });
     await sessionTab.click();

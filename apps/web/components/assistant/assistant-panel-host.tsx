@@ -15,7 +15,7 @@ import { RightSidePanel } from "@/components/right-side-panel";
 import { useAssistantChatWidth, useAssistantPanelWidth } from "./use-assistant-panel-width";
 
 /** A conversation that renders into the shell's one assistant panel. */
-export type AssistantSurface = "chat" | "copilot";
+export type AssistantSurface = "chat" | "copilot" | "task";
 
 type HostValue = {
   expanded: boolean;
@@ -107,7 +107,7 @@ export function AssistantPanel({ children }: { children: ReactNode }) {
   const host = useContext(AssistantPanelContext);
   const { widthPx, updateWidth } = useAssistantPanelWidth();
   if (!host) return <>{children}</>;
-  const chat = host.active === "chat";
+  const chat = host.active === "chat" || host.active === "task";
   return (
     <RightSidePanel
       open={host.active !== null}

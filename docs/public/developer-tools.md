@@ -108,7 +108,7 @@ Use the arrow keys and **Tab** or **Enter**, or select a row with pointer or tou
 
 Use `@` for files, saved prompts, and the current plan. New task lookup is under `#`; existing saved or sent `@task` references remain readable and sendable.
 
-Select **Assistant** beside **New Task** in the expanded sidebar, or select its standalone row in the collapsed sidebar. The Assistant opens in a panel on the right side of the window, so the page beside it stays usable, and the panel stays open while you move between pages. Drag the panel's left edge to resize it; Kandev remembers the width. On a phone, the panel covers the screen.
+Select **Assistant** beside **New Task** in the expanded sidebar, or select its standalone row in the collapsed sidebar. The Assistant opens in a panel on the right side of the window, so the page beside it stays usable, and the panel stays open while you move between pages. Drag the panel's left edge to resize it; Kandev remembers the width. On a phone, the panel opens as an expandable bottom sheet.
 
 On a phone, open the hamburger app menu from a listing, task, or shared page,
 then select **Assistant**. The menu closes before the panel opens. The topbar

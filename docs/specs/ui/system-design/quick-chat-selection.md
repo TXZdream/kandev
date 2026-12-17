@@ -3,6 +3,7 @@ status: current
 system: ui
 requirements:
   - REQ-UI-QUICK-TERMINAL-003
+  - REQ-UI-QUICK-CHAT-IDLE-DOT-001
 created: 2026-09-13
 owners:
   - kandev
@@ -13,13 +14,14 @@ owners:
 ## Purpose and boundaries
 
 This design extends the shared [Quick Chat tab contract](quick-terminal.md).
-It owns remembered conversation selection, not tab membership or agent lifecycle.
+It owns generic launch priority, reading preferences and unseen results. Task services own membership and agent lifecycle.
 
 ## Requirement mapping
 
 | Requirement | Design sections |
 | --- | --- |
 | `REQ-UI-QUICK-TERMINAL-003` | Ownership and persistence; selection and restoration; responsive behavior and verification |
+| `REQ-UI-QUICK-CHAT-IDLE-DOT-001` | Foreground acknowledgement |
 
 ## Ownership and persistence
 
@@ -45,7 +47,7 @@ Selection belongs to the local reading context, unlike portable tab order.
 Backend user settings would couple independent devices and add a write for every
 selection. Browser storage provides restart recovery without that coupling.
 Do not subscribe to storage events to change an open dialog. Each mounted client
-keeps its own selection; a fresh client reads the last stored choice.
+keeps its own selection; a fresh client reads stored preferences without promoting idle history.
 No backend schema, endpoint, or preference migration is needed.
 
 ## Selection and restoration
@@ -57,12 +59,28 @@ Background upserts and hydration fallbacks must not write a new remembered choic
 Keep storage side effects outside Immer recipes. The root store integration must
 cover direct action callers, including configuration launchers and new-chat flows.
 
-`useQuickChatLauncher` resolves the requested workspace and kind against current
-state at activation time. Prefer an explicitly selected current-page setup, then
-the valid remembered conversation. Otherwise use `orderQuickChatTabs` with the
-current optimistic or saved workspace order, filtered to eligible conversations.
-Without a candidate, retain the existing kind-specific setup behavior.
-An explicit session-ID open always wins over remembered selection.
+For ordinary Assistant opens, route both `useQuickChatLauncher` and the delayed
+`resolvePendingOpen` action through one pure selector. Pass the accepted workspace
+membership and current store evidence together, including items supplied by the
+reconciling snapshot. Read before any marker is consumed. Use the existing
+`restoreQuickChatSession` remembered-order branch only for configuration.
+Do not consult the last clicked ID, active history row or tab order for ordinary opens.
+
+Filter by identity, workspace, ordinary kind and non-tombstoned persisted membership.
+Rank each ID once using its highest qualifying signal.
+
+1. Unresolved permission, clarification or actionable decision bound to that session.
+   Reuse session pending-input predicates and open holds. A generic waiting state,
+   a dismissed error or another session's task-wide action is insufficient.
+2. Live work from `selectQuickChatSessionIsWorking`, including preparation.
+3. Session membership in the owning summary's unread IDs or the workspace unseen
+   completion map. A seen idle conversation is ineligible.
+
+Reuse `sortQuickChatHistory` for ordering within a rank, including its stable tie rule.
+Use activity timestamps, never local selection time. If the top candidate disappears
+before activation, resolve against current membership. Fall back to the existing ordinary
+setup ID without clearing local drafts or starting a runtime. Preserve chronological
+history order and explicit selection while visible.
 
 Add per-workspace list readiness to the existing hydration/resync path. An accepted
 boot snapshot or successful `syncQuickChatSessions` marks that workspace ready.
@@ -80,15 +98,19 @@ clear only the matching workspace/kind entry. Preserve existing adjacent-tab
 behavior when closing the visible tab; record its replacement only for that kind.
 Never prune unrelated workspace preferences from a partial workspace snapshot.
 
+## Foreground acknowledgement
+
+In `quick-chat-actions.ts`, remove blanket marker resets from opening and pending paths.
+Preserve identity resets and authoritative deletion. Use `clearMarker` for the matching
+workspace and session after its transcript is ready and visible. Apply the same visibility
+test at both settlement handlers in `lib/ws/handlers/quick-chat-unseen.ts` and `turns.ts`.
+Keep existing duplicate suppression, marker lifetime and read-cursor semantics.
+A hidden document, loading shell, setup, list preview or inactive conversation consumes nothing.
+Distinguish the closed entry bubble from the marker set. No extra polling or transcript fetch.
+
 ## Responsive behavior and verification
 
-Keep the existing desktop floating dialog and phone full-height dialog.
-The phone listing menu remains the entry point and closes before Quick Chat opens.
-The tab strip owns horizontal overflow; the selected content owns vertical scrolling.
-No new toolbar, sizing, or focus policy is introduced.
-
-Unit tests cover storage failure, identity separation, selection precedence,
-terminal/config visits, ordered fallback, authoritative deletion, and delayed hydration.
-Desktop and phone E2E select a non-first conversation, dismiss, reload, and reopen.
-They assert the active content identity and unchanged conversation count.
-The fix package is [Quick Chat selection](../../../plans/quick-chat-selection/plan.md).
+Use the existing Assistant split panel and phone sheet. Keep history in the sidebar
+or phone drawer. Test competing ranks, late membership, focus return, close and reopen,
+manual overrides, unread siblings and draft isolation. Use existing diagnostics only.
+Original package: [Quick Chat selection](../../../plans/quick-chat-selection/plan.md).

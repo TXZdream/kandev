@@ -330,46 +330,28 @@ array-ness, and it encodes booleans differently per dialect.
 
 ## Frontend
 
-`TaskStatusSummary` in `apps/web/lib/types/task-status-summary.ts` gains
-`unread_session_ids?: string[]`. The WS handler stores the replacement as it
-already does; `sidebarQuerySummaryChanged` is unaffected because the field does
-not alter sidebar query results.
+Use `TaskStatusSummary.unread_session_ids` through the existing summary selectors.
+Preserve the sidebar and phone row builders, `useUnreadTaskDotDisplay` and
+`shouldShowUnreadDot` for message visibility. Ignore only the visible session's
+contribution, never its siblings. Share a single TaskUnreadDot presentation with
+PrimaryTaskLine, TodayTaskRow and board cards. Provide a localized accessible
+reason for messages, status or both. Keep pending and failure icons independent.
 
-Both row builders map the list onto `TaskSwitcherItem.unreadSessionIds`
-(`task-switcher-types.ts`) through `statusSummaryUnreadSessionIds`, which
-returns `undefined` for an empty list: `sidebarStatus` in
-`components/task/task-session-sidebar-item.ts` for the desktop sidebar and
-`sheetStatus` in `components/task/mobile/session-task-switcher-sheet-item.ts`
-for the mobile switcher. The two builders never apply the user-local rules.
+Use one portable default-on `task_update_dot` option in place of the former
+message-only switch. Old settings serialize false even without a user choice.
+Missing new key means enabled. Keep old payloads readable, persist explicit
+new false across saves, and do not mutate old preferences during reads.
+Map this effective value to the existing web unreadTaskDot gate and update
+SSR, settings discovery, locale catalogs and help. Keep the delay field.
 
-The shared row in `components/task/task-switcher-row.tsx` is the only place
-that decides display, because both surfaces render through it. The setting is
-the portable user preference `unread_task_dot` (`userSettings.unreadTaskDot`),
-default false, edited by `UnreadTaskDotSettings` directly under the New divider
-row. It enters through the task-switcher prop chain, not a store read inside a
-row: desktop and mobile task-list owners read `useUnreadTaskDotDisplay`
-(`hooks/domains/sidebar/use-unread-task-dot-display.ts`) and supply
-`unreadMessagesEnabled`, `unreadDotHideDelayMs`, and `displayedSessionId` to
-`TaskSwitcherProps`; `buildTaskRowProps` copies them into `TaskRowBaseProps`,
-and `task-switcher-tree.tsx` forwards the base props to `TaskRow`. This
-explicit chain includes `TaskSwitcherProps`, its row-prop builder, the tree row
-props, and the desktop/mobile callers. No intermediate layer reads the settings
-or silently defaults them.
-
-`shouldShowUnreadDot` (`components/task/task-unread-dot-visibility.ts`) is the
-display rule:
-
-```text
-showDot = enabled                                     // AC .1, .3, .4
-          && (lingering                               // AC .5
-              || (!isSelected && unreadSessionIds non-empty)
-              || (isSelected && some id != displayedSessionId))  // AC .17
-```
-
-Rows select by desktop `highlightedTaskId` or phone `activeTaskId`.
-Phone/tablet exclude only rendered Chat, not Plan/file/other panes.
-Desktop excludes hidden, absent or group-inactive chats. Selected but undisplayed
-output keeps its dot under .17; displayed output has no dot, unread siblings do.
+Track status centrally on accepted task and summary updates, independent of row
+mounts. Compare workflow step, task state and normalized outcome using stable
+task-thread inputs. Ignore missing fields in partial loads and stale revisions.
+Store the last observed tuple and a pending flag with its generation per task.
+Seed silently on first complete observation. Latch changes until the matching
+generation renders in the visible task surface. Combine pending with the message
+signal before applying one visual delay. Never advance a message cursor on
+Details. Share the panel's actual displayed identity with all origins.
 
 `lingering` comes from `useUnreadDotLinger` (`components/task/use-unread-dot-linger.ts`).
 It becomes true when the row turns selected while its dot is showing and the
@@ -477,7 +459,11 @@ mentions the dot, and `docs/public/configuration.md` and
 No new table or column. The summary payload stored with the existing summary
 row carries the optional `unread_session_ids` field. Rows written by earlier
 builds decode with no unread sessions and are corrected by the list-load
-reconcile. The cursor remains the only persisted read state.
+reconcile. The cursor owns message reads. Keep status observations in bounded local
+storage scoped by instance, user and workspace. Retain the latest 500 task
+entries per scope, purge deleted tasks and clear memory on identity changes.
+Never store content. On eviction or storage failure use a fresh baseline or
+memory only. No extra transcript requests or per-row subscriptions.
 
 ## Cost
 

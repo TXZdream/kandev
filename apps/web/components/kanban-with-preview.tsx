@@ -15,6 +15,8 @@ import { KanbanBoard } from "./kanban-board";
 import { TaskPreviewPanel } from "./task-preview-panel";
 import { RightSidePanel } from "./right-side-panel";
 import { useKanbanPreview } from "@/hooks/use-kanban-preview";
+import { useViewedTask } from "@/components/task/task-updates";
+import { useAssistantPresentation } from "@/components/assistant/assistant-panel-host";
 import { useRightPanelBridge } from "@/hooks/domains/coordinator/workspace-copilot-context";
 import { useTaskSession } from "@/hooks/use-task-session";
 import { useTaskSessions } from "@/hooks/use-task-sessions";
@@ -92,7 +94,7 @@ function useUrlSync(selectedTaskId: string | null, selectedTaskSessionId: string
       url.searchParams.delete("sessionId");
     }
 
-    window.history.replaceState({}, "", url.toString());
+    window.history.replaceState(window.history.state, "", url.toString());
   }, [selectedTaskId, selectedTaskSessionId]);
 }
 
@@ -482,7 +484,9 @@ function usePreviewSessionFocus({
 
 /** The board preview sharing the right-hand slot with the workspace copilot. */
 function useKanbanPreviewInSlot(initialTaskId: string | undefined) {
-  const { copilotHoldsPanel, claimPreview, releasePreview } = useRightPanelBridge();
+  const { copilotHoldsPanel: copilot, claimPreview, releasePreview } = useRightPanelBridge();
+  const presentation = useAssistantPresentation();
+  const copilotHoldsPanel = copilot || !!presentation?.active;
   const {
     selectedTaskId,
     isOpen,
@@ -605,7 +609,7 @@ export function KanbanWithPreview({ initialTaskId, initialSessionId }: KanbanWit
 
   useEscapeKey(previewIsOpen && !actionsMenuOpen, close, previewStepMove.isDisclosureOpen);
 
-  // On mobile, skip the preview panel entirely — card clicks navigate directly
+  // Mobile card clicks use the shared conversation sheet.
   if (isMobile) {
     return (
       <div className="flex h-full min-h-0 w-full flex-col bg-background">
@@ -676,6 +680,7 @@ function BoardPreviewSurface({
   onSessionChange,
   onActionsMenuOpenChange,
 }: PreviewSurfaceProps) {
+  useViewedTask(selectedTask?.id ?? "", activeSessionId ?? null);
   const { t } = useTranslation();
   return (
     <RightSidePanel
