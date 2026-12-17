@@ -43,17 +43,8 @@ func (m *Manager) handle(c *gin.Context) {
 	}
 	var in request
 	action := c.Param("action")
-	if action != "" {
-		origin := c.GetHeader("Origin")
-		if c.GetHeader("X-Kandev-Worker-Admin") != "1" || origin != "" && origin != m.origin {
-			c.AbortWithStatus(http.StatusForbidden)
-			return
-		}
-		c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 8192)
-		if c.ShouldBindJSON(&in) != nil {
-			c.AbortWithStatus(http.StatusBadRequest)
-			return
-		}
+	if action != "" && !bindMutation(c, &in) {
+		return
 	}
 	m.mu.Lock()
 	defer m.mu.Unlock()
@@ -197,4 +188,18 @@ func (m *Manager) cleanup(action, id, receipt string, out gin.H) error {
 		return m.relay.Confirm(id, receipt)
 	}
 	return errDenied
+}
+
+// Browser origins are checked by the shared CORS middleware. The relay URL is for devices.
+func bindMutation(c *gin.Context, in *request) bool {
+	if c.GetHeader("X-Kandev-Worker-Admin") != "1" {
+		c.AbortWithStatus(http.StatusForbidden)
+		return false
+	}
+	c.Request.Body = http.MaxBytesReader(c.Writer, c.Request.Body, 8192)
+	if c.ShouldBindJSON(in) != nil {
+		c.AbortWithStatus(http.StatusBadRequest)
+		return false
+	}
+	return true
 }

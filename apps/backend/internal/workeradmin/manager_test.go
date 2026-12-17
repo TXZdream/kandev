@@ -57,3 +57,19 @@ func TestManagedWorkerCommand(t *testing.T) {
 		t.Fatal("missing installer verification")
 	}
 }
+
+func TestWorkerAdminUsesHostOriginPolicy(t *testing.T) {
+	for _, tc := range []struct {
+		header string
+		want   bool
+	}{{"1", true}, {"", false}} {
+		w := httptest.NewRecorder()
+		c, _ := gin.CreateTestContext(w)
+		c.Request = httptest.NewRequest(http.MethodPost, "http://192.168.1.10:38429/workers/setup", strings.NewReader("{}"))
+		c.Request.Header.Set("Origin", "http://192.168.1.10:38429")
+		c.Request.Header.Set("X-Kandev-Worker-Admin", tc.header)
+		if ok := bindMutation(c, &request{}); ok != tc.want {
+			t.Fatalf("header %q: accepted=%v", tc.header, ok)
+		}
+	}
+}
