@@ -26,6 +26,7 @@ import {
   TurnCompleteSelect,
   EventTransitionSelect,
 } from "./workflow-pipeline-editor-step-actions";
+import { ColumnSettings } from "./column-settings";
 import { StepWipControls } from "./workflow-pipeline-editor-wip-controls";
 import { SessionConfigEditor, SessionConfigToggle } from "./workflow-session-config-editor";
 import { StepPromptSection } from "./workflow-step-prompt-section";
@@ -607,6 +608,7 @@ export function StepConfigPanel({
           isFinalStep={isFinalStep}
           readOnly={readOnly}
         />
+        {savedStep && !readOnly && <ColumnSettings key={step.id} step={step.id} />}
         <SessionConfigEditor
           {...{ step, savedStep, steps, onUpdate, readOnly }}
           onResolutionPendingChange={onSessionConfigResolutionPendingChange}

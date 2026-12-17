@@ -965,6 +965,9 @@ func (s *Service) MoveTaskWithOptions(
 	// are always the source step and workflow the task actually left on this
 	// commit.
 	if resultTransitioned {
+		if !alreadyApplied && task.QueuedForStepID == "" && opts.StepHistoryActor == wfmodels.StepTransitionActorHuman {
+			s.dispatchColumnEntry(moveCtx, task)
+		}
 		s.publishTaskMovedEvent(ctx, task, resultFromWorkflowID, resultFromStepID, workflowStepID, sessionID, moveID, oldState)
 		historySessionID := opts.StepHistorySessionID
 		if historySessionID == "" {
@@ -2289,4 +2292,24 @@ func (s *Service) BulkMoveTasks(ctx context.Context, sourceWorkflowID, sourceSte
 		zap.String("target_step_id", targetStepID),
 		zap.Int("moved_count", result.MovedCount))
 	return result, nil
+}
+
+// SetColumnEntry connects the committed human move path to automation admission.
+func (s *Service) SetColumnEntry(fn func(context.Context, string, string, string, int64) error) {
+	s.columnEntry = fn
+}
+
+func (s *Service) dispatchColumnEntry(ctx context.Context, task *models.Task) {
+	a := steptelemetry.FromContext(ctx)
+	if s.columnEntry == nil || task.WorkflowStepTransitionID <= 0 || a.ActorKind != steptelemetry.ActorHuman ||
+		(a.Trigger != steptelemetry.TriggerManualMove && a.Trigger != steptelemetry.TriggerBulkMove) {
+		return
+	}
+	identity, ok := authn.IdentityFromContext(ctx)
+	if !ok || identity.UserID != a.ActorID {
+		return
+	}
+	if err := s.columnEntry(ctx, task.WorkspaceID, task.WorkflowStepID, task.ID, task.WorkflowStepTransitionID); err != nil {
+		s.logger.Warn("column automation admission failed", zap.String("task_id", task.ID), zap.Int64("entry_id", task.WorkflowStepTransitionID), zap.Error(err))
+	}
 }

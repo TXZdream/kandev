@@ -126,6 +126,16 @@ step unless a newer stage update has supplied its current placement, including
 the same destination. This applies to desktop dragging and the phone card's
 **Move to** menu.
 
+## Run an automation from a column
+
+For a shared operation such as a release, move the cards into the integration column and choose its action above the cards. Review the automation name and confirm once. Moving cards into a manual column stages them without starting any runs. The automation uses its saved inputs. Filtering the board does not change those inputs.
+
+To configure an action, first save an automation that creates a new normal task at the intended workflow step. Open that saved step in the workflow editor and find **Column action**. Enter a short label, leave **On entry** unchecked and choose **Link action**. The link saves immediately. Repeat at a separate step for production. Choose **Unlink** to remove the control and keep the automation and its history.
+
+Use **On entry** for independent checks. Moving four cards requests four attempts, subject to the automation's concurrency limit. Existing cards stay untouched. Open the automation history to inspect skipped attempts.
+
+On phones, select the column and look above its first card. When an output task is waiting for input, open it from the column to review the request. Starting an automation does not approve later release steps. After a connection error, check history before trying again.
+
 ## Move a task with one-time entry options
 
 Normal **Move here** and next-step actions use the destination step's saved defaults. Choose **Move with options** in the workflow stepper, Chat status bar, or passthrough toolbar when one move needs an exception. The options apply to that entry only.

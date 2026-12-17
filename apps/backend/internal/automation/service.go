@@ -206,6 +206,7 @@ type ManagedConversationAutomationDelivery interface {
 
 // Service coordinates automation operations.
 type Service struct {
+	columnAccess             ColumnAccess
 	mcpDefinitions           MCPDefinitionReader
 	mcpBuiltinPolicy         MCPBuiltinPolicyReader
 	executorContext          func(context.Context, string, string) (context.Context, error)
@@ -612,6 +613,9 @@ func (s *Service) createAutomation(ctx context.Context, req *CreateAutomationReq
 		return nil, err
 	}
 	for _, ts := range req.Triggers {
+		if ts.Type == TriggerTypeWorkflowStep {
+			return nil, fmt.Errorf("link a saved automation from the step editor")
+		}
 		if err := validateTriggerConfig(ts.Type, ts.Config); err != nil {
 			return nil, err
 		}
@@ -794,6 +798,9 @@ func (s *Service) UpdateAutomation(ctx context.Context, id string, req *UpdateAu
 	}
 	if existing == nil {
 		return nil, ErrAutomationNotFound
+	}
+	if err := validateColumnEdit(existing, req); err != nil {
+		return nil, err
 	}
 	profileID := existing.ExecutorProfileID
 	if req.ExecutorProfileID != nil {
@@ -1657,6 +1664,17 @@ func (s *Service) AddTrigger(ctx context.Context, req *AddTriggerRequest) (*Auto
 			return nil, ErrCredentialSettingsUnsupported
 		}
 	}
+	if req.Type == TriggerTypeWorkflowStep {
+		if err := s.authorizeColumnEdit(ctx, a); err != nil {
+			return nil, err
+		}
+		if columnTrigger(a) != nil {
+			return nil, ErrAutomationSettingsConflict
+		}
+		if _, err := s.columnConfig(ctx, a, req.Config); err != nil {
+			return nil, err
+		}
+	}
 	kinds := []TriggerType{req.Type}
 	for _, trigger := range a.Triggers {
 		kinds = append(kinds, trigger.Type)
@@ -1729,6 +1747,14 @@ func (s *Service) UpdateTrigger(ctx context.Context, id string, req *UpdateTrigg
 	}
 	if req.Enabled != nil {
 		enabled = *req.Enabled
+	}
+	if existing.Type == TriggerTypeWorkflowStep {
+		if err := s.authorizeColumnEdit(ctx, a); err != nil {
+			return err
+		}
+		if _, err := s.columnConfig(ctx, a, config); err != nil {
+			return err
+		}
 	}
 	if err = s.validatePluginTrigger(ctx, a.WorkspaceID, existing.Type, config, enabled); err != nil {
 		return err
@@ -1805,6 +1831,11 @@ func (s *Service) DeleteTrigger(ctx context.Context, id string) error {
 	a, err := s.store.GetAutomation(ctx, t.AutomationID)
 	if err != nil || a == nil {
 		return ErrAutomationNotFound
+	}
+	if t.Type == TriggerTypeWorkflowStep {
+		if err := s.authorizeColumnEdit(ctx, a); err != nil {
+			return err
+		}
 	}
 	if hasChoices, err := s.requireCreatorForCredentialMutation(ctx, a); err != nil {
 		return err

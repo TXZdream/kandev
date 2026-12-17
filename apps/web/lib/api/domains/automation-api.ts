@@ -301,3 +301,30 @@ export async function getAutomationMCPOptions(
     repository_ids: repositoryIds,
   });
 }
+
+export type ColumnAction = {
+  id: string;
+  trigger: string;
+  name: string;
+  label: string;
+  mode: "manual" | "on_entry";
+  step: string;
+  version: number;
+  enabled: boolean;
+  busy: number;
+  status?: string;
+  run?: string;
+  task?: string;
+};
+export function listColumnActions(workspace_id: string) {
+  return requireClient().request<ColumnAction[]>("automation.list", {
+    workspace_id,
+    columns: true,
+  });
+}
+export function startColumnAction({ id, trigger, version }: ColumnAction) {
+  return requireClient().request<TriggerAutomationResult>("automation.trigger", {
+    id,
+    column: { trigger, version },
+  });
+}

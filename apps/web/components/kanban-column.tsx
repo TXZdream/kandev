@@ -1,6 +1,6 @@
 "use client";
 
-import { memo, useCallback, useMemo, type Ref } from "react";
+import { memo, useCallback, useMemo } from "react";
 import { useColumnNaturalHeight } from "@/hooks/domains/kanban/use-column-natural-height";
 import { useDroppable } from "@dnd-kit/core";
 import { Task, type KanbanPresentation } from "./kanban-card";
@@ -13,6 +13,7 @@ import { countAdmittedTasks, formatWipCount, isOverWipLimit } from "@/lib/kanban
 import { partitionWipTasks } from "@/lib/kanban/wip-queue";
 import { pickKanbanColumnComparator } from "@/lib/kanban/task-order";
 import { useTranslation } from "react-i18next";
+import { ColumnActions } from "./kanban/column-automation";
 import { ColumnStagesButton } from "@/components/in-place-config/edit-stages-button";
 import {
   VirtualizedColumnTaskList,
@@ -60,15 +61,7 @@ interface KanbanColumnProps {
   onCardKeyDown?: (event: React.KeyboardEvent, task: Task) => void;
 }
 
-function ColumnHeader({
-  step,
-  tasks,
-  headerRef,
-}: {
-  step: WorkflowStep;
-  tasks: Task[];
-  headerRef: Ref<HTMLDivElement>;
-}) {
+function ColumnHeader({ step, tasks }: { step: WorkflowStep; tasks: Task[] }) {
   const { t } = useTranslation();
   const admittedTaskCount = countAdmittedTasks(tasks);
   const overWipLimit = isOverWipLimit(admittedTaskCount, step.wip_limit);
@@ -76,7 +69,7 @@ function ColumnHeader({
   const queuedCount = partitionWipTasks(tasks, step.id).queued.length;
 
   return (
-    <div ref={headerRef} className="flex shrink-0 items-center justify-between pb-2 mb-3 px-1">
+    <div className="flex shrink-0 items-center justify-between pb-2 mb-3 px-1">
       <div className="flex items-center gap-2">
         <div className={cn("w-2 h-2 rounded-full", step.color)} />
         <h2 className="font-semibold text-sm">{step.title}</h2>
@@ -233,7 +226,10 @@ export const KanbanColumn = memo(function KanbanColumn({
       )}
     >
       {/* Column Header */}
-      {!hideHeader && <ColumnHeader step={step} tasks={tasks} headerRef={headerRef} />}
+      <div ref={headerRef} className="shrink-0">
+        {!hideHeader && <ColumnHeader step={step} tasks={tasks} />}
+        <ColumnActions step={step} tasks={tasks} />
+      </div>
 
       <VirtualizedColumnTaskList
         onContentHeightChange={onContentHeightChange}

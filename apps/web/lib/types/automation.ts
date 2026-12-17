@@ -34,6 +34,7 @@ export type TriggerType =
   | "github_ci"
   | "webhook"
   | "plugin_event"
+  | "workflow_step"
   | "manual";
 
 export type RetryMode = "disabled" | "finite" | "infinite";

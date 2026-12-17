@@ -1,0 +1,61 @@
+---
+status: active
+system: tasks
+created: 2026-12-17
+owners:
+  - kandev
+---
+
+# Workflow column automations
+
+## Overview
+
+A release coordinator moving four cards into integration needs to see how to start one release task. Workflow steps own that next action. Office automations own execution, credentials and run history.
+
+## Terminology
+
+- **Column action** links a step to an existing automation with a short button label.
+- **Entry** means a committed move into a different step. Creation, sorting and a pending move do not count.
+- **Output task** means the task the automation launches. Its progress can outlast the trigger.
+
+## Requirements
+
+### REQ-TASKS-COLUMN-AUTOMATIONS-001: Make the next action discoverable
+
+**Intent:** Keep the action beside the work, including after refresh.
+
+**User story:** As a workflow editor, I want to offer the right automation at each stage without relying on column names.
+
+#### Acceptance criteria
+
+- **AC-TASKS-COLUMN-AUTOMATIONS-001.1:** An authorized editor can link, rename, change mode and unlink an eligible automation at its destination step. Manual is the default. Existing destinations alone expose no action. Unlinking preserves automation history and other triggers.
+- **AC-TASKS-COLUMN-AUTOMATIONS-001.2:** Desktop shows the action under the step name. Phone shows it under the selected step tabs. After a successful manual-mode move, give the mover a localized next-step hint with the action. Cancelled or rejected moves, reordering and observers receive no hint. The action survives dismissal and reload.
+- **AC-TASKS-COLUMN-AUTOMATIONS-001.3:** A disabled or unavailable target cannot run. Users without access learn no private names or task details. Keyboard and touch users can reach actions without initiating drag or swipe.
+
+### REQ-TASKS-COLUMN-AUTOMATIONS-002: Start and follow one shared operation
+
+**Intent:** Separate staging cards, launching work and authorizing deployment.
+
+**User story:** As a coordinator, I want to start integration once and see whether my input is needed.
+
+#### Acceptance criteria
+
+- **AC-TASKS-COLUMN-AUTOMATIONS-002.1:** Moving four cards into a manual step starts zero runs. One confirmed action starts one automation with its existing inputs. Show the step, automation and scope before starting. Cancel starts nothing. Integration and production are separate actions. Neither grants later approval.
+- **AC-TASKS-COLUMN-AUTOMATIONS-002.2:** Repeated submissions, concurrent board clients and reconnect during an active manual operation yield at most one launch for that action. Show the existing operation or a pending check. Distinguish rejection, skip, failure and uncertain delivery. Never retry an uncertain launch automatically.
+- **AC-TASKS-COLUMN-AUTOMATIONS-002.3:** Show a link to the exact authorized output task with its current title and running, waiting or terminal state, including after refresh. A successful trigger alone never indicates completed work or deployment. Waiting retains the link and prevents a duplicate start. After terminal work allow another deliberate start.
+
+### REQ-TASKS-COLUMN-AUTOMATIONS-003: Opt into automatic entry
+
+**Intent:** Let repeatable workflows run per incoming card while shared release steps remain manual.
+
+**User story:** As an editor, I want to know precisely how many executions a move can cause.
+
+#### Acceptance criteria
+
+- **AC-TASKS-COLUMN-AUTOMATIONS-003.1:** Explicit opt-in explains one attempt per eligible card, including bulk moves. The column displays automatic mode and history. A later exit and re-entry is a new opportunity. Enabling never processes cards already present.
+- **AC-TASKS-COLUMN-AUTOMATIONS-003.2:** Replay of one entry, output task creation, automation-generated moves, rejected moves and stale or revoked bindings produce no additional launch. A failed or skipped attempt leaves the card in place and exposes the outcome to authorized users.
+
+## Out of scope
+
+- Inferring release policy from localized labels, selecting a branch, sending visible cards as a release manifest, advancing cards after deployment or changing agent consent handling.
+- Migrating live workspaces or enabling any existing automation without configuration.

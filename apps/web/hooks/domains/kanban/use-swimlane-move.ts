@@ -1,3 +1,4 @@
+import { useColumnMove } from "./use-column-automations";
 import { useCallback } from "react";
 import { useAppStoreApi } from "@/components/state-provider";
 import { useTaskActions } from "@/hooks/use-task-actions";
@@ -13,6 +14,7 @@ export function useSwimlaneMove(
     onMoveError?: (error: MoveTaskError) => void;
   },
 ) {
+  const moved = useColumnMove();
   const store = useAppStoreApi();
   const { moveTaskById } = useTaskActions();
 
@@ -48,10 +50,12 @@ export function useSwimlaneMove(
       });
 
       try {
-        await moveTaskById(task.id, {
+        const result = await moveTaskById(task.id, {
           workflow_id: workflowId,
           workflow_step_id: targetStepId,
         });
+        if (result?.task?.workflow_step_id === targetStepId && !result.task.queued_for_step_id)
+          moved?.(targetStepId);
         // Backend handles on_enter actions (auto_start_agent, plan_mode, etc.)
         // via the task.moved event → orchestrator processOnEnter()
       } catch (error) {
@@ -98,7 +102,7 @@ export function useSwimlaneMove(
         });
       }
     },
-    [workflowId, store, moveTaskById, opts],
+    [workflowId, store, moveTaskById, opts, moved],
   );
 
   return { moveTask };

@@ -10,6 +10,7 @@ import type { Task as BackendTask } from "@/lib/types/http";
 import type { WorkflowsState } from "@/lib/state/slices";
 import { type MoveTaskError } from "@/hooks/use-drag-and-drop";
 import { SwimlaneContainer } from "./kanban/swimlane-container";
+import { ColumnProvider } from "./kanban/column-automation";
 import { KanbanHeader } from "./kanban/kanban-header";
 import { MobileFab } from "./kanban/mobile-fab";
 import { PullToRefresh } from "./mobile/pull-to-refresh";
@@ -458,31 +459,33 @@ export function KanbanBoard({ onPreviewTask, onOpenTask, onBeforeEdit }: KanbanB
           onToggle={s.multiSelect.toggleMultiSelect}
         />
       )}
-      <KanbanSwimlanes
-        viewMode={s.kanbanViewMode || ""}
-        workflowFilter={s.workflowsState.activeId}
-        onPreviewTask={s.handleCardClick}
-        onOpenTask={s.handleOpenTask}
-        onEditTask={s.handleEdit}
-        onDeleteTask={s.handleDelete}
-        onArchiveTask={s.handleArchive}
-        onMoveError={s.handleMoveError}
-        deletingTaskId={s.deletingTaskId}
-        archivingTaskId={s.archivingTaskId}
-        showMaximizeButton={s.enablePreviewOnClick}
-        searchQuery={s.searchQuery}
-        selectedRepositoryIds={s.userSettings.repositoryIds}
-        matchesPluginTaskFilters={matchesPluginTaskFilters}
-        selectedIds={s.multiSelect.selectedIds}
-        onToggleSelect={s.multiSelect.toggleSelect}
-        onSelectRange={s.multiSelect.selectRange}
-        isMultiSelectMode={s.multiSelect.isMultiSelectMode}
-        onToggleMultiSelect={s.multiSelect.toggleMultiSelect}
-        onWorkflowChange={s.handleWorkflowChange}
-        isMobile={s.isMobile}
-        onRefresh={s.refresh}
-        onSnapshotDemandChange={s.setWorkflowSnapshotScope}
-      />
+      <ColumnProvider key={s.workspaceState.activeId} workspace={s.workspaceState.activeId}>
+        <KanbanSwimlanes
+          viewMode={s.kanbanViewMode || ""}
+          workflowFilter={s.workflowsState.activeId}
+          onPreviewTask={s.handleCardClick}
+          onOpenTask={s.handleOpenTask}
+          onEditTask={s.handleEdit}
+          onDeleteTask={s.handleDelete}
+          onArchiveTask={s.handleArchive}
+          onMoveError={s.handleMoveError}
+          deletingTaskId={s.deletingTaskId}
+          archivingTaskId={s.archivingTaskId}
+          showMaximizeButton={s.enablePreviewOnClick}
+          searchQuery={s.searchQuery}
+          selectedRepositoryIds={s.userSettings.repositoryIds}
+          matchesPluginTaskFilters={matchesPluginTaskFilters}
+          selectedIds={s.multiSelect.selectedIds}
+          onToggleSelect={s.multiSelect.toggleSelect}
+          onSelectRange={s.multiSelect.selectRange}
+          isMultiSelectMode={s.multiSelect.isMultiSelectMode}
+          onToggleMultiSelect={s.multiSelect.toggleMultiSelect}
+          onWorkflowChange={s.handleWorkflowChange}
+          isMobile={s.isMobile}
+          onRefresh={s.refresh}
+          onSnapshotDemandChange={s.setWorkflowSnapshotScope}
+        />
+      </ColumnProvider>
       <TaskMultiSelectToolbar
         selectedIds={s.multiSelect.selectedIds}
         steps={s.multiSelectSteps}

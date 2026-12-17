@@ -480,6 +480,7 @@ type Repos struct {
 
 // Service provides task business logic
 type Service struct {
+	columnEntry                     func(context.Context, string, string, string, int64) error
 	workspaceCollaboration          WorkspaceCollaborationBoundary
 	workspaceCollaborationStore     WorkspaceCollaborationStore
 	executorIdentityResolver        func(context.Context, string) (authn.Identity, bool)

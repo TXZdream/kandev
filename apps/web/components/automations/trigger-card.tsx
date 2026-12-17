@@ -46,6 +46,7 @@ const TRIGGER_ICON: Record<TriggerType, typeof IconClock> = {
   webhook: IconWebhook,
   plugin_event: IconWebhook,
   github_ci: IconBrandGithub,
+  workflow_step: IconPlayerPlay,
   manual: IconPlayerPlay,
 };
 
@@ -59,6 +60,7 @@ const TRIGGER_COLOR: Record<TriggerType, string> = {
   github_ci: GITHUB_COLOR,
   webhook: "text-orange-400",
   plugin_event: "text-orange-400",
+  workflow_step: "text-emerald-400",
   manual: "text-emerald-400",
 };
 
@@ -89,6 +91,7 @@ const TRIGGER_INFO_KEYS: Record<TriggerType, string> = {
   github_ci: "automations:triggerInfoNotImplemented",
   webhook: "automations:triggerInfoWebhook",
   plugin_event: "automations:pluginWebhookHelp",
+  workflow_step: "kanban:columnAction",
   manual: "automations:triggerInfoManual",
 };
 
@@ -99,6 +102,8 @@ export function getTriggerSummary(
   trigger: AutomationTrigger,
   t: (key: string, values?: Record<string, unknown>) => string,
 ): string {
+  if (trigger.type === "workflow_step")
+    return String(trigger.config.label || t("kanban:columnAction"));
   if (trigger.type === "plugin_event") return String(trigger.config.condition_key ?? trigger.type);
   const simple = SIMPLE_SUMMARY_KEYS[trigger.type];
   if (simple) return t(simple);
