@@ -19,6 +19,12 @@ func TestColumnAutomationBinding(t *testing.T) {
 		t.Fatal("accepted wrong destination")
 	}
 	req.Config = json.RawMessage(`{"workflow_id":"wf","step_id":"step","mode":"manual"}`)
+	stale := uint64(100)
+	req.ExpectedRevision = &stale
+	if _, err := s.AddTrigger(ctx, req); !errors.Is(err, ErrAutomationSettingsConflict) {
+		t.Fatalf("stale binding: %v", err)
+	}
+	req.ExpectedRevision = nil
 	if _, err := s.AddTrigger(ctx, req); err != nil {
 		t.Fatal(err)
 	}

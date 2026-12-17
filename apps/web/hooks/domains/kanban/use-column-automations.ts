@@ -6,7 +6,7 @@ import {
   startColumnAction,
   type ColumnAction,
 } from "@/lib/api/domains/automation-api";
-import type { Automation } from "@/lib/types/automation";
+
 import { useAppStore } from "@/components/state-provider";
 import { useAutomationRunRecorded } from "@/components/runs/use-automation-run-recorded";
 
@@ -29,15 +29,6 @@ export function columnState(status: string | undefined, busy: number) {
     default:
       return "history";
   }
-}
-export function eligibleForColumn(a: Automation, step: string) {
-  return (
-    a.task_mode === "normal_task" &&
-    a.workflow_step_id === step &&
-    (!a.continuation_policy || a.continuation_policy === "new_task") &&
-    (!a.retry_policy?.mode || a.retry_policy.mode === "disabled") &&
-    !a.credential_choices?.length
-  );
 }
 export const ColumnMoveContext = createContext<((step: string) => void) | null>(null);
 export function useColumnMove() {

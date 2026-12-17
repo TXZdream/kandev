@@ -107,6 +107,7 @@ func (s *Service) projectCredentialChoices(ctx context.Context, a *Automation) (
 	if err := s.projectCurrentWorkspaceCredentialChoices(ctx, a, viewer, seen); err != nil {
 		return nil, err
 	}
+	a.ColumnBlockers = a.ColumnLinkBlockers()
 	a.CanTriggerNow = automationCanTriggerNow(ctx, a)
 	return a, nil
 }

@@ -23,9 +23,21 @@ requirements:
 
 ## Components and responsibilities
 
-The step editor lists same-workspace, same-workflow task automations targeting this exact step. Only support ordinary new-task destinations with readable history. Exclude managed, continuation and conversation targets. Allow one binding per automation. Show each configured action once, ordered by label then ID. Keep a disabled action visibly disabled. A missing reference is repairable in settings. Changing the destination requires unlinking first.
+The step editor lists every authorized workspace candidate and limits selection to compatible automations targeting this exact step. Only support ordinary new-task destinations with readable history. Exclude managed, continuation and conversation targets. Allow one binding per automation. Show each configured action once, ordered by label then ID. Keep a disabled action visibly disabled. A missing reference is repairable in settings. Changing the destination requires unlinking first.
 
 Use a shared board hook and action row. Mount below ColumnHeader in kanban-column.tsx and above cards in swipeable-columns.tsx where hideHeader bypasses it. Keep the row outside drag activators and account for its height in virtualization. Preserve existing visibility filters. Use native buttons, focus return, live status, wrapped labels, touch targets and i18next for every supported locale. Treat configured labels as plain user data. Show one coalesced hint per destination after successful local moves, with a shortcut to the same confirmation. Never infer a move from hydration.
+
+### Link existing automation
+
+In workflow-pipeline-editor-panels.tsx pass the edited workspace, workflow and saved step identity through to ColumnSettings. Keep the section and opener independent of candidate count. Show a save-first hint for a draft step. Keep current bindings and their save and unlink controls outside the picker. Use the existing settings group, a desktop dialog and a phone bottom drawer sharing one selection model. Localize all states and describe disabled rows with visible text and accessible associations.
+
+Reuse the authorized automation list and refresh when opening. Replace eligibleForColumn filtering with a pure classification returning an ordered list of reason keys and safe parameters. Group selectable entries first, then linked and incompatible entries. Sort by name and ID. Resolve destination names only from readable workflows. For a different workflow report that mismatch before considering step identity. Distinguish a missing destination, another step, non-normal task mode, continuation, automatic retries, credential selections, managed ownership and an existing workflow_step trigger. Report every independent blocker. Explain the required setting or where to manage the existing link. Disabled execution alone does not prohibit linking or implicitly enable the automation. If required facts are absent from the authorized projection, expose only safe eligibility flags from the service. Never infer compatibility from redacted fields.
+
+Bind the selection to workspace, workflow, step and automation IDs. Clear it on dismissal or context change. Ignore late reads. Reuse the existing binding form and addTrigger on explicit submission only. Keep manual as the default and show the per-card warning for on-entry mode. The service rechecks access, ownership, credentials, duplicate binding and columnConfig under its existing guards. Refresh after save or conflict. On uncertain delivery read back before offering a deliberate retry. Never create a replacement automation, change its destination or run it.
+
+### Assistant configuration
+
+Register link_column_automation_kandev with the configuration package on the same tool surface as automation creation. Resolve the workspace from the attended principal and require workspace management. Retrieve the automation, workflow and step using authorized services. Share ColumnLinkBlockers with the settings projection. Restrict the tool to manual links and store a confirmation using the existing assistant hold lifecycle. Bind the reviewed resource revision and affected names to the hold. Recheck authority, membership, destination, version and blockers on confirmation. Call AddTrigger with the expected revision checked under the automation lock. Return only link identifiers and mode. Unattended requests and stale confirmations fail closed.
 
 ## Data and contracts
 
@@ -82,3 +94,4 @@ Record binding, operation, transition and run IDs with outcome and bounded reaso
 
 - [Column automations](../../../plans/column-automations/plan.md)
 - [Fixed manual buttons](../../../plans/column-action-buttons/plan.md)
+- [Link existing automation](../../../plans/link-existing-automation/plan.md)

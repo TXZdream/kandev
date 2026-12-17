@@ -684,6 +684,7 @@
       ],
       "mcpTools": [
         "create_automation_kandev",
+        "link_column_automation_kandev",
         "get_mcp_config_kandev",
         "update_mcp_config_kandev",
         "list_shared_prompts_kandev",

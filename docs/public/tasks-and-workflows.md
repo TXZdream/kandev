@@ -130,7 +130,9 @@ the same destination. This applies to desktop dragging and the phone card's
 
 For a shared operation such as a release, move the cards into the integration column and choose its action above the cards. Review the automation name and confirm once. Moving cards into a manual column stages them without starting any runs. The automation uses its saved inputs. Filtering the board does not change those inputs.
 
-To configure an action, first save an automation that creates a new normal task at the intended workflow step. Open that saved step in the workflow editor and find **Column action**. Enter a short label, leave **On entry** unchecked and choose **Link action**. The link saves immediately. Repeat at a separate step for production. Choose **Unlink** to remove the control and keep the automation and its history.
+In workspace settings, open **Workflows**, select a saved step and choose **Column action** → **Link existing automation**. The picker shows available automations first. Unavailable choices explain why, including when the automation targets another step. Choose an automation that creates a new normal task at this step. Enter a button label, leave **On entry** unchecked and choose **Link action**. The link saves immediately. Use **Unlink** to remove the control and keep the automation and its history.
+
+In an assistant conversation with configuration tools, you can also ask “Link the existing Release checks automation to the Integration step of the Release workflow as a manual button called Start checks.” Check the automation, workflow, step and button label on the confirmation card. Confirm to add the button. This does not start a run or enable a disabled automation. Choose **Cancel** to leave the step unchanged.
 
 Use **On entry** for independent checks. Moving four cards requests four attempts, subject to the automation's concurrency limit. Existing cards stay untouched. Open the automation history to inspect skipped attempts.
 

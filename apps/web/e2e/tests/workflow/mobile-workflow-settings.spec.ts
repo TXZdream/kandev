@@ -1,3 +1,4 @@
+import { columnPickerTest } from "../../helpers/link-column";
 import { test, expect } from "../../fixtures/test-base";
 import { WorkflowSettingsPage } from "../../pages/workflow-settings-page";
 
@@ -420,3 +421,5 @@ test.describe("Workflow settings on mobile", () => {
     );
   });
 });
+
+columnPickerTest();

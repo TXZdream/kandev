@@ -38,6 +38,7 @@ import { WorkflowCycleDiagnostic } from "./workflow-cycle-diagnostic";
 import { getWorkflowSessionTargetIssue } from "./workflow-session-target-validation";
 
 type WorkflowPipelineEditorProps = {
+  workspaceId?: string;
   steps: WorkflowStep[];
   savedSteps?: WorkflowStep[];
   diagnostics?: WorkflowReplayCycleDiagnostic[];
@@ -356,6 +357,7 @@ function reorderWorkflowSteps(
 // --- Main Pipeline Editor ---
 
 export function WorkflowPipelineEditor({
+  workspaceId,
   steps,
   savedSteps = [],
   diagnostics = EMPTY_DIAGNOSTICS,
@@ -440,6 +442,7 @@ export function WorkflowPipelineEditor({
       </ScrollArea>
       {selectedStep && (
         <StepConfigPanel
+          workspaceId={workspaceId}
           key={selectedStep.id}
           step={selectedStep}
           savedStep={savedStepsById.get(selectedStep.id)}

@@ -57,7 +57,7 @@ function HoldActions({ hold }: { hold: AssistantHold }) {
           type="button"
           variant="destructive"
           size="sm"
-          className="dark:text-red-300 h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
+          className="h-8 cursor-pointer px-3 max-md:min-h-11 pointer-coarse:min-h-11 pointer-coarse:px-4"
           disabled={pending !== null}
           onClick={() => void decide("confirm")}
           data-testid="hold-confirm"
@@ -144,6 +144,7 @@ const RESOURCE_EFFECTS: Record<string, string> = {
 };
 
 const ACTION_EFFECTS: Record<string, string> = {
+  "mcp.link_column_automation": "kanban:columnManualOnly",
   "mcp.message_task": "chat:holdInterruptEffects",
   "mcp.stop_task": "chat:holdStopChildEffects",
   "mcp.spawn_session": "chat:holdSpawnEffects",

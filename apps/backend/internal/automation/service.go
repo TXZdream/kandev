@@ -1665,6 +1665,9 @@ func (s *Service) AddTrigger(ctx context.Context, req *AddTriggerRequest) (*Auto
 		}
 	}
 	if req.Type == TriggerTypeWorkflowStep {
+		if req.ExpectedRevision != nil && *req.ExpectedRevision != a.ResourceRevision {
+			return nil, ErrAutomationSettingsConflict
+		}
 		if err := s.authorizeColumnEdit(ctx, a); err != nil {
 			return nil, err
 		}

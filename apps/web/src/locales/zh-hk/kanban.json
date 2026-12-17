@@ -1,4 +1,23 @@
 {
+  "columnExisting": "關聯已有自動化",
+  "columnSaveFirst": "請先儲存此步驟再關聯自動化。",
+  "columnEmpty": "目前工作區沒有可見的自動化。",
+  "columnBlocked": "沒有可關聯的自動化，請查看下方原因。",
+  "columnDestination": "目標欄為「{{name}}」，請在該欄關聯。",
+  "columnManualOnly": "只新增手動按鈕，關聯時不會執行自動化。",
+  "columnLoadError": "無法載入自動化。",
+  "columnReasons": {
+    "taskMode": "請將任務模式改為一般任務。",
+    "managed": "由外掛程式管理，無法手動關聯。",
+    "continuation": "請選擇每次建立新任務。",
+    "retry": "請關閉自動重試。",
+    "credentials": "不支援使用個人憑證的自動化。",
+    "linked": "已關聯，請到目標欄編輯。",
+    "missing": "請先設定目標欄。",
+    "workflow": "目標屬於其他工作流程。",
+    "step": "目標欄與目前欄位不同。",
+    "unknown": "無法確認是否可關聯，請重新整理清單。"
+  },
   "columnAction": "欄自動化",
   "columnChecking": "正在檢查是否有進行中的任務…",
   "columnActive": "這項操作正在進行中。",

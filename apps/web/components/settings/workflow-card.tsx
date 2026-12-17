@@ -345,6 +345,7 @@ function WorkflowCardBody({
           <div className="text-sm text-muted-foreground">{t("workflows:loadingWorkflowSteps")}</div>
         ) : (
           <WorkflowPipelineEditor
+            workspaceId={workflow.workspace_id}
             steps={workflowSteps}
             savedSteps={savedWorkflowSteps}
             diagnostics={diagnostics}

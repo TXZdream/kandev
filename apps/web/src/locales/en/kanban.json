@@ -1,4 +1,23 @@
 {
+  "columnExisting": "Link existing automation",
+  "columnSaveFirst": "Save this step before linking an automation.",
+  "columnEmpty": "No automations available in this workspace.",
+  "columnBlocked": "No eligible automations. See the reasons below.",
+  "columnDestination": "Targets {{name}}. Link from that step.",
+  "columnManualOnly": "Adds a manual button. Linking does not start a run.",
+  "columnLoadError": "Could not load automations.",
+  "columnReasons": {
+    "taskMode": "Use normal task mode.",
+    "managed": "Managed by a plugin.",
+    "continuation": "Choose a new task for each run.",
+    "retry": "Turn off automatic retries.",
+    "credentials": "Personal credentials are not supported.",
+    "linked": "Already linked. Edit the link at its destination.",
+    "missing": "Choose a destination step first.",
+    "workflow": "Targets another workflow.",
+    "step": "Targets a different step.",
+    "unknown": "Could not verify compatibility. Refresh the list."
+  },
   "columnAction": "Column action",
   "columnChecking": "Checking for active work…",
   "columnActive": "This action is already in progress.",

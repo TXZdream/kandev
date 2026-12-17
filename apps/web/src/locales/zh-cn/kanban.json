@@ -1,4 +1,23 @@
 {
+  "columnExisting": "关联已有自动化",
+  "columnSaveFirst": "先保存此步骤，再关联自动化。",
+  "columnEmpty": "当前工作区暂无可见的自动化。",
+  "columnBlocked": "没有可关联的自动化，请查看下方原因。",
+  "columnDestination": "目标列为「{{name}}」，请在该列关联。",
+  "columnManualOnly": "仅添加手动按钮，关联时不会执行自动化。",
+  "columnLoadError": "加载自动化失败。",
+  "columnReasons": {
+    "taskMode": "请将任务模式改为普通任务。",
+    "managed": "由插件管理，无法手动关联。",
+    "continuation": "请选择每次新建任务。",
+    "retry": "请关闭自动重试。",
+    "credentials": "不支持使用个人凭据的自动化。",
+    "linked": "已关联，请到目标列编辑。",
+    "missing": "请先设置目标列。",
+    "workflow": "目标属于其他工作流。",
+    "step": "目标列与当前列不一致。",
+    "unknown": "无法确认是否可关联，请刷新列表。"
+  },
   "columnAction": "列自动化",
   "columnChecking": "正在检查是否有进行中的任务…",
   "columnActive": "这项操作正在进行中。",

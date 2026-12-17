@@ -291,6 +291,7 @@ type Automation struct {
 	// normal task lifecycle and appears in the Kanban/sidebar.
 	TaskMode                         TaskMode                        `json:"task_mode" db:"task_mode"`
 	ManagedDestination               *ManagedConversationDestination `json:"managed_destination,omitempty" db:"-"`
+	ColumnBlockers                   []string                        `json:"column_blockers" db:"-"`
 	ManagedOwnerInstallationID       string                          `json:"-" db:"managed_owner_installation_id"`
 	ManagedDestinationInstallationID string                          `json:"-" db:"managed_destination_installation_id"`
 	ManagedDestinationConversationID string                          `json:"-" db:"managed_destination_conversation_id"`
@@ -793,10 +794,11 @@ type UpdateAutomationRequest struct {
 
 // AddTriggerRequest adds a trigger to an existing automation.
 type AddTriggerRequest struct {
-	AutomationID string          `json:"automation_id"`
-	Type         TriggerType     `json:"type"`
-	Config       json.RawMessage `json:"config"`
-	Enabled      bool            `json:"enabled"`
+	ExpectedRevision *uint64         `json:"expected_revision,omitempty"`
+	AutomationID     string          `json:"automation_id"`
+	Type             TriggerType     `json:"type"`
+	Config           json.RawMessage `json:"config"`
+	Enabled          bool            `json:"enabled"`
 }
 
 // UpdateTriggerRequest updates a trigger's config or enabled state.

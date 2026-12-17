@@ -32,6 +32,7 @@ var irreversibleActions = map[string]string{
 	ws.ActionMCPUpdateTaskChangeRequestAutomation: "Update review automation",
 	ws.ActionMCPUpdateTaskPRAutomation:            "Update PR automation",
 	ws.ActionMCPUpdateTaskMRAutomation:            "Update MR automation",
+	ws.ActionMCPLinkColumnAutomation:              "Link manual column action",
 	ws.ActionMCPCreateAutomation:                  "Create automation",
 	ws.ActionMCPCreateSharedPrompt:                "Create shared prompt",
 	ws.ActionMCPUpdateSharedPrompt:                "Update shared prompt",

@@ -256,3 +256,27 @@ func (s *Service) OnColumnEntry(ctx context.Context, workspace, step, source str
 	}
 	return result
 }
+
+// ColumnLinkBlockers exposes only safe reason codes to workspace editors.
+func (a *Automation) ColumnLinkBlockers() []string {
+	reasons := []string{}
+	if a.TaskMode != TaskModeNormalTask {
+		reasons = append(reasons, "taskMode")
+	}
+	if a.ManagedOwnerInstallationID != "" || a.ManagedDestination != nil {
+		reasons = append(reasons, "managed")
+	}
+	if a.ContinuationPolicy != "" && a.ContinuationPolicy != ContinuationPolicyNewTask {
+		reasons = append(reasons, "continuation")
+	}
+	if a.RetryPolicy.Mode != "" && a.RetryPolicy.Mode != RetryModeDisabled {
+		reasons = append(reasons, "retry")
+	}
+	if len(a.CredentialChoices) > 0 {
+		reasons = append(reasons, "credentials")
+	}
+	if columnTrigger(a) != nil {
+		reasons = append(reasons, "linked")
+	}
+	return reasons
+}

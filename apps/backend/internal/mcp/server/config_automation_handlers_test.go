@@ -17,6 +17,7 @@ func TestConfigAutomationCatalog(t *testing.T) {
 			assert.Equal(t, configurationToolsRegistered(mode), found)
 			s.SetMode(ModeConfig)
 			assert.Contains(t, s.mcpServer.ListTools(), "create_automation_kandev")
+			assert.Contains(t, s.mcpServer.ListTools(), "link_column_automation_kandev")
 			s.SetMode(mode)
 			_, found = s.mcpServer.ListTools()["create_automation_kandev"]
 			assert.Equal(t, configurationToolsRegistered(mode), found)
@@ -41,6 +42,11 @@ func TestConfigAutomationArguments(t *testing.T) {
 	require.False(t, result.IsError)
 	assert.Equal(t, "mcp.create_automation", backend.lastAction)
 	assert.Equal(t, args, backend.lastPayload)
+	link := map[string]interface{}{"workspace_id": "ws", "workflow_id": "workflow", "step_id": "step", "automation_id": "a", "label": "Start"}
+	result = callTool(t, s, "link_column_automation_kandev", link)
+	require.False(t, result.IsError)
+	assert.Equal(t, "mcp.link_column_automation", backend.lastAction)
+	assert.Equal(t, link, backend.lastPayload)
 }
 
 func TestConfigAutomationInvalidArguments(t *testing.T) {

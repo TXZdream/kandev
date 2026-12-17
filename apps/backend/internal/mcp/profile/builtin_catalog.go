@@ -95,6 +95,7 @@ var builtinToolPackages = map[string]PackageID{
 	"get_settings_kandev":                           PackageConfiguration,
 	"update_settings_kandev":                        PackageConfiguration,
 	"list_settings_resources_kandev":                PackageConfiguration,
+	"link_column_automation_kandev":                 PackageConfiguration,
 	"create_automation_kandev":                      PackageConfiguration,
 	"show_rich_output_kandev":                       PackageRichOutput,
 	"show_walkthrough_kandev":                       PackageWalkthroughs,
