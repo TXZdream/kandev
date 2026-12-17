@@ -56,6 +56,22 @@ function makeMessage(id: string, sessionId: string, type: Message["type"]): Mess
 }
 
 describe("selectActiveSessionsForAgent", () => {
+  it("shares one session scan across sidebar rows and task indicators per snapshot", () => {
+    const state = stateWithSessions([makeSession("s1", AGENT_A, "RUNNING")]);
+    let scans = 0;
+    const items = new Proxy(state.taskSessions.items, {
+      ownKeys(target) {
+        scans++;
+        return Reflect.ownKeys(target);
+      },
+    });
+    const snapshot = { ...state, taskSessions: { ...state.taskSessions, items } };
+    expect(selectActiveSessionsForAgent(snapshot, AGENT_A)).toBe(1);
+    expect(selectActiveSessionsForAgent(snapshot, AGENT_B)).toBe(0);
+    expect(selectLiveSessionForTask(snapshot, "task-s1")?.id).toBe("s1");
+    expect(scans).toBe(1);
+  });
+
   it("returns 0 when no sessions exist for the agent", () => {
     const state = stateWithSessions([]);
     expect(selectActiveSessionsForAgent(state, AGENT_A)).toBe(0);
@@ -115,6 +131,23 @@ describe("selectActiveSessionsForAgent", () => {
     ]);
     expect(selectActiveSessionsForAgent(state, AGENT_A)).toBe(1);
   });
+});
+
+it("does not inspect activity on unrelated tasks when selecting one task", () => {
+  let unrelatedReads = 0;
+  const other = makeSession("other", AGENT_B, "RUNNING");
+  const state = stateWithSessions([
+    {
+      ...other,
+      get state() {
+        unrelatedReads++;
+        return other.state;
+      },
+    },
+    makeSession("selected", AGENT_A, "RUNNING"),
+  ]);
+  expect(selectLiveSessionForTask(state, "task-selected")?.id).toBe("selected");
+  expect(unrelatedReads).toBe(0);
 });
 
 describe("selectLiveSessionForTask", () => {
@@ -230,6 +263,25 @@ describe("selectCommandCount", () => {
 
   it("returns 0 when there are no messages for the session", () => {
     expect(selectCommandCount(stateWithMessages({}), "s1")).toBe(0);
+  });
+
+  it("reuses unchanged history and recounts same-size replacements", () => {
+    let reads = 0;
+    const message = makeMessage("m", "s", "tool_call");
+    const history = [
+      {
+        ...message,
+        get type() {
+          reads++;
+          return message.type;
+        },
+      },
+    ];
+    expect(selectCommandCount(stateWithMessages({ s: history }), "s")).toBe(1);
+    expect(selectCommandCount(stateWithMessages({ s: history }), "s")).toBe(1);
+    expect(reads).toBe(1);
+    const changed = [makeMessage("m", "s", "message")];
+    expect(selectCommandCount(stateWithMessages({ s: changed }), "s")).toBe(0);
   });
 
   it("counts only messages with type 'tool_call'", () => {

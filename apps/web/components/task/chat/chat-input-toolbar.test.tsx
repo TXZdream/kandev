@@ -71,14 +71,6 @@ vi.mock("@/components/task/mode-selector", () => ({
   ),
 }));
 
-vi.mock("@/components/task/sessions-dropdown", () => ({
-  SessionsDropdown: () => (
-    <button type="button" data-testid="mock-sessions-dropdown">
-      sessions
-    </button>
-  ),
-}));
-
 vi.mock("@/components/task/chat/token-usage-display", () => ({
   TokenUsageDisplay: () => <span data-testid="mock-token-usage" />,
 }));
@@ -527,7 +519,7 @@ describe("ChatInputToolbar responsive wrapper", () => {
     expect(screen.getByTestId("toolbar-item-model")).toBeTruthy();
     expect(screen.getByTestId(COMPOSER_OPTIONS_TRIGGER_TEST_ID)).toBeTruthy();
     expect(screen.queryByTestId("toolbar-item-sessions")).toBeNull();
-    expect(screen.queryByTestId("mock-sessions-dropdown")).toBeNull();
+    expect(screen.queryByTestId("sessions-dropdown-trigger")).toBeNull();
     expect(screen.getByTestId(MODEL_SELECTOR_TEST_ID).className).toContain("min-w-0");
     expect(screen.getByTestId(MODEL_SELECTOR_TEST_ID).className).toContain("overflow-hidden");
   });
@@ -539,15 +531,7 @@ describe("ChatInputToolbar responsive wrapper", () => {
     expect(screen.getByTestId(MOBILE_TOOLBAR_TEST_ID)).toBeTruthy();
     expect(screen.getByTestId(COMPOSER_OPTIONS_TRIGGER_TEST_ID)).toBeTruthy();
     expect(screen.queryByTestId("toolbar-item-sessions")).toBeNull();
-  });
-
-  it("hides the compact sessions control when requested", () => {
-    responsiveMock.breakpoint = "tablet";
-    renderFullToolbar({ hideSessionsDropdown: true });
-
-    expect(screen.getByTestId(MOBILE_TOOLBAR_TEST_ID)).toBeTruthy();
-    expect(screen.queryByTestId("toolbar-item-sessions")).toBeNull();
-    expect(screen.queryByTestId("mock-sessions-dropdown")).toBeNull();
+    expect(screen.queryByTestId("sessions-dropdown-trigger")).toBeNull();
   });
 
   it.each(["compactDesktop", "desktop"] as const)(

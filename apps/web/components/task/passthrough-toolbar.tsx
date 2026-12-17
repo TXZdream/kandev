@@ -114,7 +114,6 @@ export function PassthroughToolbar({
         sessionId={sessionId ?? null}
         taskId={taskId}
         statusTaskId={taskId}
-        hideSessionsDropdown
         isVisible={isVisible}
         detailActive={detailActive}
         panelId={panelId}

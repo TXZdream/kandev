@@ -446,16 +446,18 @@ func (r *Repository) GetRunsByCommentIDs(
 }
 
 func commentIDFromRun(idempotencyKey, payload string, wanted map[string]struct{}) string {
-	payloadID := commentIDFromPayload(payload, wanted)
-	if commentkeys.IsSaltedTaskCommentKey(idempotencyKey) && payloadID != "" {
+	id := commentkeys.CommentIDFromKey(idempotencyKey)
+	_, requested := wanted[id]
+	if requested && id != "" && !commentkeys.IsSaltedTaskCommentKey(idempotencyKey) {
+		return id
+	}
+	if payloadID := commentIDFromPayload(payload, wanted); payloadID != "" {
 		return payloadID
 	}
-	if id := commentkeys.CommentIDFromKey(idempotencyKey); id != "" {
-		if _, found := wanted[id]; found {
-			return id
-		}
+	if requested {
+		return id
 	}
-	return payloadID
+	return ""
 }
 
 func commentIDFromPayload(payload string, wanted map[string]struct{}) string {

@@ -5,11 +5,7 @@ import { IconCheck, IconX } from "@tabler/icons-react";
 import { Button } from "@kandev/ui/button";
 import { Textarea } from "@kandev/ui/textarea";
 import { useOptimisticTaskMutation } from "@/hooks/use-optimistic-task-mutation";
-import {
-  approveTask,
-  requestTaskChanges,
-  type TaskDecisionDTO,
-} from "@/lib/api/domains/office-extended-api";
+import { approveTask, requestTaskChanges } from "@/lib/api/domains/office-extended-api";
 import type { Task, TaskDecision, TaskDecisionRole } from "@/app/office/tasks/[id]/types";
 import { useTranslation } from "react-i18next";
 import { t } from "@/lib/i18n";
@@ -71,20 +67,6 @@ function appendDecision(decisions: TaskDecision[], next: TaskDecision): TaskDeci
   return [...decisions, next];
 }
 
-function dtoToDecision(dto: TaskDecisionDTO): TaskDecision {
-  return {
-    id: dto.id,
-    taskId: dto.task_id,
-    deciderType: dto.decider_type,
-    deciderId: dto.decider_id,
-    deciderName: dto.decider_name ?? t("task:you"),
-    role: dto.role,
-    decision: dto.decision,
-    comment: dto.comment ?? "",
-    createdAt: dto.created_at,
-  };
-}
-
 type ApprovalActionBarProps = {
   task: Task;
 };
@@ -134,8 +116,6 @@ export function ApprovalActionBar({ task }: ApprovalActionBarProps) {
     }
   };
 
-  void dtoToDecision; // exported indirectly via tests, see below
-
   return (
     <div
       className="rounded-md border border-border bg-muted/30 p-3 mb-3"
@@ -180,13 +160,6 @@ export function ApprovalActionBar({ task }: ApprovalActionBarProps) {
     </div>
   );
 }
-
-// dtoToDecision is exported for testing; the action-bar swap of the
-// optimistic id with the real decision row id is performed implicitly
-// when `task:<id>` refetches via the WS handler. We keep the helper
-// available so future flows (e.g. a per-decision detail view) can map
-// the wire DTO consistently with mapDecisionDTO in map-office-task.ts.
-export { dtoToDecision };
 
 type ApprovalCommentFormProps = {
   mode: "approve" | "request_changes";

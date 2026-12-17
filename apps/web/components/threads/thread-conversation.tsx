@@ -17,13 +17,5 @@ import { TaskChatPanel } from "@/components/task/task-chat-panel";
  * read that the user never looked at.
  */
 export function ThreadConversation({ taskId, sessionId }: { taskId: string; sessionId: string }) {
-  return (
-    <TaskChatPanel
-      sessionId={sessionId}
-      taskId={taskId}
-      hideSessionsDropdown
-      embedded
-      isVisible={false}
-    />
-  );
+  return <TaskChatPanel sessionId={sessionId} taskId={taskId} embedded isVisible={false} />;
 }

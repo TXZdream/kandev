@@ -17,7 +17,6 @@ type MobileToolbarProps = {
   onPlanModeChange: (enabled: boolean) => void;
   hidePlanMode: boolean;
   hideAgentControls: boolean;
-  hideSessionsDropdown: boolean;
   mcpServers: string[];
   mcpAttachmentHistory?: MCPAttachmentHistory;
   mcpSelection?: TaskSessionMCPSelection | null;

@@ -1459,10 +1459,6 @@ export function createBootPayload(state: DemoState): BootPayload {
   };
 }
 
-export function createSnapshot(tasks: Task[]) {
-  return createWorkflowSnapshot(tasks, demoWorkflow, demoSteps);
-}
-
 export function createWorkflowSnapshot(tasks: Task[], workflow: Workflow, steps: WorkflowStep[]) {
   return {
     workflowId: workflow.id,

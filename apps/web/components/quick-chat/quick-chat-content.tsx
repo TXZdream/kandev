@@ -148,7 +148,6 @@ function QuickChatInputArea({
       onRequestChangesTooltipDismiss={undefined}
       panelState={state.panelState}
       isSending={state.isSending}
-      hideSessionsDropdown={true}
       minimalToolbar={minimalToolbar}
       hidePlanMode={true}
       placeholderOverride={placeholderOverride}

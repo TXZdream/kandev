@@ -35,6 +35,9 @@ jobs:
           fetch-depth: 0
           persist-credentials: false
 
+      - name: Check runtime measurement and source inventory accounting
+        run: python3 scripts/runtime-efficiency.py self-test
+
       - name: Run linter tests
         run: python3 scripts/lint-architecture.test.py
 

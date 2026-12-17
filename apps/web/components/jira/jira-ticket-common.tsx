@@ -146,8 +146,6 @@ export function isJiraAuthError(error: string): boolean {
   return AUTH_STATUS_RE.test(error) || STEP_UP_RE.test(error);
 }
 
-export { cleanIntegrationErrorMessage as cleanJiraErrorMessage } from "@/components/integrations/auth-error-message";
-
 type JiraErrorMessageProps = {
   error: string;
   /** Inline variant for cases where a ticket is already rendered above. */

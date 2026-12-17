@@ -59,3 +59,28 @@ it.each(["", "1"])("fills a gap without losing the previous cursor %j", async (b
   expect(result.current.history?.messages.map((m) => m.id)).toEqual(["1", "2", "3"]);
   expect(result.current.history?.before).toBe(before);
 });
+
+it("scans each fetched page a bounded number of times during a long catch-up", async () => {
+  const read = vi.mocked(readAgentChat);
+  read.mockResolvedValue(page("1", "finished"));
+  const { result } = renderHook(() => useAgentChatHistory(path));
+  await waitFor(() => expect(result.current.history?.messages).toHaveLength(1));
+  let visits = 0;
+  const pages = 40;
+  read.mockImplementation(async (_, before) => {
+    const n = before ? Number(before) - 1 : pages;
+    const id = String(n);
+    const next = page(id, "finished", n > 1 ? id : "");
+    Object.defineProperty(next.messages[0], "id", {
+      get() {
+        visits++;
+        return id;
+      },
+    });
+    return next;
+  });
+  await act(() => result.current.refresh());
+  expect(result.current.history?.messages).toHaveLength(pages);
+  expect(result.current.history?.before).toBe("");
+  expect(visits).toBeLessThan(pages * 10);
+});

@@ -70,25 +70,7 @@ export function outcomeFromError(
   return { kind: "network" };
 }
 
-/**
- * Wraps `approveProposal`/`rejectProposal` with the card's in-flight lock and
- * the decision-outcomes table (docs/specs/coordinator/system-design/
- * proposal-cards.md#cards "In-flight lock", "Decision outcomes"): every
- * non-2xx status is translated to one outcome kind instead of a thrown
- * error, and every outcome that has a settled row applies it into the shared
- * store, through the same per-id ticket rule every other read/write path
- * uses (proposal-cards.md#client-store "Per-id ticket ordering"), before
- * resolving. A ticket is taken lazily, only in a branch that actually
- * applies a result: the in-flight lock rules out an overlapping dispatch for
- * this hook instance, and a 400/403/network outcome must leave the store
- * untouched. Callers (ProposalCard) own the resulting UI: closing forms,
- * toasts, and focus.
- */
-export function useProposalDecision(
-  workspaceId: string,
-  coordinatorId: string,
-  proposalId: string,
-): UseProposalDecisionResult {
+export function useProposalMutation(coordinatorId: string, proposalId: string) {
   const [busy, setBusy] = useState(false);
 
   const apply = useCallback(
@@ -118,6 +100,30 @@ export function useProposalDecision(
     },
     [apply],
   );
+
+  return { busy, run };
+}
+
+/**
+ * Wraps `approveProposal`/`rejectProposal` with the card's in-flight lock and
+ * the decision-outcomes table (docs/specs/coordinator/system-design/
+ * proposal-cards.md#cards "In-flight lock", "Decision outcomes"): every
+ * non-2xx status is translated to one outcome kind instead of a thrown
+ * error, and every outcome that has a settled row applies it into the shared
+ * store, through the same per-id ticket rule every other read/write path
+ * uses (proposal-cards.md#client-store "Per-id ticket ordering"), before
+ * resolving. A ticket is taken lazily, only in a branch that actually
+ * applies a result: the in-flight lock rules out an overlapping dispatch for
+ * this hook instance, and a 400/403/network outcome must leave the store
+ * untouched. Callers (ProposalCard) own the resulting UI: closing forms,
+ * toasts, and focus.
+ */
+export function useProposalDecision(
+  workspaceId: string,
+  coordinatorId: string,
+  proposalId: string,
+): UseProposalDecisionResult {
+  const { busy, run } = useProposalMutation(coordinatorId, proposalId);
 
   const approve = useCallback(
     (edits?: ApproveProposalEdits) =>

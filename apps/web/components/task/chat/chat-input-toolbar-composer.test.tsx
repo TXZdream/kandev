@@ -68,10 +68,6 @@ vi.mock("@/components/task/mode-selector", () => ({
   ModeSelector: () => <button type="button">mode</button>,
 }));
 
-vi.mock("@/components/task/sessions-dropdown", () => ({
-  SessionsDropdown: () => <button type="button">sessions</button>,
-}));
-
 vi.mock("@/components/task/chat/token-usage-display", () => ({
   TokenUsageDisplay: () => <span />,
 }));

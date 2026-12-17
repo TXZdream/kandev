@@ -227,7 +227,6 @@ function Surface({ runtime, options }: { runtime: Runtime; options: Options }) {
         panelState={panel}
         isSending={submit.isSending}
         hideAgentControls
-        hideSessionsDropdown
       />
     </>
   );

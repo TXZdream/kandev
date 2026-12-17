@@ -74,7 +74,6 @@ function TaskThreadBody({ task, session }: { task: Task; session: TaskThreadSess
   return (
     <TaskChatPanel
       pinClarification
-      hideSessionsDropdown
       sessionId={sessionId}
       taskId={sessionId ? task.id : null}
       statusTaskId={task.id}

@@ -770,8 +770,6 @@ type TaskChatPanelProps = {
   statusTaskId?: string | null;
   showRequestChangesTooltip?: boolean;
   onRequestChangesTooltipDismiss?: () => void;
-  /** Hide the sessions dropdown when the host shows its own session control. */
-  hideSessionsDropdown?: boolean;
   /** Mobile layout renders the task queue above its session picker. */
   pinClarification?: boolean;
   hideLaunchQueueStatus?: boolean;
@@ -818,7 +816,6 @@ export const TaskChatPanel = memo(function TaskChatPanel({
   statusTaskId = null,
   showRequestChangesTooltip = false,
   onRequestChangesTooltipDismiss,
-  hideSessionsDropdown,
   embedded = false,
   isVisible = true,
   detailActive = true,
@@ -1252,7 +1249,6 @@ export const TaskChatPanel = memo(function TaskChatPanel({
                 onRequestChangesTooltipDismiss={onRequestChangesTooltipDismiss}
                 panelState={panelState}
                 isSending={isSending}
-                hideSessionsDropdown={hideSessionsDropdown}
                 hidePlanMode={embedded}
                 showScrollToLastPrompt={showScrollButton}
                 onScrollToLastPrompt={scrollToLastPrompt}
@@ -1287,7 +1283,6 @@ type ChatFooterProps = {
   onRequestChangesTooltipDismiss?: () => void;
   panelState: ReturnType<typeof useChatPanelState>;
   isSending: boolean;
-  hideSessionsDropdown?: boolean;
   hidePlanMode?: boolean;
   showScrollToLastPrompt: boolean;
   onScrollToLastPrompt: () => void;
@@ -1320,7 +1315,6 @@ function ChatFooter({
   onRequestChangesTooltipDismiss,
   panelState,
   isSending,
-  hideSessionsDropdown,
   hidePlanMode,
   showScrollToLastPrompt,
   onScrollToLastPrompt,
@@ -1365,7 +1359,6 @@ function ChatFooter({
       onRequestChangesTooltipDismiss={onRequestChangesTooltipDismiss}
       panelState={panelState}
       isSending={isSending}
-      hideSessionsDropdown={hideSessionsDropdown}
       hidePlanMode={hidePlanMode}
       showScrollToLastPrompt={showScrollToLastPrompt}
       onScrollToLastPrompt={onScrollToLastPrompt}

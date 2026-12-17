@@ -141,7 +141,6 @@ export function RunTranscript({
         onRequestChangesTooltipDismiss={undefined}
         panelState={panelState}
         isSending={isSending}
-        hideSessionsDropdown
         hideAgentControls={!agentIsLive}
         hidePlanMode
         placeholderOverride={t("automations:replyToThisRun")}

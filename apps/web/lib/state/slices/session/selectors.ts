@@ -23,42 +23,47 @@ function isLiveSession(session: TaskSession): boolean {
   return false;
 }
 
-/**
- * Returns the count of sessions for the given agent that are in an
- * "actively working" state. See `isLiveSession` for the office vs kanban
- * gating.
- *
- * Driven exclusively by the existing `taskSessions` store, which is kept
- * fresh by `session.state_changed` WS events. No polling, no extra fetches.
- */
+type SessionItems = AppState["taskSessions"]["items"];
+// Sidebar rows share a count index. A task view only needs one task's latest session.
+const sidebarBySnapshot = new WeakMap<
+  SessionItems,
+  {
+    sessions: TaskSession[];
+    counts: Map<string, number>;
+  }
+>();
+const latestBySnapshot = new WeakMap<
+  SessionItems,
+  { taskId: string; session: TaskSession | null }
+>();
+const commandsByHistory = new WeakMap<readonly unknown[], number>();
+
 export function selectActiveSessionsForAgent(state: AppState, agentProfileId: string): number {
   if (!agentProfileId) return 0;
-  let count = 0;
-  for (const session of Object.values(state.taskSessions.items)) {
-    if (session.agent_profile_id !== agentProfileId) continue;
-    if (isLiveSession(session)) count++;
+  const items = state.taskSessions.items;
+  const cached = sidebarBySnapshot.get(items);
+  if (cached) return cached.counts.get(agentProfileId) ?? 0;
+  const sessions = Object.values(items);
+  const counts = new Map<string, number>();
+  for (const session of sessions) {
+    const agent = session.agent_profile_id;
+    if (agent && isLiveSession(session)) counts.set(agent, (counts.get(agent) ?? 0) + 1);
   }
-  return count;
+  sidebarBySnapshot.set(items, { sessions, counts });
+  return counts.get(agentProfileId) ?? 0;
 }
 
-/**
- * Returns the most recent session for the given task that is in a
- * "live" state. "Most recent" is determined by `started_at` (lexicographic
- * ISO compare). Returns null if none.
- *
- * Reads from `taskSessions.items` (kept fresh by `session.state_changed`
- * WS events). No fetches.
- */
 export function selectLiveSessionForTask(state: AppState, taskId: string): TaskSession | null {
   if (!taskId) return null;
+  const items = state.taskSessions.items;
+  const cached = latestBySnapshot.get(items);
+  if (cached?.taskId === taskId) return cached.session;
   let best: TaskSession | null = null;
-  for (const session of Object.values(state.taskSessions.items)) {
-    if (session.task_id !== taskId) continue;
-    if (!isLiveSession(session)) continue;
-    if (!best || (session.started_at ?? "") > (best.started_at ?? "")) {
-      best = session;
-    }
+  for (const session of sidebarBySnapshot.get(items)?.sessions ?? Object.values(items)) {
+    if (session.task_id !== taskId || !isLiveSession(session)) continue;
+    if (!best || (session.started_at ?? "") > (best.started_at ?? "")) best = session;
   }
+  latestBySnapshot.set(items, { taskId, session: best });
   return best;
 }
 
@@ -70,9 +75,12 @@ export function selectCommandCount(state: AppState, sessionId: string): number {
   if (!sessionId) return 0;
   const messages = state.messages?.bySession?.[sessionId];
   if (!messages || messages.length === 0) return 0;
+  const cached = commandsByHistory.get(messages);
+  if (cached !== undefined) return cached;
   let count = 0;
   for (const msg of messages) {
     if (msg.type === "tool_call") count++;
   }
+  commandsByHistory.set(messages, count);
   return count;
 }

@@ -12,7 +12,6 @@ import { getChatDraftText, setChatDraftText } from "@/lib/local-storage";
 const setQuickChatInitialPrompt = vi.fn();
 const quickChatSessionItems: Record<string, { state: string; task_id: string }> = {};
 const quickChatPrepareProgress: Record<string, { status: string }> = {};
-const persistTabOrder = vi.fn();
 const handleOpenChange = vi.fn();
 const handleNewChat = vi.fn();
 const escapeEvents: KeyboardEvent[] = [];
@@ -31,12 +30,14 @@ vi.mock("@/hooks/use-responsive-breakpoint", () => ({
 vi.mock("@/components/state-provider", () => ({
   useAppStore: (
     selector: (state: {
+      quickChat: { unseenIdleByWorkspace: Record<string, Record<string, boolean>> };
       setQuickChatInitialPrompt: typeof setQuickChatInitialPrompt;
       taskSessions: { items: typeof quickChatSessionItems };
       prepareProgress: { bySessionId: typeof quickChatPrepareProgress };
     }) => unknown,
   ) =>
     selector({
+      quickChat: { unseenIdleByWorkspace: {} },
       setQuickChatInitialPrompt,
       clearContextWindow: vi.fn(),
       taskSessions: { items: quickChatSessionItems },
@@ -157,9 +158,6 @@ const defaultQuickChatModalState = {
   handleCloseTab: vi.fn(),
   handleConfirmClose: vi.fn(),
   handleRename: vi.fn(),
-  tabOrder: ["conversation:chat-1", "conversation:chat-2"],
-  persistTabOrder,
-  tabOrderSyncError: null,
 };
 
 import { QuickChatModal } from "./quick-chat-modal";

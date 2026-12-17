@@ -777,6 +777,7 @@ func (r *Repository) createTaskExtensionTables() error {
 		created_at TIMESTAMP NOT NULL
 	);
 	CREATE INDEX IF NOT EXISTS idx_task_comments_task_created ON task_comments(task_id, created_at);
+	CREATE INDEX IF NOT EXISTS idx_task_comments_task_author_created_id ON task_comments(task_id, author_type, created_at, id);
 
 	CREATE TABLE IF NOT EXISTS office_agent_chat_handoffs (
         comment_id TEXT PRIMARY KEY REFERENCES task_comments(id) ON DELETE CASCADE,

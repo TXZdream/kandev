@@ -29,7 +29,6 @@ type ComposerPropsArgs = {
   showRequestChangesTooltip: boolean;
   onRequestChangesTooltipDismiss?: () => void;
   onClarificationResolved: () => void;
-  hideSessionsDropdown?: boolean;
   minimalToolbar?: boolean;
   hideAgentControls?: boolean;
   hidePlanMode?: boolean;
@@ -109,7 +108,6 @@ export function useComposerProps(args: ComposerPropsArgs) {
     showRequestChangesTooltip,
     onRequestChangesTooltipDismiss,
     onClarificationResolved,
-    hideSessionsDropdown,
     minimalToolbar,
     hideAgentControls,
     hidePlanMode,
@@ -185,7 +183,6 @@ export function useComposerProps(args: ComposerPropsArgs) {
     onToggleContextFile: panelState.handleToggleContextFile,
     onAddContextFile: panelState.handleAddContextFile,
     onImplementPlan: implementPlanHandler,
-    hideSessionsDropdown,
     minimalToolbar,
     hideAgentControls,
     hidePlanMode,

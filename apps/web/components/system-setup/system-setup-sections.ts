@@ -13,7 +13,6 @@ import {
   UTILITY_AGENTS_SETTINGS_HREF,
   WORKSPACES_SETTINGS_HREF,
 } from "@/lib/settings-discovery/catalog";
-export { SYSTEM_SETUP_PATH as SYSTEM_SETUP_HREF } from "@/lib/settings/settings-return-navigation";
 import {
   SETTINGS_MENU_SECTIONS,
   type SettingsMenuItem,

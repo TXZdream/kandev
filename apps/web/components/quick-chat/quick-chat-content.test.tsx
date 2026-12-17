@@ -1,5 +1,10 @@
-import { cleanup, render } from "@testing-library/react";
+import { StateProvider } from "@/components/state-provider";
+import { cleanup, render as renderWithTestingLibrary } from "@testing-library/react";
 import { afterEach, describe, expect, it, vi } from "vitest";
+
+function render(ui: React.ReactElement) {
+  return renderWithTestingLibrary(ui, { wrapper: StateProvider });
+}
 
 const useSubmitHandlerSpy = vi.hoisted(() => vi.fn());
 const useQuickChatInitialDraftSpy = vi.hoisted(() => vi.fn());

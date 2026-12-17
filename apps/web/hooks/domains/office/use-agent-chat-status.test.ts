@@ -35,3 +35,19 @@ it("marks only the focused, visible conversation as read", () => {
   act(() => window.dispatchEvent(new Event("focus")));
   expect(localStorage.getItem("office-agent-chat-read:manager:/chat")).toBe("r1");
 });
+
+it("coalesces a burst of invalidations and ignores stale success after denial", async () => {
+  const fetch = vi.mocked(fetchJson);
+  fetch.mockClear();
+  const pending = Promise.withResolvers<unknown>();
+  fetch.mockReturnValueOnce(pending.promise).mockRejectedValue(new ApiError("denied", 403, null));
+  const { result } = renderHook(() => useAgentChatStatuses("workspace"));
+  await act(async () => {
+    notifyChatChanged();
+    notifyChatChanged();
+    notifyChatChanged();
+  });
+  expect(fetch).toHaveBeenCalledTimes(2);
+  await act(async () => pending.resolve({ agent: { reply_id: "old" } }));
+  expect(result.current("agent", "/chat").unread).toBe(false);
+});

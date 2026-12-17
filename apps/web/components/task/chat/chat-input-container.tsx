@@ -137,7 +137,6 @@ type ChatInputContainerProps = {
   onToggleContextFile?: (file: ContextFile) => void;
   onAddContextFile?: (file: ContextFile) => void;
   onImplementPlan?: (fresh: boolean) => void;
-  hideSessionsDropdown?: boolean;
   minimalToolbar?: boolean;
   hideAgentControls?: boolean;
   /** Hide the plan mode toggle button (for ephemeral/quick chat sessions) */
@@ -251,7 +250,6 @@ function buildEditorAreaProps(
     onEnhancePrompt: extras.onEnhancePrompt,
     isEnhancingPrompt: extras.isEnhancingPrompt,
     isUtilityConfigured: extras.isUtilityConfigured,
-    hideSessionsDropdown: p.hideSessionsDropdown,
     minimalToolbar: p.minimalToolbar,
     hideAgentControls: p.hideAgentControls,
     promptSuggestion: p.promptSuggestion ?? null,

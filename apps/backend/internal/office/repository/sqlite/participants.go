@@ -110,16 +110,12 @@ func (r *Repository) GetTaskWorkflowID(ctx context.Context, taskID string) (stri
 	return workflowID.String, nil
 }
 
-// taskWorkflowContext resolves a task's workflow_id and workflow_step_id in
+// taskWorkflowContextWith resolves a task's workflow_id and workflow_step_id in
 // a single read, so callers get one coherent (workflow, step) snapshot
 // instead of two independently-timed reads that a concurrent step move (or
 // cross-workflow move) could straddle — see
 // AC-OFFICE-SEAT-READ-SCOPE-001.1's single-snapshot requirement. Returns ""
 // for either value with no error when the task or its columns are unset.
-func (r *Repository) taskWorkflowContext(ctx context.Context, taskID string) (workflowID, stepID string, err error) {
-	return r.taskWorkflowContextWith(ctx, r.ro, taskID)
-}
-
 func (r *Repository) taskWorkflowContextWith(ctx context.Context, q TaskParticipantQuery, taskID string) (workflowID, stepID string, err error) {
 	var wf, step sql.NullString
 	scanErr := q.QueryRowContext(ctx, r.ro.Rebind(
@@ -875,16 +871,12 @@ func (r *Repository) listWorkflowScopedSeatsAtWith(ctx context.Context, q TaskPa
 	return out, nil
 }
 
-// listPerTaskSeatsForWorkflow returns every per-task row (task_id = taskID)
+// listPerTaskSeatsForWorkflowWith returns every per-task row (task_id = taskID)
 // whose step belongs to workflowID. When workflowID is empty (the task
 // carries no workflow_id — e.g. a legacy row, or a schema/fixture that
 // doesn't set it), it falls back to every per-task row for taskID regardless
 // of step, mirroring gatherParticipantSlate's fallback when the engine has
 // no WorkflowScopedParticipantStore or no workflowID.
-func (r *Repository) listPerTaskSeatsForWorkflow(ctx context.Context, taskID, workflowID, roleFilter string) ([]officeSeatRow, error) {
-	return r.listPerTaskSeatsForWorkflowWith(ctx, r.ro, taskID, workflowID, roleFilter)
-}
-
 func (r *Repository) listPerTaskSeatsForWorkflowWith(ctx context.Context, q TaskParticipantQuery, taskID, workflowID, roleFilter string) ([]officeSeatRow, error) {
 	query := `
 		SELECT p.id, p.step_id, p.task_id, p.role, p.agent_profile_id, p.decision_required, p.position
@@ -908,14 +900,10 @@ func (r *Repository) listPerTaskSeatsForWorkflowWith(ctx context.Context, q Task
 	return r.queryOfficeSeatRowsWith(ctx, q, query, args...)
 }
 
-// listTemplateSeatsAtStep returns template-level rows (task_id = ”) at
+// listTemplateSeatsAtStepWith returns template-level rows (task_id = ”) at
 // stepID only — template rows are never workflow-scoped, matching the
 // engine's own ListStepParticipants(stepID, "") call in
 // gatherParticipantSlate.
-func (r *Repository) listTemplateSeatsAtStep(ctx context.Context, stepID, roleFilter string) ([]officeSeatRow, error) {
-	return r.listTemplateSeatsAtStepWith(ctx, r.ro, stepID, roleFilter)
-}
-
 func (r *Repository) listTemplateSeatsAtStepWith(ctx context.Context, q TaskParticipantQuery, stepID, roleFilter string) ([]officeSeatRow, error) {
 	query := `
 		SELECT id, step_id, task_id, role, agent_profile_id, decision_required, position
@@ -928,10 +916,6 @@ func (r *Repository) listTemplateSeatsAtStepWith(ctx context.Context, q TaskPart
 	}
 	query += ` ORDER BY position ASC, agent_profile_id ASC, id ASC`
 	return r.queryOfficeSeatRowsWith(ctx, q, query, args...)
-}
-
-func (r *Repository) queryOfficeSeatRows(ctx context.Context, query string, args ...any) ([]officeSeatRow, error) {
-	return r.queryOfficeSeatRowsWith(ctx, r.ro, query, args...)
 }
 
 func (r *Repository) queryOfficeSeatRowsWith(ctx context.Context, q TaskParticipantQuery, query string, args ...any) ([]officeSeatRow, error) {

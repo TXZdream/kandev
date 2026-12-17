@@ -61,7 +61,6 @@ export type ChatInputEditorAreaProps = {
   addFiles: (files: File[], issue?: ImagePasteIssue) => Promise<void>;
   fileInputRef: React.RefObject<HTMLInputElement | null>;
   showRequestChangesTooltip: boolean;
-  hideSessionsDropdown?: boolean;
   minimalToolbar?: boolean;
   hideAgentControls?: boolean;
   hidePlanMode?: boolean;
@@ -372,7 +371,6 @@ export function ChatInputEditorArea(p: ChatInputEditorAreaProps) {
         isEnhancingPrompt={isEnhancingPrompt}
         isUtilityConfigured={p.isUtilityConfigured}
         onAttachFiles={handleAttachFiles}
-        hideSessionsDropdown={p.hideSessionsDropdown}
         minimalToolbar={p.minimalToolbar}
         hideAgentControls={p.hideAgentControls}
         hidePlanMode={p.hidePlanMode}

@@ -231,10 +231,6 @@ export function useQuickChatModal(workspaceId: string, onSupersedeConfigStart = 
     activeSessionId: activeSession?.sessionId ?? null,
     activeSession,
     ...tabActions,
-    tabOrder: tabOrder.order,
-    persistTabOrder: tabOrder.persistOrder,
-    tabOrderSyncError: tabOrder.syncError,
-    tabOrderSyncPending: tabOrder.syncPending,
     setupKey,
     activeSessionNeedsAgent: Boolean(
       activeSession && isQuickChatSetupSessionId(activeSession.sessionId),

@@ -10,15 +10,6 @@ import type { QuickChatSession } from "@/lib/state/slices/ui/types";
 
 export const conversationTabReference = (sessionId: string) => `conversation:${sessionId}`;
 
-export function adjacentQuickChatTabReference(
-  order: readonly string[],
-  reference: string,
-): string | undefined {
-  const index = order.indexOf(reference);
-  if (index < 0) return undefined;
-  return order[index + 1] ?? order[index - 1];
-}
-
 type QuickChatTabOrderActions = {
   setQuickChatTabOrder: (workspaceId: string, order: string[]) => void;
   clearQuickChatTabOrder: (workspaceId: string, expectedOrder: string[]) => void;

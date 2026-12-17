@@ -74,19 +74,29 @@ export function useAgentChatStatuses(workspaceId?: string) {
           setSnapshot(undefined);
       }
     }
+    let queued = false;
+    function invalidate() {
+      if (queued || document.hidden) return;
+      queued = true;
+      version++;
+      queueMicrotask(() => {
+        queued = false;
+        if (!controller.signal.aborted) void refresh();
+      });
+    }
     function onStorage(e: StorageEvent) {
-      if (e.key?.startsWith(readPrefix)) void refresh();
+      if (e.key?.startsWith(readPrefix)) invalidate();
     }
     void refresh();
     const timer = window.setInterval(refresh, 5000);
-    window.addEventListener(changed, refresh);
+    window.addEventListener(changed, invalidate);
     window.addEventListener("storage", onStorage);
     document.addEventListener("visibilitychange", refresh);
     return () => {
       controller.abort();
       window.clearInterval(timer);
       document.removeEventListener("visibilitychange", refresh);
-      window.removeEventListener(changed, refresh);
+      window.removeEventListener(changed, invalidate);
       window.removeEventListener("storage", onStorage);
     };
   }, [user, workspaceId]);

@@ -111,3 +111,17 @@ func TestOfficeAgentChatFirstSendAndReplay(t *testing.T) {
 		}
 	}
 }
+
+func TestLatestChatAuthorLookupUsesOrderedSeek(t *testing.T) {
+	repo := newSearchTestRepo(t)
+	var plan []struct {
+		Detail string `db:"detail"`
+	}
+	err := repo.ReaderDB().Unsafe().SelectContext(t.Context(), &plan,
+		`EXPLAIN QUERY PLAN SELECT id FROM task_comments
+		WHERE task_id=? AND author_type=? ORDER BY created_at DESC,id DESC LIMIT 1`, "task", "agent")
+	require.NoError(t, err)
+	require.Len(t, plan, 1)
+	require.Contains(t, plan[0].Detail, "author_type=?")
+	require.Contains(t, plan[0].Detail, "COVERING INDEX")
+}

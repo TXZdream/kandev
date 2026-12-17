@@ -382,7 +382,6 @@ describe("PreviewSessionBody delivery", () => {
     expect(mocks.taskChatPanelProps).toMatchObject({
       sessionId: "session-1",
       taskId: TASK_ID,
-      hideSessionsDropdown: true,
       isVisible: false,
       detailActive: true,
     });

@@ -6,29 +6,37 @@ function isActive(state?: string) {
   return state === "queued" || state === "claimed" || state === "running";
 }
 
-function combine(older: ChatHistory, newer: ChatHistory): ChatHistory {
-  const updated = new Set(newer.messages.map((m) => m.id));
-  const delivery = { ...older.delivery };
-  for (const id of updated) delete delivery[id];
-  return {
-    // Both pages already follow the server's timestamp and ID order.
-    messages: [...older.messages.filter((m) => !updated.has(m.id)), ...newer.messages],
-    delivery: { ...delivery, ...newer.delivery },
-    before: older.before,
-  };
+// Pages arrive newest first. The newest occurrence owns both content and delivery.
+function combine(pages: ChatHistory[]): ChatHistory {
+  if (pages.length === 1) return pages[0];
+  const seen = new Set<string>();
+  const messages: ChatHistory["messages"] = [];
+  const delivery: ChatHistory["delivery"] = {};
+  for (const page of pages) {
+    for (let i = page.messages.length - 1; i >= 0; i--) {
+      const message = page.messages[i];
+      const id = message.id;
+      if (seen.has(id)) continue;
+      seen.add(id);
+      messages.push(message);
+      if (Object.hasOwn(page.delivery, id)) delivery[id] = page.delivery[id];
+    }
+  }
+  return { messages: messages.reverse(), delivery, before: pages[pages.length - 1].before };
 }
 
 async function readLatest(path: string, previous: ChatHistory | null, signal: AbortSignal) {
   let page = await readAgentChat(path, undefined, signal);
+  const pages = [page];
   const target =
     previous?.messages.find((m) => isActive(previous.delivery[m.id]?.status)) ??
     previous?.messages.at(-1);
   // Refresh through the oldest outstanding message, even if newer messages pushed it off page one.
   while (page.before && target && !page.messages.some((m) => m.id === target.id)) {
-    const older = await readAgentChat(path, page.before, signal);
-    page = combine(older, page);
+    page = await readAgentChat(path, page.before, signal);
+    pages.push(page);
   }
-  return page;
+  return combine(pages);
 }
 
 export function useAgentChatHistory(path: string) {
@@ -65,7 +73,7 @@ export function useAgentChatHistory(path: string) {
       const current = latest.current;
       commit(
         current && page.before && !page.messages.some((m) => m.id === current.messages[0]?.id)
-          ? combine(current, page)
+          ? combine([page, current])
           : page,
       );
       setReadError(false);
@@ -83,7 +91,7 @@ export function useAgentChatHistory(path: string) {
     try {
       const page = await readAgentChat(path, before, controller.signal);
       if (controller.signal.aborted || latest.current?.before !== before) return;
-      commit(combine(page, latest.current));
+      commit(combine([latest.current, page]));
       setReadError(false);
     } catch (e) {
       if (!controller.signal.aborted) onError(e);

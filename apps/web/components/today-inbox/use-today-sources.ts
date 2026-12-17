@@ -4,14 +4,18 @@ import { useAppStore } from "@/components/state-provider";
 import { selectAttentionCount, selectPRAttention } from "@/lib/needs-you-inbox/attention-count";
 import { selectFailedInboxRows } from "@/lib/state/slices/failed-inbox/selectors";
 import { selectNeedsYouInboxBundles } from "@/lib/state/slices/needs-you-inbox/selectors";
-const NO_INBOX = { bundles: [], prTasks: [], attention: 0 };
+const NO_INBOX = { bundles: [], prTasks: [] };
 
 export function useTodaySources(workspaceId: string) {
   const enabled = useFeature("needsYouInbox");
-  const bundles = useAppStore(selectNeedsYouInboxBundles);
+  const bundles = useAppStore((state) =>
+    enabled ? selectNeedsYouInboxBundles(state) : NO_INBOX.bundles,
+  );
   const failedRows = useAppStore(selectFailedInboxRows);
   const holds = useOpenAssistantHolds(workspaceId);
-  const prTasks = useAppStore((state) => selectPRAttention(state).tasks);
-  const attention = useAppStore(selectAttentionCount);
-  return { holds, failedRows, ...(enabled ? { bundles, prTasks, attention } : NO_INBOX) };
+  const prTasks = useAppStore((state) =>
+    enabled ? selectPRAttention(state).tasks : NO_INBOX.prTasks,
+  );
+  const attention = useAppStore((state) => (enabled ? selectAttentionCount(state) : 0));
+  return { holds, failedRows, bundles, prTasks, attention };
 }

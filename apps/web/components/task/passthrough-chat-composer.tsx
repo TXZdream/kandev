@@ -123,7 +123,6 @@ export function PassthroughComposerPanel({
         onToggleContextFile={panelState.handleToggleContextFile}
         onAddContextFile={panelState.handleAddContextFile}
         onImplementPlan={onImplementPlan}
-        hideSessionsDropdown
         hideAgentControls
       />
     </div>

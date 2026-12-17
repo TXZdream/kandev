@@ -410,7 +410,6 @@ type ChatInputAreaProps = {
   isSending: boolean;
   /** The task-owned launch card renders recovery for the failed start. */
   launchErrorOwned?: boolean;
-  hideSessionsDropdown?: boolean;
   minimalToolbar?: boolean;
   /** Hide ACP/session-specific controls (model picker, mode, MCP, reset context,
    *  sessions, enhance, plugin actions) while keeping Plan, attachment and

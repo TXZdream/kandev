@@ -1,14 +1,8 @@
 "use client";
 
-import { useCallback, useState } from "react";
-import {
-  deliverProposalReply,
-  isStoredProposal,
-  replyToProposal,
-  type WireProposal,
-} from "@/lib/api/domains/coordinator-api";
-import { outcomeFromError, type ProposalDecisionOutcome } from "./use-proposal-decision";
-import { useProposalsStore, type ProposalApplyResult } from "./use-proposals";
+import { useCallback } from "react";
+import { deliverProposalReply, replyToProposal } from "@/lib/api/domains/coordinator-api";
+import { useProposalMutation, type ProposalDecisionOutcome } from "./use-proposal-decision";
 
 export const REPLY_TEXT_MAX = 2000;
 
@@ -34,35 +28,7 @@ export function useProposalReply(
   coordinatorId: string,
   proposalId: string,
 ): UseProposalReplyResult {
-  const [busy, setBusy] = useState(false);
-
-  const apply = useCallback(
-    (result: ProposalApplyResult) => {
-      const seq = useProposalsStore.getState().takeProposalTicket(coordinatorId);
-      useProposalsStore.getState().applyProposalResult(coordinatorId, proposalId, seq, result);
-    },
-    [coordinatorId, proposalId],
-  );
-
-  const run = useCallback(
-    async (action: () => Promise<WireProposal>): Promise<ProposalDecisionOutcome> => {
-      setBusy(true);
-      try {
-        const proposal = await action();
-        if (!isStoredProposal(proposal)) {
-          apply({ kind: "not_found" });
-          return { kind: "not_found" };
-        }
-        apply({ kind: "success", proposal });
-        return { kind: "decided", proposal };
-      } catch (error) {
-        return outcomeFromError(error, apply);
-      } finally {
-        setBusy(false);
-      }
-    },
-    [apply],
-  );
+  const { busy, run } = useProposalMutation(coordinatorId, proposalId);
 
   const reply = useCallback(
     (text: string) => run(() => replyToProposal(workspaceId, coordinatorId, proposalId, text)),

@@ -143,7 +143,6 @@ export function Container({ sessionId, onSubmit }: ComposerProps) {
       isStarting={false}
       isSending={false}
       onCancel={() => {}}
-      hideSessionsDropdown
       hideAgentControls
       hidePlanMode
       minimalToolbar

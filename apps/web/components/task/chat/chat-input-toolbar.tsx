@@ -53,8 +53,6 @@ export type ChatInputToolbarProps = {
   isUtilityConfigured?: boolean;
   /** Callback to open file picker for attaching files */
   onAttachFiles?: () => void;
-  /** Hide the sessions dropdown (for quick chat) */
-  hideSessionsDropdown?: boolean;
   /** When true, only render the submit/cancel button — no other controls */
   minimalToolbar?: boolean;
   /** Hide ACP/session-specific controls while keeping Plan, attachment, and context controls */
@@ -169,9 +167,6 @@ export const ChatInputToolbar = memo(function ChatInputToolbar(rawProps: ChatInp
         onPlanModeChange={props.onPlanModeChange}
         hidePlanMode={props.hidePlanMode}
         hideAgentControls={props.hideAgentControls}
-        hideSessionsDropdown={
-          (props.hideSessionsDropdown ?? false) || responsiveBreakpoint.isMobile
-        }
         mcpServers={props.mcpServers}
         mcpAttachmentHistory={props.mcpAttachmentHistory}
         mcpSelection={props.mcpSelection}
