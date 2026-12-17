@@ -31,48 +31,28 @@ first-visit rule. It does not change the Quick Chat indicators.
 
 ## Unread predicate
 
-A message qualifies as unread-capable when all of these hold:
+For AC .1 through .10 and .20 through .23, tasks owns reply eligibility.
+An eligible row must belong to the same task, session and turn, be a top-level
+agent answer with visible final content, and have a successful terminal result.
+Exclude drafts, commentary, progress, tools, reasoning, subagents, setup, recovery,
+actions, requests, system messages and user input. Transcript visibility alone
+is insufficient. Keep the shared transcript manifest intact.
 
-- It was not written by the user (`author_type != "user"`). The user's own
-  prompts never make a session unread, with or without a cursor.
-- Its type, with an empty type normalized to `message` (as `newMessageEvent`
-  does), is in the transcript-visible set (`VISIBLE_MESSAGE_TYPES` in
-  `apps/web/hooks/processed-message-filtering.ts`: message, content, tool
-  calls and variants, progress, status, error, thinking, todo,
-  script_execution, agent_plan).
-- It is not a setup-script row (`script_execution` with
-  `metadata.script_type == "setup"`).
-- It is not a subagent child (`metadata.parent_tool_call_id` set).
-- It is not a `status` row whose content is `New session started` or
-  `Session resumed`.
-- It is not a recovery card (`metadata.recovery_actions == true`). The
-  transcript keeps only the first card per stamp, so a later duplicate can never
-  become the read cursor.
-- It is not a footer-action row (`metadata.actions` is an array and
-  `recovery_actions` is not set). `useProcessedMessages` moves these rows into
-  `footerActionMessages`, outside the rendered items that supply the cursor, so
-  reading can never advance the cursor to them. Git-failure, stall, and
-  transient-retry notices are such rows.
-- It is not a permission or clarification request. Those already drive the
-  needs-attention affordance, and their visibility depends on sibling messages.
+Use the final answer identity from the successful delivery path. Persist it in
+the existing turn metadata with the outcome at finalization when the current
+adapter lacks durable evidence. The turn model has no standalone success field.
+A non-null completion timestamp, idle session or absence of errors alone cannot
+prove success. Failed, canceled and orphan cleanup paths never grant eligibility.
+Resolve split final output to its last visible answer row. For older turns accept
+only unambiguous persisted final answer and success evidence. Unknown or unlinked
+rows remain readable without a new reminder.
 
-The canonical visible-type list lives in
-`apps/packages/types/src/unread-message-visible-types.json`. The frontend
-builds `VISIBLE_MESSAGE_TYPES` in
-`apps/web/hooks/processed-message-filtering.ts` from that manifest; the
-`@kandev/types` package exports the JSON path. The backend keeps a Go
-membership set for the predicate, and its contract test loads the same
-manifest and requires exact set equality. A frontend filtering test exercises
-every manifest type as visible. This guards both additions and removals
-without parsing source text.
-
-The server does not mirror render-time filtering. Rows that the transcript
-drops or collapses (for example boot-resume and empty-turn-notice
-de-duplication, or a collapsed todo snapshot) can still qualify on the server.
-[Read acknowledgement](#read-acknowledgement) makes this harmless: the client
-acknowledges the newest loaded message, not the newest rendered one, so reading
-a transcript to its end always moves the cursor past every row the server
-counted.
+Use one predicate for live projection, cursor resets, restore and repair.
+Join task_session_messages to task_session_turns by turn and session in both
+bounded reads, checking task ownership. Fetch only the evidence needed to
+evaluate eligibility. Preserve paging so a newer ineligible turn cannot mask
+an older unread answer. Reconcile legacy cached summaries before displaying
+their old unread IDs. Preserve the last verified projection on transient failure.
 
 ## Ranks
 
@@ -115,7 +95,7 @@ value.
 
 | Source | Effect |
 | --- | --- |
-| `events.MessageAdded`, qualifying | If `unreadObserved` is false, reload every session in the current session observation snapshot before folding the event; a successful load replaces all unread ranks and marks them observed. If observed but the session's ranks are unknown (a session created after restore), load that session first. Then raise the newest rank to the message's rank if greater. Idempotent, so a CAS replay is harmless. |
+| Final answer persisted or turn finalized | Refresh affected session ranks after commit. Re-evaluate on either arrival order. Never advance the unread rank from a raw stream event. Coalesce duplicate evidence with the existing task lock and revision checks. |
 | New `events.TaskSessionReadCursorChanged` | Raise the cursor rank to the payload's rank if greater. When `unreadObserved` is false, the loader refreshes every session before the event is folded; otherwise an unknown newest rank is filled first. An unparseable timestamp ignores the event for unread. |
 | Same event with `reset: true` | Replace the cursor rank with the payload's, even if lower, and reload the affected session's ranks (or every session when unread is unobserved), because the tracked newest rank may be a cursor-rank placeholder rather than a qualifying message. Published only by the e2e read-cursor route. |
 | `events.MessageDeleted` of the tracked newest message | Reload that session's ranks through the loader below, or all sessions when unread is unobserved. |
@@ -146,9 +126,8 @@ The projector owns no repository handle; every database input is an injected
 `ProjectorConfig` loader. A new loader, `LoadSessionUnreadState`, wired in
 `apps/backend/internal/backendapp/gateway.go` next to
 `LoadSessionObservations`, returns the ranks for requested sessions.
-The projector calls it in `handleEvent` before folding qualifying
-`MessageAdded`, cursor events, or a deletion of the tracked newest message.
-When `unreadObserved` is false, a qualifying `MessageAdded` or any cursor event
+The projector calls it in `handleEvent` before folding final-answer or terminal events, cursor events, or a deletion of the tracked newest message.
+When `unreadObserved` is false, a final-answer or terminal event or any cursor event
 requests every session in the current session observation snapshot, so a
 successful read can restore task-wide observation; when true, it requests only
 the affected session. `SessionRemoved` first evicts the session from the known
@@ -292,8 +271,7 @@ back to the paged backwards walk. A cursor whose message was deleted has no
 rank, so its walk has no lower bound and every message counts as after it,
 matching the cursor write guard. Both queries first exclude rows that can
 never qualify: `author_type = 'user'` and types outside
-`statussummary.UnreadCandidateMessageTypes()` (the visible set plus the empty
-type). That filter is a necessary condition of the predicate, so it never drops
+`statussummary.UnreadCandidateMessageTypes()` (candidate answer types including legacy empty types). That filter is a necessary condition of the predicate, so it never drops
 a qualifying row, and a long run of user prompts or hidden rows stays inside
 one query instead of being paged into Go. The full predicate is the Go
 function above, applied to the loaded pages. Its metadata checks are not
@@ -335,7 +313,7 @@ Preserve the sidebar and phone row builders, `useUnreadTaskDotDisplay` and
 `shouldShowUnreadDot` for message visibility. Ignore only the visible session's
 contribution, never its siblings. Share a single TaskUnreadDot presentation with
 PrimaryTaskLine, TodayTaskRow and board cards. Provide a localized accessible
-reason for messages, status or both. Keep pending and failure icons independent.
+name for unread replies. Keep pending and failure icons independent.
 
 Use one portable default-on `task_update_dot` option in place of the former
 message-only switch. Old settings serialize false even without a user choice.
@@ -344,14 +322,11 @@ new false across saves, and do not mutate old preferences during reads.
 Map this effective value to the existing web unreadTaskDot gate and update
 SSR, settings discovery, locale catalogs and help. Keep the delay field.
 
-Track status centrally on accepted task and summary updates, independent of row
-mounts. Compare workflow step, task state and normalized outcome using stable
-task-thread inputs. Ignore missing fields in partial loads and stale revisions.
-Store the last observed tuple and a pending flag with its generation per task.
-Seed silently on first complete observation. Latch changes until the matching
-generation renders in the visible task surface. Combine pending with the message
-signal before applying one visual delay. Never advance a message cursor on
-Details. Share the panel's actual displayed identity with all origins.
+Remove the task-update-state tracker, status observation subscriptions and
+status-specific labels. Leave old local storage keys unread. Retain display
+identity and the visibility listener. Only a loaded foreground transcript at
+its read boundary advances its own cursor. Details and failed opens consume
+nothing. Apply the delay only on opening a row with a pre-existing dot.
 
 `lingering` comes from `useUnreadDotLinger` (`components/task/use-unread-dot-linger.ts`).
 It becomes true when the row turns selected while its dot is showing and the
@@ -408,7 +383,7 @@ mentions the dot, and `docs/public/configuration.md` and
   derives the aggregate from those ranks. A successful one-session load can
   update only that session; it cannot mark task-wide state observed.
 - When `unreadObserved=false`, any event that requires unread refresh
-  (qualifying `MessageAdded`, any cursor event, or deletion of the tracked
+  (answer or terminal events, any cursor event, or deletion of the tracked
   newest message) reloads every session in the current session observation
   snapshot, not only the event's session. That snapshot is the authoritative
   session set restored for the task. On success, replace the complete
@@ -459,11 +434,8 @@ mentions the dot, and `docs/public/configuration.md` and
 No new table or column. The summary payload stored with the existing summary
 row carries the optional `unread_session_ids` field. Rows written by earlier
 builds decode with no unread sessions and are corrected by the list-load
-reconcile. The cursor owns message reads. Keep status observations in bounded local
-storage scoped by instance, user and workspace. Retain the latest 500 task
-entries per scope, purge deleted tasks and clear memory on identity changes.
-Never store content. On eviction or storage failure use a fresh baseline or
-memory only. No extra transcript requests or per-row subscriptions.
+reconcile. The cursor owns message reads. No browser status history or extra
+per-row transcript requests are needed.
 
 ## Cost
 

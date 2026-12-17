@@ -38,7 +38,7 @@ func TestUnreadColdRestoreDerivesFromStoredMessages(t *testing.T) {
 	db := newUnreadFakeDB("session-a")
 	db.add("session-a", "a-1", "message", "seen", nil)
 	db.setCursor("session-a", "a-1", false)
-	db.add("session-a", "a-2", "thinking", "unread before restart", nil)
+	db.add("session-a", "a-2", "message", "unread before restart", nil)
 	store := newProjectorTestStore()
 	storeUnreadBaseline(store, false)
 	projector := newUnreadProjector(store, db)

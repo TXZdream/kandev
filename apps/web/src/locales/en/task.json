@@ -1739,8 +1739,6 @@
   "taskCount_other": "{{count}} tasks",
   "taskDetails": "Task details",
   "taskHasAnAgentError": "Task has an agent error",
-  "taskStatusChanged": "Task status changed",
-  "taskHasBothUpdates": "Task has unread messages and a status change",
   "taskHasUnreadMessages": "Task has unread messages",
   "taskLinkCopied": "Task link copied",
   "taskName": "Task name",

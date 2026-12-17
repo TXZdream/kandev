@@ -58,13 +58,7 @@ function PrimaryTaskLine({
         launchQueue: task.status_summary?.launch_queue,
         quotaWait: task.status_summary?.quota_wait,
       })}
-      <TaskUpdateIndicator
-        id={task.id}
-        state={task.state}
-        step={task.workflow_step_id}
-        updatedAt={task.updated_at}
-        summary={task.status_summary}
-      />{" "}
+      <TaskUpdateIndicator id={task.id} summary={task.status_summary} />
       <span className="min-w-0 truncate font-medium" data-testid="tasks-list-row-title">
         {task.title}
       </span>

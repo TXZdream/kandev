@@ -39,8 +39,8 @@ func TestUnreadVisibleTypesMatchSharedManifest(t *testing.T) {
 // @covers AC-TASKS-TASK-UNREAD-DOT-001.18
 func TestIsUnreadQualifyingMessage(t *testing.T) {
 	for messageType := range unreadVisibleMessageTypes {
-		if !IsUnreadQualifyingMessage(messageTypeAgent, string(messageType), "output", nil) {
-			t.Errorf("visible type %q does not qualify", messageType)
+		if IsUnreadQualifyingMessage(messageTypeAgent, string(messageType), "output", nil) != (messageType == "message" || messageType == "content") {
+			t.Errorf("unexpected reply eligibility for %q", messageType)
 		}
 		if IsUnreadQualifyingMessage(messageTypeUser, string(messageType), "output", nil) {
 			t.Errorf("a user-written %q message qualifies", messageType)
@@ -53,22 +53,24 @@ func TestIsUnreadQualifyingMessage(t *testing.T) {
 		metadata    map[string]interface{}
 		want        bool
 	}{
-		{name: "empty type is a message", messageType: "", want: true},
+		{name: "empty type is a message", messageType: "", content: "reply", want: true},
+		{name: "empty answer", messageType: "message", content: "  "},
+		{name: "commentary", messageType: "message", content: "working", metadata: map[string]interface{}{"phase": "commentary"}},
 		{name: "permission request", messageType: messageTypePermissionRequest},
 		{name: "clarification request", messageType: messageTypeClarificationRequest},
 		{name: "hidden type", messageType: "log"},
 		{name: "setup script", messageType: "script_execution", metadata: map[string]interface{}{"script_type": "setup"}},
-		{name: "agent boot script", messageType: "script_execution", metadata: map[string]interface{}{"script_type": "agent_boot"}, want: true},
+		{name: "agent boot script", messageType: "script_execution", metadata: map[string]interface{}{"script_type": "agent_boot"}},
 		{name: "subagent child", messageType: "tool_call", metadata: map[string]interface{}{"parent_tool_call_id": "call-1"}},
 		{name: "new session notice", messageType: "status", content: "New session started"},
 		{name: "resumed notice", messageType: "status", content: "Session resumed"},
-		{name: "other status", messageType: "status", content: "Agent ready", want: true},
+		{name: "other status", messageType: "status", content: "Agent ready"},
 		{name: "new session text in a message", messageType: "message", content: "New session started", want: true},
 		{name: "recovery card", messageType: "status", metadata: map[string]interface{}{"recovery_actions": true}},
 		{name: "decoded footer actions", messageType: "error", metadata: map[string]interface{}{"actions": []interface{}{map[string]interface{}{"type": "ws_request"}}}},
 		{name: "in-process footer actions", messageType: "error", metadata: map[string]interface{}{"actions": []map[string]interface{}{{"type": "ws_request"}}}},
 		{name: "recovery card with actions", messageType: "status", metadata: map[string]interface{}{"recovery_actions": true, "actions": []interface{}{}}},
-		{name: "non-array actions", messageType: "message", metadata: map[string]interface{}{"actions": "none"}, want: true},
+		{name: "non-array actions", messageType: "message", content: "answer", metadata: map[string]interface{}{"actions": "none"}, want: true},
 	}
 	for _, tc := range cases {
 		if got := IsUnreadQualifyingMessage(messageTypeAgent, tc.messageType, tc.content, tc.metadata); got != tc.want {

@@ -55,6 +55,10 @@ func (a *turnServiceAdapter) ReconcileUnpublishedPromptTurns(ctx context.Context
 	return a.svc.ReconcileUnpublishedPromptTurns(ctx)
 }
 
+func (a *turnServiceAdapter) RecordFinalReply(ctx context.Context, sessionID, turnID string) error {
+	return a.svc.RecordFinalReply(ctx, sessionID, turnID)
+}
+
 func (a *turnServiceAdapter) CompleteTurn(ctx context.Context, turnID string) error {
 	return a.svc.CompleteTurn(ctx, turnID)
 }

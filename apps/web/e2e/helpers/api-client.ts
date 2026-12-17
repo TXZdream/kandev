@@ -1975,6 +1975,7 @@ export class ApiClient {
       type: string;
       content?: string;
       metadata?: Record<string, unknown>;
+      finalReply?: boolean;
       turnMetadata?: Record<string, unknown>;
       authorType?: "user" | "agent";
       createdAt?: string;
@@ -1986,6 +1987,7 @@ export class ApiClient {
     const body: Record<string, unknown> = { session_id: sessionId, type: opts.type };
     if (opts.content !== undefined) body.content = opts.content;
     if (opts.metadata !== undefined) body.metadata = opts.metadata;
+    if (opts.finalReply) body.final_reply = true;
     if (opts.turnMetadata !== undefined) body.turn_metadata = opts.turnMetadata;
     if (opts.authorType !== undefined) body.author_type = opts.authorType;
     if (opts.createdAt !== undefined) body.created_at = opts.createdAt;

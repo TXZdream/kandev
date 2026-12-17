@@ -6,7 +6,7 @@ import {
 } from "@/lib/utils/pending-clarification";
 import type { AppState } from "@/lib/state/store";
 import { isSessionWorking } from "@/lib/session-working";
-import { isQuickChatSetupSessionId } from "./quick-chat-session";
+
 import { selectQuickChatHasUnseenIdle } from "./quick-chat-unseen-selectors";
 
 export type QuickChatActivityState = "running" | "finished" | null;
@@ -30,14 +30,13 @@ export function selectQuickChatActivity(
 ): QuickChatActivityState {
   if (!workspaceId || state.quickChat?.isOpen) return null;
 
-  const hasWorkingConversation = (state.quickChat?.sessions ?? []).some(
+  if (selectQuickChatHasUnseenIdle(state, workspaceId)) return "finished";
+  const unread = state.quickChat.sessions.some(
     (session) =>
       session.workspaceId === workspaceId &&
-      !isQuickChatSetupSessionId(session.sessionId) &&
-      selectQuickChatSessionIsWorking(state, session.sessionId),
+      selectAssistantReplyUnread(state, workspaceId, session.sessionId, session.taskId),
   );
-  if (hasWorkingConversation) return "running";
-  return selectQuickChatHasUnseenIdle(state, workspaceId) ? "finished" : null;
+  return unread ? "finished" : null;
 }
 
 type AssistantSnapshot = Pick<AppState, "quickChat"> &
@@ -80,6 +79,14 @@ function assistantSummary(
 }
 function summaryNeedsReply(summary: ReturnType<typeof assistantSummary>, id: string) {
   return summary?.primary_session?.id === id && summary.pending_action;
+}
+export function selectAssistantReplyUnread(
+  state: AssistantSnapshot,
+  workspaceId: string,
+  id: string,
+  taskId?: string | null,
+) {
+  return hasUnread(state, workspaceId, id, assistantSummary(state, workspaceId, id, taskId));
 }
 function hasUnread(
   state: AssistantSnapshot,

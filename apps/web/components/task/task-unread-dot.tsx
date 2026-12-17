@@ -3,16 +3,9 @@
 import { useTranslation } from "react-i18next";
 
 /** In-flow badge marking a task with unread messages; fixed size keeps row height. */
-export function TaskUnreadDot({
-  status = false,
-  messages = true,
-}: {
-  status?: boolean;
-  messages?: boolean;
-}) {
+export function TaskUnreadDot() {
   const { t } = useTranslation();
-  const statusLabel = messages ? t("task:taskHasBothUpdates") : t("task:taskStatusChanged");
-  const label = status ? statusLabel : t("task:taskHasUnreadMessages");
+  const label = t("task:taskHasUnreadMessages");
   return (
     <span
       role="img"

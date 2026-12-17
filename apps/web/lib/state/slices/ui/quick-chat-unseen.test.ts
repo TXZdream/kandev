@@ -1,7 +1,4 @@
 import { describe, expect, it } from "vitest";
-import type { StoreApi } from "zustand";
-import { maybeMarkQuickChatUnseenIdle } from "@/lib/ws/handlers/quick-chat-unseen";
-import type { AppState } from "@/lib/state/store";
 import { createAppStore } from "@/lib/state/store";
 import { selectQuickChatHasUnseenIdle } from "./quick-chat-unseen-selectors";
 type QuickChatWithUnseenMarkers = {
@@ -9,9 +6,7 @@ type QuickChatWithUnseenMarkers = {
 };
 const SESSION_ID = "session-1";
 const WORKSPACE_ID = "workspace-1";
-const SETTLED_AT = "2099-01-01T00:00:00Z";
 const OTHER_SESSION_ID = "session-2";
-const OTHER_WORKSPACE_ID = "workspace-2";
 
 describe("quick chat unseen idle markers", () => {
   it("keeps markers until the transcript is visible", () => {
@@ -29,95 +24,18 @@ describe("quick chat unseen idle markers", () => {
       (store.getState().quickChat as unknown as QuickChatWithUnseenMarkers).unseenIdleByWorkspace,
     ).toEqual({ [WORKSPACE_ID]: { [SESSION_ID]: true } });
   });
-});
-
-function settle(store: StoreApi<AppState>, sessionId: string, updatedAt: string) {
-  maybeMarkQuickChatUnseenIdle(store, sessionId, {
-    previousState: "RUNNING",
-    fallbackPreviousState: undefined,
-    newState: "IDLE",
-    updatedAt,
-  });
-}
-
-describe("quick chat unseen idle WebSocket scheduling", () => {
-  it("marks a closed quick chat after an active-to-settled transition", () => {
+  it("only clears the foreground conversation", () => {
     const store = createAppStore();
-    store.getState().addQuickChatSession(SESSION_ID, WORKSPACE_ID);
-
-    settle(store, SESSION_ID, SETTLED_AT);
-
+    const state = store.getState();
+    state.addQuickChatSession(SESSION_ID, WORKSPACE_ID);
+    state.addQuickChatSession(OTHER_SESSION_ID, WORKSPACE_ID);
+    state.markQuickChatUnseenIdle(SESSION_ID, WORKSPACE_ID);
+    state.markQuickChatUnseenIdle(OTHER_SESSION_ID, WORKSPACE_ID);
+    state.openQuickChat(SESSION_ID, WORKSPACE_ID);
+    state.acknowledgeQuickChatResult(SESSION_ID, WORKSPACE_ID);
     expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(true);
-  });
-
-  it("suppresses a completion observed while quick chat is open", () => {
-    const store = createAppStore();
-    store.getState().openQuickChat(SESSION_ID, WORKSPACE_ID);
-
-    settle(store, SESSION_ID, SETTLED_AT);
-    store.getState().acknowledgeQuickChatResult(SESSION_ID, WORKSPACE_ID);
-    store.getState().closeQuickChat();
-    settle(store, SESSION_ID, SETTLED_AT);
-
-    expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(false);
-  });
-
-  it("retains a completion outside the visible quick-chat dialog workspace", () => {
-    const store = createAppStore();
-    store.getState().openQuickChat(SESSION_ID, WORKSPACE_ID);
-    store.getState().addQuickChatSession(OTHER_SESSION_ID, OTHER_WORKSPACE_ID);
-
-    settle(store, OTHER_SESSION_ID, SETTLED_AT);
-
-    expect(selectQuickChatHasUnseenIdle(store.getState(), OTHER_WORKSPACE_ID)).toBe(true);
-  });
-
-  it("does not re-mark the state_changed echo of a turn completion the user viewed", () => {
-    const store = createAppStore();
-    store.getState().addQuickChatSession(SESSION_ID, WORKSPACE_ID);
-    // The turn.completed path records completed_at into the settled ledger.
-    store.getState().recordQuickChatSettled(SESSION_ID, "2099-01-01T00:00:00Z");
-    store.getState().markQuickChatUnseenIdle(SESSION_ID, WORKSPACE_ID);
-    store.getState().openQuickChat(SESSION_ID, WORKSPACE_ID);
-    store.getState().acknowledgeQuickChatResult(SESSION_ID, WORKSPACE_ID);
-    store.getState().closeQuickChat();
-    // The corresponding state_changed arrives moments later with a newer
-    // session updated_at; it is the same logical completion.
-    settle(store, SESSION_ID, "2099-01-01T00:00:01Z");
-
-    expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(false);
-  });
-
-  it("marks a genuinely new settle that lands outside the echo grace window", () => {
-    const store = createAppStore();
-    store.getState().addQuickChatSession(SESSION_ID, WORKSPACE_ID);
-    store.getState().recordQuickChatSettled(SESSION_ID, "2099-01-01T00:00:00Z");
-    store.getState().markQuickChatUnseenIdle(SESSION_ID, WORKSPACE_ID);
-    store.getState().openQuickChat(SESSION_ID, WORKSPACE_ID);
-    store.getState().acknowledgeQuickChatResult(SESSION_ID, WORKSPACE_ID);
-    store.getState().closeQuickChat();
-
-    settle(store, SESSION_ID, "2099-01-01T00:10:00Z");
-
-    expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(true);
-  });
-
-  it("does not mark a completion received before its tab is known", () => {
-    const store = createAppStore();
-    settle(store, SESSION_ID, SETTLED_AT);
-    store.getState().addQuickChatSession(SESSION_ID, WORKSPACE_ID);
-    settle(store, SESSION_ID, SETTLED_AT);
-
-    expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(false);
-  });
-
-  it("does not mark a late completion for a removed quick chat", () => {
-    const store = createAppStore();
-    store.getState().addQuickChatSession(SESSION_ID, WORKSPACE_ID);
-    store.getState().removeQuickChatSession(SESSION_ID);
-
-    settle(store, SESSION_ID, SETTLED_AT);
-
-    expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(false);
+    expect(store.getState().quickChat.unseenIdleByWorkspace[WORKSPACE_ID]).toEqual({
+      [OTHER_SESSION_ID]: true,
+    });
   });
 });

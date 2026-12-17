@@ -75,6 +75,7 @@ test.describe("Mobile task unread dot", () => {
 
     const targetUnread = waitForTaskUnreadSummary(ws, seeded.targetTaskId);
     await apiClient.seedSessionMessage(seeded.targetSessionId, {
+      finalReply: true,
       type: "message",
       content: "background reply",
     });

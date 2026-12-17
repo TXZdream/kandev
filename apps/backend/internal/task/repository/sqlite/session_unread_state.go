@@ -174,10 +174,10 @@ func (r *Repository) loadUnreadTails(
 			}
 			parts = append(parts, `SELECT * FROM (
 				SELECT m.task_session_id, m.id, m.author_type, m.type,
-				       CASE WHEN m.type = 'status' THEN m.content ELSE '' END AS content,
+				       m.content AS content,
 				       m.metadata, m.created_at, `+nmMsg+` AS msg_key
 				FROM task_session_messages m
-				WHERE m.task_session_id = ?`+unreadCandidateFilter+bound+`
+				WHERE m.task_session_id = ?`+unreadCandidateFilter(r.ro.DriverName())+bound+`
 				ORDER BY `+nmMsg+` DESC, m.id DESC
 				LIMIT ?
 			) t`)
@@ -255,9 +255,9 @@ func (r *Repository) unreadWalkPage(
 ) ([]unreadWalkRow, error) {
 	nmMsg := dialect.NormalizedMicrosecond(r.ro.DriverName(), "m.created_at")
 	query := `
-		SELECT m.id, m.author_type, m.type, CASE WHEN m.type = 'status' THEN m.content ELSE '' END, m.metadata, m.created_at, ` + nmMsg + `
+		SELECT m.id, m.author_type, m.type, m.content, m.metadata, m.created_at, ` + nmMsg + `
 		FROM task_session_messages m
-		WHERE m.task_session_id = ?` + unreadCandidateFilter
+		WHERE m.task_session_id = ?` + unreadCandidateFilter(r.ro.DriverName())
 	args := []interface{}{sessionID}
 	if cursor.key != nil {
 		query += `
@@ -299,21 +299,20 @@ func (r *Repository) unreadWalkPage(
 	return page, nil
 }
 
-// unreadCandidateFilter excludes rows that can never qualify: user-written
-// rows and types outside the transcript-visible set. It is a necessary
-// condition of statussummary.IsUnreadQualifyingMessage, so it never drops a
-// qualifying row, and it keeps a long run of hidden rows inside one query
-// instead of paging them into Go. The values are compile-time constants.
-var unreadCandidateFilter = func() string {
+// Both the batched tail and the paged fallback use the same delivery proof.
+func unreadCandidateFilter(driver string) string {
 	types := statussummary.UnreadCandidateMessageTypes()
-	quoted := make([]string, 0, len(types))
-	for _, messageType := range types {
-		quoted = append(quoted, "'"+strings.ReplaceAll(messageType, "'", "''")+"'")
-	}
+	finalID := permissionJSONExtract(driver, "tr.metadata", models.TurnMetaKeyFinalReplyID)
+	failure := permissionJSONExtract(driver, "tr.metadata", models.TurnMetaKeyErrorTerminated)
 	return `
-				  AND m.author_type <> '` + string(models.MessageAuthorUser) + `'
-				  AND m.type IN (` + strings.Join(quoted, ", ") + `)`
-}()
+ AND m.author_type = '` + string(models.MessageAuthorAgent) + `'
+ AND m.type IN ('` + strings.Join(types, "', '") + `')
+ AND m.requests_input = 0
+ AND EXISTS (SELECT 1 FROM task_session_turns tr
+ WHERE tr.id=m.turn_id AND tr.task_session_id=m.task_session_id AND tr.task_id=m.task_id
+ AND tr.completed_at IS NOT NULL AND tr.completed_at<>tr.started_at
+ AND ` + finalID + `=m.id AND COALESCE(CAST(` + failure + ` AS TEXT),'') NOT IN ('1','true'))`
+}
 
 func buildUnreadWalkRow(
 	id, authorType, messageType, content, metadataJSON string,

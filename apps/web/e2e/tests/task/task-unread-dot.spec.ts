@@ -79,12 +79,14 @@ test.describe("Task unread dot", () => {
       authorType: "user",
     });
     await apiClient.seedSessionMessage(seeded.navSessionId, {
+      finalReply: true,
       type: "message",
       content: "arrives while open",
     });
     await expect(unreadDot(targetRow)).toHaveCount(0);
     const targetUnread = waitForTaskUnreadSummary(ws, seeded.targetTaskId);
     const unreadReply = await apiClient.seedSessionMessage(seeded.targetSessionId, {
+      finalReply: true,
       type: "message",
       content: "background reply",
     });

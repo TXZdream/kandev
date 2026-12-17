@@ -53,6 +53,13 @@ func (f *unreadRepairFixture) addMessage(t *testing.T, id string) {
 	}); err != nil {
 		t.Fatalf("insert message %s: %v", id, err)
 	}
+	ctx := context.Background()
+	if err := f.svc.PatchTurnMetadata(ctx, unreadRepairSessionID, unreadRepairTurnID, map[string]interface{}{models.TurnMetaKeyFinalReplyID: id}); err != nil {
+		t.Fatal(err)
+	}
+	if err := f.repo.CompleteTurn(ctx, unreadRepairTurnID); err != nil {
+		t.Fatal(err)
+	}
 }
 
 func (f *unreadRepairFixture) markRead(t *testing.T, messageID string) {

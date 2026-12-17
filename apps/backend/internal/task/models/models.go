@@ -969,6 +969,9 @@ const TurnMetaKeyTurnChangeActorUserID = "turn_change_actor_user_id"
 // authority when an admitted turn is dispatched asynchronously.
 const TurnMetaKeyTurnChangeSyntheticActor = "turn_change_synthetic_actor"
 
+// TurnMetaKeyFinalReplyID identifies the answer delivered by a clean completion.
+const TurnMetaKeyFinalReplyID = "final_reply_id"
+
 // TurnMetaKeyErrorTerminated marks a turn that ended in a recoverable agent
 // failure. The failure's recovery/error entry is the turn's outcome, so a turn
 // carrying this marker reports had_output=true at completion even though a

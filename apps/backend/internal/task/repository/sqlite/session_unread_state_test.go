@@ -68,9 +68,19 @@ func (s *unreadSeed) addAuthored(t *testing.T, sessionID, id, authorType, messag
 	`), id, sessionID, s.taskID, "turn-"+sessionID, authorType, content, messageType, string(metadataJSON), s.clock); err != nil {
 		t.Fatalf("insert message %s: %v", id, err)
 	}
+	if sessionID != "s-live" && statussummary.IsUnreadQualifyingMessage(authorType, messageType, content, metadata) {
+		s.finish(t, sessionID, id)
+	}
 	return s.clock
 }
 
+func (s *unreadSeed) finish(t *testing.T, sessionID, id string) {
+	t.Helper()
+	raw, _ := json.Marshal(map[string]string{"final_reply_id": id})
+	if _, err := s.db.Exec(s.db.Rebind("UPDATE task_session_turns SET metadata=?,completed_at=? WHERE id=?"), string(raw), time.Now().UTC().Add(time.Second), "turn-"+sessionID); err != nil {
+		t.Fatal(err)
+	}
+}
 func (s *unreadSeed) markRead(t *testing.T, sessionID, messageID string) {
 	t.Helper()
 	if err := s.repo.UpdateTaskSessionLastReadMessageID(context.Background(), sessionID, messageID); err != nil {
@@ -97,7 +107,7 @@ func runSessionUnreadStateContract(t *testing.T, repo *Repository, db *sqlx.DB) 
 
 	seed.add(t, "s-unread", "u-1", "message", "seen", nil)
 	seed.markRead(t, "s-unread", "u-1")
-	qualifyingAt := seed.add(t, "s-unread", "u-2", "tool_call", "", nil)
+	qualifyingAt := seed.add(t, "s-unread", "u-2", "message", "answer", nil)
 	seed.add(t, "s-unread", "u-3", "script_execution", "", map[string]interface{}{"script_type": "setup"})
 	seed.add(t, "s-unread", "u-4", "status", "Session resumed", nil)
 	seed.add(t, "s-unread", "u-5", "error", "git failed", map[string]interface{}{"actions": []interface{}{map[string]interface{}{"type": "ws_request"}}})
@@ -259,7 +269,7 @@ func TestListSessionUnreadStateAcrossTailChunks(t *testing.T) {
 			seed.add(t, sessionID, sessionID+"-hidden", "permission_request", "", nil)
 		}
 		qualID := sessionID + "-qual"
-		qualAt := seed.add(t, sessionID, qualID, "tool_call", "", nil)
+		qualAt := seed.add(t, sessionID, qualID, "message", "answer", nil)
 		wantNewest[sessionID] = statussummary.NewUnreadRank(qualID, qualAt)
 	}
 	states := listUnread(t, repo, ids...)
@@ -323,10 +333,10 @@ func runLiveUnreadOrdering(t *testing.T, repo *Repository, db *sqlx.DB) {
 	unread := func() bool {
 		t.Helper()
 		rows, err := repo.LoadTaskStatusSummaries(context.Background(), []string{taskID})
-		if err != nil || rows[taskID] == nil {
+		if err != nil {
 			t.Fatalf("load summary: %v (%v)", rows, err)
 		}
-		return len(rows[taskID].UnreadSessionIDs) > 0
+		return rows[taskID] != nil && len(rows[taskID].UnreadSessionIDs) > 0
 	}
 
 	createdAt := seed.add(t, "s-live", "l-2", "message", "live", nil)
@@ -334,6 +344,11 @@ func runLiveUnreadOrdering(t *testing.T, repo *Repository, db *sqlx.DB) {
 		"message_id": "l-2", "type": "message", "author_type": "agent",
 		"created_at": createdAt.Format(time.RFC3339Nano),
 	})
+	if unread() {
+		t.Fatal("streaming text raised a reminder")
+	}
+	seed.finish(t, "s-live", "l-2")
+	handle(events.TurnCompleted, map[string]interface{}{"id": "turn-s-live", "completed_at": time.Now().UTC()})
 	if !unread() {
 		t.Fatal("live message did not make the task unread")
 	}

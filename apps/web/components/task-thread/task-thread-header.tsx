@@ -111,7 +111,7 @@ export function TaskThreadHeader({
   const inPanel = useContext(InTaskPanel);
   const boardRow = useTaskActionsMenuBoardRow(task);
   const isArchived = task.archived_at != null;
-  const hasSessions = useTaskSessions(task.id).sessions.length > 0;
+  const sessionCount = useTaskSessions(task.id).sessions.length;
   const hasPluginActions = useHasTaskTopBarPluginActions() && !isArchived;
   const pluginActions = hasPluginActions ? (
     <TaskTopBarPluginActions
@@ -150,7 +150,7 @@ export function TaskThreadHeader({
           )}
         </div>
         <TaskThreadViewSwitch view={view} onViewChange={onViewChange} isMobile={isMobile} />
-        {!isMobile && hasSessions && (
+        {!isMobile && sessionCount > 0 && (
           <MobileSessionsPicker taskId={task.id} sessionId={sessionId} compact />
         )}
         {!isMobile && pluginActions && (
@@ -174,6 +174,11 @@ export function TaskThreadHeader({
         />
         {isMobile && !inPanel && <AppNavSheet pluginActions={pluginActions} />}
       </div>
+      {isMobile && (
+        <div className={sessionCount > 1 ? "mt-1" : "hidden"}>
+          <MobileSessionsPicker taskId={task.id} sessionId={sessionId} fullWidth />
+        </div>
+      )}
     </header>
   );
 }

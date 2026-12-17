@@ -396,6 +396,7 @@ func (p *Projector) Start(ctx context.Context) error {
 		events.MessageDeleted,
 		events.TurnStarted,
 		events.TurnCompleted,
+		events.AgentTurnMessageSaved,
 		events.ClarificationAnswered,
 		events.ClarificationPrimaryAnswered,
 		events.ClarificationCancelled,

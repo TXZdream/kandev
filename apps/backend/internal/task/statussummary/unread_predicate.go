@@ -2,7 +2,6 @@ package statussummary
 
 import (
 	"reflect"
-	"sort"
 	"strings"
 	"time"
 
@@ -29,56 +28,28 @@ var unreadVisibleMessageTypes = map[models.MessageType]struct{}{
 	models.MessageTypeAgentPlan:       {},
 }
 
-const (
-	unreadStatusNewSession = "New session started"
-	unreadStatusResumed    = "Session resumed"
-	unreadSetupScriptType  = "setup"
-)
-
-// UnreadCandidateMessageTypes returns, sorted, every stored message type that
-// can qualify, including the empty type that IsUnreadQualifyingMessage treats
-// as a message. A row whose type is absent from this list, or whose author is
-// models.MessageAuthorUser, never qualifies, so a query may exclude it before
-// the full predicate runs.
+// UnreadCandidateMessageTypes limits the repository scan to possible answer rows.
 func UnreadCandidateMessageTypes() []string {
-	types := make([]string, 0, len(unreadVisibleMessageTypes)+1)
-	types = append(types, "")
-	for kind := range unreadVisibleMessageTypes {
-		types = append(types, string(kind))
-	}
-	sort.Strings(types)
-	return types
+	return []string{"", string(models.MessageTypeContent), string(models.MessageTypeMessage)}
 }
 
-// IsUnreadQualifyingMessage reports whether a stored or published message can
-// make its session unread: a transcript-visible row, not written by the user,
-// that the read cursor can reach. Setup output, subagent children, session
-// start/resume notices, recovery cards, footer-action rows, and prompt
-// requests never qualify.
+// IsUnreadQualifyingMessage validates answer content. The owning turn must
+// separately identify this row as its successfully delivered final reply.
 func IsUnreadQualifyingMessage(authorType, messageType, content string, metadata map[string]interface{}) bool {
-	if authorType == messageTypeUser {
+	return strings.TrimSpace(content) != "" && isAnswerCandidate(authorType, messageType, metadata)
+}
+
+func isAnswerCandidate(authorType, messageType string, metadata map[string]interface{}) bool {
+	if authorType != string(models.MessageAuthorAgent) {
 		return false
 	}
-	kind := models.MessageType(messageType)
-	if kind == "" {
-		kind = models.MessageTypeMessage
-	}
-	if _, ok := unreadVisibleMessageTypes[kind]; !ok {
+	if messageType != "" && messageType != string(models.MessageTypeMessage) && messageType != string(models.MessageTypeContent) {
 		return false
 	}
-	if kind == models.MessageTypeScriptExecution && stringField(metadata, "script_type") == unreadSetupScriptType {
+	if stringField(metadata, "phase") == "commentary" || stringField(metadata, "parent_tool_call_id") != "" {
 		return false
 	}
-	if stringField(metadata, "parent_tool_call_id") != "" {
-		return false
-	}
-	if kind == models.MessageTypeStatus && (content == unreadStatusNewSession || content == unreadStatusResumed) {
-		return false
-	}
-	if boolValue(metadata["recovery_actions"]) {
-		return false
-	}
-	return !isSliceValue(metadata["actions"])
+	return !boolValue(metadata["recovery_actions"]) && !isSliceValue(metadata["actions"])
 }
 
 // isSliceValue matches a JSON array whether it was decoded from storage

@@ -12,7 +12,7 @@ import {
 } from "./quick-chat-helpers";
 
 test.describe("quick chat activity indicators", () => {
-  test("shows tab and sidebar running state, then clears a finished state when opened", async ({
+  test("shows live work in history and only reminds for the final reply", async ({
     testPage,
     apiClient,
   }) => {
@@ -50,7 +50,7 @@ test.describe("quick chat activity indicators", () => {
       await dialog.page().keyboard.press("Escape");
     await dialog.getByTestId("quick-chat-close").click();
     await expect(dialog).toBeHidden();
-    await expect(indicator).toHaveAttribute("data-state", "running");
+    await expect(indicator).toHaveCount(0);
 
     await Promise.all([completed, settled]);
     await expect(indicator).toHaveAttribute("data-state", "finished");
@@ -103,7 +103,7 @@ test.describe("quick chat activity indicators", () => {
       await dialog.page().keyboard.press("Escape");
     await dialog.getByTestId("quick-chat-close").click();
     await expect(dialog).toBeHidden();
-    await expect(indicator).toHaveAttribute("data-state", "running");
+    await expect(indicator).toHaveCount(0);
 
     await Promise.all([completed, settled]);
     await expect(indicator).toHaveAttribute("data-state", "finished");

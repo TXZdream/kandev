@@ -112,8 +112,8 @@ Select **Assistant** beside **New Task** in the expanded sidebar, or select its 
 
 On a phone, open the hamburger app menu from a listing, task, or shared page,
 then select **Assistant**. The menu closes before the panel opens. The topbar
-menu button shows Assistant activity: a blue dot while a chat is running and a
-green dot when a reply is ready to read.
+menu button shows a green dot when a completed reply is waiting to be read.
+Open Conversations to see which agents are running.
 
 ### Start a chat
 

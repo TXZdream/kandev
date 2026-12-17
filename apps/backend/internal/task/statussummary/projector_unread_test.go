@@ -85,13 +85,14 @@ func TestUnreadConvergesRegardlessOfCursorAndMessageOrder(t *testing.T) {
 		assertUnread(t, store, false)
 
 		added := db.add("session-a", "a-2", "message", "new", nil)
-		cursor := db.setCursor("session-a", "a-2", false)
 		if cursorFirst {
+			cursor := db.setCursor("session-a", "a-2", false)
 			handleUnreadEvent(t, projector, events.TaskSessionReadCursorChanged, cursor)
 			handleUnreadEvent(t, projector, events.MessageAdded, added)
 		} else {
 			handleUnreadEvent(t, projector, events.MessageAdded, added)
 			assertUnread(t, store, true)
+			cursor := db.setCursor("session-a", "a-2", false)
 			handleUnreadEvent(t, projector, events.TaskSessionReadCursorChanged, cursor)
 		}
 		assertUnread(t, store, false)

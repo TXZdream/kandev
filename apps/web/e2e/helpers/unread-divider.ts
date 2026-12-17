@@ -137,6 +137,7 @@ export async function seedUnreadDotTasks(
   await apiClient.seedSessionMessage(cursorless.sessionId, {
     type: "message",
     content: "never read",
+    finalReply: true,
   });
 
   return {

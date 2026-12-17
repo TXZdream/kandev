@@ -14,10 +14,7 @@ import {
 } from "./quick-chat-helpers";
 
 test.describe("quick chat activity indicators", () => {
-  test("shows the mobile header running and finished states through touch", async ({
-    testPage,
-    apiClient,
-  }) => {
+  test("shows only a completed answer in the mobile header", async ({ testPage, apiClient }) => {
     const ws = watchWs(testPage);
     await testPage.goto("/board");
     await testPage.getByTestId("app-nav-trigger").tap();
@@ -64,7 +61,7 @@ test.describe("quick chat activity indicators", () => {
     if (await testPage.getByTestId("quick-chat-history-drawer").isVisible())
       await testPage.keyboard.press("Escape");
     await dialog.getByTestId("quick-chat-close").tap();
-    await expect(indicator).toHaveAttribute("data-state", "running");
+    await expect(indicator).toHaveCount(0);
 
     await Promise.all([completed, settled]);
     await expect(indicator).toHaveAttribute("data-state", "finished");
@@ -129,10 +126,7 @@ test.describe("quick chat activity indicators", () => {
     const openEntry = testPage
       .getByRole("dialog", { name: "Tasks" })
       .getByTestId("mobile-sheet-quick-chat");
-    await expect(openEntry.getByTestId("quick-chat-activity-indicator")).toHaveAttribute(
-      "data-state",
-      "running",
-    );
+    await expect(openEntry.getByTestId("quick-chat-activity-indicator")).toHaveCount(0);
     await testPage.keyboard.press("Escape");
 
     await Promise.all([completed, settled]);

@@ -85,8 +85,15 @@ func (p *Projector) refreshUnreadBeforeEventLocked(
 		return
 	}
 	switch eventType {
-	case events.MessageAdded:
-		p.refreshUnreadForMessageAddedLocked(ctx, taskID, state, sessionID, data)
+	case events.MessageAdded, events.TurnCompleted, events.AgentTurnMessageSaved:
+		if eventType != events.MessageAdded || isQualifyingMessageEvent(data) {
+			if !state.unreadObserved {
+				ensureSessionObservation(state, sessionID)
+				p.reloadTaskUnreadLocked(ctx, taskID, state, "")
+			} else {
+				p.reloadSessionUnreadLocked(ctx, taskID, state, sessionID)
+			}
+		}
 	case events.TaskSessionReadCursorChanged:
 		switch {
 		case !state.unreadObserved:
@@ -99,29 +106,6 @@ func (p *Projector) refreshUnreadBeforeEventLocked(
 		p.refreshUnreadForMessageDeletedLocked(ctx, taskID, state, sessionID, data)
 	case events.SessionRemoved:
 		p.reloadTaskUnreadLocked(ctx, taskID, state, sessionID)
-	}
-}
-
-// refreshUnreadForMessageAddedLocked loads ranks a qualifying message needs:
-// every session while unread is unobserved, otherwise the session whose
-// newest rank is still unknown.
-func (p *Projector) refreshUnreadForMessageAddedLocked(
-	ctx context.Context,
-	taskID string,
-	state *projectionState,
-	sessionID string,
-	data map[string]interface{},
-) {
-	if !isQualifyingMessageEvent(data) {
-		return
-	}
-	if !state.unreadObserved {
-		ensureSessionObservation(state, sessionID)
-		p.reloadTaskUnreadLocked(ctx, taskID, state, "")
-		return
-	}
-	if !state.sessions[sessionID].unread.newestKnown {
-		p.reloadSessionUnreadLocked(ctx, taskID, state, sessionID)
 	}
 }
 
@@ -234,30 +218,11 @@ func applyUnreadEventLocked(state *projectionState, eventType string, data map[s
 		return false
 	}
 	switch eventType {
-	case events.MessageAdded:
-		return raiseNewestUnreadLocked(state, sessionID, data)
 	case events.TaskSessionReadCursorChanged:
 		return applyReadCursorLocked(state, sessionID, data)
 	default:
 		return false
 	}
-}
-
-func raiseNewestUnreadLocked(state *projectionState, sessionID string, data map[string]interface{}) bool {
-	if !isQualifyingMessageEvent(data) {
-		return false
-	}
-	observation, ok := state.sessions[sessionID]
-	if !ok || !observation.unread.newestKnown {
-		return false
-	}
-	rank := NewUnreadRank(stringField(data, "message_id"), timeValue(data["created_at"]))
-	if rank.ID == "" || rank.CreatedAt.IsZero() || !rank.After(observation.unread.newest) {
-		return false
-	}
-	observation.unread.newest = rank
-	state.sessions[sessionID] = observation
-	return true
 }
 
 // applyReadCursorLocked raises the cursor, or replaces it when reset is set.
@@ -284,8 +249,7 @@ func applyReadCursorLocked(state *projectionState, sessionID string, data map[st
 
 func isQualifyingMessageEvent(data map[string]interface{}) bool {
 	metadata, _ := data["metadata"].(map[string]interface{})
-	return IsUnreadQualifyingMessage(stringField(data, "author_type"), stringField(data, "type"),
-		stringField(data, "content"), metadata)
+	return isAnswerCandidate(stringField(data, "author_type"), stringField(data, "type"), metadata)
 }
 
 func (p *Projector) noteUnreadFlip(taskID string, previous *TaskStatusSummary, next TaskStatusSummary) {

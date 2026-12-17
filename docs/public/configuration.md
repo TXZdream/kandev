@@ -726,9 +726,9 @@ The source checkout's `make dev` activates the embedded development profile, whi
 
 ## Credentials and product settings
 
-Under **Settings > Preferences > Task Behavior > Conversation**, **Show task updates** is on by default. A dot marks new agent replies and changes to task status or workflow step in the task list, sidebar, Today and Board. Viewing the task clears its status marker. Read each conversation to clear its unread replies. Actions waiting for you and errors keep their own icons. **Unread dot hide delay** keeps the dot visible briefly when you open a task. The default is 2 seconds, and you can choose 0 to 60 seconds.
+Under **Settings > Preferences > Task Behavior > Conversation**, **Show unread AI replies** is on by default. A dot marks a completed AI answer you have yet to read in Tasks, the sidebar, Today and Board. Reading the answer clears its contribution. Streaming text, tools, task changes and failed or canceled turns do not trigger a reminder. Requests for input and errors retain their own icons. **Unread dot hide delay** keeps the dot visible briefly when you open a task. The default is 2 seconds, and you can choose 0 to 60 seconds.
 
-**Show New divider in transcripts** is off by default. While either setting is on, viewing a transcript advances its shared session read cursor. Your own messages never count as unread. Status markers are stored separately in this browser for the current user and workspace.
+**Show New divider in transcripts** is off by default. While either setting is on, viewing a transcript advances its shared session read cursor. Your own messages never count as unread.
 
 Most integrations, executor profiles, agent profiles, MCP servers, repository settings, and UI preferences are persistent database records edited under **Settings**. They are not fields in `config.yaml`. Secret values use an encrypted secret store backed by `<home>/data/master.key`; filesystem permissions, database backups, and key backup are part of the security boundary.
 

@@ -613,6 +613,7 @@ export const MobileSessionsPicker = memo(function MobileSessionsPicker({
         isOpen={open}
         onClick={() => setOpen(true)}
         data-testid="mobile-sessions-pill"
+        className="max-md:min-h-11"
         ariaLabel={ariaLabel}
       />
       <MobilePickerSheet

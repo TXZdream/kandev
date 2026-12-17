@@ -91,7 +91,7 @@ describe("selectQuickChatActivity", () => {
     expect(selectQuickChatActivity(store.getState(), WORKSPACE_A)).toBeNull();
   });
 
-  it("returns running before finished when any workspace conversation is working", () => {
+  it("keeps unread answers visible during other work", () => {
     const store = createAppStore();
     addSessions(store, [
       { sessionId: SESSION_A, workspaceId: WORKSPACE_A },
@@ -111,7 +111,7 @@ describe("selectQuickChatActivity", () => {
       },
     }));
 
-    expect(selectQuickChatActivity(store.getState(), WORKSPACE_A)).toBe("running");
+    expect(selectQuickChatActivity(store.getState(), WORKSPACE_A)).toBe("finished");
   });
 
   it("returns finished only for unseen settled conversations in the requested workspace", () => {

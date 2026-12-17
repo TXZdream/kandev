@@ -81,13 +81,7 @@ export function KanbanCardBody({
         <div className="min-w-0 flex-1">
           <RepoChipRow chips={repositoryChips} />
           <div className="flex items-center gap-1 min-w-0" data-testid="kanban-card-title-row">
-            <TaskUpdateIndicator
-              id={task.id}
-              state={task.state}
-              step={task.workflowStepId}
-              updatedAt={task.updatedAt}
-              summary={task.statusSummary}
-            />
+            <TaskUpdateIndicator id={task.id} summary={task.statusSummary} />
             <CardTitle task={task} enableTitleHover={enableTitleHover} />
             <KanbanCardPriorityIndicator priority={task.priority} />
             <PRTaskIcon taskId={task.id} prInfo={taskPRInfoFromSummary(task.statusSummary)} />

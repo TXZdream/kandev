@@ -57,13 +57,13 @@ function storeWithQuickChat(state: TaskSession["state"] = "RUNNING") {
 describe("quick-chat session state-change handler", () => {
   for (const previousState of ACTIVE_STATES) {
     it.each(SETTLED_STATES)(
-      `marks a closed ${previousState} quick chat when it settles to %s`,
+      `does not mark a closed ${previousState} quick chat when it settles to %s`,
       (newState) => {
         const store = storeWithQuickChat(previousState);
 
         handleStateChange(store, stateChange(newState, SETTLED_AT));
 
-        expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(true);
+        expect(selectQuickChatHasUnseenIdle(store.getState(), WORKSPACE_ID)).toBe(false);
       },
     );
   }

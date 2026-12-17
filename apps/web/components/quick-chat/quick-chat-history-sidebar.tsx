@@ -6,7 +6,10 @@ import { useTranslation } from "react-i18next";
 import { Button } from "@kandev/ui/button";
 import { useAppStore } from "@/components/state-provider";
 import { useClarificationEscapeGuard } from "@/hooks/use-clarification-escape-guard";
-import { selectQuickChatSessionIsWorking } from "@/lib/state/slices/ui/quick-chat-activity-selectors";
+import {
+  selectAssistantReplyUnread,
+  selectQuickChatSessionIsWorking,
+} from "@/lib/state/slices/ui/quick-chat-activity-selectors";
 import { isQuickChatSetupSessionId } from "@/lib/state/slices/ui/quick-chat-session";
 import type { QuickChatSession } from "@/lib/state/slices/ui/types";
 import type { TFunction } from "i18next";
@@ -37,8 +40,8 @@ function ConnectedHistoryRow({
   onRename: (name: string) => void;
 }) {
   const isSetup = isQuickChatSetupSessionId(session.sessionId);
-  const unseen = useAppStore(
-    (s) => s.quickChat?.unseenIdleByWorkspace?.[session.workspaceId]?.[session.sessionId],
+  const unseen = useAppStore((s) =>
+    selectAssistantReplyUnread(s, session.workspaceId, session.sessionId, session.taskId),
   );
   const isWorking = useAppStore((state) =>
     selectQuickChatSessionIsWorking(state, session.sessionId),

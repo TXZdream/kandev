@@ -100,11 +100,17 @@ Never prune unrelated workspace preferences from a partial workspace snapshot.
 
 ## Foreground acknowledgement
 
-In `quick-chat-actions.ts`, remove blanket marker resets from opening and pending paths.
-Preserve identity resets and authoritative deletion. Use `clearMarker` for the matching
-workspace and session after its transcript is ready and visible. Apply the same visibility
-test at both settlement handlers in `lib/ws/handlers/quick-chat-unseen.ts` and `turns.ts`.
-Keep existing duplicate suppression, marker lifetime and read-cursor semantics.
+For AC-UI-QUICK-CHAT-IDLE-DOT-001.3 through .9, consume only the
+[verified reply projection](../../tasks/system-design/task-unread-dot.md#unread-predicate).
+Use the existing workspace and session mapping for Assistant tasks. Ensure those
+tasks receive the same reply evidence even when absent from ordinary lists.
+A transition to idle or a bare turn completion in quick-chat-unseen.ts or turns.ts
+cannot set a marker. Both may trigger reconciliation. Dedupe by session and
+answer identity, preserving the existing foreground and workspace guards.
+Running remains a launch selector and history spinner only. Keep the closed
+entry and history indicators consistent. Suppress a read result until its
+cursor update reaches the summary, retaining later replies and sibling sessions.
+
 A hidden document, loading shell, setup, list preview or inactive conversation consumes nothing.
 Distinguish the closed entry bubble from the marker set. No extra polling or transcript fetch.
 

@@ -3649,6 +3649,7 @@ func (s *Service) handleCompleteStreamEventWithGuardRelease(
 	}
 
 	s.persistCompleteStreamOutput(ctx, payload, session, completionTurnID)
+	s.recordDeliveredReply(ctx, payload, completionTurnID)
 	s.completeTurnForStreamEvent(ctx, payload, completionTurnID)
 
 	// Publish agent turn message event so the office comment bridge can
@@ -3794,6 +3795,7 @@ func (s *Service) flushTerminalCompleteStream(
 	s.publishAgentPlanForTurn(ctx, payload, terminalTurnID, false)
 	s.persistTurnPromptMetadataForTurn(ctx, payload, session, terminalTurnID)
 	if terminalTurnID != "" {
+		s.recordDeliveredReply(ctx, payload, terminalTurnID)
 		s.publishAgentTurnCompleteForTurn(ctx, payload, terminalTurnID)
 	}
 	s.detachClarificationWaiters(ctx, payload.SessionID)
@@ -3802,6 +3804,28 @@ func (s *Service) flushTerminalCompleteStream(
 		zap.String("session_id", payload.SessionID),
 		zap.String("agent_execution_id", payload.ExecutionID),
 		zap.String("turn_id", terminalTurnID))
+}
+
+func (s *Service) recordDeliveredReply(ctx context.Context, payload *lifecycle.AgentStreamEventPayload, turnID string) {
+	if turnID == "" || payload.Data == nil || payload.Data.ProviderError != nil || payload.Data.Error != "" || extractCompleteIsError(payload) || extractCompleteErrorMessage(payload) != "" {
+		return
+	}
+	const stopReasonSuccess = "success"
+	const stopReasonStop = "stop"
+	switch extractStopReason(payload) {
+	case "", stopReasonEndTurn, stopReasonStop, agentEventCompleted, stopReasonSuccess, agentEventComplete:
+	default:
+		return
+	}
+	recorder, ok := s.turnService.(interface {
+		RecordFinalReply(context.Context, string, string) error
+	})
+	if !ok {
+		return
+	}
+	if err := recorder.RecordFinalReply(ctx, payload.SessionID, turnID); err != nil {
+		s.logger.Warn("failed to record delivered answer", zap.String("turn_id", turnID), zap.Error(err))
+	}
 }
 
 func (s *Service) persistCompleteStreamOutput(

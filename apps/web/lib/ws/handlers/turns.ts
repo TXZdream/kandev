@@ -14,12 +14,15 @@ function markQuickChatTurnUnseen(
   store: StoreApi<AppState>,
   sessionId: string,
   completedAt: string | undefined,
-  wasCompleted: boolean,
+  metadata?: Record<string, unknown> | null,
 ) {
+  const reply = metadata?.final_reply_id;
+  if (!completedAt || typeof reply !== "string" || !reply.trim() || metadata?.error_terminated)
+    return;
   const quickChat = store.getState().quickChat;
   const session = quickChat.sessions.find((item) => item.sessionId === sessionId);
-  if (!session || wasCompleted) return;
-  if (!completedAt || store.getState().recordQuickChatSettled(sessionId, completedAt)) {
+  if (!session) return;
+  if (store.getState().recordQuickChatSettled(sessionId, completedAt)) {
     store.getState().markQuickChatUnseenIdle(sessionId, session.workspaceId);
   }
 }
@@ -90,11 +93,6 @@ export function registerTurnsHandlers(
       if (!payload.session_id || !payload.id) {
         return;
       }
-      const wasCompleted = store
-        .getState()
-        .turns.bySession[
-          payload.session_id
-        ]?.some((turn) => turn.id === payload.id && Boolean(turn.completed_at));
       messageScheduler?.flush();
       debug("turn.completed", {
         sessionId: payload.session_id,
@@ -125,7 +123,7 @@ export function registerTurnsHandlers(
           payload.metadata,
           payload.updated_at,
         );
-      markQuickChatTurnUnseen(store, payload.session_id, payload.completed_at, wasCompleted);
+      markQuickChatTurnUnseen(store, payload.session_id, payload.completed_at, payload.metadata);
       // Surface a notice when the turn finished with no agent output.
       maybeEmitEmptyTurnNotice(store, payload);
 

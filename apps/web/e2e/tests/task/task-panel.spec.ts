@@ -55,7 +55,7 @@ test("ordinary board and sidebar clicks keep the board visible", async ({
   await expect(panel).toHaveCount(0);
 });
 
-test("status updates are visible by default until the task is viewed", async ({
+test("status changes alone do not raise an unread reminder", async ({
   testPage: page,
   apiClient,
   seedData,
@@ -70,7 +70,9 @@ test("status updates are visible by default until the task is viewed", async ({
   await expect(row).toBeVisible();
   await expect(dot).toHaveCount(0);
   await apiClient.updateTaskState(task.id, "REVIEW");
-  await expect(dot).toBeVisible();
+  await page.reload();
+  await expect(row).toBeVisible();
+  await expect(dot).toHaveCount(0);
   await row.click();
   await expect(
     page.getByTestId("task-conversation-panel").getByTestId("task-thread-title"),

@@ -701,10 +701,11 @@ const (
 )
 
 type seedMessageRequest struct {
-	SessionID string                 `json:"session_id"`
-	Type      string                 `json:"type"`
-	Content   string                 `json:"content,omitempty"`
-	Metadata  map[string]interface{} `json:"metadata,omitempty"`
+	FinalReply bool                   `json:"final_reply,omitempty"`
+	SessionID  string                 `json:"session_id"`
+	Type       string                 `json:"type"`
+	Content    string                 `json:"content,omitempty"`
+	Metadata   map[string]interface{} `json:"metadata,omitempty"`
 	// AuthorType defaults to "agent"; "user" seeds a prompt row whose
 	// prompt_index is computed by the repository's atomic create boundary.
 	AuthorType string `json:"author_type,omitempty"`
@@ -803,6 +804,15 @@ func seedMessageHandler(
 			return
 		}
 
+		messageID := uuid.New().String()
+		if req.FinalReply {
+			req.NewTurn = true
+			now := time.Now().UTC()
+			start := now.Add(-time.Second)
+			req.TurnStartedAt = &start
+			req.TurnCompletedAt = &now
+			req.TurnMetadata = map[string]interface{}{models.TurnMetaKeyFinalReplyID: messageID}
+		}
 		turnID, ok := resolveSeededMessageTurn(c, repo, taskSvc, log, &req, session)
 		if !ok {
 			return
@@ -819,7 +829,7 @@ func seedMessageHandler(
 			authorType = models.MessageAuthorUser
 		}
 		msg := &models.Message{
-			ID:            uuid.New().String(),
+			ID:            messageID,
 			TaskSessionID: session.ID,
 			TaskID:        session.TaskID,
 			TurnID:        turnID,

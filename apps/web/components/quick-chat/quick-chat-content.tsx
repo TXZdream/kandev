@@ -1,4 +1,6 @@
 "use client";
+import { useSessionReadTracking } from "@/components/task/chat/use-session-read-tracking";
+import { newestAcknowledgeableMessageId } from "@/lib/session-unread-divider";
 import { useAppStore } from "@/components/state-provider";
 
 import { SelectionActionSlotProvider } from "@/components/shared/selection-action-slot";
@@ -213,9 +215,14 @@ function QuickChatMessageSurface({
   panelState,
   taskId,
 }: QuickChatMessageSurfaceProps) {
-  useVisibleResult(
-    panelState.resolvedSessionId,
-    !panelState.messagesLoading && !panelState.historyRefreshPending && !!panelState.session,
+  const ready =
+    !panelState.messagesLoading && !panelState.historyRefreshPending && !!panelState.session;
+  useVisibleResult(panelState.resolvedSessionId, ready);
+  useSessionReadTracking(
+    panelState.resolvedSessionId ?? null,
+    ready,
+    newestAcknowledgeableMessageId(panelState.allMessages),
+    !ready,
   );
   return (
     <div className="flex-1 min-h-0 overflow-hidden bg-popover" data-testid="quick-chat-messages">

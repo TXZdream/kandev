@@ -485,7 +485,7 @@ describe("session turn WebSocket handlers", () => {
     expect(flush).toHaveBeenCalledTimes(1);
   });
 
-  it("marks a closed quick chat once and suppresses all dialog-open completions", () => {
+  it("marks only a verified final reply once", () => {
     const quickChat = {
       isOpen: false,
       activeSessionId: null,
@@ -493,8 +493,16 @@ describe("session turn WebSocket handlers", () => {
     };
     const store = makeStore(quickChat);
 
-    send(store, TURN_COMPLETED, turn("turn-1", TURN_STARTED_AT, TURN_COMPLETED_AT));
-    send(store, TURN_COMPLETED, turn("turn-1", TURN_STARTED_AT, TURN_COMPLETED_AT));
+    send(store, TURN_COMPLETED, turn("partial", TURN_STARTED_AT, TURN_COMPLETED_AT));
+    expect(store.getState().markQuickChatUnseenIdle).not.toHaveBeenCalled();
+    send(store, TURN_COMPLETED, {
+      ...turn("turn-1", TURN_STARTED_AT, TURN_COMPLETED_AT),
+      metadata: { final_reply_id: "answer" },
+    });
+    send(store, TURN_COMPLETED, {
+      ...turn("turn-1", TURN_STARTED_AT, TURN_COMPLETED_AT),
+      metadata: { final_reply_id: "answer" },
+    });
 
     expect(store.getState().markQuickChatUnseenIdle).toHaveBeenCalledTimes(1);
     expect(store.getState().markQuickChatUnseenIdle).toHaveBeenCalledWith(SESSION_ID, WORKSPACE_ID);
@@ -522,14 +530,17 @@ describe("session turn WebSocket handlers", () => {
       sessions: [{ sessionId: SESSION_ID, workspaceId: WORKSPACE_ID }],
     });
 
-    send(store, TURN_COMPLETED, turn("turn-1", TURN_STARTED_AT, TURN_COMPLETED_AT));
+    send(store, TURN_COMPLETED, {
+      ...turn("turn-1", TURN_STARTED_AT, TURN_COMPLETED_AT),
+      metadata: { final_reply_id: "answer" },
+    });
     // A delayed replay of an older completion arrives with a fresh turn id.
     send(store, TURN_COMPLETED, turn("turn-2", TURN_STARTED_AT, TURN_COMPLETED_AT));
 
     expect(store.getState().markQuickChatUnseenIdle).toHaveBeenCalledTimes(1);
   });
 
-  it("suppresses a completion in another workspace while the dialog is open", () => {
+  it("ignores an unverified completion in a different workspace", () => {
     const store = makeStore({
       isOpen: true,
       activeSessionId: "session-a",
