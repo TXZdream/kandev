@@ -257,7 +257,7 @@ func pluginExecutorLaunchInventory(req *ExecutorCreateRequest, profile models.Ex
 
 func (r *PluginRemoteExecutor) provisionPluginExecutor(ctx context.Context, launch *pluginExecutorLaunchState) (*pluginsdk.ExecutorResourceDescriptor, error) {
 	bootstrap, err := json.Marshal(map[string]any{
-		"nonce": launch.nonce, "runtime_port": pluginExecutorRuntimePort,
+		"worker_gitlab": launch.profile.WorkerGitLab, "nonce": launch.nonce, "runtime_port": pluginExecutorRuntimePort,
 		"api_url": launch.apiURL, "execution_id": launch.request.InstanceID, "artifact_id": "agentctl",
 	})
 	if err != nil {

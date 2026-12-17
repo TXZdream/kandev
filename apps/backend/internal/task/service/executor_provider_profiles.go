@@ -414,7 +414,11 @@ func (s *Service) ExecutorProviderProfileForLaunch(ctx context.Context, profileI
 	if err != nil || environment == nil || environment.OwnershipGeneration <= 0 {
 		return nil, fmt.Errorf("%w: plugin executor environment ownership is unavailable", ErrExecutorProviderUnavailable)
 	}
-	return &models.ExecutorProviderLaunchProfile{
+	scope, err := s.workerScope(ctx, environment.TaskID, profile.ID)
+	if err != nil {
+		return nil, err
+	}
+	return &models.ExecutorProviderLaunchProfile{WorkerGitLab: scope,
 		Provider: *provider, ProfileID: profile.ID, OwnershipGeneration: environment.OwnershipGeneration,
 		Config:       publicExecutorProviderConfig(*provider, profile.Config),
 		SecretValues: secretValues, SecretReferences: secretReferences,

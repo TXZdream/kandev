@@ -511,6 +511,9 @@ func initIntegrationWiring(
 			_ = pluginsCleanup()
 		}
 	}()
+	if gitlabSvc != nil && pluginsSvc != nil {
+		bindWorkerGitLab(gitlabSvc, taskSvc, pluginsSvc)
+	}
 	canvasSvc, canvasDistributionSvc, err := initCanvasWiring(ctx, cfg, dbPool, eventBus, storeTracker, taskSvc, pluginsSvc, version, log)
 	if err != nil {
 		return nil, err

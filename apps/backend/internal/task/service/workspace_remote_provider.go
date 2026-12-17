@@ -14,6 +14,18 @@ import (
 func (s *Service) resolveWorkspaceRemoteProvider(
 	ctx context.Context, workspaceID string, input TaskRepositoryInput,
 ) (TaskRepositoryInput, error) {
+	_, _, _, canonicalURL, parseErr := parseRemoteRepositoryURL(effectiveRemoteURL(input), providerGitLab)
+	if s.workerGitLab != nil && parseErr == nil {
+		matched, err := s.workerGitLab.VerifyWorkerProject(ctx, workspaceID, canonicalURL)
+		if err != nil {
+			return TaskRepositoryInput{}, NewRepositorySelectionError(RepositorySelectionErrorInvalid, err)
+		}
+		if matched {
+			input.Provider = providerGitLab
+			input.TrustedRemote = true
+			return input, nil
+		}
+	}
 	candidates := make([]TaskRepositoryInput, 0, 3)
 	failures := &repositorySelectionFailureSet{}
 	for _, provider := range []string{providerGitHub, providerGitLab} {

@@ -1,5 +1,7 @@
 "use client";
 
+import { WorkerConnection } from "./worker-connection";
+import { useWorkerConnection } from "@/hooks/domains/gitlab/use-worker-connection";
 import { useCallback, useEffect, useState } from "react";
 import {
   IconAlertTriangle,
@@ -119,6 +121,7 @@ function ConnectionErrorAlert({ status }: { status: GitLabStatus | null }) {
 function AuthMethodBadge({ method }: { method: GitLabStatus["auth_method"] }) {
   const { t } = useTranslation();
   const labels: Record<GitLabStatus["auth_method"], string> = {
+    worker: t("gitlab:workerMethod"),
     glab_cli: t("gitlab:glabCli"),
     pat: t("gitlab:personalAccessToken"),
     environment: t("gitlab:environmentToken"),
@@ -155,6 +158,7 @@ function HostForm({
 }
 
 type GitLabCredentialsFormProps = {
+  initialWorker?: string;
   initial: GitLabConfig["auth_method"];
   initialHost: string;
   host: string;
@@ -185,9 +189,25 @@ function credentialInvalidReason(t: TFunction, validHost: boolean, patNeedsToken
   return undefined;
 }
 
+function validateDraft(
+  method: GitLabConfig["auth_method"],
+  host: string,
+  token: string,
+  hasToken: boolean,
+  worker: ReturnType<typeof useWorkerConnection>,
+) {
+  const patNeedsToken = method === "pat" && !hasToken && !token.trim();
+  const validHost =
+    method === "worker"
+      ? Boolean(worker.result?.ok && worker.result.worker_revision)
+      : isValidGitLabHost(host);
+  return { validHost, patNeedsToken };
+}
+
 function useGitLabCredentialDraft({
   initial,
   initialHost,
+  initialWorker,
   host,
   workspaceId,
   hasToken,
@@ -203,7 +223,10 @@ function useGitLabCredentialDraft({
   const [hostBaseline, setHostBaseline] = useState(initialHost);
   const [token, setToken] = useState("");
   const { toast } = useToast();
-  const isDirty = method !== baseline || Boolean(token) || host.trim() !== hostBaseline;
+  const worker = useWorkerConnection(workspaceId, method === "worker", initialWorker);
+  const isDirty =
+    method !== baseline ||
+    (method === "worker" ? worker.dirty : Boolean(token) || host.trim() !== hostBaseline);
   useEffect(() => onDirtyChange(isDirty), [isDirty, onDirtyChange]);
   if (initial !== syncedInitial && method === baseline) {
     setSyncedInitial(initial);
@@ -218,13 +241,17 @@ function useGitLabCredentialDraft({
       const submittedToken = token.trim();
       await setGitLabConfig(
         {
-          host: host.trim(),
+          host: method === "worker" ? (worker.result?.host ?? "") : host.trim(),
           auth_method: method,
+          ...(method === "worker"
+            ? { worker_profile_id: worker.profile, worker_revision: worker.result?.worker_revision }
+            : {}),
           ...(method === "pat" && submittedToken ? { token: submittedToken } : {}),
         },
         { workspaceId },
       );
       setBaseline(method);
+      worker.select();
       setHostBaseline(host.trim());
       setToken((current) => (current.trim() === submittedToken ? "" : current));
       toast({ description: t("gitlab:gitlabAuthenticationMethodUpdated"), variant: "success" });
@@ -237,17 +264,26 @@ function useGitLabCredentialDraft({
       });
       throw error;
     }
-  }, [host, method, onSaved, t, toast, token, workspaceId]);
-  const patNeedsToken = method === "pat" && !hasToken && !token.trim();
-  const validHost = isValidGitLabHost(host);
+  }, [host, method, onSaved, t, toast, token, workspaceId, worker]);
+  const { validHost, patNeedsToken } = validateDraft(method, host, token, hasToken, worker);
   useSettingsSaveContributor({
     id: "gitlab-credentials",
-    revision: JSON.stringify({ host: host.trim(), method, token }),
+    revision: JSON.stringify({
+      host: host.trim(),
+      method,
+      token,
+      worker: worker.profile,
+      probe: worker.result?.worker_revision,
+    }),
     isDirty,
     canSave: validHost && !patNeedsToken,
-    invalidReason: credentialInvalidReason(t, validHost, patNeedsToken),
+    invalidReason:
+      method === "worker" && !validHost
+        ? t("gitlab:workerTest")
+        : credentialInvalidReason(t, validHost, patNeedsToken),
     save,
     discard: () => {
+      worker.select();
       setMethod(baseline);
       setToken("");
       onHostChange(hostBaseline);
@@ -256,10 +292,12 @@ function useGitLabCredentialDraft({
   });
   const selectMethod = (value: string) => {
     const next = value as GitLabConfig["auth_method"];
+    worker.select();
+    setToken("");
     setMethod(next);
     onChange(next);
   };
-  return { method, token, setToken, selectMethod, isDirty };
+  return { method, token, setToken, selectMethod, isDirty, worker };
 }
 
 /** Credential form (PAT or OAuth) for connecting a workspace's GitLab account. */
@@ -272,6 +310,7 @@ export function GitLabCredentialsForm(props: GitLabCredentialsFormProps) {
       <p className="text-xs text-muted-foreground">{t("gitlab:chooseAWorkspacePatTheLocal")}</p>
       <Select value={draft.method} onValueChange={draft.selectMethod}>
         <SelectTrigger
+          data-testid="gitlab-method"
           aria-label={t("gitlab:authenticationMethod")}
           className="w-full cursor-pointer sm:w-64"
           data-settings-dirty={draft.isDirty}
@@ -279,6 +318,9 @@ export function GitLabCredentialsForm(props: GitLabCredentialsFormProps) {
           <SelectValue />
         </SelectTrigger>
         <SelectContent>
+          <SelectItem value="worker" className="cursor-pointer">
+            {t("gitlab:workerMethod")}
+          </SelectItem>
           <SelectItem value="pat" className="cursor-pointer">
             {t("gitlab:personalAccessToken")}
           </SelectItem>
@@ -290,6 +332,7 @@ export function GitLabCredentialsForm(props: GitLabCredentialsFormProps) {
           </SelectItem>
         </SelectContent>
       </Select>
+      {draft.method === "worker" && <WorkerConnection worker={draft.worker} />}
       {draft.method === "pat" ? (
         <div className="flex items-center gap-2">
           <IconKey className="h-4 w-4 shrink-0 text-muted-foreground" />
@@ -377,7 +420,9 @@ export function GitLabIntegrationPage({ workspaceId }: GitLabIntegrationPageProp
 }
 
 function editableAuthMethod(status: GitLabStatus | null): GitLabConfig["auth_method"] {
-  return status?.auth_method === "glab_cli" || status?.auth_method === "environment"
+  return status?.auth_method === "worker" ||
+    status?.auth_method === "glab_cli" ||
+    status?.auth_method === "environment"
     ? status.auth_method
     : "pat";
 }
@@ -458,18 +503,21 @@ function GitLabConnectionCard(props: ConnectionCardProps) {
           <ConnectionErrorAlert status={status} />
           <ConnectionStatusRow status={status} />
           <Separator />
-          <div className="space-y-2">
-            <p className="text-xs text-muted-foreground">
-              {t("gitlab:gitlabHostUrlOverrideForSelf", { host: DEFAULT_HOST_NAME })}
-            </p>
-            <HostForm
-              host={hostDraft}
-              baseline={status?.host ?? DEFAULT_HOST}
-              onHostChange={setHostDraft}
-            />
-          </div>
+          {authMethodDraft !== "worker" && (
+            <div className="space-y-2">
+              <p className="text-xs text-muted-foreground">
+                {t("gitlab:gitlabHostUrlOverrideForSelf", { host: DEFAULT_HOST_NAME })}
+              </p>
+              <HostForm
+                host={hostDraft}
+                baseline={status?.host ?? DEFAULT_HOST}
+                onHostChange={setHostDraft}
+              />
+            </div>
+          )}
           <Separator />
           <GitLabCredentialsForm
+            initialWorker={status?.worker_profile_id}
             initial={editableAuthMethod(status)}
             initialHost={status?.host ?? DEFAULT_HOST}
             host={hostDraft}
@@ -480,7 +528,8 @@ function GitLabConnectionCard(props: ConnectionCardProps) {
             onDirtyChange={setAuthMethodDirty}
             onHostChange={setHostDraft}
           />
-          {authMethodDraft === "pat" && status?.token_configured ? (
+          {(authMethodDraft === "pat" && status?.token_configured) ||
+          (authMethodDraft === "worker" && status?.auth_method === "worker") ? (
             <div className="flex justify-end">
               <ClearTokenButton workspaceId={workspaceId} onCleared={() => void reload()} />
             </div>

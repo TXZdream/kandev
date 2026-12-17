@@ -3,9 +3,10 @@
  * `GET /api/v1/gitlab/status` and shaped by `internal/gitlab.Status`.
  */
 export type GitLabStatus = {
+  worker_profile_id?: string;
   authenticated: boolean;
   username: string;
-  auth_method: "glab_cli" | "pat" | "environment" | "none" | "mock";
+  auth_method: "glab_cli" | "pat" | "environment" | "worker" | "none" | "mock";
   host: string;
   token_configured: boolean;
   token_secret_id?: string;
@@ -27,7 +28,8 @@ export type GitLabStatus = {
 export type GitLabConfig = {
   workspace_id: string;
   host: string;
-  auth_method: "glab_cli" | "pat" | "environment";
+  auth_method: "glab_cli" | "pat" | "environment" | "worker";
+  worker_profile_id?: string;
   username: string;
   has_secret: boolean;
   last_ok: boolean;
@@ -41,9 +43,15 @@ export type SetGitLabConfigRequest = {
   host: string;
   auth_method: GitLabConfig["auth_method"];
   token?: string;
+  worker_profile_id?: string;
+  worker_revision?: string;
 };
 
 export type TestGitLabConnectionResult = {
+  worker_revision?: string;
+  host?: string;
+  can_push?: boolean;
+  can_create_mr?: boolean;
   ok: boolean;
   username?: string;
   error?: string;

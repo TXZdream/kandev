@@ -225,6 +225,9 @@ func (s *Store) createTables() error {
 	if _, err := s.db.Exec(gitlabSchemaSQLForDriver(createTablesSQL, s.db.DriverName())); err != nil {
 		return err
 	}
+	if err := addMissingColumns(s, "gitlab_configs", []struct{ name, ddl string }{{"worker_binding", "TEXT NOT NULL DEFAULT ''"}}); err != nil {
+		return err
+	}
 	if err := s.createMRAutomationTables(); err != nil {
 		return err
 	}

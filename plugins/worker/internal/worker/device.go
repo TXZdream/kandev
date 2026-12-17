@@ -9,6 +9,7 @@ import (
 	"os"
 	"path/filepath"
 	"strings"
+	"syscall"
 	"time"
 
 	"github.com/gorilla/websocket"
@@ -95,6 +96,16 @@ func (d *Device) Serve(ctx context.Context, h http.Handler, dialer *websocket.Di
 	defer s.Close()
 	cancel := context.AfterFunc(ctx, func() { s.Close() })
 	defer cancel()
+	if handler, ok := h.(*Handler); ok {
+		lock, err := os.OpenFile(filepath.Join(handler.dir, "connected"), os.O_CREATE|os.O_RDWR, 0600)
+		if err != nil {
+			return err
+		}
+		defer lock.Close()
+		if err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
+			return err
+		}
+	}
 	server := &http.Server{Handler: h, ReadHeaderTimeout: 15 * time.Second}
 	defer server.Close()
 	return server.Serve(s)

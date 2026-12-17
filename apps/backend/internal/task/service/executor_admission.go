@@ -82,6 +82,9 @@ func (s *Service) PrepareExecutorAdmission(ctx context.Context, sessionID, execu
 		if err := s.authorizeSessionExecutor(ctx, session); err != nil {
 			return ctx, err
 		}
+		if _, err := s.workerScope(ctx, session.TaskID, profileID); err != nil {
+			return ctx, err
+		}
 		ctx, err = s.admitSessionEnvironment(ctx, session)
 		if err != nil {
 			return ctx, err

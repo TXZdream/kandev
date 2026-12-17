@@ -3292,6 +3292,9 @@ func (e *Executor) buildLaunchAgentRequest(ctx context.Context, task *v1.Task, s
 		}
 	}
 	e.injectGitLabWorkspaceCredentials(ctx, req)
+	if err := e.checkWorkerGitLab(ctx, req, session.ExecutorProfileID, repoInfo, allRepos); err != nil {
+		return nil, execConfig, err
+	}
 	req.WorktreeBranchTicket = worktree.TicketForBranchName(task.Identifier, metadata)
 
 	metadata, err := e.applyRepositoryConfig(req, task, repoInfo, execConfig, metadata)

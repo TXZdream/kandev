@@ -6,6 +6,8 @@ import (
 	"encoding/base64"
 	"encoding/json"
 	"fmt"
+	"github.com/kdlbs/kandev/plugins/worker/internal/connector"
+	sdk "github.com/kdlbs/kandev/pluginsdk"
 	"io"
 	"net"
 	"net/http"
@@ -21,16 +23,28 @@ import (
 )
 
 type Handler struct {
+	gitlab   *connector.Connector
 	dir, exe string
 	mu       sync.Mutex
 }
 
-func NewHandler(dir, exe string) *Handler { return &Handler{dir: dir, exe: exe} }
+func NewHandler(dir, exe string) *Handler {
+	return &Handler{dir: dir, exe: exe, gitlab: connector.New(dir)}
+}
 
 var handle = regexp.MustCompile("^[a-f0-9]{64}$")
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, q *http.Request) {
 	id := q.Header.Get(wire.Handle)
+	if id == "" && q.URL.Path == "/gitlab" && q.Method == "POST" {
+		var input sdk.WorkerGitLabRequest
+		if json.NewDecoder(http.MaxBytesReader(w, q.Body, 65536)).Decode(&input) != nil {
+			http.Error(w, "invalid", 400)
+			return
+		}
+		json.NewEncoder(w).Encode(h.gitlab.Do(q.Context(), &input))
+		return
+	}
 	if id == "" && q.URL.Path == "/control" && q.Method == "POST" {
 		var a wire.Request
 		b, e := base64.RawURLEncoding.DecodeString(q.Header.Get(wire.Meta))

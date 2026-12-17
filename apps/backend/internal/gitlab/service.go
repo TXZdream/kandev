@@ -101,6 +101,7 @@ type Service struct {
 	secrets                  SecretProvider
 	secretManager            SecretManager
 	workspaceSecrets         WorkspaceSecretStore
+	workerConnector          WorkerConnector
 	workspaceClientFn        WorkspaceClientFactory
 	glabTokenFn              func(context.Context, string) (string, error)
 	workspaceClients         map[string]Client

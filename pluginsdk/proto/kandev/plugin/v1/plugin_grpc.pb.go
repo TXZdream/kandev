@@ -19,6 +19,7 @@ import (
 const _ = grpc.SupportPackageIsVersion9
 
 const (
+	Plugin_WorkerGitLab_FullMethodName                       = "/kandev.plugin.v1.Plugin/WorkerGitLab"
 	Plugin_FormatNotification_FullMethodName                 = "/kandev.plugin.v1.Plugin/FormatNotification"
 	Plugin_InspectNotificationConfiguration_FullMethodName   = "/kandev.plugin.v1.Plugin/InspectNotificationConfiguration"
 	Plugin_DeliverEvent_FullMethodName                       = "/kandev.plugin.v1.Plugin/DeliverEvent"
@@ -48,6 +49,8 @@ const (
 //
 // Implemented by the PLUGIN. kandev is the client.
 type PluginClient interface {
+	// Optional worker connector. No caller-controlled HTTP target or credentials.
+	WorkerGitLab(ctx context.Context, in *WorkerGitLabRequest, opts ...grpc.CallOption) (*WorkerGitLabResponse, error)
 	// Optional, side-effect-free notification content extension. The host owns
 	// delivery admission, credentials, and transport; configuration is immutable.
 	FormatNotification(ctx context.Context, in *NotificationFormatRequest, opts ...grpc.CallOption) (*NotificationFormatResponse, error)
@@ -95,6 +98,16 @@ type pluginClient struct {
 
 func NewPluginClient(cc grpc.ClientConnInterface) PluginClient {
 	return &pluginClient{cc}
+}
+
+func (c *pluginClient) WorkerGitLab(ctx context.Context, in *WorkerGitLabRequest, opts ...grpc.CallOption) (*WorkerGitLabResponse, error) {
+	cOpts := append([]grpc.CallOption{grpc.StaticMethod()}, opts...)
+	out := new(WorkerGitLabResponse)
+	err := c.cc.Invoke(ctx, Plugin_WorkerGitLab_FullMethodName, in, out, cOpts...)
+	if err != nil {
+		return nil, err
+	}
+	return out, nil
 }
 
 func (c *pluginClient) FormatNotification(ctx context.Context, in *NotificationFormatRequest, opts ...grpc.CallOption) (*NotificationFormatResponse, error) {
@@ -313,6 +326,8 @@ func (c *pluginClient) ApplySourceIssueProviderWriteback(ctx context.Context, in
 //
 // Implemented by the PLUGIN. kandev is the client.
 type PluginServer interface {
+	// Optional worker connector. No caller-controlled HTTP target or credentials.
+	WorkerGitLab(context.Context, *WorkerGitLabRequest) (*WorkerGitLabResponse, error)
 	// Optional, side-effect-free notification content extension. The host owns
 	// delivery admission, credentials, and transport; configuration is immutable.
 	FormatNotification(context.Context, *NotificationFormatRequest) (*NotificationFormatResponse, error)
@@ -362,6 +377,9 @@ type PluginServer interface {
 // pointer dereference when methods are called.
 type UnimplementedPluginServer struct{}
 
+func (UnimplementedPluginServer) WorkerGitLab(context.Context, *WorkerGitLabRequest) (*WorkerGitLabResponse, error) {
+	return nil, status.Errorf(codes.Unimplemented, "method WorkerGitLab not implemented")
+}
 func (UnimplementedPluginServer) FormatNotification(context.Context, *NotificationFormatRequest) (*NotificationFormatResponse, error) {
 	return nil, status.Errorf(codes.Unimplemented, "method FormatNotification not implemented")
 }
@@ -444,6 +462,24 @@ func RegisterPluginServer(s grpc.ServiceRegistrar, srv PluginServer) {
 		t.testEmbeddedByValue()
 	}
 	s.RegisterService(&Plugin_ServiceDesc, srv)
+}
+
+func _Plugin_WorkerGitLab_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
+	in := new(WorkerGitLabRequest)
+	if err := dec(in); err != nil {
+		return nil, err
+	}
+	if interceptor == nil {
+		return srv.(PluginServer).WorkerGitLab(ctx, in)
+	}
+	info := &grpc.UnaryServerInfo{
+		Server:     srv,
+		FullMethod: Plugin_WorkerGitLab_FullMethodName,
+	}
+	handler := func(ctx context.Context, req interface{}) (interface{}, error) {
+		return srv.(PluginServer).WorkerGitLab(ctx, req.(*WorkerGitLabRequest))
+	}
+	return interceptor(ctx, in, info, handler)
 }
 
 func _Plugin_FormatNotification_Handler(srv interface{}, ctx context.Context, dec func(interface{}) error, interceptor grpc.UnaryServerInterceptor) (interface{}, error) {
@@ -831,6 +867,10 @@ var Plugin_ServiceDesc = grpc.ServiceDesc{
 	ServiceName: "kandev.plugin.v1.Plugin",
 	HandlerType: (*PluginServer)(nil),
 	Methods: []grpc.MethodDesc{
+		{
+			MethodName: "WorkerGitLab",
+			Handler:    _Plugin_WorkerGitLab_Handler,
+		},
 		{
 			MethodName: "FormatNotification",
 			Handler:    _Plugin_FormatNotification_Handler,

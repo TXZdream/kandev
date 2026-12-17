@@ -33,7 +33,7 @@ Run `sha256sum -c SHA256SUMS` in the extraction directory.
 
 | File | Destination |
 | --- | --- |
-| kandev-plugin-worker-0.1.0.tar.gz | Upload through Settings > Plugins |
+| kandev-plugin-worker-0.2.0.tar.gz | Upload through Settings > Plugins |
 | worker-relay | Linux cloud host behind an HTTPS reverse proxy |
 | kandev-worker | Linux workstation or WSL2 Linux filesystem |
 
@@ -90,6 +90,49 @@ Keep both services running. Run `./worker-relay list` to see the ID, key fingerp
 and last contact. In **Settings > Executors > Registered Worker** add a profile and paste
 the ID into **Worker ID**. Select that profile in **New Task**. Registration alone does not create
 a profile. An offline or busy device cannot accept another task.
+
+## Connect a private GitLab
+
+Use matching host, plugin, relay and worker builds from this checkout. Keep the
+GitLab origin reachable from the worker over HTTPS with a trusted certificate.
+The cloud host does not need a route to GitLab. The relay needs the installation
+binding from a previous allocation. To bind before the first task, run
+`./worker-relay bind INSTALLATION_ID` in the relay directory using the installed
+plugin's installation ID. A different installation cannot replace that binding.
+
+Under the worker account, create `~/.kandev-worker/gitlab.json` with mode 0600.
+
+```json
+{
+  "origin": "https://gitlab.internal",
+  "token_file": "gitlab.token",
+  "projects": [
+    { "path": "team/app", "push": false, "create_mr": false }
+  ]
+}
+```
+
+Store a dedicated GitLab access token in `~/.kandev-worker/gitlab.token` with
+mode 0600. Grant only the necessary API and repository access. Keep the worker
+directory private. Do not add this token to a profile, a task or a cloud secret.
+Set `push` and `create_mr` independently for each project. Anyone who can run
+code in an authorized task can exercise those permissions.
+
+Run `./kandev-worker approve-gitlab` locally. This checks the account and pins
+the project IDs. A changed policy requires fresh approval. In the workspace
+GitLab settings choose **Registered worker**, select the profile, test the
+connection and save. Repeat after approving a change. Use this same profile
+and an approved HTTPS project in New Task. Keep the worker online for browsing
+and Git operations. The bridge uses Git smart HTTP and supports neither SSH nor
+Git LFS. Remove `gitlab.approved` on the worker to stop new authenticated
+operations immediately, including those from existing tasks.
+
+The GitLab token stays outside the task sandbox. Project names, branch names,
+issue and merge request content, pipeline data, task output and diffs can
+reach the cloud. GitLab links require access to the private network. A failed
+merge request response can leave a local receipt. Check GitLab for an open
+request before retrying. The worker refuses another write for an unresolved
+receipt with the same project, branches and commit.
 
 ## Recovery and removal
 

@@ -617,6 +617,7 @@ type Service struct {
 	repositorySelectionResolver    RepositorySelectionResolver
 	pluginInsecureHTTPPolicy       func(string) bool
 	gitLabRepositoryOriginVerifier GitLabRepositoryOriginVerifier
+	workerGitLab                   WorkerGitLabResolver
 	gitHubRepositoryOriginVerifier GitHubRepositoryOriginVerifier
 	repoCloneLocation              RepoCloneLocation
 	blockers                       BlockerRepository

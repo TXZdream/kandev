@@ -36,6 +36,11 @@ func (r *Relay) Admin(w http.ResponseWriter, q *http.Request) {
 			fmt.Fprintln(w, "confirmed")
 			return
 		}
+	case "/bind":
+		if r.Bind(q.FormValue("id")) == nil {
+			fmt.Fprintln(w, "bound")
+			return
+		}
 	case "/invite":
 		token, e := r.Invite(q.FormValue("workspace"))
 		if e == nil {

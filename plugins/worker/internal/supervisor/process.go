@@ -9,6 +9,7 @@ import (
 	"encoding/json"
 	"errors"
 	"fmt"
+	"github.com/kdlbs/kandev/plugins/worker/internal/connector"
 	"io"
 	"net"
 	"os"
@@ -40,7 +41,10 @@ func Renew(dir string) error {
 }
 
 func locked(dir string) (bool, error) {
-	f, e := os.Open(dir + "/lock")
+	return lockedFile(dir + "/lock")
+}
+func lockedFile(path string) (bool, error) {
+	f, e := os.Open(path)
 	if os.IsNotExist(e) {
 		return false, nil
 	}
@@ -196,6 +200,21 @@ func Run() error {
 		if exists(f) {
 			args = append(args, "--ro-bind", f, f)
 		}
+	}
+	if a.GitLab != nil {
+		exe, err := os.Executable()
+		if err != nil {
+			return Err
+		}
+		closeBridge, err := connector.New(filepath.Dir(dir)).StartBridge(*a.GitLab, func() bool {
+			connected, err := lockedFile(filepath.Join(filepath.Dir(dir), "connected"))
+			return err == nil && connected && !stopped(dir)
+		})
+		if err != nil {
+			return Err
+		}
+		defer closeBridge()
+		args = append(args, "--dir", "/git-tools", "--ro-bind", exe, "/git-tools/git-remote-kandev", "--ro-bind", dir+"/bridge", "/worker-bridge", "--ro-bind", dir+"/bridge/config", "/etc/gitconfig", "--setenv", "PATH", "/git-tools:/usr/local/bin:/usr/bin:/bin", "--setenv", "GITLAB_HOST", a.GitLab.Origin)
 	}
 	args = append(args, "--", "/agentctl", "-port", fmt.Sprint(a.Port))
 	cmd := exec.Command("/usr/bin/bwrap", args...)

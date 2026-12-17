@@ -36,6 +36,9 @@ func (s *Service) ResolveGitLabExecutionCredentials(ctx context.Context, workspa
 	if cfg == nil {
 		return "", "", ErrNotConfigured
 	}
+	if cfg.AuthMethod == AuthMethodWorker {
+		return "", "", ErrNotConfigured
+	}
 	if err := s.validateEnvironmentTokenHost(cfg.AuthMethod, cfg.Host); err != nil {
 		return "", "", err
 	}
@@ -90,6 +93,9 @@ func (s *Service) SetConfigForWorkspace(ctx context.Context, workspaceID string,
 	if workspaceID == "" {
 		return nil, ErrWorkspaceRequired
 	}
+	if req != nil && req.AuthMethod == AuthMethodWorker {
+		return s.setWorker(ctx, workspaceID, req)
+	}
 	cfg, token, err := s.resolveConfigRequest(ctx, workspaceID, req)
 	if err != nil {
 		return nil, err
@@ -114,6 +120,18 @@ func (s *Service) SetConfigForWorkspace(ctx context.Context, workspaceID string,
 
 // TestConfigForWorkspace probes supplied or stored settings without persisting.
 func (s *Service) TestConfigForWorkspace(ctx context.Context, workspaceID string, req *SetConfigRequest) *TestConnectionResult {
+	if req != nil && req.AuthMethod == AuthMethodWorker {
+		cfg, out, e := s.probeWorker(ctx, strings.TrimSpace(workspaceID), req)
+		if e != nil {
+			return &TestConnectionResult{Error: e.Error()}
+		}
+		res := &TestConnectionResult{OK: true, Host: cfg.Host, Username: cfg.Username, WorkerRevision: out.Revision}
+		for _, p := range out.Projects {
+			res.CanPush = res.CanPush || p.Push
+			res.CanCreateMR = res.CanCreateMR || p.CreateMr
+		}
+		return res
+	}
 	cfg, token, err := s.resolveConfigRequest(ctx, strings.TrimSpace(workspaceID), req)
 	if err != nil {
 		return &TestConnectionResult{Error: publicConfigError(err)}
@@ -385,7 +403,7 @@ func sameGitLabConfig(left, right *GitLabConfig) bool {
 		return left == nil && right == nil
 	}
 	return left.WorkspaceID == right.WorkspaceID &&
-		left.Host == right.Host &&
+		left.Host == right.Host && left.WorkerBinding == right.WorkerBinding &&
 		left.AuthMethod == right.AuthMethod &&
 		left.Username == right.Username &&
 		left.LastOK == right.LastOK &&
@@ -408,6 +426,9 @@ func (s *Service) buildWorkspaceClient(ctx context.Context, cfg *GitLabConfig, t
 	factory := s.workspaceClientFn
 	log := s.logger
 	s.mu.RUnlock()
+	if cfg.AuthMethod == AuthMethodWorker {
+		return s.newWorkerClient(cfg)
+	}
 	if factory != nil {
 		return factory(ctx, cfg, token)
 	}
@@ -580,7 +601,7 @@ func (s *Service) GetStatusForWorkspace(ctx context.Context, workspaceID string)
 	if cfg == nil {
 		return &Status{Host: DefaultHost, AuthMethod: AuthMethodNone, RequiredScopes: []string{"api", "read_user"}}, nil
 	}
-	status := &Status{
+	status := &Status{WorkerProfileID: cfg.WorkerProfileID,
 		Username:        cfg.Username,
 		AuthMethod:      cfg.AuthMethod,
 		Host:            cfg.Host,

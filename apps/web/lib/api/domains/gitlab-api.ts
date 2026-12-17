@@ -1,6 +1,7 @@
 import { fetchJson, type ApiRequestOptions } from "../client";
 import type {
   GitLabStatus,
+  TestGitLabConnectionResult,
   GitLabClearTokenResponse,
   GitLabConfigureHostResponse,
   TaskMR,
@@ -41,6 +42,19 @@ export async function getGitLabConfig(options: WorkspaceApiOptions): Promise<Git
     requestOptions(options),
   );
   return config ?? null;
+}
+
+export function testWorkerGitLab(profile: string, options: WorkspaceApiOptions) {
+  return fetchJson<TestGitLabConnectionResult>(
+    withWorkspace("/api/v1/gitlab/config/test", options),
+    {
+      ...requestOptions(options),
+      init: {
+        method: "POST",
+        body: JSON.stringify({ auth_method: "worker", worker_profile_id: profile }),
+      },
+    },
+  );
 }
 
 export async function setGitLabConfig(

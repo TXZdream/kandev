@@ -348,5 +348,20 @@
   "presetAssigned": "Atribuídos",
   "presetAuthored": "Da minha autoria",
   "presetCreated": "Criados",
-  "presetReviewRequested": "Revisão pedida"
+  "presetReviewRequested": "Revisão pedida",
+  "workerMethod": "Worker registado",
+  "workerSelect": "Selecionar perfil do worker",
+  "workerSetup": "Adicione primeiro um perfil de worker nos executores.",
+  "workerTest": "Testar ligação ao worker",
+  "workerTesting": "A verificar o acesso ao GitLab…",
+  "workerRead": "Só de leitura",
+  "workerPush": "Envio permitido nos projetos autorizados",
+  "workerMR": "Criação de pedidos de integração permitida",
+  "workerOffline": "Worker desligado. Volte a ligar.",
+  "workerRevoked": "Dispositivo revogado. Registe outro worker.",
+  "workerIncompatible": "Atualize o worker e o plugin.",
+  "workerAuth": "Verifique o token local do GitLab.",
+  "workerRequired": "Selecione o perfil de worker {{name}} para aceder a este repositório GitLab.",
+  "workerFailed": "Verifique a ligação ao relay e as permissões do projeto.",
+  "workerPrivacy": "As credenciais do GitLab ficam no worker. Metadados, problemas, pedidos de integração, conversas, diferenças e saída do terminal podem chegar à nuvem."
 }

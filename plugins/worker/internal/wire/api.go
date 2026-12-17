@@ -5,7 +5,12 @@ type Identity struct {
 	Generation                                                                                uint64
 }
 
+type GitLabScope struct {
+	Origin, Revision string
+	Projects         []string
+}
 type Request struct {
+	GitLab *GitLabScope `json:"worker_gitlab,omitempty"`
 	Identity
 	Action, Handle, Nonce, SHA string
 	Port                       uint32

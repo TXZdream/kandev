@@ -114,6 +114,7 @@ func (p *Provider) ProvisionExecutorEnvironment(ctx context.Context, q *sdk.Prov
 		return nil, e
 	}
 	var b struct {
+		GitLab    *wire.GitLabScope `json:"worker_gitlab"`
 		Nonce     string
 		Port      uint32 `json:"runtime_port"`
 		Execution string `json:"execution_id"`
@@ -157,6 +158,7 @@ func (p *Provider) ProvisionExecutorEnvironment(ctx context.Context, q *sdk.Prov
 		return nil, unavailable
 	}
 	a.Action = "start"
+	a.GitLab = b.GitLab
 	a.Nonce = b.Nonce
 	a.Port = b.Port
 	ans, _, e := p.call(ctx, a, data)

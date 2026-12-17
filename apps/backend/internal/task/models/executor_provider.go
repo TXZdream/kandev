@@ -120,12 +120,18 @@ type ExecutorProviderProfile struct {
 // to provision or reattach one remote executor environment. SecretValues are
 // never persisted; SecretReferences are the same-profile vault bindings.
 type ExecutorProviderLaunchProfile struct {
+	WorkerGitLab        *WorkerGitLabScope
 	Provider            ExecutorProvider
 	ProfileID           string
 	OwnershipGeneration int64
 	Config              map[string]string
 	SecretValues        map[string]string
 	SecretReferences    map[string]string
+}
+
+type WorkerGitLabScope struct {
+	Origin, Revision string
+	Projects         []string
 }
 
 // ExecutorProviderCatalog is implemented by the plugin service and injected

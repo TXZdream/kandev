@@ -213,6 +213,9 @@ func redactRemoteURL(remoteURL string) string {
 
 func (g *GitOperator) getOriginRemoteURL(ctx context.Context) (string, error) {
 	output, err := g.runGitCommand(ctx, "remote", "get-url", "origin")
+	if err == nil && strings.HasPrefix(output, "kandev::") && workerBridgePresent() {
+		output, err = g.runGitCommand(ctx, "config", "--get", "remote.origin.url")
+	}
 	if err != nil {
 		return "", fmt.Errorf("failed to get origin remote URL: %w", err)
 	}
@@ -320,6 +323,9 @@ func (g *GitOperator) createGitLabPR(
 	branch, title, body, baseBranch string,
 	draft bool,
 ) (*PRCreateResult, error) {
+	if workerBridgePresent() {
+		return g.workerMR(ctx, result, info, branch, title, body, baseBranch, draft), nil
+	}
 	targetBranch, err := g.resolveGitLabTargetBranch(ctx, info, baseBranch)
 	if err != nil {
 		result.Error = err.Error()

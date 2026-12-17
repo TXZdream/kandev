@@ -45,6 +45,9 @@ func (s *Service) copyConfigLocked(ctx context.Context, sourceWorkspaceID, targe
 		return ErrNothingToCopy
 	}
 	token := ""
+	if source.config.AuthMethod == AuthMethodWorker {
+		return ErrInvalidConfig
+	}
 	if source.config.AuthMethod == AuthMethodPAT {
 		if !source.secret.exists || strings.TrimSpace(source.secret.value) == "" {
 			return ErrNothingToCopy

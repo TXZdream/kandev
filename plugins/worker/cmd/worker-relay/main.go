@@ -82,7 +82,7 @@ func main() {
 		go func() { log.Fatal(http.Serve(l, http.HandlerFunc(r.Admin))) }()
 		srv := http.Server{Addr: *listen, Handler: r, ReadHeaderTimeout: 10 * time.Second}
 		log.Fatal(srv.ListenAndServe())
-	case "invite", "list", "revoke", "challenge", "confirm":
+	case "bind", "invite", "list", "revoke", "challenge", "confirm":
 		var receipt []byte
 		var e error
 		if cmd == "confirm" {

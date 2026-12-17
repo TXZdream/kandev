@@ -348,5 +348,20 @@
   "presetAssigned": "Assigned",
   "presetAuthored": "Authored",
   "presetCreated": "Created",
-  "presetReviewRequested": "Review requested"
+  "presetReviewRequested": "Review requested",
+  "workerMethod": "Registered worker",
+  "workerSelect": "Select a worker profile",
+  "workerSetup": "Add a Registered Worker profile in Executors first.",
+  "workerTest": "Test worker connection",
+  "workerTesting": "Checking GitLab access…",
+  "workerRead": "Read only",
+  "workerPush": "Push allowed on approved projects",
+  "workerMR": "MR creation allowed",
+  "workerOffline": "Worker offline. Reconnect and try again.",
+  "workerRevoked": "Device revoked. Pair a new worker.",
+  "workerIncompatible": "Update the worker and plugin.",
+  "workerAuth": "Check the local GitLab token.",
+  "workerRequired": "Select the {{name}} worker profile to access this GitLab repository.",
+  "workerFailed": "Check the relay binding and project permissions.",
+  "workerPrivacy": "GitLab credentials stay on the worker. Project metadata, issues, merge requests, chat, diffs and terminal output can reach the cloud."
 }

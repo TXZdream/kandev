@@ -348,5 +348,20 @@
   "presetAssigned": "指派給我",
   "presetAuthored": "我建立的",
   "presetCreated": "我建立的",
-  "presetReviewRequested": "請求我審查"
+  "presetReviewRequested": "請求我審查",
+  "workerMethod": "已註冊的工作節點",
+  "workerSelect": "選擇工作節點設定",
+  "workerSetup": "請先在執行器設定中新增工作節點設定。",
+  "workerTest": "測試節點連接",
+  "workerTesting": "正在檢查 GitLab 存取權限…",
+  "workerRead": "只讀",
+  "workerPush": "允許推送到已授權項目",
+  "workerMR": "允許建立合併請求",
+  "workerOffline": "節點離線，請重新連接後重試。",
+  "workerRevoked": "設備已撤銷，請重新配對。",
+  "workerIncompatible": "請更新工作節點和外掛程式。",
+  "workerAuth": "請檢查本地 GitLab 權杖。",
+  "workerRequired": "請選擇 {{name}} Worker 設定以存取此 GitLab 儲存庫。",
+  "workerFailed": "請檢查中繼綁定和項目權限。",
+  "workerPrivacy": "GitLab 憑證保留在節點上。項目元數據、議題、合併請求、對話、程式碼差異和終端輸出可能傳至雲端。"
 }

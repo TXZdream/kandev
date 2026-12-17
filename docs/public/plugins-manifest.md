@@ -488,6 +488,11 @@ recognizes its shape.
 
 ## Remote executor providers
 
+The optional executor declaration field `worker_gitlab_version: 1` is reserved
+for the `worker` provider of `kandev-plugin-worker`. Omit it for other providers.
+The host checks the installation and workspace binding before dispatching
+private GitLab operations.
+
 A managed plugin declares each provider in `executor_providers`. Provider keys
 are unique within a plugin. The full provider identity is
 `plugin:<plugin-id>:<key>`. The host currently supports contract version `1`.

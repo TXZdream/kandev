@@ -348,5 +348,20 @@
   "presetAssigned": "할당됨",
   "presetAuthored": "작성함",
   "presetCreated": "생성함",
-  "presetReviewRequested": "리뷰 요청됨"
+  "presetReviewRequested": "리뷰 요청됨",
+  "workerMethod": "등록된 워커",
+  "workerSelect": "워커 프로필 선택",
+  "workerSetup": "실행기 설정에서 워커 프로필을 먼저 추가하세요.",
+  "workerTest": "워커 연결 테스트",
+  "workerTesting": "GitLab 접근 권한 확인 중…",
+  "workerRead": "읽기 전용",
+  "workerPush": "승인된 프로젝트에 푸시 가능",
+  "workerMR": "병합 요청 생성 가능",
+  "workerOffline": "워커가 오프라인입니다. 다시 연결하세요.",
+  "workerRevoked": "기기 등록이 해제되었습니다. 다시 등록하세요.",
+  "workerIncompatible": "워커와 플러그인을 업데이트하세요.",
+  "workerAuth": "로컬 GitLab 토큰을 확인하세요.",
+  "workerRequired": "이 GitLab 저장소에 접근하려면 {{name}} 워커 프로필을 선택하세요.",
+  "workerFailed": "릴레이 연결과 프로젝트 권한을 확인하세요.",
+  "workerPrivacy": "GitLab 자격 증명은 워커에 유지됩니다. 메타데이터, 이슈, 병합 요청, 대화, 변경 사항과 터미널 출력은 클라우드로 전송될 수 있습니다."
 }

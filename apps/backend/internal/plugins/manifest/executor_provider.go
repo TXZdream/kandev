@@ -54,6 +54,9 @@ func (m *Manifest) validateExecutorProviders() []error {
 	for index := range m.ExecutorProviders {
 		provider := &m.ExecutorProviders[index]
 		prefix := fmt.Sprintf("executor_providers[%d]", index)
+		if provider.WorkerGitLabVersion != 0 && (provider.WorkerGitLabVersion != 1 || provider.Key != "worker" || m.ID != "kandev-plugin-worker") {
+			errs = append(errs, fmt.Errorf("%s.worker_gitlab_version is unsupported", prefix))
+		}
 		if !executorProviderKeyPattern.MatchString(provider.Key) || len(provider.Key) > MaxExecutorProviderKeyBytes {
 			errs = append(errs, fmt.Errorf("%s.key must be a lowercase identifier of at most %d bytes", prefix, MaxExecutorProviderKeyBytes))
 		} else if _, exists := seen[provider.Key]; exists {

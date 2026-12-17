@@ -154,6 +154,19 @@ before revoking a device with `./worker-relay revoke DEVICE_ID` where possible.
 For offline cleanup, use the signed receipt procedure in the source checkout's
 `plugins/worker/README.md`.
 
+### Use a worker with private GitLab
+
+Pair a worker that can reach GitLab over HTTPS. Its operator must approve
+the local token and project list with `kandev-worker approve-gitlab`. The
+Registered Worker bundle's README covers setup and relay binding.
+
+In the workspace GitLab settings, choose **Registered worker**, select the
+profile, test the connection and save. Choose the same profile for the task.
+Push and merge request permissions are separate for each project and default
+to read only. The token stays on the worker. Project and branch names, issue
+and merge request content, pipeline data, diffs and terminal output can reach
+Kandev. Keep the worker online and use your private network to open GitLab links.
+
 ## Create and select a profile
 
 Open **Settings > Executors**, then choose **Local**, **Worktree**, **Docker**, **Kubernetes**, **Sprites.dev**, **Remote Docker**, or **SSH** under **Create New Profile**. Local and Worktree profiles already exist in a new database.

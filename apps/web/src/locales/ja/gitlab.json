@@ -348,5 +348,20 @@
   "presetAssigned": "担当",
   "presetAuthored": "作成者",
   "presetCreated": "作成日",
-  "presetReviewRequested": "レビュー依頼済み"
+  "presetReviewRequested": "レビュー依頼済み",
+  "workerMethod": "登録済みワーカー",
+  "workerSelect": "ワーカーのプロファイルを選択",
+  "workerSetup": "先に実行環境の設定でワーカーを追加してください。",
+  "workerTest": "ワーカーの接続をテスト",
+  "workerTesting": "GitLab のアクセス権を確認中…",
+  "workerRead": "読み取り専用",
+  "workerPush": "許可されたプロジェクトにプッシュ可能",
+  "workerMR": "マージリクエストを作成可能",
+  "workerOffline": "ワーカーがオフラインです。再接続してください。",
+  "workerRevoked": "デバイスが失効しました。再登録してください。",
+  "workerIncompatible": "ワーカーとプラグインを更新してください。",
+  "workerAuth": "ローカルの GitLab トークンを確認してください。",
+  "workerRequired": "この GitLab リポジトリには {{name}} ワーカープロファイルを選択してください。",
+  "workerFailed": "中継設定とプロジェクトの権限を確認してください。",
+  "workerPrivacy": "GitLab の認証情報はワーカーに残ります。メタデータ、課題、マージリクエスト、会話、差分、端末出力はクラウドに送信される場合があります。"
 }

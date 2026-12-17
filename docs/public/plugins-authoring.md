@@ -2531,6 +2531,11 @@ Omit the gaps between turns when calculating active task time.
 
 ## Remote executor providers
 
+The registered worker has a separate, versioned GitLab extension for
+approved project queries before allocation. The SDK exposes it through
+`WorkerGitLabPlugin`. Other executor providers should omit this extension.
+See [private GitLab setup](executors.md#use-a-worker-with-private-gitlab).
+
 A managed plugin can declare one or more remote executor providers. Set
 `capabilities.executor_provider: true` and add `executor_providers` to its
 manifest. The [manifest reference](plugins-manifest.md#remote-executor-providers)

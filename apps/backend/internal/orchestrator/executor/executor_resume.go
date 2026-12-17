@@ -2205,6 +2205,9 @@ func (e *Executor) buildResumeRequestAtCredentialBoundaryWithOptions(
 		return nil, "", execConfig, existingEnv, existingRunning, err
 	}
 	e.injectGitLabWorkspaceCredentials(ctx, req)
+	if err := e.checkWorkerGitLab(ctx, req, session.ExecutorProfileID, nil, allRepos); err != nil {
+		return nil, "", execConfig, existingEnv, existingRunning, err
+	}
 	if err := e.resolveLaunchEnvironment(ctx, req, execConfig.ProfileEnvVars, allRepos); err != nil {
 		return nil, "", execConfig, existingEnv, existingRunning, err
 	}

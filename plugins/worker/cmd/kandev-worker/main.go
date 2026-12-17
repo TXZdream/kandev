@@ -5,6 +5,7 @@ import (
 	"context"
 	"flag"
 	"fmt"
+	"github.com/kdlbs/kandev/plugins/worker/internal/connector"
 	"log"
 	"math/rand/v2"
 	"os"
@@ -21,6 +22,12 @@ import (
 )
 
 func main() {
+	if filepath.Base(os.Args[0]) == "git-remote-kandev" {
+		if len(os.Args) != 3 || connector.RemoteHTTP(os.Args[1], os.Args[2]) != nil {
+			os.Exit(1)
+		}
+		return
+	}
 	syscall.Umask(0077)
 	if len(os.Args) < 2 {
 		log.Fatal("expected register, run or confirm-stop")
@@ -57,6 +64,11 @@ func main() {
 		if err := worker.ConfirmStop(*dir, os.Stdin, os.Stdout); err != nil {
 			log.Fatal(err)
 		}
+	case "approve-gitlab":
+		if err := connector.New(*dir).Approve(ctx); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("GitLab policy approved")
 	case "register":
 		var token string
 		if term.IsTerminal(0) {

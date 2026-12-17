@@ -90,7 +90,7 @@ func TestRegisteredWorker(t *testing.T) {
 	dir := t.TempDir()
 	exe, e := filepath.Abs("../../dist/kandev-worker")
 	check(e)
-	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
 	tok, e := r.Invite("workspace")
 	check(e)
@@ -126,9 +126,30 @@ func TestRegisteredWorker(t *testing.T) {
 		}
 		return func() { check(cmd.Process.Signal(os.Interrupt)); check(<-done) }
 	}
+	gitlab := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+		if q.Header.Get("PRIVATE-TOKEN") != "synthetic-private-pat" {
+			w.WriteHeader(403)
+			return
+		}
+		switch q.URL.Path {
+		case "/api/v4/user":
+			io.WriteString(w, `{"username":"worker","id":5}`)
+		case "/api/v4/projects/team/app":
+			io.WriteString(w, `{"id":4,"path_with_namespace":"team/app","default_branch":"main"}`)
+		case "/api/v4/projects/4/repository/branches":
+			io.WriteString(w, `[{"name":"main"}]`)
+		default:
+			w.WriteHeader(404)
+		}
+	}))
+	defer gitlab.Close()
+	check(os.WriteFile(dir+"/gitlab.json", []byte(`{"origin":"`+gitlab.URL+`","token_file":"token","projects":[{"path":"team/app"}]}`), 0600))
+	check(os.WriteFile(dir+"/token", []byte("synthetic-private-pat"), 0600))
+	check(cli("approve-gitlab", "--dir", dir).Run())
+	check(r.Bind("installation"))
 	disconnect := connect()
 	h := &host{credential: srv.URL + "#" + key}
-	check(exec.Command("tar", "xzf", "../../dist/kandev-plugin-worker-0.1.0.tar.gz", "-C", dir, "server/plugin-linux-amd64").Run())
+	check(exec.Command("tar", "xzf", "../../dist/kandev-plugin-worker-0.2.0.tar.gz", "-C", dir, "server/plugin-linux-amd64").Run())
 	start := func() (*hc.Client, *sdk.RemotePlugin) {
 		cmd := exec.Command(filepath.Join(dir, "server/plugin-linux-amd64"))
 		cmd.Env = append(os.Environ(), "SSL_CERT_FILE="+ca)
@@ -149,6 +170,15 @@ func TestRegisteredWorker(t *testing.T) {
 		return nil, nil
 	}
 	client, p := start()
+	probe := &sdk.WorkerGitLabRequest{Device: id, Workspace: "workspace", Installation: "installation", Operation: "probe"}
+	out, err := p.WorkerGitLab(ctx, probe)
+	check(err)
+	if out.Error != "" || out.Revision == "" || out.Username != "worker" {
+		t.Fatal("registration probe", out.Error)
+	}
+	probe.Revision = out.Revision
+	probe.Operation = "branches"
+	probe.Project = "team/app"
 	c := &sdk.ExecutorProviderRequestContext{ProviderKey: "worker", ContractVersion: 1, InstallationId: "installation", TaskId: "task", SessionId: "session", OperationId: "op", ExecutionId: "exec", InputDigest: "digest", EnvironmentId: "env", EnvironmentGeneration: 1}
 	listener, e := net.Listen("tcp", "127.0.0.1:0")
 	check(e)
@@ -161,7 +191,7 @@ func TestRegisteredWorker(t *testing.T) {
 			p.DestroyExecutorEnvironment(ctx, &sdk.DestroyExecutorEnvironmentRequest{Context: c, Resource: h.resource, CleanupClaim: "claim"})
 		}
 	}()
-	_, e = p.ProvisionExecutorEnvironment(ctx, &sdk.ProvisionExecutorEnvironmentRequest{Context: c, Profile: profile, BootstrapJson: fmt.Sprintf(`{"runtime_port":%d,"nonce":"%s","artifact_id":"agentctl","execution_id":"exec"}`, port, nonce)})
+	_, e = p.ProvisionExecutorEnvironment(ctx, &sdk.ProvisionExecutorEnvironmentRequest{Context: c, Profile: profile, BootstrapJson: fmt.Sprintf(`{"runtime_port":%d,"nonce":"%s","artifact_id":"agentctl","execution_id":"exec","worker_gitlab":{"origin":"%s","revision":"%s","projects":["team/app"]}}`, port, nonce, gitlab.URL, out.Revision)})
 	if e != nil && h.resource != nil {
 		b, _ := os.ReadFile(filepath.Join(dir, h.resource.ResourceHandle, "info"))
 		t.Log("bootstrap info", string(b))
@@ -219,6 +249,11 @@ func TestRegisteredWorker(t *testing.T) {
 	grant, e = resolve(created.Port)
 	check(e)
 	request("/health", "", 200)
+	branches, err := p.WorkerGitLab(ctx, probe)
+	check(err)
+	if string(branches.Data) != `[{"name":"main"}]` {
+		t.Fatal("busy worker read", branches.Error)
+	}
 	request("/api/v1/shell/start", "{}", 200)
 	request("/api/v1/workspace/file/create", `{"path":"proof.txt"}`, 200)
 
@@ -248,6 +283,11 @@ func TestRegisteredWorker(t *testing.T) {
 			t.Fatal("not offline")
 		}
 		time.Sleep(10 * time.Millisecond)
+	}
+	offline, err := p.WorkerGitLab(ctx, probe)
+	check(err)
+	if offline.Error != "worker_offline" {
+		t.Fatal("offline result", offline.Error)
 	}
 	r.Close()
 	r, e = relay.Open(cloud)

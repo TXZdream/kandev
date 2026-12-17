@@ -215,6 +215,7 @@ type Capabilities struct {
 // ExecutorProvider describes one provider implementation owned by a plugin.
 // Provider identities are derived as plugin:<plugin-id>:<key>.
 type ExecutorProvider struct {
+	WorkerGitLabVersion    int                          `yaml:"worker_gitlab_version,omitempty" json:"worker_gitlab_version,omitempty"`
 	Key                    string                       `yaml:"key" json:"key"`
 	DisplayName            string                       `yaml:"display_name" json:"display_name"`
 	Description            string                       `yaml:"description" json:"description"`

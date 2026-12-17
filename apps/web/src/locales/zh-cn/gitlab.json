@@ -348,5 +348,20 @@
   "presetAssigned": "指派给我",
   "presetAuthored": "我创建的",
   "presetCreated": "我创建的",
-  "presetReviewRequested": "请求我评审"
+  "presetReviewRequested": "请求我评审",
+  "workerMethod": "已注册的工作节点",
+  "workerSelect": "选择工作节点配置",
+  "workerSetup": "请先在执行器设置中添加工作节点配置。",
+  "workerTest": "测试节点连接",
+  "workerTesting": "正在检查 GitLab 访问权限…",
+  "workerRead": "只读",
+  "workerPush": "允许推送到已授权项目",
+  "workerMR": "允许创建合并请求",
+  "workerOffline": "节点离线，请重新连接后重试。",
+  "workerRevoked": "设备已撤销，请重新配对。",
+  "workerIncompatible": "请更新工作节点和插件。",
+  "workerAuth": "请检查本地 GitLab 令牌。",
+  "workerRequired": "请选择 {{name}} Worker 配置以访问此 GitLab 仓库。",
+  "workerFailed": "请检查中继绑定和项目权限。",
+  "workerPrivacy": "GitLab 凭证保留在节点上。项目元数据、议题、合并请求、对话、代码差异和终端输出可能传至云端。"
 }

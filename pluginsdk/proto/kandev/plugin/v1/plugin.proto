@@ -8,6 +8,8 @@ option go_package = "github.com/kdlbs/kandev/pluginsdk/proto/kandev/plugin/v1;pl
 
 // Implemented by the PLUGIN. kandev is the client.
 service Plugin {
+  // Optional worker connector. No caller-controlled HTTP target or credentials.
+  rpc WorkerGitLab(WorkerGitLabRequest) returns (WorkerGitLabResponse);
   // Optional, side-effect-free notification content extension. The host owns
   // delivery admission, credentials, and transport; configuration is immutable.
   rpc FormatNotification(NotificationFormatRequest) returns (NotificationFormatResponse);
@@ -3315,4 +3317,39 @@ message ListSessionTurnsExactRequest {
 message ListSessionTurnsExactResponse {
   repeated SessionTurnObservation items = 1;
   ExactReadPageInfo page_info = 2;
+}
+
+message WorkerGitLabRequest {
+  string installation = 1;
+  string workspace = 2;
+  string device = 3;
+  string revision = 4;
+  string operation = 5;
+  string project = 6;
+  string ref = 7;
+  int64 iid = 8;
+  map<string,string> filters = 9;
+  string request_id = 10;
+  string source = 11;
+  string target = 12;
+  string title = 13;
+  string description = 14;
+  string sha = 15;
+}
+message WorkerGitLabResponse {
+  string error = 1;
+  string origin = 2;
+  string username = 3;
+  string revision = 4;
+  bytes data = 5;
+  string next_page = 6;
+  string total = 7;
+  repeated WorkerGitLabProject projects = 8;
+}
+message WorkerGitLabProject {
+  string path = 1;
+  int64 id = 2;
+  bool push = 3;
+  bool create_mr = 4;
+  string default_branch = 5;
 }

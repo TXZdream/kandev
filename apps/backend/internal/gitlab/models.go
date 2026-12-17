@@ -9,32 +9,40 @@ import "time"
 // GitLabConfig is the workspace-owned GitLab connection metadata. Credentials
 // are stored separately under SecretKeyForWorkspace and never serialized.
 type GitLabConfig struct {
-	WorkspaceID   string     `json:"workspace_id" db:"workspace_id"`
-	Host          string     `json:"host" db:"host"`
-	AuthMethod    string     `json:"auth_method" db:"auth_method"`
-	Username      string     `json:"username" db:"username"`
-	HasSecret     bool       `json:"has_secret" db:"-"`
-	LastOK        bool       `json:"last_ok" db:"last_ok"`
-	LastError     string     `json:"last_error,omitempty" db:"last_error"`
-	LastCheckedAt *time.Time `json:"last_checked_at,omitempty" db:"last_checked_at"`
-	Revision      int64      `json:"-" db:"revision"`
-	CreatedAt     time.Time  `json:"created_at" db:"created_at"`
-	UpdatedAt     time.Time  `json:"updated_at" db:"updated_at"`
+	WorkerBinding   string     `json:"-" db:"worker_binding"`
+	WorkerProfileID string     `json:"worker_profile_id,omitempty" db:"-"`
+	WorkspaceID     string     `json:"workspace_id" db:"workspace_id"`
+	Host            string     `json:"host" db:"host"`
+	AuthMethod      string     `json:"auth_method" db:"auth_method"`
+	Username        string     `json:"username" db:"username"`
+	HasSecret       bool       `json:"has_secret" db:"-"`
+	LastOK          bool       `json:"last_ok" db:"last_ok"`
+	LastError       string     `json:"last_error,omitempty" db:"last_error"`
+	LastCheckedAt   *time.Time `json:"last_checked_at,omitempty" db:"last_checked_at"`
+	Revision        int64      `json:"-" db:"revision"`
+	CreatedAt       time.Time  `json:"created_at" db:"created_at"`
+	UpdatedAt       time.Time  `json:"updated_at" db:"updated_at"`
 }
 
 // SetConfigRequest creates or updates a workspace GitLab connection. An empty
 // token retains the existing PAT when AuthMethod is pat.
 type SetConfigRequest struct {
-	Host       string `json:"host"`
-	AuthMethod string `json:"auth_method"`
-	Token      string `json:"token,omitempty"`
+	WorkerProfileID string `json:"worker_profile_id,omitempty"`
+	WorkerRevision  string `json:"worker_revision,omitempty"`
+	Host            string `json:"host"`
+	AuthMethod      string `json:"auth_method"`
+	Token           string `json:"token,omitempty"`
 }
 
 // TestConnectionResult is returned by the non-persisting connection probe.
 type TestConnectionResult struct {
-	OK       bool   `json:"ok"`
-	Username string `json:"username,omitempty"`
-	Error    string `json:"error,omitempty"`
+	WorkerRevision string `json:"worker_revision,omitempty"`
+	Host           string `json:"host,omitempty"`
+	CanPush        bool   `json:"can_push,omitempty"`
+	CanCreateMR    bool   `json:"can_create_mr,omitempty"`
+	OK             bool   `json:"ok"`
+	Username       string `json:"username,omitempty"`
+	Error          string `json:"error,omitempty"`
 }
 
 // MR represents a GitLab Merge Request.
@@ -271,6 +279,7 @@ type RepoTreeEntry struct {
 
 // Status represents GitLab connection status surfaced to the frontend.
 type Status struct {
+	WorkerProfileID string           `json:"worker_profile_id,omitempty"`
 	Authenticated   bool             `json:"authenticated"`
 	Username        string           `json:"username"`
 	AuthMethod      string           `json:"auth_method"` // "glab_cli", "pat", "none"

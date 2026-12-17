@@ -53,9 +53,13 @@ func (r *Relay) ServeHTTP(w http.ResponseWriter, q *http.Request) {
 		r.connect(w, q)
 		return
 	}
-	if q.URL.Path == "/v1/provider" {
+	if q.URL.Path == "/v1/provider" || q.URL.Path == "/v1/gitlab" {
 		if q.Method != "POST" || r.token == "" || subtle.ConstantTimeCompare([]byte(q.Header.Get("Authorization")), []byte("Bearer "+r.token)) != 1 {
 			http.Error(w, "denied", 403)
+			return
+		}
+		if q.URL.Path == "/v1/gitlab" {
+			r.gitlab(w, q)
 			return
 		}
 		var a wire.Request

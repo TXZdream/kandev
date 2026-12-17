@@ -435,10 +435,12 @@ function useDialogSetupData(
     fs.repositories,
     repositoryBranches,
   );
+  const workerReason = useWorkerPlacementReason(workspaceId, fs, data);
   const executorOwnershipBlockedReason =
-    fs.executorProfileId && !executorProfileAvailable(fs.executorProfileId, data.executors)
+    workerReason ??
+    (fs.executorProfileId && !executorProfileAvailable(fs.executorProfileId, data.executors)
       ? t("executors:ownershipUnavailable")
-      : undefined;
+      : undefined);
   const refreshBranchPolicies = useRefreshBranchPolicies(fs);
   return {
     ...data,
@@ -448,6 +450,46 @@ function useDialogSetupData(
     savedBaseSubmitBlockedReason: savedBaseSubmitBlockedReasonValue,
     executorOwnershipBlockedReason,
   };
+}
+
+function useWorkerPlacementReason(
+  workspaceId: TaskCreateDialogProps["workspaceId"],
+  fs: ReturnType<typeof useDialogFormState>,
+  data: ReturnType<typeof useTaskCreateDialogData>,
+) {
+  const { repositories } = data;
+  const gitlab = useAppStore((state) => state.gitlabStatus?.byWorkspaceId[workspaceId ?? ""]?.data);
+  const workerProfile = gitlab?.auth_method === "worker" ? gitlab.worker_profile_id : undefined;
+  return workerProfile &&
+    !fs.noRepository &&
+    (fs.useRemote
+      ? fs.remoteRepos.some(
+          (row) => row.provider === "gitlab" || row.url.startsWith(gitlab?.host + "/"),
+        )
+      : fs.repositories.some((row) =>
+          repositories.some((repo) => repo.id === row.repositoryId && repo.provider === "gitlab"),
+        ))
+    ? workerPlacementReason(
+        workerProfile,
+        fs.executorProfileId,
+        Boolean(gitlab?.authenticated),
+        data.executors,
+      )
+    : undefined;
+}
+
+function workerPlacementReason(
+  profileId: string,
+  selected: string | undefined | null,
+  online: boolean,
+  executors: ReturnType<typeof useTaskCreateDialogData>["executors"],
+) {
+  if (!online) return t("gitlab:workerOffline");
+  if (profileId === selected) return undefined;
+  const profile = executors
+    .flatMap((executor) => executor.profiles ?? [])
+    .find((p) => p.id === profileId);
+  return profile ? t("gitlab:workerRequired", { name: profile.name }) : t("gitlab:workerSetup");
 }
 
 function resolveWorkflowAgentOverrideValidation(

@@ -28,6 +28,16 @@ func (s *Service) verifyRemoteRepositoryOrigin(ctx context.Context, workspaceID 
 	if provider == providerGitHub {
 		return s.verifyEnterpriseGitHubOrigin(ctx, workspaceID, *input)
 	}
+	if provider == providerGitLab && s.workerGitLab != nil {
+		matched, err := s.workerGitLab.VerifyWorkerProject(ctx, workspaceID, canonicalURL)
+		if err != nil {
+			return NewRepositorySelectionError(RepositorySelectionErrorInvalid, err)
+		}
+		if matched {
+			input.TrustedRemote = true
+			return nil
+		}
+	}
 	if provider != providerGitLab || origin == "https://gitlab.com" {
 		return nil
 	}
