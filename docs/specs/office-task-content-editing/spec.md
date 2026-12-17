@@ -120,8 +120,7 @@ since before Office existed, both surfaces read the same `tasks` row, and the re
   value that was just saved, so Save re-enables for the newer text. A successful save must never
   discard typing that the user did after pressing it. This is the same principle as the failure
   path, applied to the success path.
-- The description is **plain text**, rendered with preserved whitespace. This feature introduces no
-  Markdown rendering and no rich-text editing.
+- Editing uses source text. [Description presentation](../ui/requirements/task-description-markdown.md) governs reading.
 - There is no length limit on the description, client-side or server-side.
 
 **Why the two fields differ.** The title is one line, bounded at 60 characters, and cheap to retype
@@ -555,7 +554,7 @@ specifies directly.
 ### H. Interaction details a builder would otherwise have to invent
 
 - **Keyboard parity.** Both affordances are reachable and operable without a pointer. The title
-  element and the description element (or its empty-state placeholder) are focusable, and Enter on
+  element and description edit button (or empty placeholder) are focusable. Enter on
   the focused element opens the corresponding editor. Pointer activation is double-click for the
   title and single click for the description; the asymmetry is deliberate: a single click on a
   paragraph of prose is how every comparable product opens a description, while a single click on a
@@ -711,8 +710,7 @@ Written in EARS form. Each is observable from the Office task detail page or fro
   Save disabled, and SHALL send no request.
 - AC-45: WHEN the user saves a description of any length, THE SYSTEM SHALL send and persist it
   unmodified apart from whitespace trimming, applying no client-side or server-side length limit.
-- AC-46: WHEN a description containing Markdown syntax is rendered, THE SYSTEM SHALL display it as
-  literal plain text with whitespace preserved, and SHALL NOT render it as formatted Markdown.
+- AC-46 (superseded by REQ-UI-TASK-DESCRIPTION-001): The previous literal display rule is retired.
 - AC-56: WHEN a description save is issued, THE SYSTEM SHALL NOT patch the Office task store entry,
   and WHEN that save succeeds, THE SYSTEM SHALL patch the store entry's `description` at that
   moment, so card previews never show a description that has not been persisted.
@@ -807,7 +805,7 @@ Written in EARS form. Each is observable from the Office task detail page or fro
 
 **Interaction details**
 
-- AC-33: WHEN the title element or the description element has keyboard focus AND the user presses
+- AC-33: WHEN the title or description edit control has keyboard focus AND the user presses
   Enter, THE SYSTEM SHALL open the corresponding editor.
 - AC-34: WHEN a pointer interaction on the description ends with a non-empty text selection, THE
   SYSTEM SHALL NOT open the description editor.
@@ -916,7 +914,7 @@ AC-73 appears at least once in this section.
   - Frozen baseline under a refetch: AC-40. Draft survives a refetch while open: AC-28.
   - In-flight control state and in-flight editing: AC-41, AC-42.
   - Whitespace-only draft on an empty description: AC-43.
-  - No length limit and plain-text rendering: AC-45, AC-46.
+  - No length limit (AC-45). See REQ-UI-TASK-DESCRIPTION-001 for reading.
   - Running-session note: AC-25.
   - In-flight guard for the optimistic title, editor closed and unrelated-mutation refetch:
     AC-38, AC-39.
@@ -1013,8 +1011,7 @@ Each exclusion below is a decision, not an omission.
 - **Description version history, undo, or drafts persisted across page loads.** Explicit Save exists
   precisely because none of these do. A draft lives in component state and is lost on navigation or
   reload.
-- **Markdown rendering or a rich-text editor for the description.** The field stays plain text with
-  preserved whitespace, exactly as it renders today. AC-46 pins this.
+- Rich-text editing of descriptions.
 - **Extending `PATCH /api/v1/office/tasks/:id`** to accept title or description. The Office endpoint
   and its `hasAnyField()` guard are unchanged, and a `{"title": "..."}` body sent to it continues to
   return `400 "no mutation fields supplied"`.

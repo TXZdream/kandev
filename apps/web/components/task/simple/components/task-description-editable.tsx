@@ -3,6 +3,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import type { KeyboardEvent, MouseEvent } from "react";
 import { useTranslation } from "react-i18next";
+import { MarkdownComment } from "../markdown-comment";
 import { Button } from "@kandev/ui/button";
 import { Textarea } from "@kandev/ui/textarea";
 import {
@@ -32,56 +33,52 @@ type DescriptionReadViewProps = {
 
 function DescriptionReadView({ description, onActivate }: DescriptionReadViewProps) {
   const { t } = useTranslation();
-  const trimmedDescription = (description ?? "").trim();
-
-  const handleKeyDown = useCallback(
-    (e: KeyboardEvent<HTMLDivElement>) => {
-      if (e.key === "Enter") {
-        e.preventDefault();
-        onActivate();
-      }
-    },
-    [onActivate],
-  );
-
-  const handleClick = useCallback(() => {
-    const selection = window.getSelection();
-    if (selection && selection.toString().length > 0) return; // AC-34
-    onActivate();
-  }, [onActivate]);
-
-  const stopSelectionMouseDown = useCallback((e: MouseEvent) => {
-    // Allow text selection inside the read view without triggering a click
-    // activation once the mouseup fires with a non-empty selection.
-    e.stopPropagation();
-  }, []);
-
-  if (!trimmedDescription) {
+  if (!description?.trim()) {
     return (
-      <div
+      <button
+        type="button"
         data-testid="office-task-description-empty"
-        tabIndex={0}
-        role="button"
-        className="prose prose-sm mt-4 max-w-none text-sm text-muted-foreground cursor-text rounded-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/35"
+        className="mt-4 block text-sm text-muted-foreground cursor-text rounded-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/35"
         onClick={onActivate}
-        onKeyDown={handleKeyDown}
       >
         {t("task:addDescription")}
-      </div>
+      </button>
     );
   }
 
+  function handleClick(event: MouseEvent<HTMLDivElement>) {
+    if (event.defaultPrevented || window.getSelection()?.toString()) return;
+    if (
+      event.target instanceof Element &&
+      event.target.closest("a,button,input,summary,[role=button],[role=link]")
+    )
+      return;
+    onActivate();
+  }
+
   return (
-    <div
-      data-testid="office-task-description"
-      tabIndex={0}
-      role="button"
-      className="prose prose-sm mt-4 max-w-none text-sm whitespace-pre-wrap cursor-text rounded-sm outline-none focus-visible:ring-[2px] focus-visible:ring-ring/35"
-      onMouseDown={stopSelectionMouseDown}
-      onClick={handleClick}
-      onKeyDown={handleKeyDown}
-    >
-      {description}
+    <div className="mt-4 space-y-1">
+      <div className="flex items-center justify-between gap-2">
+        <span className="text-xs font-semibold text-muted-foreground">{t("task:description")}</span>
+        <Button
+          type="button"
+          variant="ghost"
+          size="sm"
+          className="cursor-pointer pointer-coarse:min-h-11 pointer-coarse:min-w-11"
+          data-testid="office-task-description-edit"
+          onClick={onActivate}
+        >
+          {t("common:edit")}
+        </Button>
+      </div>
+      <div
+        data-testid="office-task-description"
+        className="cursor-text overflow-x-auto wrap-anywhere"
+        onMouseDown={(event) => event.stopPropagation()}
+        onClick={handleClick}
+      >
+        <MarkdownComment content={description} />
+      </div>
     </div>
   );
 }

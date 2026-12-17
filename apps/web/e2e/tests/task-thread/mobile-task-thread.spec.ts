@@ -14,6 +14,7 @@ test.describe("Task Thread on a phone", () => {
   }) => {
     test.setTimeout(90_000);
     const task = await apiClient.createTask(seedData.workspaceId, "Mobile task thread", {
+      description: "## Scope\n\n- **Build**\n\n```\n" + "x".repeat(200) + "\n```",
       workflow_id: seedData.workflowId,
       workflow_step_id: seedData.startStepId,
     });
@@ -26,6 +27,10 @@ test.describe("Task Thread on a phone", () => {
     }
     await assertNoDocumentHorizontalOverflow(testPage, "Task Thread on a phone");
 
+    await testPage.getByTestId("task-thread-view-toggle").tap();
+    await expect(testPage.getByRole("heading", { name: "Scope" })).toBeVisible();
+    await assertNoDocumentHorizontalOverflow(testPage, "Task description");
+    await testPage.getByTestId("task-thread-view-toggle").tap();
     await testPage.getByTestId("task-thread-panels").tap();
     await testPage.getByTestId("task-thread-panel-plan").tap();
     const sheet = testPage.getByTestId("task-thread-panel-sheet");

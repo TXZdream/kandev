@@ -12,6 +12,7 @@ import (
 	"time"
 
 	acpsdk "github.com/coder/acp-go-sdk"
+	"google.golang.org/protobuf/encoding/protowire"
 
 	"github.com/kandev/kandev/internal/agentctl/acpcompat"
 	"github.com/kandev/kandev/internal/agentctl/types/streams"
@@ -295,23 +296,38 @@ func TestAntigravityCurrentTurnOutcome(t *testing.T) {
 		}
 	})
 
-	t.Run("successful follow-up completes", func(t *testing.T) {
+	t.Run("gateway failure after output allows a successful follow-up", func(t *testing.T) {
 		root := newAntigravityJournalRoot(t)
 		path := createAntigravityJournal(t, root, antigravityOutcomeSessionID, antigravityStepsSchema)
+		payload := []byte("Error 502, Message: Bad Gateway, Status: 502 Bad Gateway")
+		for _, field := range []protowire.Number{2, 3, 24} {
+			payload = protowire.AppendBytes(protowire.AppendTag(nil, field, protowire.BytesType), payload)
+		}
+		payload = append([]byte{8, acpcompat.AntigravityErrorStepType}, payload...)
 		fake := &antigravityOutcomeAgent{
 			sessionID: antigravityOutcomeSessionID,
 			version:   acpcompat.AntigravityQuotaRefusalVersion,
-			onPrompt: func() {
-				if err := tryInsertAntigravityStep(path, 1, acpcompat.AntigravityErrorStepType, []byte(antigravityNewQuotaPayload)); err != nil {
-					t.Errorf("insert error step: %v", err)
-				}
-			},
+		}
+		fake.onPrompt = func() {
+			if err := fake.conn.SessionUpdate(context.Background(), acpsdk.SessionNotification{
+				SessionId: antigravityOutcomeSessionID,
+				Update: acpsdk.SessionUpdate{
+					AgentMessageChunk: &acpsdk.SessionUpdateAgentMessageChunk{Content: acpsdk.TextBlock("Partial reply")},
+				},
+			}); err != nil {
+				t.Errorf("send output: %v", err)
+			}
+			if err := tryInsertAntigravityStep(path, 1, acpcompat.AntigravityErrorStepType, payload); err != nil {
+				t.Errorf("insert error step: %v", err)
+			}
 		}
 		a := newAntigravityOutcomeFixture(t, fake, root)
 		if err := a.Prompt(context.Background(), "fail once", nil, 1); err != nil {
 			t.Fatalf("first Prompt: %v", err)
 		}
-		antigravityErrorEvent(t, a)
+		if event := antigravityErrorEvent(t, a); event.Error != "Antigravity provider unavailable: 502 Bad Gateway" {
+			t.Fatalf("failure = %q", event.Error)
+		}
 		fake.mu.Lock()
 		fake.onPrompt = nil
 		fake.mu.Unlock()

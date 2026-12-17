@@ -1,12 +1,16 @@
 package acpcompat
 
 import (
+	"bytes"
 	"encoding/json"
 	"regexp"
 	"sort"
 	"strconv"
 	"strings"
 	"time"
+	"unicode/utf8"
+
+	"google.golang.org/protobuf/encoding/protowire"
 )
 
 const (
@@ -71,12 +75,18 @@ func ParseAntigravityACPMessage(code int, message string, data any) AntigravityE
 }
 
 // ParseAntigravityNativeErrorPayload extracts bounded evidence from the
-// payload of a native error step. ok is false for an empty payload.
+// payload of a native error step. Unknown binary records carry no displayable detail.
 func ParseAntigravityNativeErrorPayload(payload []byte) (AntigravityErrorEnvelope, bool) {
 	if len(payload) == 0 {
 		return AntigravityErrorEnvelope{}, false
 	}
-	text := boundAntigravityText(string(payload))
+	sample := payload[:min(len(payload), AntigravityMaxErrorPayloadBytes)]
+	if !utf8.Valid(sample) || bytes.IndexFunc(sample, func(r rune) bool {
+		return r < ' ' && r != '\n' && r != '\r' && r != '\t'
+	}) >= 0 {
+		return antigravityBinaryError(payload)
+	}
+	text := string(sample)
 	if strings.TrimSpace(text) == "" {
 		return AntigravityErrorEnvelope{}, false
 	}
@@ -88,6 +98,48 @@ func ParseAntigravityNativeErrorPayload(payload []byte) (AntigravityErrorEnvelop
 	env.Message = boundAntigravityMessage(env.Message)
 	normalizeAntigravityQuota(&env)
 	return env, true
+}
+
+// The standalone journal encodes step type 17 in field 1. Only the provider
+// cause at 24/3/2 is evidence. Its sibling may contain a private stack trace.
+func antigravityBinaryError(payload []byte) (AntigravityErrorEnvelope, bool) {
+	if len(payload) > AntigravityMaxErrorPayloadBytes || !bytes.HasPrefix(payload, []byte{0x08, AntigravityErrorStepType}) {
+		return AntigravityErrorEnvelope{}, false
+	}
+	cause := antigravityBytesField(payload[2:], 24)
+	cause = antigravityBytesField(cause, 3)
+	cause = antigravityBytesField(cause, 2)
+	if !antigravityGatewayCause.Match(cause) {
+		return AntigravityErrorEnvelope{}, false
+	}
+	return AntigravityErrorEnvelope{HTTPStatus: 502, Message: "502 Bad Gateway"}, true
+}
+
+var antigravityGatewayCause = regexp.MustCompile(`^Error 502, Message: Bad Gateway(: Failed to connect to backend API)?, Status: 502 Bad Gateway(, Details:|$)`)
+
+// Require a single length-delimited value and validate the entire enclosing record.
+func antigravityBytesField(data []byte, want protowire.Number) []byte {
+	var result []byte
+	for len(data) > 0 {
+		num, typ, n := protowire.ConsumeTag(data)
+		if n < 0 || typ == protowire.StartGroupType || (want == 24 && num == 1) {
+			return nil
+		}
+		data = data[n:]
+		if num == want {
+			if typ != protowire.BytesType || result != nil {
+				return nil
+			}
+			result, n = protowire.ConsumeBytes(data)
+		} else {
+			n = protowire.ConsumeFieldValue(num, typ, data)
+		}
+		if n < 0 {
+			return nil
+		}
+		data = data[n:]
+	}
+	return result
 }
 
 func normalizeAntigravityQuota(env *AntigravityErrorEnvelope) {

@@ -11,6 +11,7 @@ import { parseStrictRfc3339Timestamp } from "@/lib/utils/strict-timestamp";
 import { pollUntil } from "./poll-until";
 import type { SessionPage } from "../pages/session-page";
 
+export const GATEWAY_PROMPT_ERROR = "Antigravity provider unavailable: 502 Bad Gateway";
 export const GENERIC_PROMPT_ERROR = "Internal error: Failed to execute statement";
 
 export type PromptErrorFixture = Awaited<ReturnType<typeof createPromptErrorFixture>>;
@@ -38,7 +39,11 @@ export async function createPromptErrorFixture(
   return { ...fixture, taskTitle: "Retained capacity generic-error" };
 }
 
-export async function waitForPromptError(apiClient: ApiClient, sessionId: string) {
+export async function waitForPromptError(
+  apiClient: ApiClient,
+  sessionId: string,
+  expected = GENERIC_PROMPT_ERROR,
+) {
   return pollUntil(
     async () => {
       const { messages } = await apiClient.listSessionMessages(sessionId);
@@ -46,7 +51,7 @@ export async function waitForPromptError(apiClient: ApiClient, sessionId: string
         (message) =>
           message.metadata?.runtime_retained === true &&
           message.metadata?.failure_scope === "turn" &&
-          message.content?.includes(GENERIC_PROMPT_ERROR) === true,
+          message.content?.includes(expected) === true,
       );
     },
     (message): message is NonNullable<typeof message> => message !== undefined,
@@ -65,11 +70,11 @@ export function assertPromptErrorACPTrace(tracePath: string, expectedPrompts: nu
 
 export async function expectPromptErrorRow(
   session: SessionPage,
-  options: { dismiss?: boolean; continue?: boolean } = {},
+  options: { dismiss?: boolean; continue?: boolean; expected?: string } = {},
 ) {
   const row = session.activeChat().getByTestId("session-recovery-action-message");
   await expect(row).toHaveCount(1);
-  await expect(row).toContainText(GENERIC_PROMPT_ERROR);
+  await expect(row).toContainText(options.expected ?? GENERIC_PROMPT_ERROR);
   if (options.dismiss === false) {
     await expect(row.getByTestId("turn-error-dismiss-button")).toHaveCount(0);
   } else {

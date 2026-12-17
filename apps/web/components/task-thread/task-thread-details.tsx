@@ -1,5 +1,7 @@
 "use client";
 
+import { MarkdownComment } from "@/components/task/simple/markdown-comment";
+
 import { useTranslation } from "react-i18next";
 import { MRStatusChip } from "@/components/gitlab/mr-status-chip";
 import { EditStagesButton } from "@/components/in-place-config/edit-stages-button";
@@ -77,9 +79,9 @@ export function TaskThreadDetails({
 
       {task.description && (
         <DetailsSection label={t("description")}>
-          <p className="max-w-[72ch] whitespace-pre-wrap break-words text-sm text-foreground">
-            {task.description}
-          </p>
+          <div className="max-w-[72ch] overflow-x-auto wrap-anywhere">
+            <MarkdownComment content={task.description} />
+          </div>
         </DetailsSection>
       )}
 

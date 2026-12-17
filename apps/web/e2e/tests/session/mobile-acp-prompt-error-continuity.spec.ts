@@ -4,7 +4,7 @@ import { assertNoDocumentHorizontalOverflow } from "../../helpers/layout-asserti
 import {
   createPromptErrorFixture,
   expectPromptErrorRow,
-  GENERIC_PROMPT_ERROR,
+  GATEWAY_PROMPT_ERROR,
   promptEventCount,
   waitForAgentResponseAfter,
   waitForPromptError,
@@ -40,20 +40,27 @@ async function expectMobileBadge(page: Page, title: string, visible: boolean) {
   await expect(row).toBeHidden({ timeout: 10_000 });
 }
 
-test("phone: generic prompt error shows one inline error with a usable composer", async ({
+test("phone: gateway prompt error shows one inline error with a usable composer", async ({
   testPage,
   apiClient,
   backend,
   seedData,
 }) => {
-  const fixture = await createPromptErrorFixture(backend, apiClient, seedData);
+  const fixture = await createPromptErrorFixture(
+    backend,
+    apiClient,
+    seedData,
+    "/prompt-error-gateway",
+  );
   try {
     const session = new SessionPage(testPage);
     await testPage.goto(`/t/${fixture.taskId}`);
     await session.waitForLoad();
-    await waitForPromptError(apiClient, fixture.sessionId);
+    await waitForPromptError(apiClient, fixture.sessionId, GATEWAY_PROMPT_ERROR);
 
-    const row = await expectPromptErrorRow(session);
+    const row = await expectPromptErrorRow(session, { expected: GATEWAY_PROMPT_ERROR });
+    await expect(session.activeChat()).toContainText("Partial reply before gateway failure.");
+    expect(promptEventCount(fixture.tracePath)).toBe(1);
     await expect(session.activeChat().getByTestId("chat-input-area")).toBeVisible();
     await expect(session.recoveryResumeButton()).toHaveCount(0);
     await expect(session.recoveryFreshButton()).toHaveCount(0);
@@ -73,7 +80,7 @@ test("phone: generic prompt error shows one inline error with a usable composer"
     expect(box?.height ?? 0).toBeGreaterThanOrEqual(44);
     await dismiss.tap();
     await expect(dismiss).toHaveCount(0);
-    await expect(row).toContainText(GENERIC_PROMPT_ERROR);
+    await expect(row).toContainText(GATEWAY_PROMPT_ERROR);
     await expectMobileBadge(testPage, fixture.taskTitle, false);
   } finally {
     await fixture.dispose();

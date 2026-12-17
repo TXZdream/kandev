@@ -5,6 +5,7 @@ import {
   expectNoTurnErrorBadge,
   expectPromptErrorRow,
   expectTurnErrorBadge,
+  GATEWAY_PROMPT_ERROR,
   GENERIC_PROMPT_ERROR,
   originalPromptOccurrences,
   promptEventCount,
@@ -37,20 +38,25 @@ async function waitForExecutionId(
   );
 }
 
-test("generic prompt error keeps the runtime and accepts a follow-up prompt", async ({
+test("gateway prompt error keeps the runtime and accepts a follow-up prompt", async ({
   testPage,
   apiClient,
   backend,
   seedData,
 }) => {
-  const fixture = await createPromptErrorFixture(backend, apiClient, seedData);
+  const fixture = await createPromptErrorFixture(
+    backend,
+    apiClient,
+    seedData,
+    "/prompt-error-gateway",
+  );
   try {
     const session = new SessionPage(testPage);
     await testPage.goto(`/t/${fixture.taskId}`);
     await session.waitForLoad();
 
-    const failure = await waitForPromptError(apiClient, fixture.sessionId);
-    expect(failure.content).toContain(GENERIC_PROMPT_ERROR);
+    const failure = await waitForPromptError(apiClient, fixture.sessionId, GATEWAY_PROMPT_ERROR);
+    expect(failure.content).toContain(GATEWAY_PROMPT_ERROR);
     expect(failure.metadata).toMatchObject({
       variant: "error",
       failure_scope: "turn",
@@ -59,7 +65,9 @@ test("generic prompt error keeps the runtime and accepts a follow-up prompt", as
     });
     const executionId = await waitForExecutionId(apiClient, fixture.taskId, fixture.sessionId);
 
-    await expectPromptErrorRow(session);
+    await expectPromptErrorRow(session, { expected: GATEWAY_PROMPT_ERROR });
+    await expect(session.activeChat()).toContainText("Partial reply before gateway failure.");
+    expect(promptEventCount(fixture.tracePath)).toBe(1);
     await expect(session.activeChat().getByTestId("chat-input-area")).toBeVisible();
     await expect(session.recoveryResumeButton()).toHaveCount(0);
     await expect(session.recoveryFreshButton()).toHaveCount(0);
@@ -92,7 +100,7 @@ test("generic prompt error keeps the runtime and accepts a follow-up prompt", as
     // The accepted prompt acknowledged the observed error, but the historical
     // row and its readable text remain.
     await expectNoTurnErrorBadge(session, fixture.taskTitle);
-    await expectPromptErrorRow(session, { dismiss: false });
+    await expectPromptErrorRow(session, { dismiss: false, expected: GATEWAY_PROMPT_ERROR });
   } finally {
     await fixture.dispose();
   }
@@ -336,11 +344,10 @@ test("task-backed Quick Chat keeps retained attention without board rows", async
   const modifier = process.platform === "darwin" ? "Meta" : "Control";
   await testPage.keyboard.press(`${modifier}+Shift+q`);
   await expect(dialog).toBeVisible({ timeout: 15_000 });
-  const sessionTab = dialog.locator(
-    `[data-tab-reference="conversation:${started.session_id}"] [data-testid="quick-chat-tab"]`,
-  );
-  await expect(sessionTab).toBeVisible({ timeout: 15_000 });
-  await sessionTab.click();
+  const history = dialog.getByTestId("quick-chat-history-toggle");
+  if ((await history.getAttribute("aria-expanded")) !== "true") await history.click();
+  const conversation = dialog.locator(`[data-tab-reference="conversation:${started.session_id}"]`);
+  await conversation.getByTestId("quick-chat-tab-name").click();
   const reloadedRow = dialog.getByTestId("session-recovery-action-message");
   await expect(reloadedRow).toBeVisible({ timeout: 30_000 });
   await expect(reloadedRow.getByTestId("turn-error-dismiss-button")).toHaveCount(0);

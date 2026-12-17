@@ -4,6 +4,8 @@ import (
 	"strings"
 	"testing"
 	"time"
+
+	"google.golang.org/protobuf/encoding/protowire"
 )
 
 func TestAntigravityACPMessageEnvelope(t *testing.T) {
@@ -144,5 +146,36 @@ func TestAntigravityInvalidResetTimestampStaysUnknown(t *testing.T) {
 	}
 	if env.ResetHint != nil {
 		t.Fatalf("reset hint = %v, want unknown for an invalid timestamp", env.ResetHint)
+	}
+}
+
+func TestAntigravityNativeErrorPayloadBinary(t *testing.T) {
+	field := func(n protowire.Number, b []byte) []byte {
+		return protowire.AppendBytes(protowire.AppendTag(nil, n, protowire.BytesType), b)
+	}
+	step := func(b []byte) []byte {
+		return append([]byte{8, 17, 32, 3}, field(24, field(3, b))...)
+	}
+	cause := []byte("Error 502, Message: Bad Gateway: Failed to connect to backend API, Status: 502 Bad Gateway, Details: private")
+	good := field(2, cause)
+	record := step(append(field(2, cause), field(3, []byte("secret stack quotaResetDelay:2h"))...))
+	env, ok := ParseAntigravityNativeErrorPayload(record)
+	if !ok || env.HTTPStatus != 502 || env.Message != "502 Bad Gateway" || env.ResetDelay != 0 {
+		t.Fatalf("unexpected gateway diagnosis: %+v", env)
+	}
+	for name, b := range map[string][]byte{
+		"truncated":         record[:len(record)-1],
+		"stack only":        step(field(3, cause)),
+		"duplicate":         step(append(good, good...)),
+		"wrong step":        append([]byte{8, 15}, record[2:]...),
+		"mismatched status": step(field(2, []byte("Error 502, Message: Bad Gateway, Status: 401 Unauthorized"))),
+		"oversized":         step(append(good, field(3, make([]byte, AntigravityMaxErrorPayloadBytes))...)),
+		"unknown":           []byte{8, 17, 0, 255},
+	} {
+		t.Run(name, func(t *testing.T) {
+			if env, ok := ParseAntigravityNativeErrorPayload(b); ok || env != (AntigravityErrorEnvelope{}) {
+				t.Fatalf("exposed unverified binary evidence: %+v", env)
+			}
+		})
 	}
 }

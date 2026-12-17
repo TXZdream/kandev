@@ -327,12 +327,11 @@ The product UI owns live answer qualification; a generic diagnostic auto-approva
 
 ### Structured failures
 
-Add provider-specific pure mappings to existing routing-error signatures and ACP translation.
-Distinguish authentication, subscription/entitlement, model access, quota exhaustion, transient throttling, and provider failure.
-Use structured status/reason/data and known native error envelopes.
-A `-32000` with advertised auth methods is not sufficient evidence of an auth error by itself.
-Preserve valid reset timestamps or duration hints. Leave missing reset data unknown.
-Never parse normal assistant prose or arbitrary tool output as a provider error.
+Map ACP status, reason and data to existing auth, entitlement, model, quota, throttle and provider codes.
+Auth methods plus `-32000` do not prove auth failure. Keep only verified reset and retry hints.
+Ignore assistant and tool text. In standalone type 17 binary records, validate protobuf field path
+24/3/2 for a provider 502 and emit a fixed safe cause. Never stringify binary data or stacks.
+Unknown binary shapes retain a generic failure. Preserve text and JSON handling.
 
 ### Errors hidden behind end_turn
 

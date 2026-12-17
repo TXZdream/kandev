@@ -104,7 +104,7 @@ test.describe("task title and description editing", () => {
     await testPage.getByTestId("office-task-description").click();
     const textarea = testPage.getByTestId("office-task-description-textarea");
     await expect(textarea).toHaveValue("Original description");
-    await textarea.fill("  Updated description body  ");
+    await textarea.fill("  **Updated description body**  ");
     await testPage.getByTestId("office-task-description-save").click();
 
     // AC-16 + AC-17: save request fires, editor closes, saved value renders.
@@ -117,7 +117,14 @@ test.describe("task title and description editing", () => {
 
     // AC-26: persisted, and only the description field changed.
     const persisted = (await apiClient.getTask(task.id)) as unknown as Record<string, unknown>;
-    expect(persisted.description).toBe("Updated description body");
+    expect(persisted.description).toBe("**Updated description body**");
+    await testPage.reload();
+    await expect(testPage.getByTestId("office-task-description").locator("strong")).toHaveText(
+      "Updated description body",
+    );
+    await testPage.getByTestId("office-task-description-edit").press("Enter");
+    await expect(textarea).toHaveValue("**Updated description body**");
+    await testPage.getByTestId("office-task-description-cancel").click();
   });
 
   test("a second browser context observes title and description edits without a reload", async ({

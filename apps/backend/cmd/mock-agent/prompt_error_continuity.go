@@ -18,13 +18,14 @@ import (
 // conversation usable purely from response provenance.
 //
 // `/prompt-error` (or `-storage`)  Internal error: Failed to execute statement
+// `/prompt-error-gateway`         Normalized provider gateway failure
 // `/prompt-error-auth`            Authentication required
 // `/prompt-error-quota`           insufficient_quota
 // `/prompt-error-model`           invalid model id
 // `/prompt-error-empty`           empty diagnostic message
 // An optional `:N` suffix fails N consecutive prompts (default 1).
 var promptErrorCmdRe = regexp.MustCompile(
-	`(?i)^/(?:e2e:)?prompt-error(?:-(internal|storage|auth|quota|model|empty))?(?::(\d+))?$`,
+	`(?i)^/(?:e2e:)?prompt-error(?:-(internal|storage|auth|quota|model|empty|gateway))?(?::(\d+))?$`,
 )
 
 // parsePromptErrorCmd reports whether the prompt is a /prompt-error scenario
@@ -50,6 +51,8 @@ func parsePromptErrorCmd(prompt string) (kind string, failTimes int, ok bool) {
 
 func promptErrorRequest(kind string) *acp.RequestError {
 	switch kind {
+	case "gateway":
+		return &acp.RequestError{Code: -32603, Message: "Antigravity provider unavailable: 502 Bad Gateway"}
 	case "auth":
 		return &acp.RequestError{Code: -32000, Message: "Authentication required"}
 	case "quota":
@@ -80,6 +83,10 @@ func (a *mockAgent) handlePromptErrorContinuity(
 	}
 	attempt := nextPromptErrorAttempt(sid)
 	if attempt <= failTimes {
+		if kind == "gateway" {
+			e := &emitter{ctx: ctx, conn: a.conn, sid: sid}
+			e.text("Partial reply before gateway failure.")
+		}
 		_, _ = fmt.Fprintf(logOutput, "mock-agent[%d]: emitting %s prompt error for session %s (failure %d/%d)\n",
 			os.Getpid(), kind, sid, attempt, failTimes)
 		return acp.PromptResponse{}, promptErrorRequest(kind), true

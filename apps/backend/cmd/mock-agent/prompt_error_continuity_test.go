@@ -19,6 +19,7 @@ func TestParsePromptErrorCmd(t *testing.T) {
 		{prompt: "/prompt-error", kind: "storage", failTimes: 1, ok: true},
 		{prompt: "/e2e:prompt-error", kind: "storage", failTimes: 1, ok: true},
 		{prompt: "/prompt-error-storage:2", kind: "storage", failTimes: 2, ok: true},
+		{prompt: "/prompt-error-gateway", kind: "gateway", failTimes: 1, ok: true},
 		{prompt: "/prompt-error-auth", kind: "auth", failTimes: 1, ok: true},
 		{prompt: "/prompt-error-quota:3", kind: "quota", failTimes: 3, ok: true},
 		{prompt: "/prompt-error-model", kind: "model", failTimes: 1, ok: true},
@@ -36,7 +37,7 @@ func TestParsePromptErrorCmd(t *testing.T) {
 }
 
 func TestPromptErrorRequestVariantsCarryNoCapacityMarker(t *testing.T) {
-	for _, kind := range []string{"storage", "auth", "quota", "model", "empty"} {
+	for _, kind := range []string{"storage", "gateway", "auth", "quota", "model", "empty"} {
 		requestErr := promptErrorRequest(kind)
 		if requestErr == nil {
 			t.Fatalf("%s: nil request error", kind)

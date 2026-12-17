@@ -10,6 +10,7 @@ test.describe("Task Thread", () => {
   }) => {
     test.setTimeout(90_000);
     const task = await apiClient.createTask(seedData.workspaceId, "Task thread check", {
+      description: "## Scope\n\n- **Build**\n\n```\n" + "x".repeat(200) + "\n```",
       workflow_id: seedData.workflowId,
       workflow_step_id: seedData.startStepId,
     });
@@ -32,6 +33,10 @@ test.describe("Task Thread", () => {
       "true",
     );
     await expect(thread.getByTestId("task-thread-body")).toBeHidden();
+    await expect(thread.getByRole("heading", { name: "Scope" })).toBeVisible();
+    await expect(
+      thread.getByTestId("task-thread-details").locator("li strong").filter({ hasText: "Build" }),
+    ).toBeVisible();
     const outcome = thread.getByTestId("task-thread-details").getByTestId("task-thread-outcome");
     await expect(outcome).toHaveText(/\S/);
     await expect(outcome.locator('svg[aria-hidden="true"]')).toBeVisible();

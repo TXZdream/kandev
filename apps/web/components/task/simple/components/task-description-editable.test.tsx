@@ -108,22 +108,28 @@ describe("TaskDescriptionEditable read view", () => {
     expect(document.activeElement).toBe(textarea);
   });
 
-  it("opens the editor when the description element has keyboard focus and Enter is pressed (AC-33)", () => {
+  it("opens the editor from the keyboard-accessible edit button", () => {
     renderEditable(ORIGINAL_DESCRIPTION);
-    fireEvent.keyDown(screen.getByTestId(READ_TESTID), { key: "Enter" });
+    fireEvent.click(screen.getByTestId("office-task-description-edit"));
     const textarea = screen.getByTestId(TEXTAREA_TESTID) as HTMLTextAreaElement;
     expect(textarea.value).toBe(ORIGINAL_DESCRIPTION);
   });
 
-  it("renders Markdown syntax as literal plain text rather than formatted output (AC-46)", () => {
-    const markdown = "# Heading\n\n**bold** and _italic_ and [a link](https://example.com)";
+  it("renders safe Markdown while preserving source and link interaction", () => {
+    const markdown =
+      "## Heading\n\n**bold**\n[a link](https://example.com) [unsafe](javascript:alert) <script>bad()</script>";
     renderEditable(markdown);
     const view = screen.getByTestId(READ_TESTID);
-    expect(view.textContent).toBe(markdown);
-    expect(view.querySelector("strong")).toBeNull();
-    expect(view.querySelector("em")).toBeNull();
-    expect(view.querySelector("a")).toBeNull();
-    expect(view.querySelector("h1")).toBeNull();
+    expect(view.querySelector("h2")?.textContent).toBe("Heading");
+    expect(view.querySelector("strong")?.textContent).toBe("bold");
+    expect(view.querySelector("br")).toBeTruthy();
+    expect(view.querySelector('script, [href^="javascript:"]')).toBeNull();
+    const link = screen.getByRole("link", { name: "a link" });
+    fireEvent.keyDown(link, { key: "Enter" });
+    fireEvent.click(link);
+    expect(screen.queryByTestId(TEXTAREA_TESTID)).toBeNull();
+    fireEvent.click(screen.getByText("bold"));
+    expect((screen.getByTestId(TEXTAREA_TESTID) as HTMLTextAreaElement).value).toBe(markdown);
   });
 
   it("does not open the editor when clicking to select text", () => {
