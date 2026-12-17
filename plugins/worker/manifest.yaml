@@ -1,6 +1,6 @@
 id: kandev-plugin-worker
 api_version: 2
-version: "0.2.0"
+version: "0.3.0"
 min_kandev_version: "0.109.0"
 display_name: Registered Worker
 description: Run sessions on a paired outbound Linux worker.

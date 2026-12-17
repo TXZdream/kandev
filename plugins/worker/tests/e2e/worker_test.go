@@ -22,6 +22,7 @@ import (
 	hc "github.com/hashicorp/go-plugin"
 	"github.com/kdlbs/kandev/plugins/worker/internal/relay"
 	"github.com/kdlbs/kandev/plugins/worker/internal/wire"
+	"github.com/kdlbs/kandev/plugins/worker/managed"
 
 	sdk "github.com/kdlbs/kandev/pluginsdk"
 )
@@ -70,6 +71,10 @@ func TestRegisteredWorker(t *testing.T) {
 	if os.Getenv("KANDEV_WORKER_E2E") != "1" {
 		t.Skip("set KANDEV_WORKER_E2E=1 after building worker and agentctl")
 	}
+	t.Run("standalone", func(t *testing.T) { exerciseWorker(t, "", "") })
+	t.Run("managed", func(t *testing.T) { exerciseWorker(t, managed.Prefix, managed.Prefix+"/runtime") })
+}
+func exerciseWorker(t *testing.T, prefix, runtimePrefix string) {
 	check := func(e error) {
 		t.Helper()
 		if e != nil {
@@ -82,18 +87,23 @@ func TestRegisteredWorker(t *testing.T) {
 	defer func() { r.Close() }()
 	var current atomic.Pointer[relay.Relay]
 	current.Store(r)
-	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) { current.Load().ServeHTTP(w, q) }))
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) {
+		if prefix != "" {
+			(&managed.Server{Relay: current.Load()}).ServeHTTP(w, q)
+			return
+		}
+		current.Load().ServeHTTP(w, q)
+	}))
 	defer srv.Close()
 	key := wire.Random()
-	check(r.Configure(srv.URL, key))
+	check(r.Configure(srv.URL+prefix, key))
 	dialer := &websocket.Dialer{TLSClientConfig: srv.Client().Transport.(*http.Transport).TLSClientConfig}
 	dir := t.TempDir()
 	exe, e := filepath.Abs("../../dist/kandev-worker")
 	check(e)
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
 	defer cancel()
-	tok, e := r.Invite("workspace")
-	check(e)
+
 	ca := filepath.Join(dir, "ca.pem")
 	check(os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw}), 0600))
 	cli := func(args ...string) *exec.Cmd {
@@ -102,11 +112,32 @@ func TestRegisteredWorker(t *testing.T) {
 		cmd.Stderr = os.Stderr
 		return cmd
 	}
-	register := cli("register", "--dir", dir, "--server", srv.URL, "--name", "laptop")
-	register.Stdin = strings.NewReader(tok + "\n")
-	result, e := register.Output()
-	check(e)
-	id := strings.TrimSpace(string(result))
+	var id string
+	if prefix == "" {
+		tok, e := r.Invite("workspace")
+		check(e)
+		register := cli("register", "--dir", dir, "--server", srv.URL, "--name", "laptop")
+		register.Stdin = strings.NewReader(tok + "\n")
+		result, e := register.Output()
+		check(e)
+		id = strings.TrimSpace(string(result))
+	} else {
+		tok, e := r.Invitation("workspace", "admin")
+		check(e)
+		register := cli("pair", "--dir", dir, "--server", srv.URL, "--name", "laptop", "--pairing", tok.ID)
+		check(register.Start())
+		for ctx.Err() == nil {
+			pending, e := r.Pending("workspace", "admin")
+			check(e)
+			if pending != nil && pending.Fingerprint != "" {
+				id, e = r.Approve("workspace", "admin", tok.ID, pending.Fingerprint)
+				check(e)
+				break
+			}
+			time.Sleep(time.Millisecond * 30)
+		}
+		check(register.Wait())
+	}
 	connect := func() func() {
 		cmd := cli("run", "--dir", dir)
 		check(cmd.Start())
@@ -148,8 +179,8 @@ func TestRegisteredWorker(t *testing.T) {
 	check(cli("approve-gitlab", "--dir", dir).Run())
 	check(r.Bind("installation"))
 	disconnect := connect()
-	h := &host{credential: srv.URL + "#" + key}
-	check(exec.Command("tar", "xzf", "../../dist/kandev-plugin-worker-0.2.0.tar.gz", "-C", dir, "server/plugin-linux-amd64").Run())
+	h := &host{credential: srv.URL + prefix + "#" + key}
+	check(exec.Command("tar", "xzf", "../../dist/kandev-plugin-worker-0.3.0.tar.gz", "-C", dir, "server/plugin-linux-amd64").Run())
 	start := func() (*hc.Client, *sdk.RemotePlugin) {
 		cmd := exec.Command(filepath.Join(dir, "server/plugin-linux-amd64"))
 		cmd.Env = append(os.Environ(), "SSL_CERT_FILE="+ca)
@@ -161,7 +192,7 @@ func TestRegisteredWorker(t *testing.T) {
 		check(e)
 		remote := raw.(*sdk.RemotePlugin)
 		for range 100 {
-			if _, e = remote.ValidateExecutorProfile(ctx, &sdk.ValidateExecutorProfileRequest{Profile: &sdk.ExecutorProfileSnapshot{Config: map[string]string{"worker_id": id}}}); e == nil {
+			if _, e = remote.ValidateExecutorProfile(ctx, &sdk.ValidateExecutorProfileRequest{Profile: &sdk.ExecutorProfileSnapshot{ProfileId: wire.ProfileID(id), Config: map[string]string{"worker_id": id}}}); e == nil {
 				return client, remote
 			}
 			time.Sleep(20 * time.Millisecond)
@@ -185,7 +216,7 @@ func TestRegisteredWorker(t *testing.T) {
 	port := listener.Addr().(*net.TCPAddr).Port
 	listener.Close()
 	nonce := wire.Random()
-	profile := &sdk.ExecutorProfileSnapshot{Config: map[string]string{"worker_id": id}}
+	profile := &sdk.ExecutorProfileSnapshot{ProfileId: wire.ProfileID(id), Config: map[string]string{"worker_id": id}}
 	defer func() {
 		if h.resource != nil {
 			p.DestroyExecutorEnvironment(ctx, &sdk.DestroyExecutorEnvironmentRequest{Context: c, Resource: h.resource, CleanupClaim: "claim"})
@@ -202,6 +233,9 @@ func TestRegisteredWorker(t *testing.T) {
 		if e != nil {
 			return "", e
 		}
+		if a.Lease.BaseUrl != srv.URL+runtimePrefix {
+			t.Fatal("invalid runtime base")
+		}
 		return a.Lease.HttpHeaders[wire.Lease], nil
 	}
 	grant, e := resolve(port)
@@ -215,7 +249,7 @@ func TestRegisteredWorker(t *testing.T) {
 		if body != "" {
 			method = "POST"
 		}
-		q, e := http.NewRequestWithContext(ctx, method, srv.URL+path, strings.NewReader(body))
+		q, e := http.NewRequestWithContext(ctx, method, srv.URL+runtimePrefix+path, strings.NewReader(body))
 		check(e)
 		q.Header.Set(wire.Lease, grant)
 		q.Header.Set("Content-Type", "application/json")
@@ -266,10 +300,10 @@ func TestRegisteredWorker(t *testing.T) {
 	headers.Set(wire.Lease, grant)
 	headers.Set("Authorization", "Bearer "+token)
 	headers.Set("X-Instance-ID", instance)
-	ws, _, e := dialer.DialContext(ctx, "wss"+srv.URL[5:]+"/api/v1/workspace/stream", headers)
+	ws, _, e := dialer.DialContext(ctx, "wss"+srv.URL[5:]+runtimePrefix+"/api/v1/workspace/stream", headers)
 	check(e)
 	ws.Close()
-	ws, _, e = dialer.DialContext(ctx, "wss"+srv.URL[5:]+"/api/v1/agent/stream?stage=1", headers)
+	ws, _, e = dialer.DialContext(ctx, "wss"+srv.URL[5:]+runtimePrefix+"/api/v1/agent/stream?stage=1", headers)
 	check(e)
 	ws.Close()
 	disconnect()
@@ -292,7 +326,7 @@ func TestRegisteredWorker(t *testing.T) {
 	r.Close()
 	r, e = relay.Open(cloud)
 	check(e)
-	check(r.Configure(srv.URL, key))
+	check(r.Configure(srv.URL+prefix, key))
 	current.Store(r)
 	disconnect = connect()
 	defer disconnect()

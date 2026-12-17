@@ -121,14 +121,53 @@ Remote environments need outbound access to the Kandev API. Set `githubCredentia
 
 ### Pair a registered worker
 
-The optional Registered Worker plugin lets a private workspace run one session
+A registered worker lets a private workspace run one session
 on a Linux x86-64 machine behind NAT. The worker opens an outbound WebSocket
-over TLS. Kandev and the relay must have separate reachable HTTPS origins.
+over TLS. Linux x86-64 builds made with the backend Makefile include the provider, relay and installer.
 
 Use a dedicated unprivileged account on a trusted machine. The session has a
 private filesystem view with read-only access to `/usr` and shares the worker's
 network, including localhost. Anyone who can dispatch to this workspace can
 run code there. The relay handles session data and must be trusted.
+
+#### Use the built-in relay
+
+1. Enable authentication on a single Kandev server. Set
+   `KANDEV_GITHUB_CREDENTIAL_BROKER_PUBLIC_BASE_URL` to its public HTTPS
+   origin, including the port if needed. Both the server and the worker
+   must be able to reach that origin. Forward WebSocket upgrades and
+   uploads up to 256 MiB under `/api/worker-relay/`. Keep the Kandev data
+   directory and vault persistent.
+2. Sign in as an administrator, open **Settings > Workers** and select
+   a workspace you own with no other readers. Choose **Enable built-in
+   workers**. This installs the provider or updates a compatible unconfigured
+   installation. It leaves existing external credentials alone.
+3. On Linux x86-64 or inside WSL2, use a dedicated non-root account.
+   Install Git, curl, Bubblewrap and your agent CLI under `/usr`. Enable
+   unprivileged user namespaces. Leave loopback port 8765 available.
+4. Choose **Add worker**. Run the displayed command in Bash within ten
+   minutes. It verifies both downloads before installation. Compare the
+   entire fingerprint with the terminal before approving. If it differs,
+   cancel and generate a new command. You can retry the same command after
+   a network interruption before expiry.
+5. Keep the terminal open or opt into the systemd user service when prompted.
+   WSL2 must remain running. To restart a foreground worker, run
+   `~/.local/bin/kandev-worker run`. Check an installed service with
+   `systemctl --user status kandev-worker`.
+6. Select the private profile created for your machine in **New Task**.
+   A machine runs one session at a time. If profile creation fails, refresh
+   Workers and retry creation there. Renaming preserves the binding.
+
+Revoking stops new connections and disconnects the device. A disconnected
+supervisor can take up to 120 seconds to stop. For outstanding work, stop
+the worker, request a cleanup challenge in Workers, feed it to
+`~/.local/bin/kandev-worker confirm-stop` and paste the signed response.
+Review local files under `~/.kandev-worker` before deleting any data.
+
+#### Use an external relay
+
+Keep a separate HTTPS origin for this mode. Continue using the relay CLI to
+manage those devices. Do not replace an existing credential to switch modes.
 
 1. From a Linux amd64 source checkout, run `make -C plugins/worker`. Upload the
    archive from `plugins/worker/dist/` under **Settings > Plugins**.
@@ -144,7 +183,7 @@ run code there. The relay handles session data and must be trusted.
    `./kandev-worker register --server https://relay.example.org --name laptop`.
    Enter the invitation when prompted and keep `./kandev-worker run` running.
 5. Run `./worker-relay list` on the cloud host. Copy the online worker ID into
-   a **Registered Worker** profile in **Settings > Executors** and select that
+   a manual external profile in **Settings > Workers** and select that
    profile in **New Task**.
 
 The worker uses a fresh home directory. Configure credentials in Kandev.

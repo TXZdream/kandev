@@ -103,7 +103,7 @@ function ProfileCreationFields({
             className="w-full"
             onChange={(event) => onNameChange(event.target.value)}
           />
-          {!name.trim() && (
+          {provider?.identity !== "plugin:kandev-plugin-worker:worker" && !name.trim() && (
             <p className="text-sm text-destructive">{t("executors:providerProfileNameRequired")}</p>
           )}
         </div>

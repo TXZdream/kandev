@@ -313,6 +313,7 @@ export default function ExecutorsHubPage() {
     <div className="space-y-8">
       <ExecutorsHeader />
       <Separator />
+      <WorkerEntry />
       <SSHConnectionsEntry />
       {!canManageKubernetes && <KubernetesReadOnlyNotice />}
       {builtInProfiles.length > 0 && (
@@ -396,6 +397,23 @@ function SSHConnectionsEntry() {
         </span>
       </span>
       <IconChevronRight className="size-4 shrink-0 text-muted-foreground" aria-hidden />
+    </Link>
+  );
+}
+
+function WorkerEntry() {
+  const { t } = useTranslation();
+  if (!useIsAdmin()) return null;
+  return (
+    <Link
+      href="/settings/workers"
+      className="flex items-center justify-between gap-2 rounded-xl border p-4 hover:bg-muted"
+    >
+      <div>
+        <strong>{t("executors:workerTitle")}</strong>
+        <p className="text-sm text-muted-foreground">{t("executors:workerIntro")}</p>
+      </div>
+      <IconChevronRight className="shrink-0" />
     </Link>
   );
 }

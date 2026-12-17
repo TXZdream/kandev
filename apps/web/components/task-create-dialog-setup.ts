@@ -2,6 +2,7 @@
 
 /* eslint-disable max-lines -- the setup module owns the task dialog's complete hook and submit wiring. */
 
+import { useWorkerAvailability } from "@/hooks/domains/settings/use-worker-management";
 import { executorProfileAvailable } from "@/lib/auth/executor-ownership";
 import { FormEvent, useCallback } from "react";
 import type { JiraTicket } from "@/lib/types/jira";
@@ -435,7 +436,13 @@ function useDialogSetupData(
     fs.repositories,
     repositoryBranches,
   );
-  const workerReason = useWorkerPlacementReason(workspaceId, fs, data);
+  const availability = useWorkerAvailability(
+    open ? workspaceId : undefined,
+    fs.executorProfileId,
+    data.executors,
+  );
+  const placement = useWorkerPlacementReason(workspaceId, fs, data);
+  const workerReason = availability ?? placement;
   const executorOwnershipBlockedReason =
     workerReason ??
     (fs.executorProfileId && !executorProfileAvailable(fs.executorProfileId, data.executors)

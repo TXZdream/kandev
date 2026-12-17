@@ -9,27 +9,38 @@ import (
 	"errors"
 	"io"
 	"net/url"
+	"strings"
 	"time"
 
+	"github.com/google/uuid"
 	"github.com/gorilla/websocket"
 	"github.com/hashicorp/yamux"
 )
+
+const ManagedPrefix = "/api/worker-relay"
+
+func ProfileID(device string) string {
+	return uuid.NewSHA1(uuid.NameSpaceOID, []byte("kandev-worker:"+device)).String()
+}
+func ValidServer(s string) bool { return ValidOrigin(strings.TrimSuffix(s, ManagedPrefix)) }
 
 const Lease = "X-Kandev-Worker-Lease"
 const Limit = 256 << 20
 
 type Hello struct {
 	ID, Name, Invite string
+	Version, Tools   string `json:",omitempty"`
 	Key, Signature   []byte
 }
 
 type Proof struct {
 	Origin, Challenge, ID, Name, InviteHash string
+	Version, Tools                          string `json:",omitempty"`
 	Key                                     []byte
 }
 
 func (h Hello) Message(origin, nonce string) []byte {
-	b, _ := json.Marshal(Proof{origin, nonce, h.ID, h.Name, Hash(h.Invite), h.Key})
+	b, _ := json.Marshal(Proof{origin, nonce, h.ID, h.Name, Hash(h.Invite), h.Version, h.Tools, h.Key})
 	return append([]byte("kandev-worker-v1:"), b...)
 }
 

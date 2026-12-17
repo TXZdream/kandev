@@ -10,6 +10,7 @@ import AgentsBrowsePage from "@/app/settings/agents/browse/page";
 import AgentSetupPage from "@/app/settings/agents/[agentId]/page";
 import AgentProfileRoute from "@/app/settings/agents/[agentId]/profiles/[profileId]/page";
 import ExecutorCreatePage from "@/app/settings/executor/new/page";
+import { WorkersSettings } from "@/components/settings/worker-management";
 import ExecutorsPage from "@/app/settings/executors/page";
 import ProfileEditPage from "@/app/settings/executors/[profileId]/page";
 import CreateProfilePage from "@/app/settings/executors/new/[type]/page";
@@ -145,6 +146,7 @@ const SETTINGS_ROUTES: Record<string, RouteRenderer> = {
   "/settings/agents": () => <AgentsSettingsPage />,
   "/settings/agents/browse": () => <AgentsBrowsePage />,
   "/settings/automations": () => <ActiveWorkspaceSectionRedirect section="automations" />,
+  "/settings/workers": () => <WorkersSettings />,
   "/settings/executors": () => <ExecutorsPage />,
   "/settings/executor/new": () => <ExecutorCreatePage />,
   "/settings/utility-agents": () => <UtilityAgentsSettingsPage />,

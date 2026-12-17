@@ -2430,6 +2430,9 @@ func (s *Service) UpdateExecutorProfile(ctx context.Context, id string, req *Upd
 	if err != nil {
 		return nil, err
 	}
+	if managedWorker(profile) && (req.OwnerUserID.Set && req.OwnerUserID.Value != profile.OwnerUserID || req.Config != nil && req.Config["worker_id"] != profile.Config["worker_id"]) {
+		return nil, ErrInvalidExecutorConfig
+	}
 	executor, err := s.GetExecutor(ctx, profile.ExecutorID)
 	if err != nil {
 		return nil, err

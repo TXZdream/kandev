@@ -31,7 +31,7 @@ func (p *Provider) config(ctx context.Context) (string, string, error) {
 	cfg, e := p.Host().GetConfig(ctx)
 	cred, _ := cfg["credential"].(string)
 	origin, token, _ := strings.Cut(strings.TrimSpace(cred), "#")
-	if e != nil || !wire.ValidOrigin(origin) || len(token) != 64 {
+	if e != nil || !wire.ValidServer(origin) || len(token) != 64 {
 		return "", "", unavailable
 	}
 	return origin, token, nil
@@ -43,7 +43,10 @@ func (p *Provider) ValidateExecutorProfile(ctx context.Context, q *sdk.ValidateE
 		out.FieldErrors = []*sdk.ExecutorProviderFieldError{{Field: "worker_id", Code: "invalid", MessageId: "invalid_worker"}}
 		return out, nil
 	}
-	_, _, e := p.config(ctx)
+	origin, _, e := p.config(ctx)
+	if strings.HasSuffix(origin, wire.ManagedPrefix) && q.GetProfile().GetProfileId() != wire.ProfileID(q.GetProfile().GetConfig()["worker_id"]) {
+		return nil, unavailable
+	}
 	return out, e
 }
 
@@ -220,6 +223,9 @@ func (p *Provider) ResolveExecutorConnection(ctx context.Context, q *sdk.Resolve
 	ans, origin, e := p.call(ctx, a, nil)
 	if e != nil || ans.Grant == "" {
 		return nil, unavailable
+	}
+	if strings.HasSuffix(origin, wire.ManagedPrefix) {
+		origin += "/runtime"
 	}
 	headers := map[string]string{wire.Lease: ans.Grant}
 	return &sdk.ResolveExecutorConnectionResponse{Lease: &sdk.ExecutorConnectionLease{BaseUrl: origin, HttpHeaders: headers, WebsocketHeaders: headers, ExpiresAt: ans.Expiry, Generation: wire.Random()}}, nil

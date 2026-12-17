@@ -42,3 +42,19 @@ func (r *Relay) confirm(c wire.Receipt) error {
 	}
 	return tx.Commit()
 }
+
+func (r *Relay) Challenge(id string) (string, error) {
+	c, e := r.challenge(id)
+	if e != nil {
+		return "", e
+	}
+	b, e := json.Marshal(c)
+	return string(b), e
+}
+func (r *Relay) Confirm(id, receipt string) error {
+	var c wire.Receipt
+	if json.Unmarshal([]byte(receipt), &c) != nil || c.Device != id {
+		return denied
+	}
+	return r.confirm(c)
+}

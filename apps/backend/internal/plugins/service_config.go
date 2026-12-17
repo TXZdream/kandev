@@ -21,6 +21,10 @@ import (
 // effect — hostForPlugin rebuilds the Host per spawn, and plugins read
 // config at startup via the Host GetConfig RPC.
 func (s *Service) UpdateConfig(ctx context.Context, id string, config map[string]any) error {
+	return s.updateConfig(ctx, id, config, "")
+}
+
+func (s *Service) updateConfig(ctx context.Context, id string, config map[string]any, initializeInstallation string) error {
 	lock := s.lifecycleLocks.lockFor(id)
 	lock.Lock()
 	defer lock.Unlock()
@@ -38,6 +42,9 @@ func (s *Service) UpdateConfig(ctx context.Context, id string, config map[string
 	existing, err := s.store.GetConfig(id)
 	if err != nil {
 		return err
+	}
+	if initializeInstallation != "" && (rec.InstallationID != initializeInstallation || rec.Status != StatusActive || len(existing) != 0) {
+		return ErrConfigInvalid
 	}
 	merged := mergeMaskedSecrets(config, existing, rec.ConfigSchema)
 	if err := validateConfigSchema(rec.ID, merged, rec.ConfigSchema); err != nil {

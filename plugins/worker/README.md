@@ -24,6 +24,14 @@ Personal dotfiles, login state and tools installed under a personal home directo
 Configure agent credentials through Kandev. Use managed task Git credentials for private repositories.
 The worker needs outbound access to the relay, Kandev API, Git and agent providers.
 
+## Built-in management
+
+For the integrated path, build the Linux amd64 server with
+`make -C apps/backend build-kandev`. Open **Settings > Workers** and follow
+the [pairing guide](../../docs/public/executors.md#use-the-built-in-relay).
+Only the server runs in the cloud. The installer runs on the chosen machine.
+The following manual setup covers a separately operated relay.
+
 ## Build
 
 From the repository root run `make -C plugins/worker`. Copy the three outputs from
@@ -33,7 +41,7 @@ Run `sha256sum -c SHA256SUMS` in the extraction directory.
 
 | File | Destination |
 | --- | --- |
-| kandev-plugin-worker-0.2.0.tar.gz | Upload through Settings > Plugins |
+| kandev-plugin-worker-0.3.0.tar.gz | Upload through Settings > Plugins |
 | worker-relay | Linux cloud host behind an HTTPS reverse proxy |
 | kandev-worker | Linux workstation or WSL2 Linux filesystem |
 

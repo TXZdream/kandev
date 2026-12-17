@@ -8,6 +8,15 @@ export const EXECUTOR_POLICY_SETTINGS_HREF = `${EXECUTORS_SETTINGS_HREF}/executo
 
 export const EXECUTOR_DISCOVERY_DEFINITIONS: SettingsDiscoveryDefinition[] = [
   {
+    id: "workers",
+    kind: "page",
+    labelKey: "executors:workerTitle",
+    groupId: "agents",
+    href: "/settings/workers",
+    order: 402,
+    requires: "users",
+  },
+  {
     id: "ssh-connections",
     kind: "page",
     labelKey: "settings:sshManager.title",

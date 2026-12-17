@@ -22,7 +22,7 @@ type Device struct {
 }
 
 func (d *Device) dial(ctx context.Context, h wire.Hello, dialer *websocket.Dialer) (*websocket.Conn, error) {
-	if !wire.ValidOrigin(d.Origin) || len(d.Private) != 64 {
+	if !wire.ValidServer(d.Origin) || len(d.Private) != 64 {
 		return nil, errors.New("invalid device configuration")
 	}
 	ws, _, e := dialer.DialContext(ctx, "wss"+strings.TrimPrefix(d.Origin, "https")+"/v1/connect", nil)
@@ -36,7 +36,16 @@ func (d *Device) dial(ctx context.Context, h wire.Hello, dialer *websocket.Diale
 	h.Key = d.Private.Public().(ed25519.PublicKey)
 	if ws.ReadJSON(&challenge) == nil {
 		h.Signature = ed25519.Sign(d.Private, h.Message(d.Origin, challenge))
-		if ws.WriteJSON(h) == nil && ws.ReadJSON(&id) == nil && len(id) == 64 && (d.ID == "" || d.ID == id) {
+		if ws.WriteJSON(h) == nil && ws.ReadJSON(&id) == nil {
+			if id == "" && d.ID == "" && strings.HasSuffix(d.Origin, wire.ManagedPrefix) {
+				ws.Close()
+				return nil, errPending
+			}
+			if len(id) != 64 || (d.ID != "" && d.ID != id) {
+				ws.Close()
+				return nil, errors.New("unrecognized device")
+			}
+
 			if d.ID == "" {
 				d.ID = id
 			}
@@ -84,7 +93,7 @@ func Load(dir string) (*Device, error) {
 }
 
 func (d *Device) Serve(ctx context.Context, h http.Handler, dialer *websocket.Dialer) error {
-	ws, e := d.dial(ctx, wire.Hello{}, dialer)
+	ws, e := d.dial(ctx, report(d.Origin), dialer)
 	if e != nil {
 		return e
 	}

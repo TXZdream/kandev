@@ -27,6 +27,8 @@ export function localizedExecutorProviderMessage(
   fallback: string,
   t: Translate,
 ): string {
+  if (provider?.identity === "plugin:kandev-plugin-worker:worker" && reference === "description")
+    return t("executors:workerIntro");
   const messageKey = provider?.localized_messages?.[reference];
   if (!provider || !messageKey) return fallback;
   return t(`plugin-${provider.plugin_id}:${messageKey}`, { defaultValue: fallback });
@@ -79,6 +81,7 @@ export function executorProviderRetentionText(
   t: Translate,
 ): string | null {
   if (!provider) return null;
+  if (provider.identity === "plugin:kandev-plugin-worker:worker") return t("executors:workerFiles");
   if (provider.capabilities.retention === "bounded") {
     const lifetime = provider.capabilities.maximum_lifetime_seconds;
     if (lifetime && lifetime > 0) {

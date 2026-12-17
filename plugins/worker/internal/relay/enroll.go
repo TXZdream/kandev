@@ -8,6 +8,7 @@ import (
 	"net/http"
 	"path/filepath"
 	"regexp"
+	"strings"
 	"sync"
 	"time"
 
@@ -33,7 +34,7 @@ func Open(dir string) (*Relay, error) {
 		return nil, err
 	}
 	db.SetMaxOpenConns(1)
-	_, err = db.Exec(`
+	_, err = db.Exec(managedSchema + `
  CREATE TABLE IF NOT EXISTS challenges(handle TEXT PRIMARY KEY,challenge TEXT,generation INTEGER,expiry INTEGER);
  CREATE TABLE IF NOT EXISTS invites(hash TEXT PRIMARY KEY,workspace TEXT,expiry INTEGER);
  CREATE TABLE IF NOT EXISTS devices(id TEXT PRIMARY KEY,name TEXT,workspace TEXT,key BLOB UNIQUE,revoked INTEGER DEFAULT 0,epoch INTEGER DEFAULT 0,last INTEGER DEFAULT 0);
@@ -127,6 +128,13 @@ func (r *Relay) connect(w http.ResponseWriter, req *http.Request) {
 		return
 	}
 	if h.ID == "" {
+		if strings.HasSuffix(r.origin, wire.ManagedPrefix) {
+			id, err := r.candidate(h)
+			if err == nil {
+				ws.WriteJSON(id)
+			}
+			return
+		}
 		id, e := r.enroll(h.Invite, h.Name, h.Key)
 		if e == nil {
 			ws.WriteJSON(id)
@@ -181,6 +189,7 @@ func (r *Relay) attach(ws *websocket.Conn, h wire.Hello) *yamux.Session {
 	if old := r.live[h.ID]; old != nil {
 		old.Close()
 	}
+	r.report(h)
 	r.live[h.ID] = s
 	return s
 }

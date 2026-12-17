@@ -1,10 +1,13 @@
 ---
-status: draft
+status: current
 system: executors
 requirements:
   - REQ-EXECUTORS-WORKER-001
   - REQ-EXECUTORS-WORKER-002
   - REQ-EXECUTORS-WORKER-003
+  - REQ-EXECUTORS-WORKER-004
+  - REQ-EXECUTORS-WORKER-005
+  - REQ-EXECUTORS-WORKER-006
 ---
 
 # Registered worker system design
@@ -15,17 +18,157 @@ The monorepo module `plugins/worker` ships a Go provider,
 relay and worker CLI. Use the [remote provider contract](remote-executor-plugins.md)
 and [provider SDK](../../../../pluginsdk/proto/kandev/plugin/v1/plugin.proto).
 Core owns admission, executors_running, task authorization, Git setup and
-agentctl authentication. No host API or database change is planned.
+agentctl authentication. Executors own device placement and lifecycle, including
+the settings experience. The following default runs on a single self-hosted
+Linux amd64 server. Other hosts retain standalone support where available.
 
 | Requirement | Design section |
 | --- | --- |
 | REQ-EXECUTORS-WORKER-001 | [Enrollment](#enrollment) |
 | REQ-EXECUTORS-WORKER-002 | [Placement and transport](#placement-and-transport) |
 | REQ-EXECUTORS-WORKER-003 | [Recovery](#recovery) |
+| REQ-EXECUTORS-WORKER-004 | [Managed installation](#managed-installation) |
+| REQ-EXECUTORS-WORKER-005 | [Pairing wizard](#pairing-wizard) |
+| REQ-EXECUTORS-WORKER-006 | [Operations](#operations) |
+
+## Managed installation
+
+Ship a pinned provider archive, installer, Linux amd64 daemon and digest
+manifest with the host. Verify against build-time trusted digests before
+install or download. Use the existing plugin service and identity
+`plugin:kandev-plugin-worker:worker`. Resolve mode durably before bootstrap.
+
+| Observed state | Action |
+| --- | --- |
+| Fresh supported install | Show Workers. Provision the bundled provider and host relay on explicit setup. |
+| Existing active provider without credentials | Offer Use built-in setup after checking compatible version and absence of prior bindings. Keep its installation ID. |
+| External credential, existing profiles or unresolved resources | Preserve existing routing. Explain external management. Never replace a secret or silently claim a device. |
+| Disabled, explicitly removed, incompatible or uncertain | Keep state. Offer explicit repair or enable after verifying ownership. Record opt-out across upgrades. |
+| Missing HTTPS, auth, supported runtime or artifacts | Show the failed prerequisite and retry. Leave unrelated services available. |
+
+Persist mode and installation ownership through the existing host store.
+Reconcile once per installation under a durable uniqueness constraint. Use
+normal upgrade, rollback, capability and secret policies. Never grant an
+arbitrary sideload the managed credential by matching its ID alone. Verify
+the approved package bytes and installation before provisioning or updating.
+Preserve manual versions and require explicit replacement of unknown packages.
+
+Expose a narrow public Go adapter in the worker module around
+`plugins/worker/internal/relay`. Wire it from `internal/backendapp` in
+supported builds. Keep plugin SDK and backend internals separate. The host
+owns shutdown and the relay's private persistent directory, SQLite ledger
+and exclusive writer lock. Refuse concurrent owners. Restore epochs and
+pending operations before accepting connections. Start offline. A provider
+restart leaves channels intact. Host restart follows the recovery rules below.
+No new listener, public admin socket, external domain or background worker.
+
+Use the configured canonical HTTPS public origin including nonstandard ports.
+Reject untrusted forwarded origins and redirects. Verify public API, Git
+broker and WebSocket readiness separately. Never infer the origin from a
+browser Host header. Pin the installation before first read using Relay.Bind.
+Generate the provider credential server-side using the plugin vault. Reuse
+the existing provider protocol with a fixed managed path prefix selected by
+the host. Keep the standalone origin format unchanged.
+
+Mount explicit endpoints under `/api/worker-relay/v1` for enrollment,
+device connect, authenticated provider control and typed GitLab requests.
+Use a separate `/api/worker-relay/runtime/` lease base for agentctl traffic.
+Preserve the prefix in HTTP and WS endpoint rewriting. Strip it exactly once
+at ingress. Validate grants before proxying, reject traversal, browser
+cookies as authority and browser device sockets. Strip spoofed routing
+headers. Do not mount Relay.Admin or a catch-all proxy on the host root.
+Apply protocol-specific body limits and timeouts without buffering upgrades.
+The authenticated Workers API below never accepts device or provider credentials.
+
+## Pairing wizard
+
+Use `/settings/workers` beside Executors, searchable in Settings. Link from
+Executors and the GitLab empty state. Reuse settings navigation, page chrome,
+dialogs and existing profile ownership rules. Keep the entry visible before
+provider installation. Check instance admin plus private workspace authority
+on every management request, including inventory and polling. Reject
+unauthenticated deployments for managed enrollment. Scope all object lookups
+by installation and workspace. Protect mutations against cross-site requests.
+
+Proposed resources under `/api/v1/workspaces/:workspaceID/workers`:
+
+- GET inventory and readiness, GET device details, POST setup.
+- POST invitations, GET invitation progress, POST cancel and POST approve.
+- POST retry-profile, PATCH display name and POST revoke for a named device.
+
+Select Linux or WSL2 and show prerequisites before creating an invitation.
+Generate a ten-minute one-use pairing transaction with a non-authorizing
+random correlation ID. Copy a single shell command carrying only that ID,
+the pinned HTTPS origin and the expected installer digest. Use a bounded
+download to a private temporary file, verify before running, reject redirects
+and verify the daemon against the pinned manifest. Offer manual instructions
+and a copy fallback. No unverified pipe into a shell. Avoid interpolating
+user-controlled labels. Rate-limit and cap pending candidates per invitation.
+
+Run as a dedicated unprivileged user. Check architecture, Git, Bubblewrap,
+user namespaces, permissions, disk, port and TLS. Explain how to fix failures.
+Offer a user service where systemd is available and a foreground fallback.
+Explain WSL distribution shutdown and service prerequisites. Never change
+Windows boot policy, install as root or overwrite a paired identity silently.
+
+The daemon generates a local key and proves possession over WSS. Show the
+same key fingerprint on the machine and in the wizard. An administrator
+approves that exact candidate after comparing fingerprints. A copied command
+alone cannot grant execution. Bind the signed challenge to installation,
+workspace, invitation, candidate key, expiry and origin. Atomically verify
+pending state, consume the invitation and persist the approved device.
+Reject replay, expiry, cancellation and stale replacements. Reconnect with
+the same key after lost delivery. Standalone invitation auth remains separate.
+
+Use a unique persistent mapping from installation, workspace and device
+to the managed profile ID. At approval, record the intended owner, display
+name and pending state. Reconcile using a stable idempotency key through
+the task service's existing profile validation and ownership checks. Commit
+profile creation and mapping atomically in the host store. Recover a lost
+response by reading the mapping. A failed save shows Retry without re-pairing.
+Check revocation again before exposing the profile. Never recreate a
+deliberately deleted profile automatically. Pre-fill the device name and
+resolve collisions without matching devices by label. Keep private ownership
+and single-workspace scope. Never widen use through the generic editor.
+
+## Operations
+
+Join relay state and authorized profile data on stable identity. Return
+bounded device name, last contact, platform, version, compatibility,
+allocation and cleanup state. Report available agent tools from an
+allowlisted presence check without running arbitrary commands. Use existing
+GitLab connection metadata and authorization for a redacted status and
+settings link. Preserve PAT and local approval. Missing evidence means
+unreported, never healthy. Do not collect repository contents, credentials,
+environment variables or terminal output for inventory.
+
+Refresh the visible page on focus and every 15 seconds. Poll a pending
+invitation every two seconds until a terminal result or expiry. Cancel on
+unmount and discard late responses after workspace changes. Preserve the last
+successful list with a stale marker on failure. Recheck authority, epoch and
+capacity on dispatch. Never rely on a green status indicator for admission.
+Use existing task selectors and profiles. Reject unavailable selections
+with reasons. Keep previously bound profiles addressable for cleanup.
+
+Show the local workspace path, fresh home, shared host network and 120-second
+disconnection grace period. Explain that process shutdown preserves edits and
+requires local file cleanup. Rename changes only the label. Confirm revocation
+with device name and active work impact. Persist denial before disconnection,
+invalidate grants, block new work, and show cleanup pending until confirmed.
+Keep revoked history and the existing signed absence procedure. Audit actor,
+workspace, IDs, state changes and sanitized outcomes. Never log invitation
+material, signed payloads, secrets or high-cardinality identifiers as metrics.
+
+On desktop use a list and details panel with a step dialog. On phones use
+stacked cards, full-screen steps and a confirmation sheet. Keep one scrolling
+body, safe-area actions, keyboard navigation, focus return, announced status,
+wrapped commands and touch targets of at least 44 px on coarse pointers.
+Translate all copy including worker-specific descriptions. Keep generic
+plugin fields for other providers. Expose raw IDs only in diagnostic details.
 
 ## Enrollment
 
-Start one relay per installation behind TLS with WebSocket upgrade support.
+For standalone mode start one relay per installation behind TLS with WebSocket upgrade support.
 Its operator CLI uses a local owner-only Unix socket. Use a private single-user
 workspace with all dispatchers trusted to execute code on the worker. The SDK
 request context has no initiating user ID. A workspace binding cannot enforce
@@ -64,7 +207,7 @@ only redacted IDs, state transitions, last contact and error codes in diagnostic
 ## Placement and transport
 
 Declare a binary executor_provider v1 with key worker, secrets capability and
-a scalar worker_id profile. Use plugin settings for the operator-pinned HTTPS
+a scalar worker_id profile. In standalone mode use plugin settings for the operator-pinned HTTPS
 relay origin and plugin vault for its credential. Bind the credential to that
 origin and installation, reject redirects and read the origin and token from one secret setting.
 Attach, inspect and resolve receive no profile secrets. Reopen the vault after
@@ -75,8 +218,8 @@ ValidateExecutorProfile checks configuration without allocating. Resolve workspa
 when reserving or recovering an operation. Cross-check any populated workspace
 field. Subsequent requests use persisted worker_id and workspace_id in the
 resource descriptor and match the complete allocation identity in SQLite.
-Reject missing authority. Reuse the existing profile editor and task selector.
-No new UI bundle. Fail closed on admission or transport errors.
+Reject missing authority. Keep worker selection in the host UI and retain
+the existing task selector. Fail closed on admission or transport errors.
 
 ProvisionExecutorEnvironment atomically reserves the single worker slot for
 the operation ID and input digest. Bind it to the installation, workspace,
@@ -135,6 +278,8 @@ does not restore device access. Require positive evidence before reporting
 absence. Remove the staged helper after confirmed cleanup. Keep directories for explicit local retention management.
 
 ## Related decisions
+
+- [Host-managed enrollment](../../../decisions/2026-12-17-managed-worker-relay.md)
 
 - [Outbound worker transport](../../../decisions/2026-12-17-registered-worker-relay.md)
 - [Remote executor plugin boundary](../../../decisions/2026-09-26-remote-executor-plugin-boundary.md)

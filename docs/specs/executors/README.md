@@ -39,6 +39,7 @@ from actual execution, including retained workers and authorized Stop.
 
 
 - [Remote executor plugins](requirements/remote-executor-plugins.md)
+- [Registered workers and administration](requirements/registered-worker.md)
 - [Agent survival across a backend restart](requirements/agent-survival-across-restart.md)
 - [Survived session state and capability gating](requirements/agent-survival-session-state.md)
 - [Standalone control-server ownership](requirements/standalone-control-server-ownership.md)
@@ -65,6 +66,7 @@ from actual execution, including retained workers and authorized Stop.
 
 
 - [Remote executor plugins](system-design/remote-executor-plugins.md)
+- [Registered workers and administration](system-design/registered-worker.md)
 - [Agent survival across a backend restart Part 1](system-design/agent-survival-across-restart-01.md)
 - [Agent survival across a backend restart Part 2](system-design/agent-survival-across-restart-02.md)
 - [Agent survival across a backend restart Part 3](system-design/agent-survival-across-restart-03.md)

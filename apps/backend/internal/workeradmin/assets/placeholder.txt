@@ -1,0 +1,1 @@
+Managed worker artifacts are generated for supported hosts by make build-kandev.

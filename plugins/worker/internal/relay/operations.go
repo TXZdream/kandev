@@ -76,7 +76,7 @@ func (r *Relay) ServeHTTP(w http.ResponseWriter, q *http.Request) {
 		json.NewEncoder(w).Encode(result)
 		return
 	}
-	r.proxy(w, q)
+	r.ProxySession(w, q)
 }
 
 func (r *Relay) session(id string) *yamux.Session {
@@ -187,7 +187,7 @@ func (r *Relay) grant(a wire.Request, s *yamux.Session) (wire.Response, error) {
 	return out, e
 }
 
-func (r *Relay) proxy(w http.ResponseWriter, q *http.Request) {
+func (r *Relay) ProxySession(w http.ResponseWriter, q *http.Request) {
 	r.mu.Lock()
 	var id, h string
 	var port int

@@ -410,14 +410,15 @@ type UpdateExecutorRequest struct {
 
 // CreateExecutorProfileRequest contains the data for creating an executor profile
 type CreateExecutorProfileRequest struct {
-	OwnerUserID   string                 `json:"owner_user_id,omitempty"`
-	ExecutorID    string                 `json:"executor_id"`
-	Name          string                 `json:"name"`
-	McpPolicy     string                 `json:"mcp_policy"`
-	Config        map[string]string      `json:"config,omitempty"`
-	PrepareScript string                 `json:"prepare_script"`
-	CleanupScript string                 `json:"cleanup_script"`
-	EnvVars       []models.ProfileEnvVar `json:"env_vars,omitempty"`
+	ManagedWorkerProfileID string                 `json:"-"`
+	OwnerUserID            string                 `json:"owner_user_id,omitempty"`
+	ExecutorID             string                 `json:"executor_id"`
+	Name                   string                 `json:"name"`
+	McpPolicy              string                 `json:"mcp_policy"`
+	Config                 map[string]string      `json:"config,omitempty"`
+	PrepareScript          string                 `json:"prepare_script"`
+	CleanupScript          string                 `json:"cleanup_script"`
+	EnvVars                []models.ProfileEnvVar `json:"env_vars,omitempty"`
 }
 
 // UpdateExecutorProfileRequest contains the data for updating an executor profile

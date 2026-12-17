@@ -18,6 +18,7 @@ FROM golang:1.26-bookworm AS go-builder
 WORKDIR /build/apps/backend
 
 COPY pluginsdk/ /build/pluginsdk/
+COPY plugins/worker/ /build/plugins/worker/
 COPY apps/backend/go.mod apps/backend/go.sum ./
 RUN go mod download
 

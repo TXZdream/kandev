@@ -134,6 +134,7 @@ export function ExecutorProfilesCard({
   const executor = executors.find((item) => item.id === executorId);
   const isPluginExecutor = executor?.type === "plugin_remote";
   const provider = executor?.provider;
+  const authEnabled = useAppStore((s) => s.auth.mode === "enabled");
   const providerUnavailable = executorProviderUnavailableReason(provider, isPluginExecutor, t);
   const providerName = localizedExecutorProviderMessage(
     provider,
@@ -176,7 +177,11 @@ export function ExecutorProfilesCard({
           title={title ?? providerName}
           description={description ?? providerDescription}
           actionLabel={t("executors:add")}
-          onCreate={() => setDialogOpen(true)}
+          onCreate={() =>
+            authEnabled && provider?.identity === "plugin:kandev-plugin-worker:worker"
+              ? router.push("/settings/workers")
+              : setDialogOpen(true)
+          }
           disabled={Boolean(providerUnavailable)}
         />
         <CardContent>

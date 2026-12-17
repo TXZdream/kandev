@@ -414,6 +414,9 @@ func (s *Service) ExecutorProviderProfileForLaunch(ctx context.Context, profileI
 	if err != nil || environment == nil || environment.OwnershipGeneration <= 0 {
 		return nil, fmt.Errorf("%w: plugin executor environment ownership is unavailable", ErrExecutorProviderUnavailable)
 	}
+	if err := s.checkWorkerWorkspace(ctx, environment.TaskID, profile); err != nil {
+		return nil, err
+	}
 	scope, err := s.workerScope(ctx, environment.TaskID, profile.ID)
 	if err != nil {
 		return nil, err
@@ -668,6 +671,9 @@ func (s *Service) createPluginExecutorProfile(ctx context.Context, executor *mod
 	profile := &models.ExecutorProfile{
 		ID: newExecutorProfileID(), ExecutorID: executor.ID, Name: req.Name, OwnerUserID: req.OwnerUserID,
 		McpPolicy: req.McpPolicy, PrepareScript: "", CleanupScript: "",
+	}
+	if req.ManagedWorkerProfileID != "" && provider.Identity == WorkerIdentity {
+		profile.ID = req.ManagedWorkerProfileID
 	}
 	config, created, err := s.normalizePluginExecutorProfileConfig(ctx, *provider, profile.ID, nil, req.Config)
 	if err != nil {

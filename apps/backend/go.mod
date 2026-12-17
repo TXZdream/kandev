@@ -160,3 +160,7 @@ require (
 )
 
 replace github.com/kdlbs/kandev/pluginsdk => ../../pluginsdk
+
+require github.com/kdlbs/kandev/plugins/worker v0.0.0
+
+replace github.com/kdlbs/kandev/plugins/worker => ../../plugins/worker

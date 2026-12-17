@@ -60,6 +60,7 @@ const SEGMENT_LABEL_KEYS: Record<string, string> = {
   "data-storage": "system:navDataStorage",
   executor: "common:executor",
   units: "settings:navUnits",
+  workers: "executors:workerTitle",
   executors: "common:executors",
   "external-mcp": "common:externalMcp",
   "executor-policy": "system:executorPolicyTitle",

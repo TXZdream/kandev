@@ -3336,6 +3336,8 @@ func buildHTTPServer(
 	// stores. This preserves the actionable persistence_unavailable 503 when
 	// auth is enabled and the database is unhealthy.
 	router.Use(requiredPersistenceMiddleware(requiredHealth))
+	workers := newWorkerAdministration(cfg, services, addCleanup)
+	workers.MountTransport(router)
 	// Opt-in authentication. In disabled mode it only injects the synthetic
 	// single-user identity (behavior unchanged).
 	router.Use(authhttpmw.Middleware(services.Auth))
@@ -3343,6 +3345,7 @@ func buildHTTPServer(
 	// groups (jira/gitlab/github/...), which resolve a caller-supplied
 	// workspace_id with no gate of their own. No-op when auth is disabled.
 	router.Use(integrationWorkspaceScopeMiddleware(services.Auth, services.Task))
+	workers.MountAdmin(router)
 
 	secretsSvc := secrets.NewService(userSecretStore, log)
 	secretsSvc.SetAuthEnabled(func() bool { return cfg.Features.Auth })

@@ -1,4 +1,5 @@
 import { useTranslation } from "react-i18next";
+import Link from "@/components/routing/app-link";
 import { Button } from "@kandev/ui/button";
 import { Select, SelectTrigger, SelectContent, SelectItem, SelectValue } from "@kandev/ui/select";
 import type { useWorkerConnection } from "@/hooks/domains/gitlab/use-worker-connection";
@@ -22,6 +23,9 @@ export function WorkerConnection({ worker }: { worker: ReturnType<typeof useWork
   return (
     <div className="space-y-2" data-testid="gitlab-worker-policy">
       <p className="text-xs text-muted-foreground">{t("gitlab:workerPrivacy")}</p>
+      <Link href="/settings/workers" className="inline-block text-sm underline">
+        {t("executors:workerTitle")}
+      </Link>
       <Select value={profile} onValueChange={worker.select}>
         <SelectTrigger
           aria-label={t("gitlab:workerMethod")}

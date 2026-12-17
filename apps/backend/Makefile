@@ -266,7 +266,18 @@ build-runtime: build-agentctl build-agentctl-remote build-kandev
 ## Build the native kandev binary used both by runtime bundles and by the
 ## copied make-dev launcher. Keep this separate from build-runtime so the
 ## launcher prebuild does not pull in agentctl helpers it does not use yet.
-build-kandev:
+# Only the Linux amd64 host distribution embeds the local worker toolchain.
+.PHONY: managed-worker-assets
+managed-worker-assets:
+ifeq ($(shell $(GO) env GOOS)-$(shell $(GO) env GOARCH),linux-amd64)
+	$(MAKE) -C ../../plugins/worker all
+	@mkdir -p internal/workeradmin/assets
+	cp ../../plugins/worker/dist/kandev-worker internal/workeradmin/assets/worker.bin
+	cp ../../plugins/worker/dist/kandev-plugin-worker-0.3.0.tar.gz internal/workeradmin/assets/provider.tar.gz
+	sha256sum ../../plugins/worker/dist/stage/server/plugin-linux-amd64 | cut -d' ' -f1 > internal/workeradmin/assets/provider.sha256
+endif
+
+build-kandev: managed-worker-assets
 	@echo "Building $(BINARY_NAME)..."
 	@$(call MKDIR,$(BUILD_DIR))
 	$(CGO_LOCALE) $(CGO_PREFIX) $(GO) build -trimpath $(GOFLAGS) -tags fts5 -ldflags "$(LDFLAGS)" -o $(BUILD_DIR)/$(BINARY_NAME)$(EXE) ./cmd/kandev

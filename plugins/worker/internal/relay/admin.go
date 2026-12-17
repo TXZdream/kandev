@@ -10,7 +10,7 @@ import (
 )
 
 func (r *Relay) Configure(origin, token string) error {
-	if !wire.ValidOrigin(origin) || len(token) != 64 {
+	if !wire.ValidServer(origin) || len(token) != 64 {
 		return denied
 	}
 	r.origin = origin
