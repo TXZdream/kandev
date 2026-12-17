@@ -10,7 +10,8 @@ type GitLabScope struct {
 	Projects         []string
 }
 type Request struct {
-	GitLab *GitLabScope `json:"worker_gitlab,omitempty"`
+	Native *NativeBinding `json:"native,omitempty"`
+	GitLab *GitLabScope   `json:"worker_gitlab,omitempty"`
 	Identity
 	Action, Handle, Nonce, SHA string
 	Port                       uint32

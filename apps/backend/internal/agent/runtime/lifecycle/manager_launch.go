@@ -1013,6 +1013,9 @@ func (m *Manager) applyLocalRuntimeCommand(
 	resumingNativeConversation bool,
 ) (*acpcompat.AuthPolicy, map[string]string, []string, []string, error) {
 	if runtime != agentruntime.RuntimeStandalone {
+		if nativeAntigravity(req, agentConfig) {
+			return workerAntigravityCommand(agentConfig, args, continueArgs)
+		}
 		if acpcompat.IsAntigravity(agentConfig.ID()) {
 			args = antigravityruntime.FilterDangerouslySkipPermissions(args, false)
 			continueArgs = antigravityruntime.FilterDangerouslySkipPermissions(continueArgs, false)

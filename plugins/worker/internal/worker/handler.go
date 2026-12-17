@@ -7,6 +7,7 @@ import (
 	"encoding/json"
 	"fmt"
 	"github.com/kdlbs/kandev/plugins/worker/internal/connector"
+	"github.com/kdlbs/kandev/plugins/worker/internal/native"
 	sdk "github.com/kdlbs/kandev/pluginsdk"
 	"io"
 	"net"
@@ -23,19 +24,29 @@ import (
 )
 
 type Handler struct {
+	native   *native.Manager
 	gitlab   *connector.Connector
 	dir, exe string
 	mu       sync.Mutex
 }
 
 func NewHandler(dir, exe string) *Handler {
-	return &Handler{dir: dir, exe: exe, gitlab: connector.New(dir)}
+	return &Handler{native: native.New(dir), dir: dir, exe: exe, gitlab: connector.New(dir)}
 }
 
 var handle = regexp.MustCompile("^[a-f0-9]{64}$")
 
 func (h *Handler) ServeHTTP(w http.ResponseWriter, q *http.Request) {
 	id := q.Header.Get(wire.Handle)
+	if id == "" && q.URL.Path == "/native" && q.Method == "POST" {
+		var in wire.Auth
+		if json.NewDecoder(http.MaxBytesReader(w, q.Body, 2048)).Decode(&in) != nil {
+			w.WriteHeader(400)
+			return
+		}
+		json.NewEncoder(w).Encode(h.native.Do(q.Context(), in))
+		return
+	}
 	if id == "" && q.URL.Path == "/gitlab" && q.Method == "POST" {
 		var input sdk.WorkerGitLabRequest
 		if json.NewDecoder(http.MaxBytesReader(w, q.Body, 65536)).Decode(&input) != nil {

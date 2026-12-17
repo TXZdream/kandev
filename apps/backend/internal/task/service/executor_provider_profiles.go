@@ -157,7 +157,7 @@ func validatePluginExecutorProfileSchema(provider models.ExecutorProvider, confi
 		return err
 	}
 	for key, value := range config {
-		if _, kandevKey := kandevExecutorProfileKeys[key]; kandevKey {
+		if _, kandevKey := kandevExecutorProfileKeys[key]; kandevKey || workerModeKey(provider, key) {
 			if err := validateKandevExecutorProfileValue(key, value); err != nil {
 				return err
 			}
@@ -272,7 +272,7 @@ func (s *Service) normalizePluginExecutorProfileConfig(
 	}
 	var createdSecrets []string
 	for key, value := range incoming {
-		if _, kandevKey := kandevExecutorProfileKeys[key]; kandevKey {
+		if _, kandevKey := kandevExecutorProfileKeys[key]; kandevKey || workerModeKey(provider, key) {
 			if value == "" {
 				delete(config, key)
 			} else {
@@ -289,6 +289,9 @@ func (s *Service) normalizePluginExecutorProfileConfig(
 			return nil, createdSecrets, err
 		}
 		createdSecrets = append(createdSecrets, created...)
+	}
+	if err := validateWorkerMode(provider, profileID, config); err != nil {
+		return nil, createdSecrets, err
 	}
 	if err := validatePluginExecutorProfileSchema(provider, config); err != nil {
 		return nil, createdSecrets, err
@@ -538,7 +541,7 @@ func publicExecutorProviderConfig(provider models.ExecutorProvider, stored map[s
 	fields, _, _ := executorProviderSchemaFields(provider.ProfileSchema)
 	config := make(map[string]string, len(stored))
 	for key, value := range stored {
-		if _, kandevKey := kandevExecutorProfileKeys[key]; kandevKey || fields[key].secret {
+		if _, kandevKey := kandevExecutorProfileKeys[key]; kandevKey || workerModeKey(provider, key) || fields[key].secret {
 			continue
 		}
 		config[key] = value

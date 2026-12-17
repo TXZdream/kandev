@@ -5,6 +5,15 @@ Run one Kandev session on a paired Linux x86-64 device behind NAT. The Go module
 and relay. The worker opens one outbound WSS connection, verifies the host's agentctl artifact
 and starts it inside Bubblewrap.
 
+## Native sign-in
+
+The managed relay supports native sign-in with the 0.4.0 device binary.
+The provider package stays at 0.3.0. For an existing pairing, stop the idle
+worker, replace only `~/.local/bin/kandev-worker` with the verified
+`dist/kandev-worker` from the matching build and restart it as the same
+user. Keep the device directory. See the [sign-in steps](../../docs/public/executors.md#sign-in-on-a-registered-worker).
+The standalone relay does not offer this management API.
+
 ## Trust and requirements
 
 Use a **private, trusted workspace**. Anyone who can dispatch tasks to that workspace can run code

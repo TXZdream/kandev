@@ -3,6 +3,7 @@ import type { Executor } from "@/lib/types/http";
 import { useTranslation } from "react-i18next";
 import { ApiError, fetchJson } from "@/lib/api/client";
 import { useAppStore } from "@/components/state-provider";
+import { useNativeReadiness } from "./use-worker-native-auth";
 import { listExecutors } from "@/lib/api/domains/settings-api";
 
 export type Machine = {
@@ -100,17 +101,26 @@ export function useWorkerManagement(workspace: string) {
 }
 export type WorkerControls = ReturnType<typeof useWorkerManagement>;
 
+function workerSelection(executors: Executor[], profile: string | null | undefined) {
+  const selected = executors
+    .find(
+      (e) =>
+        e.provider?.identity === "plugin:kandev-plugin-worker:worker" &&
+        e.profiles?.some((p) => p.id === profile),
+    )
+    ?.profiles?.find((p) => p.id === profile);
+  if (!selected) return;
+  return { nativeId: selected.config?.auth_mode === "executor" ? selected.id : "" };
+}
+
 export function useWorkerAvailability(
   workspace: string | null | undefined,
   profile: string | null | undefined,
   executors: Executor[],
+  agent?: { agent_name?: string },
 ) {
   const { t } = useTranslation();
-  const selected = executors.some(
-    (e) =>
-      e.provider?.identity === "plugin:kandev-plugin-worker:worker" &&
-      e.profiles?.some((p) => p.id === profile),
-  );
+  const selected = workerSelection(executors, profile);
   const key = selected && workspace ? workspace : "";
   const [snapshot, setSnapshot] = useState<{ key: string; data: Snapshot }>();
   useEffect(() => {
@@ -136,10 +146,12 @@ export function useWorkerAvailability(
       clearTimeout(timer);
     };
   }, [key]);
+  const readiness = useNativeReadiness(key, selected ? selected.nativeId : "", agent?.agent_name);
   if (!key || snapshot?.key !== key || snapshot.data.mode !== "ready") return;
   const device = snapshot.data.devices?.find((d) => d.profile === profile);
   if (!device) return t("executors:workerPrivate");
   if (device.state === "revoked") return t("gitlab:workerRevoked");
   if (device.busy) return t("executors:workerBusy");
   if (device.state !== "online") return t("gitlab:workerOffline");
+  return readiness;
 }

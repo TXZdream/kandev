@@ -99,6 +99,10 @@ func exerciseWorker(t *testing.T, prefix, runtimePrefix string) {
 	check(r.Configure(srv.URL+prefix, key))
 	dialer := &websocket.Dialer{TLSClientConfig: srv.Client().Transport.(*http.Transport).TLSClientConfig}
 	dir := t.TempDir()
+	if prefix != "" {
+		check(os.WriteFile(filepath.Join(dir, "codex"), []byte("#!/bin/sh\nif [ \"$2\" = status ];then test -e \"$HOME/.codex/proof\";else touch \"$HOME/.codex/proof\";fi\n"), 0700))
+		t.Setenv("PATH", dir+":"+os.Getenv("PATH"))
+	}
 	exe, e := filepath.Abs("../../dist/kandev-worker")
 	check(e)
 	ctx, cancel := context.WithTimeout(t.Context(), 3*time.Minute)
@@ -222,6 +226,23 @@ func exerciseWorker(t *testing.T, prefix, runtimePrefix string) {
 			p.DestroyExecutorEnvironment(ctx, &sdk.DestroyExecutorEnvironmentRequest{Context: c, Resource: h.resource, CleanupClaim: "claim"})
 		}
 	}()
+	if prefix != "" {
+		check(r.Linked("workspace", "admin", id))
+		auth := wire.Auth{Agent: "codex", Action: "login", Attempt: wire.Random()}
+		state, err := r.Auth(ctx, "installation", "workspace", "admin", id, auth)
+		check(err)
+		if state.State != "waiting" {
+			t.Fatal(state.State)
+		}
+		check(cli("login", "--dir", dir, "--attempt", auth.Attempt).Run())
+		auth.Action = "status"
+		state, err = r.Auth(ctx, "installation", "workspace", "admin", id, auth)
+		check(err)
+		if state.State != "ready" {
+			t.Fatal(state.State)
+		}
+		check(r.PrepareNative(ctx, "workspace", "admin", relay.NativeLaunch{Installation: "installation", Device: id, Profile: wire.ProfileID(id), Operation: "op", Agent: "codex-acp", Session: "session", Digest: "digest"}))
+	}
 	_, e = p.ProvisionExecutorEnvironment(ctx, &sdk.ProvisionExecutorEnvironmentRequest{Context: c, Profile: profile, BootstrapJson: fmt.Sprintf(`{"runtime_port":%d,"nonce":"%s","artifact_id":"agentctl","execution_id":"exec","worker_gitlab":{"origin":"%s","revision":"%s","projects":["team/app"]}}`, port, nonce, gitlab.URL, out.Revision)})
 	if e != nil && h.resource != nil {
 		b, _ := os.ReadFile(filepath.Join(dir, h.resource.ResourceHandle, "info"))
@@ -283,6 +304,13 @@ func exerciseWorker(t *testing.T, prefix, runtimePrefix string) {
 	grant, e = resolve(created.Port)
 	check(e)
 	request("/health", "", 200)
+	if prefix != "" {
+		state, err := r.Auth(ctx, "installation", "workspace", "admin", id, wire.Auth{Agent: "codex", Action: "logout"})
+		check(err)
+		if state.State != "busy" {
+			t.Fatal("logout while busy", state.State)
+		}
+	}
 	branches, err := p.WorkerGitLab(ctx, probe)
 	check(err)
 	if string(branches.Data) != `[{"name":"main"}]` {

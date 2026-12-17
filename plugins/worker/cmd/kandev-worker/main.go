@@ -6,6 +6,7 @@ import (
 	"flag"
 	"fmt"
 	"github.com/kdlbs/kandev/plugins/worker/internal/connector"
+	"github.com/kdlbs/kandev/plugins/worker/internal/native"
 	"log"
 	"math/rand/v2"
 	"os"
@@ -48,6 +49,7 @@ func main() {
 	f := flag.NewFlagSet(os.Args[1], flag.ExitOnError)
 	dir := f.String("dir", filepath.Join(home, ".kandev-worker"), "private state directory")
 	origin := f.String("server", "", "HTTPS relay origin")
+	attempt := f.String("attempt", "", "worker login attempt")
 	pairing := f.String("pairing", "", "pairing reference")
 	name := f.String("name", "", "device name")
 	f.Parse(os.Args[2:])
@@ -61,6 +63,11 @@ func main() {
 	ctx, cancel := signal.NotifyContext(context.Background(), os.Interrupt, syscall.SIGTERM)
 	defer cancel()
 	switch os.Args[1] {
+	case "login":
+		if err := native.Login(*dir, *attempt); err != nil {
+			log.Fatal(err)
+		}
+		fmt.Println("Return to Kandev to verify the login.")
 	case "pair":
 		if err := worker.Pair(ctx, *dir, *origin, *name, *pairing, websocket.DefaultDialer, os.Stdout); err != nil {
 			log.Fatal(err)

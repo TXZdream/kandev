@@ -693,5 +693,17 @@
   "workerUnsupported": "Use o servidor Linux x86-64 com o worker incluído.",
   "workerUntil": "Execute em Bash até às {{time}}. Selecione para copiar manualmente.",
   "workerWaiting": "A aguardar ligação…",
-  "workerWsl": "Execute na pasta pessoal Linux do WSL2. Encerrar a distribuição para o worker."
+  "workerWsl": "Execute na pasta pessoal Linux do WSL2. Encerrar a distribuição para o worker.",
+  "nativeTitle": "Início de sessão no worker",
+  "nativeTrust": "Aplica-se a todos os agentes do perfil. Execute apenas tarefas de confiança. Os dados de acesso ficam na máquina.",
+  "nativeSave": "Guarde o perfil para iniciar sessão.",
+  "nativeSignedOut": "Sessão terminada",
+  "nativeReady": "Sessão iniciada",
+  "nativePending": "A aguardar autorização",
+  "nativeInvalid": "Não foi possível verificar a conta. Inicie sessão novamente.",
+  "nativeExpired": "O pedido expirou. Tente novamente.",
+  "nativeUpgrade": "Atualize o worker nesta máquina.",
+  "nativeAgain": "Voltar a iniciar sessão",
+  "nativeConfirm": "Remover o acesso do worker? Os projetos e a sessão pessoal serão mantidos.",
+  "nativeInstructions": "Execute o comando noutro terminal do worker e siga as instruções no navegador. Para um retorno local, use o navegador da máquina e volte para verificar."
 }

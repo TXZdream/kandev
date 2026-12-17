@@ -50,6 +50,7 @@ type userStateCleanupStore interface {
 //     (e.g. proxies checking a plugin's manifest/capabilities without
 //     going through Service's error-wrapping Get).
 type Service struct {
+	nativeWorker                          nativeWorkerResolver
 	filePreviewWorkspaceAuthorizer        func(context.Context, string) error
 	filePreviewPolicies                   *filePreviewPolicies
 	filePreviewBackend                    func(context.Context, string, string, string) (*FilePreviewSource, error)

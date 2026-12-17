@@ -70,7 +70,7 @@ func TestManagedPairing(t *testing.T) {
 		if e != nil {
 			t.Fatal(e)
 		}
-		if len(m) == 1 && m[0].State == "online" && m[0].Version != "" {
+		if len(m) == 1 && m[0].State == "online" && m[0].Version == "0.4.0" {
 			break
 		}
 		select {
@@ -80,6 +80,17 @@ func TestManagedPairing(t *testing.T) {
 			t.Fatal("not online")
 		case <-time.After(time.Millisecond * 20):
 		}
+	}
+	if e = r.Linked("ws", "owner", d.ID); e != nil {
+		t.Fatal(e)
+	}
+	q := managed.Auth{Agent: "agy", Action: "status"}
+	if _, err := r.Auth(ctx, "installation", "ws", "wrong", d.ID, q); err == nil {
+		t.Fatal("cross-owner status")
+	}
+	status, e := r.Auth(ctx, "installation", "ws", "owner", d.ID, q)
+	if e != nil || status.State != "missing" && status.State != "signed_out" {
+		t.Fatal(e, status)
 	}
 	if e = r.Revoke(d.ID); e != nil {
 		t.Fatal(e)

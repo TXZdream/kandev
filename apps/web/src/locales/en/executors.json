@@ -693,5 +693,17 @@
   "workerUnsupported": "Use a Linux x86-64 server build with bundled worker assets.",
   "workerUntil": "Run in Bash before {{time}}. Select the text to copy manually.",
   "workerWaiting": "Waiting for the machine to connect…",
-  "workerWsl": "Run inside the WSL2 Linux home directory. Closing the distribution stops the worker."
+  "workerWsl": "Run inside the WSL2 Linux home directory. Closing the distribution stops the worker.",
+  "nativeTitle": "Worker sign-in",
+  "nativeTrust": "Applies to every agent in this profile. Trusted tasks can use the selected account. Worker logins stay on this device.",
+  "nativeSave": "Save this profile to enable sign-in.",
+  "nativeSignedOut": "Signed out",
+  "nativeReady": "Signed in",
+  "nativePending": "Waiting for authorization",
+  "nativeInvalid": "Could not verify the account. Sign in again.",
+  "nativeExpired": "Sign-in expired. Try again.",
+  "nativeUpgrade": "Update the worker on this device.",
+  "nativeAgain": "Sign in again",
+  "nativeConfirm": "Remove this worker login? This leaves project files and your personal login intact.",
+  "nativeInstructions": "Run this command in another terminal on the worker. Follow the CLI prompts and finish consent in the browser. For a local callback, use a browser on the worker. Return here for verification."
 }

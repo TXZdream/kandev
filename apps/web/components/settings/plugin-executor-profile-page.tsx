@@ -1,5 +1,6 @@
 "use client";
 
+import { WorkerNativeAuth } from "./worker-native-auth";
 import { SecretOptionsStatus } from "./secret-options-status";
 
 import { ExecutorOwnershipCard } from "./executor-ownership";
@@ -176,6 +177,8 @@ function PluginExecutorCredentialsCard({
       <SecretOptionsStatus loading={loading} failed={failed} />
       <RemoteCredentialsCard
         isRemote
+        authMode={form.authMode}
+        baselineAuthMode={baseline.authMode}
         selectedIds={form.remoteCredentials}
         baselineSelectedIds={baseline.remoteCredentials}
         onChange={credentials.setRemoteCredentials}
@@ -225,7 +228,7 @@ function ProfileEditorForm({
           loadError={data.loadError}
           unavailableReason={save.unavailableReason}
         />
-        <ProfileSchemaFields data={data} save={save} />
+        {!data.credentials.form.authMode && <ProfileSchemaFields data={data} save={save} />}
         {save.error && (
           <p role="alert" className="text-sm text-destructive">
             {save.error}
@@ -309,6 +312,13 @@ export function PluginExecutorProfilePage({
         }
         className="min-w-0 disabled:opacity-60"
       >
+        {data.credentials.form.authMode && (
+          <WorkerNativeAuth
+            key={data.currentProfile.id}
+            profile={data.currentProfile}
+            credentials={data.credentials}
+          />
+        )}
         <PluginExecutorCredentialsCard credentials={data.credentials} />
       </fieldset>
       <DeleteProfileDialog

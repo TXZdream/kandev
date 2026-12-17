@@ -231,6 +231,9 @@ func (r *PluginRemoteExecutor) preparePluginExecutorLaunch(ctx context.Context, 
 		return nil, errors.New("plugin executor bootstrap could not be initialized")
 	}
 	operationContext := pluginExecutorRequestContext(ctx, req, profile, operationID, digest)
+	if err := r.prepareNativeWorker(ctx, &pluginExecutorLaunchState{request: req, profile: profile, operationContext: operationContext}); err != nil {
+		return nil, err
+	}
 	inventory := pluginExecutorLaunchInventory(req, profile, operationID, digest)
 	if err := checkpointPluginExecutor(ctx, req, inventory); err != nil {
 		return nil, fmt.Errorf("persist plugin executor allocation intent: %w", err)

@@ -57,6 +57,9 @@ type Manager struct {
 
 func New(base, dir string, registry *plugins.Service, tasks *taskservice.Service, gl *gitlab.Service, enabled, multiTenant bool) *Manager {
 	m := &Manager{origin: strings.TrimRight(base, "/"), dir: filepath.Join(dir, "worker-relay"), registry: registry, tasks: tasks, gitlab: gl, enabled: enabled, multiTenant: multiTenant}
+	if registry != nil {
+		registry.SetNativeWorker(m.prepareNative)
+	}
 	if m.prerequisite() == "" {
 		ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
 		defer cancel()
@@ -257,5 +260,5 @@ var workerDigest = sync.OnceValue(func() string {
 })
 
 func (m *Manager) command(invite string) string {
-	return fmt.Sprintf(`(set -eu; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsS --connect-timeout 15 --max-time 180 --proto '=https' --max-filesize 65536 -o "$f" %s%s/download/install.sh; echo "%s  $f" | sha256sum -c -; bash "$f" %s %s %s)`, m.origin, managed.Prefix, digest(installer), m.origin, invite, workerDigest())
+	return fmt.Sprintf(`(set -eu; f=$(mktemp); trap 'rm -f "$f"' EXIT; curl -fsS --connect-timeout 15 --max-time 180 --proto '=https' --max-filesize 65536 -o "$f" "%s%s/download/install.sh"; echo "%s  $f" | sha256sum -c -; bash "$f" "%s" %s %s)`, m.origin, managed.Prefix, digest(installer), m.origin, invite, workerDigest())
 }

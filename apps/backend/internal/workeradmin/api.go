@@ -16,7 +16,7 @@ var errDenied = errors.New("worker unavailable")
 
 const deviceKey = "worker_id"
 
-type request struct{ ID, Name, Fingerprint, Receipt string }
+type request struct{ ID, Name, Fingerprint, Receipt, Agent, Operation, Attempt string }
 type scope struct{ workspace, owner string }
 
 func (m *Manager) MountAdmin(router *gin.Engine) {
@@ -44,6 +44,10 @@ func (m *Manager) handle(c *gin.Context) {
 	var in request
 	action := c.Param("action")
 	if action != "" && !bindMutation(c, &in) {
+		return
+	}
+	if action == "native" {
+		m.native(c, s, in)
 		return
 	}
 	m.mu.Lock()

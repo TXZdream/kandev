@@ -26,6 +26,7 @@ const PLUGIN_CREDENTIAL_KEYS = [
 ] as const;
 
 export type PluginCredentialForm = {
+  authMode?: "executor" | "managed";
   remoteCredentials: string[];
   configBundleIds: string[];
   agentEnvVars: Record<string, string | null>;
@@ -59,12 +60,25 @@ export function pluginCredentialConfig(form: PluginCredentialForm): Record<strin
     dockerLogMaxFiles: "",
     dockerLogMaxFilesDirty: false,
   });
-  return Object.fromEntries(PLUGIN_CREDENTIAL_KEYS.map((key) => [key, config[key] ?? ""]));
+  const result = Object.fromEntries(PLUGIN_CREDENTIAL_KEYS.map((key) => [key, config[key] ?? ""]));
+  if (form.authMode) result.auth_mode = form.authMode;
+  return result;
 }
 
+export function isManagedWorker(profile: ExecutorProfile) {
+  return (
+    profile.provider?.identity === "plugin:kandev-plugin-worker:worker" &&
+    profile.id.split("-")[2]?.startsWith("5") === true
+  );
+}
+function workerMode(profile: ExecutorProfile): PluginCredentialForm["authMode"] {
+  if (!isManagedWorker(profile)) return undefined;
+  return profile.config?.auth_mode === "executor" ? "executor" : "managed";
+}
 function baselineForm(profile: ExecutorProfile, local: GitIdentityState): PluginCredentialForm {
   const git = getGitIdentityBaseline(profile, local);
   return {
+    authMode: workerMode(profile),
     remoteCredentials: parseRemoteCredentials(profile.config),
     configBundleIds: parseAgentConfigBundles(profile.config),
     agentEnvVars: parseRemoteAuthSecrets(profile.config),
@@ -87,11 +101,14 @@ export function usePluginExecutorCredentials(profile: ExecutorProfile) {
   );
   const [agentEnvVars, setAgentEnvVars] = useState(() => parseRemoteAuthSecrets(profile.config));
 
+  const [authMode, setAuthMode] = useState(() => workerMode(profile));
+  const savedMode = workerMode(profile);
   const resetSelections = useCallback(() => {
+    setAuthMode(savedMode);
     setRemoteCredentials(parseRemoteCredentials(profile.config));
     setConfigBundleIds(parseAgentConfigBundles(profile.config));
     setAgentEnvVars(parseRemoteAuthSecrets(profile.config));
-  }, [profile.config]);
+  }, [profile.config, savedMode]);
   // Reload the draft only when the stored profile changes, so a late local Git
   // identity response cannot overwrite unsaved selections.
   useEffect(resetSelections, [resetSelections]);
@@ -102,6 +119,7 @@ export function usePluginExecutorCredentials(profile: ExecutorProfile) {
   }, [resetSelections, resetGit]);
 
   const form: PluginCredentialForm = {
+    authMode,
     remoteCredentials,
     configBundleIds,
     agentEnvVars,
@@ -121,6 +139,7 @@ export function usePluginExecutorCredentials(profile: ExecutorProfile) {
     config,
     dirty,
     reset,
+    setAuthMode,
     setRemoteCredentials,
     setConfigBundleIds,
     onAgentEnvVarChange: useCallback(

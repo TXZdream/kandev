@@ -24,12 +24,12 @@ func report(origin string) wire.Hello {
 		return wire.Hello{}
 	}
 	var tools []string
-	for _, name := range []string{"codex", "claude", "gemini", "opencode"} {
+	for _, name := range []string{"codex", "claude", "gemini", "opencode", "agy"} {
 		if _, e := exec.LookPath(name); e == nil {
 			tools = append(tools, name)
 		}
 	}
-	return wire.Hello{Version: "0.3.0", Tools: strings.Join(tools, " ")}
+	return wire.Hello{Version: "0.4.0", Tools: strings.Join(tools, " ")}
 }
 
 func pendingKey(dir string) (ed25519.PrivateKey, error) {

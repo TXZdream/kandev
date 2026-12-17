@@ -13,6 +13,9 @@ import (
 
 const Prefix = wire.ManagedPrefix
 
+type Auth = wire.Auth
+type AuthState = wire.AuthState
+type NativeLaunch = relay.NativeLaunch
 type Machine = relay.Machine
 type Pairing = relay.Pairing
 type Server struct {

@@ -111,6 +111,7 @@ func (d *Device) Serve(ctx context.Context, h http.Handler, dialer *websocket.Di
 			return err
 		}
 		defer lock.Close()
+		defer handler.native.Disconnect()
 		if err = syscall.Flock(int(lock.Fd()), syscall.LOCK_EX|syscall.LOCK_NB); err != nil {
 			return err
 		}

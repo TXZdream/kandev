@@ -20,6 +20,8 @@ import (
 
 func encode(a wire.Identity) string { b, _ := json.Marshal(a); return string(b) }
 func (r *Relay) reserve(a wire.Identity) (string, error) {
+	r.authMu.Lock()
+	defer r.authMu.Unlock()
 	if a.Installation == "" || a.Workspace == "" || a.Task == "" || a.Session == "" || a.Execution == "" || a.Environment == "" || a.Operation == "" || a.Digest == "" {
 		return "", denied
 	}
@@ -151,6 +153,13 @@ func (r *Relay) operation(ctx context.Context, a wire.Request, body io.Reader) (
 	case "start", "inspect", "destroy", "lease":
 	default:
 		return out, denied
+	}
+	a.Native = nil
+	if a.Action == "start" {
+		a.Native, e = r.nativeBinding(a.Identity)
+		if e != nil || s != r.session(a.Device) {
+			return out, denied
+		}
 	}
 	ans, e := call(ctx, s, a, body)
 	if e != nil {

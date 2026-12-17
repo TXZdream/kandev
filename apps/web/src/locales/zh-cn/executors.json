@@ -693,5 +693,17 @@
   "workerUnsupported": "请使用包含 Worker 安装包的 Linux x86-64 服务端。",
   "workerUntil": "在 {{time}} 前用 Bash 执行。也可以选中全文手动复制。",
   "workerWaiting": "等待设备连接…",
-  "workerWsl": "在 WSL2 发行版的 Linux 主目录运行。关闭发行版会让设备离线。"
+  "workerWsl": "在 WSL2 发行版的 Linux 主目录运行。关闭发行版会让设备离线。",
+  "nativeTitle": "Worker 原生认证",
+  "nativeTrust": "此选择对该配置的全部智能体生效。任务可以使用对应账号，请只运行可信代码。原生登录信息保存在这台设备上。",
+  "nativeSave": "先保存配置，再登录智能体。",
+  "nativeSignedOut": "未登录",
+  "nativeReady": "已登录",
+  "nativePending": "等待授权",
+  "nativeInvalid": "无法验证账号，请重新登录。",
+  "nativeExpired": "登录已超时，请重试。",
+  "nativeUpgrade": "请先升级这台设备上的 Worker。",
+  "nativeAgain": "重新登录",
+  "nativeConfirm": "清除此 Worker 上的登录信息？项目文件和个人目录里的登录信息会保留。",
+  "nativeInstructions": "在 Worker 设备上另开终端运行下面的命令，跟随提示完成浏览器授权。如果需要本机回调，请用设备上的浏览器。返回此处查看验证结果。"
 }

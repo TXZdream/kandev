@@ -20,6 +20,7 @@ import (
 	"syscall"
 	"time"
 
+	"github.com/kdlbs/kandev/plugins/worker/internal/native"
 	"github.com/kdlbs/kandev/plugins/worker/internal/wire"
 )
 
@@ -201,6 +202,11 @@ func Run() error {
 			args = append(args, "--ro-bind", f, f)
 		}
 	}
+	extra, err := native.Mount(filepath.Dir(dir), a.Native)
+	if err != nil {
+		return err
+	}
+	args = append(args, extra...)
 	if a.GitLab != nil {
 		exe, err := os.Executable()
 		if err != nil {
@@ -215,6 +221,9 @@ func Run() error {
 		}
 		defer closeBridge()
 		args = append(args, "--dir", "/git-tools", "--ro-bind", exe, "/git-tools/git-remote-kandev", "--ro-bind", dir+"/bridge", "/worker-bridge", "--ro-bind", dir+"/bridge/config", "/etc/gitconfig", "--setenv", "PATH", "/git-tools:/usr/local/bin:/usr/bin:/bin", "--setenv", "GITLAB_HOST", a.GitLab.Origin)
+	}
+	if a.Native != nil {
+		args = append(args, "--setenv", "PATH", "/native-bin:/git-tools:/usr/local/bin:/usr/bin:/bin")
 	}
 	args = append(args, "--", "/agentctl", "-port", fmt.Sprint(a.Port))
 	cmd := exec.Command("/usr/bin/bwrap", args...)

@@ -440,6 +440,7 @@ function useDialogSetupData(
     open ? workspaceId : undefined,
     fs.executorProfileId,
     data.executors,
+    agentProfiles.find((p) => p.id === computed.effectiveAgentProfileId),
   );
   const placement = useWorkerPlacementReason(workspaceId, fs, data);
   const workerReason = availability ?? placement;

@@ -9,6 +9,7 @@ import (
 )
 
 const managedSchema = `
+CREATE TABLE IF NOT EXISTS native_ops(op TEXT PRIMARY KEY,device TEXT,session TEXT,digest TEXT,scope TEXT,agent TEXT,generation TEXT,workspace TEXT);
 CREATE TABLE IF NOT EXISTS pairing(id TEXT PRIMARY KEY,workspace TEXT NOT NULL,owner TEXT NOT NULL,expiry INTEGER NOT NULL,name TEXT DEFAULT '',key BLOB,device TEXT UNIQUE,linked INTEGER DEFAULT 0);
 CREATE TABLE IF NOT EXISTS reports(device TEXT PRIMARY KEY,version TEXT,tools TEXT);`
 
@@ -180,7 +181,7 @@ func (r *Relay) report(h wire.Hello) {
 	var tools []string
 	for _, k := range strings.Fields(h.Tools) {
 		switch k {
-		case "codex", "claude", "gemini", "opencode":
+		case "codex", "claude", "gemini", "opencode", "agy":
 			tools = append(tools, k)
 		}
 	}

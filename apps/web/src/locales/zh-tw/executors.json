@@ -693,5 +693,17 @@
   "workerUnsupported": "請使用包含 Worker 安裝包的 Linux x86-64 服務端。",
   "workerUntil": "在 {{time}} 前用 Bash 執行。也可以選中全文手動複製。",
   "workerWaiting": "等待裝置連線…",
-  "workerWsl": "在 WSL2 發行版的 Linux 主目錄執行。關閉發行版會讓裝置離線。"
+  "workerWsl": "在 WSL2 發行版的 Linux 主目錄執行。關閉發行版會讓裝置離線。",
+  "nativeTitle": "Worker 原生驗證",
+  "nativeTrust": "此選擇對該設定的全部代理程式生效。任務可以使用對應帳戶，請只執行可信程式碼。原生登入資訊儲存在這臺裝置上。",
+  "nativeSave": "先儲存設定，再登入代理程式。",
+  "nativeSignedOut": "未登入",
+  "nativeReady": "已登入",
+  "nativePending": "等待授權",
+  "nativeInvalid": "無法驗證帳戶，請重新登入。",
+  "nativeExpired": "登入已超時，請重試。",
+  "nativeUpgrade": "請先升級這臺裝置上的 Worker。",
+  "nativeAgain": "重新登入",
+  "nativeConfirm": "清除此 Worker 上的登入資訊？專案檔案和個人目錄裡的登入資訊會保留。",
+  "nativeInstructions": "在 Worker 裝置上另開終端執行下面的命令，跟隨提示完成瀏覽器授權。如果需要本機回撥，請用裝置上的瀏覽器。返回此處檢視驗證結果。"
 }

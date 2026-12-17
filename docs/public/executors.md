@@ -164,6 +164,29 @@ the worker, request a cleanup challenge in Workers, feed it to
 `~/.local/bin/kandev-worker confirm-stop` and paste the signed response.
 Review local files under `~/.kandev-worker` before deleting any data.
 
+#### Sign in on a registered worker
+
+Managed credentials remain the default. To use a provider account on a
+paired device, install the provider CLI on that machine and ensure the
+worker can find it on its PATH. Use worker 0.4.0 with the built-in relay.
+
+1. From **Workers**, open the device's executor profile. Choose worker
+   native authentication and save. This changes the credential source for
+   all agents on this profile. Git access is configured separately.
+2. Choose **Sign in** for the agent. For Codex, open the provider page and
+   enter the displayed device code. For Antigravity (agy), Claude or Gemini,
+   run the displayed login command in another terminal on that worker as
+   the same Linux user. Follow the CLI prompts. Use a browser on the same
+   machine for local callbacks. Keep the worker running.
+3. Wait for verification before starting a task. If the attempt expires,
+   start a new one. Sign out from the profile while the worker is idle.
+
+Each agent uses its own persistent directory under
+`~/.kandev-worker/native`. Personal logins are separate. Tasks can access
+the selected agent's login and local CLI data. Run only trusted code.
+Switching back to managed credentials leaves the worker login on disk.
+Signing out locally does not revoke tokens at the provider.
+
 #### Use an external relay
 
 Keep a separate HTTPS origin for this mode. Continue using the relay CLI to

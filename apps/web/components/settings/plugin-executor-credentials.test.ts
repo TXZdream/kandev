@@ -12,6 +12,11 @@ const empty: PluginCredentialForm = {
 };
 
 describe("pluginCredentialConfig", () => {
+  it("keeps dormant managed selections in native mode", () => {
+    expect(
+      pluginCredentialConfig({ ...empty, authMode: "executor", remoteCredentials: ["existing"] }),
+    ).toMatchObject({ auth_mode: "executor", remote_credentials: '["existing"]' });
+  });
   it("serializes the selection into Kandev-owned profile keys", () => {
     expect(
       pluginCredentialConfig({

@@ -19,6 +19,7 @@ import (
 )
 
 type Relay struct {
+	authMu        sync.Mutex
 	db            *sql.DB
 	mu            sync.Mutex
 	live          map[string]*yamux.Session

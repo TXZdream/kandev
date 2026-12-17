@@ -693,5 +693,17 @@
   "workerUnsupported": "ワーカーを含む Linux x86-64 版を使用してください。",
   "workerUntil": "{{time}} までに Bash で実行してください。選択してコピーできます。",
   "workerWaiting": "接続を待っています…",
-  "workerWsl": "WSL2 の Linux ホームで実行します。ディストリビューションを終了すると停止します。"
+  "workerWsl": "WSL2 の Linux ホームで実行します。ディストリビューションを終了すると停止します。",
+  "nativeTitle": "ワーカーでログイン",
+  "nativeTrust": "この設定はプロファイル全体に適用されます。信頼できるタスクだけを実行してください。ログイン情報は端末に残ります。",
+  "nativeSave": "設定を保存してからログインしてください。",
+  "nativeSignedOut": "未ログイン",
+  "nativeReady": "ログイン済み",
+  "nativePending": "認証待ち",
+  "nativeInvalid": "アカウントを確認できません。再ログインしてください。",
+  "nativeExpired": "期限が切れました。再試行してください。",
+  "nativeUpgrade": "ワーカーを更新してください。",
+  "nativeAgain": "再ログイン",
+  "nativeConfirm": "ワーカーのログインを削除しますか？プロジェクトと個人のログインは保持されます。",
+  "nativeInstructions": "ワーカーの別の端末で実行し、指示に従ってブラウザで認証してください。ローカル認証には同じ端末のブラウザを使い、ここで結果を確認します。"
 }
