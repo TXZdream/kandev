@@ -1,0 +1,302 @@
+package e2e
+
+import (
+	"context"
+	"encoding/json"
+	"encoding/pem"
+	"fmt"
+	"io"
+	"net"
+	"net/http"
+	"net/http/httptest"
+	"os"
+	"os/exec"
+	"path/filepath"
+	"strings"
+	"sync/atomic"
+	"testing"
+	"time"
+
+	"github.com/gorilla/websocket"
+	"github.com/hashicorp/go-hclog"
+	hc "github.com/hashicorp/go-plugin"
+	"github.com/kdlbs/kandev/plugins/worker/internal/relay"
+	"github.com/kdlbs/kandev/plugins/worker/internal/wire"
+
+	sdk "github.com/kdlbs/kandev/pluginsdk"
+)
+
+type host struct {
+	sdk.Host
+	sdk.ExecutorProviderHostAPI
+	credential string
+	resource   *sdk.ExecutorResourceDescriptor
+}
+
+type reader struct{ sdk.TaskReader }
+
+func (reader) Get(context.Context, string) (*sdk.Task, error) {
+	return &sdk.Task{ID: "task", WorkspaceID: "workspace"}, nil
+}
+
+func (h *host) Tasks() sdk.TaskReader { return reader{} }
+func (h *host) GetConfig(context.Context) (map[string]any, error) {
+	return map[string]any{"credential": h.credential}, nil
+}
+
+func (h *host) ExecutorProvider() sdk.ExecutorProviderHostAPI { return h }
+func (h *host) CheckpointExecutorResource(_ context.Context, q *sdk.CheckpointExecutorResourceRequest) (*sdk.CheckpointExecutorResourceResponse, error) {
+	h.resource = q.Resource
+	return &sdk.CheckpointExecutorResourceResponse{Accepted: true}, nil
+}
+
+func (h *host) ReadExecutorRuntimeArtifact(_ context.Context, _ *sdk.ReadExecutorRuntimeArtifactRequest, send func(*sdk.ExecutorRuntimeArtifactChunk) error) error {
+	b, e := os.ReadFile("../../../../apps/backend/bin/agentctl")
+	if e != nil {
+		return e
+	}
+	digest := wire.Sum(b)
+	for off, i := 0, 0; off < len(b); i++ {
+		end := min(off+sdk.MaxExecutorRuntimeArtifactChunkBytes, len(b))
+		if e := send(&sdk.ExecutorRuntimeArtifactChunk{ArtifactId: "agentctl", Version: "sha256:" + digest, ChunkIndex: uint32(i), Data: b[off:end], TotalSizeBytes: uint64(len(b)), Sha256: digest, Final: end == len(b)}); e != nil {
+			return e
+		}
+		off = end
+	}
+	return nil
+}
+
+func TestRegisteredWorker(t *testing.T) {
+	if os.Getenv("KANDEV_WORKER_E2E") != "1" {
+		t.Skip("set KANDEV_WORKER_E2E=1 after building worker and agentctl")
+	}
+	check := func(e error) {
+		t.Helper()
+		if e != nil {
+			t.Fatal(e)
+		}
+	}
+	cloud := t.TempDir()
+	r, e := relay.Open(cloud)
+	check(e)
+	defer func() { r.Close() }()
+	var current atomic.Pointer[relay.Relay]
+	current.Store(r)
+	srv := httptest.NewTLSServer(http.HandlerFunc(func(w http.ResponseWriter, q *http.Request) { current.Load().ServeHTTP(w, q) }))
+	defer srv.Close()
+	key := wire.Random()
+	check(r.Configure(srv.URL, key))
+	dialer := &websocket.Dialer{TLSClientConfig: srv.Client().Transport.(*http.Transport).TLSClientConfig}
+	dir := t.TempDir()
+	exe, e := filepath.Abs("../../dist/kandev-worker")
+	check(e)
+	ctx, cancel := context.WithTimeout(t.Context(), time.Minute)
+	defer cancel()
+	tok, e := r.Invite("workspace")
+	check(e)
+	ca := filepath.Join(dir, "ca.pem")
+	check(os.WriteFile(ca, pem.EncodeToMemory(&pem.Block{Type: "CERTIFICATE", Bytes: srv.Certificate().Raw}), 0600))
+	cli := func(args ...string) *exec.Cmd {
+		cmd := exec.CommandContext(ctx, exe, args...)
+		cmd.Env = append(os.Environ(), "SSL_CERT_FILE="+ca)
+		cmd.Stderr = os.Stderr
+		return cmd
+	}
+	register := cli("register", "--dir", dir, "--server", srv.URL, "--name", "laptop")
+	register.Stdin = strings.NewReader(tok + "\n")
+	result, e := register.Output()
+	check(e)
+	id := strings.TrimSpace(string(result))
+	connect := func() func() {
+		cmd := cli("run", "--dir", dir)
+		check(cmd.Start())
+		done := make(chan error, 1)
+		go func() { done <- cmd.Wait() }()
+		for {
+			w := httptest.NewRecorder()
+			r.Admin(w, httptest.NewRequest("POST", "/list", nil))
+			if strings.Contains(w.Body.String(), "online") || strings.Contains(w.Body.String(), "busy") {
+				break
+			}
+			select {
+			case e := <-done:
+				t.Fatal(e)
+			case <-time.After(10 * time.Millisecond):
+			}
+		}
+		return func() { check(cmd.Process.Signal(os.Interrupt)); check(<-done) }
+	}
+	disconnect := connect()
+	h := &host{credential: srv.URL + "#" + key}
+	check(exec.Command("tar", "xzf", "../../dist/kandev-plugin-worker-0.1.0.tar.gz", "-C", dir, "server/plugin-linux-amd64").Run())
+	start := func() (*hc.Client, *sdk.RemotePlugin) {
+		cmd := exec.Command(filepath.Join(dir, "server/plugin-linux-amd64"))
+		cmd.Env = append(os.Environ(), "SSL_CERT_FILE="+ca)
+		client := hc.NewClient(&hc.ClientConfig{HandshakeConfig: sdk.Handshake, Plugins: map[string]hc.Plugin{sdk.PluginMapKey: &sdk.GRPCPlugin{Host: h}}, AllowedProtocols: []hc.Protocol{hc.ProtocolGRPC}, AutoMTLS: true, Cmd: cmd, Logger: hclog.NewNullLogger()})
+		t.Cleanup(client.Kill)
+		rpc, e := client.Client()
+		check(e)
+		raw, e := rpc.Dispense(sdk.PluginMapKey)
+		check(e)
+		remote := raw.(*sdk.RemotePlugin)
+		for range 100 {
+			if _, e = remote.ValidateExecutorProfile(ctx, &sdk.ValidateExecutorProfileRequest{Profile: &sdk.ExecutorProfileSnapshot{Config: map[string]string{"worker_id": id}}}); e == nil {
+				return client, remote
+			}
+			time.Sleep(20 * time.Millisecond)
+		}
+		t.Fatal(e)
+		return nil, nil
+	}
+	client, p := start()
+	c := &sdk.ExecutorProviderRequestContext{ProviderKey: "worker", ContractVersion: 1, InstallationId: "installation", TaskId: "task", SessionId: "session", OperationId: "op", ExecutionId: "exec", InputDigest: "digest", EnvironmentId: "env", EnvironmentGeneration: 1}
+	listener, e := net.Listen("tcp", "127.0.0.1:0")
+	check(e)
+	port := listener.Addr().(*net.TCPAddr).Port
+	listener.Close()
+	nonce := wire.Random()
+	profile := &sdk.ExecutorProfileSnapshot{Config: map[string]string{"worker_id": id}}
+	defer func() {
+		if h.resource != nil {
+			p.DestroyExecutorEnvironment(ctx, &sdk.DestroyExecutorEnvironmentRequest{Context: c, Resource: h.resource, CleanupClaim: "claim"})
+		}
+	}()
+	_, e = p.ProvisionExecutorEnvironment(ctx, &sdk.ProvisionExecutorEnvironmentRequest{Context: c, Profile: profile, BootstrapJson: fmt.Sprintf(`{"runtime_port":%d,"nonce":"%s","artifact_id":"agentctl","execution_id":"exec"}`, port, nonce)})
+	if e != nil && h.resource != nil {
+		b, _ := os.ReadFile(filepath.Join(dir, h.resource.ResourceHandle, "info"))
+		t.Log("bootstrap info", string(b))
+	}
+	check(e)
+	resolve := func(n int) (string, error) {
+		a, e := p.ResolveExecutorConnection(ctx, &sdk.ResolveExecutorConnectionRequest{Context: c, Resource: h.resource, Purpose: "agentctl", RuntimePort: uint32(n)})
+		if e != nil {
+			return "", e
+		}
+		return a.Lease.HttpHeaders[wire.Lease], nil
+	}
+	grant, e := resolve(port)
+	check(e)
+	if _, e = resolve(1); e == nil {
+		t.Fatal("unrelated port")
+	}
+	var token, instance string
+	request := func(path, body string, code int) []byte {
+		method := "GET"
+		if body != "" {
+			method = "POST"
+		}
+		q, e := http.NewRequestWithContext(ctx, method, srv.URL+path, strings.NewReader(body))
+		check(e)
+		q.Header.Set(wire.Lease, grant)
+		q.Header.Set("Content-Type", "application/json")
+		if token != "" {
+			q.Header.Set("Authorization", "Bearer "+token)
+		}
+		if instance != "" {
+			q.Header.Set("X-Instance-ID", instance)
+		}
+		resp, e := srv.Client().Do(q)
+		check(e)
+		defer resp.Body.Close()
+		b, e := io.ReadAll(resp.Body)
+		check(e)
+		if resp.StatusCode != code {
+			t.Fatalf("%s status %d: %.200s", path, resp.StatusCode, b)
+		}
+		return b
+	}
+	var auth struct{ Token string }
+	check(json.Unmarshal(request("/auth/handshake", `{"nonce":"`+nonce+`"}`, 200), &auth))
+	token = auth.Token
+	workspace := filepath.Join(dir, h.resource.ResourceHandle, "workspace")
+	check(exec.Command("cp", "../../../../apps/backend/bin/mock-agent", filepath.Join(workspace, "mock-agent")).Run())
+	var created struct {
+		ID   string
+		Port int
+	}
+	check(json.Unmarshal(request("/api/v1/instances", `{"workspace_path":"/workspace","agent_command":"/workspace/mock-agent","agent_type":"mock-agent","auto_start":true,"protocol":"acp"}`, 201), &created))
+	instance = created.ID
+	grant, e = resolve(created.Port)
+	check(e)
+	request("/health", "", 200)
+	request("/api/v1/shell/start", "{}", 200)
+	request("/api/v1/workspace/file/create", `{"path":"proof.txt"}`, 200)
+
+	if _, e := os.Stat(filepath.Join(workspace, "proof.txt")); e != nil {
+		t.Fatal(e)
+	}
+	check(exec.Command("git", "init", "-q", workspace).Run())
+	request("/api/v1/git/status?fresh=true", "", 200)
+	headers := http.Header{}
+	headers.Set(wire.Lease, grant)
+	headers.Set("Authorization", "Bearer "+token)
+	headers.Set("X-Instance-ID", instance)
+	ws, _, e := dialer.DialContext(ctx, "wss"+srv.URL[5:]+"/api/v1/workspace/stream", headers)
+	check(e)
+	ws.Close()
+	ws, _, e = dialer.DialContext(ctx, "wss"+srv.URL[5:]+"/api/v1/agent/stream?stage=1", headers)
+	check(e)
+	ws.Close()
+	disconnect()
+	for {
+		w := httptest.NewRecorder()
+		r.Admin(w, httptest.NewRequest("POST", "/list", nil))
+		if strings.Contains(w.Body.String(), "offline") {
+			break
+		}
+		if ctx.Err() != nil {
+			t.Fatal("not offline")
+		}
+		time.Sleep(10 * time.Millisecond)
+	}
+	r.Close()
+	r, e = relay.Open(cloud)
+	check(e)
+	check(r.Configure(srv.URL, key))
+	current.Store(r)
+	disconnect = connect()
+	defer disconnect()
+	request("/health", "", 403)
+	client.Kill()
+	_, p = start()
+	recovered, e := p.RecoverExecutorOperation(ctx, &sdk.RecoverExecutorOperationRequest{Context: c, Profile: profile})
+	check(e)
+	if recovered.GetResource().GetResourceHandle() != h.resource.ResourceHandle {
+		t.Fatal("lost handle")
+	}
+	_, e = p.AttachExecutorEnvironment(ctx, &sdk.AttachExecutorEnvironmentRequest{Context: c, Resource: h.resource, ExpectedRuntimeIdentity: "exec"})
+	check(e)
+	grant, e = resolve(created.Port)
+	check(e)
+	request("/health", "", 200)
+	if _, e := os.Stat(filepath.Join(workspace, "proof.txt")); e != nil {
+		t.Fatal(e)
+	}
+	past := time.Now().Add(-3 * time.Minute)
+	check(os.Chtimes(filepath.Join(dir, h.resource.ResourceHandle, "heartbeat"), past, past))
+	for {
+		result, e := p.InspectExecutorEnvironment(ctx, &sdk.InspectExecutorEnvironmentRequest{Context: c, Resource: h.resource})
+		check(e)
+		if result.State == "terminated" {
+			break
+		}
+		if ctx.Err() != nil {
+			t.Fatal("worker did not expire")
+		}
+		time.Sleep(50 * time.Millisecond)
+	}
+	if _, e = p.AttachExecutorEnvironment(ctx, &sdk.AttachExecutorEnvironmentRequest{Context: c, Resource: h.resource, ExpectedRuntimeIdentity: "exec"}); e == nil {
+		t.Fatal("expired runtime reattached")
+	}
+	for range 2 {
+		out, e := p.DestroyExecutorEnvironment(ctx, &sdk.DestroyExecutorEnvironmentRequest{Context: c, Resource: h.resource, CleanupClaim: "claim"})
+		check(e)
+		if !out.ConfirmedAbsent {
+			t.Fatal("not stopped")
+		}
+	}
+	request("/health", "", 403)
+	if _, e := os.Stat(filepath.Join(workspace, "proof.txt")); e != nil {
+		t.Fatal(e)
+	}
+}

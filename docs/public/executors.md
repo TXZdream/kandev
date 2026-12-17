@@ -119,6 +119,41 @@ While recovery is still running, a launch or resume is refused with a retryable 
 
 Remote environments need outbound access to the Kandev API. Set `githubCredentialBroker.publicBaseUrl` (or `KANDEV_GITHUB_CREDENTIAL_BROKER_PUBLIC_BASE_URL`) to a non-local HTTPS URL of this Kandev; plugin launches fail without it. Plugin-managed profiles keep their existing credential interface and do not expose the built-in authentication-mode selector. Kandev copies the selected agent authentication files into the environment and passes selected secrets as agent environment variables; selected portable configuration bundles are non-auth files and remain independent. When the profile sets both a Git name and email, Kandev writes them to the same effective global Git configuration that the agent uses, before the agent starts. Providers return short-lived HTTPS connection leases for agentctl. Do not place provider credentials in endpoint URLs, task metadata, or resource state. See [Authoring plugins](plugins-authoring.md#remote-executor-providers) and the [plugin manifest reference](plugins-manifest.md#remote-executor-providers).
 
+### Pair a registered worker
+
+The optional Registered Worker plugin lets a private workspace run one session
+on a Linux x86-64 machine behind NAT. The worker opens an outbound WebSocket
+over TLS. Kandev and the relay must have separate reachable HTTPS origins.
+
+Use a dedicated unprivileged account on a trusted machine. The session has a
+private filesystem view with read-only access to `/usr` and shares the worker's
+network, including localhost. Anyone who can dispatch to this workspace can
+run code there. The relay handles session data and must be trusted.
+
+1. From a Linux amd64 source checkout, run `make -C plugins/worker`. Upload the
+   archive from `plugins/worker/dist/` under **Settings > Plugins**.
+2. Copy `worker-relay` to the cloud host. In a private persistent directory, run
+   `./worker-relay init --origin https://relay.example.org` with your relay origin,
+   then run `./worker-relay serve`. Proxy HTTPS and WebSocket traffic to
+   `127.0.0.1:9080`. Permit uploads up to 256 MiB. Paste the contents of
+   `relay-data/credential` into the plugin's **Relay credential** field.
+3. In the same directory, run `./worker-relay invite --workspace WORKSPACE_ID`.
+   The invitation expires after ten minutes and can be used once.
+4. On the worker, install Bubblewrap, Git and your agent CLI under `/usr`.
+   Copy `kandev-worker` there and run
+   `./kandev-worker register --server https://relay.example.org --name laptop`.
+   Enter the invitation when prompted and keep `./kandev-worker run` running.
+5. Run `./worker-relay list` on the cloud host. Copy the online worker ID into
+   a **Registered Worker** profile in **Settings > Executors** and select that
+   profile in **New Task**.
+
+The worker uses a fresh home directory. Configure credentials in Kandev.
+The supervisor stops the runtime after 120 seconds without relay renewals.
+Edits remain under `~/.kandev-worker/<handle>/workspace`. Complete cleanup
+before revoking a device with `./worker-relay revoke DEVICE_ID` where possible.
+For offline cleanup, use the signed receipt procedure in the source checkout's
+`plugins/worker/README.md`.
+
 ## Create and select a profile
 
 Open **Settings > Executors**, then choose **Local**, **Worktree**, **Docker**, **Kubernetes**, **Sprites.dev**, **Remote Docker**, or **SSH** under **Create New Profile**. Local and Worktree profiles already exist in a new database.
