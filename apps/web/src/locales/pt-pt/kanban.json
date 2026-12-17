@@ -1,5 +1,10 @@
 {
   "columnAction": "Ação da coluna",
+  "columnChecking": "A verificar se há trabalho em curso…",
+  "columnActive": "Esta ação já está em curso.",
+  "columnCheckFailed": "Não foi possível verificar se há trabalho em curso.",
+  "columnRetry": "Verificar novamente",
+  "columnOpenTask": "Abrir tarefa",
   "columnConfirm": "Executar uma vez com a configuração guardada. A publicação requer aprovação separada.",
   "columnMoved": "Cartão movido. Próximo passo",
   "columnAuto": "Executar à entrada",

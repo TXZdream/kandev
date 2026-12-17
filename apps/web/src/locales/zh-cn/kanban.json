@@ -1,5 +1,10 @@
 {
   "columnAction": "列自动化",
+  "columnChecking": "正在检查是否有进行中的任务…",
+  "columnActive": "这项操作正在进行中。",
+  "columnCheckFailed": "暂时无法确认任务是否在进行中。",
+  "columnRetry": "重新检查",
+  "columnOpenTask": "打开任务",
   "columnConfirm": "使用已保存的配置运行一次。部署仍需单独确认。",
   "columnMoved": "卡片已移入，下一步",
   "columnAuto": "移入时自动运行",

@@ -1,5 +1,10 @@
 {
   "columnAction": "欄自動化",
+  "columnChecking": "正在檢查是否有進行中的任務…",
+  "columnActive": "這項操作正在進行中。",
+  "columnCheckFailed": "暫時無法確認任務是否在進行中。",
+  "columnRetry": "重新檢查",
+  "columnOpenTask": "開啟任務",
   "columnConfirm": "使用已儲存的設定執行一次。部署仍需另外確認。",
   "columnMoved": "卡片已移入，下一步",
   "columnAuto": "移入時自動執行",

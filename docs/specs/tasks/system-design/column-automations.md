@@ -35,10 +35,22 @@ Expose a batched, permission-filtered board read by workspace and workflow IDs r
 
 ## Control flow
 
-1. Present the full automation name and step. Explain one run uses saved inputs and any later release approvals remain separate. A cancel or dismissed dialog sends no request.
-2. Extend automation.trigger with optional column context (trigger ID, expected trigger revision and the standard request ID). Preserve the legacy wsManualTrigger path for callers without context. Validate current membership, mode, authorization and enabled state server-side. Resolve all other fields from storage.
-3. Serialize admission per binding. Use Service.FireTrigger and atomically claim the displayed version during its run insertion. Reuse a stable dedup key for the claim and correlate by that key to automation_runs.task_id. The existing manual message ID alone cannot collapse distinct clients. Losing callers receive the current state. Check active runs and their unfinished output tasks, including launches from settings. Keep ordinary settings concurrency rules unchanged.
-4. Show starting until correlated. Prefer the linked task and session for progress, including waiting for input after run success. Use the actual task title for version text. Never select the newest card by title. Link to run history when no task is accessible. Release the claim on definitive skip, failed launch without work, cancellation or terminal task, rotating the version. Preserve last outcome and link.
+Render one primary Button with IconPlayerPlay and the configured label in ActionRow for each manual binding. Remove the manual status row and the busy and unknown replacements. Leave the automatic indicator and history path intact. Keep disabled permissions and submission locks, visible focus, label wrapping and a 44 px coarse pointer target. Retain the shared header height observer. Task cards and automation history own progress. Do not copy progress onto the header, including as an accessible name.
+
+Route both the local move hint and button through one useColumnAutomations handler. Read listColumnActions afresh on activation, resolve by workspace, step, automation and trigger, and compare revision, mode and access. Discard superseded responses after selection changes, close or unmount. Show checking, errors and retry in the dialog. For active work, link only to the returned authorized task or history. For ready work, show the existing confirmation with step, full name and saved inputs. Only explicit confirmation calls startColumnAction. If the displayed definition changed, dismiss the stale confirmation and request a fresh click.
+
+Use the same columnRunSQL admission predicate for columnActions and claimColumn. Evaluate all candidate runs before picking an active row, then break ties by creation time and ID. Keep the existing protected-creator filter and task access checks.
+
+| Evidence | Click outcome |
+| --- | --- |
+| Launch pending, scheduled retry, active turn or primary session starting or running | Block a second launch and show the authorized destination |
+| Open task_created run with live output awaiting a decision | Offer to resume that work |
+| Terminal run, no active execution, REVIEW task with WAITING_FOR_INPUT or IDLE session | Offer a new confirmation |
+| Archived, cancelled or deleted output | Apply existing observed run semantics in store.go |
+| Admission missing or uncertain | Refresh or inspect history without automatic submission |
+
+A terminal result cannot mask a different running operation. A nonterminal card alone cannot establish activity. Preserve the transaction that compares and increments trigger_revision during run insertion. On a race or uncertain response refresh the binding, preserve the fixed label and require renewed confirmation before any new attempt. Do not relax the automation concurrency cap, change history or infer deployment success. No new schema or live binding edits.
+
 
 ## Entry dispatch
 
@@ -69,3 +81,4 @@ Record binding, operation, transition and run IDs with outcome and bounded reaso
 ## Implementation plans
 
 - [Column automations](../../../plans/column-automations/plan.md)
+- [Fixed manual buttons](../../../plans/column-action-buttons/plan.md)

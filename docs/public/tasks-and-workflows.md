@@ -134,7 +134,7 @@ To configure an action, first save an automation that creates a new normal task 
 
 Use **On entry** for independent checks. Moving four cards requests four attempts, subject to the automation's concurrency limit. Existing cards stay untouched. Open the automation history to inspect skipped attempts.
 
-On phones, select the column and look above its first card. When an output task is waiting for input, open it from the column to review the request. Starting an automation does not approve later release steps. After a connection error, check history before trying again.
+On phones, select the column and look above its first card. The play button keeps its label while the task card shows progress. Select the button or the move shortcut to check for active work. If work is underway, open the task or its history. If the check fails, choose **Check again**. A finished run can leave an older card waiting for input. You can confirm a new run once no work remains active. Starting an automation does not approve later release steps.
 
 ## Move a task with one-time entry options
 

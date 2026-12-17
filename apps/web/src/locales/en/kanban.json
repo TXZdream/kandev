@@ -1,5 +1,10 @@
 {
   "columnAction": "Column action",
+  "columnChecking": "Checking for active work…",
+  "columnActive": "This action is already in progress.",
+  "columnCheckFailed": "Could not check for active work.",
+  "columnRetry": "Check again",
+  "columnOpenTask": "Open task",
   "columnConfirm": "One run with saved inputs. Deployment approvals remain separate.",
   "columnMoved": "Card moved. Next step",
   "columnAuto": "On entry",

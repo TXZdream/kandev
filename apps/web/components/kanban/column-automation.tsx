@@ -1,3 +1,4 @@
+import { linkToTask } from "@/lib/links";
 import { createContext, useContext, type ReactNode } from "react";
 import { useTranslation } from "react-i18next";
 import { IconPlayerPlay, IconBolt } from "@tabler/icons-react";
@@ -30,7 +31,7 @@ export function ColumnProvider({
 }) {
   const state = useColumnAutomations(workspace);
   const { t } = useTranslation();
-  const { selected, select, start, pending } = state;
+  const { selected, close, phase, pending } = state;
   const stepName = useAppStore((s) =>
     selected
       ? Object.values(s.kanbanMulti.snapshots)
@@ -45,30 +46,32 @@ export function ColumnProvider({
         <Dialog
           open={!!selected}
           onOpenChange={(open) => {
-            if (!open && !pending) select(null);
+            if (!open && !pending) close();
           }}
         >
           <DialogContent>
             <DialogHeader>
-              <DialogTitle>
+              <DialogTitle className="[overflow-wrap:anywhere]">
                 {stepName && stepName + " · "}
                 {selected?.label}
               </DialogTitle>
-              <DialogDescription>
-                {selected?.name} · {t("kanban:columnConfirm")}
+              <DialogDescription className="[overflow-wrap:anywhere]">
+                <span aria-live="polite">
+                  {phase === "ready" ? (
+                    <>
+                      {selected?.name} · {t("kanban:columnConfirm")}
+                    </>
+                  ) : (
+                    t(messages[phase])
+                  )}
+                </span>
               </DialogDescription>
             </DialogHeader>
             <DialogFooter>
-              <Button variant="outline" disabled={pending} onClick={() => select(null)}>
+              <Button variant="outline" disabled={pending} onClick={() => close()}>
                 {t("common:cancel")}
               </Button>
-              <Button
-                data-testid="confirm-column-action"
-                disabled={pending}
-                onClick={() => void start()}
-              >
-                {pending ? t("kanban:columnStatus.starting") : selected?.label}
-              </Button>
+              <DialogAction state={state} />
             </DialogFooter>
           </DialogContent>
         </Dialog>
@@ -96,6 +99,46 @@ export function ColumnActions({ step, tasks }: { step: WorkflowStep; tasks: Task
   );
 }
 type BoardActions = ReturnType<typeof useColumnAutomations>;
+const messages = {
+  checking: "kanban:columnChecking",
+  active: "kanban:columnActive",
+  error: "kanban:columnCheckFailed",
+  unknown: "kanban:columnUnknown",
+  unavailable: "kanban:columnDisabled",
+} as const;
+function DialogAction({ state }: { state: BoardActions }) {
+  const { t } = useTranslation();
+  const router = useRouter();
+  const { selected: a, phase, pending } = state;
+  if (!a) return null;
+  if (phase === "ready")
+    return (
+      <Button
+        data-testid="confirm-column-action"
+        disabled={pending}
+        className="h-auto whitespace-normal [overflow-wrap:anywhere]"
+        onClick={() => void state.start()}
+      >
+        {pending ? t("kanban:columnStatus.starting") : a.label}
+      </Button>
+    );
+  if (phase === "error" || phase === "unknown")
+    return <Button onClick={() => void state.check(a)}>{t("kanban:columnRetry")}</Button>;
+  if (phase !== "active") return null;
+  const history = a.run ? runHref(a.id, a.run) : detailTabHref(a.id, "activity");
+  const href = a.task ? linkToTask(a.task) : history;
+  return (
+    <Button
+      data-testid="open-column-work"
+      onClick={() => {
+        state.close();
+        router.push(href);
+      }}
+    >
+      {a.task ? t("kanban:columnOpenTask") : t("kanban:columnStatus.history")}
+    </Button>
+  );
+}
 function ActionRow({
   action: a,
   title,
@@ -109,7 +152,7 @@ function ActionRow({
   const router = useRouter();
   const history = () => router.push(a.run ? runHref(a.id, a.run) : detailTabHref(a.id, "activity"));
   const auto = a.mode === "on_entry";
-  const unknown = state.uncertain === a.trigger;
+
   return (
     <div
       data-testid={"column-action-" + a.id}
@@ -123,33 +166,25 @@ function ActionRow({
           {a.label} · {t("kanban:columnAuto")}
         </Button>
       ) : (
-        !a.busy &&
-        !unknown && (
-          <Button
-            size="sm"
-            className="h-auto min-h-8 whitespace-normal py-1.5 break-words pointer-coarse:min-h-11"
-            disabled={!a.enabled || state.pending}
-            onClick={() => state.select(a)}
-          >
-            <IconPlayerPlay className="size-4 shrink-0" />
-            {a.label}
-          </Button>
-        )
-      )}
-      {!a.enabled && (
-        <span className="text-xs text-muted-foreground">{t("kanban:columnDisabled")}</span>
-      )}
-      {unknown && (
-        <Button variant="outline" onClick={() => void state.recheck()}>
-          {t("kanban:columnUnknown")}
+        <Button
+          size="sm"
+          className="h-auto min-h-8 whitespace-normal py-1.5 [overflow-wrap:anywhere] pointer-coarse:min-h-11"
+          disabled={!a.enabled || state.pending}
+          onClick={() => void state.check(a)}
+        >
+          <IconPlayerPlay className="size-4 shrink-0" />
+          {a.label}
         </Button>
       )}
-      {a.run && (
+      {auto && !a.enabled && (
+        <span className="text-xs text-muted-foreground">{t("kanban:columnDisabled")}</span>
+      )}
+      {auto && a.run && (
         <Button
           variant={a.busy ? "secondary" : "ghost"}
           size="sm"
           className="h-auto min-h-8 justify-start text-xs pointer-coarse:min-h-11"
-          onClick={() => (a.task ? router.push("/t/" + a.task) : history())}
+          onClick={() => (a.task ? router.push(linkToTask(a.task)) : history())}
         >
           <span className="min-w-0 truncate" title={title}>
             {title || a.label}

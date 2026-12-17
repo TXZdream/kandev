@@ -11,12 +11,10 @@ import { useAppStore } from "@/components/state-provider";
 import { useAutomationRunRecorded } from "@/components/runs/use-automation-run-recorded";
 
 export function columnState(status: string | undefined, busy: number) {
-  if (busy)
-    return status === "WAITING_FOR_INPUT"
-      ? "waiting"
-      : status === "triggered"
-        ? "starting"
-        : "running";
+  if (busy) {
+    if (status === "WAITING_FOR_INPUT") return "waiting";
+    return status === "triggered" ? "starting" : "running";
+  }
   switch (status?.toLowerCase()) {
     case "failed":
       return "failed";
@@ -46,20 +44,23 @@ export function useColumnMove() {
   return useContext(ColumnMoveContext);
 }
 
-export function useColumnAutomations(workspace: string | null) {
-  const { t } = useTranslation();
+function useBindings(workspace: string | null) {
   const connected = useAppStore((s) => s.connection.status === "connected");
   const definitions = useAppStore((s) =>
     workspace ? s.automations.byWorkspace?.[workspace]?.items : undefined,
   );
   const [items, setItems] = useState<ColumnAction[]>([]);
-  const [selected, select] = useState<ColumnAction | null>(null);
-  const [uncertain, setUncertain] = useState<string | null>(null);
-  const [pending, setPending] = useState(false);
-  const lock = useRef(false);
   const epoch = useRef(0);
+  const currentWorkspace = useRef(workspace);
+  useEffect(() => {
+    currentWorkspace.current = workspace;
+    setItems([]);
+    return () => {
+      currentWorkspace.current = null;
+    };
+  }, [workspace]);
   const refresh = useCallback(async () => {
-    if (!workspace) return;
+    if (!workspace || currentWorkspace.current !== workspace) return;
     const generation = ++epoch.current;
     try {
       const rows = await listColumnActions(workspace);
@@ -70,7 +71,9 @@ export function useColumnAutomations(workspace: string | null) {
             .sort((a, b) => a.label.localeCompare(b.label) || a.id.localeCompare(b.id)),
         );
     } catch {
-      if (epoch.current === generation) setItems([]);
+      // Manual actions recheck permissions on click even when a background read fails.
+      if (epoch.current === generation)
+        setItems((previous) => previous.filter((a) => a.mode === "manual"));
     }
   }, [workspace]);
   useAutomationRunRecorded(workspace ?? undefined, undefined, refresh);
@@ -84,7 +87,7 @@ export function useColumnAutomations(workspace: string | null) {
       window.removeEventListener("online", refresh);
     };
   }, [refresh, definitions, connected]);
-  const active = items.some((a) => a.busy);
+  const active = items.some((a) => a.mode === "on_entry" && a.busy);
   useEffect(() => {
     if (!active) return;
     const timer = setInterval(() => {
@@ -92,54 +95,112 @@ export function useColumnAutomations(workspace: string | null) {
     }, 5000);
     return () => clearInterval(timer);
   }, [active, refresh]);
+  return { items, refresh, currentWorkspace };
+}
+
+type Phase = "checking" | "ready" | "active" | "error" | "unavailable" | "unknown";
+function useColumnCheck(workspace: string | null, refresh: () => Promise<void>) {
+  const [selected, setSelected] = useState<ColumnAction | null>(null);
+  const [phase, setPhase] = useState<Phase>("checking");
+  const generation = useRef(0);
+  const close = useCallback(() => {
+    generation.current++;
+    setSelected(null);
+  }, []);
+  useEffect(() => {
+    close();
+    return () => {
+      generation.current++;
+    };
+  }, [workspace, close]);
+  const check = useCallback(
+    async (action: ColumnAction) => {
+      if (!workspace) return;
+      const request = ++generation.current;
+      setSelected(action);
+      setPhase("checking");
+      try {
+        const rows = await listColumnActions(workspace);
+        if (request !== generation.current) return;
+        const current = rows?.find(
+          (a) =>
+            a.trigger === action.trigger &&
+            a.id === action.id &&
+            a.step === action.step &&
+            a.mode === "manual",
+        );
+        if (
+          !current?.enabled ||
+          current.version !== action.version ||
+          current.name !== action.name ||
+          current.label !== action.label
+        ) {
+          setPhase("unavailable");
+          void refresh();
+          return;
+        }
+        setSelected(current);
+        setPhase(current.busy ? "active" : "ready");
+      } catch {
+        if (request === generation.current) setPhase("error");
+      }
+    },
+    [workspace, refresh],
+  );
+  return { selected, phase, check, close, setPhase, generation };
+}
+
+export function useColumnAutomations(workspace: string | null) {
+  const { t } = useTranslation();
+  const { items, refresh, currentWorkspace } = useBindings(workspace);
+  const { selected, phase, check, close, setPhase, generation } = useColumnCheck(
+    workspace,
+    refresh,
+  );
+  const [pending, setPending] = useState(false);
+  const lock = useRef(false);
   const moved = useCallback(
     (step: string) => {
-      const action = items.find(
-        (a) => a.step === step && a.enabled && !a.busy && a.mode === "manual",
-      );
+      const action = items.find((a) => a.step === step && a.enabled && a.mode === "manual");
       if (action)
         toast.info(t("kanban:columnMoved"), {
           id: "move-" + step,
-          action: { label: action.label, onClick: () => select(action) },
+          action: {
+            label: action.label,
+            onClick: () => {
+              if (currentWorkspace.current === workspace && !lock.current) void check(action);
+            },
+          },
         });
       if (items.some((a) => a.step === step)) void refresh();
     },
-    [items, refresh, t],
+    [items, refresh, t, check, currentWorkspace, workspace],
   );
   const start = async () => {
-    if (!selected || lock.current) return;
+    if (!selected || phase !== "ready" || lock.current) return;
+    const request = generation.current;
     lock.current = true;
     setPending(true);
     try {
       const result = await startColumnAction(selected);
+      if (request !== generation.current) return;
+      close();
       if (result.skipped)
         toast.info(t("kanban:columnStatus.skipped"), { description: result.reason });
       else toast.success(t("kanban:columnStatus.starting"));
     } catch (error) {
+      if (request !== generation.current) return;
       if (
         error instanceof Error &&
         /conflict|settings changed|forbidden|not found/i.test(error.message)
       )
-        toast.error(t("kanban:columnDisabled"));
-      else setUncertain(selected.trigger);
+        setPhase("unavailable");
+      else setPhase("unknown");
     } finally {
-      select(null);
-      await refresh();
+      void refresh();
       setPending(false);
       lock.current = false;
     }
   };
-  return {
-    items,
-    selected,
-    select,
-    pending,
-    start,
-    moved,
-    uncertain,
-    recheck: async () => {
-      await refresh();
-      setUncertain(null);
-    },
-  };
+  return { items, selected, phase, check, close, pending, start, moved };
 }

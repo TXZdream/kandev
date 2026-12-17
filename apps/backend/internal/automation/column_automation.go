@@ -86,8 +86,14 @@ CASE WHEN t.archived_at IS NOT NULL THEN 'archived'
  WHEN t.state IN ('COMPLETED','FAILED','CANCELLED') THEN t.state
  WHEN ts.state='WAITING_FOR_INPUT' THEN ts.state
  ELSE COALESCE(t.state,ar.status) END AS status,
-CASE WHEN (t.id IS NOT NULL AND t.archived_at IS NULL AND t.state NOT IN ('COMPLETED','FAILED','CANCELLED'))
- OR (t.id IS NULL AND ar.status IN ('triggered','task_created','scheduled_retry')) THEN 1 ELSE 0 END AS busy
+CASE WHEN ar.retry_state='scheduled' OR ar.status IN ('triggered','scheduled_retry') THEN 1
+ WHEN t.id IS NULL OR t.archived_at IS NOT NULL OR ts.state='CANCELLED' THEN 0
+ WHEN ts.state IN ('STARTING','RUNNING') OR EXISTS (
+   SELECT 1 FROM task_session_turns turn WHERE turn.task_session_id=ts.id AND turn.completed_at IS NULL
+ ) THEN 1
+ WHEN ar.status='task_created' AND t.state NOT IN ('COMPLETED','FAILED','CANCELLED')
+ AND COALESCE(ts.state,'') NOT IN ('COMPLETED','FAILED','CANCELLED') THEN 1
+ ELSE 0 END AS busy
 FROM automation_runs ar JOIN automations a ON a.id=ar.automation_id
 LEFT JOIN tasks t ON t.id=ar.task_id AND t.workspace_id=a.workspace_id
 LEFT JOIN task_sessions ts ON ts.task_id=t.id AND ts.is_primary=1
@@ -163,6 +169,10 @@ func (s *Service) fireColumn(ctx context.Context, a *Automation, claim columnCla
 // A completed run may clear its dedup key while an old dialog remains open.
 func claimColumn(ctx context.Context, tx *sqlx.Tx, r *AutomationRun) error {
 	claim, ok := ctx.Value(columnClaimKey{}).(columnClaim)
+	// A skipped manual attempt does not consume the binding revision.
+	if ok && claim.Entry == 0 && r.Status == RunStatusSkipped {
+		r.DedupKey = ""
+	}
 	if !ok || r.Status != RunStatusTriggered {
 		return nil
 	}

@@ -34,7 +34,7 @@ func TestColumnAutomationAdmission(t *testing.T) {
 	if err := s.store.CreateAutomation(ctx, a); err != nil {
 		t.Fatal(err)
 	}
-	_, err := s.store.db.Exec("CREATE TABLE tasks(id TEXT,workspace_id TEXT,archived_at TEXT,state TEXT);CREATE TABLE task_sessions(task_id TEXT,is_primary INTEGER,state TEXT)")
+	_, err := s.store.db.Exec("CREATE TABLE tasks(id TEXT,workspace_id TEXT,archived_at TEXT,state TEXT);CREATE TABLE task_sessions(task_id TEXT,is_primary INTEGER,state TEXT,id TEXT);CREATE TABLE task_session_turns(task_session_id TEXT,completed_at TEXT)")
 	if err != nil {
 		t.Fatal(err)
 	}
@@ -71,28 +71,51 @@ func TestColumnAutomationAdmission(t *testing.T) {
 	if result.RunID == "" {
 		t.Fatal("neither client launched a run")
 	}
-	_, err = s.store.db.Exec("UPDATE automation_runs SET status='succeeded',task_id='output',dedup_key='' WHERE id=?; ", result.RunID)
-	if err != nil {
-		t.Fatal(err)
-	}
-	_, err = s.store.db.Exec("INSERT INTO tasks VALUES('output','w',NULL,'REVIEW'); INSERT INTO task_sessions VALUES('output',1,'WAITING_FOR_INPUT')")
-	if err != nil {
-		t.Fatal(err)
-	}
 	items, err := s.ListAutomations(ctx, "w")
 	if err != nil {
 		t.Fatal(err)
 	}
 	rows, err := s.columnActions(ctx, items)
-	if err != nil || len(rows) != 1 || rows[0].Status != "WAITING_FOR_INPUT" || rows[0].Busy != 1 || rows[0].Run != result.RunID {
+	if err != nil || len(rows) != 1 || rows[0].Busy != 1 || rows[0].Run != result.RunID {
+		t.Fatalf("pending launch %+v %v", rows, err)
+	}
+	_, err = s.store.db.Exec("UPDATE automation_runs SET status='succeeded',task_id='output',dedup_key='' WHERE id=?; ", result.RunID)
+	if err != nil {
+		t.Fatal(err)
+	}
+	_, err = s.store.db.Exec("INSERT INTO tasks VALUES('output','w',NULL,'REVIEW'); INSERT INTO task_sessions VALUES('output',1,'WAITING_FOR_INPUT','session')")
+	if err != nil {
+		t.Fatal(err)
+	}
+	rows, err = s.columnActions(ctx, items)
+	if err != nil || len(rows) != 1 || rows[0].Busy != 0 {
 		t.Fatalf("projection %+v %v", rows, err)
 	}
 	next := columnClaim{Trigger: tr.ID, Version: rows[0].Version}
-	if _, err = s.fireColumn(ctx, items[0], next); err == nil {
-		t.Fatal("waiting task admitted")
-	}
-	if _, err = s.store.db.Exec("UPDATE tasks SET state='COMPLETED'"); err != nil {
-		t.Fatal(err)
+	for _, step := range []struct {
+		query string
+		busy  int
+	}{
+		{"UPDATE task_sessions SET state='RUNNING'", 1},
+		{"UPDATE task_sessions SET state='WAITING_FOR_INPUT';INSERT INTO task_session_turns VALUES('session',NULL)", 1},
+		{"UPDATE task_session_turns SET completed_at='done';UPDATE automation_runs SET status='task_created' WHERE task_id='output'", 1},
+		{"UPDATE automation_runs SET status='failed' WHERE task_id='output'", 0},
+	} {
+		if _, err = s.store.db.Exec(step.query); err != nil {
+			t.Fatal(err)
+		}
+		rows, err = s.columnActions(ctx, items)
+		if err != nil || len(rows) != 1 || rows[0].Busy != step.busy {
+			t.Fatalf("%s: %+v %v", step.query, rows, err)
+		}
+		if step.busy == 1 {
+			if rows[0].Run != result.RunID || rows[0].Task != "output" {
+				t.Fatalf("lost active output %+v", rows)
+			}
+			if res, e := s.fireColumn(ctx, items[0], next); !errors.Is(e, ErrAutomationSettingsConflict) && !res.Skipped {
+				t.Fatal("active work admitted")
+			}
+		}
 	}
 	if _, err = s.fireColumn(ctx, a, claim); err == nil {
 		t.Fatal("stale submission admitted")
