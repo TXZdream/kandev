@@ -48,7 +48,7 @@ function TaskThreadViewSwitch({
         onClick={() => onViewChange(nextView)}
         aria-pressed={view === "details"}
         data-testid="task-thread-view-toggle"
-        className={`h-7 shrink-0 cursor-pointer px-2.5 text-xs ${TOUCH}`}
+        className={`h-7 shrink-0 cursor-pointer px-2.5 text-xs motion-reduce:transition-none ${TOUCH}`}
       >
         {view === "details" ? t("conversation") : t("details")}
       </Button>

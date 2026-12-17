@@ -246,7 +246,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     const panel = testPage.getByTestId("task-conversation-panel");
     await expect(panel).toBeVisible();
     await expect(testPage).toHaveURL(/\/$/);
-    await choose(panel.getByTestId("task-thread-tab-details"), isMobile);
+    await choose(
+      panel.getByTestId(isMobile ? "task-thread-view-toggle" : "task-thread-tab-details"),
+      isMobile,
+    );
     await expect(testPage.getByTestId("task-thread")).toBeVisible();
     const chip = panel.getByTestId("pr-status-chip");
     await expect(chip).toHaveAttribute("data-pr-count", "2");
@@ -267,7 +270,10 @@ for (const colorScheme of ["light", "dark"] as const) {
     await expect(prRow).toHaveCount(0);
     await choose(failure.getByTestId("failed-inbox-open-task"), isMobile);
     await expect(panel).toBeVisible();
-    await choose(panel.getByTestId("task-thread-tab-details"), isMobile);
+    await choose(
+      panel.getByTestId(isMobile ? "task-thread-view-toggle" : "task-thread-tab-details"),
+      isMobile,
+    );
     await expect(testPage.getByTestId("task-thread-outcome")).toHaveAttribute(
       "data-state",
       "failed",
