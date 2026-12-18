@@ -965,6 +965,9 @@ func (s *Service) MoveTaskWithOptions(
 	// are always the source step and workflow the task actually left on this
 	// commit.
 	if resultTransitioned {
+		if !alreadyApplied && task.QueuedForStepID == "" && opts.StepHistoryActor == wfmodels.StepTransitionActorHuman {
+			s.dispatchColumnEntry(moveCtx, task)
+		}
 		s.publishTaskMovedEvent(ctx, task, resultFromWorkflowID, resultFromStepID, workflowStepID, sessionID, moveID, oldState)
 		historySessionID := opts.StepHistorySessionID
 		if historySessionID == "" {

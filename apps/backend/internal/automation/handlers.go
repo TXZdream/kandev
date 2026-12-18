@@ -78,6 +78,13 @@ func wsList(svc *Service, log *logger.Logger) func(ctx context.Context, msg *ws.
 		if err != nil {
 			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, err.Error(), nil)
 		}
+		if payload["columns"] == true {
+			actions, err := svc.columnActions(ctx, items)
+			if err != nil {
+				return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeInternalError, err.Error(), nil)
+			}
+			return ws.NewResponse(msg.ID, msg.Action, actions)
+		}
 		return ws.NewResponse(msg.ID, msg.Action, items)
 	}
 }
@@ -228,6 +235,19 @@ func wsManualTrigger(svc *Service, log *logger.Logger) func(ctx context.Context,
 		a, err := svc.GetAutomation(ctx, id)
 		if err != nil || a == nil {
 			return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeNotFound, "automation not found", nil)
+		}
+		if _, present := payload["column"]; present {
+			var req struct {
+				Column columnClaim `json:"column"`
+			}
+			if msg.ParsePayload(&req) != nil || req.Column.Trigger == "" {
+				return ws.NewError(msg.ID, msg.Action, ws.ErrorCodeBadRequest, "invalid column action", nil)
+			}
+			result, err := svc.fireColumn(ctx, a, req.Column)
+			if err != nil {
+				return automationMutationError(msg, err)
+			}
+			return ws.NewResponse(msg.ID, msg.Action, map[string]any{"triggered": !result.Skipped, "skipped": result.Skipped, "reason": result.Reason, "run_id": result.RunID})
 		}
 		data, _ := json.Marshal(map[string]string{triggerDataSourceKey: triggerDataSourceManual})
 		triggerID := "manual:" + id

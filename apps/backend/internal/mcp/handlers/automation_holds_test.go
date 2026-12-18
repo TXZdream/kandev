@@ -11,6 +11,7 @@ import (
 	mcpprofile "github.com/kandev/kandev/internal/mcp/profile"
 	mcpscope "github.com/kandev/kandev/internal/mcp/scope"
 	"github.com/kandev/kandev/internal/settingscatalog"
+	taskmodels "github.com/kandev/kandev/internal/task/models"
 	wf "github.com/kandev/kandev/internal/workflow/models"
 	ws "github.com/kandev/kandev/pkg/websocket"
 )
@@ -166,4 +167,59 @@ func TestAutomationHoldPolicies(t *testing.T) {
 	got, err := json.Marshal(stub.saved)
 	require.NoError(t, err)
 	require.JSONEq(t, string(want), string(got))
+}
+
+type columnLinkStub struct {
+	automationEditStub
+	writes []*automation.AddTriggerRequest
+}
+
+func (s *columnLinkStub) AddTrigger(_ context.Context, req *automation.AddTriggerRequest) (*automation.AutomationTrigger, error) {
+	s.writes = append(s.writes, req)
+	return &automation.AutomationTrigger{ID: "linked"}, nil
+}
+
+func TestAutomationHoldColumnLink(t *testing.T) {
+	ctx := context.Background()
+	f := newHoldFixture(t)
+	step := f.createStep(t, "Ready")
+	f.handlers.workflowSvc.SetWorkflowProvider(&memWorkflowProvider{workflows: []*taskmodels.Workflow{{ID: "wf-parity", WorkspaceID: "ws-parity", Name: "Parity"}}})
+	svc, _, _, _ := newWorkspaceSourceAuthorizationFixture(t)
+	f.handlers.taskSvc = svc
+	s := &columnLinkStub{}
+	s.parent = automation.Automation{ID: "a", Name: "Release", WorkspaceID: "ws-parity", WorkflowID: "wf-parity", WorkflowStepID: step, ResourceRevision: 1, TaskMode: automation.TaskModeNormalTask, Prompt: "private-prompt"}
+	f.handlers.SetAutomationCreator(s)
+	p := mcpscope.Principal{WorkspaceID: s.parent.WorkspaceID, CallerTaskID: "task-1", CallerSessionID: "s1", Surface: mcpprofile.SurfaceConfiguration}
+	send := func(workspace string) *ws.Message {
+		resp, err := f.dispatcher.Dispatch(mcpscope.WithPrincipal(ctx, p), makeWSMessage(t, "mcp.link_column_automation", map[string]string{"workspace_id": workspace, "automation_id": "a", "workflow_id": "wf-parity", "step_id": step, "label": "Deploy"}))
+		require.NoError(t, err)
+		return resp
+	}
+	assertWSError(t, send("other"), ws.ErrorCodeForbidden)
+	id := holdIDFrom(t, send(p.WorkspaceID))
+	held, err := f.handlers.workflowSvc.GetHold(ctx, id)
+	require.NoError(t, err)
+	raw, err := json.Marshal(held.Affected)
+	require.NoError(t, err)
+	require.Contains(t, string(raw), "Ready")
+	require.Contains(t, string(raw), "Deploy")
+	require.NotContains(t, string(raw), "private-prompt")
+	_, err = f.handlers.CancelHold(ctx, p.WorkspaceID, id)
+	require.NoError(t, err)
+	id = holdIDFrom(t, send(p.WorkspaceID))
+	s.parent.ResourceRevision++
+	result, err := f.handlers.ConfirmHold(ctx, p.WorkspaceID, id)
+	require.NoError(t, err)
+	require.Equal(t, wf.HoldStatusFailed, result.Status)
+	require.Empty(t, s.writes)
+	id = holdIDFrom(t, send(p.WorkspaceID))
+	for range 2 {
+		result, err = f.handlers.ConfirmHold(ctx, p.WorkspaceID, id)
+		require.NoError(t, err)
+		require.Equal(t, wf.HoldStatusConfirmed, result.Status)
+	}
+	require.Len(t, s.writes, 1)
+	require.Equal(t, automation.TriggerTypeWorkflowStep, s.writes[0].Type)
+	require.Contains(t, string(s.writes[0].Config), `"mode":"manual"`)
+	require.Zero(t, s.calls)
 }

@@ -704,6 +704,7 @@ func (h *Handlers) registerTaskQuestionHandlers(d *guardedMCPDispatcher) {
 }
 
 func (h *Handlers) registerConfigModeHandlers(d *guardedMCPDispatcher) {
+	d.RegisterFunc(ws.ActionMCPLinkColumnAutomation, h.handleColumnLink)
 	d.RegisterFunc(ws.ActionMCPCreateAutomation, h.handleCreateAutomation)
 	if h.settingsRegistry != nil {
 		h.registerSettingsHandlers(d)

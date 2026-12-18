@@ -26,6 +26,8 @@ import {
   TurnCompleteSelect,
   EventTransitionSelect,
 } from "./workflow-pipeline-editor-step-actions";
+import { StepCheckboxRow } from "./step-checkbox-row";
+import { ColumnSettings } from "./column-settings";
 import { StepWipControls } from "./workflow-pipeline-editor-wip-controls";
 import { SessionConfigEditor, SessionConfigToggle } from "./workflow-session-config-editor";
 import { StepPromptSection } from "./workflow-step-prompt-section";
@@ -183,42 +185,6 @@ function StepAutoArchiveRow({ step, savedStep, onUpdate, readOnly }: StepAutoArc
           <span className="text-sm text-muted-foreground">{t("workflows:autoArchiveHours")}</span>
         </>
       )}
-    </div>
-  );
-}
-
-type StepCheckboxRowProps = {
-  id: string;
-  checked: boolean;
-  onCheckedChange: (checked: boolean) => void;
-  disabled: boolean;
-  label: string;
-  helpText: string;
-  isDirty: boolean;
-};
-
-function StepCheckboxRow({
-  id,
-  checked,
-  onCheckedChange,
-  disabled,
-  label,
-  helpText,
-  isDirty,
-}: StepCheckboxRowProps) {
-  return (
-    <div className="flex items-center gap-2">
-      <Checkbox
-        id={id}
-        checked={checked}
-        onCheckedChange={(v) => onCheckedChange(v === true)}
-        disabled={disabled}
-        data-settings-dirty={isDirty}
-      />
-      <Label htmlFor={id} className="text-sm">
-        {label}
-      </Label>
-      <HelpTip text={helpText} />
     </div>
   );
 }
@@ -539,6 +505,7 @@ function StepTransitionsSection({
 }
 
 type StepConfigPanelProps = {
+  workspaceId?: string;
   step: WorkflowStep;
   savedStep?: WorkflowStep;
   steps: WorkflowStep[];
@@ -550,6 +517,7 @@ type StepConfigPanelProps = {
 };
 
 export function StepConfigPanel({
+  workspaceId,
   step,
   savedStep,
   steps,
@@ -607,6 +575,14 @@ export function StepConfigPanel({
           isFinalStep={isFinalStep}
           readOnly={readOnly}
         />
+        {workspaceId && !readOnly && (
+          <ColumnSettings
+            key={workspaceId + ":" + step.id}
+            workspace={workspaceId}
+            step={savedStep}
+            steps={steps}
+          />
+        )}
         <SessionConfigEditor
           {...{ step, savedStep, steps, onUpdate, readOnly }}
           onResolutionPendingChange={onSessionConfigResolutionPendingChange}

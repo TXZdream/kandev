@@ -1,3 +1,4 @@
+import { columnPickerTest } from "../../helpers/link-column";
 import type { Locator } from "@playwright/test";
 import { test, expect } from "../../fixtures/test-base";
 import { promptEditorText } from "../../helpers/settings-prompt-editor";
@@ -847,3 +848,5 @@ test.describe("Seed protection", () => {
     await expect(reloaded.getByTestId("workflow-auto-approve-fork-ci")).toBeChecked();
   });
 });
+
+columnPickerTest();

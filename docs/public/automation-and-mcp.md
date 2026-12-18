@@ -22,6 +22,8 @@ Across Kandev's task, configuration, external, and Office MCP modes, each tool c
 
 ## Create an automation in configuration chat
 
+For a saved automation, ask the assistant to link a manual button to its current workflow step. The configuration tool `link_column_automation_kandev` takes `workspace_id`, `automation_id`, `workflow_id`, `step_id` and an optional `label`. Review the confirmation card before saving. Linking does not start the automation.
+
 Ask configuration chat to create a workspace automation, for example:
 “Create a daily progress report at 09:00 UTC.” The chat can use
 `create_automation_kandev` after discovering the workspace and any workflow,

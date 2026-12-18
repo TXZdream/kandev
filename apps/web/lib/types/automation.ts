@@ -34,6 +34,7 @@ export type TriggerType =
   | "github_ci"
   | "webhook"
   | "plugin_event"
+  | "workflow_step"
   | "manual";
 
 export type RetryMode = "disabled" | "finite" | "infinite";
@@ -163,6 +164,7 @@ export type Automation = PRContinuationSettings & {
   mcp_selection_revision?: number;
   id: string;
   resource_revision?: number;
+  column_blockers?: string[];
   workspace_id: string;
   name: string;
   description: string;
@@ -466,6 +468,7 @@ export type RevealWebhookSecretResponse = {
 };
 
 export type AddTriggerRequest = {
+  expected_revision?: number;
   automation_id: string;
   type: TriggerType;
   config: Record<string, unknown>;

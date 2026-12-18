@@ -41,6 +41,12 @@ const createAutomationSchema = `{
 }`
 
 func (s *Server) registerConfigAutomationTools() {
+	link := mcp.NewTool("link_column_automation_kandev",
+		mcp.WithDescription("Link an existing automation to its exact workflow step as a manual board button. Discover automation IDs with list_settings_resources_kandev and workflow and step IDs with list tools. Requires user confirmation. Never creates, enables, retargets or runs the automation. Do not repeat a pending request."),
+		mcp.WithString("workspace_id", mcp.Required()), mcp.WithString("automation_id", mcp.Required()), mcp.WithString("workflow_id", mcp.Required()), mcp.WithString("step_id", mcp.Required()), mcp.WithString("label", mcp.Description("Button label, up to 80 characters. Defaults to the automation name.")), mcp.WithDestructiveHintAnnotation(false), mcp.WithReadOnlyHintAnnotation(false))
+	s.mcpServer.AddTool(link, s.wrapHandler(link.Name, func(ctx context.Context, req mcp.CallToolRequest) (*mcp.CallToolResult, error) {
+		return s.forwardToBackend(ctx, ws.ActionMCPLinkColumnAutomation, req.GetArguments())
+	}))
 	tool := mcp.NewToolWithRawSchema("create_automation_kandev",
 		"Create an enabled workspace automation and optional initial triggers. Discover resource IDs first. Each trigger is disabled unless enabled is true. Creation does not manually run it, but enabled triggers can fire normally. In conversations, wait for user confirmation. The result includes ID and name only. Use automation settings to reveal the webhook secret. Non-idempotent: inspect saved automations before retrying an uncertain result.",
 		json.RawMessage(createAutomationSchema))

@@ -218,6 +218,10 @@ func (s *Service) buildExportTriggers(a *Automation) ([]exportTrigger, []exportW
 	triggers := make([]exportTrigger, 0, len(sorted))
 	var warnings []exportWarning
 	for _, trig := range sorted {
+		if trig.Type == TriggerTypeWorkflowStep {
+			warnings = append(warnings, newTriggerConfigWarning(a, trig, "workspace_column_binding_omitted"))
+			continue
+		}
 		node, warning, err := buildTriggerConfigNode(trig.Config)
 		if err != nil {
 			return nil, nil, fmt.Errorf("build trigger config for trigger %q: %w", trig.ID, err)

@@ -2377,6 +2377,9 @@ func (s *Store) CreateRun(ctx context.Context, r *AutomationRun) error {
 	if err != nil {
 		return err
 	}
+	if err := claimColumn(ctx, tx, r); err != nil {
+		return err
+	}
 	choices, err := s.credentialChoicesTx(ctx, tx, r.AutomationID)
 	if err != nil {
 		return err

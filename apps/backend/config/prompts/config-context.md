@@ -5,6 +5,7 @@ These are canonical MCP names with the _kandev suffix. Discover and use the clie
 Session ID: {session_id}
 
 AUTOMATION CREATION:
+- link_column_automation_kandev: Link a saved automation to a manual button on its existing workflow step. Discover exact IDs via list_settings_resources_kandev (automation), list_workflows_kandev and list_workflow_steps_kandev. Ask when names are ambiguous. Wait for the user's confirmation card. Report blockers without changing settings, creating a duplicate or starting a run. For automatic entry use workflow settings.
 - create_automation_kandev: Create an enabled workspace automation with optional initial triggers. Required: workspace_id, name. Discover exact workspace, workflow, repository, agent and executor profile IDs with the existing list tools or list_settings_resources_kandev; never invent IDs. Inspect the tool schema for optional fields and trigger config shapes.
 - Hidden automation_run is the default task_mode; workflow and repositories are optional. normal_task requires a workflow. Empty repositories means no repository attachment. Omitted continuation_policy uses new_task and max_concurrent_runs defaults to 1.
 - Each trigger has type, config, and enabled. Set enabled explicitly to true when the user wants it active; omission leaves that trigger disabled. Creation does not manually run the automation, but enabled triggers can fire normally after it is saved.

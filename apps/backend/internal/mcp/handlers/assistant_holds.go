@@ -55,6 +55,8 @@ func holdsInteractiveSurface(surface mcpprofile.Surface) bool {
 func (h *Handlers) holdIrreversible(ctx context.Context, msg *ws.Message) (*ws.Message, error) {
 	// These handlers build previews after validating their typed requests.
 	switch msg.Action {
+	case ws.ActionMCPLinkColumnAutomation:
+		return nil, nil // The typed handler validates the target before storing a hold.
 	case ws.ActionMCPTransferTask:
 		return h.holdTransfer(ctx, msg)
 	case ws.ActionMCPSpawnSession, ws.ActionMCPStopTask, ws.ActionMCPCreateCanvas, ws.ActionMCPPublishCanvas, ws.ActionMCPCreateWorkflow, ws.ActionMCPImportWorkflow, ws.ActionMCPDeleteTask:

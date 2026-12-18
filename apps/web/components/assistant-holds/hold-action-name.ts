@@ -16,6 +16,7 @@ const ACTION_KEYS: Record<string, string> = {
   "mcp.publish_canvas": "chat:holdPublishCanvas",
   "mcp.create_workflow": "chat:holdWorkflowCreate",
   "mcp.import_workflow": "workflows:importWorkflowsTitle",
+  "mcp.link_column_automation": "kanban:columnExisting",
   "mcp.create_automation": "automations:newAutomation",
   "mcp.create_shared_prompt": "chat:holdPromptCreate",
   "mcp.update_shared_prompt": "chat:holdPromptEdit",
@@ -132,7 +133,8 @@ const EXECUTOR_FIELDS: Record<string, string> = {
 
 export function holdAffectedNames(hold: AssistantHold, t: (key: string) => string): string {
   const kind = hold.affected[0]?.kind;
-  const integration = specializedNames(hold, t);
+
+  const integration = integrationNames(hold, t);
   if (integration) return integration;
   if (EXECUTION_FIELDS[kind]) return repositoryNames(hold, t);
   if (hold.action === "mcp.import_workflow")
@@ -569,4 +571,15 @@ function managedNames(hold: AssistantHold, t: (key: string) => string) {
   });
   if (target.kind !== "storage_maintenance") labels.unshift(target.name || target.id);
   return labels.join(", ");
+}
+
+function integrationNames(hold: AssistantHold, t: (key: string) => string) {
+  if (hold.affected[0]?.kind !== "column_automation") return specializedNames(hold, t);
+  const [automation, workflow, step, label] = hold.affected;
+  return [
+    automation.name,
+    workflow?.name,
+    step?.name,
+    t("kanban:columnLabel") + " " + label?.name,
+  ].join(" · ");
 }

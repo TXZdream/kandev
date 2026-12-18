@@ -30,7 +30,7 @@ type heldAutomationEdit struct {
 }
 
 func isAutomationHold(hold *wf.AssistantHold) bool {
-	return hold.Action == ws.ActionMCPCreateAutomation || (hold.Action == ws.ActionMCPUpdateSettings && len(hold.Affected) > 0 && (hold.Affected[0].Kind == automationKind || hold.Affected[0].Kind == triggerKind))
+	return hold.Action == ws.ActionMCPLinkColumnAutomation || hold.Action == ws.ActionMCPCreateAutomation || (hold.Action == ws.ActionMCPUpdateSettings && len(hold.Affected) > 0 && (hold.Affected[0].Kind == automationKind || hold.Affected[0].Kind == triggerKind))
 }
 
 func restoreAutomationEdit(ctx context.Context, hold *wf.AssistantHold) (context.Context, json.RawMessage, error) {

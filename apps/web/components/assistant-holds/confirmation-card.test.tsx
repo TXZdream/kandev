@@ -64,3 +64,37 @@ it("uses 2px ink outline, equal-weight outline Cancel, and AA dark destructive C
   const cancel = screen.getByTestId("hold-cancel");
   expect(cancel.getAttribute("data-variant")).toBe("outline");
 });
+
+it("previews the manual link without suggesting a run", () => {
+  const hold: AssistantHold = {
+    id: "link",
+    workspace_id: "w",
+    task_id: "t",
+    session_id: "s",
+    action: "mcp.link_column_automation",
+    summary: "Link",
+    status: "held",
+    created_at: "2026-12-10T09:00:00Z",
+    affected: [
+      { kind: "column_automation", id: "a", name: "Release checks" },
+      { kind: "workflow", id: "w1", name: "Train" },
+      { kind: "workflow_step", id: "s1", name: "Ready" },
+      { kind: "column_label", id: "manual", name: "Deploy" },
+    ],
+  };
+  render(
+    <StateProvider>
+      <ConfirmationCard hold={hold} />
+    </StateProvider>,
+  );
+  const card = screen.getByTestId("confirmation-card");
+  for (const name of [
+    "Release checks",
+    "Train",
+    "Ready",
+    "Deploy",
+    "Link existing automation",
+    "does not start a run",
+  ])
+    expect(card.textContent).toContain(name);
+});
